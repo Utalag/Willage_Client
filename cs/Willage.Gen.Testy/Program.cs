@@ -53,6 +53,13 @@ if (jen == "GEO2V8L")
     Willage.Gen.Testy.V8.V8Ladeni.Sloupec(data, bo[0], bo[1], bo[2], bo[3]);
     return 0;
 }
+if (jen == "GEO2POKRYTI")
+{
+    // výběr bloků s velkým kontaktem: --seed=S [--vzorek=8] [--top=10]
+    string? A(string k) => args.FirstOrDefault(a => a.StartsWith(k))?[k.Length..];
+    TestyGeo2Pokryti.Spust(data, long.Parse(A("--seed=") ?? "49"), int.Parse(A("--vzorek=") ?? "8"), int.Parse(A("--top=") ?? "10"));
+    return 0;
+}
 if (jen == "GEO2ZBYTEK") return Willage.Gen.Testy.TestyGeo2Zbytek.Spust();
 if (jen == "GEO2HRBENCH")
 {
