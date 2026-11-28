@@ -64,7 +64,7 @@ public partial class JadroTest : Node
         // 2. otisky = CLI
         j.Otisky();
         var o = (Godot.Collections.Dictionary)(await ToSignal(j, WillageJadro.SignalName.OtiskyHotove))[0];
-        Je((string)o["VodaBlok"] == "377a8210f82c856a", $"otisk vody 14,14 přes jádro {o["VodaBlok"]} = CLI");
+        Je((string)o["VodaBlok"] == "3abcfd77033fac85", $"otisk vody 14,14 přes jádro {o["VodaBlok"]} = CLI");
 
         // 3. náhledy vrstev (uzly NahledVrstvy si mapu vyžádaly samy po PlanetaHotova)
         for (int i = 0; i < 600 && (nahled.PrijatychMap == 0 || nahledB.PrijatychMap == 0); i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);

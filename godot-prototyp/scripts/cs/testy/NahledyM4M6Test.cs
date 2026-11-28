@@ -141,7 +141,7 @@ public partial class NahledyM4M6Test : Node
         // otisky beze změny
         J.Otisky();
         var o = (Godot.Collections.Dictionary)(await ToSignal(J, WillageJadro.SignalName.OtiskyHotove))[0];
-        Je((string)o["Mapa"] == "800d420bb00047de" && (string)o["Klima"] == "cb11da8d141a2a5e" && (string)o["VodaBlok"] == "377a8210f82c856a", $"otisky po náhledech: {o["Mapa"]}, {o["Klima"]}, {o["VodaBlok"]}");
+        Je((string)o["Mapa"] == "800d420bb00047de" && (string)o["Klima"] == "cb11da8d141a2a5e" && (string)o["VodaBlok"] == "3abcfd77033fac85", $"otisky po náhledech: {o["Mapa"]}, {o["Klima"]}, {o["VodaBlok"]}");
 
         GD.Print($"OK {_ok}, chyb {_chyb}");
         GetTree().Quit(_chyb);

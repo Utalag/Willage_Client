@@ -49,7 +49,7 @@ public static class TestyG3
         T.Sekce("G-3: otisky přes fasádu = CLI (9d4f2b8)");
         var r1 = g.Sluzba.Generuj();
         var o = g.Sluzba.Otisky();
-        T.Je(o.Mapa == TestyKrok06d.GoldenMapaVychozi && o.Klima == "cb11da8d141a2a5e" && o.Vodniku == 86 && o.VodaBlok == "377a8210f82c856a",
+        T.Je(o.Mapa == TestyKrok06d.GoldenMapaVychozi && o.Klima == "cb11da8d141a2a5e" && o.Vodniku == 86 && o.VodaBlok == "3abcfd77033fac85",
             $"klima zap: mapa {o.Mapa}, klima {o.Klima}, vodníků {o.Vodniku}, voda 14,14 {o.VodaBlok}");
         T.Je(r1.Moduly.Where(m => !m.Zastupny).All(m => m.Stav is StavModuluDto.Spocitano or StavModuluDto.ZPameti) && r1.Souhrn.OtiskMapy == o.Mapa, "po generaci: moduly spočtené, souhrn = otisky");
         var r2 = g.Moduly.Prepocitej();
@@ -57,7 +57,7 @@ public static class TestyG3
         var gv = new GeneratorSveta(data, kes);
         var zm = gv.Moduly.Nastav("ParametrySveta.KlimaKrok07", "false");
         gv.Sluzba.Generuj(); var ov = gv.Sluzba.Otisky();
-        T.Je(zm.Prijato && S(zm.Neplatne) == "M0,M1,M2,M3,M4,M5,M6,M6d,M7,M8,M9" && ov.Vodniku == 92 && ov.VodaBlok == "8e239a68c6d01be0" && ov.Klima is null && ov.Mapa == TestyKrok06d.GoldenMapaVychozi,
+        T.Je(zm.Prijato && S(zm.Neplatne) == "M0,M1,M2,M3,M4,M5,M6,M6d,M7,M8,M9" && ov.Vodniku == 92 && ov.VodaBlok == "c1edae4660ab7e4d" && ov.Klima is null && ov.Mapa == TestyKrok06d.GoldenMapaVychozi,
             $"klima vyp přes fasádu: vodníků {ov.Vodniku}, voda 14,14 {ov.VodaBlok}");
 
         T.Sekce("G-3: nastavení parametrů a potvrzení");

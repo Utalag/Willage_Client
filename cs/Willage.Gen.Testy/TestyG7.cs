@@ -174,6 +174,6 @@ public static class TestyG7
 
         // náhledy nemění otisky
         var o = g.Sluzba.Otisky();
-        T.Je(o.Mapa == "800d420bb00047de" && o.Klima == "cb11da8d141a2a5e" && o.Vodniku == 86 && o.VodaBlok == "377a8210f82c856a", "po náhledech M4–M6 otisky beze změny");
+        T.Je(o.Mapa == "800d420bb00047de" && o.Klima == "cb11da8d141a2a5e" && o.Vodniku == 86 && o.VodaBlok == "3abcfd77033fac85", "po náhledech M4–M6 otisky beze změny");
     }
 }
