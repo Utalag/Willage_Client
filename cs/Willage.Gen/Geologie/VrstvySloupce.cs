@@ -141,7 +141,7 @@ public sealed class VrstvySloupce
     private List<Hranice> HraniceImpl(double x, double y, double[] w, double zTvar, double zPov, bool reference)
     {
         double hgt = Gd.Maxf(zTvar, 0.25), maxT = 0.25 * hgt;
-        var pod = Podily(); double ps = 0.0; foreach (var v in pod) ps += v;
+        var pp = _s.P; Span<double> pod = stackalloc double[4] { pp.PasmoSpodek, pp.PasmoKrystalinikum, pp.PasmoSedimenty, pp.PasmoSvrchni }; double ps = 0.0; foreach (var v in pod) ps += v;
         if (ps <= 0.0) ps = 1.0;
         var hrMap = _s.Horniny.Horniny(x, y, w);
         var vrstvy = new List<Vrstva>();

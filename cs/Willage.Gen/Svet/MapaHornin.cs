@@ -88,7 +88,8 @@ public sealed class MapaHornin
         for (int n = 0; n < nk; n++) { double q = Gd.Maxf(0.0, 1.0 - (wp[n] - dmin) / B); wp[n] = q * q; sw += q * q; }
         // součty podle id v pořadí prvního vložení (jako OrderedMap): tabulka id → pozice, ThreadStatic
         var slot = t_slot; if (slot is null || slot.Length <= _maxId) { slot = new int[_maxId + 1]; Array.Fill(slot, -1); t_slot = slot; }
-        Span<int> ids = stackalloc int[256]; Span<double> val = stackalloc double[256]; int nid = 0;
+        int cap = _maxId + 1; // id jsou unikátní klíče → nejvýše cap záznamů; stackalloc jen na potřebnou velikost (nulování 3 kB stacku na volání bylo znát)
+        Span<int> ids = cap <= 64 ? stackalloc int[cap] : new int[cap]; Span<double> val = cap <= 64 ? stackalloc double[cap] : new double[cap]; int nid = 0;
         for (int n = 0; n < nk; n++)
         {
             if (wp[n] <= 0.0) continue;

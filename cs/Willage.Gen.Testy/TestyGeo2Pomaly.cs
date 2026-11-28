@@ -90,6 +90,20 @@ public static class TestyGeo2Pomaly
         for (int i = 0; i < pocet; i++) vrs += g.Geo.Hranice(xs[i], ys[i]).Count;
         double s = sw.Elapsed.TotalSeconds;
         Console.WriteLine($"- Hranice seed {seed}, oblast ({ox}, {oy}): {pocet} volání, {s * 1e6 / pocet:F2} µs/volání, {(GC.GetAllocatedBytesForCurrentThread() - a0) / (double)pocet / 1e3:F1} kB/volání, vrstev v průměru {vrs / (double)pocet:F1}");
+        if (Environment.GetEnvironmentVariable("HRBENCH_ROZKLAD") is not null)
+        {
+                        { var swy = Stopwatch.StartNew(); double ac = 0; for (int i = 0; i < pocet; i++) { var ww = g.Svet.Vahy(xs[i], ys[i]); ac += g.Svet.VyskaPlnaATvar(xs[i], ys[i], ww, out double tt) + tt; }
+              double a1 = swy.Elapsed.TotalSeconds * 1e6 / pocet; swy.Restart(); for (int i = 0; i < pocet; i++) ac += g.Geo.Mince.Sila(xs[i], ys[i]); double a2 = swy.Elapsed.TotalSeconds * 1e6 / pocet;
+              swy.Restart(); for (int i = 0; i < pocet; i++) ac += g.Svet.Sopky.Kuzel(0, 100.0 + i % 7) ; double a3 = swy.Elapsed.TotalSeconds * 1e6 / pocet;
+              swy.Restart(); for (int i = 0; i < pocet; i++) ac += g.Svet.Vahy(xs[i], ys[i])[0]; double b1 = swy.Elapsed.TotalSeconds * 1e6 / pocet;
+              swy.Restart(); for (int i = 0; i < pocet; i++) { var ww = g.Svet.Vahy(xs[i], ys[i]); for (int tt = 0; tt < 5; tt++) if (ww[tt] > 0) ac += g.Svet.Relief.Rel(tt, xs[i], ys[i]); } double b2 = swy.Elapsed.TotalSeconds * 1e6 / pocet - b1;
+              swy.Restart(); for (int i = 0; i < pocet; i++) ac += g.Svet.Panve is null ? 0 : g.Svet.Panve.Posun(xs[i], ys[i]); double b3 = swy.Elapsed.TotalSeconds * 1e6 / pocet;
+              swy.Restart(); for (int i = 0; i < pocet; i++) { double h = 900 + (i % 977); ac += h - 3.0 * Math.Log(1.0 + Math.Exp(-Math.Abs(h - 1000.0) / 3.0)); } double b4 = swy.Elapsed.TotalSeconds * 1e6 / pocet;
+              Console.WriteLine($"  [rozklad Hranice] Vahy {b1:F2}; Relief.Rel(vše) {b2:F2}; Panve {b3:F2}; Smin~ {b4:F3} µs; Eroze {(g.Svet.Eroze is null ? "null" : "ano")}");
+              Console.WriteLine($"  [rozklad Hranice] Vahy+VyskaPlnaATvar {a1:F2} µs; Mince.Sila {a2:F2} µs; Kuzel {a3:F3} µs ({ac:F0})"); }
+            return;
+        }
+        if (Environment.GetEnvironmentVariable("HRBENCH_JENCAS") is not null) { for (int rep = 0; rep < 3; rep++) for (int i = 0; i < pocet; i++) g.Geo.Hranice(xs[i], ys[i]); return; }
         // bitová shoda s referenční implementací (původní zástupci se slovníky)
         long rozdilu = 0, kontrol = 0;
         for (int i = 0; i < pocet; i++)
@@ -115,6 +129,19 @@ public static class TestyGeo2Pomaly
             var a = sv.Horniny.Horniny(x, y, w0); var b = sv.Horniny.HorninyReference(x, y, w0); mk++;
             bool same = a.Count == b.Count; for (int qi = 0; same && qi < a.Count; qi++) same = a[qi].id == b[qi].id && BitConverter.DoubleToInt64Bits(a[qi].podil) == BitConverter.DoubleToInt64Bits(b[qi].podil);
             if (!same) mr++;
+        }
+        {
+            var ww = new double[pocet][]; for (int i = 0; i < pocet; i++) ww[i] = sv.Vahy(xs[i], ys[i]);
+            double acc = 0; var sw2 = Stopwatch.StartNew();
+            for (int i = 0; i < pocet; i++) { for (int t = 0; t < 5; t++) if (ww[i][t] > 0.0) acc += ww[i][t] * sv.Relief.Rel(t, xs[i], ys[i]); }
+            Console.WriteLine($"  [rozklad povrchu] Relief.Rel (jen biomy s w>0) {sw2.Elapsed.TotalSeconds * 1e6 / pocet:F2} µs"); sw2.Restart();
+            for (int i = 0; i < pocet; i++) { acc += sv.Masiv.HObe(xs[i], ys[i], out double tt) + tt + sv.Masiv.PodNoise.Noise2D(xs[i], ys[i]); }
+            Console.WriteLine($"  [rozklad povrchu] Masiv.HObe + PodNoise {sw2.Elapsed.TotalSeconds * 1e6 / pocet:F2} µs"); sw2.Restart();
+            if (sv.More != null) { for (int i = 0; i < pocet; i++) { sv.More.Aplikuj2(xs[i], ys[i], 100, 100, 50, out double ra, out double rb); acc += ra + rb; }
+              Console.WriteLine($"  [rozklad povrchu] More.Aplikuj2 {sw2.Elapsed.TotalSeconds * 1e6 / pocet:F2} µs"); sw2.Restart();
+              for (int i = 0; i < pocet; i++) acc += sv.More.Maska.K(xs[i], ys[i]); Console.WriteLine($"  [rozklad povrchu]   z toho Maska.K {sw2.Elapsed.TotalSeconds * 1e6 / pocet:F2} µs"); sw2.Restart(); }
+            for (int i = 0; i < pocet; i++) { var sp = sv.Sopky.Seznam; for (int k = 0; k < sp.Count; k++) { double dx = xs[i] - sp[k].X, dy = ys[i] - sp[k].Y; acc += dx * dx + dy * dy; } }
+            Console.WriteLine($"  [rozklad povrchu] smyčka sopek ({sv.Sopky.Seznam.Count}) {sw2.Elapsed.TotalSeconds * 1e6 / pocet:F2} µs; Panve {(sv.Panve != null ? "ano" : "ne")}; Oktav {sv.P.Oktav}; acc {acc:F0}");
         }
         Console.WriteLine($"  shoda MapaHornin.Horniny × referenční: {mk:N0} bodů, různých {mr}");
         Console.WriteLine($"  shoda povrchu (VyskaPlnaATvar × VyskaW + VyskaTvar): {pk:N0} bodů, různých {pr}; GeoVrstvy.Hranice × referenční: {hk:N0}, různých {hr2}");
