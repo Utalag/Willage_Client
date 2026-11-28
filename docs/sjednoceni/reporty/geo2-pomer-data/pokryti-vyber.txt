@@ -1,0 +1,115 @@
+- GEO2POKRYTI seed 49: 44,919 bloků (245×122 + švy), vzorek 8×8, 34.8 s
+  blok: 29,875 bloků, s kontaktem granitoid–karbonát 22,085, medián podílu u nich 25.0 %
+    (0, 10880) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 0 %
+    (1920, 5888) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (2304, 11264) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 0 %
+    (3584, 7296) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (3712, 13696) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    -- na souši (nad mořem ≥ 75 %):
+    (1920, 5888) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (3584, 7296) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (3712, 13696) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (4224, 6016) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (5120, 6784) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+  sopka: 15 bloků, s kontaktem granitoid–karbonát 13, medián podílu u nich 21.9 %
+    (1152, 1536) kontakt 82.8 %, skarn GEO1 87.5 %, nad mořem 100 %
+    (1152, 1792) kontakt 64.1 %, skarn GEO1 54.7 %, nad mořem 100 %
+    (1280, 1792) kontakt 40.6 %, skarn GEO1 40.6 %, nad mořem 100 %
+    (1152, 1664) kontakt 37.5 %, skarn GEO1 10.9 %, nad mořem 100 %
+    (1280, 1536) kontakt 29.7 %, skarn GEO1 54.7 %, nad mořem 100 %
+    -- na souši (nad mořem ≥ 75 %):
+    (1152, 1536) kontakt 82.8 %, skarn GEO1 87.5 %, nad mořem 100 %
+    (1152, 1792) kontakt 64.1 %, skarn GEO1 54.7 %, nad mořem 100 %
+    (1280, 1792) kontakt 40.6 %, skarn GEO1 40.6 %, nad mořem 100 %
+    (1152, 1664) kontakt 37.5 %, skarn GEO1 10.9 %, nad mořem 100 %
+    (1280, 1536) kontakt 29.7 %, skarn GEO1 54.7 %, nad mořem 100 %
+  šev mince: 15,029 bloků, s kontaktem granitoid–karbonát 11,058, medián podílu u nich 25.0 %
+    (1216, 2304) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (1728, 7040) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (1728, 11264) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 0 %
+    (3904, 9472) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (4672, 11264) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    -- na souši (nad mořem ≥ 75 %):
+    (1216, 2304) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (1728, 7040) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (3904, 9472) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (4672, 11264) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (5312, 12672) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+  kontrolní (2048, 1024) [blok]: kontakt 0.0 %, skarn GEO1 62.5 %
+- GEO2POKRYTI seed 7: 44,705 bloků (245×122 + švy), vzorek 8×8, 35.8 s
+  blok: 29,878 bloků, s kontaktem granitoid–karbonát 22,289, medián podílu u nich 25.0 %
+    (1664, 2304) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (3328, 4992) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (5504, 2176) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (5632, 8448) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (6656, 10752) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    -- na souši (nad mořem ≥ 75 %):
+    (1664, 2304) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (3328, 4992) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (5504, 2176) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (5632, 8448) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (6656, 10752) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+  sopka: 12 bloků, s kontaktem granitoid–karbonát 12, medián podílu u nich 17.2 %
+    (2048, 1920) kontakt 81.2 %, skarn GEO1 12.5 %, nad mořem 100 %
+    (1920, 1792) kontakt 37.5 %, skarn GEO1 78.1 %, nad mořem 100 %
+    (1920, 2048) kontakt 37.5 %, skarn GEO1 29.7 %, nad mořem 100 %
+    (2048, 2048) kontakt 25.0 %, skarn GEO1 32.8 %, nad mořem 100 %
+    (2048, 1664) kontakt 20.3 %, skarn GEO1 45.3 %, nad mořem 100 %
+    -- na souši (nad mořem ≥ 75 %):
+    (2048, 1920) kontakt 81.2 %, skarn GEO1 12.5 %, nad mořem 100 %
+    (1920, 1792) kontakt 37.5 %, skarn GEO1 78.1 %, nad mořem 100 %
+    (1920, 2048) kontakt 37.5 %, skarn GEO1 29.7 %, nad mořem 100 %
+    (2048, 2048) kontakt 25.0 %, skarn GEO1 32.8 %, nad mořem 100 %
+    (2048, 1664) kontakt 20.3 %, skarn GEO1 45.3 %, nad mořem 100 %
+  šev mince: 14,815 bloků, s kontaktem granitoid–karbonát 11,066, medián podílu u nich 25.0 %
+    (8256, 4992) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (8384, 8192) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (8512, 2944) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (11456, 7680) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (11456, 9984) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    -- na souši (nad mořem ≥ 75 %):
+    (8256, 4992) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (8384, 8192) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (8512, 2944) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (11456, 7680) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (11456, 9984) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+  kontrolní (2048, 1024) [blok]: kontakt 42.2 %, skarn GEO1 100.0 %
+- GEO2POKRYTI seed 100: 44,750 bloků (245×122 + švy), vzorek 8×8, 36.4 s
+  blok: 29,879 bloků, s kontaktem granitoid–karbonát 21,943, medián podílu u nich 23.4 %
+    (1920, 14464) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (2048, 13440) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (2432, 4608) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (2944, 7680) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (3328, 8192) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    -- na souši (nad mořem ≥ 75 %):
+    (1920, 14464) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (2048, 13440) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (2432, 4608) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (2944, 7680) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (3328, 8192) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+  sopka: 11 bloků, s kontaktem granitoid–karbonát 8, medián podílu u nich 23.4 %
+    (1920, 2048) kontakt 71.9 %, skarn GEO1 42.2 %, nad mořem 100 %
+    (1792, 2048) kontakt 62.5 %, skarn GEO1 46.9 %, nad mořem 100 %
+    (1792, 1920) kontakt 45.3 %, skarn GEO1 48.4 %, nad mořem 100 %
+    (2304, 1792) kontakt 23.4 %, skarn GEO1 89.1 %, nad mořem 100 %
+    (2304, 1920) kontakt 23.4 %, skarn GEO1 42.2 %, nad mořem 94 %
+    -- na souši (nad mořem ≥ 75 %):
+    (1920, 2048) kontakt 71.9 %, skarn GEO1 42.2 %, nad mořem 100 %
+    (1792, 2048) kontakt 62.5 %, skarn GEO1 46.9 %, nad mořem 100 %
+    (1792, 1920) kontakt 45.3 %, skarn GEO1 48.4 %, nad mořem 100 %
+    (2304, 1792) kontakt 23.4 %, skarn GEO1 89.1 %, nad mořem 100 %
+    (2304, 1920) kontakt 23.4 %, skarn GEO1 42.2 %, nad mořem 94 %
+  šev mince: 14,860 bloků, s kontaktem granitoid–karbonát 10,925, medián podílu u nich 23.4 %
+    (3776, 6400) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (6592, 4992) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (6848, 3712) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (9664, 2816) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (12992, 4736) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 0 %
+    -- na souši (nad mořem ≥ 75 %):
+    (3776, 6400) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (6592, 4992) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (6848, 3712) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (9664, 2816) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+    (13248, 3200) kontakt 100.0 %, skarn GEO1 100.0 %, nad mořem 100 %
+  kontrolní (1984, 2560) [šev mince]: kontakt 0.0 %, skarn GEO1 70.3 %
+  kontrolní (2048, 1024) [blok]: kontakt 28.1 %, skarn GEO1 48.4 %
