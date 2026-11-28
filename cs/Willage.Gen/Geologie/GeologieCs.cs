@@ -35,6 +35,12 @@ public sealed class GeologieCs : IGeologie
     public double Povrch(double x, double y) => Svet.Vyska(x, y);
     public byte[] Sloupec(double x, double y) => Geo2 is not null ? Geo2.Sloupec(x, y) : Geo.VyplnSloupec(x, y, C, Zmax);
 
+    /// <summary>G-6: sloupec s izolací pro náhled M3 (GEO2: filtr podle události, GEO1: <c>VyplnSloupecRezim</c>). Hra ani klíče to nečtou.</summary>
+    public byte[] SloupecRezim(double x, double y, RezimIzolace rezim) =>
+        rezim == RezimIzolace.Vse ? Sloupec(x, y)
+        : Geo2 is not null ? Geo2.SloupecRezim(x, y, rezim)
+        : Geo.VyplnSloupecRezim(x, y, C, Zmax, (GeoVrstvy.RezimSloupce)(int)rezim);
+
     public int MaterialPovrchu(double x, double y)
     {
         double p = Svet.Vyska(x, y);

@@ -205,11 +205,11 @@ public sealed class NahledyModuluApi : INahledyModulu
             default:
             {
                 var g = M3; nz = (int)Math.Ceiling(GeologyGridConstants.ColumnM / GeologyGridConstants.CellM); mat = new byte[nx * nz];
-                var rz = (GeoVrstvy.RezimSloupce)(int)rezim; var m = mat;
+                var rz = (RezimIzolace)(int)rezim; var m = mat;
                 Parallel.For(0, nx, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, _s.Vlaken) }, () => g.Klon(), (i, _, gk) =>
                 {
                     pov[i] = gk.Povrch(X(i), Y(i));
-                    var sl = rz == GeoVrstvy.RezimSloupce.Vse ? gk.Sloupec(X(i), Y(i)) : gk.Geo.VyplnSloupecRezim(X(i), Y(i), GeologyGridConstants.CellM, GeologyGridConstants.ColumnM, rz);
+                    var sl = gk.SloupecRezim(X(i), Y(i), rz);
                     Array.Copy(sl, 0, m, i * nz, nz);
                     return gk;
                 }, _ => { });

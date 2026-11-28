@@ -7,6 +7,9 @@ using Willage.Gen.Svet;
 
 namespace Willage.Gen.Geologie;
 
+/// <summary>Izolace sloupce pro náhled M3 (G-6): vše, jen vrstvy (bez útvarů, skarnu a nitra sopek), jen útvary + skarn + nitro sopek (ostatní 0).</summary>
+public enum RezimIzolace { Vse, JenVrstvy, JenUtvary }
+
 /// <summary>
 /// Sloupce geologie z GEO2 (K7): výchozí <see cref="KontextBloku.Sloupec"/> (běhy + raster) v bloku 128 m světa, převedené na dnešní bajtový
 /// sloupec (<see cref="ProstorVody.DoSloupce"/>: vzduch i volný prostor = 0). Dva zdroje se stejným výsledkem (ověřeno <c>--jen=GEO2K7</c>):
@@ -117,6 +120,34 @@ public sealed class SloupceGeo2
         var v = new Vzorek[N]; Vzorky(x, y, v);
         var m = new byte[N]; Span<TridaVody> t = stackalloc TridaVody[N];
         ProstorVody.DoSloupce(v, m, t);
+        return m;
+    }
+
+    /// <summary>
+    /// Sloupec s izolací pro náhled M3, filtr podle události GEO2: „jen vrstvy“ = stav po události <c>zasobnik</c> (<see cref="ChronologieGeo2.BodPred"/>),
+    /// „jen útvary“ = buňky, jejichž geometrický původ není <c>zasobnik</c> nebo prošly transformací (skarn), jinak 0. Hra ani klíče to nečtou.
+    /// </summary>
+    public byte[] SloupecRezim(double x, double y, RezimIzolace rezim)
+    {
+        if (rezim == RezimIzolace.Vse) return Sloupec(x, y);
+        var ctx = ProSloupec(x, y).K; var c = ctx.Chronologie;
+        int iz = c.IndexUdalosti("zasobnik");
+        var m = new byte[N];
+        if (rezim == RezimIzolace.JenUtvary)
+        {
+            var v = new Vzorek[N]; ctx.Sloupec(x, y, 0.0, C, v);
+            for (int k = 0; k < N; k++)
+                if (ProstorVody.Trida(v[k]) == TridaVody.Hornina && (v[k].GeoUdalost != iz || v[k].PocetTransformaci > 0)) m[k] = (byte)v[k].Material;
+            return m;
+        }
+        double zPov = ctx.Povrch(x, y);
+        for (int k = 0; k < N; k++)
+        {
+            double z = (k + 0.5) * C;
+            if (z > zPov) break;
+            var s = Vzorek.Z(c.BodPred(iz + 1, x, y, z, zPov));
+            if (ProstorVody.Trida(s) == TridaVody.Hornina) m[k] = (byte)s.Material;
+        }
         return m;
     }
 

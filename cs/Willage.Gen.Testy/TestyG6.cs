@@ -104,11 +104,28 @@ public static class TestyG6
             else if (ru.Materialy[k] != 0 && ru.Materialy[k] != r.Materialy[k]) spatne++;
         }
         T.Je(spatne == 0 && jinych > 0 && utv > 0, $"izolace řezu: {jinych} buněk útvarů/sopek se liší od „jen vrstvy“, „jen útvary“ je v nich = vše ({spatne} chyb, {utv} buněk útvarů)");
-        var vseRezim = new GeologieCs(new ParametrySveta(), data);
+        var vseRezim = new GeologieCs(new ParametrySveta { GeologieV2 = false }, data);
         bool stejne = true;
         for (double x = 2000.125; x < 2096; x += 3.0)
             if (!vseRezim.Geo.VyplnSloupecRezim(x, 1984, GeologyGridConstants.CellM, GeologyGridConstants.ColumnM, GeoVrstvy.RezimSloupce.Vse).SequenceEqual(vseRezim.Sloupec(x, 1984))) stejne = false;
-        T.Je(stejne, "VyplnSloupecRezim(Vse) = VyplnSloupec");
+        T.Je(stejne, "GEO1: VyplnSloupecRezim(Vse) = VyplnSloupec");
+        // GEO2 (geo2-k7-nahledy): izolace filtrem podle události – jen vrstvy = stav po události zasobnik, jen útvary = jiný původ nebo transformace
+        var g2r = new GeologieCs(new ParametrySveta(), data);
+        int vrstvyNeVrstvy = 0, utvaryNeVse = 0, utvBunek = 0, sloupcu = 0;
+        for (double x = 2000.125; x < 2096; x += 3.0)
+        {
+            sloupcu++;
+            var vse = g2r.SloupecRezim(x, 1984, RezimIzolace.Vse); var jv = g2r.SloupecRezim(x, 1984, RezimIzolace.JenVrstvy); var ju = g2r.SloupecRezim(x, 1984, RezimIzolace.JenUtvary);
+            var vz = new Willage.Gen.Geo2.Vzorek[vse.Length]; g2r.Geo2!.Vzorky(x, 1984, vz);
+            for (int k = 0; k < vse.Length; k++)
+            {
+                if (ju[k] != 0) { utvBunek++; if (ju[k] != vse[k]) utvaryNeVse++; }
+                else if (vse[k] != jv[k] && vz[k].Typ == Willage.Gen.Geo2.TypProstoru.Pevne) vrstvyNeVrstvy++; // pevná buňka mimo útvary musí být vrstva
+            }
+        }
+        Console.WriteLine($"  GEO2 izolace: {sloupcu} sloupců, útvary ≠ vše {utvaryNeVse}, pevné mimo útvary ≠ vrstvy {vrstvyNeVrstvy}, buněk útvarů {utvBunek}; řez 384×512 jen vrstvy {rv.Ms:F0} ms, jen útvary {ru.Ms:F0} ms, vše {r.Ms:F0} ms");
+        T.Je(utvaryNeVse == 0 && vrstvyNeVrstvy == 0 && utvBunek > 0 && vseRezim.SloupecRezim(2000.125, 1984, RezimIzolace.JenVrstvy).SequenceEqual(vseRezim.Geo.VyplnSloupecRezim(2000.125, 1984, GeologyGridConstants.CellM, GeologyGridConstants.ColumnM, GeoVrstvy.RezimSloupce.JenVrstvy)),
+            $"GEO2 izolace (filtr podle události), {sloupcu} sloupců: útvary ≠ vše {utvaryNeVse}, pevné mimo útvary ≠ vrstvy {vrstvyNeVrstvy}, buněk útvarů {utvBunek}; GEO1 přes GeologieCs.SloupecRezim beze změny");
 
         // profil M1/M2
         var pr = n.Rez("M2", SouradniceQ16.ZMetru(0, 1984), SouradniceQ16.ZMetru(4096, 1984), 8);
