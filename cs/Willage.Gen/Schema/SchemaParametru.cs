@@ -18,7 +18,7 @@ namespace Willage.Gen.Schema;
 public sealed class SchemaParametru
 {
     public const string Format = "willage-schema-parametru-v1";
-    internal static readonly JsonSerializerOptions O = new() { IncludeFields = true, WriteIndented = true, Converters = { new BiomJson() } };
+    internal static readonly JsonSerializerOptions O = new() { IncludeFields = true, WriteIndented = true, NewLine = "\n", Converters = { new BiomJson() } }; // LF i na Windows (jinak G-2 kontrola schématu selže)
 
     public IReadOnlyList<ParametrSchematu> Parametry { get; }
     private readonly Dictionary<string, ParametrSchematu> _podle;
