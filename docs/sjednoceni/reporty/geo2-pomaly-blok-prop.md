@@ -84,7 +84,7 @@ Po opravách je blok seed 7 (1664,1728) pořád ~2× dražší než rychlé blok
 | 7, (1664,1728) běh 1 | 3,55 s | 17,48 s | **5,30 s** | 3,3× |
 | 7, (1664,1728) běh 2 | 3,83 s | 23,37 s | **7,12 s** | 3,3× |
 | 100, (3904,1344) | 4,41 s | 14,59 s | **5,79 s** | 2,5× |
-Výsledek V8 je u všech šesti běhů bitově stejný (různých 51 412 / 547 628, zlepšení, dle kontraktu, tolerance, otevřené 0 beze změny). Poměr GEO2/GEO1 na PC klesl z 4,9–6,1× na 1,5–2,2× (seed 7) a z 3,3× na 1,7× (seed 100). Šum PC ±25 % (7,12 vs 5,30 s) zůstává.
+Výsledek V8 je u všech šesti běhů bitově stejný (různých 51 412 / 547 628, zlepšení, dle kontraktu, tolerance, otevřené 0 beze změny). Poměr GEO2/GEO1 na PC klesl z 4,9–6,1× na 1,9–2,2× (seed 7) a z 3,3× na 1,7× (seed 100). Šum PC ±25 % (7,12 vs 5,30 s) zůstává.
 Na PC je zrychlení větší než na boxu (3,3× vs 1,65×): alokace (~130 GB na blok před opravou) se s 24 vlákny a pracovní GC škálují hůř; oprava je z velké části odstranila (−72 %).
 
 ### E10. Negativní výsledky
