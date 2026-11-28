@@ -75,7 +75,7 @@ public static class RozdeleniParametru
     public static readonly string[] M3 =
     {
         "P82Vapenec", "P82Podil", "P82PodM", "A1Hostitele", "A10SumHornin", "DomPasmoSedimenty", "SopkaPruduchRM", "SopkaSlupkaM", "SopkaLavaId", "SopkaPopelId",
-        "PasmoSpodek", "PasmoKrystalinikum", "PasmoSedimenty", "PasmoSvrchni", "P82PrechodM", "UtvaryKlicGd",
+        "PasmoSpodek", "PasmoKrystalinikum", "PasmoSedimenty", "PasmoSvrchni", "P82PrechodM", "UtvaryKlicGd", "GeologieV2",
     };
 
     /// <summary>

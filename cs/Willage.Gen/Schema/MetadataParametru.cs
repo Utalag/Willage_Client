@@ -28,7 +28,7 @@ public static class MetadataParametru
             ("Ostrovy a start", new[] { "OstrovuPocet", "OstrovPolomerM", "OstrovVyska", "StartPolomerM", "StartPrechodM", "StartRezerva" }),
             ("Pánve", new[] { "PanviPocet", "PanevPolomerM", "PanevHloubkaM" }),
             ("Vrstvy a mince E82", new[] { "P82Vapenec", "P82Podil", "P82PodM", "P82PrechodM", "PasmoSpodek", "PasmoKrystalinikum", "PasmoSedimenty", "PasmoSvrchni", "DomPasmoSedimenty" }),
-            ("Útvary a šum hornin", new[] { "A1Hostitele", "A10SumHornin", "UtvaryKlicGd" }),
+            ("Útvary a šum hornin", new[] { "A1Hostitele", "A10SumHornin", "UtvaryKlicGd", "GeologieV2" }),
             ("Nitro sopky", new[] { "SopkaPruduchRM", "SopkaSlupkaM", "SopkaLavaId", "SopkaPopelId" }),
         },
         ["ParametryEroze"] = new[]

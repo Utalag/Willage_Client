@@ -14,7 +14,7 @@ public sealed class M3Geologie : ModulZaklad
     public override IReadOnlyList<string> Zavislosti => new[] { M2MoreAKontinenty.Id_ };
     public override IReadOnlyList<string> Soubory => new[]
     {
-        "teren/poradi_hornin.json", "materialy_v1.csv", "v1/utvary_hostitele.json", "v1/sum_hornin_v1.csv", "teren/mineraly_hostitele.json",
+        "teren/poradi_hornin.json", "materialy_v1.csv", "v1/utvary_hostitele.json", "v1/sum_hornin_v1.csv", "teren/mineraly_hostitele.json", "v1/materials-catalog-v1.json",
     };
     public override string Parametry(KontextBehu k) => KanonickeParametry.Pole(k.Parametry, RozdeleniParametru.M3);
     public override object Spust(KontextBehu k) => new GeologieCs(k.Parametry.Kopie(), k.Data);

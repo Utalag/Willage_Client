@@ -66,6 +66,8 @@ public sealed class ParametrySveta
 
     /// <summary>Keš výšky středu útvaru s klíčem round(4·c) jako GDScript (závisí na pořadí dotazů); false = přesný klíč (Jan 9:32).</summary>
     public bool UtvaryKlicGd = false;
+    /// <summary>K7: geologie pro vodu, M3, M7 a API z GEO2 (běhy sloupce, <see cref="Geologie.SloupceGeo2"/>); false = stará cesta GEO1 (souběžný provoz do smazání).</summary>
+    public bool GeologieV2 = true;
     // krok 6b (Jan 2026-11-26 9:59): moře a mírný sklon kontinentu – mění svět, výchozí vypnuto
     public bool More = false;
     public double PlanetaXM = 31360.0, PlanetaYM = 15616.0;
@@ -111,5 +113,5 @@ public sealed class ParametrySveta
     public static ParametrySveta Krok06(long seed = 49) => new() { Seed = seed, VseKrok06 = true, KlimaKrok07 = false };
 
     /// <summary>Parametry přesně jako GDScript krok 3b (opravy vypnuté) – pro ekvivalenci.</summary>
-    public static ParametrySveta Puvodni(long seed = 49) => new() { Seed = seed, P82PrechodM = 0.0, UtvaryKlicGd = true, VseKrok06 = false };
+    public static ParametrySveta Puvodni(long seed = 49) => new() { Seed = seed, P82PrechodM = 0.0, UtvaryKlicGd = true, VseKrok06 = false, GeologieV2 = false };
 }
