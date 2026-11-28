@@ -55,7 +55,7 @@ public sealed class SloupceGeo2
     private Lazy<(KontextBloku, int)> NovyLiny() => new(() =>
     {
         var z = _zaklad.Value;
-        var r = KompilatorChronologie.Kompiluj(UdalostiJson.Nacti(z.Json), z.Kat, new TovarnaE84(z.Geo, indexBloku: true), MoznostiKompilace.Vychozi);
+        var r = KompilatorChronologie.Kompiluj(UdalostiJson.Nacti(z.Json), z.Kat, new TovarnaE84(z.Geo), MoznostiKompilace.Vychozi);
         if (!r.Ok) throw new InvalidOperationException("GEO2: kompilace chronologie selhala: " + r.Zprava);
         return (KontextBloku.Liny(r.Chronologie!), r.Chronologie!.IndexUdalosti("sopka"));
     }, LazyThreadSafetyMode.ExecutionAndPublication);
@@ -114,7 +114,7 @@ public sealed class SloupceGeo2
     /// <summary>Vzorky sloupce (512 buněk po 0,25 m, středy buněk) z běhů GEO2.</summary>
     public void Vzorky(double x, double y, Span<Vzorek> cil) => ProSloupec(x, y).K.Sloupec(x, y, 0.0, C, cil);
 
-    /// <summary>Bajtový sloupec jako <c>GeoVrstvy.VyplnSloupec</c> (nad povrchem a v dutině 0).</summary>
+    /// <summary>Bajtový sloupec (formát dřívějšího GeoVrstvy.VyplnSloupec) (nad povrchem a v dutině 0).</summary>
     public byte[] Sloupec(double x, double y)
     {
         var v = new Vzorek[N]; Vzorky(x, y, v);

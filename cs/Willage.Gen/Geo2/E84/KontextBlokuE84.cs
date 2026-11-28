@@ -10,7 +10,7 @@ public static class KontextBlokuE84
         MoznostiKompilace? moznosti = null, int vlaken = 0)
     {
         moznosti ??= MoznostiKompilace.Vychozi;
-        var t = new TovarnaE84(g, indexBloku: true);
+        var t = new TovarnaE84(g);
         var r = KompilatorChronologie.Kompiluj(UdalostiJson.Nacti(json), kat, t, moznosti);
         if (!r.Ok) return (null!, r);
         return (KontextBloku.Sestav(r.Chronologie!, oblast, moznosti.KrokMrizkyHranicM ?? 0.5, vlaken), r);

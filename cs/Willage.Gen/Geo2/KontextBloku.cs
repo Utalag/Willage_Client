@@ -75,7 +75,7 @@ public sealed class KontextBloku : IGeologieGeo2
     /// <summary>
     /// K7: líný kontext bez přípravy a bez omezení oblasti – plochy, kořeny a uzly se dopočtou a uloží při prvním dotazu
     /// (stejné funkce jako příprava, jen bez předpočtu). Pro řídké dotazy po celém světě (náhledy, body); chronologie musí být
-    /// zkompilovaná s indexem bloku (<c>TovarnaE84(g, indexBloku: true)</c>); index těles se staví líně po dlaždicích
+    /// zkompilovaná s indexem bloku (<c>TovarnaE84</c>); index těles se staví líně po dlaždicích
     /// (<see cref="IPripravaLine"/>). Výsledek ≡ kontext bloku (index nezávisí na oblasti, jen na tom, že obsahuje okolí dotazu).
     /// Paměť roste s dotazovanou plochou.
     /// </summary>

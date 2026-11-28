@@ -6,8 +6,6 @@ namespace Willage.Gen.Geologie;
 public sealed class Utvary
 {
     public const int Peg = 38, Skarn = 42, Kimb = 21, Sul = 47;
-    private static readonly int[] Karst = { 44, 49, 5 };
-    private static bool Granitoid(int id) => id is 6 or 36 or 37;
     public bool Fast = true;
     private readonly long _sd;
     public HostiteleUtvaru Host { get; }
@@ -71,20 +69,6 @@ public sealed class Utvary
         return Gd.Minf(d, k0 * (k0 - 1.0) / Gd.Maxf(k1, 1e-12));
     }
 
-    private double SkarnD(double x, double y, double z, List<Hranice> hr)
-    {
-        const double W = 1.5;
-        double d = 1e9; bool prevG = false; double prevZ1 = 0.0;
-        foreach (var e in hr)
-        {
-            bool g = Granitoid(e.Id);
-            if (g != prevG) d = Gd.Minf(d, Math.Abs(z - (g ? e.Z0 : prevZ1)));
-            prevG = g; prevZ1 = e.Z1;
-        }
-        if (d >= 1e8) return 1e9;
-        return d - W * (1.0 + 0.5 * VNoise.Noise(_sd ^ 84, x * 0.5, y * 0.5, z * 0.5));
-    }
-
     public int FeatMat(Utvar f, double z, int vrstvaId)
     {
         switch (f.K)
@@ -100,29 +84,5 @@ public sealed class Utvary
                 }
                 return Peg;
         }
-    }
-
-    public bool HostOk(string kd, int vrstvaId, double povrchM, double z)
-    {
-        if (!Host.Povoleno)
-            return kd switch { "skarn" or "cocka" or "zila" or "dome" or "pipe" => true, "kras" => Karst.Contains(vrstvaId) && povrchM - z >= 2.0, _ => false };
-        return Host.JeHostitel(kd, vrstvaId, povrchM - z);
-    }
-
-    /// <summary>Materiál útvaru v bodě, nebo −1 (utvary.gd::mat_feats).</summary>
-    public int MatFeats(List<Utvar> feats, double x, double y, double z, int vrstvaId, double povrchM, List<Hranice> hr)
-    {
-        double best = 1e9; int bm = -1;
-        double sd0 = SkarnD(x, y, z, hr);
-        if (sd0 < 0.0 && !Granitoid(vrstvaId) && HostOk("skarn", vrstvaId, povrchM, z)) { best = sd0; bm = Skarn; }
-        foreach (var f in feats)
-        {
-            var bx = f.Box;
-            if (z < bx[2] || z > bx[5]) continue;
-            if (!HostOk(f.Klic, vrstvaId, povrchM, z)) continue;
-            double d = Sdf(f, x, y, z);
-            if (d < 0.0 && d <= best) { best = d; bm = FeatMat(f, z, vrstvaId); }
-        }
-        return bm;
     }
 }

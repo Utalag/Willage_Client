@@ -4,7 +4,7 @@ using Willage.Gen.Geologie;
 namespace Willage.Gen.Geo2.E84;
 
 /// <summary>
-/// Tělesa E84 jednoho druhu přes index bloku (K3): stejný výsledek jako <see cref="TvarE84"/> (nejmenší SDF, pořadí <c>Features</c>),
+/// Tělesa E84 jednoho druhu přes index bloku (K3): stejný výsledek jako dřívější tělesa přes Features (GEO1, smazáno) (nejmenší SDF, pořadí <c>Features</c>),
 /// ale bez keše staré cesty – po <see cref="Priprav"/> neměnný a vláknově bezpečný (jedna instance pro všechna vlákna, bez <c>Klon()</c>).
 /// SDF se počítá jen u instancí, jejichž přesná obálka (<see cref="ObalkaE84"/>) obsahuje bod.
 /// </summary>

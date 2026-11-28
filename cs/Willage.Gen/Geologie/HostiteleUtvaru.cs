@@ -57,15 +57,6 @@ public sealed class HostiteleUtvaru
             }
     }
 
-    public bool JeHostitel(string typ, int vrstvaId, double hloubkaM)
-    {
-        if (!Povoleno) return true;
-        if (_nikdy.Contains(vrstvaId)) return false;
-        if (!_typy.TryGetValue(typ, out var e)) return false;
-        if (hloubkaM < e.minH) return false;
-        return e.hosts.Contains(vrstvaId);
-    }
-
     public bool MineralOk(int mineralId, int vrstvaId)
     {
         if (!Povoleno) return true;
