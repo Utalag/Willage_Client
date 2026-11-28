@@ -48,6 +48,10 @@ public sealed class VrstvySloupce
         return t;
     }
 
+    // pracovní seznamy pro HraniceImpl (vlákno; HraniceImpl se nevolá rekurzivně – Horniny, zástupci ani mince Hranice nevolají)
+    [ThreadStatic] private static List<(int id, double podil)>? t_hr;
+    [ThreadStatic] private static List<(int id, double v)>? t_zast;
+
     private double[] Podily()
     {
         var p = _s.P; return new[] { p.PasmoSpodek, p.PasmoKrystalinikum, p.PasmoSedimenty, p.PasmoSvrchni };
@@ -57,8 +61,9 @@ public sealed class VrstvySloupce
     /// Zástupci pásma bez alokací slovníků: stejné pořadí operací jako <see cref="ZastupciReference"/> (váhy po klíčích v pořadí prvního výskytu,
     /// přičtení podílů v pořadí <paramref name="hr"/>, součet v pořadí klíčů, řazení sestupně podle váhy, shoda → nižší id), bitově stejný výsledek.
     /// </summary>
-    private List<(int id, double v)> Zastupci(double x, double y, int ip, List<(int id, double podil)> hr)
+    private List<(int id, double v)> Zastupci(double x, double y, int ip, List<(int id, double podil)> hr, List<(int id, double v)> o)
     {
+        o.Clear();
         var tb = _tab[ip]; int n = tb.Id.Length;
         Span<double> v = n <= 128 ? stackalloc double[n] : new double[n];
         for (int s = 0; s < n; s++)
@@ -90,7 +95,7 @@ public sealed class VrstvySloupce
             poradi[j] = s;
         }
         int nmax = Math.Max(1, _s.P.Zastupcu), m = Math.Min(n, nmax);
-        var o = new List<(int id, double v)>(m); double s2 = 0.0;
+        double s2 = 0.0;
         for (int q = 0; q < m; q++) { int s = poradi[q]; if (w[s] < 0.06) continue; o.Add((tb.Id[s], w[s])); s2 += w[s]; }
         if (o.Count == 0 && m > 0) { int s = poradi[0]; o.Add((tb.Id[s], w[s])); s2 = w[s]; }
         if (s2 > 0.0) for (int i = 0; i < o.Count; i++) o[i] = (o[i].id, o[i].v / s2);
@@ -143,12 +148,13 @@ public sealed class VrstvySloupce
         double hgt = Gd.Maxf(zTvar, 0.25), maxT = 0.25 * hgt;
         var pp = _s.P; Span<double> pod = stackalloc double[4] { pp.PasmoSpodek, pp.PasmoKrystalinikum, pp.PasmoSedimenty, pp.PasmoSvrchni }; double ps = 0.0; foreach (var v in pod) ps += v;
         if (ps <= 0.0) ps = 1.0;
-        var hrMap = _s.Horniny.Horniny(x, y, w);
-        var vrstvy = new List<Vrstva>();
+        var hrMap = t_hr ??= new(); _s.Horniny.HorninyDo(x, y, w, hrMap);
+        var zast = t_zast ??= new();
+        var vrstvy = new List<Vrstva>(16);
         for (int i = 0; i < 4; i++)
         {
             double bandH = hgt * pod[i] / ps;
-            foreach (var e in reference ? ZastupciReference(x, y, i, hrMap) : Zastupci(x, y, i, hrMap))
+            foreach (var e in reference ? ZastupciReference(x, y, i, hrMap) : Zastupci(x, y, i, hrMap, zast))
             {
                 double th = bandH * e.v;
                 if (th < MinT * 0.5) continue;
@@ -173,7 +179,7 @@ public sealed class VrstvySloupce
         SlucTenke(vrstvy);
         double sila = _m.Sila(x, y);
         if (sila > 0.0) { MinceZvedni(vrstvy, zTvar, sila); SlucTenke(vrstvy); }
-        var o = new List<Hranice>(); double z = 0.0;
+        var o = new List<Hranice>(vrstvy.Count); double z = 0.0;
         foreach (var v in vrstvy)
         {
             double z0 = z, z1 = z + v.Thick; z = z1;

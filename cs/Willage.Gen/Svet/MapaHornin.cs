@@ -72,6 +72,18 @@ public sealed class MapaHornin
     /// <summary>[(id, podil)] seřazené sestupně (shoda → nižší id).</summary>
     public List<(int id, double podil)> Horniny(double x, double y, double[] w)
     {
+        var res = new List<(int id, double podil)>();
+        HorninyDo(x, y, w, res);
+        return res;
+    }
+
+    [ThreadStatic] private static (int k, double v)[]? t_arr;
+
+    /// <summary>Jako <see cref="Horniny"/>, ale výsledek zapíše do <paramref name="cil"/> (vyprázdní ho); bez alokací kromě prvního volání ve vlákně.
+    /// Řazení je úplné uspořádání (id jsou unikátní), takže výsledek nezávisí na řadicím algoritmu a je bitově stejný.</summary>
+    public void HorninyDo(double x, double y, double[] w, List<(int id, double podil)> cil)
+    {
+        cil.Clear();
         var hb = _p.HorninyBiomu;
         if (_maxId < 0) { int mx = 0; foreach (var z in hb) foreach (var id in z) if (id > mx) mx = id; _maxId = mx; }
         long ci = Gd.Floori(x / S) + 2, cj = Gd.Floori(y / S) + 2;
@@ -106,12 +118,11 @@ public sealed class MapaHornin
                 o += z.Length;
             }
         }
-        var arr = new (int k, double v)[nid];
+        var arr = t_arr; if (arr is null || arr.Length < nid) { arr = new (int k, double v)[Math.Max(nid, 32)]; t_arr = arr; }
         for (int s = 0; s < nid; s++) { arr[s] = (ids[s], val[s]); slot[ids[s]] = -1; }
-        Array.Sort(arr, Poradi);
-        var res = new List<(int id, double podil)>(nid);
-        foreach (var e in arr) res.Add((e.k, e.v));
-        return res;
+        arr.AsSpan(0, nid).Sort(Poradi);
+        if (cil.Capacity < nid) cil.Capacity = nid;
+        for (int s = 0; s < nid; s++) cil.Add((arr[s].k, arr[s].v));
     }
 }
 
