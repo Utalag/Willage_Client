@@ -81,3 +81,8 @@ bez sestavení celého zásobníku sloupce, změna kontraktu zásobníku) nebo n
 ### PC
 Potvrzení na Janově PC zatím chybí. Běh na PC (worktree `wt-pomer`, 33 standardních + 15 vybraných bloků) se spustil v pozadí ještě předtím, než Jan
 odešel od PC. Výsledky ani odstranění `wt-pomer` se kvůli neschváleným kartám nepřečetly → zbývá jako krok (log `C:\dev\Willage_Client\wt-pomer\pc-pomer.log`).
+
+### Rozhodnutí Jana (t1079u, 2026-11-28 21:49 Europe/Prague)
+Limit ×1,5 u bloků se šikmým kontaktem **zatím nechat** – zapsáno jako místo k optimalizaci (deník, blok C, skupina 7 Výkon, „GEO2 U4“):
+×1,4–2,6 na vybraných blocích, sopka seed 7 (2048,1920) ~×4, příčina nové volání `Hranice` v každém sloupci na šikmém kontaktu (q′ v sousedním sloupci).
+Kandidáti: jednohloubkový dotaz na materiál (změna kontraktu, rozhodne Jan) nebo méně volání `Pred`. Neimplementuje se.

@@ -29,3 +29,7 @@ Riziko: výkon vody (kontext bloku ~1 s na 8 vláknech); změří se na testech 
 
 ## Výsledky
 (doplní se)
+
+### Schválení (Jan t1079u, 2026-11-28 21:49 Europe/Prague)
+Nové otisky vody GEO2 schváleny: klima zap `377a8210f82c856a` → `3abcfd77033fac85`, klima vyp `8e239a68c6d01be0` → `c1edae4660ab7e4d`.
+Pokračování (náhled M3, izolace na GEO2, závislosti na GEO1) na větvi `geo2-k7-nahledy`.
