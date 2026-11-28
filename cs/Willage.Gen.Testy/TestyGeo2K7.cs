@@ -23,7 +23,7 @@ public static class TestyGeo2K7
         foreach (var (seed, bx, by, popis) in new[] { (7, 1664, 1728, "kontakt (pomalý blok)"), (7, 2048, 1920, "sopka"), (100, 1024, 1024, "běžný") })
         {
             var geo = new GeoVrstvy(new SvetFn(new ParametrySveta { Seed = seed }, d), d);
-            var r = KompilatorChronologie.Kompiluj(UdalostiJson.Nacti(json), kat, new TovarnaE84(geo, indexBloku: true), MoznostiKompilace.Vychozi);
+            var r = KompilatorChronologie.Kompiluj(UdalostiJson.Nacti(json), kat, new TovarnaE84(geo), MoznostiKompilace.Vychozi);
             var lk = KontextBloku.Liny(r.Chronologie!);
             var sw = Stopwatch.StartNew();
             var (kb, _) = KontextBlokuE84.Sestav(geo, kat, json, OblastBloku.Ctverec(bx, by, 128), null, 0);

@@ -10,7 +10,7 @@ namespace Willage.Gen.Testy;
 
 /// <summary>
 /// GEO2 K1b: kontaktní pásmo 2.5 na syntetických plochách (rovina vodorovná / šikmá, koule), modulace, strana,
-/// hostitel_okoli prefixem, validace ploch; adaptéry staré cesty (VrstvySloupce, E84, sopky) a chyba d̃ na skutečných hranicích.
+/// hostitel_okoli prefixem, validace ploch; adaptéry zásobníku, těles a sopek (VrstvySloupce, E84, sopky) a chyba d̃ na skutečných hranicích.
 /// Srovnání celého bloku 128 m se starou cestou je zvlášť (<c>--jen=GEO2B</c>, <see cref="Blok"/>).
 /// </summary>
 public static class TestyGeo2K1b
@@ -221,7 +221,7 @@ public static class TestyGeo2K1b
         T.Je(a.SequenceEqual(b), "8 vláken = 1 vlákno (paměť uzlů je čistá funkce)");
     }
 
-    // ---------- skutečný svět: adaptéry staré cesty ----------
+    // ---------- skutečný svět: adaptéry zásobníku, těles a sopek ----------
     internal static (ChronologieGeo2 c, VysledekKompilace r, TovarnaE84 t) E84(GeologieCs g, KatalogGeo2 kat, DataSveta d, double krok = 0.5, string? jen = null)
     {
         var json = SadaE84.Json(d);
@@ -235,12 +235,13 @@ public static class TestyGeo2K1b
         }
         var t = new TovarnaE84(g.Geo);
         var r = KompilatorChronologie.Kompiluj(UdalostiJson.Nacti(json), kat, t, new MoznostiKompilace(krok));
+        if (r.Ok) KontextBloku.Liny(r.Chronologie!); // líný index těles (jediná cesta od smazání GEO1)
         return (r.Chronologie!, r, t);
     }
 
     private static void Adaptery(KatalogGeo2 kat, DataSveta d)
     {
-        T.Sekce("GEO2 K1b: adaptéry VrstvySloupce / E84 / sopky (jen čtení staré cesty)");
+        T.Sekce("GEO2 K1b: adaptéry VrstvySloupce / E84 / sopky (zásobník vrstev a nitro sopek)");
         var g = new GeologieCs(new ParametrySveta(), d);
         var (c, r, _) = E84(g, kat, d);
         T.Je(r.Ok, $"sada E84 v GEO2 (8 událostí z utvary_hostitele.json) se zkompiluje ({string.Join("; ", r.Zprava.Chyby)})");
@@ -250,10 +251,10 @@ public static class TestyGeo2K1b
         for (int i = 0; i < 6; i++)
         {
             double x = 13.37 + 41.3 * i, y = -7.9 + 29.1 * i;
-            var old = g.Geo.VyplnSloupecRezim(x, y, 0.25, 128, GeoVrstvy.RezimSloupce.JenVrstvy);
-            for (int iz = 0; iz < old.Length; iz++) { n++; if ((byte)cz.Bod(x, y, (iz + 0.5) * 0.25).Material == old[iz]) shod++; }
+            var hr = g.Geo.Hranice(x, y); double zPov = g.Svet.VyskaW(x, y, g.Svet.Vahy(x, y));
+            for (int iz = 0; iz < 512; iz++) { n++; double z = (iz + 0.5) * 0.25; int ocek = z > zPov ? 0 : VrstvySloupce.VrstvaMat(z, hr); if (cz.Bod(x, y, z).Material == ocek) shod++; }
         }
-        T.Je(shod == n, $"jen zásobník = stará cesta „jen vrstvy“ bitově ({shod}/{n} buněk)");
+        T.Je(shod == n, $"jen zásobník = materiál vrstvy zásobníku (VrstvySloupce.VrstvaMat) bitově ({shod}/{n} buněk)");
         // zásobník + sopka = stará cesta bez útvarů: sopka ≥ 0 ? sopka : vrstva
         var sopky = g.Svet.Sopky.Seznam;
         T.Je(sopky.Count > 0, $"svět má sopky ({sopky.Count})");
@@ -275,7 +276,7 @@ public static class TestyGeo2K1b
                     if (cs.Bod(x, y, z).Material == ocek) s2++;
                 }
             }
-            T.Je(s2 == n2 && vNitru > 0, $"zásobník + sopka = stará skladba sopka ≥ 0 ? sopka : vrstva ({s2}/{n2}, v nitru {vNitru})");
+            T.Je(s2 == n2 && vNitru > 0, $"zásobník + sopka = skladba sopka ≥ 0 ? sopka : vrstva ({s2}/{n2}, v nitru {vNitru})");
         }
     }
 
@@ -310,64 +311,5 @@ public static class TestyGeo2K1b
             Console.WriteLine($"  g = {krok} m: |d̃ − d̃ref| medián {med:F3}, p99 {p99:F3}, max {mx:F3} m; jen jedna plocha v dosahu {jenJedna}; nespárovaných trojúhelníků {p.Nesparovanych}");
             T.Je(chyby.Count > 0, $"g = {krok} m změřeno ({chyby.Count} bodů)");
         }
-    }
-
-    // ---------- blok 128 m: GEO2 × stará cesta ----------
-    public static void Blok(string data, double ox, double oy, int vlaken, double krokXy = 1.0, double krokMrizky = 0.5)
-    {
-        T.Sekce($"GEO2 K1b: blok 128 × 128 m od ({ox}, {oy}), sloupce po {krokXy} m, z po 0,25 m, {vlaken} vláken, mřížka hranic {krokMrizky} m");
-        var d = DataSveta.Najdi(AppContext.BaseDirectory);
-        var kat = KatalogGeo2.ZeSouboru(Path.Combine(data, "materials-catalog-v1.json"));
-        var g0 = new GeologieCs(new ParametrySveta(), d);
-        int n = (int)Math.Round(128 / krokXy); const int nz = 512;
-        var stary = new byte[(long)n * n * nz]; var novy = new byte[stary.Length]; var typ = new byte[stary.Length];
-        var opt = new ParallelOptions { MaxDegreeOfParallelism = vlaken };
-        var sw = Stopwatch.StartNew();
-        Parallel.For(0, n, opt, () => g0.Klon(), (ix, _, g) =>
-        {
-            for (int iy = 0; iy < n; iy++)
-            {
-                var s = g.Geo.VyplnSloupec(ox + (ix + 0.5) * krokXy, oy + (iy + 0.5) * krokXy, 0.25, 128.0);
-                Array.Copy(s, 0, stary, ((long)ix * n + iy) * nz, nz);
-            }
-            return g;
-        }, _ => { });
-        double tStary = sw.Elapsed.TotalSeconds; sw.Restart();
-        long nesp = 0;
-        Parallel.For(0, n, opt, () => { var g = g0.Klon(); return (g, E84(g, kat, d, krokMrizky).c); }, (ix, _, st) =>
-        {
-            var (g, c) = st;
-            for (int iy = 0; iy < n; iy++)
-            {
-                double x = ox + (ix + 0.5) * krokXy, y = oy + (iy + 0.5) * krokXy, zPov = c.Povrch!(x, y);
-                long o = ((long)ix * n + iy) * nz;
-                for (int iz = 0; iz < nz; iz++)
-                {
-                    var b = c.BodPred(c.Udalosti.Count, x, y, (iz + 0.5) * 0.25, zPov);
-                    novy[o + iz] = (byte)b.Material; typ[o + iz] = (byte)b.Typ;
-                }
-            }
-            return st;
-        }, st => { var p = (PlochaVrstev)((KontaktniPasmo)st.c.Udalosti[1].Kontakt!).Plochy[0]; Interlocked.Add(ref nesp, p.Nesparovanych); });
-        double tNovy = sw.Elapsed.TotalSeconds;
-
-        long celkem = stary.Length, shoda = 0, pevnych = 0;
-        var rozdily = new Dictionary<(int s, int n), long>(); var pocS = new long[256]; var pocN = new long[256];
-        for (long i = 0; i < celkem; i++)
-        {
-            pocS[stary[i]]++; pocN[novy[i]]++;
-            if (stary[i] == novy[i]) shoda++;
-            else { var k = (stary[i], (int)novy[i]); rozdily[k] = rozdily.GetValueOrDefault(k) + 1; }
-            if (typ[i] == (byte)TypProstoru.Pevne) pevnych++;
-        }
-        string M(int id) => kat.PodleId(id)?.Klic ?? id.ToString();
-        Console.WriteLine($"  buněk {celkem:N0}, shoda {100.0 * shoda / celkem:F3} % ({celkem - shoda:N0} rozdílných), pevných v GEO2 {pevnych:N0}");
-        Console.WriteLine($"  čas: stará cesta {tStary:F1} s, GEO2 {tNovy:F1} s (×{tNovy / Math.Max(tStary, 1e-9):F1}); nespárovaných trojúhelníků {nesp:N0}");
-        foreach (int id in new[] { 42, 38, 8, 9, 21, 47, 0, 75 })
-            Console.WriteLine($"  {M(id),-16} stará {pocS[id],10:N0}   GEO2 {pocN[id],10:N0}");
-        Console.WriteLine("  největší rozdíly (stará → GEO2):");
-        foreach (var kv in rozdily.OrderByDescending(k => k.Value).Take(12))
-            Console.WriteLine($"    {M(kv.Key.s),-16} → {M(kv.Key.n),-16} {kv.Value,10:N0}");
-        T.Je(shoda > celkem * 0.9, $"blok: shoda > 90 % ({100.0 * shoda / celkem:F2} %)");
     }
 }

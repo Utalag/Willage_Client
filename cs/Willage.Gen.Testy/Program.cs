@@ -10,22 +10,6 @@ var pr = new Propustnost(kat);
 
 // G-5: rychlé ladění jedné sady (--jen=G5); plný běh bez argumentu.
 var jen = args.FirstOrDefault(a => a.StartsWith("--jen="))?[6..];
-if (jen == "GEO2B")
-{
-    // blok 128 m: GEO2 × stará cesta a výkon (není v celé sadě, trvá déle); --blok=ox,oy volitelně
-    var bo = args.FirstOrDefault(a => a.StartsWith("--blok="))?["--blok=".Length..].Split(',').Select(v => double.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray() ?? new[] { 0.0, 0.0 };
-    TestyGeo2K1b.Blok(data, bo[0], bo[1], Environment.ProcessorCount, bo.Length > 2 ? bo[2] : 1.0, bo.Length > 3 ? bo[3] : 0.5);
-    Console.WriteLine($"OK {T.Ok}, chyb {T.Chyb}");
-    return T.Chyb == 0 ? 0 : 1;
-}
-if (jen == "GEO2K3B")
-{
-    // blok 128 m: stará cesta × GEO2 před K3 × GEO2 K3, bitová shoda a výkon; --blok=ox,oy[,krokXy[,krokMrizky[,vlaken]]]
-    var bo = args.FirstOrDefault(a => a.StartsWith("--blok="))?["--blok=".Length..].Split(',').Select(v => double.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray() ?? new[] { 1024.0, 512.0 };
-    TestyGeo2K3.Blok(data, bo[0], bo[1], bo.Length > 4 ? (int)bo[4] : Environment.ProcessorCount, bo.Length > 2 ? bo[2] : 0.25, bo.Length > 3 ? bo[3] : 0.5);
-    Console.WriteLine($"OK {T.Ok}, chyb {T.Chyb}");
-    return T.Chyb == 0 ? 0 : 1;
-}
 if (jen == "GEO2K5B")
 {
     // blok 128 m: adaptivní × pevná mřížka hranic, výkon; --blok=ox,oy[,krokXy[,vlaken]]

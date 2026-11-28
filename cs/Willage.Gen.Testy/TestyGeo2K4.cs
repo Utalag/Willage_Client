@@ -506,16 +506,7 @@ public static class TestyGeo2K4
         var g0 = new GeologieCs(new ParametrySveta(), d);
         int n = (int)Math.Round(128 / krokXy), nz = (int)Math.Round(128 / krokZ);
         var opt = new ParallelOptions { MaxDegreeOfParallelism = vlaken };
-        bool sStarou = krokZ == 0.25; // stará cesta vyplňuje po 0,25 m
-        var stary = new byte[sStarou ? (long)n * n * nz : 0];
         var sw = Stopwatch.StartNew();
-        if (sStarou) Parallel.For(0, n, opt, () => g0.Klon(), (ix, _, g) =>
-        {
-            for (int iy = 0; iy < n; iy++)
-                Array.Copy(g.Geo.VyplnSloupec(ox + (ix + 0.5) * krokXy, oy + (iy + 0.5) * krokXy, 0.25, 128.0), 0, stary, ((long)ix * n + iy) * nz, nz);
-            return g;
-        }, _ => { });
-        double tStary = sw.Elapsed.TotalSeconds; sw.Restart();
         var (k, r) = KontextBlokuE84.Sestav(g0.Geo, kat, SadaE84.Json(d), OblastBloku.Ctverec(ox, oy, 128), new MoznostiKompilace(0.5), vlaken);
         double tKontext = sw.Elapsed.TotalSeconds;
         var a = new Vzorek[(long)n * n * nz]; var b = new Vzorek[a.Length];
@@ -542,11 +533,9 @@ public static class TestyGeo2K4
         Parallel.For(0, n * n, opt, i => { var l = new List<Beh>(); k.Behy(ox + (i / n + 0.5) * krokXy, oy + (i % n + 0.5) * krokXy, 128, l); beh[i] = l; });
         double tBehy = sw.Elapsed.TotalSeconds;
         for (int i = 0; i < n * n; i++) ul.Zapis(i, beh[i]);
-        long ruzne = 0, sStary3 = 0, sStary4 = 0; var prech = new Dictionary<(int, int), long>();
+        long ruzne = 0; var prech = new Dictionary<(int, int), long>();
         for (long i = 0; i < a.LongLength; i++)
         {
-            if (sStarou && stary[i] == (byte)a[i].Material) sStary3++;
-            if (sStarou && stary[i] == (byte)b[i].Material) sStary4++;
             if (a[i] == b[i]) continue;
             ruzne++; var kl = (a[i].Material, b[i].Material); prech[kl] = prech.GetValueOrDefault(kl) + 1;
         }
@@ -554,11 +543,11 @@ public static class TestyGeo2K4
         double c = a.LongLength;
         ulong OtiskBloku(Vzorek[] v) { ulong h = 14695981039346656037UL; for (int o = 0; o < v.Length; o += nz) h = unchecked((h ^ TestyGeo2K3.Otisk(v.AsSpan(o, nz))) * 1099511628211UL); return h; }
         Console.WriteLine($"  otisk celého bloku (po sloupcích): K3 {OtiskBloku(a):X16}, K4 {OtiskBloku(b):X16}");
-        Console.WriteLine($"  buněk {a.LongLength:N0}; K4 raster ≠ K3 Bod: {ruzne:N0} ({100.0 * ruzne / c:F4} %); shoda materiálu se starou cestou K3 {100.0 * sStary3 / c:F3} %, K4 {100.0 * sStary4 / c:F3} %");
+        Console.WriteLine($"  buněk {a.LongLength:N0}; K4 raster ≠ K3 Bod: {ruzne:N0} ({100.0 * ruzne / c:F4} %)");
         foreach (var kv in prech.OrderByDescending(q => q.Value).Take(6)) Console.WriteLine($"    {M(kv.Key.Item1),-16} → {M(kv.Key.Item2),-16} {kv.Value,8:N0}");
         Console.WriteLine($"  Bod na sloupec K4 {bodu / (double)(n * n):F1} (K3 {nz}); běhů {ul.Behu:N0} = {ul.Behu / (double)(n * n):F1} na sloupec, paleta {ul.Paleta}; uložení {ul.Bajtu / 1048576.0:F1} MiB proti hustým vzorkům {a.LongLength * Vzorek.Velikost / 1048576.0:F0} MiB");
         Console.WriteLine($"  V6 volání Hranice na sloupec: K3 {h3 / (double)(n * n):F2}, K4 {h4 / (double)(n * n):F2}");
-        Console.WriteLine($"  čas: stará cesta {tStary:F1} s; kontext {tKontext:F2} s; K3 Sloupec {tK3:F1} s; K4 běhy+raster {tK4:F1} s (×{tK4 / tK3:F2} proti K3); K4 jen běhy {tBehy:F1} s");
+        Console.WriteLine($"  čas: kontext {tKontext:F2} s; K3 Sloupec {tK3:F1} s; K4 běhy+raster {tK4:F1} s (×{tK4 / tK3:F2} proti K3); K4 jen běhy {tBehy:F1} s");
         T.Je(ruzne < c * 1e-3, "K4 raster se od K3 Bod liší v < 0,1 % buněk (tětivy < t_det)");
     }
 }

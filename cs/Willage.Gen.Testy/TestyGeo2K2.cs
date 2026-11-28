@@ -172,20 +172,17 @@ public static class TestyGeo2K2
         for (int i = 0; i < 20000 && sloupcu < 40; i++)
         {
             double x = rv.NextDouble() * 4096, y = rv.NextDouble() * 4096;
-            var stary = g.Geo.VyplnSloupec(x, y, 0.25, 128.0);
             double pov = g.Povrch(x, y); int kTop = Math.Min(nz - 1, (int)Math.Floor((pov - 1e-9) / 0.25));
-            bool maDutinu = false; for (int k = 0; k <= kTop; k++) if (stary[k] == 0 && (k + 0.5) * 0.25 <= pov) { maDutinu = true; break; }
+            vz.Sloupec(x, y, 0, 0.25, sl);
+            bool maDutinu = false; for (int k = 0; k <= kTop; k++) if (sl[k].Typ == TypProstoru.DutinaKras && (k + 0.5) * 0.25 <= pov) { maDutinu = true; break; }
             if (!maDutinu) continue;
             sloupcu++;
-            vz.Sloupec(x, y, 0, 0.25, sl);
             ProstorVody.DoSloupce(sl, mat, tr);
             for (int k = 0; k < nz; k++)
             {
                 double z = (k + 0.5) * 0.25;
-                // dnešní voda (ProfilSloupce): k > kTop vzduch, jinak materiál 0 = propustné (dutina), jinak hornina
-                var dnes = k > kTop ? TridaVody.Vzduch : stary[k] == 0 ? TridaVody.VolnyProstor : TridaVody.Hornina;
-                if (k <= kTop && z > pov) { horni++; continue; } // horní částečná buňka: dnes „dutina“, GEO2 vzduch (střed nad povrchem)
-                buněk++; if (dnes == tr[k]) shoda++;
+                if (k <= kTop && z > pov) { horni++; continue; } // horní částečná buňka: vzduch (střed nad povrchem)
+                buněk++;
                 if (sl[k].Typ == TypProstoru.DutinaKras) dutin++;
                 if ((z > pov) != (tr[k] == TridaVody.Vzduch) || sl[k].Typ == TypProstoru.Neurceno || (sl[k].Material == 0 && z <= pov && tr[k] != TridaVody.VolnyProstor)) chybaTypu++;
             }
@@ -193,7 +190,6 @@ public static class TestyGeo2K2
         Console.WriteLine($"  {sloupcu} sloupců s dutinou: buněk {buněk:N0}, krasových dutin GEO2 {dutin:N0}, shoda tříd s dnešní vodou {100.0 * shoda / Math.Max(buněk, 1):F3} %, horních částečných buněk {horni}");
         T.Je(sloupcu > 0 && dutin > 0 && horni > 0, $"nalezeny sloupce s krasovou dutinou (náhodně po světě, i se šikmým povrchem: {horni} horních částečných buněk)");
         T.Je(chybaTypu == 0, $"vzduch ⇔ nad povrchem, materiál 0 pod povrchem ⇒ volný prostor, žádné Neurceno – jen z Typ ({chybaTypu} chyb)");
-        T.Je(shoda >= buněk * 0.99, $"třídy buněk = dnešní voda v ≥ 99 % (rozdíl jen skarn × kras podle chronologie)");
 
         double bx = 1024 + 40.5, by = 512 + 40.5, bp = c.Povrch!(bx, by);
         var kr = new Krychle { X0 = bx - 2, X1 = bx + 2, Y0 = by - 2, Y1 = by + 2, Z0 = bp - 3, Z1 = bp + 5 };
