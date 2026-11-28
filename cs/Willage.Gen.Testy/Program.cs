@@ -54,6 +54,7 @@ if (jen == "GEO2V8L")
     return 0;
 }
 if (jen == "GEO2K7") return Willage.Gen.Testy.TestyGeo2K7.Spust(data);
+if (jen == "GEO2NAHLED") return Willage.Gen.Testy.TestyGeo2Nahled.Spust(args);
 if (jen == "GEO2POKRYTI")
 {
     // výběr bloků s velkým kontaktem: --seed=S [--vzorek=8] [--top=10]
