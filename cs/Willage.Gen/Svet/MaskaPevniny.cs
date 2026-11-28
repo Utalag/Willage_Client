@@ -96,15 +96,22 @@ public sealed class MaskaPevniny
 
     public double VzdalenostOdStartu(double x, double y) => Vzd(x, y, _sx, _sy);
 
-    public static double Per(double d, double per) { d %= per; if (d < 0) d += per; return Math.Min(d, per - d); }
+    /// <summary>Periodická vzdálenost. <c>fmod</c> jen pro |d| ≥ per: pro |d| &lt; per vrací fmod přesně d (i −0, NaN), takže výsledek je bitově stejný jako <see cref="PerReference"/>.</summary>
+    public static double Per(double d, double per) { if (!(Math.Abs(d) < per)) d %= per; if (d < 0) d += per; return Math.Min(d, per - d); }
+
+    /// <summary>Původní <see cref="Per"/> (vždy fmod); reference pro test bitové shody.</summary>
+    public static double PerReference(double d, double per) { d %= per; if (d < 0) d += per; return Math.Min(d, per - d); }
+
+    /// <summary>x mod per do [0, per) jako <c>x % per</c> (+ per pro záporné), fmod jen když |x| ≥ per (bitově stejné).</summary>
+    private static double ModP(double x, double per) { double r = Math.Abs(x) < per ? x : x % per; if (r < 0) r += per; return r; }
     private double Vzd(double ax, double ay, double bx, double by) { double dx = Per(ax - bx, _p.PlanetaXM), dy = Per(ay - by, _p.PlanetaYM); return Math.Sqrt(dx * dx + dy * dy); }
 
     /// <summary>Vzdálenost od pásu švu: pás = x mod Px &lt; RezervaSevuM (a totéž v y), uvnitř 0.</summary>
     public double DoSevu(double x, double y)
     {
         double W = _p.RezervaSevuM;
-        double xs = x % _p.PlanetaXM; if (xs < 0) xs += _p.PlanetaXM;
-        double ys = y % _p.PlanetaYM; if (ys < 0) ys += _p.PlanetaYM;
+        double xs = ModP(x, _p.PlanetaXM);
+        double ys = ModP(y, _p.PlanetaYM);
         double dx = xs < W ? 0 : Math.Min(xs - W, _p.PlanetaXM - xs), dy = ys < W ? 0 : Math.Min(ys - W, _p.PlanetaYM - ys);
         return Math.Min(dx, dy);
     }

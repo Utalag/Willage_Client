@@ -53,6 +53,7 @@ if (jen == "GEO2V8L")
     Willage.Gen.Testy.V8.V8Ladeni.Sloupec(data, bo[0], bo[1], bo[2], bo[3]);
     return 0;
 }
+if (jen == "GEO2ZBYTEK") return Willage.Gen.Testy.TestyGeo2Zbytek.Spust();
 if (jen == "GEO2HRBENCH")
 {
     // mikro-měření GeoVrstvy.Hranice (jednovláknově): --seed=7 --blok=x,y[,pocet]
