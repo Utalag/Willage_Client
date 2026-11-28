@@ -93,6 +93,34 @@ Na PC je zrychlení větší než na boxu (3,3× vs 1,65×): alokace (~130 GB na
 - Medián času sloupce není „patologický“: žádné jednotlivé extrémní sloupce (nejdražších 0,1 % = 2–3 % času, max ~16–26 ms) → hypotéza H1 (pár patologických sloupců) se **nepotvrdila**; H3 (rekurze `Useky` na kontakt) se neměřila zvlášť, náklad je dominantně `Hranice`, ne rekurze. H2 (počet `Bod`) se nepotvrdila: `Bod` na blok 2,6–5,7 M u rychlých i pomalých.
 - Surový profil `dotnet-trace` (sampling) byl na těchto datech špatně čitelný (vnitřní rámce zploštěné do `UNMANAGED_CODE_TIME`), proto se rozklad nákladů dělal čítači a mikro-měřením.
 
+## Dodatek 2: další bitově shodné zrychlení `GeoVrstvy.Hranice` (návrh bodu 1; kroky 2–3 zůstávají jen návrhy)
+
+**PROP (před měřením):** podle E8 je v jednom `Hranice` ~29 % výška terénu (dvakrát), ~12 % `MapaHornin.Horniny` a ~14 % alokací. Hypotézy: (S1) `VyskaW` a `VyskaTvar` sdílejí relief, šum masivu a sopky → jeden průchod, který vrátí obě výšky se stejným pořadím operací pro každou cestu; (S2) `Horniny` bez `OrderedMap`/LINQ; (S3) drobnosti (stackalloc menší, bez alokace `Podily`). Očekávání: `Hranice` z ~14 na ≤ 8–10 µs. Kritérium: reference (původní kód) × nový kód bitově (0 rozdílů), otisky bloků beze změny, `--jen=GEO2` OK 228, celá sada OK 752, výsledek V8 beze změny.
+
+### E11. Výsledky (`Hranice` na boxu, 1 vlákno, oblast seed 7 (1700,1750), 100–200 tis. volání, `--jen=GEO2HRBENCH`)
+| krok | commit | µs/volání | kB/volání |
+|---|---|---|---|
+| původně (E1) | – | 29,4 | 22,5 |
+| po E4–E5 (FNV, zástupci, předpona hashe) | bdfeea0 | ~14,6 | 6,3 |
+| S1 `SvetFn.VyskaPlnaATvar` (VyskaW + VyskaTvar v jednom průchodu) | 6272491 | 10,97 | ~6,3 |
+| S2 `MapaHornin.Horniny` bez OrderedMap/LINQ (tabulka id→pozice, `Array.Sort`) | 618e667 | 9,54 | 2,8 |
+| S3 stackalloc jen na potřebnou velikost, `Podily` bez alokace | 41ddafc | ~9,0 | 2,7 |
+Celkem `Hranice` 29,4 → ~9,0 µs (3,3×), alokace 22,5 → 2,7 kB (−88 %).
+**Bitová shoda:** `GeoVrstvy.Hranice` × `HraniceReference` (dvě samostatná volání původní cesty) 50 000 sloupců, `VyskaPlnaATvar` × `VyskaW`+`VyskaTvar` 200 000 bodů, `Horniny` × `HorninyReference` 200 000 bodů, `Hranice` × referenční zástupci 200 000 sloupců – všude 0 rozdílů. Otisky bloků (krok 0,5 m) beze změny: seed 7 (1664,1728) `EA7EE5D22E5DBA98`, seed 100 (3904,1344) `2F18B4AE92E6F18C`, seed 49 (1664,1728) `3C1D6022947DBDA1`. `--jen=GEO2` OK 228, celá sada OK 752, chyb 0. V8 výsledek (box i PC) beze změny: seed 7 (1664,1728) 51 412 různých, zlepšení 105, dle kontraktu 45 425, tolerance 5 882, otevřené 0; seed 100 (3904,1344) 547 628, 1 641 / 525 909 / 20 078, otevřené 0.
+**Čas bloku na boxu** (`--jen=GEO2POMALY`, krok 0,5 m, součet času sloupců, 8 vláken, šum ±10 %): seed 7 (1664,1728) 20,5 → ~15,7 s (původně 45,1), seed 100 (3904,1344) 14,6 → 10,6 s, seed 49 (1664,1728) 9,5 → 7,8 s. V8 krok 0,25 m, seed 7: 11,53 → 6,40 s „GEO2 sloupce“ (GEO1 3,58 s, poměr 1,8×); seed 100: 5,70 s (GEO1 3,26 s, 1,75×).
+
+### E12. PC (24 vláken; dočasný worktree `wt-mer` na 41ddafc, po měření odstraněn; `geo2-pomaly-blok-data/pc-casy.csv`)
+| seed, blok | GEO1 | GEO2 (původní 03b0dd4) | GEO2 po E9 (62a360e) | GEO2 po E11 (41ddafc) |
+|---|---|---|---|---|
+| 7, (1664,1728) | 3,26 / 2,97 s | 17,48 / 23,37 s | 5,30 / 7,12 s | **3,70 / 3,59 s** |
+| 100, (3904,1344) | 3,10 / 3,11 s | 14,59 s | 5,79 s | **3,69 / 3,60 s** |
+Poměr GEO2/GEO1 na PC: seed 7 1,13× a 1,21× (před E11 1,9–2,2×, původně 4,9–6,1×), seed 100 1,19× a 1,16× (před 1,7×, původně 3,3×). GEO1 má v těchto bězích 3,0–3,3 s (dřívější 3,55–4,41 s měla vyšší šum PC). Porovnání se starým `wt-pomaly` se nedělalo (nepotřeba, Jan 1073u).
+
+### E13. Co se dál nezrychlilo a proč (negativní / hranice bitové shody)
+- Rozklad zbývajících ~9 µs na volání (box, 1 vlákno): výška terénu (Vahy + `VyskaPlnaATvar`) ~4,1 µs (z toho `Maska.K` ~1,0 µs, reliéf ~0,5, šum masivu ~0,5, dva `Smin` s `Log`/`Exp` ~0,45); `Horniny` ~0,7; zástupci×4 ~1,9; zbytek (sloučení, mince, výstup) ~1,0. Zbývá hlavně `Math.Cos` v periodickém šumu a `Log`/`Exp` – jejich náhrada (tabulka, SIMD, jiný přibližný tvar) by změnila bity, proto se nedělala.
+- Mimo `Hranice` zůstává ~32 % času bloku (seed 7): `KontaktniPasmo.Nejblizsi` (2,2 M volání na blok) a `VNoise`; to je další kandidát (zatím neměřeno po složkách).
+- Profil `dotnet-trace` znovu nečitelný (62 % „ZeroMemory“ bylo chybné přiřazení rámců; skutečně šlo o nulování stacku 3 kB, odstraněno v S3 – zisk ~0,5 µs, ne 60 %).
+
 ## Závěr
 **Příčina:** v místech, kde skarnová kontaktní plocha zasahuje blok (seed 7, blok (1664,1728): 59 % sloupců; seed 100, (3904,1344): 32 %), `KontaktniPasmo.Plati` pro každý bod v pásmu vyhodnocuje „hostitele okolí“ v jiném sloupci q′, tj. celé `GeoVrstvy.Hranice` (výška terénu + mapa hornin + vrstvy, ~29 µs a 22,5 kB) – ~22 volání na sloupec místo 1. Čas bloku = počet volání × ~28 µs (7 bloků, 90 % času u nejhoršího). Proto je totéž místo rychlé v seedech, kde skarn není (seed 100 blok (1664,1728): 0 kontaktních sloupců), a pomalé tam, kde je.
 **Oprava (bitově shodná):** levnější `Hranice` (bez alokací slovníků a bytových polí, předpočtená předpona hashe) → −50 % času a −72 % alokací na volání; LRU paměť. Box: 45,1 → 20,5 s součtu (2,2×), PC: 17–23 → 5,3–7,1 s (3,3×).
