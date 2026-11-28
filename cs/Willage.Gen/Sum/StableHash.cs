@@ -21,6 +21,19 @@ public static class StableHash
 
     public static long Fnv1a64(string text)
     {
+        // ASCII: UTF-8 bajt = znak, bez alokace pole bajtů (stejný výsledek jako Fnv1a64Utf8); jinak původní cesta
+        ulong h = FnvOffset;
+        foreach (char c in text)
+        {
+            if (c >= 0x80) return Fnv1a64Utf8(text);
+            h = unchecked((h ^ c) * FnvPrime);
+        }
+        return (long)h;
+    }
+
+    /// <summary>Referenční cesta (původní): přes <c>Encoding.UTF8.GetBytes</c>; pro testy shody.</summary>
+    public static long Fnv1a64Utf8(string text)
+    {
         ulong h = FnvOffset;
         foreach (byte b in Encoding.UTF8.GetBytes(text)) h = unchecked((h ^ b) * FnvPrime);
         return (long)h;

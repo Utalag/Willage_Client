@@ -90,6 +90,15 @@ public static class TestyGeo2Pomaly
         for (int i = 0; i < pocet; i++) vrs += g.Geo.Hranice(xs[i], ys[i]).Count;
         double s = sw.Elapsed.TotalSeconds;
         Console.WriteLine($"- Hranice seed {seed}, oblast ({ox}, {oy}): {pocet} volání, {s * 1e6 / pocet:F2} µs/volání, {(GC.GetAllocatedBytesForCurrentThread() - a0) / (double)pocet / 1e3:F1} kB/volání, vrstev v průměru {vrs / (double)pocet:F1}");
+        // bitová shoda s referenční implementací (původní zástupci se slovníky)
+        long rozdilu = 0, kontrol = 0;
+        for (int i = 0; i < pocet; i++)
+        {
+            var w0 = g.Svet.Vahy(xs[i], ys[i]); double zt = g.Svet.VyskaTvar(xs[i], ys[i]), zp = g.Svet.VyskaW(xs[i], ys[i], w0);
+            var a = g.Geo.Vrstvy.Hranice(xs[i], ys[i], w0, zt, zp); var b = g.Geo.Vrstvy.HraniceReference(xs[i], ys[i], w0, zt, zp);
+            kontrol++; if (!a.SequenceEqual(b)) rozdilu++;
+        }
+        Console.WriteLine($"  shoda s referencí: {kontrol:N0} sloupců, různých {rozdilu}");
         var w = g.Svet.Vahy(xs[0], ys[0]); sw.Restart();
         for (int i = 0; i < pocet; i++) { g.Svet.Vahy(xs[i], ys[i]); } Console.WriteLine($"  Svet.Vahy {sw.Elapsed.TotalSeconds * 1e6 / pocet:F2} µs"); sw.Restart();
         double q = 0; for (int i = 0; i < pocet; i++) q += g.Svet.VyskaW(xs[i], ys[i], g.Svet.Vahy(xs[i], ys[i])); Console.WriteLine($"  Vahy+VyskaW {sw.Elapsed.TotalSeconds * 1e6 / pocet:F2} µs"); sw.Restart();

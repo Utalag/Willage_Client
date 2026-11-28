@@ -12,6 +12,16 @@ public sealed class VrstvySloupce
     private readonly SvetFn _s; private readonly KatalogHornin _k; private readonly SumHornin _sum; private readonly MinceE82 _m;
     private readonly List<Hornina>[] _pasmoHornin = new List<Hornina>[4];
 
+    /// <summary>Předpočtené pásmo pro <see cref="Zastupci"/>: unikátní id aktivních hornin v pořadí prvního výskytu, hornina s posledním výskytem id, okraje hladkého kroku.</summary>
+    private sealed class PasmoTab
+    {
+        public int[] Id = Array.Empty<int>();
+        public Hornina[] Posl = Array.Empty<Hornina>();
+        public double[] Hrana0 = Array.Empty<double>(), Hrana1 = Array.Empty<double>();
+        public int[] Slot = Array.Empty<int>(); // id → index (−1 = není v pásmu)
+    }
+    private readonly PasmoTab[] _tab = new PasmoTab[4];
+
     public VrstvySloupce(SvetFn s, KatalogHornin k, SumHornin sum, MinceE82 m)
     {
         _s = s; _k = k; _sum = sum; _m = m;
@@ -19,7 +29,23 @@ public sealed class VrstvySloupce
         {
             var p = Pasma[i];
             _pasmoHornin[i] = k.Horniny.Where(r => r.Idx >= p.idx0 && r.Idx <= p.idx1 && r.Kind is "layer" or "soil" or "seam").ToList();
+            _tab[i] = Postav(_pasmoHornin[i]);
         }
+    }
+
+    private static PasmoTab Postav(List<Hornina> horniny)
+    {
+        var ids = new List<int>(); var posl = new Dictionary<int, Hornina>();
+        foreach (var r in horniny) if (r.Active) { if (!posl.ContainsKey(r.Id)) ids.Add(r.Id); posl[r.Id] = r; }
+        int maxId = ids.Count == 0 ? 0 : ids.Max();
+        var t = new PasmoTab { Id = ids.ToArray(), Slot = Enumerable.Repeat(-1, maxId + 1).ToArray() };
+        t.Posl = new Hornina[ids.Count]; t.Hrana0 = new double[ids.Count]; t.Hrana1 = new double[ids.Count];
+        for (int s = 0; s < ids.Count; s++)
+        {
+            var r = posl[ids[s]]; t.Posl[s] = r; t.Slot[ids[s]] = s;
+            t.Hrana0[s] = 1.0 - r.Freq - 0.12; t.Hrana1[s] = 1.0 - r.Freq + 0.12;
+        }
+        return t;
     }
 
     private double[] Podily()
@@ -27,7 +53,52 @@ public sealed class VrstvySloupce
         var p = _s.P; return new[] { p.PasmoSpodek, p.PasmoKrystalinikum, p.PasmoSedimenty, p.PasmoSvrchni };
     }
 
+    /// <summary>
+    /// Zástupci pásma bez alokací slovníků: stejné pořadí operací jako <see cref="ZastupciReference"/> (váhy po klíčích v pořadí prvního výskytu,
+    /// přičtení podílů v pořadí <paramref name="hr"/>, součet v pořadí klíčů, řazení sestupně podle váhy, shoda → nižší id), bitově stejný výsledek.
+    /// </summary>
     private List<(int id, double v)> Zastupci(double x, double y, int ip, List<(int id, double podil)> hr)
+    {
+        var tb = _tab[ip]; int n = tb.Id.Length;
+        Span<double> v = n <= 128 ? stackalloc double[n] : new double[n];
+        for (int s = 0; s < n; s++)
+        {
+            var r = tb.Posl[s];
+            double pres = Gd.Smoothstep(tb.Hrana0[s], tb.Hrana1[s], _sum.Oktava("V1_PRES", r.Idx, x, y, 180.0));
+            double t = Gd.Lerpf(r.Thick0, r.Thick1, _sum.MocnostN01(r.Id, r.Idx, x, y));
+            v[s] = Gd.Maxf(t * pres, 0.0);
+        }
+        foreach (var e in hr)
+            if ((uint)e.id < (uint)tb.Slot.Length && tb.Slot[e.id] >= 0) { int s = tb.Slot[e.id]; v[s] = v[s] + e.podil * 2.0; }
+        double k = _s.P.KlimaKHorniny;
+        if (Math.Abs(k - 1.0) > 1e-12) for (int s = 0; s < n; s++) v[s] = Math.Pow(Gd.Maxf(v[s], 1e-12), k);
+        double suma = 0.0; for (int s = 0; s < n; s++) suma += v[s];
+        if (suma <= 1e-12) return ZastupciReference(x, y, ip, hr); // řídké: záložní hornina mimo aktivní
+        double jm = Gd.Maxf(suma, 1e-12);
+        // seřazení sestupně podle váhy, shoda → nižší id (úplné uspořádání, id jsou unikátní)
+        Span<int> poradi = n <= 128 ? stackalloc int[n] : new int[n];
+        Span<double> w = n <= 128 ? stackalloc double[n] : new double[n];
+        for (int s = 0; s < n; s++) w[s] = v[s] / jm;
+        for (int s = 0; s < n; s++)
+        {
+            int j = s;
+            while (j > 0)
+            {
+                int a = poradi[j - 1];
+                if (w[s] > w[a] || (w[s] == w[a] && tb.Id[s] < tb.Id[a])) { poradi[j] = a; j--; } else break;
+            }
+            poradi[j] = s;
+        }
+        int nmax = Math.Max(1, _s.P.Zastupcu), m = Math.Min(n, nmax);
+        var o = new List<(int id, double v)>(m); double s2 = 0.0;
+        for (int q = 0; q < m; q++) { int s = poradi[q]; if (w[s] < 0.06) continue; o.Add((tb.Id[s], w[s])); s2 += w[s]; }
+        if (o.Count == 0 && m > 0) { int s = poradi[0]; o.Add((tb.Id[s], w[s])); s2 = w[s]; }
+        if (s2 > 0.0) for (int i = 0; i < o.Count; i++) o[i] = (o[i].id, o[i].v / s2);
+        return o;
+    }
+
+    /// <summary>Původní implementace (slovníky, <see cref="OrderedMap"/>); reference pro test bitové shody a řídký případ nulového součtu.</summary>
+    private List<(int id, double v)> ZastupciReference(double x, double y, int ip, List<(int id, double podil)> hr)
     {
         var vahy = new OrderedMap(); var band = new HashSet<int>();
         foreach (var r in _pasmoHornin[ip]) if (r.Active) { if (!band.Contains(r.Id)) band.Add(r.Id); vahy.Set(r.Id, 0); }
@@ -62,7 +133,12 @@ public sealed class VrstvySloupce
     }
 
     /// <summary>geo_vrstvy.gd::hranice (z tvaru a skutečného povrchu); mince se uplatní silou 0–1.</summary>
-    public List<Hranice> Hranice(double x, double y, double[] w, double zTvar, double zPov)
+    public List<Hranice> Hranice(double x, double y, double[] w, double zTvar, double zPov) => HraniceImpl(x, y, w, zTvar, zPov, false);
+
+    /// <summary>Referenční <see cref="Hranice"/> s původními zástupci (slovníky) pro test bitové shody; ne pro běžné použití.</summary>
+    public List<Hranice> HraniceReference(double x, double y, double[] w, double zTvar, double zPov) => HraniceImpl(x, y, w, zTvar, zPov, true);
+
+    private List<Hranice> HraniceImpl(double x, double y, double[] w, double zTvar, double zPov, bool reference)
     {
         double hgt = Gd.Maxf(zTvar, 0.25), maxT = 0.25 * hgt;
         var pod = Podily(); double ps = 0.0; foreach (var v in pod) ps += v;
@@ -72,7 +148,7 @@ public sealed class VrstvySloupce
         for (int i = 0; i < 4; i++)
         {
             double bandH = hgt * pod[i] / ps;
-            foreach (var e in Zastupci(x, y, i, hrMap))
+            foreach (var e in reference ? ZastupciReference(x, y, i, hrMap) : Zastupci(x, y, i, hrMap))
             {
                 double th = bandH * e.v;
                 if (th < MinT * 0.5) continue;
