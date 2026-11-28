@@ -64,7 +64,7 @@ public sealed class VrstvySloupce
         for (int s = 0; s < n; s++)
         {
             var r = tb.Posl[s];
-            double pres = Gd.Smoothstep(tb.Hrana0[s], tb.Hrana1[s], _sum.Oktava("V1_PRES", r.Idx, x, y, 180.0));
+            double pres = Gd.Smoothstep(tb.Hrana0[s], tb.Hrana1[s], _sum.Pritomnost(r.Idx, x, y));
             double t = Gd.Lerpf(r.Thick0, r.Thick1, _sum.MocnostN01(r.Id, r.Idx, x, y));
             v[s] = Gd.Maxf(t * pres, 0.0);
         }

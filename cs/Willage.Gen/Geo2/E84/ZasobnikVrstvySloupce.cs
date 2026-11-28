@@ -17,8 +17,9 @@ public sealed class ZasobnikVrstvySloupce : ITvarZasobnikuSHranicemi, IIntervaly
         public ZasobnikVrstvySloupce? Vlastnik;
         public readonly double[] Cx = new double[N], Cy = new double[N];
         public readonly List<Hranice>[] Hr = new List<Hranice>[N];
-        public int Dalsi;
-        public void Pro(ZasobnikVrstvySloupce z) { Vlastnik = z; Array.Fill(Cx, double.NaN); Array.Fill(Cy, double.NaN); Dalsi = 0; }
+        public readonly long[] Pouzito = new long[N];
+        public long Hodiny;
+        public void Pro(ZasobnikVrstvySloupce z) { Vlastnik = z; Array.Fill(Cx, double.NaN); Array.Fill(Cy, double.NaN); Array.Clear(Pouzito); Hodiny = 0; }
     }
     [ThreadStatic] private static Kes? t_kes;
     private long _hranic;
@@ -35,11 +36,12 @@ public sealed class ZasobnikVrstvySloupce : ITvarZasobnikuSHranicemi, IIntervaly
         var k = t_kes ??= new Kes();
         if (!ReferenceEquals(k.Vlastnik, this)) k.Pro(this);
         DiagDotazy++;
-        for (int i = 0; i < N; i++) if (k.Cx[i] == x && k.Cy[i] == y) return k.Hr[i];
-        int d = k.Dalsi; k.Dalsi = (d + 1) % N;
+        for (int i = 0; i < N; i++) if (k.Cx[i] == x && k.Cy[i] == y) { k.Pouzito[i] = ++k.Hodiny; return k.Hr[i]; }
+        // nejdéle nepoužitý záznam (LRU): vlastní sloupec bodu se používá pořád, q′ kontaktu jsou jednorázové, takže se nevytlačí
+        int d = 0; for (int i = 1; i < N; i++) if (k.Pouzito[i] < k.Pouzito[d]) d = i;
         if (DiagCas) { long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); k.Hr[d] = _g.Hranice(x, y); DiagTiku += System.Diagnostics.Stopwatch.GetTimestamp() - t0; }
         else k.Hr[d] = _g.Hranice(x, y);
-        k.Cx[d] = x; k.Cy[d] = y; DiagHranic++;
+        k.Cx[d] = x; k.Cy[d] = y; k.Pouzito[d] = ++k.Hodiny; DiagHranic++;
         _hranic++;
         return k.Hr[d];
     }

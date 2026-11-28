@@ -99,9 +99,26 @@ public static class TestyGeo2Pomaly
             kontrol++; if (!a.SequenceEqual(b)) rozdilu++;
         }
         Console.WriteLine($"  shoda s referencí: {kontrol:N0} sloupců, různých {rozdilu}");
+        // šum: nové cesty (předpočtená předpona, FNV bez alokace) × původní (řetězce)
+        var d0 = DataSveta.Najdi(AppContext.BaseDirectory); var hs = new Willage.Gen.Svet.HashSveta(seed); var sh = new Willage.Gen.Geologie.SumHornin(hs, true, d0);
+        long sk = 0, sr = 0; var rr = new Random(7);
+        for (int i = 0; i < 20000; i++)
+        {
+            double x = ox + rr.NextDouble() * 5000 - 2500, y = oy + rr.NextDouble() * 5000 - 2500; int id = rr.Next(0, 60); long k = rr.Next(0, 60);
+            sk += 2; if (sh.Pritomnost(k, x, y) != sh.Oktava("V1_PRES", k, x, y, 180.0)) sr++;
+            var pp = sh.Parametry(id); double n = sh.Fbm("V1_THICK", k, x, y, pp.MeritkoM, pp.Oktavy, pp.Persistence); if (pp.Amplituda < 1.0) n = 0.5 + (n - 0.5) * pp.Amplituda;
+            if (sh.MocnostN01(id, k, x, y) != n) sr++;
+        }
+        long fk = 0, fr = 0; foreach (var sx in new[] { "V1_PRES", "V1_THICK", "V1_THICK_O3", "", "č", "V1_ŘEŠ", "a😀b" }) { fk++; if (Willage.Gen.Sum.StableHash.Fnv1a64(sx) != Willage.Gen.Sum.StableHash.Fnv1a64Utf8(sx)) fr++; }
+        for (int i = 0; i < 20000; i++) { var sy = $"V1_{rr.Next()}_O{i}"; fk++; if (Willage.Gen.Sum.StableHash.Fnv1a64(sy) != Willage.Gen.Sum.StableHash.Fnv1a64Utf8(sy)) fr++; }
+        Console.WriteLine($"  shoda šumu (Pritomnost, MocnostN01 × původní řetězcová cesta): {sk + 20000:N0} porovnání, různých {sr}; FNV bez alokace × UTF8: {fk:N0}, různých {fr}");
         var w = g.Svet.Vahy(xs[0], ys[0]); sw.Restart();
         for (int i = 0; i < pocet; i++) { g.Svet.Vahy(xs[i], ys[i]); } Console.WriteLine($"  Svet.Vahy {sw.Elapsed.TotalSeconds * 1e6 / pocet:F2} µs"); sw.Restart();
         double q = 0; for (int i = 0; i < pocet; i++) q += g.Svet.VyskaW(xs[i], ys[i], g.Svet.Vahy(xs[i], ys[i])); Console.WriteLine($"  Vahy+VyskaW {sw.Elapsed.TotalSeconds * 1e6 / pocet:F2} µs"); sw.Restart();
+        { long al = GC.GetAllocatedBytesForCurrentThread(); sw.Restart(); int nn = 0;
+          for (int i = 0; i < pocet; i++) { var ww = g.Svet.Vahy(xs[i], ys[i]); nn += g.Svet.Horniny.Horniny(xs[i], ys[i], ww).Count; }
+          Console.WriteLine($"  Vahy+Horniny (MapaHornin) {sw.Elapsed.TotalSeconds * 1e6 / pocet:F2} µs, {(GC.GetAllocatedBytesForCurrentThread() - al) / (double)pocet / 1e3:F1} kB"); }
+        sw.Restart();
         for (int i = 0; i < pocet; i++) q += g.Svet.VyskaTvar(xs[i], ys[i]); Console.WriteLine($"  VyskaTvar {sw.Elapsed.TotalSeconds * 1e6 / pocet:F2} µs ({q:F0})");
     }
 
