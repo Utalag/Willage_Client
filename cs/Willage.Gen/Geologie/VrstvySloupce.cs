@@ -70,6 +70,8 @@ public sealed class VrstvySloupce
         {
             var r = tb.Posl[s];
             double pres = Gd.Smoothstep(tb.Hrana0[s], tb.Hrana1[s], _sum.Pritomnost(r.Idx, x, y));
+            // pres == 0 → t·pres je ±0 nebo NaN (t nekonečné/NaN) a Maxf(·, 0.0) vrátí v obou případech přesně +0.0 → mocnost se nemusí počítat (bitově stejné)
+            if (pres == 0.0) { v[s] = 0.0; continue; }
             double t = Gd.Lerpf(r.Thick0, r.Thick1, _sum.MocnostN01(r.Id, r.Idx, x, y));
             v[s] = Gd.Maxf(t * pres, 0.0);
         }
