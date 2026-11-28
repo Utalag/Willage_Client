@@ -27,7 +27,7 @@ Stav: C1–C6 hotovo na větvi `geo2-bez-geo1` (z `geo2-k7-nahledy`), `main` ned
 
 ### Testy
 - Celá sada: **OK 747, chyb 0** (~2,5 min). `--jen=GEO2`: OK 224, chyb 0 (dříve 228 před smazáním srovnání V8/K1b–K4). Sestavení Testy, Api, Nastroje: 0 chyb, 0 varování.
-- Negativní/nepříjemné: (1) po smazání `TvarE84` selhal jeden test v K3 (`oprava čočky přidá buňky čočky`) – počítal s cestou „před K3“, tedy s GEO1; srovnání smazáno podle rozhodnutí 4, V7 (determinismus vláken) a V6 (uzly plochy) zůstaly. (2) Godot testy (`JadroTest`, `NahledyTest`, `NahledyM4M6Test`, `PohledRezu`) na boxu neběží – čekají na PC.
+- Negativní/nepříjemné: (1) po smazání `TvarE84` selhal jeden test v K3 (`oprava čočky přidá buňky čočky`) – počítal s cestou „před K3“, tedy s GEO1; srovnání smazáno podle rozhodnutí 4, V7 (determinismus vláken) a V6 (uzly plochy) zůstaly. (2) Na Windows G-2 kontrola schématu padala, protože `JsonSerializer` psal CRLF; oprava `JsonSerializerOptions.NewLine = "\n"` (f54cadf).
 
 ### Co bylo smazáno
 - `OtiskKrok3`: místo GEO1 čte GEO2 (`GeologieCs.Sloupec`, krok 0,25 m).
@@ -53,3 +53,29 @@ Stav: C1–C6 hotovo na větvi `geo2-bez-geo1` (z `geo2-k7-nahledy`), `main` ned
 
 ### Návrh pro tag
 `geo1-final` patří na **614c561** (poslední commit `geo2-k7-nahledy`, ještě s kódem GEO1). Tag čeká na Janův pokyn.
+
+### PC (t1081u, 28.–29. 11. 2026, Europe/Prague)
+Worktree `wt-pomer` odstraněn (log přečten, build-server vypnut, `git worktree remove --force`, prune). PC je na `geo2-bez-geo1` (f54cadf), bez dalších worktree.
+
+**Sada C# (f54cadf):** sestavení 0 chyb; `--jen=GEO2` OK 224 / 0; `--jen=GEO2REGRESE` OK 9 / 0; celá sada nejprve 746 / 1 (G-2 schéma, CRLF na Windows), po f54cadf **OK 747, chyb 0** (~1 min 45 s). `schema --kontrola` souhlasí, SHA256 `60695f3ab5e0247e`.
+
+**Godot 4.7.2 mono headless** (po `dotnet build` `WillagePrototyp.csproj`; otisky vody už byly `3abcfd77033fac85`, mapa `800d420bb00047de`, klima `cb11da8d141a2a5e`, 86 vodníků — není potřeba měnit očekávané hodnoty):
+- `JadroTest.tscn`: **OK 12, chyb 0**
+- `NahledyTest.tscn`: **OK 17, chyb 0**
+- `NahledyM4M6Test.tscn`: **OK 21, chyb 0**
+Vizuální kontrola `PohledRezu` zůstává na Janovi (scéna `res://nastroje/GeneratorSveta.tscn`, modul M3, přepínač izolace řezu v okně — ne DevPanel).
+
+**Poměr GEO2/GEO1 na PC:**
+- Log `wt-pomer/pc-pomer.log` (start 28. 11. 2026 20:34 Europe/Prague) je z commitu **4930db9** (výběr pokrytí), 11 commitů před `geo2-k7-nahledy` (614c561). 33 standardních bloků (3 seedy): medián **0,70×**, 30 ≤ ×1,5, 3 nad ×1,5 — (2048, 1024) 1,78×, (1856, 1024) 2,06×, (3904, 1344) 1,58×. Vybraných 10 z 15 (seedy 49 a 7, seed 100 v logu chybí, běh bez koncového času): medián 1,72×, 6 nad ×1,5, nejhorší seed 7 (2048, 1920) 2,35×.
+- Potvrzení vzorku na **614c561** (dočasný worktree, pak odstraněn), 29. 11. 2026 00:20–00:21 Europe/Prague:
+
+| seed | blok | GEO1 | GEO2 | poměr | v logu 4930db9 |
+|---|---|---|---|---|---|
+| 49 | 1024, 512 | 2,56 s | 1,16 s | 0,45× | 0,56× |
+| 7 | 2048, 1024 | 2,69 s | 3,05 s | 1,13× | 1,78× |
+| 7 | 1856, 1024 | 2,38 s | 3,97 s | 1,67× | 2,06× |
+| 7 | 2048, 1920 | 2,67 s | 5,20 s | 1,95× | 2,35× |
+| 49 | 1216, 2304 | 2,96 s | 5,77 s | 1,95× | 1,80× |
+| 49 | 1920, 5888 | 3,18 s | 1,72 s | 0,54× | 0,56× |
+
+Limit ×1,5 u šikmého kontaktu zůstává odložený (t1079u, deník C.7 U4).
