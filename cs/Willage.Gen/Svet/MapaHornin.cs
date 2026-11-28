@@ -31,8 +31,8 @@ public sealed class MapaHornin
         }
     }
 
-    /// <summary>[(id, podíl)] seřazené sestupně (shoda → nižší id).</summary>
-    public List<(int id, double podil)> Horniny(double x, double y, double[] w)
+    /// <summary>Původní implementace (OrderedMap, seznamy, LINQ); reference pro test bitové shody s <see cref="Horniny"/>.</summary>
+    public List<(int id, double podil)> HorninyReference(double x, double y, double[] w)
     {
         var hb = _p.HorninyBiomu;
         long ci = Gd.Floori(x / S) + 2, cj = Gd.Floori(y / S) + 2;
@@ -63,6 +63,54 @@ public sealed class MapaHornin
         var arr = konc.Polozky();
         arr.Sort((a, b) => a.v > b.v || (a.v == b.v && a.k < b.k) ? -1 : (b.v > a.v || (a.v == b.v && b.k < a.k) ? 1 : 0));
         return arr.Select(e => (e.k, e.v)).ToList();
+    }
+
+    private int _maxId = -1;
+    [ThreadStatic] private static int[]? t_slot;
+    private static readonly Comparison<(int k, double v)> Poradi = (a, b) => a.v > b.v || (a.v == b.v && a.k < b.k) ? -1 : (b.v > a.v || (a.v == b.v && b.k < a.k) ? 1 : 0);
+
+    /// <summary>[(id, podil)] seřazené sestupně (shoda → nižší id).</summary>
+    public List<(int id, double podil)> Horniny(double x, double y, double[] w)
+    {
+        var hb = _p.HorninyBiomu;
+        if (_maxId < 0) { int mx = 0; foreach (var z in hb) foreach (var id in z) if (id > mx) mx = id; _maxId = mx; }
+        long ci = Gd.Floori(x / S) + 2, cj = Gd.Floori(y / S) + 2;
+        Span<long> ks = stackalloc long[25]; Span<double> wp = stackalloc double[25]; int nk = 0; double dmin = 1e30;
+        for (long a = ci - 2; a < ci + 3; a++)
+        for (long b = cj - 2; b < cj + 3; b++)
+        {
+            if (a < 0 || b < 0 || a >= N || b >= N) continue;
+            long k = a * N + b;
+            double d = Math.Sqrt((x - _x[k]) * (x - _x[k]) + (y - _y[k]) * (y - _y[k]));
+            ks[nk] = k; wp[nk] = d; nk++; dmin = Gd.Minf(dmin, d);
+        }
+        double sw = 0.0;
+        for (int n = 0; n < nk; n++) { double q = Gd.Maxf(0.0, 1.0 - (wp[n] - dmin) / B); wp[n] = q * q; sw += q * q; }
+        // součty podle id v pořadí prvního vložení (jako OrderedMap): tabulka id → pozice, ThreadStatic
+        var slot = t_slot; if (slot is null || slot.Length <= _maxId) { slot = new int[_maxId + 1]; Array.Fill(slot, -1); t_slot = slot; }
+        Span<int> ids = stackalloc int[256]; Span<double> val = stackalloc double[256]; int nid = 0;
+        for (int n = 0; n < nk; n++)
+        {
+            if (wp[n] <= 0.0) continue;
+            var c = _c[ks[n]]; int o = 0;
+            for (int t = 0; t < 5; t++)
+            {
+                var z = hb[t];
+                if (w[t] > 0.0)
+                    for (int m = 0; m < z.Length; m++)
+                    {
+                        double dd = w[t] * wp[n] / sw * c[o + m]; int id = z[m], s = slot[id];
+                        if (s >= 0) val[s] = val[s] + dd; else { slot[id] = nid; ids[nid] = id; val[nid] = 0.0 + dd; nid++; }
+                    }
+                o += z.Length;
+            }
+        }
+        var arr = new (int k, double v)[nid];
+        for (int s = 0; s < nid; s++) { arr[s] = (ids[s], val[s]); slot[ids[s]] = -1; }
+        Array.Sort(arr, Poradi);
+        var res = new List<(int id, double podil)>(nid);
+        foreach (var e in arr) res.Add((e.k, e.v));
+        return res;
     }
 }
 
