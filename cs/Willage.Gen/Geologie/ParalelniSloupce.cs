@@ -7,7 +7,7 @@ namespace Willage.Gen.Geologie;
 /// </summary>
 public static class ParalelniSloupce
 {
-    /// <summary>Bajty n × n sloupců (pořadí ix, pak iy, pak z), sloupec 0,25 m do 128 m.</summary>
+    /// <summary>Bajty n × n sloupců (pořadí ix, pak iy, pak z), sloupec 0,25 m do 128 m (<see cref="GeologieCs.Sloupec"/>: GEO2, s <c>GeologieV2 = false</c> GEO1).</summary>
     public static byte[] Oblast(GeologieCs g, double ox, double oy, int n, int vlaken, double krokXy = 0.25)
     {
         const int nz = 512;
@@ -17,7 +17,7 @@ public static class ParalelniSloupce
         {
             for (int iy = 0; iy < n; iy++)
             {
-                var s = gl.Geo.VyplnSloupec(ox + (ix + 0.5) * krokXy, oy + (iy + 0.5) * krokXy, 0.25, 128.0);
+                var s = gl.Sloupec(ox + (ix + 0.5) * krokXy, oy + (iy + 0.5) * krokXy);
                 Array.Copy(s, 0, buf, ((long)ix * n + iy) * nz, nz);
             }
             return gl;

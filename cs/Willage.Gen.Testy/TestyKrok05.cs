@@ -61,7 +61,7 @@ public static class TestyKrok05
         var zpet = new GeologieCs(new ParametrySveta(), data); var obr = new byte[dop.Length];
         for (int ix = 31; ix >= 0; ix--)                    // opačné pořadí dotazů
         for (int iy = 31; iy >= 0; iy--)
-            Array.Copy(zpet.Geo.VyplnSloupec(2104 + (ix + 0.5) * 0.25, 2104 + (iy + 0.5) * 0.25, 0.25, 128.0), 0, obr, (ix * 32 + iy) * 512, 512);
+            Array.Copy(zpet.Sloupec(2104 + (ix + 0.5) * 0.25, 2104 + (iy + 0.5) * 0.25), 0, obr, (ix * 32 + iy) * 512, 512);
         T.Je(dop.AsSpan().SequenceEqual(obr), "pořadí dotazů nemění výsledek (přesný klíč)");
         T.Je(dop.AsSpan().SequenceEqual(ParalelniSloupce.Oblast(pp, 2104, 2104, 32, 4)), "1 vlákno = 4 vlákna (segment 8 m)");
         T.Je(dop.AsSpan().SequenceEqual(ParalelniSloupce.Oblast(new GeologieCs(new ParametrySveta(), data), 2104, 2104, 32, 8)), "1 vlákno = 8 vláken, nová instance");
