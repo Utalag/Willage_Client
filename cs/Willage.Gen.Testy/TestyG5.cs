@@ -32,10 +32,10 @@ public static class TestyG5
             vse.AddRange(k.Skupiny.SelectMany(s => s.Editory)); skupin += k.Skupiny.Count;
         }
         int Poc(DruhEditoru d) => vse.Count(e => e.Druh == d);
-        T.Je(vse.Count == 203 && Poc(DruhEditoru.Desetinne) == 160 && Poc(DruhEditoru.Cele) == 14 && Poc(DruhEditoru.Prepinac) == 21
+        T.Je(vse.Count == 202 && Poc(DruhEditoru.Desetinne) == 160 && Poc(DruhEditoru.Cele) == 14 && Poc(DruhEditoru.Prepinac) == 20
              && Poc(DruhEditoru.Volba) == 2 && Poc(DruhEditoru.Json) == 6 && Poc(DruhEditoru.Text) == 0,
-            $"203 editorů: desetinné {Poc(DruhEditoru.Desetinne)}, celé {Poc(DruhEditoru.Cele)}, přepínače {Poc(DruhEditoru.Prepinac)}, volby {Poc(DruhEditoru.Volba)}, JSON {Poc(DruhEditoru.Json)}");
-        Console.WriteLine($"  203 editorů ve {skupin} skupinách, s posuvníkem {vse.Count(e => e.Posuvnik)}, zamčených (jen čtení) {vse.Count(e => e.Zamceny)}");
+            $"202 editorů: desetinné {Poc(DruhEditoru.Desetinne)}, celé {Poc(DruhEditoru.Cele)}, přepínače {Poc(DruhEditoru.Prepinac)}, volby {Poc(DruhEditoru.Volba)}, JSON {Poc(DruhEditoru.Json)}");
+        Console.WriteLine($"  202 editorů ve {skupin} skupinách, s posuvníkem {vse.Count(e => e.Posuvnik)}, zamčených (jen čtení) {vse.Count(e => e.Zamceny)}");
         T.Je(vse.Count(e => e.Zamceny) == 8 && vse.Where(e => e.Zamceny).All(e => e.DuvodZamceni.StartsWith("jen čtení")), "8 zamčených = jen čtení ze schématu");
         T.Je(vse.All(e => e.NapovedaZastupna && e.Napoveda == Konfigurator.NapovedaZastupna), "nápověda: všude zástupný text (ve v1 bez textů)");
         T.Je(vse.Where(e => e.Druh == DruhEditoru.Json).All(e => e.PoznamkaEditoru == Konfigurator.TabulkaZastupna), "tabulky a pole: zástupná poznámka (JSON editor)");

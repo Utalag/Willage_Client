@@ -1,6 +1,6 @@
 {
   "format": "willage-schema-parametru-v1",
-  "parametru": 203,
+  "parametru": 202,
   "parametry": [
     {
       "Id": "ParametrySveta.Seed",
@@ -1507,27 +1507,6 @@
       "TypKodu": "Boolean",
       "Vychozi": false,
       "VychoziKod": false,
-      "Min": null,
-      "Max": null,
-      "Krok": null,
-      "Jednotka": "",
-      "Volby": null,
-      "RozsahZdroj": "",
-      "Soubor": null,
-      "JenCteni": false,
-      "Poznamka": null,
-      "Napoveda": ""
-    },
-    {
-      "Id": "ParametrySveta.GeologieV2",
-      "Modul": "M3",
-      "Zdroj": "ParametrySveta",
-      "Nazev": "GeologieV2",
-      "Skupina": "\u00DAtvary a \u0161um hornin",
-      "Typ": "Logicky",
-      "TypKodu": "Boolean",
-      "Vychozi": true,
-      "VychoziKod": true,
       "Min": null,
       "Max": null,
       "Krok": null,

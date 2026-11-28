@@ -8,7 +8,7 @@ using Willage.Gen.Voda;
 
 namespace Willage.Gen.Testy;
 
-/// <summary>Krok 5: port geologie do C# (ekvivalence s GDScriptem přes zlaté otisky) a opravy z kroku 4.</summary>
+/// <summary>Krok 5: geologie v C# (od geo2-bez-geo1 zlaté otisky GEO2; parita s GDScriptem smazána s GEO1) a opravy z kroku 4.</summary>
 public static class TestyKrok05
 {
     public static void Spust(KatalogMaterialu kat, Propustnost pr)
@@ -21,10 +21,10 @@ public static class TestyKrok05
         T.Je(Gd.Round(-2.5) == -3 && Gd.Round(2.5) == 3, "round od nuly");
         T.Je(StableHash.Shr(-1, 60) == 15, "logický posun");
 
-        T.Sekce("krok 5: ekvivalence s GDScriptem (zlaté otisky z tools/geo_cs_cas.gd, Godot 4.7.2)");
+        T.Sekce("krok 5: segmenty Puvodni() na GEO2 (zlaté otisky GEO2; hashe GDScriptu / GEO1 059d807ab04b7f00, 4391f413f91891ef jen v dokumentaci)");
         var gp = new GeologieCs(ParametrySveta.Puvodni(), data);
-        T.Je(Segment(gp, 2104, 2104) == "059d807ab04b7f00", "segment 8 m 2104,2104 = GDScript 059d807ab04b7f00");
-        T.Je(Segment(gp, 2000, 1800) == "4391f413f91891ef", "segment 8 m 2000,1800 = GDScript 4391f413f91891ef");
+        T.Je(Segment(gp, 2104, 2104) == "7889554e691c814b", "segment 8 m 2104,2104 = GEO2 7889554e691c814b");
+        T.Je(Segment(gp, 2000, 1800) == "d46a88e4239379fa", "segment 8 m 2000,1800 = GEO2 d46a88e4239379fa");
 
         T.Sekce("krok 5: mince E82 spojitá přes šev");
         var p = new ParametrySveta(); var m = new MinceE82(p); var m0 = new MinceE82(ParametrySveta.Puvodni());
@@ -65,8 +65,6 @@ public static class TestyKrok05
         T.Je(dop.AsSpan().SequenceEqual(obr), "pořadí dotazů nemění výsledek (přesný klíč)");
         T.Je(dop.AsSpan().SequenceEqual(ParalelniSloupce.Oblast(pp, 2104, 2104, 32, 4)), "1 vlákno = 4 vlákna (segment 8 m)");
         T.Je(dop.AsSpan().SequenceEqual(ParalelniSloupce.Oblast(new GeologieCs(new ParametrySveta(), data), 2104, 2104, 32, 8)), "1 vlákno = 8 vláken, nová instance");
-        var gpp = ParametrySveta.Puvodni(); gpp.UtvaryKlicGd = false;
-        T.Je(Segment(new GeologieCs(gpp, data), 2104, 2104) == "059d807ab04b7f00", "přesný klíč bez oprav = GDScript (bez kolize)");
         T.Je(new ParametryVody().BunkaPramenuM == 24.0 && pvdDef(data).BunkaPramenuM == 24.0, "výchozí čtverec pramenů 24 m (kód i voda_v1.json)");
 
         T.Sekce("krok 5: hustota pramenů parametry (čtverec, pravděpodobnost)");
@@ -85,7 +83,7 @@ public static class TestyKrok05
         using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         for (int ix = 0; ix < 32; ix++)
         for (int iy = 0; iy < 32; iy++)
-            sha.AppendData(g.Geo.VyplnSloupec(ox + (ix + 0.5) * 0.25, oy + (iy + 0.5) * 0.25, 0.25, 128.0));
+            sha.AppendData(g.Sloupec(ox + (ix + 0.5) * 0.25, oy + (iy + 0.5) * 0.25));
         return Convert.ToHexString(sha.GetHashAndReset())[..16].ToLowerInvariant();
     }
 }

@@ -165,7 +165,7 @@ public static class TestyG1
             T.Je(va == vb, $"{nazev}: otisk bloku vody 14,14 {va} = {vb}");
             Console.WriteLine(FormattableString.Invariant($"  {nazev}: původní {ta:F0} ms, pipeline {tb:F0} ms"));
         }
-        T.Je(Segment(new PipelineSveta(data).Spust(ParametrySveta.Puvodni(), kes).Vystup<GeologieCs>("M3"), 2104, 2104) == "059d807ab04b7f00", "Puvodni(): segment geologie M3 = GDScript 059d807ab04b7f00");
+        T.Je(Segment(new PipelineSveta(data).Spust(ParametrySveta.Puvodni(), kes).Vystup<GeologieCs>("M3"), 2104, 2104) == "7889554e691c814b", "Puvodni(): segment geologie M3 = GEO2 7889554e691c814b (GDScript/GEO1 byl 059d807ab04b7f00)");
 
         var vm1 = new PipelineSveta(data).Spust(new ParametrySveta(), kes).Vystup<VystupFunkceSveta>("M1");
         T.Je(!vm1.BezMore.IsValueCreated && vm1.Svet.More is null && vm1.Svet.Panve is null, "M1: funkce světa bez moře a pánví, staví se líně");
@@ -200,7 +200,7 @@ public static class TestyG1
         using var sha = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
         for (int ix = 0; ix < 32; ix++)
         for (int iy = 0; iy < 32; iy++)
-            sha.AppendData(g.Geo.VyplnSloupec(ox + (ix + 0.5) * 0.25, oy + (iy + 0.5) * 0.25, 0.25, 128.0));
+            sha.AppendData(g.Sloupec(ox + (ix + 0.5) * 0.25, oy + (iy + 0.5) * 0.25));
         return Convert.ToHexString(sha.GetHashAndReset())[..16].ToLowerInvariant();
     }
 }

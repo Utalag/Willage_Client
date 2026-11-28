@@ -57,20 +57,6 @@ public static class TestyGeo2K7
             Console.WriteLine($"  SloupceGeo2 před/po sestavení bloku: {body.Count} sloupců, různých {ruz}, sestaveno bloků {s.Sestaveno}");
             if (ruz > 0 || s.Sestaveno != 1) chyb++;
         }
-        {
-            // informativně: o kolik se liší vstup vody (bajtový sloupec) GEO1 × GEO2 v bloku vody 14,14 (seed 49)
-            var g1 = new GeologieCs(new ParametrySveta { Seed = 49, GeologieV2 = false }, d);
-            var g2 = new GeologieCs(new ParametrySveta { Seed = 49, GeologieV2 = true }, d);
-            long n = 0, ruz = 0, ruzVzduch = 0; var sw = Stopwatch.StartNew(); double t1 = 0, t2 = 0;
-            for (int i = 0; i < 64; i++) for (int j = 0; j < 64; j++)
-            {
-                double x = 1792 + 2 * i + 1, y = 1792 + 2 * j + 1;
-                sw.Restart(); var a = g1.Sloupec(x, y); t1 += sw.Elapsed.TotalMilliseconds;
-                sw.Restart(); var b = g2.Sloupec(x, y); t2 += sw.Elapsed.TotalMilliseconds;
-                for (int k = 0; k < a.Length; k++) { n++; if (a[k] != b[k]) { ruz++; if (a[k] == 0 || b[k] == 0) ruzVzduch++; } }
-            }
-            Console.WriteLine(FormattableString.Invariant($"  vstup vody blok 14,14 (seed 49, 64×64 sloupců po 2 m): buněk {n:N0}, jiný materiál {ruz:N0} ({100.0 * ruz / n:F2} %), z toho volno↔hornina {ruzVzduch:N0}; čas GEO1 {t1:F0} ms, GEO2 {t2:F0} ms (vč. sestavení bloku)"));
-        }
         Console.WriteLine(chyb == 0 ? "GEO2K7: OK" : $"GEO2K7: CHYB {chyb}");
         return chyb == 0 ? 0 : 1;
     }

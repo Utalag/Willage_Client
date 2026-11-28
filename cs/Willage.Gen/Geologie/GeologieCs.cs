@@ -12,40 +12,37 @@ public sealed class GeologieCs : IGeologie
 {
     public SvetFn Svet { get; }
     public GeoVrstvy Geo { get; }
-    private const double C = GeologyGridConstants.CellM, Zmax = GeologyGridConstants.ColumnM;
+    private const double C = GeologyGridConstants.CellM;
 
     private readonly DataSveta _d;
 
-    /// <summary>K7: zdroj sloupců GEO2 (sdílený klony), null = GEO1 (<see cref="ParametrySveta.GeologieV2"/> = false).</summary>
-    public SloupceGeo2? Geo2 { get; }
+    /// <summary>Zdroj sloupců GEO2 (běhy sloupce), sdílený klony.</summary>
+    public SloupceGeo2 Geo2 { get; }
 
     public GeologieCs(ParametrySveta p, DataSveta d)
     {
         _d = d;
         Svet = new SvetFn(p, d);
         Geo = new GeoVrstvy(Svet, d);
-        Geo2 = p.GeologieV2 ? new SloupceGeo2(Svet, d) : null;
+        Geo2 = new SloupceGeo2(Svet, d);
     }
 
-    private GeologieCs(SvetFn s, DataSveta d, SloupceGeo2? g2) { _d = d; Svet = s; Geo = new GeoVrstvy(s, d); Geo2 = g2; }
+    private GeologieCs(SvetFn s, DataSveta d, SloupceGeo2 g2) { _d = d; Svet = s; Geo = new GeoVrstvy(s, d); Geo2 = g2; }
 
     /// <summary>Instance pro další vlákno: sdílí neměnnou funkci světa (SvetFn) a zdroj GEO2, vlastní keše útvarů.</summary>
     public GeologieCs Klon() => new(Svet, _d, Geo2);
 
     public double Povrch(double x, double y) => Svet.Vyska(x, y);
-    public byte[] Sloupec(double x, double y) => Geo2 is not null ? Geo2.Sloupec(x, y) : Geo.VyplnSloupec(x, y, C, Zmax);
+    public byte[] Sloupec(double x, double y) => Geo2.Sloupec(x, y);
 
-    /// <summary>G-6: sloupec s izolací pro náhled M3 (GEO2: filtr podle události, GEO1: <c>VyplnSloupecRezim</c>). Hra ani klíče to nečtou.</summary>
-    public byte[] SloupecRezim(double x, double y, RezimIzolace rezim) =>
-        rezim == RezimIzolace.Vse ? Sloupec(x, y)
-        : Geo2 is not null ? Geo2.SloupecRezim(x, y, rezim)
-        : Geo.VyplnSloupecRezim(x, y, C, Zmax, (GeoVrstvy.RezimSloupce)(int)rezim);
+    /// <summary>G-6: sloupec s izolací pro náhled M3 (filtr podle události GEO2). Hra ani klíče to nečtou.</summary>
+    public byte[] SloupecRezim(double x, double y, RezimIzolace rezim) => Geo2.SloupecRezim(x, y, rezim);
 
     public int MaterialPovrchu(double x, double y)
     {
         double p = Svet.Vyska(x, y);
         double z = Math.Floor((p - 1e-9) / C) * C + 0.125;
-        return Geo2 is not null ? Geo2.Material(x, y, z) : Geo.Bod(x, y, z);
+        return Geo2.Material(x, y, z);
     }
 
     public double VyskaTvar(double x, double y) => Svet.VyskaTvar(x, y);
@@ -64,14 +61,11 @@ public sealed class GeologieCs : IGeologie
     public bool JeMoreVyska(double x, double y, double vyska) => Svet.More?.JeMore(x, y, vyska) ?? false;
     public double HladinaMore => Svet.More is null ? double.NaN : Svet.P.HladinaMoreM;
 
-    public bool VNitruSopky(double x, double y, double z) => Geo2 is not null ? Geo2.VNitruSopky(x, y, z) : Geo.Sopky.Mat(x, y, z) >= 0;
+    public bool VNitruSopky(double x, double y, double z) => Geo2.VNitruSopky(x, y, z);
 
     public bool[]? NitroSopky(double x, double y)
     {
         if (Geo.Sopky.Nejblizsi(x, y).i < 0) return null;
-        if (Geo2 is not null) return Geo2.NitroSopky(x, y) ?? new bool[GeologyGridConstants.CellsPerColumnHeight];
-        var m = new bool[GeologyGridConstants.CellsPerColumnHeight];
-        Geo.VyplnSloupec(x, y, C, Zmax, m);
-        return m;
+        return Geo2.NitroSopky(x, y) ?? new bool[GeologyGridConstants.CellsPerColumnHeight];
     }
 }
