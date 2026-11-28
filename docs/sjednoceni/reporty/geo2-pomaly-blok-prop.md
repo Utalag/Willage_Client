@@ -50,3 +50,29 @@ Nástroj `--jen=GEO2POMALY --seed= --blok=x,y,0.5 --csv=` (`TestyGeo2Pomaly`), �
 Kontaktní pásmo skarnu s `HostitelOkoli` volá v každém bodě v pásmu `Pred(q′)` = stav bodu v **jiném sloupci** q′ = π(q) + η·u. To je jedno volání `GeoVrstvy.Hranice` (celý zásobník vrstev sloupce, ~29 µs a 22 kB) na každé `Plati`; paměť na 4 sloupce se pokaždé míjí (q′ je pokaždé jiné) a navíc vytlačí vlastní sloupec (FIFO), takže se vlastní sloupec přepočítává (1,23 volání na `Pred`). Bloky a seedy, kde skarnová plocha zasahuje velkou část bloku (seed 7, (1664,1728): 59 %), tak mají 22 volání `Hranice` na sloupec místo 1 → 20–25× dražší sloupec.
 
 Otisky výstupu GEO2 před jakoukoli změnou (krok 0,5 m; `OTISK` = FNV-1a přes bajty vzorků, XOR přes sloupce): seed 7 (1664,1728) `EA7EE5D22E5DBA98`; seed 100 (3904,1344) `2F18B4AE92E6F18C`; seed 49 (1664,1728) `3C1D6022947DBDA1`.
+
+### E4. Oprava A: `Fnv1a64` bez alokace (hash šumu), `Zastupci` bez slovníků
+Příčiny nákladů uvnitř `Hranice` (E2): (a) `StableHash.Fnv1a64(string)` alokuje `byte[]` (`Encoding.UTF8.GetBytes`) při každém z ~330 volání `HashSveta.U` na sloupec; (b) `VrstvySloupce.Zastupci` stavěl na každé volání `OrderedMap` (List + Dictionary), `HashSet`, `Dictionary`, `ToList()` a řadil `List` (čtyřikrát na sloupec; růst slovníků = většina alokací).
+Změna: ASCII řetězec se hashuje po znacích (jinak původní cesta `Fnv1a64Utf8`); `Zastupci` používá předpočtené tabulky pásma (id v pořadí prvního výskytu, hornina s posledním výskytem id, okraje smoothstepu), `stackalloc` a vkládací řazení stejného úplného uspořádání (váha sestupně, shoda → nižší id); stejné pořadí všech operací s `double`. Vzácná větev „součet vah ≤ 1e-12“ jde na původní implementaci (`ZastupciReference`).
+Mikro-měření `Hranice` (1 vlákno): **29,4 µs / 22,5 kB → 24,2 µs / 14,9 kB (jen FNV) → 18,2 µs / 7,1 kB (+ Zastupci)**.
+Bitová shoda: `Hranice` × `HraniceReference` na 1,2 M sloupcích (seed 7, 100, 49, 7 – 4 oblasti po 300 000 bodech): 0 rozdílů; otisky tří bloků GEO2 (E3) shodné.
+
+### E5. Oprava B: předpočtená předpona hashe šumu (`HashSveta.Predpona`, `UP`)
+`Mix(seed, účel, vrstva) = SplitMix(SplitMix(SplitMix(seed) ^ FNV(účel)) ^ vrstva)`: vnitřní část je pro daný účel konstantní. `SumHornin` si předpočítá předpony `V1_PRES` a `V1_THICK[_O1…5]` (zároveň odpadne skládání řetězců `{ucel}_O{o}` ve `Fbm`). 
+`Hranice`: **→ 14,6–14,9 µs / 6,3 kB** (celkem −50 % času, −72 % alokací proti původním 29,4 µs / 22,5 kB).
+Shoda: 60 000 porovnání `Pritomnost`/`MocnostN01` × původní řetězcová cesta (náhodné x, y, id, k) 0 rozdílů; FNV bez alokace × UTF-8 na 20 007 řetězcích (vč. ne-ASCII, emoji) 0 rozdílů.
+
+### E6. Oprava C: LRU paměť 4 sloupců zásobníku (`ZasobnikVrstvySloupce`)
+Původní FIFO vytlačilo vlastní sloupec bodu dalšími q′ → 1,23 volání `Hranice` na `Pred`. LRU drží vlastní sloupec: volání `Hranice` **1 447 026 → 1 185 731** (−18 %), na čase v běhu ale nic měřitelného (v rámci šumu sdíleného boxu). Ponecháno (bezpečné, čistá paměť, bitově shodné), ale **hlavní přínos mají A a B**.
+
+### E7. Výsledek na boxu po opravách (krok 0,5 m, součet času sloupců, 8 vláken; box je sdílený, šum ~±10 %)
+| seed, blok | před | po A | po A+C | po A+B+C | otisk shodný |
+|---|---|---|---|---|---|
+| 7, (1664,1728) | 45,1 s | 27,2 s | 26,5 s | **20,5 s** | ano `EA7EE5D22E5DBA98` |
+| 100, (3904,1344) | 28,2 s | 17,2 s | 17,4 s | **14,6 s** | ano `2F18B4AE92E6F18C` |
+| 49, (1664,1728) | 10,6 s | 8,9 s | – | **9,5 s** | ano `3C1D6022947DBDA1` |
+Plné rozlišení (V8, krok 0,25 m, seed 7 blok (1664,1728), „GEO2 sloupce“ = max vlákno): **19,06 s (`geo2-v8-seedy`) → 11,53 s** (box, týž běh vedle sebe); V8 výsledek identický: 51 412 různých, zlepšení 105, dle kontraktu 45 425, tolerance 5 882, otevřené 0.
+Testy: `--jen=GEO2` OK 228, chyb 0; celá sada `Willage.Gen.Testy` OK 752, chyb 0 (vč. golden hash GEO1).
+
+### E8. Zbývající náklad a proč to není konec
+Po opravách je blok seed 7 (1664,1728) pořád ~2× dražší než rychlé bloky (kontaktní sloupce 93 % času): jedno volání `GeoVrstvy.Hranice` stojí ~13–15 µs, z toho `VyskaW` ≈ 3,9 µs, `VyskaTvar` ≈ 3,8 µs a `MapaHornin.Horniny` ≈ 1,7 µs (alokace 4,2 kB) – tj. výška terénu a mapa hornin v q′ se počítají pokaždé znovu pro celý sloupec, přestože `Pred` potřebuje jen materiál v jediné hloubce. Volání `Pred` je 1,12 M na blok (~29 na kontaktní sloupec), q′ je pokaždé jiné, takže paměť nepomůže bez změny algoritmu (viz návrhy).
