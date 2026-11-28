@@ -76,3 +76,28 @@ Testy: `--jen=GEO2` OK 228, chyb 0; celá sada `Willage.Gen.Testy` OK 752, chyb 
 
 ### E8. Zbývající náklad a proč to není konec
 Po opravách je blok seed 7 (1664,1728) pořád ~2× dražší než rychlé bloky (kontaktní sloupce 93 % času): jedno volání `GeoVrstvy.Hranice` stojí ~13–15 µs, z toho `VyskaW` ≈ 3,9 µs, `VyskaTvar` ≈ 3,8 µs a `MapaHornin.Horniny` ≈ 1,7 µs (alokace 4,2 kB) – tj. výška terénu a mapa hornin v q′ se počítají pokaždé znovu pro celý sloupec, přestože `Pred` potřebuje jen materiál v jediné hloubce. Volání `Pred` je 1,12 M na blok (~29 na kontaktní sloupec), q′ je pokaždé jiné, takže paměť nepomůže bez změny algoritmu (viz návrhy).
+
+### E9. Potvrzení na Janově PC (24 vláken, Windows, `C:\dev\Willage_Client`, worktree `wt-pomaly` = 62a360e vs. dosavadní build 03b0dd4; střídavě, týž stroj)
+`--jen=GEO2V8 --seedy=… --blok=…` (krok 0,25 m, „GEO2 sloupce“ = max vlákno). Data: `geo2-pomaly-blok-data/pc-casy.csv`.
+| seed, blok | GEO1 | GEO2 před | GEO2 po | zrychlení |
+|---|---|---|---|---|
+| 7, (1664,1728) běh 1 | 3,55 s | 17,48 s | **5,30 s** | 3,3× |
+| 7, (1664,1728) běh 2 | 3,83 s | 23,37 s | **7,12 s** | 3,3× |
+| 100, (3904,1344) | 4,41 s | 14,59 s | **5,79 s** | 2,5× |
+Výsledek V8 je u všech šesti běhů bitově stejný (různých 51 412 / 547 628, zlepšení, dle kontraktu, tolerance, otevřené 0 beze změny). Poměr GEO2/GEO1 na PC klesl z 4,9–6,1× na 1,5–2,2× (seed 7) a z 3,3× na 1,7× (seed 100). Šum PC ±25 % (7,12 vs 5,30 s) zůstává.
+Na PC je zrychlení větší než na boxu (3,3× vs 1,65×): alokace (~130 GB na blok před opravou) se s 24 vlákny a pracovní GC škálují hůř; oprava je z velké části odstranila (−72 %).
+
+### E10. Negativní výsledky
+- **LRU paměť sloupců** (E6): −18 % volání `Hranice`, na času bloku nic měřitelného (šum boxu ±10 %).
+- **Nastavení GC** na boxu (8 vláken), `DOTNET_gcServer=1`, `DOTNET_GCgen0size=256 MB`, `DOTNET_gcConcurrent=0`, seed 7 (1664,1728), krok 0,5 m, součet času sloupců: 23,8 / 23,8 / 21,2 / 20,9 s proti 23,8 s bez nastavení → v rámci šumu, žádný přínos na boxu (na PC neověřeno).
+- Medián času sloupce není „patologický“: žádné jednotlivé extrémní sloupce (nejdražších 0,1 % = 2–3 % času, max ~16–26 ms) → hypotéza H1 (pár patologických sloupců) se **nepotvrdila**; H3 (rekurze `Useky` na kontakt) se neměřila zvlášť, náklad je dominantně `Hranice`, ne rekurze. H2 (počet `Bod`) se nepotvrdila: `Bod` na blok 2,6–5,7 M u rychlých i pomalých.
+- Surový profil `dotnet-trace` (sampling) byl na těchto datech špatně čitelný (vnitřní rámce zploštěné do `UNMANAGED_CODE_TIME`), proto se rozklad nákladů dělal čítači a mikro-měřením.
+
+## Závěr
+**Příčina:** v místech, kde skarnová kontaktní plocha zasahuje blok (seed 7, blok (1664,1728): 59 % sloupců; seed 100, (3904,1344): 32 %), `KontaktniPasmo.Plati` pro každý bod v pásmu vyhodnocuje „hostitele okolí“ v jiném sloupci q′, tj. celé `GeoVrstvy.Hranice` (výška terénu + mapa hornin + vrstvy, ~29 µs a 22,5 kB) – ~22 volání na sloupec místo 1. Čas bloku = počet volání × ~28 µs (7 bloků, 90 % času u nejhoršího). Proto je totéž místo rychlé v seedech, kde skarn není (seed 100 blok (1664,1728): 0 kontaktních sloupců), a pomalé tam, kde je.
+**Oprava (bitově shodná):** levnější `Hranice` (bez alokací slovníků a bytových polí, předpočtená předpona hashe) → −50 % času a −72 % alokací na volání; LRU paměť. Box: 45,1 → 20,5 s součtu (2,2×), PC: 17–23 → 5,3–7,1 s (3,3×).
+**Zbývá (návrhy, nic z toho není implementováno):**
+1. Dál zlevnit `GeoVrstvy.Hranice` pro `Pred`: `VyskaW` + `VyskaTvar` (7,7 µs z ~14) a `MapaHornin.Horniny` (1,7 µs, 4,2 kB) – např. bez alokací (`OrderedMap`) v `Horniny`; bitová shoda ověřitelná stejným postupem.
+2. Snížit počet `Pred`: ~29 na kontaktní sloupec, q′ je pokaždé jiné; kandidát je jemné vzorkování nejistých oblastí kontaktu (h = t_det/2) a půlení na ε – jen s bitovou kontrolou otisků.
+3. Celkově stojí za zvážení, aby `ZasobnikVrstvySloupce` měl k dispozici jen materiál v jedné hloubce (bez celého zásobníku): změna kontraktu zásobníku, nutno schválit.
+4. Totéž měření na dalších seedech a blocích s velkým kontaktem (sopky, švy) před smazáním GEO1.
