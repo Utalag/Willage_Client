@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Willage.Gen.Geologie;
 
 namespace Willage.Gen.Geo2.E84;
@@ -7,7 +8,7 @@ namespace Willage.Gen.Geo2.E84;
 /// ale bez keše staré cesty – po <see cref="Priprav"/> neměnný a vláknově bezpečný (jedna instance pro všechna vlákna, bez <c>Klon()</c>).
 /// SDF se počítá jen u instancí, jejichž přesná obálka (<see cref="ObalkaE84"/>) obsahuje bod.
 /// </summary>
-public class TvarE84Index : ITvarSMaterialem, IPripravaBloku, IIntervalyTvaru
+public class TvarE84Index : ITvarSMaterialem, IPripravaBloku, IPripravaLine, IIntervalyTvaru
 {
     private readonly GeoVrstvy _g;
     private readonly ZasobnikVrstvySloupce _zas;
@@ -18,9 +19,27 @@ public class TvarE84Index : ITvarSMaterialem, IPripravaBloku, IIntervalyTvaru
 
     public void Priprav(OblastBloku oblast, int vlaken) => Index = IndexUtvaruE84.Sestav(_g.Svet, Druh, oblast);
 
+    /// <summary>Strana dlaždice líného indexu [m] (<see cref="KontextBloku.Liny"/>).</summary>
+    public const double DlazdiceLinaM = 64.0;
+    private ConcurrentDictionary<(long, long), Lazy<IndexUtvaruE84>>? _line;
+    private double _lineOkraj;
+
+    public void PripravLine(double okrajM) { _line = new(); _lineOkraj = okrajM; }
+
+    /// <summary>Index pro dotaz v (x, y): připravený index bloku, jinak líná dlaždice 64 m s okrajem (stejné položky v okolí, stejné pořadí).</summary>
+    internal IndexUtvaruE84 IndexPro(double x, double y)
+    {
+        var ix = Index;
+        if (ix is not null) return ix;
+        var d = _line ?? throw new InvalidOperationException("TvarE84Index: kontext bloku není připraven (KontextBloku.Sestav)");
+        var k = ((long)Math.Floor(x / DlazdiceLinaM), (long)Math.Floor(y / DlazdiceLinaM));
+        return d.GetOrAdd(k, kk => new Lazy<IndexUtvaruE84>(() => IndexUtvaruE84.Sestav(_g.Svet, Druh,
+            OblastBloku.Ctverec(kk.Item1 * DlazdiceLinaM, kk.Item2 * DlazdiceLinaM, DlazdiceLinaM).Rozsir(_lineOkraj)))).Value;
+    }
+
     private Utvar? Vyber(double x, double y, double z)
     {
-        var ix = Index ?? throw new InvalidOperationException("TvarE84Index: kontext bloku není připraven (KontextBloku.Sestav)");
+        var ix = IndexPro(x, y);
         int m = ix.MaxVDlazdici;
         Span<int> k = m <= 256 ? stackalloc int[256] : new int[m];
         int n = ix.Kandidati(x, y, z, k);
@@ -35,7 +54,7 @@ public class TvarE84Index : ITvarSMaterialem, IPripravaBloku, IIntervalyTvaru
         return vyb;
     }
 
-    internal double SdfPolozky(int i, double x, double y, double z) => _g.Utvary.Sdf(Index!.Polozky[i].F, x, y, z);
+    internal double SdfPolozky(int i, double x, double y, double z) => _g.Utvary.Sdf(IndexPro(x, y).Polozky[i].F, x, y, z);
 
     public bool Obsahuje(double x, double y, double z, out uint instance)
     {
@@ -53,7 +72,7 @@ public class TvarE84Index : ITvarSMaterialem, IPripravaBloku, IIntervalyTvaru
     /// </summary>
     public void Sloupec(double x, double y, SegmentaceSloupce s)
     {
-        var ix = Index ?? throw new InvalidOperationException("TvarE84Index: kontext bloku není připraven (KontextBloku.Sestav)");
+        var ix = IndexPro(x, y);
         int m = ix.MaxVDlazdici;
         Span<int> k = m <= 256 ? stackalloc int[256] : new int[m];
         int n = ix.KandidatiSloupce(x, y, k);

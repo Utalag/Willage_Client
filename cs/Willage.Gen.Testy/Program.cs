@@ -53,6 +53,7 @@ if (jen == "GEO2V8L")
     Willage.Gen.Testy.V8.V8Ladeni.Sloupec(data, bo[0], bo[1], bo[2], bo[3]);
     return 0;
 }
+if (jen == "GEO2K7") return Willage.Gen.Testy.TestyGeo2K7.Spust(data);
 if (jen == "GEO2POKRYTI")
 {
     // výběr bloků s velkým kontaktem: --seed=S [--vzorek=8] [--top=10]

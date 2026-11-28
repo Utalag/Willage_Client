@@ -26,12 +26,11 @@ public sealed class PlochaElipsoiduE84 : IPlochaKontaktu, IPlochaSRozsahem
     [ThreadStatic] private static List<int>? t_k;
     public PlochaElipsoiduE84(TvarE84Index t) => _t = t;
 
-    private IndexUtvaruE84 Ix => _t.Index ?? throw new InvalidOperationException("PlochaElipsoiduE84: kontext bloku není připraven");
 
     public bool Nejblizsi(double x, double y, double z, double rMax, out BodPlochy b)
     {
         b = default; bool ok = false; double best = rMax;
-        var k = t_k ??= new(); var ix = Ix;
+        var k = t_k ??= new(); var ix = _t.IndexPro(x, y);
         ix.Okoli(x, y, z, rMax, k);
         foreach (int i in k)
         {
@@ -53,7 +52,7 @@ public sealed class PlochaElipsoiduE84 : IPlochaKontaktu, IPlochaSRozsahem
     /// <summary>Kde ve sloupci může být povrch blíž než r: tětiva elipsoidu s poloosami r_i + r (⊇ E ⊕ B_r); neortonormální: obálka ± r.</summary>
     public void RozsahZ(double x, double y, double r, List<(double A, double B)> cil)
     {
-        var k = t_k ??= new(); var ix = Ix;
+        var k = t_k ??= new(); var ix = _t.IndexPro(x, y);
         ix.OkoliSloupce(x, y, r, k);
         var pr = Primka.Svisla(x, y);
         foreach (int i in k)

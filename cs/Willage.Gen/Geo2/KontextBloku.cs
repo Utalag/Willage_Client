@@ -12,6 +12,12 @@ public readonly record struct OblastBloku(double X0, double Y0, double X1, doubl
 /// Tvar, zásobník nebo plocha, která si před výpočtem bloku postaví neměnná data (index, předpočtené uzly) pro oblast s okrajem (3.5).
 /// Po přípravě MUSÍ být vláknově bezpečná bez zámků (3.6).
 /// </summary>
+/// <summary>K7: líná příprava pro <see cref="KontextBloku.Liny"/> – index se staví po dlaždicích s okrajem až při dotazu.</summary>
+public interface IPripravaLine
+{
+    void PripravLine(double okrajM);
+}
+
 public interface IPripravaBloku
 {
     void Priprav(OblastBloku oblastSOkrajem, int vlaken);
@@ -64,6 +70,22 @@ public sealed class KontextBloku : IGeologieGeo2
             if (e.Kontakt is KontaktniPasmo k) foreach (var pl in k.Plochy) P(pl);
         }
         return new KontextBloku(c, oblast, okraj, hotovo.Count);
+    }
+
+    /// <summary>
+    /// K7: líný kontext bez přípravy a bez omezení oblasti – plochy, kořeny a uzly se dopočtou a uloží při prvním dotazu
+    /// (stejné funkce jako příprava, jen bez předpočtu). Pro řídké dotazy po celém světě (náhledy, body); chronologie musí být
+    /// zkompilovaná s indexem bloku (<c>TovarnaE84(g, indexBloku: true)</c>); index těles se staví líně po dlaždicích
+    /// (<see cref="IPripravaLine"/>). Výsledek ≡ kontext bloku (index nezávisí na oblasti, jen na tom, že obsahuje okolí dotazu).
+    /// Paměť roste s dotazovanou plochou.
+    /// </summary>
+    public static KontextBloku Liny(ChronologieGeo2 c)
+    {
+        double okraj = Okraj(c, 1.0) + 1.0;
+        var hotovo = new HashSet<object>(ReferenceEqualityComparer.Instance);
+        foreach (var e in c.Udalosti)
+            if (e.Tvar is IPripravaLine l && hotovo.Add(l)) l.PripravLine(okraj);
+        return new(c, new OblastBloku(double.NegativeInfinity, double.NegativeInfinity, double.PositiveInfinity, double.PositiveInfinity), okraj, hotovo.Count);
     }
 
     public double Povrch(double x, double y) => _v.Povrch(x, y);
