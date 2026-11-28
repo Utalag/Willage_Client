@@ -8,7 +8,7 @@ using Willage.Gen.Svet;
 namespace Willage.Gen.Testy;
 
 /// <summary>
-/// K7 (větev geo2-k7-voda): líný kontext celého světa (<see cref="KontextBloku.Liny"/>, index těles po dlaždicích 64 m) ≡ kontext bloku
+/// K7 (větev geo2-k7-voda): líný kontext celého světa (<see cref="KontextBloku.Liny"/>, index těles po dlaždicích 128 m) ≡ kontext bloku
 /// po buňkách (sloupce z běhů i body) na blocích s kontaktem, se sopkou a bez; a <see cref="SloupceGeo2"/> dává stejné sloupce před
 /// i po sestavení bloku (práh <see cref="SloupceGeo2.PrahSloupcu"/>). <c>--jen=GEO2K7</c>.
 /// </summary>

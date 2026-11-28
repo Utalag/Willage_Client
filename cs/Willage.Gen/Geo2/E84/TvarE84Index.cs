@@ -20,13 +20,13 @@ public class TvarE84Index : ITvarSMaterialem, IPripravaBloku, IPripravaLine, IIn
     public void Priprav(OblastBloku oblast, int vlaken) => Index = IndexUtvaruE84.Sestav(_g.Svet, Druh, oblast);
 
     /// <summary>Strana dlaždice líného indexu [m] (<see cref="KontextBloku.Liny"/>).</summary>
-    public const double DlazdiceLinaM = 64.0;
+    public const double DlazdiceLinaM = 128.0;
     private ConcurrentDictionary<(long, long), Lazy<IndexUtvaruE84>>? _line;
     private double _lineOkraj;
 
     public void PripravLine(double okrajM) { _line = new(); _lineOkraj = okrajM; }
 
-    /// <summary>Index pro dotaz v (x, y): připravený index bloku, jinak líná dlaždice 64 m s okrajem (stejné položky v okolí, stejné pořadí).</summary>
+    /// <summary>Index pro dotaz v (x, y): připravený index bloku, jinak líná dlaždice 128 m s okrajem (stejné položky v okolí, stejné pořadí).</summary>
     internal IndexUtvaruE84 IndexPro(double x, double y)
     {
         var ix = Index;

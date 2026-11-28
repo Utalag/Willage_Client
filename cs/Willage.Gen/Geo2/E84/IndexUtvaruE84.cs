@@ -55,8 +55,10 @@ public sealed class IndexUtvaruE84
             if (VNoise.U(hsh) >= cet) continue;
             double cx = gi * g + VNoise.U(StableHash.Mix(hsh, "R", 1)) * g, cy = gj * g + VNoise.U(StableHash.Mix(hsh, "R", 2)) * g;
             Utvar? f = null;
-            foreach (var c in tv.Features(cx, cy))
-                if (c.K == druh && c.Seed == (hsh & 0x7FFFFFFF) && c.P[0] == cx && c.P[1] == cy) { f = c; break; }
+            if (!s.P.UtvaryKlicGd) f = tv.UtvarBunky(druh, gi, gj); // přímo, stejná čísla (náhled M3, geo2-k7-nahledy)
+            else
+                foreach (var c in tv.Features(cx, cy))
+                    if (c.K == druh && c.Seed == (hsh & 0x7FFFFFFF) && c.P[0] == cx && c.P[1] == cy) { f = c; break; }
             if (f is null) throw new InvalidOperationException($"útvar {klic} ({gi}, {gj}) nenalezen ve Features – tabulka mřížky nesedí se starou cestou");
             var e = ObalkaE84.Presna(f);
             if (e[3] < e[0] || e[4] < e[1] || e[5] < e[2]) continue; // prázdná

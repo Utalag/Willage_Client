@@ -53,6 +53,23 @@ public sealed class TvorbaUtvaru
         return o;
     }
 
+    /// <summary>
+    /// Útvar jedné buňky mřížky (druh, gi, gj) přímo, nebo null, když buňka útvar nemá – stejná čísla jako položka z <see cref="Features"/>
+    /// ve středu útvaru (tentýž hash, střed a <c>Make</c>), bez stavby všech útvarů okolí. Jen ke čtení; čte ji index těles GEO2 (náhled M3).
+    /// S <see cref="ParametrySveta.UtvaryKlicGd"/> (klíč závislý na pořadí) ji index nepoužívá.
+    /// </summary>
+    public Utvar? UtvarBunky(DruhUtvaru d, long gi, long gj)
+    {
+        foreach (var g in Grid)
+        {
+            if (g.d != d) continue;
+            long hsh = StableHash.Mix(_s.Sd, "E84_" + g.k, gi * 7919 + gj);
+            if (VNoise.U(hsh) >= g.cet) return null;
+            return Make(g.d, hsh, gi * g.g + Rr(hsh, 1) * g.g, gj * g.g + Rr(hsh, 2) * g.g);
+        }
+        throw new ArgumentOutOfRangeException(nameof(d), d, "druh není v tabulce mřížky útvarů");
+    }
+
     private double Zs(double cx, double cy)
     {
         if (!_s.P.UtvaryKlicGd)
