@@ -48,6 +48,15 @@ public sealed class Masiv
 
     public double Vaha(double wh) => Gd.Smoothstep(_p.MasivM0, _p.MasivM1, wh);
 
+    /// <summary>Jako <see cref="H"/> s <c>detaily = false</c> (<paramref name="tvar"/>) a <c>true</c> (návrat) z jednoho vyhodnocení základního šumu; bitově stejné.</summary>
+    public double HObe(double x, double y, out double tvar)
+    {
+        double h = Zdvih + Amp * Sumy.N01(_na, x, y);
+        tvar = h;
+        if (Det != 0.0) h += Det * (2.0 * Sumy.N01(_nd, x, y) - 1.0);
+        return h;
+    }
+
     public double H(double x, double y, bool detaily)
     {
         double h = Zdvih + Amp * Sumy.N01(_na, x, y);

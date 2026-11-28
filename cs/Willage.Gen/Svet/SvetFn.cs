@@ -92,6 +92,37 @@ public sealed class SvetFn
         return h;
     }
 
+    /// <summary>
+    /// <c>VyskaW(x, y, w, true)</c> (návrat) a <c>VyskaW(x, y, w, false)</c> (<paramref name="tvar"/> = <see cref="VyskaTvar"/>) v jednom průchodu:
+    /// reliéf, šum masivu, podhůří, sopky, moře a pánve se počítají jednou. Pro každou z obou cest stejné pořadí operací jako <see cref="VyskaW"/>, výsledek bitově stejný.
+    /// </summary>
+    public double VyskaPlnaATvar(double x, double y, double[] w, out double tvar)
+    {
+        double hs = NeutralM;
+        for (int t = 0; t < 5; t++) if (w[t] > 0.0) hs += w[t] * Relief.Rel(t, x, y);
+        double hT = hs, hP = hs;
+        double wm = Masiv.Vaha(w[Hornatina]);
+        if (wm > 0.0)
+        {
+            double mP = Masiv.HObe(x, y, out double mT);
+            hT += wm * mT; hP += wm * mP;
+            double pod = 4.0 * wm * (1.0 - wm) * Masiv.PodAmp * Masiv.PodNoise.Noise2D(x, y);
+            hT += pod; hP += pod;
+        }
+        var s = Sopky.Seznam;
+        for (int i = 0; i < s.Count; i++)
+        {
+            double dx = x - s[i].X, dy = y - s[i].Y, r2 = dx * dx + dy * dy;
+            if (r2 < s[i].R * s[i].R) { double kz = Sopky.Kuzel(i, Math.Sqrt(r2)); hT += kz; hP += kz; }
+        }
+        if (More != null) More.Aplikuj2(x, y, hT, hP, NeutralM, out hT, out hP);
+        if (Panve != null) { double pp = Panve.Posun(x, y); hT += pp; hP += pp; }
+        hT = Smin(hT); hP = Smin(hP);
+        if (Eroze != null) hP -= Eroze.Hloubka(x, y);
+        tvar = hT;
+        return hP;
+    }
+
     /// <summary>Index sopky, v jejímž úpatí bod leží (poslední vyhrává), jinak −1.</summary>
     public int SopkaV(double x, double y)
     {

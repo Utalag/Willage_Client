@@ -28,6 +28,14 @@ public sealed class GeoVrstvy
     public List<Hranice> Hranice(double x, double y)
     {
         var w = Svet.Vahy(x, y);
+        double zPov = Svet.VyskaPlnaATvar(x, y, w, out double zTvar); // jako VyskaTvar + VyskaW, jeden průchod
+        return Vrstvy.Hranice(x, y, w, zTvar, zPov);
+    }
+
+    /// <summary>Referenční <see cref="Hranice(double, double)"/> přes dvě samostatná volání (test bitové shody).</summary>
+    public List<Hranice> HraniceReference(double x, double y)
+    {
+        var w = Svet.Vahy(x, y);
         return Vrstvy.Hranice(x, y, w, Svet.VyskaTvar(x, y), Svet.VyskaW(x, y, w));
     }
 

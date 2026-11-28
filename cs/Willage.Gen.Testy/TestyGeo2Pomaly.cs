@@ -99,6 +99,16 @@ public static class TestyGeo2Pomaly
             kontrol++; if (!a.SequenceEqual(b)) rozdilu++;
         }
         Console.WriteLine($"  shoda s referencí: {kontrol:N0} sloupců, různých {rozdilu}");
+        // povrch ve společném průchodu × dvě samostatná volání, po celém světě i v oblasti; Hranice(x, y) × referenční
+        long pk = 0, pr = 0, hk = 0, hr2 = 0; var r3 = new Random(11); var sv = g.Svet;
+        for (int i = 0; i < pocet; i++)
+        {
+            double x = i % 2 == 0 ? xs[i] : r3.NextDouble() * sv.P.PlanetaXM, y = i % 2 == 0 ? ys[i] : r3.NextDouble() * sv.P.PlanetaYM;
+            var w0 = sv.Vahy(x, y); double p1 = sv.VyskaPlnaATvar(x, y, w0, out double t1); double p0 = sv.VyskaW(x, y, w0), t0 = sv.VyskaTvar(x, y);
+            pk++; if (BitConverter.DoubleToInt64Bits(p1) != BitConverter.DoubleToInt64Bits(p0) || BitConverter.DoubleToInt64Bits(t1) != BitConverter.DoubleToInt64Bits(t0)) pr++;
+            if (i % 4 == 0) { hk++; if (!g.Geo.Hranice(x, y).SequenceEqual(g.Geo.HraniceReference(x, y))) hr2++; }
+        }
+        Console.WriteLine($"  shoda povrchu (VyskaPlnaATvar × VyskaW + VyskaTvar): {pk:N0} bodů, různých {pr}; GeoVrstvy.Hranice × referenční: {hk:N0}, různých {hr2}");
         // šum: nové cesty (předpočtená předpona, FNV bez alokace) × původní (řetězce)
         var d0 = DataSveta.Najdi(AppContext.BaseDirectory); var hs = new Willage.Gen.Svet.HashSveta(seed); var sh = new Willage.Gen.Geologie.SumHornin(hs, true, d0);
         long sk = 0, sr = 0; var rr = new Random(7);

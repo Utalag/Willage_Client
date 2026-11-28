@@ -130,6 +130,16 @@ public sealed class MoreSklon
         return h + sklon - g * (_p.HloubkaMoreM + Math.Max(0.0, h - neutral));
     }
 
+    /// <summary>Jako dvě volání <see cref="Aplikuj"/> (výšky <paramref name="h1"/>, <paramref name="h2"/>) se společným <c>k</c>, <c>g</c> a sklonem; bitově stejné.</summary>
+    public void Aplikuj2(double x, double y, double h1, double h2, double neutral, out double r1, out double r2)
+    {
+        double k = Maska.K(x, y);
+        double g = 1.0 - Gd.Smoothstep(0.0, 0.5, k);
+        double sklon = _p.SklonKontinentu * Math.Max(0.0, VzdalenostOdMore(x, y) - D0);
+        r1 = h1 + sklon - g * (_p.HloubkaMoreM + Math.Max(0.0, h1 - neutral));
+        r2 = h2 + sklon - g * (_p.HloubkaMoreM + Math.Max(0.0, h2 - neutral));
+    }
+
     /// <summary>Moře: k &lt; 0,5 a povrch pod hladinou moře.</summary>
     public bool JeMore(double x, double y, double vyska) => vyska < _p.HladinaMoreM && Pevnina(x, y) < 0.5;
 }
