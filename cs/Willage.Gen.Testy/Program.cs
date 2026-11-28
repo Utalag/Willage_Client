@@ -40,18 +40,12 @@ if (jen == "GEO2K5S")
     foreach (var b in TestyGeo2K5.StrmeBloky(g5.Svet, 10)) Console.WriteLine($"{b.X},{b.Y}: {b.N}");
     return 0;
 }
-if (jen == "GEO2V8R")
+if (jen == "GEO2REGRESE")
 {
-    TestyGeo2V8.RegreseSopka(data);
-TestyGeo2V8.RegreseSkarnJine(data);
+    TestyGeo2Regrese.RegreseSopka(data);
+TestyGeo2Regrese.RegreseSkarnJine(data);
     Console.WriteLine($"OK {T.Ok}, chyb {T.Chyb}");
     return T.Chyb == 0 ? 0 : 1;
-}
-if (jen == "GEO2V8L")
-{
-    var bo = args.First(a => a.StartsWith("--blok="))["--blok=".Length..].Split(',').Select(v => double.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
-    Willage.Gen.Testy.V8.V8Ladeni.Sloupec(data, bo[0], bo[1], bo[2], bo[3]);
-    return 0;
 }
 if (jen == "GEO2K7") return Willage.Gen.Testy.TestyGeo2K7.Spust(data);
 if (jen == "GEO2NAHLED") return Willage.Gen.Testy.TestyGeo2Nahled.Spust(args);
@@ -78,16 +72,6 @@ if (jen == "GEO2POMALY")
     var bo = A("--blok=")!.Split(',').Select(v => double.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
     TestyGeo2Pomaly.Spust(data, long.Parse(A("--seed=") ?? "49"), bo[0], bo[1], bo.Length > 2 ? bo[2] : 0.25, bo.Length > 3 ? (int)bo[3] : Environment.ProcessorCount, A("--csv="));
     return 0;
-}
-if (jen == "GEO2V8")
-{
-    // V8: rozdíly GEO2 × GEO1 po kategoriích; --seedy=49,7,100 (výchozí 49); --blok=ox,oy[,krokXy[,vlaken]] jen jeden blok; --csv=cesta nebo adresář
-    string? A(string k) => args.FirstOrDefault(a => a.StartsWith(k))?[k.Length..];
-    var bo = A("--blok=")?.Split(',').Select(v => double.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
-    var seedy = (A("--seedy=") ?? A("--seed="))?.Split(',').Select(long.Parse).ToArray();
-    TestyGeo2V8.Spust(data, bo is { Length: >= 2 } ? bo : null, bo is { Length: > 2 } ? bo[2] : 0.25, bo is { Length: > 3 } ? (int)bo[3] : Environment.ProcessorCount, A("--csv="), seedy);
-    Console.WriteLine($"OK {T.Ok}, chyb {T.Chyb}");
-    return T.Chyb == 0 ? 0 : 1;
 }
 if (jen == "GEO2K6")
 {
@@ -130,8 +114,8 @@ if (jen == "GEO2")
     TestyGeo2K4.Spust(data);
     TestyGeo2K5.Spust(data);
     TestyGeo2K6.Spust(data);
-    TestyGeo2V8.RegreseSopka(data);
-TestyGeo2V8.RegreseSkarnJine(data);
+    TestyGeo2Regrese.RegreseSopka(data);
+TestyGeo2Regrese.RegreseSkarnJine(data);
     Console.WriteLine($"OK {T.Ok}, chyb {T.Chyb}");
     return T.Chyb == 0 ? 0 : 1;
 }
@@ -229,8 +213,8 @@ TestyGeo2K3.Spust(data);
 TestyGeo2K4.Spust(data);
 TestyGeo2K5.Spust(data);
 TestyGeo2K6.Spust(data);
-TestyGeo2V8.RegreseSopka(data);
-TestyGeo2V8.RegreseSkarnJine(data);
+TestyGeo2Regrese.RegreseSopka(data);
+TestyGeo2Regrese.RegreseSkarnJine(data);
 
 Console.WriteLine($"OK {T.Ok}, chyb {T.Chyb}");
 return T.Chyb == 0 ? 0 : 1;
