@@ -6,25 +6,28 @@ using Willage.Gen.Svet;
 
 namespace Willage.Gen.Nastroje;
 
-/// <summary>Otisk kroku 3 jako tools/geo_v1.gd::_det: svět 3 × 3 od start_m, 2 m v XY, 1 m v Z, SHA-256 bajtů (prvních 16 hex).</summary>
+/// <summary>
+/// Otisk geologie „krok 3“: svět 3 × 3 bloky od start_m, sloupce po <paramref name="krokXy"/> (2 m) v XY, 0,25 m v Z (512 buněk), SHA-256 bajtů (prvních 16 hex).
+/// Od <c>geo2-bez-geo1</c> čte GEO2 přes <see cref="GeologieCs.Sloupec"/> (dřív GEO1 po 1 m, hodnota 9f32311e046f8b6a – historie v dokumentech).
+/// </summary>
 public static class OtiskKrok3
 {
-    public static (string otisk, long bunek, double ms) Spocti(ParametrySveta p, DataSveta d, double krokXy = 2.0, double krokZ = 1.0, double strana = 384.0, Action<GeologieCs>? uprav = null)
+    public static (string otisk, long bunek, double ms) Spocti(ParametrySveta p, DataSveta d, double krokXy = 2.0, double strana = 384.0, Action<GeologieCs>? uprav = null)
     {
         var sw = Stopwatch.StartNew();
         var g = new GeologieCs(p, d);
         uprav?.Invoke(g);
         double ox = p.StartBlok[0] * p.BlokM, oy = p.StartBlok[1] * p.BlokM;
-        int n = (int)(strana / krokXy), zmax = (int)(128.0 / krokZ);
-        var buf = new byte[(long)n * n * zmax]; long i = 0;
-        for (int ix = 0; ix < n; ix++)
-        for (int iy = 0; iy < n; iy++)
+        int n = (int)(strana / krokXy);
+        var sloupce = new byte[n * n][];
+        Parallel.For(0, n, () => g.Klon(), (ix, _, gl) =>
         {
-            var sl = g.Geo.VyplnSloupec(ox + (ix + 0.5) * krokXy, oy + (iy + 0.5) * krokXy, krokZ, 128.0);
-            for (int iz = 0; iz < zmax; iz++) buf[i++] = iz < sl.Length ? sl[iz] : (byte)0;
-        }
-        Console.WriteLine($"  kolize cache _zs (klíč 0,25 m, jiný přesný střed útvaru): {g.Geo.Utvary.Tvorba.KolizeZs}");
-        var hx = Convert.ToHexString(SHA256.HashData(buf)).ToLowerInvariant();
-        return (hx[..16], buf.LongLength, sw.Elapsed.TotalMilliseconds);
+            for (int iy = 0; iy < n; iy++) sloupce[ix * n + iy] = gl.Sloupec(ox + (ix + 0.5) * krokXy, oy + (iy + 0.5) * krokXy);
+            return gl;
+        }, _ => { });
+        using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256); long bunek = 0;
+        foreach (var s in sloupce) { sha.AppendData(s); bunek += s.Length; }
+        var hx = Convert.ToHexString(sha.GetHashAndReset()).ToLowerInvariant();
+        return (hx[..16], bunek, sw.Elapsed.TotalMilliseconds);
     }
 }
