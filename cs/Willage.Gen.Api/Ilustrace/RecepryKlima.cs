@@ -83,4 +83,27 @@ public static class RecepryKlima
             }
         return v;
     }
+
+    public static readonly uint[] PaletaPasem = { 0xD6603F, 0xE0B13F, 0x6FB04E, 0x3C8F8A, 0xE8F0F2, 0x1D2B26 };   // tropy, subtropy, mírné, chladné, polární, vypnuto
+
+    /// <summary>M5 Pásma planet (tabulka Planety, typ „mírné“): zeměpisná pásma shora (rovník) dolů (pól); šířka = Podíl zapnutých pásem, vypnuté se přeskočí.</summary>
+    public static Vyrez Pasma(HodnotyVyrezu h)
+    {
+        string[] nazvy = { "tropy", "subtropy", "mirne", "chladne", "polarni" }; double[] vychozi = { 0.15, 0.15, 0.6, 0.25, 0.15 }; bool[] zap = { false, true, true, true, false };
+        var v = new Vyrez(N, N) { KrokM = 128, Rezim = RezimBarev.Trida, Paleta = PaletaPasem };
+        var podil = new double[5]; double s = 0;
+        for (int i = 0; i < 5; i++)
+        {
+            string k = $"Planety.mirne.Pasma.{nazvy[i]}.";
+            podil[i] = h.Ano(k + "Zapnuto", zap[i]) ? Math.Max(h.V(k + "Podil", vychozi[i]), 0) : 0; s += podil[i];
+        }
+        if (s <= 0) { System.Array.Fill(v.T, (byte)5); return v; }
+        for (int y = 0; y < N; y++)
+        {
+            double t = (y + 0.5) / N * s, akum = 0; int b = 4;
+            for (int i = 0; i < 5; i++) { akum += podil[i]; if (t <= akum && podil[i] > 0) { b = i; break; } }
+            for (int x = 0; x < N; x++) v.T[y * N + x] = (byte)b;
+        }
+        return v;
+    }
 }

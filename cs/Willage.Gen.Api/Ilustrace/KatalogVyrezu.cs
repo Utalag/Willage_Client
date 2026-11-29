@@ -1,11 +1,8 @@
 namespace Willage.Gen.Api.Ilustrace;
 
-/// <summary>Gen-UI 9: jeden řádek katalogu = skupina parametrů (modul + název skupiny ze schématu) → recept výřezu a popisek pod obrázkem.</summary>
-public sealed record ZaznamVyrezu(string Modul, string Skupina, string Recept, string Popisek);
-
 /// <summary>
-/// Gen-UI 9: katalog referenčních výřezů – DATA (tabulka skupina → recept), okno ji jen čte. Skupina bez záznamu nemá výřez a zůstává na zástupném
-/// obrázku (podle cesty <c>ilustrace/&lt;modul&gt;/&lt;skupina&gt;.png</c>). Přidání výřezu = nový řádek + recept, žádná změna okna.
+/// Gen-UI 9: registr receptů živých referenčních výřezů (pevný malý kus mapy / řezu / izometrického bloku definovaný v kódu, nezávislý na generátoru světa).
+/// Které skupině patří který recept, říká tabulka <see cref="KatalogIlustraci"/> (ilustrace-skupin.csv), ne okno.
 /// </summary>
 public static class KatalogVyrezu
 {
@@ -16,32 +13,8 @@ public static class KatalogVyrezu
         ["kontinenty"] = RecepryTvar.Kontinenty, ["more"] = RecepryTvar.More, ["sev"] = RecepryTvar.Sev, ["ostrovy"] = RecepryTvar.Ostrovy, ["panve"] = RecepryTvar.Panve,
         ["vrstvy"] = RecepryHorniny.Vrstvy,
         ["odtok"] = RecepryEroze.Odtok, ["eroze"] = RecepryEroze.Eroze, ["toky"] = RecepryEroze.Toky,
-        ["teplota"] = RecepryKlima.Teplota, ["srazky"] = RecepryKlima.Srazky, ["oazy"] = RecepryKlima.Oazy, ["biomy"] = RecepryKlima.Biomy,
+        ["koryto"] = RecepryVoda.Koryto, ["regionalni"] = RecepryVoda.Regionalni, ["pasma"] = RecepryKlima.Pasma, ["teplota"] = RecepryKlima.Teplota, ["srazky"] = RecepryKlima.Srazky, ["oazy"] = RecepryKlima.Oazy, ["biomy"] = RecepryKlima.Biomy,
     };
-
-    public static readonly IReadOnlyList<ZaznamVyrezu> Zaznamy = new ZaznamVyrezu[]
-    {
-        new("M0", "Rozměry", "rozmery", "mřížka bloků světa a začáteční blok (žlutě)"),
-        new("M1", "Mapa klimatu", "klima-oblasti", "oblasti klimatu: rozteč zdrojů a rozpití hranic"),
-        new("M1", "Biomy", "biom-oblasti", "oblasti biomů: rozteč zdrojů a rozpití hranic"),
-        new("M1", "Mapa hornin", "horniny-oblasti", "oblasti hornin: rozteč zdrojů a rozpití hranic"),
-        new("M1", "Masiv E87", "masiv", "výška terénu: vlnění masivu, zdvih a detail"),
-        new("M1", "Sopky", "sopky", "kužely sopek: počet, výška, sklon a kráter"),
-        new("M2", "Kontinenty", "kontinenty", "pevniny: počet, velikost a členitost pobřeží"),
-        new("M2", "Moře", "more", "hladina moře, hloubka pánve a podíl moře"),
-        new("M2", "Šev torusu", "sev", "šev, kde se okraje mapy potkávají: měkký pás a zvlnění"),
-        new("M2", "Ostrovy a start", "ostrovy", "ostrovy a začáteční oblast (oranžově)"),
-        new("M2", "Pánve", "panve", "prohlubně: počet, poloměr a hloubka"),
-        new("M3", "Vrstvy a mince E82", "vrstvy", "svislý řez: pásma hornin a vložka vápence"),
-        new("M4", "Odtok a srážky", "odtok", "průtok (modře): srážky a podíl odtoku"),
-        new("M4", "Stream power", "eroze", "eroze (oranžově): K, m, počet kroků a strop eroze"),
-        new("M4", "Toky a vodníci", "toky", "koryta tam, kde povodí přesáhne práh"),
-        new("M5", "Zeměpis a teplota", "teplota", "teplota: výškový gradient a hladina moře"),
-        new("M5", "Vítr a vlhkost", "srazky", "srážky při větru zleva: návětrná strana a srážkový stín"),
-        new("M5", "Oázy", "oazy", "oázy v poušti: rozteč, pravděpodobnost a poloměr"),
-        new("M5", "Biomy", "biomy", "biomy podle prahů teploty"),
-    };
-
 
     /// <summary>Ukázkové změny hodnot (pro galerii a testy): po použití se výřez receptu viditelně liší od výchozího.</summary>
     public static readonly IReadOnlyDictionary<string, (string id, double hodnota)[]> Ukazky = new Dictionary<string, (string, double)[]>
@@ -65,6 +38,9 @@ public static class KatalogVyrezu
         ["srazky"] = new[] { ("OrografieZesileni", 150.0), ("VlhkostMin", 0.5) },
         ["oazy"] = new[] { ("OazaPravdepodobnost", 0.9), ("OazaPolomerM", 200) },
         ["biomy"] = new[] { ("TTundraC", 6.0), ("TTajgaC", 14), ("TTropyC", 26) },
+        ["koryto"] = new[] { ("KorytoA", 6.0), ("KorytoMinSirkaM", 3), ("KorytoMaxHloubkaM", 5) },
+        ["pasma"] = new[] { ("Planety.mirne.Pasma.tropy.Zapnuto", 1.0), ("Planety.mirne.Pasma.tropy.Podil", 0.3), ("Planety.mirne.Pasma.mirne.Podil", 0.2) },
+        ["regionalni"] = new[] { ("PolomerHladinyM", 120.0), ("HloubkaD0M", 4), ("ZesileniUdoliBeta", 3) },
     };
 
     /// <summary>Výchozí hodnoty = prázdná sada (recepty mají vestavěné výchozí hodnoty schématu); s ukázkovou změnou = <see cref="Ukazky"/>.</summary>
@@ -72,8 +48,6 @@ public static class KatalogVyrezu
     {
         var h = new HodnotyVyrezu(); foreach (var (id, v) in Ukazky[recept]) h.S(id, v); return h;
     }
-
-    public static ZaznamVyrezu? Najdi(string modul, string skupina) => Zaznamy.FirstOrDefault(z => z.Modul == modul && z.Skupina == skupina);
 
     public static Vyrez Vytvor(string recept, HodnotyVyrezu h) => Recepty[recept](h);
 }

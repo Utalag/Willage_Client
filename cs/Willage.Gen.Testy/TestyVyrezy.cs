@@ -61,16 +61,38 @@ public static class TestyVyrezy
         T.Je(Soucet(V("srazky", new HodnotyVyrezu().S("OrografieZesileni", 200))) != Soucet(V("srazky")) && V("teplota", new HodnotyVyrezu().S("VyskovyGradientCNaM", 0.2)).Q.Min() < V("teplota").Q.Min(), "Vítr a vlhkost / Teplota reagují na parametry");
         T.Je(new[] { "masiv", "klima-oblasti", "biom-oblasti", "horniny-oblasti" }.All(r => V(r, KatalogVyrezu.UkazkovaZmena(r)).H.Zip(V(r).H).Any(p => p.First != p.Second) || V(r, KatalogVyrezu.UkazkovaZmena(r)).T.Zip(V(r).T).Any(p => p.First != p.Second)), "Masiv a oblasti reagují na parametry");
 
-        T.Sekce("Gen-UI 9: katalog skupin → výřezy (data)");
+        T.Sekce("Gen-UI 9: tabulka ilustrací skupin (ilustrace-skupin.csv)");
+        string dir = AppContext.BaseDirectory, csv = "";
+        while (dir != null && !File.Exists(csv = Path.Combine(dir, "godot-prototyp", "nastroje", "ilustrace", "ilustrace-skupin.csv"))) dir = Path.GetDirectoryName(dir)!;
+        var zaz = KatalogIlustraci.Parsuj(File.ReadAllText(csv)); string ilu = Path.GetDirectoryName(csv)!, proj = Path.GetDirectoryName(Path.GetDirectoryName(ilu))!;
         var skup = vse.Values.SelectMany(k => k.Skupiny.Select(s => (k.Modul, s.Nazev))).ToHashSet();
-        var zaz = KatalogVyrezu.Zaznamy;
-        T.Je(zaz.All(zz => skup.Contains((zz.Modul, zz.Skupina)) && KatalogVyrezu.Recepty.ContainsKey(zz.Recept) && zz.Popisek.Length > 10), $"každý záznam katalogu odpovídá skutečné skupině schématu ({zaz.Count} ze {skup.Count} skupin)");
-        T.Je(zaz.Select(zz => (zz.Modul, zz.Skupina)).Distinct().Count() == zaz.Count && zaz.Select(zz => zz.Recept).Distinct().Count() <= KatalogVyrezu.Recepty.Count && KatalogVyrezu.Recepty.Keys.All(r => zaz.Any(zz => zz.Recept == r)), "skupiny se neopakují, každý recept je použit");
-        var bez = skup.Where(s => KatalogVyrezu.Najdi(s.Modul, s.Nazev) is null).OrderBy(s => s.Modul).ToList();
-        T.Je(bez.Count == skup.Count - zaz.Count && bez.Count > 0, $"skupiny bez výřezu (zástupný obrázek): {bez.Count}: {string.Join(", ", bez.Select(s => s.Modul + "/" + s.Nazev))}");
-        // parametry použité recepty musí existovat ve schématu příslušné skupiny (jinak by ukázka lhala)
+        T.Je(zaz.Count == 35 && skup.Count == 35 && zaz.Select(z => (z.Modul, z.Skupina)).ToHashSet().SetEquals(skup), $"tabulka obsahuje přesně {zaz.Count} skupin schématu M0–M6 (M7–M9 skupiny nemají)");
+        T.Je(zaz.All(z => z.Obrazek == IlustraceSkupinCesta(z) && File.Exists(Path.Combine(proj, z.Obrazek.Replace("res://", ""))) && z.Zdroj.StartsWith("atlas-") && z.Stav == "placeholder-atlas"), "každá skupina má statický obrázek (PNG v cestě podle schématu), zdroj a označení placeholder");
+        T.Je(zaz.Where(z => !z.JeZive).All(z => z.Pohled == "" && z.Popisek == ""), "skupiny bez živého pohledu nemají pohled ani popisek");
+        var zive = zaz.Where(z => z.JeZive).ToList();
+        T.Je(zive.Count == 7 && zive.All(z => KatalogVyrezu.Recepty.ContainsKey(z.Recept) && z.Pohled is "mapa" or "rez" or "izo" && z.Popisek.Length > 15), $"živý pohled má {zive.Count} skupin: {string.Join(", ", zive.Select(z => z.Modul + "/" + z.Skupina + " (" + z.Pohled + ")"))}");
+        T.Je(zaz.Where(z => z.Rezerva != "").All(z => KatalogVyrezu.Recepty.ContainsKey(z.Rezerva) && !z.JeZive) && zive.Select(z => z.Recept).Concat(zaz.Where(z => z.Rezerva != "").Select(z => z.Rezerva)).ToHashSet().SetEquals(KatalogVyrezu.Recepty.Keys), "každý recept je buď zapnutý, nebo v rezervě (nic nezůstalo osiřelé)");
         var ids = vse.Values.SelectMany(k => k.Skupiny.SelectMany(s => s.Editory.Select(e => (k.Modul, s.Nazev, Id: HodnotyVyrezu.Kratke(e.Parametr.Id))))).ToList();
-        var chybi = zaz.SelectMany(zz => KatalogVyrezu.Ukazky[zz.Recept].Select(u => (zz, id: u.id.Split('.')[0]))).Where(x => !ids.Any(e => e.Modul == x.zz.Modul && e.Nazev == x.zz.Skupina && e.Id == x.id)).Select(x => x.zz.Modul + "/" + x.zz.Skupina + ":" + x.id).ToList();
-        T.Je(chybi.Count == 0, "ukázkové parametry receptů existují ve své skupině schématu" + (chybi.Count > 0 ? ": chybí " + string.Join(", ", chybi) : ""));
+        var chybi = zaz.Where(z => z.JeZive || z.Rezerva != "").SelectMany(z => KatalogVyrezu.Ukazky[z.JeZive ? z.Recept : z.Rezerva].Select(u => (z, id: u.id.Split('.')[0]))).Where(x => !ids.Any(e => e.Modul == x.z.Modul && e.Nazev == x.z.Skupina && e.Id == x.id)).Select(x => x.z.Modul + "/" + x.z.Skupina + ":" + x.id).ToList();
+        T.Je(chybi.Count == 0, "parametry ukázek receptů existují ve své skupině schématu" + (chybi.Count > 0 ? ": chybí " + string.Join(", ", chybi) : ""));
+        T.Je(zaz.Select(z => z.Obrazek).Distinct().Count() == 35, "cesty obrázků jsou jedinečné (35 souborů)");
+        try { KatalogIlustraci.Parsuj("a;b\nx"); T.Je(false, "špatná hlavička je chyba"); } catch (FormatException) { T.Je(true, "špatná hlavička je chyba"); }
+
+        T.Sekce("Gen-UI 9: izometrický blok a nové recepty");
+        var more = V("more"); var (rgba, w, hh) = VyrezRender.Izo(more);
+        T.Je(rgba.Length == w * hh * 4 && Enumerable.Range(0, w * hh).Count(i => rgba[i * 4 + 3] == 255) > more.N * more.M && VyrezRender.Izo(V("more", new HodnotyVyrezu().S("HladinaMoreM", 100))).rgba.AsSpan().SequenceEqual(rgba) == false, $"Izo: {w}×{hh}, neprázdný blok, mění se s hladinou");
+        var ko = V("koryto"); var ko2 = V("koryto", new HodnotyVyrezu().S("KorytoA", 10));
+        int Voda(Vyrez v) => Pocet(v, i => v.T[i] == 2);
+        T.Je(Voda(ko2) > Voda(ko) && Voda(ko) > 0 && Voda(V("koryto", new HodnotyVyrezu().S("KorytoMaxHloubkaM", 0))) < Voda(ko), $"Koryto: širší A = víc vody v řezu ({Voda(ko)} → {Voda(ko2)}), menší strop hloubky méně");
+        var pz = V("pasma"); int Radku(Vyrez v, byte b) => Enumerable.Range(0, v.M).Count(y => v.T[v.Index(0, y)] == b);
+        var pz2 = V("pasma", new HodnotyVyrezu().S("Planety.mirne.Pasma.tropy.Zapnuto", 1).S("Planety.mirne.Pasma.tropy.Podil", 0.3));
+        T.Je(Radku(pz, 0) == 0 && Radku(pz2, 0) > 10 && Radku(pz, 2) > Radku(pz2, 2) && Enumerable.Range(0, 5).Sum(b => Radku(pz, (byte)b)) == 64, "Pásma: zapnutí tropů přidá pásmo a zmenší ostatní, součet řádků je celá mapa");
+        var tab = HodnotyVyrezu.Z(new Dictionary<string, string> { ["ParametryKlimatu.Planety"] = "{\"mirne\":{\"Pasma\":{\"tropy\":{\"Zapnuto\":true,\"Podil\":0.3}}}}" });
+        T.Je(tab.Ano("Planety.mirne.Pasma.tropy.Zapnuto", false) && tab.V("Planety.mirne.Pasma.tropy.Podil", 0) == 0.3, "tabulka parametru se rozvine do klíčů s tečkou");
+        var rg = V("regionalni"); var rg2 = V("regionalni", new HodnotyVyrezu().S("HloubkaD0M", 6).S("ZesileniUdoliBeta", 3));
+        int Vlh(Vyrez v) => Pocet(v, i => v.T[i] == 2);
+        T.Je(Vlh(rg) > Vlh(rg2) && Pocet(rg, i => rg.T[i] == 4) > 0 && rg.M == 48, $"Regionální hladina: hlubší hladina = méně nasycené zeminy ({Vlh(rg)} > {Vlh(rg2)}), voda vystupuje v údolích");
     }
+
+    static string IlustraceSkupinCesta(ZaznamIlustrace z) => Willage.Gen.Api.Konfigurator.IlustraceSkupin.Cesta(z.Modul, z.Skupina);
 }

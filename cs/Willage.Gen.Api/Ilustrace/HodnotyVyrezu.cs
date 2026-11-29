@@ -18,26 +18,24 @@ public sealed class HodnotyVyrezu
     public HodnotyVyrezu S(string id, double v) { _d[id] = v; return this; }
     public HodnotyVyrezu Kopie() { var k = new HodnotyVyrezu(); foreach (var p in _d) k._d[p.Key] = p.Value; return k; }
 
-    /// <summary>Přidá hodnotu z JSON textu parametru (číslo, true/false, pole čísel); ostatní typy (text, tabulka) ignoruje.</summary>
+    /// <summary>Přidá hodnotu z JSON textu parametru: číslo, true/false, pole čísel (klíče „Id.0“), objekty rozvine do „Id.klíč.klíč“ (např. Planety.mirne.Pasma.tropy.Podil); text ignoruje.</summary>
     public HodnotyVyrezu Pridej(string id, string json)
     {
-        string k = Kratke(id);
-        try
-        {
-            using var doc = JsonDocument.Parse(json);
-            var r = doc.RootElement;
-            switch (r.ValueKind)
-            {
-                case JsonValueKind.Number: _d[k] = r.GetDouble(); break;
-                case JsonValueKind.True: _d[k] = 1; break;
-                case JsonValueKind.False: _d[k] = 0; break;
-                case JsonValueKind.Array:
-                    int i = 0; foreach (var e in r.EnumerateArray()) { if (e.ValueKind == JsonValueKind.Number) _d[$"{k}.{i}"] = e.GetDouble(); i++; }
-                    break;
-            }
-        }
+        try { using var doc = JsonDocument.Parse(json); Rozvin(Kratke(id), doc.RootElement, 0); }
         catch (JsonException) { }
         return this;
+    }
+
+    void Rozvin(string k, JsonElement r, int hloubka)
+    {
+        switch (r.ValueKind)
+        {
+            case JsonValueKind.Number: _d[k] = r.GetDouble(); break;
+            case JsonValueKind.True: _d[k] = 1; break;
+            case JsonValueKind.False: _d[k] = 0; break;
+            case JsonValueKind.Array when hloubka < 6: { int i = 0; foreach (var e in r.EnumerateArray()) Rozvin($"{k}.{i++}", e, hloubka + 1); break; }
+            case JsonValueKind.Object when hloubka < 6: foreach (var p in r.EnumerateObject()) Rozvin($"{k}.{p.Name}", p.Value, hloubka + 1); break;
+        }
     }
 
     public static HodnotyVyrezu Z(IEnumerable<KeyValuePair<string, string>> idJson) { var h = new HodnotyVyrezu(); foreach (var p in idJson) h.Pridej(p.Key, p.Value); return h; }

@@ -31,6 +31,9 @@ public sealed class Vyrez
         System.Array.Fill(T, (byte)255);
     }
 
+    /// <summary>Stejná mřížka i data (výška, třída, pomocné pole).</summary>
+    public bool Shoduje(Vyrez o) => N == o.N && M == o.M && H.AsSpan().SequenceEqual(o.H) && T.AsSpan().SequenceEqual(o.T) && Q.AsSpan().SequenceEqual(o.Q);
+
     public int Index(int x, int y) => y * N + x;
     public bool Uvnitr(int x, int y) => x >= 0 && y >= 0 && x < N && y < M;
     public bool JeMore(int i) => !float.IsNaN(Hladina) && H[i] < Hladina;

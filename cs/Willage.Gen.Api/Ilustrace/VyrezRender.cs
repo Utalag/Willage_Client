@@ -59,4 +59,32 @@ public static class VyrezRender
             }
         return b;
     }
+
+    /// <summary>
+    /// Izometrický blok výškové mapy (pohled „izo“): sloupce od zadní hrany, vršek barvou buňky, boky tmavší; pod hladinou moře plochá voda.
+    /// Vrací RGBA bajty a rozměry; pozadí je průhledné.
+    /// </summary>
+    public static (byte[] rgba, int w, int h) Izo(Vyrez v, double vyskaPx = 38)
+    {
+        int w = (v.N + v.M) * 2 + 4, vk = (int)vyskaPx, hh = (v.N + v.M) + vk + 6;
+        var b = new byte[w * hh * 4]; double rozsah = Math.Max(v.Hmax - v.Hmin, 1e-3);
+        void Bod(int x, int y, (float r, float g, float b) c)
+        {
+            if (x < 0 || y < 0 || x >= w || y >= hh) return; int o = (y * w + x) * 4;
+            b[o] = (byte)Math.Clamp((int)(c.r * 255), 0, 255); b[o + 1] = (byte)Math.Clamp((int)(c.g * 255), 0, 255); b[o + 2] = (byte)Math.Clamp((int)(c.b * 255), 0, 255); b[o + 3] = 255;
+        }
+        for (int y = 0; y < v.M; y++)
+            for (int x = 0; x < v.N; x++)
+            {
+                int i = v.Index(x, y); float vys = float.IsNaN(v.Hladina) ? v.H[i] : Math.Max(v.H[i], v.Hladina);
+                int sx = (x - y + v.M) * 2 + 2, vrch = (int)((vys - v.Hmin) / rozsah * (vk - 4)), sy = (x + y) + vk - vrch, zakl = (x + y) + vk;
+                var c = Barva(v, x, y);
+                for (int dx = 0; dx < 2; dx++)
+                {
+                    Bod(sx + dx, sy, c); Bod(sx + dx, sy + 1, c);
+                    for (int yy = sy + 2; yy <= zakl + 1; yy++) Bod(sx + dx, yy, (c.r * 0.55f, c.g * 0.55f, c.b * 0.55f));
+                }
+            }
+        return (b, w, hh);
+    }
 }
