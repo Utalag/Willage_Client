@@ -87,5 +87,6 @@ public static class TestyGenUi
         T.Je(sh.Any(x => x.Popisek == "Počet oáz" && x.Hodnota == "3") && sh.Any(x => x.Popisek == "Teplota průměr" && x.Hodnota == "12,3 °C") && sh.Any(x => x.Popisek == "Velikost náhledu" && x.Hodnota == "96 × 64 m") && !sh.Any(x => x.Popisek.Contains("sopek")), "souhrn: jen klíče, které náhled spočítal: " + string.Join("; ", sh.Select(x => x.Popisek + "=" + x.Hodnota)));
         T.Je(IlustraceSkupin.IkonaZastupna("Rozměry planety").EndsWith("rozmery.png") && IlustraceSkupin.IkonaZastupna("Šum").EndsWith("skupina.png") && IlustraceSkupin.Ikona("M1", "Tvar planety") == "res://nastroje/ilustrace/m1/tvar-planety-ikona.png", "ikony hlaviček skupin: " + IlustraceSkupin.Ikona("M1", "Tvar planety"));
         TestyVyrezy.Spust(vse);
+        TestyPopisy.Spust(vse);
     }
 }

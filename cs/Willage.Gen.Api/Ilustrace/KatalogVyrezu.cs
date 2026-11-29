@@ -38,7 +38,7 @@ public static class KatalogVyrezu
         ["srazky"] = new[] { ("OrografieZesileni", 150.0), ("VlhkostMin", 0.5) },
         ["oazy"] = new[] { ("OazaPravdepodobnost", 0.9), ("OazaPolomerM", 200) },
         ["biomy"] = new[] { ("TTundraC", 6.0), ("TTajgaC", 14), ("TTropyC", 26) },
-        ["koryto"] = new[] { ("KorytoA", 6.0), ("KorytoMinSirkaM", 3), ("KorytoMaxHloubkaM", 5) },
+        ["koryto"] = new[] { ("KorytoA", 6.0), ("KorytoC", 1.2), ("KorytoMinSirkaM", 3), ("KorytoMaxHloubkaM", 5) },
         ["pasma"] = new[] { ("Planety.mirne.Pasma.tropy.Zapnuto", 1.0), ("Planety.mirne.Pasma.tropy.Podil", 0.3), ("Planety.mirne.Pasma.mirne.Podil", 0.2) },
         ["regionalni"] = new[] { ("PolomerHladinyM", 120.0), ("HloubkaD0M", 4), ("ZesileniUdoliBeta", 3) },
     };

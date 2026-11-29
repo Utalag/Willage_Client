@@ -1,36 +1,36 @@
-modul;skupina;obrazek;zdroj_obrazku;stav_obrazku;zive_recept;pohled;popisek_zive;rezerva_recept
-M0;Planeta;res://nastroje/ilustrace/m0/planeta.png;atlas-4:0:0;placeholder-atlas;;;;
-M0;Rozměry;res://nastroje/ilustrace/m0/rozmery.png;atlas-4:0:1;placeholder-atlas;rozmery;mapa;mřížka bloků světa a začáteční blok (žlutě);
-M0;Přepínače;res://nastroje/ilustrace/m0/prepinace.png;atlas-4:0:3;placeholder-atlas;;;;
-M1;Mapa klimatu;res://nastroje/ilustrace/m1/mapa-klimatu.png;atlas-4:5:0;placeholder-atlas;;;;klima-oblasti
-M1;Biomy;res://nastroje/ilustrace/m1/biomy.png;atlas-4:5:3;placeholder-atlas;;;;biom-oblasti
-M1;Mapa hornin;res://nastroje/ilustrace/m1/mapa-hornin.png;atlas-4:1:3;placeholder-atlas;;;;horniny-oblasti
-M1;Masiv E87;res://nastroje/ilustrace/m1/masiv-e87.png;atlas-4:1:0;placeholder-atlas;;;;masiv
-M1;Sopky;res://nastroje/ilustrace/m1/sopky.png;atlas-4:1:1;placeholder-atlas;;;;sopky
-M2;Kontinenty;res://nastroje/ilustrace/m2/kontinenty.png;atlas-4:1:2;placeholder-atlas;;;;kontinenty
-M2;Moře;res://nastroje/ilustrace/m2/more.png;atlas-4:2:0;placeholder-atlas;more;izo;izometrický blok: hladina moře, hloubka pánve a podíl moře;
-M2;Šev torusu;res://nastroje/ilustrace/m2/sev-torusu.png;atlas-4:0:0;placeholder-atlas;sev;izo;izometrický blok: šev, kde se okraje mapy potkávají – měkký pás a zvlnění;
-M2;Ostrovy a start;res://nastroje/ilustrace/m2/ostrovy-a-start.png;atlas-4:2:2;placeholder-atlas;;;;ostrovy
-M2;Pánve;res://nastroje/ilustrace/m2/panve.png;atlas-4:2:3;placeholder-atlas;;;;panve
-M3;Vrstvy a mince E82;res://nastroje/ilustrace/m3/vrstvy-a-mince-e82.png;atlas-4:3:0;placeholder-atlas;vrstvy;rez;svislý řez: pásma hornin a vložka vápence;
-M3;Útvary a šum hornin;res://nastroje/ilustrace/m3/utvary-a-sum-hornin.png;atlas-4:3:1;placeholder-atlas;;;;
-M3;Nitro sopky;res://nastroje/ilustrace/m3/nitro-sopky.png;atlas-4:3:2;placeholder-atlas;;;;
-M4;Planeta a mřížka;res://nastroje/ilustrace/m4/planeta-a-mrizka.png;atlas-4:0:2;placeholder-atlas;;;;
-M4;Odtok a srážky;res://nastroje/ilustrace/m4/odtok-a-srazky.png;atlas-4:5:1;placeholder-atlas;;;;odtok
-M4;Stream power;res://nastroje/ilustrace/m4/stream-power.png;atlas-4:4:0;placeholder-atlas;;;;eroze
-M4;Toky a vodníci;res://nastroje/ilustrace/m4/toky-a-vodnici.png;atlas-4:4:2;placeholder-atlas;;;;toky
-M4;Koryto;res://nastroje/ilustrace/m4/koryto.png;atlas-6:river;placeholder-atlas;koryto;rez;příčný řez korytem: šířka z průtoku, hloubka a nejmenší šířka;
-M5;Zeměpis a teplota;res://nastroje/ilustrace/m5/zemepis-a-teplota.png;atlas-4:5:2;placeholder-atlas;;;;teplota
-M5;Vítr a vlhkost;res://nastroje/ilustrace/m5/vitr-a-vlhkost.png;atlas-4:5:1;placeholder-atlas;;;;srazky
-M5;Oázy;res://nastroje/ilustrace/m5/oazy.png;atlas-4:5:3;placeholder-atlas;;;;oazy
-M5;Odtok a prameny;res://nastroje/ilustrace/m5/odtok-a-prameny.png;atlas-4:6:2;placeholder-atlas;;;;
-M5;Biomy;res://nastroje/ilustrace/m5/biomy.png;atlas-4:5:3;placeholder-atlas;;;;biomy
-M5;Pásma planet;res://nastroje/ilustrace/m5/pasma-planet.png;atlas-4:5:0;placeholder-atlas;pasma;mapa;zeměpisná pásma od rovníku k pólu: podíl a zapnutí pásem (typ planety „mírné“);
-M6;Dobití hladiny 7c;res://nastroje/ilustrace/m6/dobiti-hladiny-7c.png;atlas-4:6:3;placeholder-atlas;;;;
-M6;Obecné;res://nastroje/ilustrace/m6/obecne.png;atlas-4:0:3;placeholder-atlas;;;;
-M6;Regionální hladina;res://nastroje/ilustrace/m6/regionalni-hladina.png;atlas-4:6:3;placeholder-atlas;regionalni;rez;svislý řez terénem: hladina podzemní vody, poloměr vyhlazení a zesílení v údolích;
-M6;Profil a artéská voda;res://nastroje/ilustrace/m6/profil-a-arteska-voda.png;atlas-4:6:1;placeholder-atlas;;;;
-M6;Prameny;res://nastroje/ilustrace/m6/prameny.png;atlas-4:6:2;placeholder-atlas;;;;
-M6;Průsak;res://nastroje/ilustrace/m6/prusak.png;atlas-4:6:0;placeholder-atlas;;;;
-M6;Pobřežní pás;res://nastroje/ilustrace/m6/pobrezni-pas.png;atlas-4:2:1;placeholder-atlas;;;;
-M6;Koeficient průsaku;res://nastroje/ilustrace/m6/koeficient-prusaku.png;atlas-4:3:3;placeholder-atlas;;;;
+modul;skupina;obrazek;zdroj_obrazku;stav_obrazku;zive_recept;pohled;popisek_zive;rezerva_recept;scena
+M0;Planeta;res://nastroje/ilustrace/m0/planeta.png;atlas-4:0:0;placeholder-atlas;;;;;res://nastroje/ui/bloky/BlokPlaneta.tscn
+M0;Rozměry;res://nastroje/ilustrace/m0/rozmery.png;atlas-4:0:1;placeholder-atlas;;;;rozmery;res://nastroje/ui/bloky/BlokRozmery.tscn
+M0;Přepínače;res://nastroje/ilustrace/m0/prepinace.png;atlas-4:0:3;placeholder-atlas;;;;;res://nastroje/ui/bloky/BlokPrepinace.tscn
+M1;Mapa klimatu;res://nastroje/ilustrace/m1/mapa-klimatu.png;atlas-4:5:0;placeholder-atlas;;;;klima-oblasti;
+M1;Biomy;res://nastroje/ilustrace/m1/biomy.png;atlas-4:5:3;placeholder-atlas;;;;biom-oblasti;
+M1;Mapa hornin;res://nastroje/ilustrace/m1/mapa-hornin.png;atlas-4:1:3;placeholder-atlas;;;;horniny-oblasti;
+M1;Masiv E87;res://nastroje/ilustrace/m1/masiv-e87.png;atlas-4:1:0;placeholder-atlas;;;;masiv;
+M1;Sopky;res://nastroje/ilustrace/m1/sopky.png;atlas-4:1:1;placeholder-atlas;;;;sopky;
+M2;Kontinenty;res://nastroje/ilustrace/m2/kontinenty.png;atlas-4:1:2;placeholder-atlas;;;;kontinenty;
+M2;Moře;res://nastroje/ilustrace/m2/more.png;atlas-4:2:0;placeholder-atlas;more;izo;izometrický blok: hladina moře, hloubka pánve a podíl moře;;
+M2;Šev torusu;res://nastroje/ilustrace/m2/sev-torusu.png;atlas-4:0:0;placeholder-atlas;sev;izo;izometrický blok: šev, kde se okraje mapy potkávají – měkký pás a zvlnění;;
+M2;Ostrovy a start;res://nastroje/ilustrace/m2/ostrovy-a-start.png;atlas-4:2:2;placeholder-atlas;;;;ostrovy;
+M2;Pánve;res://nastroje/ilustrace/m2/panve.png;atlas-4:2:3;placeholder-atlas;;;;panve;
+M3;Vrstvy a mince E82;res://nastroje/ilustrace/m3/vrstvy-a-mince-e82.png;atlas-4:3:0;placeholder-atlas;vrstvy;rez;svislý řez: pásma hornin a vložka vápence;;
+M3;Útvary a šum hornin;res://nastroje/ilustrace/m3/utvary-a-sum-hornin.png;atlas-4:3:1;placeholder-atlas;;;;;
+M3;Nitro sopky;res://nastroje/ilustrace/m3/nitro-sopky.png;atlas-4:3:2;placeholder-atlas;;;;;
+M4;Planeta a mřížka;res://nastroje/ilustrace/m4/planeta-a-mrizka.png;atlas-4:0:2;placeholder-atlas;;;;;
+M4;Odtok a srážky;res://nastroje/ilustrace/m4/odtok-a-srazky.png;atlas-4:5:1;placeholder-atlas;;;;odtok;
+M4;Stream power;res://nastroje/ilustrace/m4/stream-power.png;atlas-4:4:0;placeholder-atlas;;;;eroze;
+M4;Toky a vodníci;res://nastroje/ilustrace/m4/toky-a-vodnici.png;atlas-4:4:2;placeholder-atlas;;;;toky;
+M4;Koryto;res://nastroje/ilustrace/m4/koryto.png;atlas-6:river;placeholder-atlas;koryto;rez;příčný řez korytem: šířka z průtoku, hloubka a nejmenší šířka;;
+M5;Zeměpis a teplota;res://nastroje/ilustrace/m5/zemepis-a-teplota.png;atlas-4:5:2;placeholder-atlas;;;;teplota;
+M5;Vítr a vlhkost;res://nastroje/ilustrace/m5/vitr-a-vlhkost.png;atlas-4:5:1;placeholder-atlas;;;;srazky;
+M5;Oázy;res://nastroje/ilustrace/m5/oazy.png;atlas-4:5:3;placeholder-atlas;;;;oazy;
+M5;Odtok a prameny;res://nastroje/ilustrace/m5/odtok-a-prameny.png;atlas-4:6:2;placeholder-atlas;;;;;
+M5;Biomy;res://nastroje/ilustrace/m5/biomy.png;atlas-4:5:3;placeholder-atlas;;;;biomy;
+M5;Pásma planet;res://nastroje/ilustrace/m5/pasma-planet.png;atlas-4:5:0;placeholder-atlas;pasma;mapa;zeměpisná pásma od rovníku k pólu: podíl a zapnutí pásem (typ planety „mírné“);;
+M6;Dobití hladiny 7c;res://nastroje/ilustrace/m6/dobiti-hladiny-7c.png;atlas-4:6:3;placeholder-atlas;;;;;
+M6;Obecné;res://nastroje/ilustrace/m6/obecne.png;atlas-4:0:3;placeholder-atlas;;;;;
+M6;Regionální hladina;res://nastroje/ilustrace/m6/regionalni-hladina.png;atlas-4:6:3;placeholder-atlas;regionalni;rez;svislý řez terénem: hladina podzemní vody, poloměr vyhlazení a zesílení v údolích;;
+M6;Profil a artéská voda;res://nastroje/ilustrace/m6/profil-a-arteska-voda.png;atlas-4:6:1;placeholder-atlas;;;;;
+M6;Prameny;res://nastroje/ilustrace/m6/prameny.png;atlas-4:6:2;placeholder-atlas;;;;;
+M6;Průsak;res://nastroje/ilustrace/m6/prusak.png;atlas-4:6:0;placeholder-atlas;;;;;
+M6;Pobřežní pás;res://nastroje/ilustrace/m6/pobrezni-pas.png;atlas-4:2:1;placeholder-atlas;;;;;
+M6;Koeficient průsaku;res://nastroje/ilustrace/m6/koeficient-prusaku.png;atlas-4:3:3;placeholder-atlas;;;;;

@@ -6,7 +6,7 @@ public static class RecepryVoda
     public static readonly uint[] PaletaKoryta = { 0x1D2B26, 0x6B5A3E, 0x3FA9F5, 0xB59C5E, 0x4A3F2E };   // vzduch, zemina, voda, štěrk (dno), hlubina
     public static readonly uint[] PaletaHladiny = { 0x1D2B26, 0x8A6F45, 0x3E6F8F, 0x6FD0FF, 0x3FA9F5 };  // vzduch, suchá zemina, nasycená zemina, hladina, voda na povrchu
 
-    /// <summary>M4 Koryto: šířka = A · Q^C (nejméně MinSirka), hloubka nejvýš MaxHloubka; vlevo malý tok (Q 0,05 m³/s), vpravo velký (Q 10 m³/s). 1 buňka = 1 m vodorovně, 0,25 m svisle.</summary>
+    /// <summary>M4 Koryto (vzorce z ErozeSvetaFn): šířka = max(MinSirka, A · Q^0,5), hloubka = min(MaxHloubka, C · Q^0,4); vlevo malý tok (Q 0,05 m³/s), vpravo velký (Q 10 m³/s). 1 buňka = 1 m vodorovně, 0,25 m svisle.</summary>
     public static Vyrez Koryto(HodnotyVyrezu h)
     {
         const int N = 64, M = 44; const double Svisle = 0.25;
@@ -18,7 +18,7 @@ public static class RecepryVoda
             double zem = 10 + (ReferencniTeren.Sum(x / 9f, 2, 3) - 0.5) * 1.5, hloubka = 0, voda = 0;
             foreach (var (cx, q) in toky)
             {
-                double w = Math.Max(min, a * Math.Pow(q, c)), d = Math.Min(maxH, 0.3 * w), t = Math.Abs(x + 0.5 - cx) / (w / 2);
+                double w = Math.Max(min, a * Math.Sqrt(q)), d = Math.Min(maxH, c * Math.Pow(q, 0.4)), t = Math.Abs(x + 0.5 - cx) / (w / 2);
                 if (t < 1) { double p = d / Svisle * (1 - t * t); if (p > hloubka) { hloubka = p; voda = p * 0.7; } }
             }
             for (int y = 0; y < M; y++)

@@ -1,0 +1,243 @@
+typ;modul;skupina;klic;hodnota;nazev;popis;stav;zdroj
+skupina;M0;Planeta;;;Planeta;Základ planety: seed a typ planety. Planeta je torus – povrch se na okrajích mapy spojuje.;navrh;M0 návrh (Gen-UI 10)
+parametr;M0;Planeta;ParametrySveta.Seed;;Seed planety;Číslo, ze kterého se odvodí celý svět, stejný seed dá vždy stejnou planetu.;navrh;M0 návrh (Gen-UI 10)
+parametr;M0;Planeta;ParametrySveta.Klima;;Typ planety (klima);Vybere předdefinovaná klimatická pásma a srážky planety.;navrh;ParametryKlimatu.cs, klima_v1.json
+skupina;M0;Rozměry;;;Rozměry;Rozměry modelu: velikost bloku a sloupce, největší počítaný svět a začáteční blok. Náhled ukazuje torus s mřížkou bloků.;navrh;M0 návrh (Gen-UI 10)
+parametr;M0;Rozměry;ParametrySveta.BlokM;;Velikost bloku;Vodorovný rozměr jednoho bloku světa, rozměr modelu V1.0 (128 m), neladí se.;navrh;gen-ui-parametry.csv (poznámka)
+parametr;M0;Rozměry;ParametrySveta.SloupecM;;Výška sloupce;Svislý rozměr sloupce, rozměr modelu V1.0 (128 m), neladí se.;navrh;gen-ui-parametry.csv (poznámka)
+parametr;M0;Rozměry;ParametrySveta.SvetMaxM;;Největší svět;Největší rozměr počítaného světa, svět planety ho zvětší na planetu + pás prolnutí (ErozePlanety.SvetPlanety).;navrh;gen-ui-parametry.csv (poznámka)
+parametr;M0;Rozměry;ParametrySveta.StartBlok;;Začáteční blok;Blok [X, Y], kolem kterého je začáteční oblast světa (maska pevniny a sopky se od něj odvíjejí).;navrh;MaskaPevniny.cs, Sopky.cs
+skupina;M0;Přepínače;;;Přepínače;Hlavní přepínače generování: které části výpočtu se zapnou.;navrh;M0 návrh (Gen-UI 10)
+parametr;M0;Přepínače;ParametrySveta.More;;Moře a sklon pevnin;Přidá oceány kolem pevnin a mírný sklon kontinentů k pobřeží. Výchozí vypnuto (zapíná se i hlavním přepínačem).;schvaleno;Jan 2026-11-29
+parametr;M0;Přepínače;ParametrySveta.Panve;;Velké pánve pro jezera;Vyhloubí na pevnině velké sníženiny, ve kterých vzniknou velká jezera. Výchozí vypnuto.;schvaleno;Jan 2026-11-29
+parametr;M0;Přepínače;ParametrySveta.VseKrok06;;Eroze planety: moře, pánve, řeky;Hlavní přepínač: zapne moře, sklon, pánve, erozi řekami a podzemní vodníky. Vypnutý = holá geologie bez vody, M4 vypnutý. Výchozí zapnuto.;schvaleno;Jan 2026-11-29
+parametr;M0;Přepínače;ParametrySveta.KlimaKrok07;;Klima a biomy;Spočítá teplotu, srážky, vítr a biomy a podle nich dnešní vodu (prameny, aktivní a suchá koryta, oázy). Tvar terénu po erozi nemění. Jen se zapnutou erozí planety. Výchozí zapnuto.;schvaleno;Jan 2026-11-29
+skupina;M1;Mapa klimatu;;;Mapa klimatu;Hrubá mapa klimatu světa: velikost oblastí, přechody mezi nimi a síla vlivu.;k-overeni;ParametrySveta.cs
+parametr;M1;Mapa klimatu;ParametrySveta.KlimaMapaRoztecM;;Rozteč oblastí klimatu;Vzdálenost mezi středy oblastí klimatu v mapě klimatu (m).;k-overeni;ParametrySveta.cs
+parametr;M1;Mapa klimatu;ParametrySveta.KlimaMapaPrechodM;;Přechod mezi oblastmi klimatu;Šířka plynulého přechodu mezi sousedními oblastmi klimatu (m).;k-overeni;ParametrySveta.cs
+parametr;M1;Mapa klimatu;ParametrySveta.KlimaMapaSila;;Síla mapy klimatu;Jak silně mapa klimatu ovlivní výsledek (0 až 1).;k-overeni;ParametrySveta.cs
+parametr;M1;Mapa klimatu;ParametrySveta.KlimaKHorniny;;Vliv hornin na klima;Násobek, kterým horniny ovlivňují klima (komentář v kódu: „klima (uplatni)“).;k-overeni;ParametrySveta.cs
+parametr;M1;Mapa klimatu;ParametrySveta.KlimaKVoda;;Vliv vody na klima;Násobek, kterým voda ovlivňuje klima (komentář v kódu: „klima (uplatni)“).;k-overeni;ParametrySveta.cs
+skupina;M1;Biomy;;;Biomy;Rozložení biomů v reliéfu světa: velikost oblastí, přechody, podíly a tvar terénu každého biomu.;k-overeni;ParametrySveta.cs
+parametr;M1;Biomy;ParametrySveta.BiomRoztecM;;Rozteč oblastí biomů;Vzdálenost mezi středy oblastí biomů (m).;k-overeni;ParametrySveta.cs
+parametr;M1;Biomy;ParametrySveta.BiomPrechodM;;Přechod mezi biomy;Šířka plynulého přechodu mezi sousedními biomy (m).;k-overeni;ParametrySveta.cs
+parametr;M1;Biomy;ParametrySveta.BiomVelkeOblasti;;Velké oblasti biomů;Přepínač: biomy vytvoří větší souvislé oblasti.;k-overeni;ParametrySveta.cs
+parametr;M1;Biomy;ParametrySveta.Podil;;Podíly biomů;Pět čísel – podíl jednotlivých biomů na ploše, přepíše preset klimatu (klima_presety.csv) ve SvetFn.;navrh;ParametrySveta.cs, poznámka v schématu
+parametr;M1;Biomy;ParametrySveta.Biomy;;Tabulka biomů;Tabulka parametrů každého biomu (posun, převýšení, vlna, drsnost, strop sklonu, hřeben, svet_fn.gd vychozi().biomy).;navrh;ParametrySveta.cs (třída Biom)
+parametr;M1;Biomy;ParametrySveta.Oktav;;Počet oktáv šumu;Počet vrstev šumu reliéfu biomu, víc oktáv = víc detailu.;k-overeni;ParametrySveta.cs
+parametr;M1;Biomy;ParametrySveta.RezervaSklonu;;Rezerva sklonu;Rezerva (násobek) při omezení sklonu terénu.;k-overeni;ParametrySveta.cs
+skupina;M1;Mapa hornin;;;Mapa hornin;Které horniny leží v jakých oblastech: velikost oblastí a přechody, tabulka hornin pro každý biom.;k-overeni;ParametrySveta.cs
+parametr;M1;Mapa hornin;ParametrySveta.HorninyRoztecM;;Rozteč oblastí hornin;Vzdálenost mezi středy oblastí hornin (m).;k-overeni;ParametrySveta.cs
+parametr;M1;Mapa hornin;ParametrySveta.HorninyPrechodM;;Přechod mezi horninami;Šířka plynulého přechodu mezi sousedními oblastmi hornin (m).;k-overeni;ParametrySveta.cs
+parametr;M1;Mapa hornin;ParametrySveta.Zastupcu;;Počet zástupců hornin;Kolik různých hornin zastupuje oblast.;k-overeni;ParametrySveta.cs
+parametr;M1;Mapa hornin;ParametrySveta.HorninyBiomu;;Horniny podle biomu;Tabulka: čísla hornin (z katalogu hornin), které se vyskytují v každém biomu.;k-overeni;ParametrySveta.cs
+skupina;M1;Masiv E87;;;Masiv E87;Velký tvar terénu (masiv, krok E87): zdvih, vlnění, detail a podhůří.;k-overeni;ParametrySveta.cs
+parametr;M1;Masiv E87;ParametrySveta.MasivM0;;Masiv M0;Parametr masivu E87 (M0).;k-overeni;ParametrySveta.cs
+parametr;M1;Masiv E87;ParametrySveta.MasivM1;;Masiv M1;Parametr masivu E87 (M1).;k-overeni;ParametrySveta.cs
+parametr;M1;Masiv E87;ParametrySveta.MasivZdvihM;;Zdvih masivu;Výška, o kterou masiv zdvihá terén (m).;k-overeni;ParametrySveta.cs
+parametr;M1;Masiv E87;ParametrySveta.P87AmpM;;Amplituda vlnění;Výška velkého vlnění terénu (m).;k-overeni;ParametrySveta.cs
+parametr;M1;Masiv E87;ParametrySveta.P87Freq;;Frekvence vlnění;Jak hustě se velké vlnění opakuje (1/m).;k-overeni;ParametrySveta.cs
+parametr;M1;Masiv E87;ParametrySveta.P87DetailM;;Výška detailu;Výška jemného detailu povrchu (m).;k-overeni;ParametrySveta.cs
+parametr;M1;Masiv E87;ParametrySveta.P87Dfreq;;Frekvence detailu;Jak hustě se jemný detail opakuje.;k-overeni;ParametrySveta.cs
+parametr;M1;Masiv E87;ParametrySveta.MasivPodilStropu;;Podíl stropu masivu;Podíl masivu, který tvoří strop (0 až 1).;k-overeni;ParametrySveta.cs
+parametr;M1;Masiv E87;ParametrySveta.MasivPodilDetail;;Podíl detailu masivu;Podíl detailu na tvaru masivu (0 až 1).;k-overeni;ParametrySveta.cs
+parametr;M1;Masiv E87;ParametrySveta.DetailMaxM;;Největší detail;Strop výšky jemného detailu (m).;k-overeni;ParametrySveta.cs
+parametr;M1;Masiv E87;ParametrySveta.PodhuriM;;Výška podhůří;Výška podhůří kolem masivu (m).;k-overeni;ParametrySveta.cs
+parametr;M1;Masiv E87;ParametrySveta.PodhuriVlnaM;;Vlna podhůří;Vlnová délka (rozteč) vln podhůří (m).;k-overeni;ParametrySveta.cs
+skupina;M1;Sopky;;;Sopky;Sopky na mapě světa: počet, rozmístění, výška, sklon svahu a kráter.;k-overeni;ParametrySveta.cs
+parametr;M1;Sopky;ParametrySveta.Sopek;;Počet sopek;Kolik sopek se ve světě vytvoří.;k-overeni;ParametrySveta.cs
+parametr;M1;Sopky;ParametrySveta.SopkyRoztecM;;Rozteč sopek;Vzdálenost, ve které se sopky rozmísťují (m).;k-overeni;ParametrySveta.cs
+parametr;M1;Sopky;ParametrySveta.SopkyRoztecTol;;Tolerance rozteče;Povolená odchylka od rozteče (podíl).;k-overeni;ParametrySveta.cs
+parametr;M1;Sopky;ParametrySveta.SopkaVyskaMinM;;Nejmenší výška sopky;Spodní mez výšky sopky (m), s největší výškou tvoří rozsah.;k-overeni;ParametrySveta.cs
+parametr;M1;Sopky;ParametrySveta.SopkaVyskaMaxM;;Největší výška sopky;Horní mez výšky sopky (m).;k-overeni;ParametrySveta.cs
+parametr;M1;Sopky;ParametrySveta.SopkaSklonDeg;;Sklon svahu sopky;Sklon svahu kužele (stupně).;k-overeni;ParametrySveta.cs
+parametr;M1;Sopky;ParametrySveta.SopkaGamma;;Tvar kužele;Zakřivení profilu kužele (gama).;k-overeni;ParametrySveta.cs
+parametr;M1;Sopky;ParametrySveta.SopkaStropDeg;;Nejvyšší sklon sopky;Strop sklonu svahu (stupně).;k-overeni;ParametrySveta.cs
+parametr;M1;Sopky;ParametrySveta.KraterRPodil;;Poloměr kráteru;Poloměr kráteru jako podíl poloměru sopky.;k-overeni;ParametrySveta.cs
+parametr;M1;Sopky;ParametrySveta.KraterHloubkaPodil;;Hloubka kráteru;Hloubka kráteru jako podíl výšky sopky.;k-overeni;ParametrySveta.cs
+parametr;M1;Sopky;ParametrySveta.SopkaRezervaM;;Rezerva sopky;Rezerva výšky u sopky (m).;k-overeni;ParametrySveta.cs
+parametr;M1;Sopky;ParametrySveta.SopkyOkrajM;;Odstup od okraje;Vzdálenost sopek od okraje světa (m).;k-overeni;ParametrySveta.cs
+parametr;M1;Sopky;ParametrySveta.SopkaOdOkrajeStartuM;;Odstup od startu;Vzdálenost sopek od začáteční oblasti (m), začátek je kolem StartBlok.;navrh;Sopky.cs (StartBlok × BlokM)
+parametr;M1;Sopky;ParametrySveta.StropPovrchuHladkostM;;Hladkost stropu povrchu;Vyhlazení stropu povrchu (m).;k-overeni;ParametrySveta.cs
+skupina;M2;Kontinenty;;;Kontinenty;Maska pevniny z periodického šumu: počet a velikost kontinentů, členitost pobřeží (krok 6c).;navrh;komentář „krok 6c“ v ParametrySveta.cs
+parametr;M2;Kontinenty;ParametrySveta.PlanetaXM;;Šířka planety (X);Rozměr planety (torusu) ve směru X (m).;navrh;ParametrySveta.cs, ParametryEroze.cs
+parametr;M2;Kontinenty;ParametrySveta.PlanetaYM;;Výška planety (Y);Rozměr planety (torusu) ve směru Y (m).;navrh;ParametrySveta.cs, ParametryEroze.cs
+parametr;M2;Kontinenty;ParametrySveta.KontinentuMin;;Nejméně kontinentů;Spodní mez počtu kontinentů.;k-overeni;komentář „krok 6c“ v ParametrySveta.cs
+parametr;M2;Kontinenty;ParametrySveta.KontinentuMax;;Nejvíc kontinentů;Horní mez počtu kontinentů.;k-overeni;komentář „krok 6c“ v ParametrySveta.cs
+parametr;M2;Kontinenty;ParametrySveta.KontinentVelikost;;Velikost kontinentů;Násobek velikosti kontinentů (1 = výchozí).;k-overeni;komentář „krok 6c“ v ParametrySveta.cs
+parametr;M2;Kontinenty;ParametrySveta.Clenitost;;Členitost pobřeží;Násobek členitosti pobřeží.;k-overeni;komentář „krok 6c“ v ParametrySveta.cs
+parametr;M2;Kontinenty;ParametrySveta.ClenitostSila;;Síla členitosti;Síla zubatosti pobřeží (0 až 1).;k-overeni;komentář „krok 6c“ v ParametrySveta.cs
+parametr;M2;Kontinenty;ParametrySveta.SumVln;;Počet vln šumu;Počet vln šumu, ze kterých se skládá maska pevniny.;k-overeni;komentář „krok 6c“ v ParametrySveta.cs
+parametr;M2;Kontinenty;ParametrySveta.WarpVln;;Počet vln zkreslení;Počet vln šumu pro zkreslení tvaru.;k-overeni;komentář „krok 6c“ v ParametrySveta.cs
+parametr;M2;Kontinenty;ParametrySveta.SumLambdaMinM;;Nejmenší vlnová délka šumu;Nejkratší vlnová délka šumu pevniny (m).;k-overeni;komentář „krok 6c“ v ParametrySveta.cs
+parametr;M2;Kontinenty;ParametrySveta.SumLambdaMaxM;;Největší vlnová délka šumu;Nejdelší vlnová délka šumu pevniny (m).;k-overeni;komentář „krok 6c“ v ParametrySveta.cs
+parametr;M2;Kontinenty;ParametrySveta.WarpLambdaMinM;;Nejmenší vlnová délka zkreslení;Nejkratší vlnová délka zkreslení (m).;k-overeni;komentář „krok 6c“ v ParametrySveta.cs
+parametr;M2;Kontinenty;ParametrySveta.WarpM;;Síla zkreslení;Velikost posunu při zkreslení tvaru (m).;k-overeni;komentář „krok 6c“ v ParametrySveta.cs
+parametr;M2;Kontinenty;ParametrySveta.MrizkaPrahuM;;Mřížka prahu;Rozteč mřížky pro hledání prahu moře (m).;k-overeni;komentář „krok 6c“ v ParametrySveta.cs
+parametr;M2;Kontinenty;ParametrySveta.MrizkaVzdalenostiM;;Mřížka vzdálenosti;Rozteč mřížky pro vzdálenost od pobřeží (m).;k-overeni;komentář „krok 6c“ v ParametrySveta.cs
+skupina;M2;Moře;;;Moře;Hladina a hloubka moře, podíl moře a sklon kontinentu k pobřeží (krok 6b, zapíná se přepínačem Moře).;navrh;komentář „krok 6b“ v ParametrySveta.cs
+parametr;M2;Moře;ParametrySveta.PodilMore;;Podíl moře;Kolik planety zabírá moře (komentář: 30 % ± 5 p. b. ze seedu).;navrh;komentář „krok 6b“ v ParametrySveta.cs
+parametr;M2;Moře;ParametrySveta.OdchylkaMoreProcBodu;;Odchylka podílu moře;O kolik procentních bodů se podíl moře smí lišit podle seedu.;navrh;komentář „krok 6b“ v ParametrySveta.cs
+parametr;M2;Moře;ParametrySveta.HladinaMoreM;;Hladina moře;Výška hladiny moře (m).;navrh;komentář „krok 6b“ v ParametrySveta.cs
+parametr;M2;Moře;ParametrySveta.HloubkaMoreM;;Hloubka moře;Hloubka moře pod hladinou (m).;navrh;komentář „krok 6b“ v ParametrySveta.cs
+parametr;M2;Moře;ParametrySveta.SklonKontinentu;;Sklon kontinentu;Sklon pevniny směrem k pobřeží.;navrh;komentář „krok 6b“ v ParametrySveta.cs
+parametr;M2;Moře;ParametrySveta.SklonOdPobreziM;;Dosah sklonu od pobřeží;Vzdálenost od pobřeží, na které sklon působí (m).;k-overeni;komentář „krok 6b“ v ParametrySveta.cs
+parametr;M2;Moře;ParametrySveta.MorePrechod;;Přechod pobřeží;Šířka přechodu mezi pevninou a mořem.;k-overeni;komentář „krok 6b“ v ParametrySveta.cs
+skupina;M2;Šev torusu;;;Šev torusu;Šev, kde se okraje mapy potkávají (torus): rezerva, přechod, měkký spád a zvlnění okraje (kroky 6c–6d).;navrh;komentář „krok 6d“ v ParametrySveta.cs
+parametr;M2;Šev torusu;ParametrySveta.RezervaSevuM;;Rezerva švu;Rezerva kolem švu torusu (m).;k-overeni;komentář „krok 6d“ v ParametrySveta.cs
+parametr;M2;Šev torusu;ParametrySveta.SevPrechodM;;Přechod u švu;Šířka přechodu u švu (m).;k-overeni;komentář „krok 6d“ v ParametrySveta.cs
+parametr;M2;Šev torusu;ParametrySveta.SevMekkySpad;;Měkký spád švu;Síla měkkého spádu u švu (0 až 1), 0 = bez spádu.;navrh;MaskaPevniny.cs
+parametr;M2;Šev torusu;ParametrySveta.SevMekkyPasM;;Pás měkkého spádu;Šířka pásu, ve kterém spád působí (m).;navrh;MaskaPevniny.cs
+parametr;M2;Šev torusu;ParametrySveta.SevZvlneniM;;Zvlnění okraje švu;Velikost zvlnění okraje pásu švu (m).;navrh;komentář „zvlněný okraj pásu švu“
+parametr;M2;Šev torusu;ParametrySveta.SevZvlneniLambdaMinM;;Nejmenší vlna zvlnění;Nejkratší vlnová délka zvlnění švu (m).;k-overeni;komentář „krok 6d“ v ParametrySveta.cs
+parametr;M2;Šev torusu;ParametrySveta.SevZvlneniLambdaMaxM;;Největší vlna zvlnění;Nejdelší vlnová délka zvlnění švu (m).;k-overeni;komentář „krok 6d“ v ParametrySveta.cs
+skupina;M2;Ostrovy a start;;;Ostrovy a start;Ostrovy v průlivech a začáteční oblast světa (krok 6d).;navrh;komentář „krok 6d“ v ParametrySveta.cs
+parametr;M2;Ostrovy a start;ParametrySveta.OstrovuPocet;;Počet ostrovů;Kolik ostrovů v průlivech vznikne.;navrh;komentář „krok 6d“ v ParametrySveta.cs
+parametr;M2;Ostrovy a start;ParametrySveta.OstrovPolomerM;;Poloměr ostrova;Poloměr ostrova (m).;navrh;komentář „krok 6d“ v ParametrySveta.cs
+parametr;M2;Ostrovy a start;ParametrySveta.OstrovVyska;;Výška ostrova;Výška ostrova (násobek).;k-overeni;komentář „krok 6d“ v ParametrySveta.cs
+parametr;M2;Ostrovy a start;ParametrySveta.StartPolomerM;;Poloměr startu;Poloměr začáteční oblasti (m).;k-overeni;komentář „krok 6d“ v ParametrySveta.cs
+parametr;M2;Ostrovy a start;ParametrySveta.StartPrechodM;;Přechod startu;Šířka přechodu kolem začáteční oblasti (m).;k-overeni;komentář „krok 6d“ v ParametrySveta.cs
+parametr;M2;Ostrovy a start;ParametrySveta.StartRezerva;;Rezerva startu;Rezerva nad hladinou moře u začáteční oblasti.;navrh;MaskaPevniny.cs
+skupina;M2;Pánve;;;Pánve;Velké pánve pro velká jezera (zapíná se přepínačem Pánve): počet, poloměr, hloubka.;navrh;komentář „velké pánve pro velká jezera“
+parametr;M2;Pánve;ParametrySveta.PanviPocet;;Počet pánví;Kolik pánví se vyhloubí.;navrh;komentář „velké pánve pro velká jezera“
+parametr;M2;Pánve;ParametrySveta.PanevPolomerM;;Poloměr pánve;Poloměr pánve (m).;navrh;komentář „velké pánve pro velká jezera“
+parametr;M2;Pánve;ParametrySveta.PanevHloubkaM;;Hloubka pánve;Hloubka pánve (m).;navrh;komentář „velké pánve pro velká jezera“
+skupina;M3;Vrstvy a mince E82;;;Vrstvy a mince E82;Vrstvy hornin pod povrchem: pásma (spodek, krystalinikum, sedimenty, svrchní), vložka vápence a přechod přes šev bloků.;k-overeni;ParametrySveta.cs
+parametr;M3;Vrstvy a mince E82;ParametrySveta.P82Vapenec;;Vložka vápence;Zapne vložku vápence ve vrstvách (krok E82).;k-overeni;ParametrySveta.cs
+parametr;M3;Vrstvy a mince E82;ParametrySveta.P82Podil;;Podíl vápence;Podíl vápence ve vrstvě (0 až 1).;k-overeni;ParametrySveta.cs
+parametr;M3;Vrstvy a mince E82;ParametrySveta.P82PodM;;Podloží vápence;Parametr vložky vápence (m).;k-overeni;ParametrySveta.cs
+parametr;M3;Vrstvy a mince E82;ParametrySveta.DomPasmoSedimenty;;Pásmo sedimentů;Zapne pásmo sedimentů mezi vrstvami.;k-overeni;ParametrySveta.cs
+parametr;M3;Vrstvy a mince E82;ParametrySveta.PasmoSpodek;;Pásmo spodku;Podíl nejhlubšího pásma.;k-overeni;ParametrySveta.cs
+parametr;M3;Vrstvy a mince E82;ParametrySveta.PasmoKrystalinikum;;Pásmo krystalinika;Podíl pásma krystalinika.;k-overeni;ParametrySveta.cs
+parametr;M3;Vrstvy a mince E82;ParametrySveta.PasmoSedimenty;;Pásmo sedimentů (podíl);Podíl pásma sedimentů.;k-overeni;ParametrySveta.cs
+parametr;M3;Vrstvy a mince E82;ParametrySveta.PasmoSvrchni;;Svrchní pásmo;Podíl nejvrchnějšího pásma.;k-overeni;ParametrySveta.cs
+parametr;M3;Vrstvy a mince E82;ParametrySveta.P82PrechodM;;Přechod mince přes šev bloků;Šířka přechodu mince E82 přes šev bloků (m), 0 = původní skok na švu.;navrh;komentář v ParametrySveta.cs
+skupina;M3;Útvary a šum hornin;;;Útvary a šum hornin;Geologické útvary a drobný šum hornin.;k-overeni;ParametrySveta.cs
+parametr;M3;Útvary a šum hornin;ParametrySveta.A1Hostitele;;Hostitelé útvarů;Zapne hostitelské horniny útvarů (A1).;k-overeni;ParametrySveta.cs
+parametr;M3;Útvary a šum hornin;ParametrySveta.A10SumHornin;;Šum hornin;Zapne drobný šum rozložení hornin (A10).;k-overeni;ParametrySveta.cs
+parametr;M3;Útvary a šum hornin;ParametrySveta.UtvaryKlicGd;;Klíč keše útvarů jako GDScript;Keš výšky středu útvaru s klíčem round(4·c) jako GDScript, vypnuto = přesný klíč.;navrh;komentář v ParametrySveta.cs
+skupina;M3;Nitro sopky;;;Nitro sopky;Vnitřek sopek: průduch, sloupec a materiál lávy a popela. Pro vodu jsou nitra sopek těsnění.;k-overeni;ParametrySveta.cs
+parametr;M3;Nitro sopky;ParametrySveta.SopkaPruduchRM;;Poloměr průduchu;Poloměr sopečného průduchu (m).;k-overeni;ParametrySveta.cs
+parametr;M3;Nitro sopky;ParametrySveta.SopkaSlupkaM;;Sloupec sopky;Výška sloupce nitra sopky (m).;k-overeni;ParametrySveta.cs
+parametr;M3;Nitro sopky;ParametrySveta.SopkaLavaId;;Materiál lávy;Číslo materiálu lávy v katalogu.;k-overeni;ParametrySveta.cs
+parametr;M3;Nitro sopky;ParametrySveta.SopkaPopelId;;Materiál popela;Číslo materiálu popela v katalogu.;k-overeni;ParametrySveta.cs
+skupina;M4;Planeta a mřížka;;;Planeta a mřížka;Rozměr planety (torus), krok výpočetní mřížky eroze a pás prolnutí u švu.;navrh;ParametryEroze.cs
+parametr;M4;Planeta a mřížka;ParametryEroze.PlanetaXM;;Šířka planety (X);Rozměr planety ve směru X (m).;navrh;ParametryEroze.cs
+parametr;M4;Planeta a mřížka;ParametryEroze.PlanetaYM;;Výška planety (Y);Rozměr planety ve směru Y (m).;navrh;ParametryEroze.cs
+parametr;M4;Planeta a mřížka;ParametryEroze.KrokM;;Krok mřížky;Vzdálenost uzlů mřížky eroze (m).;navrh;ParametryEroze.cs
+parametr;M4;Planeta a mřížka;ParametryEroze.PasProlnutiM;;Pás prolnutí;Pás prolnutí u švu torusu (funkce světa sama periodická není).;navrh;ParametryEroze.cs
+skupina;M4;Odtok a srážky;;;Odtok a srážky;Kam voda odtéká a kolik jí je: podíl odtoku, srážky a vyplnění prohlubní.;navrh;ParametryEroze.cs
+parametr;M4;Odtok a srážky;ParametryEroze.OdtokPodil;;Podíl odtoku;Nejnižší podíl buněk podkladu = odtok (base level), tam voda mizí.;navrh;ParametryEroze.cs
+parametr;M4;Odtok a srážky;ParametryEroze.Srazky;;Srážky;Srážky jako násobek (klima planety zatím jen tímto parametrem).;navrh;ParametryEroze.cs
+parametr;M4;Odtok a srážky;ParametryEroze.EpsilonVyplneM;;Výplň prohlubní;Malé převýšení (m) při vyplňování prohlubní před odtokem (PriorityFlood).;navrh;VypocetEroze.cs
+skupina;M4;Stream power;;;Stream power;Eroze řekami podle stream power (Braun & Willett 2013, implicitně, n = 1).;navrh;ParametryEroze.cs
+parametr;M4;Stream power;ParametryEroze.K;;Erodibilita K;Koeficient K ve stream power: čím vyšší, tím rychleji řeky ubírají terén.;navrh;ParametryEroze.cs
+parametr;M4;Stream power;ParametryEroze.M;;Exponent plochy m;Exponent plochy povodí m ve stream power.;navrh;ParametryEroze.cs
+parametr;M4;Stream power;ParametryEroze.KrokuCasu;;Počet kroků času;Kolik časových kroků eroze se provede.;navrh;ParametryEroze.cs
+parametr;M4;Stream power;ParametryEroze.DtRoku;;Délka kroku;Délka jednoho kroku eroze (roky).;navrh;ParametryEroze.cs
+parametr;M4;Stream power;ParametryEroze.MaxEroseM;;Největší eroze;Celkově nejvýš tolik metrů pod podklad se v buňce erodovat smí (StreamPower.cs).;navrh;ParametryEroze.cs
+skupina;M4;Toky a vodníci;;;Toky a vodníci;Kdy vznikne tok a kde jsou vodníci (podzemní zdroje).;navrh;ParametryEroze.cs
+parametr;M4;Toky a vodníci;ParametryEroze.AKritM2;;Kritická plocha povodí;Plocha povodí, od které vznikne koryto (m²).;navrh;ParametryEroze.cs
+parametr;M4;Toky a vodníci;ParametryEroze.SpecifickyOdtokLsKm2;;Specifický odtok;Odtok z jednoho km² povodí (l/s) pro výpočet průtoku.;navrh;ParametryEroze.cs
+parametr;M4;Toky a vodníci;ParametryEroze.VodnikVahaKopcu;;Váha kopce pro vodníka;Nejmenší váha kopce, aby na něm vodník mohl být (Vodnik.cs).;navrh;ParametryEroze.cs
+skupina;M4;Koryto;;;Koryto;Jemný tvar koryta: šířka w = a·Q^0,5 a hloubka d = c·Q^0,4 (Q = průtok v m³/s) a způsob interpolace.;navrh;ParametryEroze.cs
+parametr;M4;Koryto;ParametryEroze.KorytoA;;Koeficient šířky a;Šířka koryta w = a·Q^0,5.;navrh;ParametryEroze.cs
+parametr;M4;Koryto;ParametryEroze.KorytoC;;Koeficient hloubky c;Hloubka koryta d = c·Q^0,4.;navrh;ParametryEroze.cs
+parametr;M4;Koryto;ParametryEroze.KorytoMinSirkaM;;Nejmenší šířka;Nejmenší šířka koryta (m).;navrh;ParametryEroze.cs
+parametr;M4;Koryto;ParametryEroze.KorytoMaxHloubkaM;;Největší hloubka;Největší hloubka koryta (m).;navrh;ParametryEroze.cs
+parametr;M4;Koryto;ParametryEroze.InterpolaceE;;Interpolace mezi uzly;Jak se mezi uzly interpoluje výška E: bilinearni (krok 6), catmullrom, bspline.;navrh;ParametryEroze.cs
+skupina;M5;Zeměpis a teplota;;;Zeměpis a teplota;Kudy vede zeměpis planety a jak se mění teplota s výškou a mezi pásmy.;navrh;ParametryKlimatu.cs
+parametr;M5;Zeměpis a teplota;ParametryKlimatu.StartYM;;Začáteční poloha Y;Poloha začátku světa ve směru Y (m), určuje, v jakém pásmu start leží.;k-overeni;ParametryKlimatu.cs
+parametr;M5;Zeměpis a teplota;ParametryKlimatu.VyskovyGradientCNaM;;Výškový gradient teploty;O kolik °C klesne teplota na metr výšky.;navrh;ParametryKlimatu.cs
+parametr;M5;Zeměpis a teplota;ParametryKlimatu.HladinaMoreM;;Hladina moře;Výška hladiny moře pro klima (m).;navrh;ParametryKlimatu.cs
+parametr;M5;Zeměpis a teplota;ParametryKlimatu.PrechodPasmaM;;Přechod mezi pásmy;Šířka krátkého plynulého přechodu mezi klimatickými pásmy (m).;navrh;ParametryKlimatu.cs
+skupina;M5;Vítr a vlhkost;;;Vítr a vlhkost;Odkud vane vítr a kde se vlhkost srážkami ztrácí (směr větru určují pásma).;navrh;ParametryKlimatu.cs
+parametr;M5;Vítr a vlhkost;ParametryKlimatu.DoplneniNadMoremM;;Doplnění vlhkosti nad mořem;Vzdálenost, na které se vítr nad mořem znovu naplní vlhkostí (m).;k-overeni;ParametryKlimatu.cs
+parametr;M5;Vítr a vlhkost;ParametryKlimatu.KontinentalitaM;;Kontinentalita;Vzdálenost od moře, na které se projeví kontinentální (suché) klima (m).;k-overeni;ParametryKlimatu.cs
+parametr;M5;Vítr a vlhkost;ParametryKlimatu.OrografieZesileni;;Zesílení orografie;Jak silně se na návětrných svazích zvýší srážky.;k-overeni;ParametryKlimatu.cs
+parametr;M5;Vítr a vlhkost;ParametryKlimatu.VlhkostMin;;Nejmenší vlhkost;Nejnižší vlhkost vzduchu (0 až 1).;k-overeni;ParametryKlimatu.cs
+parametr;M5;Vítr a vlhkost;ParametryKlimatu.VyhlazeniTerenuM;;Vyhlazení terénu;Poloměr vyhlazení terénu pro výpočet větru (m).;k-overeni;ParametryKlimatu.cs
+parametr;M5;Vítr a vlhkost;ParametryKlimatu.VyhlazeniSrazekM;;Vyhlazení srážek;Poloměr vyhlazení mapy srážek (m).;k-overeni;ParametryKlimatu.cs
+skupina;M5;Oázy;;;Oázy;Oázy a artéské prameny v pouštích.;navrh;ParametryKlimatu.cs
+parametr;M5;Oázy;ParametryKlimatu.OazaZapnuta;;Oázy zapnuty;Zapne oázy v pouštích.;navrh;ParametryKlimatu.cs
+parametr;M5;Oázy;ParametryKlimatu.OazaBunkaM;;Buňka oáz;Velikost buňky, ve které se hledá místo pro oázu (m).;k-overeni;ParametryKlimatu.cs
+parametr;M5;Oázy;ParametryKlimatu.OazaPravdepodobnost;;Pravděpodobnost oázy;Pravděpodobnost, že v buňce vznikne oáza.;k-overeni;ParametryKlimatu.cs
+parametr;M5;Oázy;ParametryKlimatu.OazaQLs;;Průtok oázy;Průtok pramene oázy (l/s).;k-overeni;ParametryKlimatu.cs
+parametr;M5;Oázy;ParametryKlimatu.OazaPolomerM;;Poloměr oázy;Poloměr oázy (m).;k-overeni;ParametryKlimatu.cs
+parametr;M5;Oázy;ParametryKlimatu.OazaVeStepi;;Oázy i ve stepi;Povolí oázy i ve stepi, ne jen v poušti.;k-overeni;ParametryKlimatu.cs
+skupina;M5;Odtok a prameny;;;Odtok a prameny;Odtok podle Turca a pravděpodobnost pramenů.;navrh;ParametryKlimatu.cs
+parametr;M5;Odtok a prameny;ParametryKlimatu.OdtokReferenceMm;;Referenční odtok;Referenční odtok v mm za rok (315,36 mm = 10 l/s/km²).;navrh;ParametryKlimatu.cs
+parametr;M5;Odtok a prameny;ParametryKlimatu.PramenWMax;;Největší odtok pramene;Největší odtok w, při kterém ještě pramen vzniká.;k-overeni;ParametryKlimatu.cs
+parametr;M5;Odtok a prameny;ParametryKlimatu.PramenPravdepodobnostMax;;Největší pravděpodobnost pramene;Horní mez pravděpodobnosti vzniku pramene.;k-overeni;ParametryKlimatu.cs
+skupina;M5;Biomy;;;Biomy;Biomy podle teploty a srážek (Whittaker) s Köppenovou mezí suchosti P_mez = KoppenA·T + KoppenB.;navrh;ParametryKlimatu.cs
+parametr;M5;Biomy;ParametryKlimatu.TLedC;;Teplota ledu;Teplota, pod kterou je led (°C).;navrh;ParametryKlimatu.cs
+parametr;M5;Biomy;ParametryKlimatu.TTundraC;;Teplota tundry;Teplota, pod kterou je tundra (°C).;navrh;ParametryKlimatu.cs
+parametr;M5;Biomy;ParametryKlimatu.TTajgaC;;Teplota tajgy;Teplota, pod kterou je tajga (°C).;navrh;ParametryKlimatu.cs
+parametr;M5;Biomy;ParametryKlimatu.TTropyC;;Teplota tropů;Teplota, od které jsou tropy (°C).;navrh;ParametryKlimatu.cs
+parametr;M5;Biomy;ParametryKlimatu.KoppenA;;Köppen A;Sklon Köppenovy meze suchosti P_mez = A·T + B.;navrh;ParametryKlimatu.cs
+parametr;M5;Biomy;ParametryKlimatu.KoppenB;;Köppen B;Konstanta Köppenovy meze suchosti P_mez = A·T + B.;navrh;ParametryKlimatu.cs
+parametr;M5;Biomy;ParametryKlimatu.PoustPodilMeze;;Podíl meze pro poušť;Podíl meze suchosti, pod kterým je poušť (0 až 1).;k-overeni;ParametryKlimatu.cs
+parametr;M5;Biomy;ParametryKlimatu.PMirnyDestnyMm;;Srážky mírného deštného lesa;Srážky pro mírný deštný les (mm).;k-overeni;ParametryKlimatu.cs
+parametr;M5;Biomy;ParametryKlimatu.PTropickyLesMm;;Srážky tropického lesa;Srážky pro tropický les (mm).;k-overeni;ParametryKlimatu.cs
+skupina;M5;Pásma planet;;;Pásma planet;Klimatická pásma planety od rovníku k pólu (tropy, subtropy, mírné, chladné, polární), jejich podíl, teploty a srážky pro každý typ planety.;navrh;ParametryKlimatu.cs
+parametr;M5;Pásma planet;ParametryKlimatu.Planety;;Pásma podle typu planety;Tabulka: pro každý typ planety pásma (zapnuto, podíl, teplota od–do, násobek srážek, směr větru) a srážky za rok.;navrh;ParametryKlimatu.cs (PasmoKlimatu, KlimaPlanety)
+skupina;M6;Dobití hladiny 7c;;;Dobití hladiny 7c;Hladina podzemní vody podle dobití: existuje jen tam, kde je dobíjená, čím menší dobití, tím hlouběji (krok 7c).;navrh;ParametryKlimatu.cs
+parametr;M6;Dobití hladiny 7c;ParametryKlimatu.HladinaKlimaZapnuta;;Hladina podle dobití;Zapne hladinu podle dobití, vypnuto = hladina všude jako v kroku 7b.;navrh;ParametryKlimatu.cs
+parametr;M6;Dobití hladiny 7c;ParametryKlimatu.HladinaWPrah;;Práh odtoku;Odtok w, pod kterým není bez jiného zdroje hladina vůbec.;navrh;ParametryKlimatu.cs
+parametr;M6;Dobití hladiny 7c;ParametryKlimatu.HladinaWPlna;;Plné dobití;Odtok w, od kterého je hladina plně dobitá (mezi prahem a plným smoothstep).;navrh;ParametryKlimatu.cs
+parametr;M6;Dobití hladiny 7c;ParametryKlimatu.HladinaSuchoM;;Snížení při slabém dobití;Snížení hladiny (m) při nejmenším dobití nad nulou.;navrh;ParametryKlimatu.cs
+parametr;M6;Dobití hladiny 7c;ParametryKlimatu.HladinaBrehPlneM;;Břeh – plné dobití;Do této vzdálenosti od moře je plné dobití (m).;navrh;ParametryKlimatu.cs
+parametr;M6;Dobití hladiny 7c;ParametryKlimatu.HladinaBrehDoM;;Břeh – dosah;Do této vzdálenosti se dobití plynule ztrácí (m).;navrh;ParametryKlimatu.cs
+parametr;M6;Dobití hladiny 7c;ParametryKlimatu.HladinaKorytoPlneM;;Koryto – plné dobití;Plné dobití u aktivních koryt a dnešního toku (m).;navrh;ParametryKlimatu.cs
+parametr;M6;Dobití hladiny 7c;ParametryKlimatu.HladinaKorytoDoM;;Koryto – dosah;Dosah dobití od koryta (m).;navrh;ParametryKlimatu.cs
+parametr;M6;Dobití hladiny 7c;ParametryKlimatu.HladinaZdrojPlneM;;Zdroj – plné dobití;Plné dobití u vodníků a oáz (m).;navrh;ParametryKlimatu.cs
+parametr;M6;Dobití hladiny 7c;ParametryKlimatu.HladinaZdrojDoM;;Zdroj – dosah;Dosah dobití od vodníků a oáz (m).;navrh;ParametryKlimatu.cs
+skupina;M6;Obecné;;;Obecné;Obecné nastavení vody: seed, těsnění sopek a sledování eroze.;navrh;ParametryVody.cs
+parametr;M6;Obecné;ParametryVody.Seed;;Seed vody;Seed náhody pro vodu (prameny).;k-overeni;ParametryVody.cs
+parametr;M6;Obecné;ParametryVody.SopkaNepropustna;;Sopky jsou těsnění;Nitro sopky (průduch, láva, popel) je pro vodu těsnění, vypnuto = jako krok 4.;navrh;ParametryVody.cs
+parametr;M6;Obecné;ParametryVody.HladinaSledujeErozi;;Hladina sleduje erozi;Hladina se počítá z povrchu před erozí a sníží o hrubou erozi (koryto hladinu odkryje).;navrh;ParametryVody.cs
+skupina;M6;Regionální hladina;;;Regionální hladina;Regionální hladina podzemní vody: mřížka, poloměr vyhlazení, hloubka pod terénem, přechod u moře a podlaha.;navrh;ParametryVody.cs
+parametr;M6;Regionální hladina;ParametryVody.MrizkaHladinyM;;Mřížka hladiny;Rozteč mřížky hladiny (m).;k-overeni;ParametryVody.cs
+parametr;M6;Regionální hladina;ParametryVody.PolomerHladinyM;;Poloměr hladiny;Poloměr, ze kterého se hladina vyhlazuje (m).;k-overeni;ParametryVody.cs
+parametr;M6;Regionální hladina;ParametryVody.HloubkaD0M;;Hloubka pod terénem;Základní hloubka hladiny pod terénem (m).;k-overeni;ParametryVody.cs
+parametr;M6;Regionální hladina;ParametryVody.ZesileniUdoliBeta;;Zesílení v údolích;Jak se hladina v údolích přibližuje povrchu (beta).;k-overeni;ParametryVody.cs
+parametr;M6;Regionální hladina;ParametryVody.HladinaPrechodM;;Přechod u moře;U moře je hladina = hladina moře, plynulý přechod do vnitrozemí na této vzdálenosti od břehu (m), 0 = vypnuto.;navrh;ParametryVody.cs
+parametr;M6;Regionální hladina;ParametryVody.HladinaBezMorskychUzlu;;Bez mořských uzlů;Mořské uzly vstupují do průměru hladinou moře, ne hloubkou dna (mořské dno nestáhne hladinu u břehu).;navrh;ParametryVody.cs
+parametr;M6;Regionální hladina;ParametryVody.HladinaPodlahaPodil;;Podíl moře pro podlahu;Podíl mořských uzlů v okně, od kterého je pevninská hladina nejméně na hladině moře.;navrh;ParametryVody.cs
+parametr;M6;Regionální hladina;ParametryVody.HladinaPodlahaM;;Hloubka podlahy;O kolik m pod hladinou moře leží podlaha při nulovém podílu moře v okně.;navrh;ParametryVody.cs
+skupina;M6;Profil a artéská voda;;;Profil a artéská voda;Profil sloupce a artéská voda.;k-overeni;ParametryVody.cs
+parametr;M6;Profil a artéská voda;ParametryVody.FilmM;;Tloušťka filmu;Tloušťka vodního filmu ve sloupci (m).;k-overeni;ParametryVody.cs
+parametr;M6;Profil a artéská voda;ParametryVody.MrizkaDoplnM;;Mřížka doplnění;Rozteč mřížky doplnění artéské vody (m).;k-overeni;ParametryVody.cs
+parametr;M6;Profil a artéská voda;ParametryVody.PolomerDoplnM;;Poloměr doplnění;Poloměr doplnění artéské vody (m).;k-overeni;ParametryVody.cs
+skupina;M6;Prameny;;;Prameny;Kde a s jakým průtokem vyvěrají prameny.;k-overeni;ParametryVody.cs
+parametr;M6;Prameny;ParametryVody.BunkaPramenuM;;Buňka pramenů;Velikost buňky pro hledání pramenů (m, 24 m / 0,6).;navrh;ParametryVody.cs
+parametr;M6;Prameny;ParametryVody.KrokKandidatuM;;Krok kandidátů;Krok, po kterém se testují kandidáti na pramen (m).;k-overeni;ParametryVody.cs
+parametr;M6;Prameny;ParametryVody.PravdepodobnostBunky;;Pravděpodobnost buňky;Pravděpodobnost, že buňka dá pramen.;k-overeni;ParametryVody.cs
+parametr;M6;Prameny;ParametryVody.RozestupM;;Rozestup pramenů;Nejmenší rozestup pramenů (m).;k-overeni;ParametryVody.cs
+parametr;M6;Prameny;ParametryVody.SklonKontakt;;Sklon kontaktu;Sklon vrstev pro kontaktní prameny.;k-overeni;ParametryVody.cs
+parametr;M6;Prameny;ParametryVody.QSnih;;Průtok ze sněhu;Průtok pramenů ze sněhu (l/s).;k-overeni;ParametryVody.cs
+parametr;M6;Prameny;ParametryVody.QKontakt;;Průtok kontaktní;Průtok kontaktních pramenů (l/s).;k-overeni;ParametryVody.cs
+parametr;M6;Prameny;ParametryVody.QKras;;Průtok krasový;Průtok krasových pramenů (l/s).;k-overeni;ParametryVody.cs
+parametr;M6;Prameny;ParametryVody.QVyver;;Průtok vývěru;Průtok vývěrů (l/s).;k-overeni;ParametryVody.cs
+parametr;M6;Prameny;ParametryVody.Tlakovy;;Tlakový pramen;Zapne tlakové (artéské) prameny.;k-overeni;ParametryVody.cs
+skupina;M6;Průsak;;;Průsak;Průsak vody do uzavřených prostor (dutin).;navrh;ParametryVody.cs
+parametr;M6;Průsak;ParametryVody.PrusakKoeficient;;Koeficient průsaku;Použít koeficient průsaku (těsnost materiálu 0–255), ovlivní jen průsak do uzavřených prostor. Výchozí vypnuto.;navrh;ParametryVody.cs
+parametr;M6;Průsak;ParametryVody.PrusakTlak;;Průsak podle tlaku;Průsak roste se spádem (tlak), vypnuto = starý model (stálý spád, poměr výšek).;navrh;ParametryVody.cs
+parametr;M6;Průsak;ParametryVody.PrusakSpadMax;;Největší spád;Nejvyšší spád u dutiny (bezrozměrně).;navrh;ParametryVody.cs
+skupina;M6;Pobřežní pás;;;Pobřežní pás;Pás pronikání mořské vody do vnitrozemí podle koeficientu průsaku.;navrh;ParametryVody.cs
+parametr;M6;Pobřežní pás;ParametryVody.PrusakPobrezi;;Pobřežní pás z průsaku;Šířka pobřežního pásu z koeficientu průsaku, vypnuto = konstanta HladinaPrechodM.;navrh;ParametryVody.cs
+parametr;M6;Pobřežní pás;ParametryVody.PobrezHorizontDni;;Horizont průsaku;Časový horizont průsaku mořské vody do vnitrozemí (dny), šířka pásu = dosah za tuto dobu.;navrh;ParametryVody.cs
+parametr;M6;Pobřežní pás;ParametryVody.PobrezSpad;;Stálý spád;Stálý spád pro Darcyho rychlost v = K·i/n, když je průsak podle tlaku vypnutý.;navrh;ParametryVody.cs
+parametr;M6;Pobřežní pás;ParametryVody.PobrezSpadMin;;Nejmenší spád;Dolní mez spádu u pobřeží.;navrh;ParametryVody.cs
+parametr;M6;Pobřežní pás;ParametryVody.PobrezSpadMax;;Největší spád;Horní mez spádu u pobřeží.;navrh;ParametryVody.cs
+parametr;M6;Pobřežní pás;ParametryVody.PobrezTlakDelkaM;;Délka tlaku;Délka (m), na které se rozdíl hladin projeví jako spád u pobřeží.;navrh;ParametryVody.cs
+parametr;M6;Pobřežní pás;ParametryVody.PobrezPorovitost;;Porovitost;Porovitost, když ji katalog u materiálu nemá.;navrh;ParametryVody.cs
+parametr;M6;Pobřežní pás;ParametryVody.PobrezMaxM;;Největší šířka pásu;Strop šířky pásu (m), současně dosah hledání břehu, proto ≤ ~30 m.;navrh;ParametryVody.cs
+parametr;M6;Pobřežní pás;ParametryVody.PobrezOknoM;;Okno hloubky;Hloubka pod povrchem u břehu (m), ve které se hledá nejpropustnější vrstva.;navrh;ParametryVody.cs
+skupina;M6;Koeficient průsaku;;;Koeficient průsaku;Tabulka koeficientu průsaku (těsnost materiálu 0–255).;navrh;ParametryVody.cs
+parametr;M6;Koeficient průsaku;prusak_v1.json.Tabulka;;Tabulka koeficientu průsaku;Koeficient průsaku (těsnost) materiálu jako celé číslo 0–255 (data prusak_v1.json).;navrh;gen-ui-parametry.csv (poznámka)
+volba;M0;Planeta;ParametrySveta.Klima;mirne;Mírné;800 mm srážek za rok, pásma subtropy, mírné a chladné.;navrh;klima_v1.json (SrazkyMmRok, zapnutá pásma)
+volba;M0;Planeta;ParametrySveta.Klima;poust;Poušť;300 mm srážek za rok, pásma tropy, subtropy a mírné, horko a sucho.;navrh;klima_v1.json (SrazkyMmRok, zapnutá pásma)
+volba;M0;Planeta;ParametrySveta.Klima;step;Step;450 mm srážek za rok, pásma subtropy, mírné a chladné.;navrh;klima_v1.json (SrazkyMmRok, zapnutá pásma)
+volba;M0;Planeta;ParametrySveta.Klima;tundra;Tundra;500 mm srážek za rok, pásma mírné, chladné a polární.;navrh;klima_v1.json (SrazkyMmRok, zapnutá pásma)
+volba;M0;Planeta;ParametrySveta.Klima;ledovec;Ledovec;400 mm srážek za rok, pásma mírné, chladné a polární, velmi chladno.;navrh;klima_v1.json (SrazkyMmRok, zapnutá pásma)
