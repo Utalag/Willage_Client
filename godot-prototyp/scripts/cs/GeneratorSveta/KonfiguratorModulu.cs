@@ -4,15 +4,14 @@ using Godot;
 using Willage.Gen.Api.Dto;
 using Willage.Gen.Api.Konfigurator;
 using WillagePrototyp.Jadro;
-using WillagePrototyp.Jadro.Uzly;
 
 namespace WillagePrototyp.OknoGeneratoru;
 
 /// <summary>
 /// G-5: konfigurátor vybraného modulu = jedna funkční vrstva (jako GeoLab). Editory se generují ze schématu přes
 /// Konfigurator.Sestav (skupiny → EditorParametru). Akce: Přepočítat modul + závislé, Výchozí hodnoty modulu,
-/// Izolovat vrstvu (zástupné → G-6/G-7), Uložit sadu (zástupné). Zástupné moduly (M6d, M8, M9) ukážou jen ZastupnyPanel.
-/// Dětské uzly (Nadpis, Akce/*, Stav, Svitek/Parametry, Zastupny) jsou ve scéně GeneratorSveta.tscn.
+/// Izolovat vrstvu (M1–M6). Nehotové moduly (M6d, M8, M9) ukážou jen krátký text bez editorů.
+/// Dětské uzly (Nadpis, Akce/*, Stav, Svitek/Parametry, Nehotovy) jsou ve scéně GeneratorSveta.tscn.
 /// </summary>
 [GlobalClass]
 public partial class KonfiguratorModulu : VBoxContainer
@@ -31,8 +30,8 @@ public partial class KonfiguratorModulu : VBoxContainer
 
     Label _nadpis = null!, _stav = null!;
     VBoxContainer _parametry = null!;
-    ZastupnyPanel _zastupny = null!;
-    Button _prepocitat = null!, _vychozi = null!, _izolovat = null!, _sada = null!;
+    Label _nehotovy = null!;
+    Button _prepocitat = null!, _vychozi = null!, _izolovat = null!;
 
     public IEnumerable<EditorParametru> Editory => _editory.Values;
     public EditorParametru? Editor(string id) => _editory.TryGetValue(id, out var e) ? e : null;
@@ -41,12 +40,11 @@ public partial class KonfiguratorModulu : VBoxContainer
     public override void _Ready()
     {
         _nadpis = GetNode<Label>("Nadpis"); _stav = GetNode<Label>("Stav");
-        _parametry = GetNode<VBoxContainer>("Svitek/Parametry"); _zastupny = GetNode<ZastupnyPanel>("Zastupny");
+        _parametry = GetNode<VBoxContainer>("Svitek/Parametry"); _nehotovy = GetNode<Label>("Nehotovy");
         _prepocitat = GetNode<Button>("Akce/Prepocitat"); _vychozi = GetNode<Button>("Akce/Vychozi");
-        _izolovat = GetNode<Button>("Akce/Izolovat"); _sada = GetNode<Button>("Akce/UlozitSadu");
+        _izolovat = GetNode<Button>("Akce/Izolovat");
         _izolovat.Pressed += PrepniIzolaci;
-        _sada.Disabled = true; _sada.TooltipText = "zástupný: pojmenované sady parametrů – zatím se ukládá celá planeta (WPLN)";
-        _zastupny.Visible = false;
+        _nehotovy.Visible = false;
         var j = WillageJadro.Instance; if (j is null) { _stav.Text = "jádro chybí (autoload WillageJadro)"; return; }
         _prepocitat.Pressed += () => { j.Generuj(); _stav.Text = $"přepočet {Modul} a závislých: {string.Join(", ", Konfigurator.Zavisle(j.PosledniModuly, Modul))} (neplatné moduly, ostatní z paměti)"; };
         _vychozi.Pressed += VychoziModulu;
@@ -71,9 +69,9 @@ public partial class KonfiguratorModulu : VBoxContainer
         _nadpis.Text = m is null ? modul : $"{m.Id} · {m.Nazev}  (verze {m.Verze}, závisí na {(m.Zavislosti.Count == 0 ? "–" : string.Join(", ", m.Zavislosti))})";
         bool zast = m?.Zastupny ?? false;
         NastavTlacitkoIzolace(modul, 0);
-        _zastupny.Visible = zast; GetNode<Control>("Svitek").Visible = !zast;
+        _nehotovy.Visible = zast; GetNode<Control>("Svitek").Visible = !zast;
         _prepocitat.Disabled = zast; _vychozi.Disabled = zast;
-        if (zast) { Vycisti(); _zastupny.Funkce = $"{m!.Id} {m.Nazev}"; _stav.Text = $"modul je zástupný – průchozí, bez parametrů ({m.Popis})"; Postaveni++; EmitSignal(SignalName.Postaven, modul, 0); return; }
+        if (zast) { Vycisti(); _nehotovy.Text = $"Modul {m!.Id} zatím není hotový (fáze 3 plánu 05), ve výpočtu jen propouští data."; _stav.Text = m.Popis ?? ""; Postaveni++; EmitSignal(SignalName.Postaven, modul, 0); return; }
         j.Parametry(modul);
     }
 

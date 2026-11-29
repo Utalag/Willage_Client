@@ -133,7 +133,7 @@ public partial class NahledyTest : Node
 
         // M7: bez vlastního náhledu (planeta z G-5) a bez řezu (M4–M6 má od G-7 vlastní, test NahledyM4M6Test)
         await Vyber("M7");
-        Je(!O.Nahled.VlastniNahled && !O.Rez.Plocha.Visible && O.Rez.GetNode<Control>("Zastupny").Visible && O.Nahled.GetNode<Control>("Poznamka").Visible, "M7: planeta (G-5), bez řezu");
+        Je(!O.Nahled.VlastniNahled && !O.Rez.Plocha.Visible && O.Rez.GetNodeOrNull("Zastupny") is null && O.Nahled.GetNodeOrNull("Poznamka") is null && O.Rez.TitulekText.Contains("nemá řez"), "M7: planeta (G-5), bez řezu, bez zástupných panelů");
 
         // otisky beze změny
         J.Otisky();

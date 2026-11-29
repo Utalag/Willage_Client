@@ -38,7 +38,7 @@ public static class TestyG5
         Console.WriteLine($"  202 editorů ve {skupin} skupinách, s posuvníkem {vse.Count(e => e.Posuvnik)}, zamčených (jen čtení) {vse.Count(e => e.Zamceny)}");
         T.Je(vse.Count(e => e.Zamceny) == 8 && vse.Where(e => e.Zamceny).All(e => e.DuvodZamceni.StartsWith("jen čtení")), "8 zamčených = jen čtení ze schématu");
         T.Je(vse.All(e => e.NapovedaZastupna && e.Napoveda == Konfigurator.NapovedaZastupna), "nápověda: všude zástupný text (ve v1 bez textů)");
-        T.Je(vse.Where(e => e.Druh == DruhEditoru.Json).All(e => e.PoznamkaEditoru == Konfigurator.TabulkaZastupna), "tabulky a pole: zástupná poznámka (JSON editor)");
+        T.Je(vse.Where(e => e.Druh == DruhEditoru.Json).All(e => e.PoznamkaEditoru == Konfigurator.TabulkaJson), "tabulky a pole: poznámka k JSON editoru");
         T.Je(vse.Where(e => e.Druh == DruhEditoru.Volba).All(e => e.Parametr.Volby is { Count: > 1 } v && v.Contains(Konfigurator.Retezec(e.Parametr.Hodnota))), "volby: hodnota je mezi volbami");
         T.Je(Konfigurator.Sestav("M4", g.Moduly.Parametry("M4"), true).Skupiny.SelectMany(s => s.Editory).All(e => e.Zamceny), "potvrzená planeta → všechny editory zamčené");
         var m4 = Konfigurator.Sestav("M4", g.Moduly.Parametry("M4"), false);

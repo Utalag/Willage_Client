@@ -109,8 +109,7 @@ public partial class NahledyM4M6Test : Node
             $"M6: hloubka hladiny 128×128 start 3 × 3, 21 pramenů (report 7c) ({n.Ms:F0} ms)");
         Je(r.Modul == "M6" && r.Nx == 384 && r.Nz == 512 && r.HladinaPodzemniM is not null && r.Body!.Count == 12 && J.PosledniRezTextura is not null,
             $"M6: řez s hladinou 384 × 512 (jako eroze rez), 12 pramenů do 150 m ({r.Ms:F0} ms)");
-        var zast = O.Rez.GetNode<Control>("Zastupny");
-        Je(zast.Visible && ((Label)zast).Text.Contains("7d") && ((Label)zast).Text.Contains("zástupný"), "M6 řez: štítek zástupné 7d: " + ((Label)zast).Text);
+        Je(O.Rez.GetNodeOrNull("Zastupny") is null && GetTree().GetNodesInGroup("zastupne").Count == 0, "okno nemá zástupné panely (řez, U-1, U-2)");
         O.Rez.Kurzor.Text = O.Rez.Popis(new Vector2(O.Rez.Plocha.Size.X * 0.4f, O.Rez.Plocha.Size.Y * 0.5f));
         Je(O.Rez.Kurzor.Text.Contains("hladina") && O.Rez.Kurzor.Text.Contains("materiál"), "M6 pod kurzorem: " + O.Rez.Kurzor.Text);
         await Snimek("05-m6-hladina-prameny.png");

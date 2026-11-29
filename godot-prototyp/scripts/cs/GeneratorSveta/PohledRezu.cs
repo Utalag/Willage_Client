@@ -4,7 +4,6 @@ using Godot;
 using Willage.Gen.Api.Dto;
 using Willage.Gen.Api.Sluzby;
 using WillagePrototyp.Jadro;
-using WillagePrototyp.Jadro.Uzly;
 
 namespace WillagePrototyp.OknoGeneratoru;
 
@@ -26,14 +25,14 @@ public partial class PohledRezu : VBoxContainer
     public Label Kurzor { get; private set; } = null!;
     OptionButton _rezim = null!;
     Label _titulek = null!;
-    ZastupnyPanel _zastupny = null!;
+    public string TitulekText => _titulek.Text;
     Vector2 _od, _do;
     long _uloha = -1;
 
     public override void _Ready()
     {
         _titulek = GetNode<Label>("Titulek"); _rezim = GetNode<OptionButton>("Rezim"); Plocha = GetNode<ProfilRezu>("Plocha");
-        Kurzor = GetNode<Label>("Kurzor"); _zastupny = GetNode<ZastupnyPanel>("Zastupny");
+        Kurzor = GetNode<Label>("Kurzor");
         foreach (var r in new[] { "vše", "jen vrstvy (izolace)", "jen útvary + nitro sopek (izolace)" }) _rezim.AddItem(r);
         _rezim.ItemSelected += i => NastavRezim((int)i);
         Plocha.GuiInput += e => { if (e is InputEventMouseMotion m) Kurzor.Text = Popis(m.Position); };
@@ -55,10 +54,7 @@ public partial class PohledRezu : VBoxContainer
         Modul = modul;
         bool a = Aktivni;
         Plocha.Visible = a; Kurzor.Visible = a; _rezim.Visible = a && modul == "M3";
-        // zástupné: M6 zvodnělá zóna 7d (odloženo), moduly bez řezu obecně
-        _zastupny.Visible = !a || modul == "M6";
-        _zastupny.Funkce = modul == "M6" ? "zvodnělá zóna 7d (šíření průsaku) a strop hladiny u pobřeží 60 m v řezu (odloženo Janem)" : "řez modulu " + modul;
-        _titulek.Text = a ? $"Řez {modul}" : "Řez";
+        _titulek.Text = a ? $"Řez {modul}" : $"Řez: modul {modul} nemá řez";
         Plocha.Rez = null; Plocha.Obraz = null; Plocha.QueueRedraw();
         if (modul != "M3") { Rezim = RezimRezuDto.Vse; _rezim.Select(0); }
     }

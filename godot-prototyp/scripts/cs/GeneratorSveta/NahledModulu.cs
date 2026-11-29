@@ -28,7 +28,6 @@ public partial class NahledModulu : VBoxContainer
     TextureRect _mapa = null!;
     UseckaRezu _usecka = null!;
     Label _info = null!;
-    Control _poznamka = null!;
     BodyNahledu _body = null!;
     public TabulkaPasem Pasma { get; private set; } = null!;
     public BodyNahledu BodyMapy => _body;
@@ -54,7 +53,7 @@ public partial class NahledModulu : VBoxContainer
     public override void _Ready()
     {
         _volba = GetNode<OptionButton>("Volba"); Nahled = GetNode<NahledVrstvy>("Nahled");
-        _mapa = GetNode<TextureRect>("Mapa"); _usecka = GetNode<UseckaRezu>("Mapa/Usecka"); _info = GetNode<Label>("Info"); _poznamka = GetNode<Control>("Poznamka");
+        _mapa = GetNode<TextureRect>("Mapa"); _usecka = GetNode<UseckaRezu>("Mapa/Usecka"); _info = GetNode<Label>("Info");
         _body = GetNode<BodyNahledu>("Mapa/Body"); Pasma = GetNode<TabulkaPasem>("Pasma");
         _mapa.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize; _mapa.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
         _mapa.TextureFilter = TextureFilterEnum.Nearest;
@@ -81,7 +80,7 @@ public partial class NahledModulu : VBoxContainer
         _volba.Clear();
         if (VlastniNahled) foreach (var v in _vrstvyM) _volba.AddItem(v.ToString());
         else { _vrstvyP = Willage.Gen.Api.Konfigurator.Konfigurator.VrstvyModulu(modul).ToArray(); foreach (var v in _vrstvyP) _volba.AddItem("planeta: " + v); }
-        _mapa.Visible = VlastniNahled; _info.Visible = VlastniNahled; Nahled.Visible = !VlastniNahled; _poznamka.Visible = !VlastniNahled;
+        _mapa.Visible = VlastniNahled; _info.Visible = VlastniNahled; Nahled.Visible = !VlastniNahled;
         Pasma.Visible = modul == "M5"; if (modul == "M5") Pasma.Obnov();
         _volba.Select(0); Ukaz(0);
         if (VlastniNahled)

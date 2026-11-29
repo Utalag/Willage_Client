@@ -124,9 +124,9 @@ public partial class GeneratorSvetaTest : Node
 
         // 7. zástupný modul
         { int pred = konf.Postaveni; seznam.Vyber("M8"); await Cekej(() => konf.Postaveni > pred); }
-        Je(konf.Editory.Count() == 0 && konf.GetNode<Control>("Zastupny").Visible && konf.GetNode<Label>("Zastupny").Text.StartsWith("zástupný"), "M8: zástupný panel, žádné editory");
-        Je(GetTree().GetNodesInGroup("zastupne").Count == 4, $"zástupné panely v okně: {GetTree().GetNodesInGroup("zastupne").Count} (náhled modulu, řez, U-1, U-2)");
-        await Snimek("03-okno-m8-zastupny.png");
+        Je(konf.Editory.Count() == 0 && konf.GetNode<Label>("Nehotovy").Visible && konf.GetNode<Label>("Nehotovy").Text.Contains("zatím není hotový"), "M8: nehotový modul: krátký text, žádné editory");
+        Je(GetTree().GetNodesInGroup("zastupne").Count == 0 && konf.GetNodeOrNull("Akce/UlozitSadu") is null, "v okně nejsou zástupné panely ani tlačítko Uložit sadu");
+        await Snimek("03-okno-m8-nehotovy.png");
 
         // 8. uložení a potvrzení
         string wpln = "/tmp/g5test/planeta.wpln"; System.IO.Directory.CreateDirectory("/tmp/g5test");

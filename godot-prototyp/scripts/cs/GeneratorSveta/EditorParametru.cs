@@ -7,7 +7,7 @@ namespace WillagePrototyp.OknoGeneratoru;
 /// <summary>
 /// G-5: editor jednoho parametru (řádek konfigurátoru) postavený z PopisEditoru (Konfigurator, bez Godotu).
 /// Celé/desetinné → SpinBox (+ HSlider, když schéma zná rozsah), logický → CheckButton, volba → OptionButton,
-/// text → LineEdit, pole/tabulka → LineEdit s JSON (vlastní prvek je zástupný). „?“ = nápověda (zástupná, texty nejsou ve v1).
+/// text → LineEdit, pole/tabulka → LineEdit s JSON (vlastní prvek tabulky zatím není). „?“ = nápověda (zástupná, texty nejsou ve v1).
 /// Změnu od uživatele pošle signálem Zmena(id, json); sám nic nepočítá.
 /// </summary>
 [GlobalClass]
@@ -81,7 +81,7 @@ public partial class EditorParametru : HBoxContainer
         }
         if (Prvek.SizeFlagsHorizontal == SizeFlags.Fill && Posuvnik is null) Prvek.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         AddChild(Prvek);
-        if (p.PoznamkaEditoru is not null) AddChild(new Label { Text = "zástupný editor", TooltipText = p.PoznamkaEditoru, MouseFilter = MouseFilterEnum.Pass, Modulate = new Color(1, 0.75f, 0.75f) });
+        if (p.PoznamkaEditoru is not null) AddChild(new Label { Text = "JSON", TooltipText = p.PoznamkaEditoru, MouseFilter = MouseFilterEnum.Pass, Modulate = new Color(1, 0.75f, 0.75f) });
         var n = new Button { Text = "?", TooltipText = p.Napoveda, Modulate = p.NapovedaZastupna ? new Color(1, 0.75f, 0.75f) : Colors.White };
         n.Pressed += () => EmitSignal(SignalName.Napoveda, Id, p.Napoveda);
         AddChild(n);

@@ -18,7 +18,7 @@ public partial class TabulkaPasem : Tree
 
     public override void _Ready()
     {
-        TooltipText = "tabulka pásem M5 (jen čtení) · zástupný: úprava pásem přímo v tabulce – čeká na návrh";
+        TooltipText = "tabulka pásem M5 (jen čtení); pásma se upravují v parametrech modulu M5";
         Columns = Sloupce.Length; ColumnTitlesVisible = true; HideRoot = true; SelectMode = SelectModeEnum.Row;
         for (int i = 0; i < Sloupce.Length; i++) { SetColumnTitle(i, Sloupce[i]); SetColumnExpand(i, i == 0 || i == 9); }
         var j = WillageJadro.Instance; if (j is null) return;

@@ -32,7 +32,7 @@ public static class Konfigurator
 {
     /// <summary>Nápověda ve v1 není (Jan 16:50) – editor ukáže tento zástupný text.</summary>
     public const string NapovedaZastupna = "zástupný: nápověda parametru – texty nejsou ve v1 (slot Napoveda ve schématu G-2)";
-    public const string TabulkaZastupna = "zástupný: vlastní prvek pro tabulky a pole přijde později – ve v1 se upravuje JSON";
+    public const string TabulkaJson = "Pole a tabulka se upravují jako JSON; Enter hodnotu potvrdí.";
 
     public static PopisKonfiguratoru Sestav(string modul, IReadOnlyList<ParametrDto> parametry, bool potvrzena)
     {
@@ -67,7 +67,7 @@ public static class Konfigurator
         string popisek = p.Id[(p.Id.LastIndexOf('.') + 1)..] + (string.IsNullOrWhiteSpace(p.Jednotka) || p.Jednotka == "–" ? "" : $" [{p.Jednotka}]");
         bool zastNap = string.IsNullOrWhiteSpace(p.Napoveda);
         return new PopisEditoru(p, d, popisek, rozsah, p.Min ?? double.MinValue, p.Max ?? double.MaxValue, krok,
-            p.JenCteni || potvrzena, duvod, zastNap ? NapovedaZastupna : p.Napoveda, zastNap, d == DruhEditoru.Json ? TabulkaZastupna : null);
+            p.JenCteni || potvrzena, duvod, zastNap ? NapovedaZastupna : p.Napoveda, zastNap, d == DruhEditoru.Json ? TabulkaJson : null);
     }
 
     // ---- převod hodnot ----

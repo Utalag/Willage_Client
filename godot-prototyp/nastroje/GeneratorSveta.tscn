@@ -8,7 +8,6 @@
 [ext_resource type="Script" path="res://scripts/cs/GeneratorSveta/Diagnostika.cs" id="6"]
 [ext_resource type="Script" path="res://scripts/cs/GeneratorSveta/RetezPrepoctu.cs" id="7"]
 [ext_resource type="Script" path="res://scripts/cs/Jadro/Uzly/NahledVrstvy.cs" id="8"]
-[ext_resource type="Script" path="res://scripts/cs/Jadro/Uzly/ZastupnyPanel.cs" id="9"]
 [ext_resource type="Script" path="res://scripts/cs/Jadro/Uzly/StavJadra.cs" id="10"]
 [ext_resource type="Script" path="res://scripts/cs/GeneratorSveta/UseckaRezu.cs" id="11"]
 [ext_resource type="Script" path="res://scripts/cs/GeneratorSveta/PohledRezu.cs" id="12"]
@@ -128,11 +127,7 @@ text = "Výchozí hodnoty"
 
 [node name="Izolovat" type="Button" parent="Svislo/Hlavni/Stred/KonfiguratorModulu/Akce"]
 layout_mode = 2
-text = "Izolovat vrstvu (zástupné)"
-
-[node name="UlozitSadu" type="Button" parent="Svislo/Hlavni/Stred/KonfiguratorModulu/Akce"]
-layout_mode = 2
-text = "Uložit sadu (zástupné)"
+text = "Izolovat vrstvu"
 
 [node name="Stav" type="Label" parent="Svislo/Hlavni/Stred/KonfiguratorModulu"]
 layout_mode = 2
@@ -148,10 +143,10 @@ horizontal_scroll_mode = 0
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Zastupny" type="Label" parent="Svislo/Hlavni/Stred/KonfiguratorModulu"]
+[node name="Nehotovy" type="Label" parent="Svislo/Hlavni/Stred/KonfiguratorModulu"]
+visible = false
 layout_mode = 2
 autowrap_mode = 3
-script = ExtResource("9")
 
 [node name="Prave" type="VBoxContainer" parent="Svislo/Hlavni/Stred"]
 custom_minimum_size = Vector2(500, 0)
@@ -215,12 +210,6 @@ theme_override_font_sizes/font_size = 11
 theme_override_font_sizes/title_button_font_size = 11
 script = ExtResource("15")
 
-[node name="Poznamka" type="Label" parent="Svislo/Hlavni/Stred/Prave/NahledModulu" groups=["zastupne"]]
-layout_mode = 2
-autowrap_mode = 3
-script = ExtResource("9")
-Funkce = "vlastní náhled M7–M9 (M7 ukazuje vrstvy hotové planety; M8, M9 fáze 3)"
-
 [node name="PohledRezu" type="VBoxContainer" parent="Svislo/Hlavni/Stred/Prave"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -246,30 +235,12 @@ theme_override_font_sizes/font_size = 12
 text = "najeď myší na řez"
 clip_text = true
 
-[node name="Zastupny" type="Label" parent="Svislo/Hlavni/Stred/Prave/PohledRezu" groups=["zastupne"]]
-layout_mode = 2
-autowrap_mode = 3
-script = ExtResource("9")
-Funkce = "zvodnělá zóna 7d v řezu (Jan: odloženo)"
-
 [node name="Diagnostika" type="Label" parent="Svislo/Hlavni/Stred/Prave"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 autowrap_mode = 3
 script = ExtResource("6")
-
-[node name="ZU1" type="Label" parent="Svislo/Hlavni/Stred/Prave" groups=["zastupne"]]
-layout_mode = 2
-autowrap_mode = 3
-script = ExtResource("9")
-Funkce = "U-1 regionální úpravy"
-
-[node name="ZU2" type="Label" parent="Svislo/Hlavni/Stred/Prave" groups=["zastupne"]]
-layout_mode = 2
-autowrap_mode = 3
-script = ExtResource("9")
-Funkce = "U-2 částečný přepočet"
 
 [node name="RetezPrepoctu" type="HFlowContainer" parent="Svislo"]
 unique_name_in_owner = true
