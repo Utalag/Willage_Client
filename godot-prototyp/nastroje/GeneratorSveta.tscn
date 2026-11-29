@@ -29,6 +29,8 @@
 [ext_resource type="Script" path="res://scripts/cs/Ui/Nahled3DTorus.cs" id="25"]
 [ext_resource type="Script" path="res://scripts/cs/Ui/AkcniTlacitka.cs" id="26"]
 [ext_resource type="Script" path="res://scripts/cs/Ui/PrubehVypoctu.cs" id="27"]
+[ext_resource type="Script" path="res://scripts/cs/Ui/LegendaUi.cs" id="28"]
+[ext_resource type="Script" path="res://scripts/cs/Ui/PanelStatistika.cs" id="29"]
 [ext_resource type="Theme" path="res://nastroje/GeneratorSvetaTema.tres" id="19"]
 [ext_resource type="Texture2D" path="res://nastroje/ilustrace/ikony/m0.png" id="30"]
 
@@ -404,6 +406,11 @@ theme_type_variation = &"Tlumeny"
 theme_override_font_sizes/font_size = 12
 horizontal_alignment = 2
 
+[node name="Legenda" type="PanelContainer" parent="Svislo/Hlavni/PraveSvitek/Prave/KartaNahled/NahledModulu"]
+visible = false
+layout_mode = 2
+script = ExtResource("28")
+
 [node name="Info" type="Label" parent="Svislo/Hlavni/PraveSvitek/Prave/KartaNahled/NahledModulu"]
 custom_minimum_size = Vector2(540, 0)
 layout_mode = 2
@@ -459,6 +466,22 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "najeď myší na řez"
 clip_text = true
+
+[node name="SouhrnParametru" type="PanelContainer" parent="Svislo/Hlavni/PraveSvitek/Prave"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+script = ExtResource("29")
+Nadpis = "Souhrn parametrů"
+IkonaNadpisu = "vrstvy"
+
+[node name="SouhrnNahledu" type="PanelContainer" parent="Svislo/Hlavni/PraveSvitek/Prave"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+script = ExtResource("29")
+Nadpis = "Souhrn náhledu"
+IkonaNadpisu = "hory"
 
 [node name="KartaDiag" type="PanelContainer" parent="Svislo/Hlavni/PraveSvitek/Prave"]
 layout_mode = 2

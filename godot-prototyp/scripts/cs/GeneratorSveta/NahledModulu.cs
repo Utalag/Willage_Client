@@ -3,6 +3,7 @@ using System.Linq;
 using Godot;
 using Willage.Gen.Api.Dto;
 using Willage.Gen.Api.Konfigurator;
+using Willage.Gen.Api.Vizual;
 using Willage.Gen.Api.Sluzby;
 using WillagePrototyp.Jadro;
 using WillagePrototyp.Jadro.Uzly;
@@ -31,6 +32,10 @@ public partial class NahledModulu : VBoxContainer
     OptionButton _volba = null!;
     SegmentovyPrepinac _zalozky = null!; Label _velikost = null!;
     Nahled3DTorus _torus = null!;
+    LegendaUi _legenda = null!; PanelStatistika? _souhrn;
+    /// <summary>Gen-UI 9: legenda vrstvy z reálných hodnot mapy (podíly plochy, barvy z palety).</summary>
+    public LegendaUi Legenda => _legenda;
+    public PanelStatistika? Souhrn => _souhrn;
     /// <summary>Index záložky „Torus (3D)“ (M0, M7) – není vrstva rozbalovátka.</summary>
     public const int Zalozka3D = 1000;
     /// <summary>Gen-UI 8: je zvolen 3D náhled toru (mapa planety omotaná na torus v SubViewportu).</summary>
@@ -69,7 +74,7 @@ public partial class NahledModulu : VBoxContainer
 
     public override void _Ready()
     {
-        _volba = GetNode<OptionButton>("Volba"); _zalozky = GetNode<SegmentovyPrepinac>("Zalozky"); _velikost = GetNode<Label>("Velikost"); _torus = GetNode<Nahled3DTorus>("Torus3D"); Nahled = GetNode<NahledVrstvy>("Nahled");
+        _volba = GetNode<OptionButton>("Volba"); _zalozky = GetNode<SegmentovyPrepinac>("Zalozky"); _velikost = GetNode<Label>("Velikost"); _torus = GetNode<Nahled3DTorus>("Torus3D"); _legenda = GetNode<LegendaUi>("Legenda"); _souhrn = GetNodeOrNull<PanelStatistika>("%SouhrnNahledu"); Nahled = GetNode<NahledVrstvy>("Nahled");
         _mapa = GetNode<TextureRect>("Mapa"); _usecka = GetNode<UseckaRezu>("Mapa/Usecka"); _info = GetNode<Label>("Info"); _zastaraly = GetNode<Label>("Zastaraly");
         _body = GetNode<BodyNahledu>("Mapa/Body"); Pasma = GetNode<TabulkaPasem>("Pasma");
         _mapa.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize; _mapa.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
@@ -89,6 +94,8 @@ public partial class NahledModulu : VBoxContainer
             _mapa.Texture = t; PrijatychNahledu++; _ceka = false; ObnovZnacku();
             var n = j.PosledniNahled!;
             _velikost.Text = VelikostNahledu(n.Nx, n.Ny, n.KrokM);
+            _legenda.Nastav("Legenda: " + PopisModulu.Vrstva(n.Vrstva), LegendaNahledu.Polozky(n, j.MaterialyDto));
+            _souhrn?.Nastav($"Souhrn náhledu: {n.Modul} · {PopisModulu.Zalozka(n.Vrstva)}", SouhrnNahledu.Radky(n).Select(r => (r.Ikona, r.Popisek, r.Hodnota)));
             _info.Text = (n.Zastupny ? "[zástupné] " : "") + n.Popis + "\n" + string.Join(", ", n.Cisla.Where(c => !c.Key.StartsWith("ms_")).Select(c => $"{c.Key} {c.Value:0.###}"))
                 + (n.Body is null ? "" : $" · bodů {n.Body.Count}") + $" · {n.Nx}×{n.Ny} po {n.KrokM:0.#} m · {n.Ms:F0} ms";
             PrekresliUsecku();
@@ -123,7 +130,8 @@ public partial class NahledModulu : VBoxContainer
         _volba.Clear();
         if (VlastniNahled) foreach (var v in _vrstvyM) _volba.AddItem(v.ToString());
         else { _vrstvyP = Willage.Gen.Api.Konfigurator.Konfigurator.VrstvyModulu(modul).ToArray(); foreach (var v in _vrstvyP) _volba.AddItem("planeta: " + v); }
-        _mapa.Visible = VlastniNahled; _info.Visible = VlastniNahled; Nahled.Visible = !VlastniNahled; _torus.Visible = false;
+        _legenda.Visible = false; if (!VlastniNahled && _souhrn is not null) _souhrn.Visible = false;
+        _mapa.Visible = VlastniNahled; _info.Visible = false; Nahled.Visible = !VlastniNahled; _torus.Visible = false;
         Pasma.Visible = modul == "M5"; if (modul == "M5") Pasma.Obnov();
         var zal = Enumerable.Range(0, _volba.ItemCount).Select(i => (VlastniNahled ? PopisModulu.Zalozka(_vrstvyM[i]) : "Mapa: " + PopisModulu.VrstvaPlanety(_vrstvyP[i]), i));
         _zalozky.Nastav(VlastniNahled ? zal : zal.Prepend(("Torus (3D)", Zalozka3D)));

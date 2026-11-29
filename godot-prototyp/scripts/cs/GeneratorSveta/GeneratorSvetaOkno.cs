@@ -48,6 +48,15 @@ public partial class GeneratorSvetaOkno : Control
             int n = vse.Count(m => m.Stav is Willage.Gen.Api.Dto.StavModuluDto.Spocitano or Willage.Gen.Api.Dto.StavModuluDto.ZPameti || hotove.Contains(m.Id));
             Prubeh.Nastav((double)n / vse.Count);
         }
+        // Gen-UI 9: souhrn parametrů modulu (počty, změněné, M0 rozměry světa) ze skutečné sady
+        var souhrn = GetNode<PanelStatistika>("%SouhrnParametru");
+        void SouhrnPar()
+        {
+            if (Konfigurator.Modul == "" || j.PosledniModuly.FirstOrDefault(m => m.Id == Konfigurator.Modul)?.Zastupny != false) { souhrn.Visible = false; return; }
+            souhrn.Nastav("Souhrn parametrů " + Konfigurator.Modul, Willage.Gen.Api.Konfigurator.SouhrnParametru.Radky(Konfigurator.Modul, j.ParametryDto(Konfigurator.Modul)).Select(r => (r.Ikona, r.Popisek, r.Hodnota)));
+        }
+        Konfigurator.Postaven += (_, _) => SouhrnPar();
+        j.ParametrZmenen += (_, _, _, _) => SouhrnPar();
         j.ModulySeznam += _ => Procenta();
         j.ModulHotov += (id, _, st, _) => { if (st is "Spocitano" or "ZPameti") hotove.Add(id); Procenta(); };
         j.PlanetaHotova += _ => { hotove.Clear(); Procenta(); };
