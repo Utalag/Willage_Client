@@ -111,3 +111,18 @@ C# sada a Godot testy: `GeneratorSvetaTest`, `NahledyTest`, `NahledyM4M6Test`, `
 `gen-ui/8-sablona/` (okno, `moduly/`, `galerie/knihovna-ui-galerie.png`, `nahledy/`, `nahledy-m4m6/`).
 
 Výsledky (Gen-UI 8): C# sada 782 OK / 0 chyb; Godot: GeneratorSvetaTest 52 OK, NahledyTest 23 OK, NahledyM4M6Test 23 OK, JadroTest 12 OK, GalerieUiTest 6 OK, SablonaSnimkyTest 55 OK – všechny 0 chyb.
+
+## Gen-UI 9 – referenční výřezy mapy u skupin parametrů (NÁVRH ke schválení)
+Zadání Jana (13:44, upřesněno 13:46): u skupin parametrů doprovodné referenční obrázky, zjednodušeně ukazují, co skupina upravuje; mohou, ale nemusí být interaktivní.
+Upřesnění: „malé referenční kusy mapy, na kterých se to demonstruje“ – jen návrh, nemusí být hotové pro všechny skupiny.
+
+### Co už existuje (zjištění před stavbou)
+- `PanelSbalitelny` / `SkupinaParametru` má vlevo `Ilustrace` (TextureRect 150×100) a vpravo popis; obrázek se bere z `res://nastroje/ilustrace/<modul>/<skupina>.png` (`IlustraceSkupin.Cesta`), jinak je to jediná společná zástupná `zastupna.png`. Žádná skupina nemá vlastní obrázek (negativní zjištění: 35 skupin v M0–M6, všechny ukazují totéž zástupné PNG; M7–M9 parametry nemají).
+- Nic v ilustraci nezávisí na hodnotách parametrů (statické PNG, bez kresby v C#).
+- Skupiny: M0 3, M1 5, M2 5, M3 3, M4 5, M5 6, M6 8 (celkem 35, 202 parametrů).
+
+### Rozhodnutí (návrh)
+- **Referenční výřez** = malá mřížka (64×64 buněk po 32 m, tj. ~2 km), kterou generuje čistá C# logika (`Willage.Gen.Api/Ilustrace`) deterministicky z pevného základního terénu; skupina na ni použije svůj efekt a ukáže se **vlevo „výchozí“, vpravo „aktuální“** hodnoty parametrů → když uživatel posune slider, pravý výřez se živě přepočítá (interaktivní). Pokud jsou hodnoty výchozí, oba výřezy jsou stejné.
+- Mapování skupina → recept výřezu je v datech (`KatalogVyrezu`, tabulka modul/skupina/recept/popisek), ne v okně. Skupina bez receptu zůstane na zástupném obrázku (nic se nevymýšlí).
+- Barevně stejný tmavě zelený design jako zbytek knihovny; vlastní PNG podle cesty `ilustrace/<modul>/<skupina>.png` má přednost před výřezem (Jan může kdykoli nahradit).
+- Výřezy jsou *schematické*: neběží v nich skutečné jádro generátoru (to je pro 64×64 pomalé a závislé na celé planetě), ale zjednodušený model téhož efektu (viz tabulka). Označeno jako orientační.
