@@ -268,3 +268,20 @@ Zdroj pravdy: `godot-prototyp/nastroje/popisy/popisy.csv` (M1 = 5 karet bloků +
 5. *Sopky*: **2D řez kuželem podle vzorce výše**: dvě křivky (VyskaMin a VyskaMax) s vyplněným rozsahem, sklon určuje šířku, `SopkaGamma` zakřivení, přímka stropu sklonu (`SopkaStropDeg`), kráter (`KraterRPodil`, `KraterHloubkaPodil`), vodorovná čára `SloupecM − SopkaRezervaM` a měkký strop podle `StropPovrchuHladkostM`. Rozmístění na mapě (Sopek, rozteč, tolerance, okraj, odstup od startu) jen volitelně, malá mapa podle `Sopky` nebo jen popis.
 
 Testy po změně dat: C# **OK 863, chyb 0**; Godot BlokyM0Test 27, GeneratorSvetaTest 52 – 0 chyb.
+
+### Gen-UI 10 – M1 Sopky: schválení a scéna BlokSopky (29. 11. 23:39)
+
+Jan schválil popisy bloku Sopky („Souhrn“ 23:39): karta + 14 parametrů mají v `popisy.csv` stav `schvaleno` (ostatní M1 zůstává `navrh` / `k-overeni`; 6 nepoužívaných parametrů se zatím NESKRÝVÁ, čeká na Jana; přesun `PlanetaXM/YM` do M0 také čeká).
+
+**Scéna** `nastroje/ui/bloky/BlokSopky.tscn` + `scripts/cs/Ui/Bloky/BlokSopky.cs` (odvozená od `SkupinaParametru`, ve sloupci `scena` v `ilustrace-skupin.csv`), v knihovně UI `SopkaRezView.tscn` + `SopkaRezKresba.cs` (kreslení) a v Api čistá logika `Ilustrace/SopkaRez.cs`.
+- **Funkční řez, ne aproximace:** `SopkaRez` sestaví skutečnou třídu `Sopky` (konstruktor spočítá `hef`, `rz`, `rc`, `gamma`, kráter, strop sklonu i rezervu) na pevném referenčním místě (rovné okolí `NeutralM = SloupecM/2 = 64 m`, výchozí tabulka biomů, seed 49, bez presetu typu planety) a výšku čte z `Sopky.Kuzel`. Měkký strop je `SvetFn.Smin`, který jsem **zveřejnil jako `public static Smin(h, c, k)`** (instanční verze ho volá; chování světa se nemění, C# testy světa beze změny).
+- **Co řez kreslí (osy v metrech, mřížka):** křivka min a max výšky s vyplněným rozsahem, kráter (závorka ⌀ a hloubka v souhrnu), přerušované přímky stropu sklonu z úpatí kužele (`tan(SopkaStropDeg)`), vodorovné čáry: okraj sloupce, strop povrchu `SloupecM − SopkaRezervaM` a nejvyšší možný vrchol (strop − rezerva sopečného reliéfu), výsledný povrch po měkkém stropu.
+- **Živě ho hýbe 9 tvarových parametrů:** `SopkaVyskaMinM`, `SopkaVyskaMaxM`, `SopkaSklonDeg`, `SopkaGamma`, `SopkaStropDeg`, `KraterRPodil`, `KraterHloubkaPodil`, `SopkaRezervaM`, `StropPovrchuHladkostM`. `Sopek`, `SopkyRoztecM`, `SopkyRoztecTol`, `SopkyOkrajM`, `SopkaOdOkrajeStartuM` řez nemění (jen popis rozmístění, test to hlídá).
+- **Zjištění z řezu (skutečné chování kódu, ne chyba scény):**
+  - Výchozí `SopkaGamma` 1,5 je už **omezená** stropem sklonu na ≤ 1,6; gamma 3 se při stropu 35 ° projeví jen jako 1,6 (souhrn říká „zadáno 3, omezil to strop sklonu“). Skutečné gamma 3 je vidět až při stropu ~60 ° (snímek `gamma3-strop60`).
+  - Hloubka kráteru je při výchozích hodnotách omezená sklonem stěn kráteru (3,8 m, ne 25 % z 40 m = 10 m).
+  - Výška sopky je omezená i rezervou sopečného reliéfu (`2·amplituda + 0,5` = 6,5 m), takže nejvyšší vrchol je 116,5 m a měkký strop 123 m se kužele při výchozích hodnotách prakticky nedotkne; `StropPovrchuHladkostM` (v editoru nejvýš 10 m) čáru povrchu ohne jen málo (~1 m u vrcholu).
+  - Editor dovoluje hodnoty, které by kód zboří (např. `SopkaStropDeg` pod 10 °, rezerva 120 m): řez je ošetří (`SopkaRez.Ocisti`, sopka, která se nevejde, se nekreslí, souhrn to řekne).
+- Řez na pevném referenčním místě záměrně ignoruje preset typu planety (ten násobí tabulku biomů, tedy strop sklonu reliéfu); to je v poznámce pod řezem.
+
+Testy: C# **OK 875, chyb 0** (nová sada „referenční 2D řez sopkou“ ověřuje všech 241 vzorků proti vzorci profilu, `Smin`, omezení stropem, gammu, kráter); Godot nový `BlokySopkyTest` 18 kontrol; ostatní sady viz zpráva. Snímky: `docs/sjednoceni/reporty/gen-ui/10-sceny/m1-sopky-vychozi.png`, `m1-sopky-gamma3.png`, `m1-sopky-krater04.png`, doplňkově `m1-sopky-gamma3-strop60.png`.
