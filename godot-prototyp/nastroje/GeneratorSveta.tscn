@@ -16,6 +16,7 @@
 [ext_resource type="Script" path="res://scripts/cs/GeneratorSveta/TabulkaPasem.cs" id="15"]
 [ext_resource type="Script" path="res://scripts/cs/GeneratorSveta/SeedPlanety.cs" id="16"]
 [ext_resource type="Script" path="res://scripts/cs/GeneratorSveta/HledaniLista.cs" id="17"]
+[ext_resource type="Script" path="res://scripts/cs/GeneratorSveta/ZastaralostNahledu.cs" id="18"]
 
 [node name="GeneratorSveta" type="Control"]
 layout_mode = 3
@@ -25,6 +26,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
+
+[node name="Zastaralost" type="Node" parent="."]
+script = ExtResource("18")
 
 [node name="Pozadi" type="Panel" parent="."]
 layout_mode = 1
@@ -226,6 +230,14 @@ script = ExtResource("5")
 layout_mode = 2
 text = "Náhled modulu"
 
+[node name="Zastaraly" type="Label" parent="Svislo/Hlavni/Stred/Prave/NahledModulu"]
+visible = false
+layout_mode = 2
+mouse_filter = 0
+tooltip_text = "Parametr se změnil, mapa ukazuje starou planetu. Spusť Přepočítat modul + závislé."
+theme_override_colors/font_color = Color(1, 0.7, 0.25, 1)
+clip_text = true
+
 [node name="Volba" type="OptionButton" parent="Svislo/Hlavni/Stred/Prave/NahledModulu"]
 layout_mode = 2
 
@@ -284,6 +296,13 @@ script = ExtResource("12")
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "Řez"
+clip_text = true
+
+[node name="Zastaraly" type="Label" parent="Svislo/Hlavni/Stred/Prave/PohledRezu"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.7, 0.25, 1)
+theme_override_font_sizes/font_size = 12
 clip_text = true
 
 [node name="Rezim" type="OptionButton" parent="Svislo/Hlavni/Stred/Prave/PohledRezu"]

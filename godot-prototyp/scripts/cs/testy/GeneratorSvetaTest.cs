@@ -101,6 +101,14 @@ public partial class GeneratorSvetaTest : Node
         Je(seznam.StavPolozky("M6").Contains("čeká") && seznam.StavPolozky("M3").Contains("spočteno"), "SeznamModulu ukazuje čeká / spočteno");
         await Cekej(() => okno.Nahled.Nahled.Vrstva == Willage.Gen.Api.Dto.VrstvaMapyDto.Teplota, 60);
         await Snimek("02-okno-m5-zmena.png");
+        var zast = okno.Zastaralost;
+        Je(zast.Zastaraly("M5") && zast.Zastaraly("M7") && !zast.Zastaraly("M4") && !zast.Zastaraly("M0"), $"Gen-UI 6: zastaralé moduly po změně M5: {string.Join(",", zast.Moduly.OrderBy(x => x))} (M4 ne)");
+        Je(okno.Nahled.ZnackaViditelna && okno.Nahled.ZnackaText.Contains("Zastaralý náhled") && okno.Nahled.MapaModulu.Modulate.R < 0.8f && okno.Rez.ZnackaViditelna && okno.Rez.Plocha.Modulate.R < 0.8f, "Gen-UI 6: náhled i řez M5 mají značku zastaralosti a jsou ztmavené");
+        await Snimek("02b-zastaraly-nahled.png");
+        { int pred = konf.Postaveni; seznam.Vyber("M4"); await Cekej(() => konf.Postaveni > pred); }
+        Je(!okno.Nahled.ZnackaViditelna || !okno.Nahled.ZnackaText.Contains("Zastaralý"), "Gen-UI 6: M4 (nezměněný) značku zastaralosti nemá");
+        { int pred = konf.Postaveni; seznam.Vyber("M5"); await Cekej(() => konf.Postaveni > pred); }
+        Je(okno.Nahled.ZnackaText.Contains("Zastaralý"), "Gen-UI 6: návrat na M5 – značka zůstává");
 
         // 5. Přepočítat modul + závislé
         moduly.Clear(); sw.Restart();
@@ -108,6 +116,8 @@ public partial class GeneratorSvetaTest : Node
         konf.GetNode<Button>("Akce/Prepocitat").EmitSignal(BaseButton.SignalName.Pressed);
         s = (Godot.Collections.Dictionary)(await hotovo)[0];
         double prepMs = sw.Elapsed.TotalMilliseconds;
+        await Cekej(() => !okno.Nahled.ZnackaViditelna && !okno.Rez.ZnackaViditelna, 600);
+        Je(!zast.Nejake && !okno.Nahled.ZnackaViditelna && !okno.Rez.ZnackaViditelna && okno.Nahled.MapaModulu.Modulate.R > 0.99f, "Gen-UI 6: po přepočtu značka zmizí a mapa není ztmavená");
         var mstr = string.Join(",", moduly);
         Je(mstr.StartsWith("M0:ZPameti,M1:ZPameti,M2:ZPameti,M3:ZPameti,M4:ZPameti,M5:Spocitano,M6:Spocitano,M6d:Zastupny,M7:Spocitano"), $"přepočet {prepMs:F0} ms: {mstr}");
         Je((string)s["OtiskKlimatu"] != "cb11da8d141a2a5e" && (string)s["OtiskMapy"] == "800d420bb00047de", $"jiný gradient → klima {s["OtiskKlimatu"]}, mapa beze změny");
@@ -137,12 +147,14 @@ public partial class GeneratorSvetaTest : Node
         var zz = await zs;
         Je(zz[0].AsString() == SeedPlanety.IdParametru && zz[1].AsBool() && zz[3].AsStringArray().Contains("M0") && zz[3].AsStringArray().Contains("M7"), $"seed 50: přijato, neplatné {string.Join(",", zz[3].AsStringArray())}");
         await Cekej(() => konf.Editor(SeedPlanety.IdParametru)!.HodnotaJson() == "50" && j.PosledniInfo?.Seed == 50, 600);
+        Je(zast.Zastaraly("M0") && zast.Zastaraly("M7"), "Gen-UI 6: změna seedu označí zastaralé všechny moduly (M0…M7)");
         Je(konf.Editor(SeedPlanety.IdParametru)!.HodnotaJson() == "50" && j.PosledniInfo?.Seed == 50, "editor M0 sleduje seed z lišty, PlanetaInfo.Seed = 50");
         zs = ToSignal(j, WillageJadro.SignalName.ParametrZmenen);
         konf.Editor(SeedPlanety.IdParametru)!.ZadejJakoUzivatel(49);   // zpět přes editor M0
         await zs;
         await Cekej(() => (long)seed.Value == 49 && j.PosledniInfo?.Seed == 49, 600);
         Je((long)seed.Value == 49 && j.PosledniInfo?.Seed == 49, "seed v liště sleduje editor M0 (zpět na 49)");
+        zast.Zrus();   // seed jsme vrátili na 49: planeta je zase ta, kterou ukazují náhledy
         await Snimek("06-seed-lista.png");
 
         // 7c. sbalitelné skupiny a hledání (Gen-UI 3)

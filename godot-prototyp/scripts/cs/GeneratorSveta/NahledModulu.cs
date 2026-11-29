@@ -29,7 +29,10 @@ public partial class NahledModulu : VBoxContainer
     OptionButton _volba = null!;
     TextureRect _mapa = null!;
     UseckaRezu _usecka = null!;
-    Label _info = null!;
+    Label _info = null!, _zastaraly = null!;
+    ZastaralostNahledu? _zast; bool _ceka;
+    public bool ZnackaViditelna => _zastaraly.Visible;
+    public string ZnackaText => _zastaraly.Text;
     BodyNahledu _body = null!;
     public TabulkaPasem Pasma { get; private set; } = null!;
     public BodyNahledu BodyMapy => _body;
@@ -55,7 +58,7 @@ public partial class NahledModulu : VBoxContainer
     public override void _Ready()
     {
         _volba = GetNode<OptionButton>("Volba"); Nahled = GetNode<NahledVrstvy>("Nahled");
-        _mapa = GetNode<TextureRect>("Mapa"); _usecka = GetNode<UseckaRezu>("Mapa/Usecka"); _info = GetNode<Label>("Info");
+        _mapa = GetNode<TextureRect>("Mapa"); _usecka = GetNode<UseckaRezu>("Mapa/Usecka"); _info = GetNode<Label>("Info"); _zastaraly = GetNode<Label>("Zastaraly");
         _body = GetNode<BodyNahledu>("Mapa/Body"); Pasma = GetNode<TabulkaPasem>("Pasma");
         _mapa.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize; _mapa.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
         _mapa.TextureFilter = TextureFilterEnum.Nearest;
@@ -66,13 +69,27 @@ public partial class NahledModulu : VBoxContainer
         j.NahledModuluHotov += (id, m, v, t) =>
         {
             if (id != _uloha) return;
-            _mapa.Texture = t; PrijatychNahledu++;
+            _mapa.Texture = t; PrijatychNahledu++; _ceka = false; ObnovZnacku();
             var n = j.PosledniNahled!;
             _info.Text = (n.Zastupny ? "[zástupné] " : "") + n.Popis + "\n" + string.Join(", ", n.Cisla.Where(c => !c.Key.StartsWith("ms_")).Select(c => $"{c.Key} {c.Value:0.###}"))
                 + (n.Body is null ? "" : $" · bodů {n.Body.Count}") + $" · {n.Nx}×{n.Ny} po {n.KrokM:0.#} m · {n.Ms:F0} ms";
             PrekresliUsecku();
         };
         j.PlanetaHotova += _ => { if (VlastniNahled && Modul != "") Ukaz(_volba.Selected); };
+    }
+
+    /// <summary>Gen-UI 6: značka „zastaralý náhled“ – modul je neplatný (změna parametru) nebo se právě počítá nový náhled; mapa se ztmaví.</summary>
+    public void PripojZastaralost(ZastaralostNahledu z) { _zast = z; z.Zmenena += ObnovZnacku; }
+
+    void ObnovZnacku()
+    {
+        bool zast = _zast?.Zastaraly(Modul) ?? false;
+        bool ukaz = (zast || _ceka) && Modul != "" && !(NahledyModuluApi.VrstvyModulu(Modul).Count == 0 && !zast);
+        _zastaraly.Visible = ukaz;
+        _zastaraly.Text = zast ? "⚠ Zastaralý náhled – parametr se změnil, přepočítej"
+            : "obnovuji náhled …";
+        var t = zast ? new Color(0.62f, 0.62f, 0.62f) : Colors.White;
+        _mapa.Modulate = t; Nahled.Modulate = t;
     }
 
     public void NastavModul(string modul)
@@ -84,7 +101,7 @@ public partial class NahledModulu : VBoxContainer
         else { _vrstvyP = Willage.Gen.Api.Konfigurator.Konfigurator.VrstvyModulu(modul).ToArray(); foreach (var v in _vrstvyP) _volba.AddItem("planeta: " + v); }
         _mapa.Visible = VlastniNahled; _info.Visible = VlastniNahled; Nahled.Visible = !VlastniNahled;
         Pasma.Visible = modul == "M5"; if (modul == "M5") Pasma.Obnov();
-        _volba.Select(0); Ukaz(0);
+        _volba.Select(0); Ukaz(0); ObnovZnacku();
         if (VlastniNahled)
         {
             // výchozí úsečka: M1/M2 řádek startu přes svět 4096 m, M3/M6 řez nástrojů „rez“ / „eroze rez“ (x 2000…2096, y 1984), M4/M5 přes planetu
@@ -140,7 +157,7 @@ public partial class NahledModulu : VBoxContainer
         if (j.PosledniVysledek is null) { _info.Text = "planeta zatím nespočtená"; return; }
         VrstvaModulu = _vrstvyM[i];
         int roz = VrstvaModulu == VrstvaNahleduDto.MaterialPovrchu ? RozliseniPomale : Modul == "M6" ? RozliseniVody : Rozliseni;
-        _uloha = j.NahledModulu(Modul, (int)VrstvaModulu, roz, Oblast);
+        _uloha = j.NahledModulu(Modul, (int)VrstvaModulu, roz, Oblast); _ceka = true; ObnovZnacku();
         _info.Text = $"počítám {Modul}.{VrstvaModulu} {roz}×{roz} …";
     }
 

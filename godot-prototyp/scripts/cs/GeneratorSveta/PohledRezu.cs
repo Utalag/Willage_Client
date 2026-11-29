@@ -29,14 +29,16 @@ public partial class PohledRezu : VBoxContainer
     public ProfilRezu Plocha { get; private set; } = null!;
     public Label Kurzor { get; private set; } = null!;
     OptionButton _rezim = null!;
-    Label _titulek = null!;
+    Label _titulek = null!, _zastaraly = null!;
+    ZastaralostNahledu? _zast; bool _ceka;
+    public bool ZnackaViditelna => _zastaraly.Visible;
     public string TitulekText => _titulek.Text;
     Vector2 _od, _do;
     long _uloha = -1;
 
     public override void _Ready()
     {
-        _titulek = GetNode<Label>("Titulek"); _rezim = GetNode<OptionButton>("Rezim"); Plocha = GetNode<ProfilRezu>("Plocha");
+        _titulek = GetNode<Label>("Titulek"); _zastaraly = GetNode<Label>("Zastaraly"); _rezim = GetNode<OptionButton>("Rezim"); Plocha = GetNode<ProfilRezu>("Plocha");
         Kurzor = GetNode<Label>("Kurzor");
         foreach (var r in new[] { "vše", "jen vrstvy (izolace)", "jen útvary + nitro sopek (izolace)" }) _rezim.AddItem(r);
         _rezim.ItemSelected += i => { NastavRezim((int)i); EmitSignal(SignalName.RezimVybran, (int)i); };
@@ -45,7 +47,7 @@ public partial class PohledRezu : VBoxContainer
         j.RezModuluHotov += (id, m, rz) =>
         {
             if (id != _uloha) return;
-            Plocha.Rez = j.PosledniRez; Plocha.Obraz = j.PosledniRezTextura; Plocha.QueueRedraw(); PrijatychRezu++;
+            Plocha.Rez = j.PosledniRez; Plocha.Obraz = j.PosledniRezTextura; Plocha.QueueRedraw(); PrijatychRezu++; _ceka = false; ObnovZnacku();
             var r = j.PosledniRez!;
             _titulek.Text = $"Řez {m}: ({r.Od.XM:0.#}, {r.Od.YM:0.#}) → ({r.Do.XM:0.#}, {r.Do.YM:0.#}) m, {r.Nx} vzorků po {r.KrokM:0.###} m{(r.Nz > 0 ? $" × {r.Nz} buněk" : "")} · {r.Ms:F0} ms";
         };
@@ -54,14 +56,26 @@ public partial class PohledRezu : VBoxContainer
 
     public bool Aktivni => NahledyModuluApi.ModulySNahledem.Contains(Modul);
 
+    /// <summary>Gen-UI 6: značka zastaralého řezu (jako u náhledu); řez se ztmaví.</summary>
+    public void PripojZastaralost(ZastaralostNahledu z) { _zast = z; z.Zmenena += ObnovZnacku; }
+
+    void ObnovZnacku()
+    {
+        bool zast = Aktivni && (_zast?.Zastaraly(Modul) ?? false);
+        _zastaraly.Visible = Aktivni && (zast || _ceka);
+        _zastaraly.Text = zast ? "⚠ Zastaralý řez – parametr se změnil" : "obnovuji řez …";
+        Plocha.Modulate = zast ? new Color(0.62f, 0.62f, 0.62f) : Colors.White;
+    }
+
     public void NastavModul(string modul)
     {
-        Modul = modul;
+        Modul = modul; _ceka = false;
         bool a = Aktivni;
         Plocha.Visible = a; Kurzor.Visible = a; _rezim.Visible = a && modul == "M3";
         _titulek.Text = a ? $"Řez {modul}" : $"Řez: modul {modul} nemá řez";
         Plocha.Rez = null; Plocha.Obraz = null; Plocha.QueueRedraw();
         if (modul != "M3") { Rezim = RezimRezuDto.Vse; _rezim.Select(0); }
+        ObnovZnacku();
     }
 
     public void NastavUsecku(Vector2 odM, Vector2 doM) { _od = odM; _do = doM; if (Aktivni) Pozadej(); }
@@ -75,7 +89,7 @@ public partial class PohledRezu : VBoxContainer
     void Pozadej()
     {
         var j = WillageJadro.Instance; if (j is null || j.PosledniVysledek is null || _od == _do) return;
-        _uloha = j.RezModulu(Modul, _od, _do, Krok(_od.DistanceTo(_do)), (int)Rezim);
+        _uloha = j.RezModulu(Modul, _od, _do, Krok(_od.DistanceTo(_do)), (int)Rezim); _ceka = true; ObnovZnacku();
     }
 
     /// <summary>Text pod kurzorem: poloha, výška; M3 materiál buňky (id, název, skupina); M1/M2 povrch.</summary>

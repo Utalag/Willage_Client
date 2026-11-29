@@ -23,6 +23,7 @@ public partial class GeneratorSvetaOkno : Control
     public HorniLista Lista { get; private set; } = null!;
     public Diagnostika Diagnostika { get; private set; } = null!;
     public PohledRezu Rez { get; private set; } = null!;
+    public ZastaralostNahledu Zastaralost { get; private set; } = null!;
 
     public override void _Ready()
     {
@@ -32,6 +33,8 @@ public partial class GeneratorSvetaOkno : Control
         var j = WillageJadro.Instance; if (j is null) { GD.PushError("GeneratorSveta: chybí autoload WillageJadro"); return; }
 
         Rez = GetNode<PohledRezu>("%PohledRezu");
+        Zastaralost = GetNode<ZastaralostNahledu>("Zastaralost");
+        Nahled.PripojZastaralost(Zastaralost); Rez.PripojZastaralost(Zastaralost);
         Seznam.ModulVybran += id => { Konfigurator.Zobraz(id); Rez.NastavModul(id); Nahled.NastavModul(id); };
         // G-6 / G-7: úsečka z náhledu → řez; izolace z konfigurátoru → náhled (M1, M2, M4, M5, M6) nebo režim řezu (M3)
         Nahled.UseckaVybrana += (od, @do) => Rez.NastavUsecku(od, @do);
@@ -42,7 +45,7 @@ public partial class GeneratorSvetaOkno : Control
         j.ParametrZmenen += (_, prijato, _, _) => { if (prijato) { j.Moduly(); j.InfoPlanety(); } };
         j.PlanetaHotova += _ => { j.Moduly(); j.InfoPlanety(); };
         // načtení WPLN mění sadu parametrů: úlohy jdou do fronty za Nacti, takže přijdou už nové hodnoty
-        Lista.NacitaniPlanety += () => { j.Moduly(); if (Konfigurator.Modul != "") Konfigurator.Zobraz(Konfigurator.Modul); };
+        Lista.NacitaniPlanety += () => { Zastaralost.OznacVse(); j.Moduly(); if (Konfigurator.Modul != "") Konfigurator.Zobraz(Konfigurator.Modul); };
         bool prvni = true;
         j.ModulySeznam += _ => { if (prvni) { prvni = false; Seznam.Vyber(PrvniModul); } };
 
