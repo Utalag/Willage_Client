@@ -51,15 +51,18 @@ public sealed class SvetFn
 
     public double[] Vahy(double x, double y) => Biomy.Vahy(x, y);
 
-    public double VyskaBezSopek(double x, double y, double[] w, bool detaily)
+    public double VyskaBezSopek(double x, double y, double[] w, bool detaily) => VyskaBezSopek(NeutralM, Relief, Masiv, x, y, w, detaily);
+
+    /// <summary>Povrch bez sopek z vah biomů: neutrální výška + vážený reliéf biomů + masiv a podhůří. Statická, aby ji referenční řez masivem v UI (Gen-UI 10) volal bez stavby celého světa – stejný vzorec, ne kopie.</summary>
+    public static double VyskaBezSopek(double neutralM, Relief relief, Masiv masiv, double x, double y, double[] w, bool detaily)
     {
-        double h = NeutralM;
-        for (int t = 0; t < 5; t++) if (w[t] > 0.0) h += w[t] * Relief.Rel(t, x, y);
-        double wm = Masiv.Vaha(w[Hornatina]);
+        double h = neutralM;
+        for (int t = 0; t < 5; t++) if (w[t] > 0.0) h += w[t] * relief.Rel(t, x, y);
+        double wm = masiv.Vaha(w[Hornatina]);
         if (wm > 0.0)
         {
-            h += wm * Masiv.H(x, y, detaily);
-            h += 4.0 * wm * (1.0 - wm) * Masiv.PodAmp * Masiv.PodNoise.Noise2D(x, y);
+            h += wm * masiv.H(x, y, detaily);
+            h += 4.0 * wm * (1.0 - wm) * masiv.PodAmp * masiv.PodNoise.Noise2D(x, y);
         }
         return h;
     }

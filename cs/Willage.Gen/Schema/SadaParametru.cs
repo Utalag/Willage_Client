@@ -85,6 +85,9 @@ public sealed class SadaParametru
 
     public SadaParametru Nastav<T>(string id, T hodnota) => Nastav(id, JsonSerializer.SerializeToNode(hodnota, O));
 
+    /// <summary>Nezávislá kopie sady (úprava kopie nezmění původní).</summary>
+    public SadaParametru Kopie() { var (s, n) = Sestav(); return new SadaParametru(s, n); }
+
     /// <summary>Vstup pipeline: kopie ParametrySveta a NastaveniModulu (sada se dalším nastavováním nezmění).</summary>
     public (ParametrySveta svet, NastaveniModulu nastaveni) Sestav() =>
         (_svet.Kopie(), new NastaveniModulu { Eroze = Klon(_eroze), Klima = Klon(_klima), Voda = Klon(_voda), PrusakJson = _prusak });

@@ -8,6 +8,8 @@ public sealed class Relief
     public readonly GodotSum[] Noise = new GodotSum[5];
     public readonly double[] Posun = new double[5], Amp = new double[5], TanStrop = new double[5];
     public readonly bool[] Hreben = new bool[5];
+    /// <summary>Skutečná frekvence šumu biomu (1/m) po úpravě: když sklonový strop nedovolí zadané převýšení, kód nejdřív (až třikrát) sníží frekvenci, tj. natáhne vlny; zadaná VlnaM tak neplatí doslova. Pro náhled v UI (Gen-UI 10).</summary>
+    public readonly double[] Freq = new double[5];
 
     public Relief(ParametrySveta p, long sd)
     {
@@ -32,7 +34,7 @@ public sealed class Relief
                 aMax = rozpocet / (g * hk);
                 it++;
             }
-            Noise[t] = n; Amp[t] = Gd.Minf(aWant, aMax); Posun[t] = b.PosunM; Hreben[t] = b.Hreben;
+            Noise[t] = n; Freq[t] = f; Amp[t] = Gd.Minf(aWant, aMax); Posun[t] = b.PosunM; Hreben[t] = b.Hreben;
         }
     }
 

@@ -78,7 +78,7 @@ public sealed class VrstvySloupce
         foreach (var e in hr)
             if ((uint)e.id < (uint)tb.Slot.Length && tb.Slot[e.id] >= 0) { int s = tb.Slot[e.id]; v[s] = v[s] + e.podil * 2.0; }
         double k = _s.P.KlimaKHorniny;
-        if (Math.Abs(k - 1.0) > 1e-12) for (int s = 0; s < n; s++) v[s] = Math.Pow(Gd.Maxf(v[s], 1e-12), k);
+        ZostriVahy(v, k);
         double suma = 0.0; for (int s = 0; s < n; s++) suma += v[s];
         if (suma <= 1e-12) return ZastupciReference(x, y, ip, hr); // řídké: záložní hornina mimo aktivní
         double jm = Gd.Maxf(suma, 1e-12);
@@ -102,6 +102,12 @@ public sealed class VrstvySloupce
         if (o.Count == 0 && m > 0) { int s = poradi[0]; o.Add((tb.Id[s], w[s])); s2 = w[s]; }
         if (s2 > 0.0) for (int i = 0; i < o.Count; i++) o[i] = (o[i].id, o[i].v / s2);
         return o;
+    }
+
+    /// <summary>Váhy vrstev po klimatickém zostření: každá váha se umocní na <paramref name="k"/> (nad 1 zesílí převahu hlavních hornin, pod 1 zploští), k = 1 nic nemění. Veřejné, aby ho znal i graf v UI (Gen-UI 10).</summary>
+    public static void ZostriVahy(Span<double> v, double k)
+    {
+        if (Math.Abs(k - 1.0) > 1e-12) for (int s = 0; s < v.Length; s++) v[s] = Math.Pow(Gd.Maxf(v[s], 1e-12), k);
     }
 
     /// <summary>Původní implementace (slovníky, <see cref="OrderedMap"/>); reference pro test bitové shody a řídký případ nulového součtu.</summary>

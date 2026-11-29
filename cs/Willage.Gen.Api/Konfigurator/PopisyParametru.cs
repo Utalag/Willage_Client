@@ -14,7 +14,9 @@ public sealed record InfoParametru(string Id, string Nazev, string Popis, string
 {
     public string InterniNazev => Id[(Id.LastIndexOf('.') + 1)..].ToLowerInvariant();
     /// <summary>Text pod popisem: interní název a (u neschváleného popisu) stav, aby bylo vidět, co Jan ještě neschválil.</summary>
-    public string Podpis => InterniNazev + Stav switch { "k-overeni" => " · k ověření", "navrh" => " · návrh popisu", _ => "" };
+    public string Podpis => InterniNazev + (Nepouziva ? " · kód nepoužívá" : "") + Stav switch { "k-overeni" => " · k ověření", "navrh" => " · návrh popisu", _ => "" };
+    /// <summary>Popis začíná „Nepoužívá se“: kód parametr nikde nečte, takže ho editor zešedí (jestli se skryje, rozhodne Jan).</summary>
+    public bool Nepouziva => Popis.StartsWith("Nepoužívá se", StringComparison.Ordinal);
 }
 
 /// <summary>

@@ -32,6 +32,7 @@ public static class TestyPopisy
         var schv = tab.Radky.Where(r => r.Stav == "schvaleno" && r.Modul != "M0").ToList();
         T.Je(kp > 0 && np > 0 && tab.Pocet("parametr", null, Dalsi) == kp + np + 14 && schv.Count == 15 && schv.All(r => r.Modul == "M1" && r.Skupina == "Sopky") && schv.Count(r => r.Typ == "parametr") == 14, $"M1–M6: schválen jen blok Sopky (karta + 14 parametrů, Jan 29. 11. 23:39), ostatní návrh: {np} parametrů návrh z kódu, {kp} parametrů a {kg} skupin „k ověření“");
         TestySopkaRez.Spust();
+        TestySchemataM1.Spust();
         T.Je(new InfoParametru("A.VseKrok06", "n", "p", "k-overeni", new List<VolbaPopis>()).Podpis == "vsekrok06 · k ověření" && tab.Parametr("Neexistuje") is null, "štítek neschváleného popisu a chybějící parametr");
         foreach (var (spatne, proc) in new[] { ("a;b\nx", "špatná hlavička"), (string.Join(';', TabulkaPopisu.Sloupce) + "\nparametr;M0;x", "krátký řádek"), (string.Join(';', TabulkaPopisu.Sloupce) + "\nzvire;;;;;;;navrh;", "neznámý typ"), (string.Join(';', TabulkaPopisu.Sloupce) + "\nparametr;;;;;;;hotovo;", "neznámý stav") })
         { try { TabulkaPopisu.Parsuj(spatne); T.Je(false, "chyba: " + proc); } catch (FormatException) { T.Je(true, "chybný vstup je chyba: " + proc); } }
@@ -40,7 +41,7 @@ public static class TestyPopisy
         string ilu = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(csv))!, "ilustrace", "ilustrace-skupin.csv"), proj = Path.GetDirectoryName(Path.GetDirectoryName(csv))!;
         var zaz = KatalogIlustraci.Parsuj(File.ReadAllText(ilu)); proj = Path.GetDirectoryName(proj)!;
         var sc = zaz.Where(z => z.Scena != "").ToList();
-        T.Je(sc.Count == 4 && sc.All(z => File.Exists(Path.Combine(proj, z.Scena.Replace("res://", "")))) && sc.Select(z => z.Modul + "/" + z.Skupina).Order().SequenceEqual(new[] { "M0/Planeta", "M0/Přepínače", "M0/Rozměry", "M1/Sopky" }.Order()), "vlastní scénu mají zatím 3 bloky M0 a Sopky (M1), soubory .tscn existují");
+        T.Je(sc.Count >= 8 && sc.All(z => File.Exists(Path.Combine(proj, z.Scena.Replace("res://", "")))) && sc.Select(z => z.Modul + "/" + z.Skupina).Order().Intersect(new[] { "M0/Planeta", "M0/Přepínače", "M0/Rozměry", "M1/Sopky", "M1/Masiv E87", "M1/Biomy", "M1/Mapa hornin", "M1/Mapa klimatu" }).Count() == 8, "vlastní scénu mají 3 bloky M0 a M1 (Sopky, Masiv E87, Biomy, Mapa hornin, Mapa klimatu), soubory .tscn existují");
         T.Je(zaz.First(z => z.Skupina == "Rozměry").Rezerva == "rozmery" && !zaz.First(z => z.Skupina == "Rozměry").JeZive, "starý živý recept Rozměrů je v rezervě, blok má vlastní scénu");
 
         T.Je(PlochaSchema.Bloku(31360, 128) == 245 && PlochaSchema.Bloku(15616, 128) == 122 && PlochaSchema.Bloku(127, 128) == 0 && PlochaSchema.Bloku(100, 0) == 0, "počet bloků: 31 360 / 128 = 245, 15 616 / 128 = 122, neceločíselný zbytek se nepočítá");

@@ -16,7 +16,10 @@ public sealed class NapajeniVody
 
     NapajeniVody(Torus t) { T = t; E = new float[t.N]; _px = t.Nx * t.Krok; _py = t.Ny * t.Krok; }
 
-    static double Smooth(double a, double b, double x) { if (b <= a) return x >= b ? 1.0 : 0.0; double t = Math.Clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
+    public static double Smooth(double a, double b, double x) { if (b <= a) return x >= b ? 1.0 : 0.0; double t = Math.Clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
+
+    /// <summary>Dobití ve vzdálenosti d od zdroje (pobřeží, koryto, vodník, oáza): do <paramref name="plne"/> 1, dál smoothstep k 0 v <paramref name="doM"/>, za ní 0.</summary>
+    public static double ZdrojDobiti(double d, double plne, double doM) => d >= doM ? 0.0 : d <= plne ? 1.0 : 1.0 - Smooth(plne, doM, d);
 
     public static NapajeniVody Spocti(MapaEroze m, MapaKlimatu mk, HydrologieKlimatu hk, IEnumerable<Vodnik> zdroje, ParametryKlimatu p)
     {
@@ -35,7 +38,7 @@ public sealed class NapajeniVody
             {
                 double d = Math.Sqrt((double)di * di + (double)dj * dj) * t.Krok;
                 if (d >= doM) continue;
-                float v = d <= plne ? 1f : (float)(1.0 - Smooth(plne, doM, d));
+                float v = (float)ZdrojDobiti(d, plne, doM);
                 int q = t.K(i + di, j + dj);
                 if (v > e[q]) e[q] = v;
             }
