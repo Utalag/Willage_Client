@@ -185,7 +185,7 @@ public static class TestyG1
         T.Je(S(r4.Prepocitane) == "M3,M5,M6,M7" && ReferenceEquals(r4.Vystup<VystupEroze>("M4"), r1.Vystup<VystupEroze>("M4")),
             $"změna geologie po změně klimatu zpět: přepočteno {S(r4.Prepocitane)}");
         var r5 = pp.Spust(new ParametrySveta { P82Podil = 0.6 }, kes, 8);
-        T.Je(r5.Prepocitane.Count == 0 && r5.Vystup<GeologieCs>("M3").Svet.Eroze is not null, "opakovaný běh: nic, geologie má erozi z M4");
+        T.Je(r5.Prepocitane.Count == 0 && r5.Vystup<GeologieCs>("M3").Svet.Eroze is null && r5.Vystup<VystupPlanety>("M7").Svet.Geologie.Svet.Eroze is not null, "opakovaný běh: nic; geologie M3 bez eroze, geologie planety (M7) má erozi z M4");
 
         T.Sekce("G-1: determinismus 1 a 8 vláken");
         var s1 = new PipelineSveta(data) { Nastaveni = n0 }.Spust(new ParametrySveta(), kes, 1);

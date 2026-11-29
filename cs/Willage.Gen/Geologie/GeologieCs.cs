@@ -28,9 +28,16 @@ public sealed class GeologieCs : IGeologie
     }
 
     private GeologieCs(SvetFn s, DataSveta d, SloupceGeo2 g2) { _d = d; Svet = s; Geo = new GeoVrstvy(s, d); Geo2 = g2; }
+    private GeologieCs(SvetFn s, DataSveta d) { _d = d; Svet = s; Geo = new GeoVrstvy(s, d); Geo2 = new SloupceGeo2(s, d); }
 
     /// <summary>Instance pro další vlákno: sdílí neměnnou funkci světa (SvetFn) a zdroj GEO2, vlastní keše útvarů.</summary>
     public GeologieCs Klon() => new(Svet, _d, Geo2);
+
+    /// <summary>
+    /// G-6 dluh: geologie nad kopií funkce světa s erozí (SvetFn.SErozi); vrstvy a útvary se staví znovu nad eroduvaným povrchem (prázdné keše),
+    /// instance, na které se volá, se nemění (výstup M3 zůstává bez eroze).
+    /// </summary>
+    public GeologieCs SErozi(Willage.Gen.Eroze.IErozeSveta? eroze) => new(Svet.SErozi(eroze), _d);
 
     public double Povrch(double x, double y) => Svet.Vyska(x, y);
     public byte[] Sloupec(double x, double y) => Geo2.Sloupec(x, y);
@@ -38,11 +45,17 @@ public sealed class GeologieCs : IGeologie
     /// <summary>G-6: sloupec s izolací pro náhled M3 (filtr podle události GEO2). Hra ani klíče to nečtou.</summary>
     public byte[] SloupecRezim(double x, double y, RezimIzolace rezim) => Geo2.SloupecRezim(x, y, rezim);
 
+    /// <summary>
+    /// Materiál nejvyšší pevné buňky sloupce. Buňka k je pevná, když její střed (k + 0,5)·C leží nejvýš na povrchu (jako ve sloupci GEO2), takže
+    /// nejvyšší pevná je k = ⌊p / C − 0,5⌋. Dřív se bral střed buňky, ve které povrch leží: v dolní polovině buňky je střed nad povrchem = vzduch
+    /// (G-6 dluh: ~23 % bodů světa vracelo 0 místo horniny).
+    /// </summary>
     public int MaterialPovrchu(double x, double y)
     {
         double p = Svet.Vyska(x, y);
-        double z = Math.Floor((p - 1e-9) / C) * C + 0.125;
-        return Geo2.Material(x, y, z);
+        int k = (int)Math.Floor(p / C - 0.5);
+        if (k < 0) return 0;                                  // povrch pod středem první buňky: žádná pevná buňka
+        return Geo2.Material(x, y, (k + 0.5) * C);
     }
 
     public double VyskaTvar(double x, double y) => Svet.VyskaTvar(x, y);

@@ -49,6 +49,17 @@ public sealed class SvetFn
         if (p.Panve || p.VseKrok06) Panve = new Panve(p, H, More);
     }
 
+    /// <summary>
+    /// G-6 dluh: kopie funkce světa s napojenou erozí (plytká: sdílí neměnné části – reliéf, masiv, sopky, mapy, šumy), původní instance se nemění.
+    /// Dřív M7 dosazoval erozi přímo do výstupu M3 (<c>g.Svet.Eroze = …</c>), takže M3 v paměti ukazoval erodovaný svět.
+    /// </summary>
+    public SvetFn SErozi(Willage.Gen.Eroze.IErozeSveta? eroze)
+    {
+        var k = (SvetFn)MemberwiseClone();
+        k.Eroze = eroze;
+        return k;
+    }
+
     public double[] Vahy(double x, double y) => Biomy.Vahy(x, y);
 
     public double VyskaBezSopek(double x, double y, double[] w, bool detaily)
