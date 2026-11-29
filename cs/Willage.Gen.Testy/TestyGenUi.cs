@@ -35,5 +35,27 @@ public static class TestyGenUi
         var jedn = vse.Values.SelectMany(k => k.Skupiny.SelectMany(s => s.Editory)).Where(e => e.Parametr.Jednotka == "m").Select(e => e.Parametr.Id).ToHashSet();
         var hl = vse.Values.Select(k => HledaniParametru.Najdi(k, "[m]")).Where(x => x is not null).SelectMany(x => x!).ToHashSet();
         T.Je(jedn.Count > 0 && jedn.IsSubsetOf(hl), $"hledání podle jednotky „[m]“ najde všech {jedn.Count} parametrů v metrech");
+
+        T.Sekce("Gen-UI 4: nápověda z metadat schématu");
+        var vsechny = vse.Values.SelectMany(k => k.Skupiny.SelectMany(sk => sk.Editory)).Select(e => e.Parametr).ToList();
+        T.Je(vsechny.All(p => NapovedaParametru.Text(p).Contains(p.Id) && NapovedaParametru.Text(p).Contains($"Modul {p.Modul}") && NapovedaParametru.Text(p).Contains("Typ: ") && NapovedaParametru.Text(p).Contains("Hodnota: ")), "nápověda všech 202 parametrů: id, modul, typ, hodnota");
+        var dec = vsechny.First(p => !p.JenCteni && p.Typ == "Desetinne" && p.Min is double a && p.Max is double b && b > a && p.Jednotka is not ("" or "–"));
+        string td = NapovedaParametru.Text(dec);
+        T.Je(td.Contains("Rozsah: ") && td.Contains("jednotka " + dec.Jednotka) && td.Contains("(výchozí)") && td.Contains("Změna zneplatní modul " + dec.Modul), $"desetinný parametr {dec.Id}: rozsah, jednotka, výchozí, dopad změny");
+        T.Je(NapovedaParametru.Text(dec with { Hodnota = "123.5", Vychozi = "1" }).Contains("(změněno)"), "změněná hodnota je označená");
+        var ro = vsechny.First(p => p.JenCteni);
+        T.Je(NapovedaParametru.Text(ro).Contains("Jen čtení") && !NapovedaParametru.Text(ro).Contains("Změna zneplatní"), "jen čtení: důvod, bez věty o zneplatnění");
+        T.Je(NapovedaParametru.Text(dec, true).Contains("zamčený"), "potvrzená planeta: parametr je zamčený");
+        var vol = vsechny.First(p => p.Typ == "Volba");
+        T.Je(NapovedaParametru.Text(vol).Contains("Volby: ") && NapovedaParametru.Text(vol).Contains("volba z nabídky"), "volba: výčet voleb");
+        var js = vsechny.First(p => p.Typ is "Pole" or "Tabulka");
+        T.Je(NapovedaParametru.Text(js).Contains("(JSON)"), "pole a tabulka: označené jako JSON");
+        T.Je(NapovedaParametru.Text(dec with { Napoveda = "Podíl moře na povrchu." }).StartsWith("Podíl moře na povrchu.\n"), "autorský text schématu (až bude) jde jako úvodní věta");
+        var ed = Konfigurator.Editor(dec with { Napoveda = "" }, false);
+        T.Je(ed.NapovedaZMetadat && !Konfigurator.Editor(dec with { Napoveda = "x" }, false).NapovedaZMetadat, "příznak NapovedaZMetadat: bez autorského textu = true");
+        var mm = g.Moduly.Seznam();
+        var m4t = NapovedaParametru.Modul(mm.First(m => m.Id == "M4"), Konfigurator.Zavisle(mm, "M4"), 20, 5);
+        T.Je(m4t.Contains("M4") && m4t.Contains("Závisí na: M2") && m4t.Contains("M5") && m4t.Contains("20 ve 5"), "text o modulu M4: závislosti, co se přepočte, počet parametrů");
+        T.Je(NapovedaParametru.Modul(mm.First(m => m.Zastupny), Array.Empty<string>(), 0, 0).Contains("Zástupný modul"), "zástupný modul: text o nehotovosti");
     }
 }

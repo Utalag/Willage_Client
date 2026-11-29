@@ -13,7 +13,7 @@ public sealed record ParametrDto(string Id, string Modul, string Skupina, string
 /// <summary>Výsledek změny parametru: které moduly zneplatnila (jejich klíč se změnil).</summary>
 public sealed record ZmenaParametruDto(bool Prijato, string? Duvod, IReadOnlyList<string> Neplatne);
 
-/// <summary>Nápověda parametru (zástupná: texty nejsou ve v1).</summary>
+/// <summary>Nápověda parametru z API (Text = autorský text schématu, ve v1 prázdný; přehled z metadat skládá NapovedaParametru).</summary>
 public sealed record NapovedaDto(string Id, string Text, bool Zastupny);
 
 /// <summary>Výsledek přepočtu oblasti (U-2 zástupně: přepočte se celý modul).</summary>

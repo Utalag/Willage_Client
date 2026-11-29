@@ -200,6 +200,14 @@ horizontal_scroll_mode = 0
 layout_mode = 2
 size_flags_horizontal = 3
 
+[node name="NapovedaPanel" type="PanelContainer" parent="Svislo/Hlavni/Stred/KonfiguratorModulu"]
+visible = false
+layout_mode = 2
+
+[node name="Text" type="Label" parent="Svislo/Hlavni/Stred/KonfiguratorModulu/NapovedaPanel"]
+layout_mode = 2
+autowrap_mode = 3
+
 [node name="Nehotovy" type="Label" parent="Svislo/Hlavni/Stred/KonfiguratorModulu"]
 visible = false
 layout_mode = 2

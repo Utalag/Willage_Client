@@ -31,6 +31,12 @@ public partial class KonfiguratorModulu : VBoxContainer
     /// <summary>Gen-UI 3: sbalení skupin pamatované za běhu okna (klíč „M4/Koryto“); bez záznamu je rozbalená jen první skupina modulu.</summary>
     readonly Dictionary<string, bool> _rozbaleno = new();
     HledaniLista _hledani = null!;
+    PanelContainer _napPanel = null!; Label _napText = null!; string _napId = "";
+    /// <summary>Gen-UI 4: panel nápovědy pod parametry (po stisku „?“); NapovedaId = parametr, jehož nápověda je vidět ("" = panel skrytý).</summary>
+    public string NapovedaId => _napPanel.Visible ? _napId : "";
+    public string NapovedaPanelText => _napText.Text;
+    public PanelContainer NapovedaPanel => _napPanel;
+    public string NadpisTooltip => _nadpis.TooltipText;
     string _dotaz = "";
     public IReadOnlyList<SkupinaParametru> Skupiny => _skupiny;
     public string Dotaz => _dotaz;
@@ -54,6 +60,8 @@ public partial class KonfiguratorModulu : VBoxContainer
         _izolovat = GetNode<Button>("Akce/Izolovat");
         _izolovat.Pressed += PrepniIzolaci;
         _hledani = GetNode<HledaniLista>("Hledani");
+        _napPanel = GetNode<PanelContainer>("NapovedaPanel"); _napText = GetNode<Label>("NapovedaPanel/Text");
+        _nadpis.MouseFilter = MouseFilterEnum.Pass;
         _hledani.DotazZmenen += Hledej;
         _hledani.SbalitVse += () => NastavVsechnySkupiny(false);
         _hledani.RozbalitVse += () => NastavVsechnySkupiny(true);
@@ -78,14 +86,14 @@ public partial class KonfiguratorModulu : VBoxContainer
     public void Zobraz(string modul)
     {
         var j = WillageJadro.Instance; if (j is null) return;
-        Modul = modul; _dotaz = ""; _hledani.Vymaz();
+        Modul = modul; _dotaz = ""; _hledani.Vymaz(); _napPanel.Visible = false;
         var m = j.PosledniModuly.FirstOrDefault(x => x.Id == modul);
         _nadpis.Text = m is null ? modul : $"{m.Id} · {m.Nazev}  (verze {m.Verze}, závisí na {(m.Zavislosti.Count == 0 ? "–" : string.Join(", ", m.Zavislosti))})";
         bool zast = m?.Zastupny ?? false;
         NastavTlacitkoIzolace(modul, 0);
         _nehotovy.Visible = zast; GetNode<Control>("Svitek").Visible = !zast; _hledani.Visible = !zast;
         _prepocitat.Disabled = zast; _vychozi.Disabled = zast;
-        if (zast) { Vycisti(); _nehotovy.Text = $"Modul {m!.Id} zatím není hotový (fáze 3 plánu 05), ve výpočtu jen propouští data."; _stav.Text = m.Popis ?? ""; Postaveni++; EmitSignal(SignalName.Postaven, modul, 0); return; }
+        if (zast) { Vycisti(); _nadpis.TooltipText = NapovedaParametru.Modul(m!, new string[0], 0, 0); _nehotovy.Text = $"Modul {m!.Id} zatím není hotový (fáze 3 plánu 05), ve výpočtu jen propouští data."; _stav.Text = m.Popis ?? ""; Postaveni++; EmitSignal(SignalName.Postaven, modul, 0); return; }
         j.Parametry(modul);
     }
 
@@ -140,7 +148,7 @@ public partial class KonfiguratorModulu : VBoxContainer
                 var e = new EditorParametru();
                 sk.Obsah.AddChild(e); e.Nastav(pe);
                 e.Zmena += (id, json) => j.Nastav(id, json);
-                e.Napoveda += (id, t) => _stav.Text = $"{id}: {t}";
+                e.Napoveda += UkazNapovedu;
                 _editory[pe.Parametr.Id] = e;
             }
         }
@@ -148,8 +156,18 @@ public partial class KonfiguratorModulu : VBoxContainer
         _stav.Text = $"{_editory.Count} parametrů ve {Popis.Skupiny.Count} skupinách · změna parametru zneplatní modul a závislé";
         if (_potvrzena) _stav.Text = "planeta je potvrzená – parametry zamčené";
         Hledej(_dotaz);
+        if (j.PosledniModuly.FirstOrDefault(x => x.Id == Modul) is { } mod)
+            _nadpis.TooltipText = NapovedaParametru.Modul(mod, Konfigurator.Zavisle(j.PosledniModuly, Modul), _editory.Count, Popis.Skupiny.Count);
+        if (_napPanel.Visible && _editory.TryGetValue(_napId, out var ne)) _napText.Text = ne.NapovedaText(); else _napPanel.Visible = false;
         Postaveni++;
         EmitSignal(SignalName.Postaven, Modul, _editory.Count);
+    }
+
+    /// <summary>Gen-UI 4: „?“ u parametru ukáže panel s nápovědou, druhý stisk téhož parametru ho schová.</summary>
+    void UkazNapovedu(string id, string text)
+    {
+        if (_napPanel.Visible && _napId == id) { _napPanel.Visible = false; return; }
+        _napId = id; _napText.Text = text; _napPanel.Visible = true;
     }
 
     /// <summary>Gen-UI 3: filtr parametrů (HledaniParametru). Prázdný dotaz = vše podle uloženého sbalení; jinak jen vyhovující, skupiny s nálezem rozbalené.</summary>

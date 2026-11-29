@@ -82,10 +82,18 @@ public partial class EditorParametru : HBoxContainer
         if (Prvek.SizeFlagsHorizontal == SizeFlags.Fill && Posuvnik is null) Prvek.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         AddChild(Prvek);
         if (p.PoznamkaEditoru is not null) AddChild(new Label { Text = "JSON", TooltipText = p.PoznamkaEditoru, MouseFilter = MouseFilterEnum.Pass, Modulate = new Color(1, 0.75f, 0.75f) });
-        var n = new Button { Text = "?", TooltipText = p.Napoveda, Modulate = p.NapovedaZastupna ? new Color(1, 0.75f, 0.75f) : Colors.White };
-        n.Pressed += () => EmitSignal(SignalName.Napoveda, Id, p.Napoveda);
+        var n = new Button { Name = "Napoveda", Text = "?", TooltipText = p.Napoveda };
+        n.Pressed += () => EmitSignal(SignalName.Napoveda, Id, NapovedaText());
         AddChild(n);
         Zamkni(p.Zamceny, p.DuvodZamceni);
+    }
+
+    /// <summary>Gen-UI 4: nápověda s aktuální hodnotou v editoru (i nepotvrzenou); při neplatném JSONu s hodnotou ze sady.</summary>
+    public string NapovedaText()
+    {
+        if (Popis is null) return "";
+        string h; try { h = HodnotaJson(); } catch (System.FormatException) { h = Popis.Parametr.Hodnota; }
+        return NapovedaParametru.Text(Popis.Parametr with { Hodnota = h }, Popis.Zamceny && !Popis.Parametr.JenCteni);
     }
 
     /// <summary>Gen-UI 2: hodnota změněná jinde (seed v liště, načtení WPLN) – editor se přestaví s novou hodnotou, bez odeslání.</summary>

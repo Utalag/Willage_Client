@@ -13,7 +13,7 @@ public enum DruhEditoru { Cele, Desetinne, Prepinac, Volba, Text, Json }
 /// Posuvnik = schéma zná konečný rozsah Min &lt; Max. Krok 0 = bez zaokrouhlení. Zamceny = jen čtení nebo potvrzená planeta.
 /// </summary>
 public sealed record PopisEditoru(ParametrDto Parametr, DruhEditoru Druh, string Popisek, bool Posuvnik, double Min, double Max, double Krok,
-    bool Zamceny, string DuvodZamceni, string Napoveda, bool NapovedaZastupna, string? PoznamkaEditoru);
+    bool Zamceny, string DuvodZamceni, string Napoveda, bool NapovedaZMetadat, string? PoznamkaEditoru);
 
 public sealed record SkupinaKonfiguratoru(string Nazev, IReadOnlyList<PopisEditoru> Editory);
 
@@ -30,8 +30,6 @@ public sealed record PopisKonfiguratoru(string Modul, IReadOnlyList<SkupinaKonfi
 /// </summary>
 public static class Konfigurator
 {
-    /// <summary>Nápověda ve v1 není (Jan 16:50) – editor ukáže tento zástupný text.</summary>
-    public const string NapovedaZastupna = "zástupný: nápověda parametru – texty nejsou ve v1 (slot Napoveda ve schématu G-2)";
     public const string TabulkaJson = "Pole a tabulka se upravují jako JSON; Enter hodnotu potvrdí.";
 
     public static PopisKonfiguratoru Sestav(string modul, IReadOnlyList<ParametrDto> parametry, bool potvrzena)
@@ -65,9 +63,9 @@ public static class Konfigurator
         double krok = p.Krok ?? (d == DruhEditoru.Cele ? 1 : 0);
         string duvod = p.JenCteni ? "jen čtení" + (string.IsNullOrEmpty(p.Poznamka) ? "" : ": " + p.Poznamka) : potvrzena ? "planeta je potvrzená" : "";
         string popisek = p.Id[(p.Id.LastIndexOf('.') + 1)..] + (string.IsNullOrWhiteSpace(p.Jednotka) || p.Jednotka == "–" ? "" : $" [{p.Jednotka}]");
-        bool zastNap = string.IsNullOrWhiteSpace(p.Napoveda);
+        bool zMeta = string.IsNullOrWhiteSpace(p.Napoveda);   // bez autorského textu ve schématu = jen přehled z metadat (NapovedaParametru)
         return new PopisEditoru(p, d, popisek, rozsah, p.Min ?? double.MinValue, p.Max ?? double.MaxValue, krok,
-            p.JenCteni || potvrzena, duvod, zastNap ? NapovedaZastupna : p.Napoveda, zastNap, d == DruhEditoru.Json ? TabulkaJson : null);
+            p.JenCteni || potvrzena, duvod, NapovedaParametru.Text(p, potvrzena), zMeta, d == DruhEditoru.Json ? TabulkaJson : null);
     }
 
     // ---- převod hodnot ----

@@ -172,6 +172,21 @@ public partial class GeneratorSvetaTest : Node
         { int pred = konf.Postaveni; seznam.Vyber("M4"); await Cekej(() => konf.Postaveni > pred); }
         Je(konf.Skupiny[2].Rozbaleno && !konf.Skupiny[0].Rozbaleno, "sbalení M4 se pamatuje při návratu k modulu");
         await Snimek("08-skupiny-sbalene.png");
+
+        // 7d. nápověda „?“ (Gen-UI 4)
+        konf.Skupiny[0].Zobraz(true);
+        var e0 = konf.Editory.First(e => e.IsVisibleInTree() && !e.Zamceny);
+        var otazka = e0.GetNode<Button>("Napoveda");
+        Je(!konf.NapovedaPanel.Visible && otazka.TooltipText.Contains(e0.Id), "panel nápovědy je zpočátku skrytý, tooltip „?“ má text o parametru");
+        otazka.EmitSignal(BaseButton.SignalName.Pressed);
+        Je(konf.NapovedaPanel.Visible && konf.NapovedaId == e0.Id && konf.NapovedaPanelText.Contains(e0.Id) && konf.NapovedaPanelText.Contains("Typ: ") && !konf.NapovedaPanelText.Contains("zástupný"), "„?“ ukáže panel s popisem z metadat (bez „zástupný“)");
+        Je(konf.NadpisTooltip.Contains("Závisí na: M2") && konf.NadpisTooltip.Contains("M4"), "nadpis modulu má v tooltipu přehled o modulu");
+        await Snimek("09-napoveda.png");
+        otazka.EmitSignal(BaseButton.SignalName.Pressed);
+        Je(!konf.NapovedaPanel.Visible, "druhý stisk „?“ panel schová");
+        otazka.EmitSignal(BaseButton.SignalName.Pressed);
+        { int pred = konf.Postaveni; seznam.Vyber("M5"); await Cekej(() => konf.Postaveni > pred); }
+        Je(!konf.NapovedaPanel.Visible, "změna modulu panel nápovědy schová");
         { int pred = konf.Postaveni; seznam.Vyber("M0"); await Cekej(() => konf.Postaveni > pred); }
 
         // 8. uložení a potvrzení
