@@ -57,5 +57,12 @@ public static class TestyGenUi
         var m4t = NapovedaParametru.Modul(mm.First(m => m.Id == "M4"), Konfigurator.Zavisle(mm, "M4"), 20, 5);
         T.Je(m4t.Contains("M4") && m4t.Contains("Závisí na: M2") && m4t.Contains("M5") && m4t.Contains("20 ve 5"), "text o modulu M4: závislosti, co se přepočte, počet parametrů");
         T.Je(NapovedaParametru.Modul(mm.First(m => m.Zastupny), Array.Empty<string>(), 0, 0).Contains("Zástupný modul"), "zástupný modul: text o nehotovosti");
+
+        T.Sekce("Gen-UI 7: ilustrace a popis skupin");
+        T.Je(IlustraceSkupin.Slug("Odtok a srážky") == "odtok-a-srazky" && IlustraceSkupin.Cesta("M4", "Stream power") == "res://nastroje/ilustrace/m4/stream-power.png", "cesta ilustrace: modul malými, skupina bez diakritiky s pomlčkami");
+        var skm4 = vse["M4"].Skupiny[0];
+        string pop = IlustraceSkupin.Popis(skm4);
+        T.Je(pop.StartsWith($"{skm4.Editory.Count} ") && pop.Contains(skm4.Editory[0].Popisek.Split(' ')[0]) && pop.EndsWith("."), "popis skupiny: počet a názvy parametrů: " + pop);
+        T.Je(vse.Values.SelectMany(k => k.Skupiny).All(sk => IlustraceSkupin.Popis(sk).Length > 10) && vse.Values.SelectMany(k => k.Skupiny.Select(sk => k.Modul + "/" + IlustraceSkupin.Slug(sk.Nazev))).Distinct().Count() == vse.Values.Sum(k => k.Skupiny.Count), "všech 35 skupin má popis a jednoznačnou cestu ilustrace");
     }
 }

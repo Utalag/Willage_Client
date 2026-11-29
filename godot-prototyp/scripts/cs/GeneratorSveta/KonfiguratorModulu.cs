@@ -145,7 +145,7 @@ public partial class KonfiguratorModulu : VBoxContainer
             var s = Popis.Skupiny[si];
             string klic = Modul + "/" + s.Nazev;
             var sk = new SkupinaParametru();
-            _parametry.AddChild(sk); sk.Nastav(s.Nazev, s.Editory.Count, _rozbaleno.TryGetValue(klic, out var r) ? r : si == 0);
+            _parametry.AddChild(sk); sk.Nastav(s.Nazev, s.Editory.Count, _rozbaleno.TryGetValue(klic, out var r) ? r : si == 0, Modul, s);
             sk.Prepnuto += (_, rozbaleno) => { if (_dotaz == "") _rozbaleno[klic] = rozbaleno; };
             _skupiny.Add(sk);
             foreach (var pe in s.Editory)

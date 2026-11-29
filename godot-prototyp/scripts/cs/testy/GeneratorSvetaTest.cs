@@ -162,6 +162,8 @@ public partial class GeneratorSvetaTest : Node
         int celk = konf.Editory.Count();
         Je(konf.Skupiny.Count >= 3 && konf.Skupiny[0].Rozbaleno && konf.Skupiny.Skip(1).All(g => !g.Rozbaleno), $"M4: {konf.Skupiny.Count} skupin, rozbalená jen první");
         Je(konf.ViditelnychEditoru > 0 && konf.ViditelnychEditoru < celk, $"sbalené skupiny skryjí editory ({konf.ViditelnychEditoru} viditelných z {celk})");
+        Je(konf.Skupiny.All(g => g.Ilustrace.Texture is not null && g.PopisText.Length > 10 && g.IlustraceCesta.StartsWith("res://nastroje/ilustrace/m4/")), "Gen-UI 7: každá skupina má ilustraci (zástupnou) a popis");
+        await Snimek("08b-skupina-ilustrace.png");
         var druha = konf.Skupiny[1]; druha.Klikni();
         Je(druha.Rozbaleno && druha.HlavickaText.StartsWith("▾"), "klik na hlavičku skupinu rozbalí");
         konf.Hledani.Rozbalit();
@@ -171,6 +173,7 @@ public partial class GeneratorSvetaTest : Node
         konf.Skupiny[2].Klikni();   // zapamatované sbalení: přežije hledání i změnu modulu
         konf.Hledani.Hledat.Text = "koryto"; konf.Hledani.Hledat.EmitSignal(LineEdit.SignalName.TextChanged, "koryto");
         int shod = konf.ViditelnychEditoru;
+        Je(konf.Skupiny.Where(g => g.Visible).All(g => !g.Uvod.Visible), "Gen-UI 7: při hledání se úvod skupiny (ilustrace) schová");
         Je(shod >= 3 && shod < celk && konf.Hledani.PocetText == $"{shod} z {celk}" && !konf.Hledani.AkceZapnute, $"hledání „koryto“: {shod} z {celk}, Sbalit/Rozbalit vše vypnuté");
         Je(konf.Skupiny.Where(g => g.Visible).All(g => g.Rozbaleno && g.HlavickaText.Contains(" z ")), "skupiny s nálezem jsou rozbalené a ukazují „n z N“");
         Je(konf.Skupiny.Count(g => g.Visible) < konf.Skupiny.Count, "skupiny bez nálezu se skryjí");
