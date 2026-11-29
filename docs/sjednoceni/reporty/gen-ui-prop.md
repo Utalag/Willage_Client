@@ -198,3 +198,39 @@ Hned udělaný je jen **M0** (dohodnuto s Janem); M1–M6 jsou jen návrh popis�
 3. **Přepínače**: bez obrázku; každý přepínač = srozumitelný název + popis + přepínač + interní název malým písmem (texty schválil Jan). Klima (typ planety) není přepínač: tlačítka s popisem.
 4. **Popisy všude**: karta bloku = krátký popis bloku, každý parametr = název + jednovětný popis + interní název; **v datech** (`godot-prototyp/nastroje/popisy/popisy.csv`), ne v kódu. M0 hotové; M1–M6 návrh z kódu (`k-overeni`, kde význam v kódu nedoložím).
 5. Mapování skupina → vlastní scéna v datech (`ilustrace-skupin.csv`, sloupec `scena`).
+
+### Rozhodnutí a zjištění (M0)
+- **Scéna bloku = odvozená scéna `SkupinaParametru.tscn`** (dědičnost scén) + krátký skript `: SkupinaParametru`. Přiřazení skupina → scéna je **v datech**: nový 10. sloupec `scena` v `nastroje/ilustrace/ilustrace-skupin.csv` (prázdný = obecná scéna skupiny). `KonfiguratorModulu` jen vezme cestu z katalogu a instancuje; nic nemá zadrátované podle názvu skupiny. Hotové scény: `nastroje/ui/bloky/{BlokPlaneta,BlokRozmery,BlokPrepinace}.tscn`, skripty `scripts/cs/Ui/Bloky/*.cs`.
+- **Popisy jsou v datech**: `godot-prototyp/nastroje/popisy/popisy.csv` (typ skupina / parametr / volba; klíč = plné id parametru; stav `schvaleno` / `navrh` / `k-overeni`; zdroj). Čte je čistá `TabulkaPopisu` (Willage.Gen.Api, testovaná), do UI je dodá `PopisyUi`. Schéma popisy nemá (`Napoveda` je prázdná), proto vlastní tabulka vedle `gen-ui-parametry.csv`.
+- **Řádek parametru** (`EditorParametru`) ukazuje název, jednovětný popis a malým písmem interní název (u neschváleného textu i štítek „návrh popisu“ / „k ověření“). Dvojice Min/Max mají oba popisy v řádku Rozsah. Výčet s popisy možností (Klima) jsou tlačítka s popisem u každé možnosti.
+- **Torus v Rozměrech**: pevný referenční torus (R : r = X : Y, r ≤ 0,85 R, aby se trubice nezlomila), natahuje ho posuvník / pole planeta X a Y (jen náhled, do parametrů se nezapisuje – `PlanetaXM/YM` jsou v M2 a M4, ne v M0). Mřížka bloků po `BlokM` (zhuštěná na nejvýš 64 čar na osu a to je v textu napsané), žlutě počítaný svět (`SvetMaxM`), červeně `StartBlok`, malý blok se sloupcem (`SloupecM`). Geometrie je čistá (`TorusSchema`), `TorusKresba` ji jen kreslí.
+- **Přepínače**: bez obrázku (`BezUvodu`), každý přepínač je karta; schování řádku hledáním schová i kartu a obrázek se po hledání nevrací.
+- **Záměr „žádný obrázek“ u Přepínačů** vs. test z Gen-UI 9 „každá skupina má statický obrázek“: tabulka ilustrací obrázek u Přepínačů dál obsahuje (35 souborů), scéna ho jen nezobrazuje.
+
+### Negativní / překvapivá zjištění
+- **Chyba v receptu Koryto z Gen-UI 9** (zjištěno při ověřování významu parametrů v kódu): recept počítal šířku jako A·Q^C a hloubku jako 0,3·šířka. Skutečné vzorce (`ErozeSvetaFn`) jsou šířka = max(MinŠířka, A·√Q) a hloubka = min(MaxHloubka, C·Q^0,4). Opraveno v receptu i v ukázce (přidáno `KorytoC`).
+- **Rozměry už nejsou živý výřez**: starý recept `rozmery` je v rezervě (nahrazen torusem), proto v tabulce ilustrací ubyl jeden živý pohled (7 → 6) a SablonaSnimkyTest má 86 místo 88 kontrol.
+- Většina parametrů M1–M3 nemá v kódu komentář o významu, takže jejich popis je jen odvozený z názvu a je označený `k-overeni`; nic jsem si nevymýšlel nad rámec názvu a skupiny. Hledání parametrů (HledaniParametru) zatím prohledává jen názvy ze schématu, ne nové české názvy z tabulky popisů.
+- Neověřeno: vzhled v Godot editoru (jen Xvfb snímky), popisy M1–M6 jsou návrh a Jan je schvaluje po blocích.
+
+### Popisy v datech (stav)
+| | schváleno | návrh | k ověření |
+|---|---|---|---|
+| M0 parametry (10) | 4 (přepínače) | 6 | 0 |
+| M0 skupiny (3) + volby klimatu (5) | 0 | 8 | 0 |
+| M1–M6 parametry (192) | 0 | 83 | **109** |
+| M1–M6 skupiny (32) | 0 | 22 | **10** |
+Po modulech (parametry návrh / k ověření): M1 3 / 39, M2 16 / 22, M3 2 / 14, M4 20 / 0, M5 12 / 17, M6 30 / 17.
+
+### Výsledky testů (2026-11-29)
+- C# `Willage.Gen.Testy` celé: **OK 864, chyb 0** (nové: popisy v datech, sloupec `scena`, `TorusSchema`; 117 kontrol sekce `--jen=GENUI`).
+- Godot headless / Xvfb: GeneratorSvetaTest 52, NahledyTest 23, NahledyM4M6Test 23, JadroTest 12, GalerieUiTest 8, SablonaSnimkyTest 86 (dřív 88, viz výše), **BlokyM0Test 27** – vše 0 chyb.
+- Snímky: `docs/sjednoceni/reporty/gen-ui/10-sceny/` – `m0-cely.png`, `m0-planeta.png`, `m0-rozmery.png`, `m0-prepinace-blok.png`, `m0-prepinace.png`, `m0-rozmery-31360x15616.png`, `m0-rozmery-62720x15616.png`, `m0-rozmery-12800x25600.png`, `m1-popisy.png`, `m4-popisy.png` (M1 a M4 jen ukázka popisů bez vlastní scény).
+
+### Návrh bloku M1 (k diskusi s Janem)
+- **Mapa klimatu (5)**: interaktivní – mapa oblastí klimatu (recept `klima-oblasti` už je) řízená rozteč / přechod / síla; `KlimaKHorniny` a `KlimaKVoda` (zamčené, 1.0) jen popis.
+- **Biomy (7)**: interaktivní – mapa oblastí biomů (`biom-oblasti`) + **tabulka biomů** (5 biomů × posun, převýšení, vlna, drsnost, strop sklonu, hřeben) s malým profilem každého biomu; tabulka potřebuje nový komponent (dnes je to JSON v textovém poli). Podíly biomů jako jeden pětihodnotový řádek se sloupcovým náhledem.
+- **Mapa hornin (4)**: interaktivní jen částečně – mapa oblastí hornin (`horniny-oblasti`); tabulka hornin podle biomů je jen seznam (názvy hornin z katalogu), proto kandidát na „jen obrázek + popis + seznam“.
+- **Masiv E87 (12)**: interaktivní řez pevného masivu (recept `masiv`): zdvih, vlnění, detail, podhůří.
+- **Sopky (14)**: dva pohledy – izometrická sopka (výška, sklon, kráter) a mapa rozmístění (počet, rozteč, odstup od okraje a od startu); zbytek jen popis.
+- Před stavbou je potřeba od Jana schválit popisy M1 (3 návrh / 39 k ověření), hlavně významy parametrů Masivu E87 a Sopek.
