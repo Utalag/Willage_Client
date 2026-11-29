@@ -78,6 +78,13 @@ public static class TestyGenUi
         T.Je(DvojiceParametru.DvojiceNaJson(14, 0.5) == "[14,0.5]" && FormatyUi.Cislo(4096) == "4 096" && FormatyUi.Cislo(63.8, 1) == "63,8", "formáty: " + DvojiceParametru.DvojiceNaJson(14, 0.5));
         T.Je(PopisModulu.Stitek("Spocitano") == ("SPOČÍTÁNO", "OdznakZeleny") && PopisModulu.Stitek("ZPameti").Varianta == "OdznakZeleny" && PopisModulu.Stitek("Bezi").Varianta == "OdznakZluty"
             && PopisModulu.Stitek("Chyba").Varianta == "OdznakCerveny" && PopisModulu.Stitek("Zastupny") == ("NEAKTIVNÍ", "OdznakSedy"), "stavové štítky podle katalogu");
+        T.Sekce("Gen-UI 9: legenda a souhrn náhledu z reálných hodnot");
+        var syn = new Willage.Gen.Api.Dto.NahledMapyDto("M5", Willage.Gen.Api.Dto.VrstvaNahleduDto.BiomKlimatu, false, 0, 0, 32, 3, 2, new float[] { 0, 0, 4, 4, 4, 6 }, "t", new Dictionary<string, double> { ["min"] = 0, ["max"] = 6, ["t_prumer"] = 12.34, ["oaz"] = 3 }, 5);
+        var lg = Willage.Gen.Api.Vizual.LegendaNahledu.Polozky(syn, g.Nahledy.Materialy());
+        T.Je(lg.Count == 3 && lg[0].Text == "moře" && Math.Abs(lg[0].Podil!.Value - 1.0 / 3) < 1e-9 && lg[1].Text == "mírný les" && Math.Abs(lg[1].Podil!.Value - 0.5) < 1e-9 && lg[2].Text == "poušť"
+            && (lg[0].R, lg[0].G, lg[0].B) == Willage.Gen.Api.Vizual.BarvyNahledu.PaletaBiomuKlimatu[0], "legenda biomů: jen přítomné třídy, podíl z hodnot, barva z palety: " + string.Join(", ", lg.Select(x => x.Text + " " + x.Podil)));
+        var sh = Willage.Gen.Api.Vizual.SouhrnNahledu.Radky(syn);
+        T.Je(sh.Any(x => x.Popisek == "Počet oáz" && x.Hodnota == "3") && sh.Any(x => x.Popisek == "Teplota průměr" && x.Hodnota == "12,3 °C") && sh.Any(x => x.Popisek == "Velikost náhledu" && x.Hodnota == "96 × 64 m") && !sh.Any(x => x.Popisek.Contains("sopek")), "souhrn: jen klíče, které náhled spočítal: " + string.Join("; ", sh.Select(x => x.Popisek + "=" + x.Hodnota)));
         T.Je(IlustraceSkupin.IkonaZastupna("Rozměry planety").EndsWith("rozmery.png") && IlustraceSkupin.IkonaZastupna("Šum").EndsWith("skupina.png") && IlustraceSkupin.Ikona("M1", "Tvar planety") == "res://nastroje/ilustrace/m1/tvar-planety-ikona.png", "ikony hlaviček skupin: " + IlustraceSkupin.Ikona("M1", "Tvar planety"));
     }
 }
