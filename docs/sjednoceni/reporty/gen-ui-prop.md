@@ -186,3 +186,15 @@ Postupné upřesnění: (1) malé referenční kusy mapy, (2) 6 atlasů od GPT, 
 C# sada 837 OK / 0 chyb (782 dosavadních + 55 nových: výřezy, tabulka ilustrací, recepty). Godot: GeneratorSvetaTest 52, NahledyTest 23, NahledyM4M6Test 23, JadroTest 12, GalerieUiTest 8 (nově galerie ilustrací),
 SablonaSnimkyTest 88 (nově: 35 obrázků + štítky, sbalený/rozbalený živý pohled u 7 skupin, živá změna hladiny moře) – vše 0 chyb.
 Snímky: `gen-ui/9-ilustrace/galerie/galerie-ilustraci.png`, `moduly/modul-M0..M9.png`, `moduly/skupiny/<modul>-<skupina>-sbaleno|rozbaleno.png`.
+
+## Gen-UI 10 – samostatná scéna pro každý blok (skupinu) parametrů (rozpracováno, M0 jako první)
+Nový směr Jana (2026-11-29 22:20–22:27): projdeme postupně bloky parametrů, každý dostane **samostatnou scénu** (vlastní `.tscn` + krátký C# skript, ve sdílené knihovně UI, tmavě zelený styl).
+Scény nejsou vázané na generovaný svět – jen vizuální reprezentace a interaktivita pro nastavování; ne všechny bloky mají interaktivitu. Používá se, co vzniklo v gen-ui-9 (`ReferencniVyrez`, recepty, CSV).
+Hned udělaný je jen **M0** (dohodnuto s Janem); M1–M6 jsou jen návrh popisů v datech.
+
+### Záměr (před stavbou)
+1. **Planeta**: statický obrázek toru + popis (a řádky Seed, Klima).
+2. **Rozměry**: interaktivní pevný referenční torus natažený podle rozměru planety X/Y, mřížka bloků podle `BlokM` (počet bloků), výška sloupce; nezávislé na generátoru.
+3. **Přepínače**: bez obrázku; každý přepínač = srozumitelný název + popis + přepínač + interní název malým písmem (texty schválil Jan). Klima (typ planety) není přepínač: tlačítka s popisem.
+4. **Popisy všude**: karta bloku = krátký popis bloku, každý parametr = název + jednovětný popis + interní název; **v datech** (`godot-prototyp/nastroje/popisy/popisy.csv`), ne v kódu. M0 hotové; M1–M6 návrh z kódu (`k-overeni`, kde význam v kódu nedoložím).
+5. Mapování skupina → vlastní scéna v datech (`ilustrace-skupin.csv`, sloupec `scena`).
