@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://scripts/cs/GeneratorSveta/BodyNahledu.cs" id="14"]
 [ext_resource type="Script" path="res://scripts/cs/GeneratorSveta/TabulkaPasem.cs" id="15"]
 [ext_resource type="Script" path="res://scripts/cs/GeneratorSveta/SeedPlanety.cs" id="16"]
+[ext_resource type="Script" path="res://scripts/cs/GeneratorSveta/HledaniLista.cs" id="17"]
 
 [node name="GeneratorSveta" type="Control"]
 layout_mode = 3
@@ -167,6 +168,28 @@ text = "Izolovat vrstvu"
 layout_mode = 2
 text = "vyber modul"
 autowrap_mode = 3
+
+[node name="Hledani" type="HBoxContainer" parent="Svislo/Hlavni/Stred/KonfiguratorModulu"]
+layout_mode = 2
+script = ExtResource("17")
+
+[node name="Hledat" type="LineEdit" parent="Svislo/Hlavni/Stred/KonfiguratorModulu/Hledani"]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Hledá v názvu, id, skupině, jednotce a poznámce parametru (víc slov = všechna, bez ohledu na diakritiku)"
+placeholder_text = "Hledat parametr (název, skupina, jednotka)…"
+clear_button_enabled = true
+
+[node name="SbalitVse" type="Button" parent="Svislo/Hlavni/Stred/KonfiguratorModulu/Hledani"]
+layout_mode = 2
+text = "Sbalit vše"
+
+[node name="RozbalitVse" type="Button" parent="Svislo/Hlavni/Stred/KonfiguratorModulu/Hledani"]
+layout_mode = 2
+text = "Rozbalit vše"
+
+[node name="Pocet" type="Label" parent="Svislo/Hlavni/Stred/KonfiguratorModulu/Hledani"]
+layout_mode = 2
 
 [node name="Svitek" type="ScrollContainer" parent="Svislo/Hlavni/Stred/KonfiguratorModulu"]
 layout_mode = 2

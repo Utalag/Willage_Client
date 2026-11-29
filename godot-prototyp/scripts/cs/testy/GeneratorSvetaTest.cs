@@ -145,6 +145,35 @@ public partial class GeneratorSvetaTest : Node
         Je((long)seed.Value == 49 && j.PosledniInfo?.Seed == 49, "seed v liště sleduje editor M0 (zpět na 49)");
         await Snimek("06-seed-lista.png");
 
+        // 7c. sbalitelné skupiny a hledání (Gen-UI 3)
+        { int pred = konf.Postaveni; seznam.Vyber("M4"); await Cekej(() => konf.Postaveni > pred); }
+        int celk = konf.Editory.Count();
+        Je(konf.Skupiny.Count >= 3 && konf.Skupiny[0].Rozbaleno && konf.Skupiny.Skip(1).All(g => !g.Rozbaleno), $"M4: {konf.Skupiny.Count} skupin, rozbalená jen první");
+        Je(konf.ViditelnychEditoru > 0 && konf.ViditelnychEditoru < celk, $"sbalené skupiny skryjí editory ({konf.ViditelnychEditoru} viditelných z {celk})");
+        var druha = konf.Skupiny[1]; druha.Klikni();
+        Je(druha.Rozbaleno && druha.HlavickaText.StartsWith("▾"), "klik na hlavičku skupinu rozbalí");
+        konf.Hledani.Rozbalit();
+        Je(konf.Skupiny.All(g => g.Rozbaleno) && konf.ViditelnychEditoru == celk, "Rozbalit vše: všechny skupiny a editory viditelné");
+        konf.Hledani.Sbalit();
+        Je(konf.Skupiny.All(g => !g.Rozbaleno) && konf.ViditelnychEditoru == 0, "Sbalit vše: nic viditelného");
+        konf.Skupiny[2].Klikni();   // zapamatované sbalení: přežije hledání i změnu modulu
+        konf.Hledani.Hledat.Text = "koryto"; konf.Hledani.Hledat.EmitSignal(LineEdit.SignalName.TextChanged, "koryto");
+        int shod = konf.ViditelnychEditoru;
+        Je(shod >= 3 && shod < celk && konf.Hledani.PocetText == $"{shod} z {celk}" && !konf.Hledani.AkceZapnute, $"hledání „koryto“: {shod} z {celk}, Sbalit/Rozbalit vše vypnuté");
+        Je(konf.Skupiny.Where(g => g.Visible).All(g => g.Rozbaleno && g.HlavickaText.Contains(" z ")), "skupiny s nálezem jsou rozbalené a ukazují „n z N“");
+        Je(konf.Skupiny.Count(g => g.Visible) < konf.Skupiny.Count, "skupiny bez nálezu se skryjí");
+        await Snimek("07-hledani-koryto.png");
+        konf.Hledani.Hledat.Text = "xyzneexistuje"; konf.Hledani.Hledat.EmitSignal(LineEdit.SignalName.TextChanged, "xyzneexistuje");
+        Je(konf.ViditelnychEditoru == 0 && konf.Hledani.PocetText.StartsWith("nic nenalezeno"), "nenalezeno: nic viditelného a hláška");
+        konf.Hledani.Hledat.Text = ""; konf.Hledani.Hledat.EmitSignal(LineEdit.SignalName.TextChanged, "");
+        Je(konf.Skupiny[2].Rozbaleno && konf.Skupiny.Where((g, i) => i != 2).All(g => !g.Rozbaleno) && konf.Skupiny.All(g => g.Visible), "po smazání dotazu se vrátí uložené sbalení (rozbalená jen třetí skupina)");
+        { int pred = konf.Postaveni; seznam.Vyber("M5"); await Cekej(() => konf.Postaveni > pred); }
+        Je(konf.Hledani.Hledat.Text == "" && konf.Dotaz == "", "změna modulu vymaže dotaz");
+        { int pred = konf.Postaveni; seznam.Vyber("M4"); await Cekej(() => konf.Postaveni > pred); }
+        Je(konf.Skupiny[2].Rozbaleno && !konf.Skupiny[0].Rozbaleno, "sbalení M4 se pamatuje při návratu k modulu");
+        await Snimek("08-skupiny-sbalene.png");
+        { int pred = konf.Postaveni; seznam.Vyber("M0"); await Cekej(() => konf.Postaveni > pred); }
+
         // 8. uložení a potvrzení
         string wpln = "/tmp/g5test/planeta.wpln"; System.IO.Directory.CreateDirectory("/tmp/g5test");
         if (System.IO.File.Exists(wpln)) System.IO.File.Delete(wpln);

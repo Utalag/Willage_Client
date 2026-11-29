@@ -27,6 +27,15 @@ public partial class KonfiguratorModulu : VBoxContainer
     public int Postaveni { get; private set; }
     bool _potvrzena;
     readonly Dictionary<string, EditorParametru> _editory = new();
+    readonly List<SkupinaParametru> _skupiny = new();
+    /// <summary>Gen-UI 3: sbalení skupin pamatované za běhu okna (klíč „M4/Koryto“); bez záznamu je rozbalená jen první skupina modulu.</summary>
+    readonly Dictionary<string, bool> _rozbaleno = new();
+    HledaniLista _hledani = null!;
+    string _dotaz = "";
+    public IReadOnlyList<SkupinaParametru> Skupiny => _skupiny;
+    public string Dotaz => _dotaz;
+    public HledaniLista Hledani => _hledani;
+    public int ViditelnychEditoru => _editory.Values.Count(e => e.IsVisibleInTree());
 
     Label _nadpis = null!, _stav = null!;
     VBoxContainer _parametry = null!;
@@ -44,6 +53,10 @@ public partial class KonfiguratorModulu : VBoxContainer
         _prepocitat = GetNode<Button>("Akce/Prepocitat"); _vychozi = GetNode<Button>("Akce/Vychozi");
         _izolovat = GetNode<Button>("Akce/Izolovat");
         _izolovat.Pressed += PrepniIzolaci;
+        _hledani = GetNode<HledaniLista>("Hledani");
+        _hledani.DotazZmenen += Hledej;
+        _hledani.SbalitVse += () => NastavVsechnySkupiny(false);
+        _hledani.RozbalitVse += () => NastavVsechnySkupiny(true);
         _nehotovy.Visible = false;
         var j = WillageJadro.Instance; if (j is null) { _stav.Text = "jádro chybí (autoload WillageJadro)"; return; }
         _prepocitat.Pressed += () => { j.Generuj(); _stav.Text = $"přepočet {Modul} a závislých: {string.Join(", ", Konfigurator.Zavisle(j.PosledniModuly, Modul))} (neplatné moduly, ostatní z paměti)"; };
@@ -65,12 +78,12 @@ public partial class KonfiguratorModulu : VBoxContainer
     public void Zobraz(string modul)
     {
         var j = WillageJadro.Instance; if (j is null) return;
-        Modul = modul;
+        Modul = modul; _dotaz = ""; _hledani.Vymaz();
         var m = j.PosledniModuly.FirstOrDefault(x => x.Id == modul);
         _nadpis.Text = m is null ? modul : $"{m.Id} · {m.Nazev}  (verze {m.Verze}, závisí na {(m.Zavislosti.Count == 0 ? "–" : string.Join(", ", m.Zavislosti))})";
         bool zast = m?.Zastupny ?? false;
         NastavTlacitkoIzolace(modul, 0);
-        _nehotovy.Visible = zast; GetNode<Control>("Svitek").Visible = !zast;
+        _nehotovy.Visible = zast; GetNode<Control>("Svitek").Visible = !zast; _hledani.Visible = !zast;
         _prepocitat.Disabled = zast; _vychozi.Disabled = zast;
         if (zast) { Vycisti(); _nehotovy.Text = $"Modul {m!.Id} zatím není hotový (fáze 3 plánu 05), ve výpočtu jen propouští data."; _stav.Text = m.Popis ?? ""; Postaveni++; EmitSignal(SignalName.Postaven, modul, 0); return; }
         j.Parametry(modul);
@@ -106,7 +119,7 @@ public partial class KonfiguratorModulu : VBoxContainer
     void Vycisti()
     {
         foreach (var c in _parametry.GetChildren()) { _parametry.RemoveChild(c); c.QueueFree(); }
-        _editory.Clear();
+        _editory.Clear(); _skupiny.Clear();
     }
 
     void Postav(IReadOnlyList<ParametrDto> par)
@@ -114,15 +127,18 @@ public partial class KonfiguratorModulu : VBoxContainer
         var j = WillageJadro.Instance!;
         Vycisti();
         Popis = Konfigurator.Sestav(Modul, par, _potvrzena);
-        foreach (var s in Popis.Skupiny)
+        for (int si = 0; si < Popis.Skupiny.Count; si++)
         {
-            var h = new Label { Text = s.Nazev, Name = "S_" + s.Nazev.Replace(' ', '_') };
-            h.AddThemeFontSizeOverride("font_size", 17); h.AddThemeColorOverride("font_color", new Color(0.65f, 0.85f, 1f));
-            _parametry.AddChild(h);
+            var s = Popis.Skupiny[si];
+            string klic = Modul + "/" + s.Nazev;
+            var sk = new SkupinaParametru();
+            _parametry.AddChild(sk); sk.Nastav(s.Nazev, s.Editory.Count, _rozbaleno.TryGetValue(klic, out var r) ? r : si == 0);
+            sk.Prepnuto += (_, rozbaleno) => { if (_dotaz == "") _rozbaleno[klic] = rozbaleno; };
+            _skupiny.Add(sk);
             foreach (var pe in s.Editory)
             {
                 var e = new EditorParametru();
-                _parametry.AddChild(e); e.Nastav(pe);
+                sk.Obsah.AddChild(e); e.Nastav(pe);
                 e.Zmena += (id, json) => j.Nastav(id, json);
                 e.Napoveda += (id, t) => _stav.Text = $"{id}: {t}";
                 _editory[pe.Parametr.Id] = e;
@@ -131,8 +147,35 @@ public partial class KonfiguratorModulu : VBoxContainer
         _vychozi.Disabled = _potvrzena;
         _stav.Text = $"{_editory.Count} parametrů ve {Popis.Skupiny.Count} skupinách · změna parametru zneplatní modul a závislé";
         if (_potvrzena) _stav.Text = "planeta je potvrzená – parametry zamčené";
+        Hledej(_dotaz);
         Postaveni++;
         EmitSignal(SignalName.Postaven, Modul, _editory.Count);
+    }
+
+    /// <summary>Gen-UI 3: filtr parametrů (HledaniParametru). Prázdný dotaz = vše podle uloženého sbalení; jinak jen vyhovující, skupiny s nálezem rozbalené.</summary>
+    public void Hledej(string dotaz)
+    {
+        _dotaz = dotaz.Trim();
+        if (Popis is null) return;
+        var ids = HledaniParametru.Najdi(Popis, _dotaz);
+        for (int i = 0; i < _skupiny.Count; i++)
+        {
+            var sk = _skupiny[i]; var s = Popis.Skupiny[i];
+            int shod = ids is null ? -1 : s.Editory.Count(pe => ids.Contains(pe.Parametr.Id));
+            foreach (var pe in s.Editory) if (_editory.TryGetValue(pe.Parametr.Id, out var e)) e.Visible = ids is null || ids.Contains(pe.Parametr.Id);
+            sk.Visible = ids is null || shod > 0;
+            sk.Zobraz(ids is null ? (_rozbaleno.TryGetValue(Modul + "/" + s.Nazev, out var r) ? r : i == 0) : shod > 0);
+            sk.NastavShodu(shod);
+        }
+        _hledani.NastavAkce(ids is null);
+        _hledani.NastavPocet(ids is null ? "" : ids.Count == 0 ? $"nic nenalezeno (0 z {_editory.Count})" : $"{ids.Count} z {_editory.Count}");
+    }
+
+    void NastavVsechnySkupiny(bool rozbaleno)
+    {
+        if (Popis is null || _dotaz != "") return;
+        foreach (var s in Popis.Skupiny) _rozbaleno[Modul + "/" + s.Nazev] = rozbaleno;
+        Hledej("");
     }
 
     /// <summary>Vrátí parametry tohoto modulu na výchozí hodnoty (data/v1) a znovu načte konfigurátor.</summary>
