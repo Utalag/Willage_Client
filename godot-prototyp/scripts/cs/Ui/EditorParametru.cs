@@ -107,6 +107,8 @@ public partial class EditorParametru : HBoxContainer
         AddChild(n);
         Zamkni(p.Zamceny, p.DuvodZamceni);
         if (info is not null) foreach (var c in GetChildren().Skip(1)) if (c is Control cc && cc.SizeFlagsVertical == SizeFlags.Fill && cc.Name != "Volby") cc.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        if (info is { Nepouziva: true }) { Modulate = new Color(1, 1, 1, 0.5f); TooltipText = "Kód tento parametr nepoužívá, hodnota nic neovlivní."; }
+        else Modulate = Colors.White;
         if (Kompaktni) NastavKompaktni();
     }
 

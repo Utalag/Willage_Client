@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://nastroje/ui/SkupinaParametru.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/cs/Ui/Bloky/BlokSchema.cs" id="2"]
+[ext_resource type="PackedScene" path="res://nastroje/ui/SchemaView.tscn" id="3"]
+
+[node name="BlokMasiv" instance=ExtResource("1")]
+script = ExtResource("2")
+Schema = "masiv"
+Poznamka = "Schéma je náhled na pevném referenčním místě (seed 49), nezávislý na generovaném světě; hodnoty z parametrů tohoto bloku ho hýbou živě, ostatní jsou dnešní výchozí. Řez vede přechodem od nížiny k hornatině."
+
+[node name="Schema" parent="Karta/Obsah/Uvod" index="3" instance=ExtResource("3")]
+layout_mode = 2
