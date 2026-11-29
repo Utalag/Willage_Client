@@ -112,17 +112,77 @@ C# sada a Godot testy: `GeneratorSvetaTest`, `NahledyTest`, `NahledyM4M6Test`, `
 
 Výsledky (Gen-UI 8): C# sada 782 OK / 0 chyb; Godot: GeneratorSvetaTest 52 OK, NahledyTest 23 OK, NahledyM4M6Test 23 OK, JadroTest 12 OK, GalerieUiTest 6 OK, SablonaSnimkyTest 55 OK – všechny 0 chyb.
 
-## Gen-UI 9 – referenční výřezy mapy u skupin parametrů (NÁVRH ke schválení)
-Zadání Jana (13:44, upřesněno 13:46): u skupin parametrů doprovodné referenční obrázky, zjednodušeně ukazují, co skupina upravuje; mohou, ale nemusí být interaktivní.
-Upřesnění: „malé referenční kusy mapy, na kterých se to demonstruje“ – jen návrh, nemusí být hotové pro všechny skupiny.
+## Gen-UI 9 – ilustrace skupin parametrů: statický obrázek + rozbalitelný živý pohled (NÁVRH ke schválení)
+Zadání Jana (13:44–13:57): u skupin doprovodné referenční ilustrace jako na šablonách, zjednodušeně ukazují, co skupina upravuje; nemusí být interaktivní.
+Postupné upřesnění: (1) malé referenční kusy mapy, (2) 6 atlasů od GPT, jedna ilustrace na skupinu podle `gen-ui-parametry.csv` (35 skupin M0–M6, M7–M9 skupiny nemají),
+(3) **v základním zobrazení mají všechny skupiny statický obrázek, po kliku na obrázek / „Živý náhled“ se rozbalí živý zjednodušený pohled** (jen u vybraných skupin),
+(4) pohled může být mapa, řez nebo izometrický blok, vždy **pevný referenční kus definovaný v kódu, nezávislý na generované mapě i na jádru** (generátor světa se nevolá).
 
-### Co už existuje (zjištění před stavbou)
-- `PanelSbalitelny` / `SkupinaParametru` má vlevo `Ilustrace` (TextureRect 150×100) a vpravo popis; obrázek se bere z `res://nastroje/ilustrace/<modul>/<skupina>.png` (`IlustraceSkupin.Cesta`), jinak je to jediná společná zástupná `zastupna.png`. Žádná skupina nemá vlastní obrázek (negativní zjištění: 35 skupin v M0–M6, všechny ukazují totéž zástupné PNG; M7–M9 parametry nemají).
-- Nic v ilustraci nezávisí na hodnotách parametrů (statické PNG, bez kresby v C#).
-- Skupiny: M0 3, M1 5, M2 5, M3 3, M4 5, M5 6, M6 8 (celkem 35, 202 parametrů).
+### Co existovalo před (zjištění)
+- `PanelSbalitelny`/`SkupinaParametru` měl vlevo `Ilustrace` (TextureRect) a vpravo popis; obrázek podle cesty `ilustrace/<modul>/<skupina>.png`, jinak jediná společná `zastupna.png`.
+  **Negativní zjištění:** žádná ze 35 skupin neměla vlastní obrázek, nic nezáviselo na hodnotách parametrů, mapování skupina → obrázek existovalo jen jako konvence cesty (nikde v datech).
 
-### Rozhodnutí (návrh)
-- **Referenční výřez** = malá mřížka (64×64 buněk po 32 m, tj. ~2 km), kterou generuje čistá C# logika (`Willage.Gen.Api/Ilustrace`) deterministicky z pevného základního terénu; skupina na ni použije svůj efekt a ukáže se **vlevo „výchozí“, vpravo „aktuální“** hodnoty parametrů → když uživatel posune slider, pravý výřez se živě přepočítá (interaktivní). Pokud jsou hodnoty výchozí, oba výřezy jsou stejné.
-- Mapování skupina → recept výřezu je v datech (`KatalogVyrezu`, tabulka modul/skupina/recept/popisek), ne v okně. Skupina bez receptu zůstane na zástupném obrázku (nic se nevymýšlí).
-- Barevně stejný tmavě zelený design jako zbytek knihovny; vlastní PNG podle cesty `ilustrace/<modul>/<skupina>.png` má přednost před výřezem (Jan může kdykoli nahradit).
-- Výřezy jsou *schematické*: neběží v nich skutečné jádro generátoru (to je pro 64×64 pomalé a závislé na celé planetě), ale zjednodušený model téhož efektu (viz tabulka). Označeno jako orientační.
+### Rozhodnutí
+- **Dvě vrstvy v jedné komponentě** (`PanelSbalitelny`, kontejner `Uvod`): statický obrázek 16:9 (vždy) + štítek „dočasný obrázek (návrh)“ + u vybraných skupin tlačítko „▸ Živý náhled (mapa / řez / izo blok)“.
+  Rozbalení: klik na obrázek nebo tlačítko; výchozí stav sbalený. Živý pohled = komponenta `ReferencniVyrez`: vlevo **výchozí** hodnoty parametrů, vpravo **aktuální** (přepočítá se při změně parametru skupiny, jen když je rozbalený).
+- **Mapování v datech:** `godot-prototyp/nastroje/ilustrace/ilustrace-skupin.csv` (modul;skupina;obrazek;zdroj_obrazku;stav_obrazku;zive_recept;pohled;popisek_zive;rezerva_recept) – okno ji jen čte (`KatalogIlustraci`, `KatalogIlustraciUi`). Přidání živého pohledu = vyplnit `zive_recept`, nový obrázek = přepsat PNG a nastavit `stav_obrazku`.
+- **Obrázky = dočasné placeholdery:** ořezy z Janových atlasů (`navrhy/atlas-ilustraci/atlas-1..6.png`) offline nástrojem `tools-offline/orez_atlasu.py` (Pillow, 16:9, 320×180, bez textu); sloupec `zdroj_obrazku` říká, odkud. Řada skupin sdílí podobný obrázek (atlas nemá 35 různých motivů) – finální obrázky se udělají po modulech později (Gemini); soubor stačí přepsat.
+- **Živý pohled je pevný referenční kus** (nezávislý na jádru): `Willage.Gen.Api/Ilustrace` – deterministický šum (`ReferencniTeren`), výřez `Vyrez` (výška / třída / pole Q), recept na skupinu (`RecepryTvar/Eroze/Klima/Voda/Horniny/Oblasti`), vykreslení do RGBA (`VyrezRender.Rgba`, izometrický blok `VyrezRender.Izo`). Parametry se čtou jen ze skupiny (`HodnotyVyrezu`: číslo, logická hodnota, pole, tabulka rozvinutá do klíčů s tečkou).
+- **Zapnuto 7 skupin** (výběr z příkladů Jana): M0 Rozměry (mapa), M2 Moře (izo), M2 Šev torusu (izo), M3 Vrstvy a mince E82 (řez), M4 Koryto (řez), M5 Pásma planet (mapa), M6 Regionální hladina (řez). Dalších 15 receptů je hotových a v rezervě (zapnutí = jeden řádek v CSV): Mapa klimatu, Biomy M1, Mapa hornin, Masiv E87, Sopky, Kontinenty, Ostrovy, Pánve, Odtok a srážky, Stream power, Toky, Teplota, Vítr a vlhkost, Oázy, Biomy M5.
+- Model je **schematický** (zjednodušený model účinku, ne výpočet jádra) – označeno v tooltipu a popisku („pevný referenční kus“).
+
+### Tabulka 35 skupin (statický obrázek vždy; živý pohled u 7)
+| # | Modul | Skupina | Obrázek (vždy) | Zdroj obrázku | Živý pohled | Rezerva (recept hotový, vypnutý) |
+|---|---|---|---|---|---|---|
+| 1 | M0 | Planeta | `m0/planeta.png` | atlas-4:0:0 | – | – |
+| 2 | M0 | Rozměry | `m0/rozmery.png` | atlas-4:0:1 | **mapa** – rozmery | – |
+| 3 | M0 | Přepínače | `m0/prepinace.png` | atlas-4:0:3 | – | – |
+| 4 | M1 | Mapa klimatu | `m1/mapa-klimatu.png` | atlas-4:5:0 | – | klima-oblasti |
+| 5 | M1 | Biomy | `m1/biomy.png` | atlas-4:5:3 | – | biom-oblasti |
+| 6 | M1 | Mapa hornin | `m1/mapa-hornin.png` | atlas-4:1:3 | – | horniny-oblasti |
+| 7 | M1 | Masiv E87 | `m1/masiv-e87.png` | atlas-4:1:0 | – | masiv |
+| 8 | M1 | Sopky | `m1/sopky.png` | atlas-4:1:1 | – | sopky |
+| 9 | M2 | Kontinenty | `m2/kontinenty.png` | atlas-4:1:2 | – | kontinenty |
+| 10 | M2 | Moře | `m2/more.png` | atlas-4:2:0 | **izo** – more | – |
+| 11 | M2 | Šev torusu | `m2/sev-torusu.png` | atlas-4:0:0 | **izo** – sev | – |
+| 12 | M2 | Ostrovy a start | `m2/ostrovy-a-start.png` | atlas-4:2:2 | – | ostrovy |
+| 13 | M2 | Pánve | `m2/panve.png` | atlas-4:2:3 | – | panve |
+| 14 | M3 | Vrstvy a mince E82 | `m3/vrstvy-a-mince-e82.png` | atlas-4:3:0 | **rez** – vrstvy | – |
+| 15 | M3 | Útvary a šum hornin | `m3/utvary-a-sum-hornin.png` | atlas-4:3:1 | – | – |
+| 16 | M3 | Nitro sopky | `m3/nitro-sopky.png` | atlas-4:3:2 | – | – |
+| 17 | M4 | Planeta a mřížka | `m4/planeta-a-mrizka.png` | atlas-4:0:2 | – | – |
+| 18 | M4 | Odtok a srážky | `m4/odtok-a-srazky.png` | atlas-4:5:1 | – | odtok |
+| 19 | M4 | Stream power | `m4/stream-power.png` | atlas-4:4:0 | – | eroze |
+| 20 | M4 | Toky a vodníci | `m4/toky-a-vodnici.png` | atlas-4:4:2 | – | toky |
+| 21 | M4 | Koryto | `m4/koryto.png` | atlas-6:river | **rez** – koryto | – |
+| 22 | M5 | Zeměpis a teplota | `m5/zemepis-a-teplota.png` | atlas-4:5:2 | – | teplota |
+| 23 | M5 | Vítr a vlhkost | `m5/vitr-a-vlhkost.png` | atlas-4:5:1 | – | srazky |
+| 24 | M5 | Oázy | `m5/oazy.png` | atlas-4:5:3 | – | oazy |
+| 25 | M5 | Odtok a prameny | `m5/odtok-a-prameny.png` | atlas-4:6:2 | – | – |
+| 26 | M5 | Biomy | `m5/biomy.png` | atlas-4:5:3 | – | biomy |
+| 27 | M5 | Pásma planet | `m5/pasma-planet.png` | atlas-4:5:0 | **mapa** – pasma | – |
+| 28 | M6 | Dobití hladiny 7c | `m6/dobiti-hladiny-7c.png` | atlas-4:6:3 | – | – |
+| 29 | M6 | Obecné | `m6/obecne.png` | atlas-4:0:3 | – | – |
+| 30 | M6 | Regionální hladina | `m6/regionalni-hladina.png` | atlas-4:6:3 | **rez** – regionalni | – |
+| 31 | M6 | Profil a artéská voda | `m6/profil-a-arteska-voda.png` | atlas-4:6:1 | – | – |
+| 32 | M6 | Prameny | `m6/prameny.png` | atlas-4:6:2 | – | – |
+| 33 | M6 | Průsak | `m6/prusak.png` | atlas-4:6:0 | – | – |
+| 34 | M6 | Pobřežní pás | `m6/pobrezni-pas.png` | atlas-4:2:1 | – | – |
+| 35 | M6 | Koeficient průsaku | `m6/koeficient-prusaku.png` | atlas-4:3:3 | – | – |
+
+### Co jsem zkoušel a nevyšlo / omezení (negativní)
+- Ořezy z atlasů mají pevné souřadnice (ladil jsem je ručně podle atlasu 4 a 6); atlas 4 nemá motivy pro všechny skupiny, proto se obrázky opakují (např. M0 Planeta a M2 Šev torusu = torus, M5 Biomy / Oázy / M1 Biomy = jeden motiv) a vždy je to jen „nejbližší“ motiv.
+- Atlasy 1–3 a 5 mají popisky přímo v dlaždicích; použité ořezy jsou jen z částí bez textu.
+- První verze (jen živé výřezy místo obrázku) byla nahrazena zadáním z 13:55; recepty zůstaly.
+- Izometrický blok je jednoduchý (sloupce po 2 px), na hranách je jemné šrafování; pro návrh stačí.
+- Pásma planet čtou jen typ „mírné“ (tabulka Planety, výchozí), ostatní typy planet nejsou v pohledu; Regionální hladina nepoužívá `HladinaPrechodM`, `HladinaPodlahaM`.
+- „Uložit sadu…“, rádio/checkbox a další TODO z Gen-UI 8 platí dál.
+
+### TODO
+- Finální obrázky po modulech (Gemini), pak `stav_obrazku` → `hotovo`, odstranit štítek placeholderu.
+- Rozhodnutí Jana, které z 15 receptů v rezervě zapnout; případně živý pohled otáčet / přepínat před-po jako posuvník.
+
+### Ověření (Gen-UI 9)
+C# sada 837 OK / 0 chyb (782 dosavadních + 55 nových: výřezy, tabulka ilustrací, recepty). Godot: GeneratorSvetaTest 52, NahledyTest 23, NahledyM4M6Test 23, JadroTest 12, GalerieUiTest 8 (nově galerie ilustrací),
+SablonaSnimkyTest 88 (nově: 35 obrázků + štítky, sbalený/rozbalený živý pohled u 7 skupin, živá změna hladiny moře) – vše 0 chyb.
+Snímky: `gen-ui/9-ilustrace/galerie/galerie-ilustraci.png`, `moduly/modul-M0..M9.png`, `moduly/skupiny/<modul>-<skupina>-sbaleno|rozbaleno.png`.
