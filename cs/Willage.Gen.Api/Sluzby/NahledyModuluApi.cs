@@ -62,23 +62,8 @@ public sealed class NahledyModuluApi : INahledyModulu
 
     SvetFn M1 => _s.Hotovo().Vystup<VystupFunkceSveta>(M1FunkceSveta.Id_).Svet;
     SvetFn M2 => _s.Hotovo().Vystup<SvetFn>(M2MoreAKontinenty.Id_);
-    /// <summary>
-    /// Geologie M3 bez eroze. Výstup M3 v paměti nejde použít: M7 do něj napojí erozi (g.Svet.Eroze = …, jediné místo mutace),
-    /// takže po běhu ukazuje už erodovaný svět. Náhled modulu M3 = jeho vlastní výsledek (jako nástroj „rez“) → vlastní instance
-    /// ze stejných parametrů, keš podle klíče M3.
-    /// </summary>
-    GeologieCs M3
-    {
-        get
-        {
-            string klic = _s.Hotovo().Klice[M3Geologie.Id_];
-            if (_m3 is not null && _m3Klic == klic) return _m3;
-            var (p, _) = _s.Sada.Sestav();
-            _m3 = new GeologieCs(p.Kopie(), _s.Data); _m3Klic = klic;
-            return _m3;
-        }
-    }
-    GeologieCs? _m3; string? _m3Klic;
+    /// <summary>Geologie M3 bez eroze = výstup M3 v paměti (M7 napojuje erozi na kopii, GeologieCs.SErozi, výstup M3 nemění).</summary>
+    GeologieCs M3 => _s.Hotovo().Vystup<GeologieCs>(M3Geologie.Id_);
 
     /// <summary>Funkce vzorku vrstvy (x, y) → hodnota; pro M3 dostane vlastní klon geologie vlákna.</summary>
     Func<GeologieCs?, double, double, float> Vzorek(string modul, VrstvaNahleduDto v)

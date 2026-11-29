@@ -103,9 +103,9 @@ TestyGeo2Regrese.RegreseSkarnJine(data);
     Console.WriteLine($"OK {T.Ok}, chyb {T.Chyb}");
     return T.Chyb == 0 ? 0 : 1;
 }
-if (jen is "G5" or "G6" or "G7")
+if (jen is "G5" or "G6" or "G7" or "G6DLUHY")
 {
-    if (jen == "G5") TestyG5.Spust(); else if (jen == "G6") TestyG6.Spust(); else TestyG7.Spust();
+    if (jen == "G5") TestyG5.Spust(); else if (jen == "G6") TestyG6.Spust(); else if (jen == "G6DLUHY") TestyG6Dluhy.Spust(); else TestyG7.Spust();
     Console.WriteLine($"OK {T.Ok}, chyb {T.Chyb}");
     return T.Chyb == 0 ? 0 : 1;
 }
@@ -190,6 +190,7 @@ TestyG4.Spust();
 TestyG5.Spust();
 TestyG6.Spust();
 TestyG7.Spust();
+TestyG6Dluhy.Spust();
 TestyGeo2K1.Spust(data);
 TestyGeo2K1b.Spust(data);
 TestyGeo2K2.Spust(data);

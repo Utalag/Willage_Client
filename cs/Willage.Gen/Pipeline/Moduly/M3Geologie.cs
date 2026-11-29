@@ -4,7 +4,7 @@ namespace Willage.Gen.Pipeline.Moduly;
 
 /// <summary>
 /// M3 Geologie (kroky 3, 5): GeologieCs (vrstvy, útvary, mince E82, nitro sopky) nad vlastní funkcí světa (bez eroze).
-/// Erozi do ní napojuje až M7 (jediné místo mutace).
+/// Erozi napojuje M7 na kopii (GeologieCs.SErozi); výstup M3 se nemění.
 /// </summary>
 public sealed class M3Geologie : ModulZaklad
 {

@@ -9,7 +9,7 @@ public sealed record SouhrnPlanety(string? OtiskMapy, string? KlicMapy, string? 
 public sealed record VystupPlanety(SvetKrok06 Svet, SouhrnPlanety Souhrn);
 
 /// <summary>
-/// M7 Výstup planety: sestaví SvetKrok06 ve stejném tvaru jako dnešní KonfiguraceSveta.Sestav (napojí erozi do geologie M3)
+/// M7 Výstup planety: sestaví SvetKrok06 ve stejném tvaru jako dnešní KonfiguraceSveta.Sestav (geologie M3 nad kopií světa s erozí z M4; M3 zůstává bez eroze)
 /// a souhrn otisků. Klíč bere i souhrn manifestu (planeta zapisuje verze katalogů), proto ho změní i soubor, který žádný modul nečte.
 /// </summary>
 public sealed class M7VystupPlanety : ModulZaklad
@@ -23,11 +23,11 @@ public sealed class M7VystupPlanety : ModulZaklad
     public override object Spust(KontextBehu k)
     {
         var p = k.Parametry;
-        var g = k.Vystup<GeologieCs>(M3Geologie.Id_);
+        var g3 = k.Vystup<GeologieCs>(M3Geologie.Id_);
         var e = k.Vystup<VystupEroze>(M4Eroze.Id_);
         var c = k.Vystup<VystupKlimatu>(M5KlimaABiomy.Id_);
         var v = k.Vystup<VystupVody>(M6VodaAPrusak.Id_);
-        g.Svet.Eroze = e.Eroze;
+        var g = e.Eroze is null ? g3 : g3.SErozi(e.Eroze);   // kopie s erozí, výstup M3 se nemění (dřív: g.Svet.Eroze = …)
         SvetKrok06 s;
         if (!e.Zapnuto) s = new SvetKrok06 { Geologie = g };
         else if (!c.Zapnuto) s = new SvetKrok06 { Geologie = g, Mapa = e.Mapa, Eroze = e.Eroze, Vodnici = e.Vodnici };
