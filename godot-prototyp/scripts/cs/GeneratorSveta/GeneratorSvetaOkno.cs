@@ -36,6 +36,9 @@ public partial class GeneratorSvetaOkno : Control
         // G-6 / G-7: úsečka z náhledu → řez; izolace z konfigurátoru → náhled (M1, M2, M4, M5, M6) nebo režim řezu (M3)
         Nahled.UseckaVybrana += (od, @do) => Rez.NastavUsecku(od, @do);
         Konfigurator.IzolaceZmenena += (m, st) => { if (m == "M3") Rez.NastavRezim(st); else Nahled.NastavIzolaci(st); };
+        // Gen-UI 5: jeden stav izolace – tlačítko v konfigurátoru, rozbalovátko vrstev a rozbalovátko režimu řezu M3 se vzájemně přepisují
+        Nahled.IzolaceVybrana += st => Konfigurator.PrevezmiIzolaci(st);
+        Rez.RezimVybran += st => { if (Konfigurator.Modul == "M3") Konfigurator.PrevezmiIzolaci(st); };
         j.ParametrZmenen += (_, prijato, _, _) => { if (prijato) { j.Moduly(); j.InfoPlanety(); } };
         j.PlanetaHotova += _ => { j.Moduly(); j.InfoPlanety(); };
         // načtení WPLN mění sadu parametrů: úlohy jdou do fronty za Nacti, takže přijdou už nové hodnoty

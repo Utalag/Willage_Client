@@ -17,6 +17,8 @@ namespace WillagePrototyp.OknoGeneratoru;
 public partial class NahledModulu : VBoxContainer
 {
     [Signal] public delegate void UseckaVybranaEventHandler(Vector2 odM, Vector2 doM);
+    /// <summary>Gen-UI 5: uživatel zvolil v rozbalovátku vrstvu a tím změnil stav izolace (0 vypnuto, k = k-tá izolační vrstva). Programové NastavIzolaci signál nevysílá.</summary>
+    [Signal] public delegate void IzolaceVybranaEventHandler(int stav);
 
     [Export(PropertyHint.Range, "16,1024,16")] public int Rozliseni { get; set; } = 256;
     /// <summary>Rozlišení pro pomalé vrstvy (materiál povrchu M3 ~1,7 s při 256²).</summary>
@@ -57,7 +59,7 @@ public partial class NahledModulu : VBoxContainer
         _body = GetNode<BodyNahledu>("Mapa/Body"); Pasma = GetNode<TabulkaPasem>("Pasma");
         _mapa.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize; _mapa.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
         _mapa.TextureFilter = TextureFilterEnum.Nearest;
-        _volba.ItemSelected += i => Ukaz((int)i);
+        _volba.ItemSelected += i => { Ukaz((int)i); PrevezmiIzolaciZVolby((int)i); };
         _mapa.GuiInput += Klik;
         _mapa.Resized += PrekresliUsecku;
         var j = WillageJadro.Instance; if (j is null) return;
@@ -106,6 +108,17 @@ public partial class NahledModulu : VBoxContainer
         int i = Izolace ? System.Array.IndexOf(_vrstvyM, iz[StavIzolace - 1]) : 0;
         _volba.Select(i); Ukaz(i);
     }
+
+    void PrevezmiIzolaciZVolby(int i)
+    {
+        if (!VlastniNahled) return;
+        int st = System.Array.IndexOf(NahledyModuluApi.IzolacniVrstvy(Modul).ToArray(), _vrstvyM[i]) + 1;   // 0 = vrstva není izolační
+        if (st == StavIzolace) return;
+        StavIzolace = st; Izolace = st > 0;
+        EmitSignal(SignalName.IzolaceVybrana, st);
+    }
+
+    public OptionButton VolbaVrstvy => _volba;
 
     public void NastavIzolaci(bool zap) => NastavIzolaci(zap ? 1 : 0);
 

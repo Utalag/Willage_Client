@@ -18,7 +18,12 @@ public partial class PohledRezu : VBoxContainer
     /// <summary>Nejvíc vzorků řezu (delší úsečka → větší krok).</summary>
     [Export] public int MaxVzorku { get; set; } = 512;
 
+    /// <summary>Gen-UI 5: režim řezu zvolil uživatel v rozbalovátku (konfigurátor převezme stav izolace). Programové NastavRezim signál nevysílá.</summary>
+    [Signal] public delegate void RezimVybranEventHandler(int rezim);
+
     public string Modul { get; private set; } = "";
+    public int RezimVolba => _rezim.Selected;
+    public OptionButton RezimRozbalovatko => _rezim;
     public RezimRezuDto Rezim { get; private set; } = RezimRezuDto.Vse;
     public int PrijatychRezu { get; private set; }
     public ProfilRezu Plocha { get; private set; } = null!;
@@ -34,7 +39,7 @@ public partial class PohledRezu : VBoxContainer
         _titulek = GetNode<Label>("Titulek"); _rezim = GetNode<OptionButton>("Rezim"); Plocha = GetNode<ProfilRezu>("Plocha");
         Kurzor = GetNode<Label>("Kurzor");
         foreach (var r in new[] { "vše", "jen vrstvy (izolace)", "jen útvary + nitro sopek (izolace)" }) _rezim.AddItem(r);
-        _rezim.ItemSelected += i => NastavRezim((int)i);
+        _rezim.ItemSelected += i => { NastavRezim((int)i); EmitSignal(SignalName.RezimVybran, (int)i); };
         Plocha.GuiInput += e => { if (e is InputEventMouseMotion m) Kurzor.Text = Popis(m.Position); };
         var j = WillageJadro.Instance; if (j is null) return;
         j.RezModuluHotov += (id, m, rz) =>

@@ -120,6 +120,11 @@ public partial class NahledyM4M6Test : Node
         await Snimek("06-m6-jen-prameny.png");
         await CekejNahled(() => O.Konfigurator.PrepniIzolaci());
         Je(J.PosledniNahled!.Vrstva == VrstvaNahleduDto.Hladina && !O.Nahled.Izolace, "třetí klik → zpět hladina");
+        int ip = Enumerable.Range(0, O.Nahled.VolbaVrstvy.ItemCount).First(i => O.Nahled.VolbaVrstvy.GetItemText(i) == "JenPrameny");
+        await CekejNahled(() => { O.Nahled.VolbaVrstvy.Select(ip); O.Nahled.VolbaVrstvy.EmitSignal(OptionButton.SignalName.ItemSelected, ip); });
+        Je(O.Konfigurator.StavIzolace == 2 && O.Nahled.StavIzolace == 2 && O.Konfigurator.IzolovatText == "Izolace: vypnout", "Gen-UI 5: M6 – výběr „jen prameny“ v rozbalovátku přepne tlačítko na stav 2");
+        await CekejNahled(() => O.Konfigurator.PrepniIzolaci());
+        Je(J.PosledniNahled!.Vrstva == VrstvaNahleduDto.Hladina && O.Konfigurator.StavIzolace == 0, "Gen-UI 5: M6 – další klik vypne izolaci");
         // zástupná vrstva 7d
         await CekejNahled(() => O.Nahled.VyberVrstvu(VrstvaNahleduDto.ZvodnelaZona7d));
         n = J.PosledniNahled!;

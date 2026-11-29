@@ -86,6 +86,12 @@ public partial class NahledyTest : Node
         await CekejNahled(() => O.Konfigurator.PrepniIzolaci());
         Je(J.PosledniNahled!.Vrstva == VrstvaNahleduDto.Relief && J.PosledniNahled.Izolace && O.Nahled.Izolace, "Izolovat (M1) → vrstva Relief, příznak izolace");
         await Snimek("03-m1-izolace-relief.png");
+        Je(O.Konfigurator.StavIzolace == 1 && O.Konfigurator.IzolovatText.Contains("✓") && O.Nahled.VolbaVrstvy.GetItemText(O.Nahled.VolbaVrstvy.Selected) == "Relief", "Gen-UI 5: tlačítko Izolace ✓ a rozbalovátko vrstev ukazují totéž (Relief)");
+        await CekejNahled(() => { O.Nahled.VolbaVrstvy.Select(0); O.Nahled.VolbaVrstvy.EmitSignal(OptionButton.SignalName.ItemSelected, 0); });   // uživatel zvolí běžnou vrstvu
+        Je(O.Konfigurator.StavIzolace == 0 && O.Nahled.StavIzolace == 0 && !O.Nahled.Izolace && !J.PosledniNahled!.Izolace && !O.Konfigurator.IzolovatText.Contains("✓"), "Gen-UI 5: výběr běžné vrstvy v rozbalovátku vypne izolaci i na tlačítku");
+        int ir = Enumerable.Range(0, O.Nahled.VolbaVrstvy.ItemCount).First(i => O.Nahled.VolbaVrstvy.GetItemText(i) == "Relief");
+        await CekejNahled(() => { O.Nahled.VolbaVrstvy.Select(ir); O.Nahled.VolbaVrstvy.EmitSignal(OptionButton.SignalName.ItemSelected, ir); });   // uživatel zvolí izolační vrstvu
+        Je(O.Konfigurator.StavIzolace == 1 && O.Konfigurator.IzolovatText.Contains("✓") && J.PosledniNahled!.Izolace, "Gen-UI 5: výběr izolační vrstvy v rozbalovátku zapne tlačítko Izolace ✓");
 
         // M2
         await Vyber("M2");
@@ -119,7 +125,14 @@ public partial class NahledyTest : Node
             $"izolace řezu M3: vše {vse} buněk, jen útvary {utv} buněk");
         await Snimek("07-m3-jen-utvary.png");
         await CekejRez(() => O.Konfigurator.PrepniIzolaci());
-        Je(O.Rez.Rezim == RezimRezuDto.Vse, "třetí klik → zpět vše");
+        Je(O.Rez.Rezim == RezimRezuDto.Vse && O.Rez.RezimVolba == 0 && O.Konfigurator.StavIzolace == 0, "třetí klik → zpět vše (tlačítko, rozbalovátko režimu i řez ve stavu 0)");
+        await CekejRez(() => O.Konfigurator.PrepniIzolaci());
+        Je(O.Rez.RezimVolba == 1 && O.Konfigurator.StavIzolace == 1, "Gen-UI 5: tlačítko přepne rozbalovátko režimu řezu (jen vrstvy)");
+        await CekejRez(() => { O.Rez.RezimRozbalovatko.Select(2); O.Rez.RezimRozbalovatko.EmitSignal(OptionButton.SignalName.ItemSelected, 2); });   // uživatel zvolí režim v rozbalovátku
+        Je(O.Rez.Rezim == RezimRezuDto.JenUtvary && O.Konfigurator.StavIzolace == 2 && O.Konfigurator.IzolovatText == "Řez: vše", "Gen-UI 5: režim zvolený v rozbalovátku přepíše tlačítko (další klik = vše)");
+        await CekejRez(() => O.Konfigurator.PrepniIzolaci());
+        Je(O.Rez.Rezim == RezimRezuDto.Vse && O.Rez.RezimVolba == 0 && O.Konfigurator.StavIzolace == 0, "Gen-UI 5: další klik vrátí vše; všechna tři místa mají stejný stav");
+        await Snimek("07b-m3-izolace-synchronni.png");
 
         // úsečka dvěma kliky na náhled
         n = J.PosledniNahled!;

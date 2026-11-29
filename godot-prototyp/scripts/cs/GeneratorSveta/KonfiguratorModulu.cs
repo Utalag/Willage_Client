@@ -115,6 +115,11 @@ public partial class KonfiguratorModulu : VBoxContainer
         _izolovat.Disabled = modul is not ("M1" or "M2" or "M3" or "M4" or "M5" or "M6");
     }
 
+    /// <summary>Gen-UI 5: stav izolace změnil uživatel jinde (rozbalovátko vrstev, režim řezu) – jen přepíše tlačítko, signál nevysílá.</summary>
+    public void PrevezmiIzolaci(int stav) { if (stav != StavIzolace) NastavTlacitkoIzolace(Modul, stav); }
+
+    public string IzolovatText => _izolovat.Text;
+
     /// <summary>Přepne izolaci (M1/M2/M4/M5 zap/vyp, M3 a M6 cyklus 0 → 1 → 2) a vyšle IzolaceZmenena.</summary>
     public void PrepniIzolaci()
     {
