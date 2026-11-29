@@ -64,9 +64,11 @@ public sealed class SvetFn
         return h;
     }
 
-    private double Smin(double h)
+    private double Smin(double h) => Smin(h, StropPovrchuM, Hladkost);
+
+    /// <summary>Měkký strop povrchu: min(h, c) − k·ln(1 + e^(−|h − c|/k)). Veřejné, aby ho znal i referenční řez sopky v UI (Gen-UI 10) – stejný vzorec, ne kopie.</summary>
+    public static double Smin(double h, double c, double k)
     {
-        double c = StropPovrchuM, k = Hladkost;
         double m = Gd.Minf(h, c);
         return m - k * Math.Log(1.0 + Math.Exp(-Math.Abs(h - c) / k));
     }

@@ -29,7 +29,9 @@ public static class TestyPopisy
         var klima = tab.Parametr("ParametrySveta.Klima")!; var volby = parametry.First(x => x.e.Parametr.Id == "ParametrySveta.Klima").e.Parametr.Volby!;
         T.Je(klima.Volby.Select(v => v.Hodnota).SequenceEqual(volby) && klima.Volby.All(v => v.Nazev != "" && v.Popis.Length > 15), $"volby typu planety ({string.Join(", ", volby)}) mají název a popis");
         int kp = tab.Pocet("parametr", "k-overeni", Dalsi), kg = tab.Pocet("skupina", "k-overeni", Dalsi), np = tab.Pocet("parametr", "navrh", Dalsi);
-        T.Je(kp > 0 && np > 0 && tab.Pocet("parametr", null, Dalsi) == kp + np && tab.Pocet("parametr", "schvaleno", Dalsi) == 0, $"M1–M6 jsou návrh: {np} parametrů návrh z kódu, {kp} parametrů a {kg} skupin „k ověření“ (Jan schválí po blocích)");
+        var schv = tab.Radky.Where(r => r.Stav == "schvaleno" && r.Modul != "M0").ToList();
+        T.Je(kp > 0 && np > 0 && tab.Pocet("parametr", null, Dalsi) == kp + np + 14 && schv.Count == 15 && schv.All(r => r.Modul == "M1" && r.Skupina == "Sopky") && schv.Count(r => r.Typ == "parametr") == 14, $"M1–M6: schválen jen blok Sopky (karta + 14 parametrů, Jan 29. 11. 23:39), ostatní návrh: {np} parametrů návrh z kódu, {kp} parametrů a {kg} skupin „k ověření“");
+        TestySopkaRez.Spust();
         T.Je(new InfoParametru("A.VseKrok06", "n", "p", "k-overeni", new List<VolbaPopis>()).Podpis == "vsekrok06 · k ověření" && tab.Parametr("Neexistuje") is null, "štítek neschváleného popisu a chybějící parametr");
         foreach (var (spatne, proc) in new[] { ("a;b\nx", "špatná hlavička"), (string.Join(';', TabulkaPopisu.Sloupce) + "\nparametr;M0;x", "krátký řádek"), (string.Join(';', TabulkaPopisu.Sloupce) + "\nzvire;;;;;;;navrh;", "neznámý typ"), (string.Join(';', TabulkaPopisu.Sloupce) + "\nparametr;;;;;;;hotovo;", "neznámý stav") })
         { try { TabulkaPopisu.Parsuj(spatne); T.Je(false, "chyba: " + proc); } catch (FormatException) { T.Je(true, "chybný vstup je chyba: " + proc); } }
