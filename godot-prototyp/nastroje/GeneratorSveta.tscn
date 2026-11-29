@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://scripts/cs/GeneratorSveta/ProfilRezu.cs" id="13"]
 [ext_resource type="Script" path="res://scripts/cs/GeneratorSveta/BodyNahledu.cs" id="14"]
 [ext_resource type="Script" path="res://scripts/cs/GeneratorSveta/TabulkaPasem.cs" id="15"]
+[ext_resource type="Script" path="res://scripts/cs/GeneratorSveta/SeedPlanety.cs" id="16"]
 
 [node name="GeneratorSveta" type="Control"]
 layout_mode = 3
@@ -60,6 +61,15 @@ size_flags_horizontal = 3
 text = "planeta: …"
 clip_text = true
 
+[node name="SeedPopisek" type="Label" parent="Svislo/HorniLista"]
+layout_mode = 2
+text = "seed"
+
+[node name="Seed" type="SpinBox" parent="Svislo/HorniLista"]
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+script = ExtResource("16")
+
 [node name="PrepocitatVse" type="Button" parent="Svislo/HorniLista"]
 layout_mode = 2
 text = "Přepočítat vše"
@@ -79,16 +89,40 @@ text = "Potvrdit planetu"
 
 [node name="Ulozit" type="Button" parent="Svislo/HorniLista"]
 layout_mode = 2
-text = "Uložit WPLN"
+tooltip_text = "Uloží planetu do souboru WPLN (dialog)."
+text = "Uložit jako…"
 
 [node name="Nacti" type="Button" parent="Svislo/HorniLista"]
 layout_mode = 2
-text = "Načíst WPLN"
+tooltip_text = "Načte planetu ze souboru WPLN (dialog)."
+text = "Načíst…"
 
 [node name="Cesta" type="LineEdit" parent="Svislo/HorniLista"]
-custom_minimum_size = Vector2(220, 0)
+custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
+tooltip_text = "Soubor planety (WPLN), do kterého se ukládá „Potvrdit planetu“. Mění se přes „Uložit jako…“ a „Načíst…“."
 text = "user://planeta.wpln"
+editable = false
+
+[node name="DialogUlozit" type="FileDialog" parent="Svislo/HorniLista"]
+title = "Uložit planetu (WPLN)"
+size = Vector2i(820, 520)
+ok_button_text = "Uložit"
+mode_overrides_title = false
+file_mode = 4
+access = 2
+filters = PackedStringArray("*.wpln ; Soubor planety WPLN")
+use_native_dialog = false
+
+[node name="DialogNacist" type="FileDialog" parent="Svislo/HorniLista"]
+title = "Načíst planetu (WPLN)"
+size = Vector2i(820, 520)
+ok_button_text = "Načíst"
+mode_overrides_title = false
+file_mode = 0
+access = 2
+filters = PackedStringArray("*.wpln ; Soubor planety WPLN")
+use_native_dialog = false
 
 [node name="Hlavni" type="HSplitContainer" parent="Svislo"]
 layout_mode = 2

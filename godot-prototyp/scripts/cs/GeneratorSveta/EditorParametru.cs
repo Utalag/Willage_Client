@@ -88,6 +88,13 @@ public partial class EditorParametru : HBoxContainer
         Zamkni(p.Zamceny, p.DuvodZamceni);
     }
 
+    /// <summary>Gen-UI 2: hodnota změněná jinde (seed v liště, načtení WPLN) – editor se přestaví s novou hodnotou, bez odeslání.</summary>
+    public void NastavHodnotu(string json)
+    {
+        if (Popis is null || json == PosledniOdeslany) return;
+        Nastav(Popis with { Parametr = Popis.Parametr with { Hodnota = json } });
+    }
+
     void Zamkni(bool z, string duvod)
     {
         switch (Prvek)

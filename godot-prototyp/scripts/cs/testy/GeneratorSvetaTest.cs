@@ -128,11 +128,32 @@ public partial class GeneratorSvetaTest : Node
         Je(GetTree().GetNodesInGroup("zastupne").Count == 0 && konf.GetNodeOrNull("Akce/UlozitSadu") is null, "v okně nejsou zástupné panely ani tlačítko Uložit sadu");
         await Snimek("03-okno-m8-nehotovy.png");
 
+        // 7b. seed v horní liště (Gen-UI 2)
+        { int pred = konf.Postaveni; seznam.Vyber("M0"); await Cekej(() => konf.Postaveni > pred); }
+        var seed = okno.Lista.Seed;
+        Je((long)seed.Value == 49 && konf.Editor(SeedPlanety.IdParametru)!.HodnotaJson() == "49", "seed v liště = 49 = editor M0");
+        var zs = ToSignal(j, WillageJadro.SignalName.ParametrZmenen);
+        seed.Value = 50;   // jako zadání uživatelem (ValueChanged)
+        var zz = await zs;
+        Je(zz[0].AsString() == SeedPlanety.IdParametru && zz[1].AsBool() && zz[3].AsStringArray().Contains("M0") && zz[3].AsStringArray().Contains("M7"), $"seed 50: přijato, neplatné {string.Join(",", zz[3].AsStringArray())}");
+        await Cekej(() => konf.Editor(SeedPlanety.IdParametru)!.HodnotaJson() == "50" && j.PosledniInfo?.Seed == 50, 600);
+        Je(konf.Editor(SeedPlanety.IdParametru)!.HodnotaJson() == "50" && j.PosledniInfo?.Seed == 50, "editor M0 sleduje seed z lišty, PlanetaInfo.Seed = 50");
+        zs = ToSignal(j, WillageJadro.SignalName.ParametrZmenen);
+        konf.Editor(SeedPlanety.IdParametru)!.ZadejJakoUzivatel(49);   // zpět přes editor M0
+        await zs;
+        await Cekej(() => (long)seed.Value == 49 && j.PosledniInfo?.Seed == 49, 600);
+        Je((long)seed.Value == 49 && j.PosledniInfo?.Seed == 49, "seed v liště sleduje editor M0 (zpět na 49)");
+        await Snimek("06-seed-lista.png");
+
         // 8. uložení a potvrzení
         string wpln = "/tmp/g5test/planeta.wpln"; System.IO.Directory.CreateDirectory("/tmp/g5test");
-        okno.Lista.Cesta.Text = wpln;
         if (System.IO.File.Exists(wpln)) System.IO.File.Delete(wpln);
-        okno.Lista.GetNode<Button>("Ulozit").EmitSignal(BaseButton.SignalName.Pressed);
+        okno.Lista.GetNode<Button>("Ulozit").EmitSignal(BaseButton.SignalName.Pressed);   // otevře dialog Uložit
+        await Cekej(() => okno.Lista.DialogUlozit.Visible, 120);
+        Je(okno.Lista.DialogUlozit.Visible && okno.Lista.DialogUlozit.FileMode == FileDialog.FileModeEnum.SaveFile && okno.Lista.DialogNacist.FileMode == FileDialog.FileModeEnum.OpenFile, "Uložit jako…: otevře se FileDialog (uložit), Načíst… má dialog (otevřít)");
+        await Snimek("05-dialog-ulozit.png");
+        okno.Lista.DialogUlozit.Hide();
+        okno.Lista.DialogUlozit.EmitSignal(FileDialog.SignalName.FileSelected, "/tmp/g5test/planeta");   // výběr v dialogu bez přípony
         await Cekej(() => System.IO.File.Exists(wpln), 600);
         Je(System.IO.File.Exists(wpln), "Uložit WPLN: soubor existuje");
         { int pred = konf.Postaveni; seznam.Vyber("M5"); await Cekej(() => konf.Postaveni > pred); }

@@ -55,6 +55,7 @@ public partial class KonfiguratorModulu : VBoxContainer
             if (id == "*") { if (Modul != "") j.Parametry(Modul); _stav.Text = "výchozí hodnoty všech modulů, neplatné: " + string.Join(", ", neplatne); return; }
             if (!_editory.TryGetValue(id, out var e)) return;
             e.Oznac(prijato, duvod);
+            if (prijato && j.ParametryDto(Modul).FirstOrDefault(p => p.Id == id) is { } dto) e.NastavHodnotu(dto.Hodnota);   // změna odjinud (seed v liště)
             _stav.Text = prijato ? $"{id}: neplatné {(neplatne.Length == 0 ? "nic" : string.Join(", ", neplatne))}" : $"{id} odmítnuto: {duvod}";
         };
         j.PlanetaInfo += i => { bool p = (bool)i["Potvrzena"]; if (p != _potvrzena) { _potvrzena = p; if (Modul != "") Postav(j.ParametryDto(Modul)); } };
