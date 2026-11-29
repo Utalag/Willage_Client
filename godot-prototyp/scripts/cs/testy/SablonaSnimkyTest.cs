@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using Willage.Gen.Api.Ilustrace;
 using WillagePrototyp.Jadro;
 using WillagePrototyp.OknoGeneratoru;
 using WillagePrototyp.Ui;
@@ -23,8 +24,8 @@ public partial class SablonaSnimkyTest : Node
     {
         if (_snimky == "" || !Renderer) return;
         for (int i = 0; i < 6; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-        System.IO.Directory.CreateDirectory(_snimky);
-        GetViewport().GetTexture().GetImage().SavePng(System.IO.Path.Combine(_snimky, jmeno)); GD.Print($"  snímek {jmeno}");
+        var cil = System.IO.Path.Combine(_snimky, jmeno); System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(cil)!);
+        GetViewport().GetTexture().GetImage().SavePng(cil); GD.Print($"  snímek {jmeno}");
     }
 
     public override async void _Ready()
@@ -54,7 +55,38 @@ public partial class SablonaSnimkyTest : Node
             var sp = O.GetNode<PanelStatistika>("%SouhrnParametru");
             Je(zast ? !sp.Visible : sp.Visible && sp.PocetRadku >= 3 && sp.NadpisText.Contains(m), $"{m}: souhrn parametrů {(zast ? "skrytý" : sp.PocetRadku + " řádků")}");
             await Snimek($"modul-{m}.png");
+            if (zast) continue;
+            // Gen-UI 9: každá skupina má statický obrázek; skupiny se živým pohledem navíc rozbalitelný referenční kus
+            var ks = O.Konfigurator.Skupiny; var tab = KatalogIlustraciUi.Tabulka;
+            Je(ks.All(g => g.Ilustrace.Texture is not null && g.Ilustrace.Texture.GetWidth() >= 300 && g.IlustraceCesta == tab.First(z => z.Modul == m && z.Skupina == g.Nazev).Obrazek && g.Znacka.Visible), $"{m}: všech {ks.Count} skupin má statický obrázek (PNG z tabulky) a štítek placeholderu");
+            Je(ks.All(g => g.MaVyrez == tab.First(z => z.Modul == m && z.Skupina == g.Nazev).JeZive && !g.ZiveRozbaleno && !g.Vyrez.Visible && g.ZiveTlacitko.Visible == g.MaVyrez), $"{m}: živý pohled mají {ks.Count(g => g.MaVyrez)} skupin, ve výchozím stavu sbalený");
+            foreach (var g in ks.Where(g => g.MaVyrez))
+            {
+                foreach (var o in ks) o.Zobraz(o == g);
+                for (int i = 0; i < 20; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                string slug = Willage.Gen.Api.Konfigurator.IlustraceSkupin.Slug(g.Nazev);
+                await Snimek($"skupiny/{m}-{slug}-sbaleno.png");
+                g.Ilustrace.EmitSignal(Control.SignalName.GuiInput, new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true });
+                for (int i = 0; i < 20; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                Je(g.ZiveRozbaleno && g.Vyrez.Visible && g.Vyrez.ObrazekPred.Texture is not null && g.Vyrez.ObrazekPo.Texture is not null && g.Vyrez.PopisekText.Length > 15, $"{m}/{g.Nazev}: klik na obrázek rozbalí živý pohled ({g.Vyrez.Zaznam!.Pohled})");
+                await Snimek($"skupiny/{m}-{slug}-rozbaleno.png");
+                g.PrepniZive(); Je(!g.ZiveRozbaleno && !g.Vyrez.Visible, $"{m}/{g.Nazev}: druhý klik živý pohled sbalí");
+            }
+            for (int i = 0; i < ks.Count; i++) ks[i].Zobraz(i == 0);
         }
+        // Gen-UI 9: výřez je živý – změna parametru uživatelem přepočítá pravý výřez, levý (výchozí) zůstane
+        O.Seznam.Vyber("M2"); await Cekej(() => O.Konfigurator.Modul == "M2" && O.Konfigurator.Postaveni > 0, 300);
+        for (int i = 0; i < 20; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        var more = O.Konfigurator.Skupiny.First(g => g.Nazev == "Moře"); more.Zobraz(true); more.NastavZive(true);
+        var pred = more.Vyrez.Pred!; int moreVychozi = more.Vyrez.Po!.PocetMore(); int prepoctu = more.Vyrez.Prepoctu;
+        var ed = O.Konfigurator.Editor("ParametrySveta.HladinaMoreM")!;
+        double puvodni = ((SpinBox)ed.Prvek!).Value; ed.ZadejJakoUzivatel(puvodni + 25);
+        await Cekej(() => more.Vyrez.Prepoctu > prepoctu, 120);
+        Je(more.Vyrez.Prepoctu > prepoctu && more.Vyrez.Po!.PocetMore() > moreVychozi && more.Vyrez.Pred == pred, $"Moře: vyšší hladina → víc moře ve výřezu „aktuální“ ({moreVychozi} → {more.Vyrez.Po!.PocetMore()} buněk), levý výchozí zůstal");
+        Je(more.Vyrez.ObrazekPo.Texture is not null && !more.Vyrez.Pred!.Shoduje(more.Vyrez.Po!), "pravý výřez se liší od levého");
+        await Snimek("skupiny/M2-more-zmena-hladiny-rozbaleno.png");
+        ed.ZadejJakoUzivatel(puvodni); await Cekej(() => more.Vyrez.Po!.Shoduje(more.Vyrez.Pred!), 120);
+        Je(more.Vyrez.Po!.Shoduje(more.Vyrez.Pred!), "vrácení hodnoty vrátí oba výřezy do shody");
         // M0: přepnutí na plochou mapu
         O.Seznam.Vyber("M0"); await Cekej(() => O.Nahled.Modul == "M0", 120);
         O.Nahled.Zobraz3D(false); for (int i = 0; i < 60; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);

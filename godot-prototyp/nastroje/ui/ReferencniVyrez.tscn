@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/cs/Ui/ReferencniVyrez.cs" id="1"]
+
+[node name="ReferencniVyrez" type="VBoxContainer"]
+script = ExtResource("1")
+
+[node name="Radek" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Pred" type="VBoxContainer" parent="Radek"]
+layout_mode = 2
+
+[node name="Obrazek" type="TextureRect" parent="Radek/Pred"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Stitek" type="Label" parent="Radek/Pred"]
+layout_mode = 2
+theme_type_variation = &"Tlumeny"
+text = "výchozí"
+horizontal_alignment = 1
+
+[node name="Sipka" type="Label" parent="Radek"]
+layout_mode = 2
+size_flags_vertical = 0
+theme_type_variation = &"Tlumeny"
+text = "→"
+
+[node name="Po" type="VBoxContainer" parent="Radek"]
+layout_mode = 2
+
+[node name="Obrazek" type="TextureRect" parent="Radek/Po"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Stitek" type="Label" parent="Radek/Po"]
+layout_mode = 2
+theme_type_variation = &"Tlumeny"
+text = "aktuální"
+horizontal_alignment = 1
+
+[node name="Popisek" type="Label" parent="."]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_type_variation = &"Tlumeny"
+autowrap_mode = 3

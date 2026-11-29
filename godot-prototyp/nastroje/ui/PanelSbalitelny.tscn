@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/cs/Ui/PanelSbalitelny.cs" id="1"]
+[ext_resource type="PackedScene" path="res://nastroje/ui/ReferencniVyrez.tscn" id="2"]
 
 [node name="PanelSbalitelny" type="PanelContainer"]
 script = ExtResource("1")
@@ -16,12 +17,33 @@ alignment = 0
 [node name="Obsah" type="HBoxContainer" parent="Karta"]
 layout_mode = 2
 
-[node name="Ilustrace" type="TextureRect" parent="Karta/Obsah"]
-custom_minimum_size = Vector2(150, 100)
+[node name="Uvod" type="VBoxContainer" parent="Karta/Obsah"]
+custom_minimum_size = Vector2(216, 0)
 layout_mode = 2
 size_flags_vertical = 0
+
+[node name="Ilustrace" type="TextureRect" parent="Karta/Obsah/Uvod"]
+custom_minimum_size = Vector2(216, 121)
+layout_mode = 2
 expand_mode = 1
-stretch_mode = 5
+stretch_mode = 6
+
+[node name="Znacka" type="Label" parent="Karta/Obsah/Uvod"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"Tlumeny"
+theme_override_font_sizes/font_size = 10
+horizontal_alignment = 1
+
+[node name="Zive" type="Button" parent="Karta/Obsah/Uvod"]
+visible = false
+layout_mode = 2
+flat = true
+alignment = 0
+
+[node name="Vyrez" parent="Karta/Obsah/Uvod" instance=ExtResource("2")]
+visible = false
+layout_mode = 2
 
 [node name="Telo" type="VBoxContainer" parent="Karta/Obsah"]
 layout_mode = 2

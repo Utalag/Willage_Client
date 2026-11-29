@@ -184,11 +184,11 @@ public partial class KonfiguratorModulu : VBoxContainer
             {
                 if (maxy.Contains(ei)) continue;   // max je v řádku Rozsah u svého minima
                 var pe = s.Editory[ei];
-                var e = NovyEditor(pe, j);
+                var e = NovyEditor(pe, j); sk.PripojEditor(e);
                 if (dvojice.Any(d => d.min == ei))
                 {
                     var pm = s.Editory[dvojice.First(d => d.min == ei).max];
-                    var em = NovyEditor(pm, j);
+                    var em = NovyEditor(pm, j); sk.PripojEditor(em);
                     var rz = new RozsahParametru { Name = "R_" + pe.Parametr.Id.Replace('.', '_') };
                     sk.Radky.AddChild(rz); rz.Nastav(DvojiceParametru.PopisekRozsahu(pe), e, em);
                     _rozsahy.Add(rz);

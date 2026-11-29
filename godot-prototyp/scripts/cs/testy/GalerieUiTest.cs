@@ -42,6 +42,18 @@ public partial class GalerieUiTest : Node
             GetViewport().GetTexture().GetImage().SavePng(System.IO.Path.Combine(snimky, "knihovna-ui-galerie.png"));
             GD.Print("  snímek knihovna-ui-galerie.png");
         }
+        // Gen-UI 9: galerie ilustrací skupin (statický obrázek + rozbalitelný živý pohled)
+        g.QueueFree();
+        var gi = GD.Load<PackedScene>("res://nastroje/ui/GalerieIlustraci.tscn").Instantiate<GalerieIlustraci>(); AddChild(gi);
+        for (int i = 0; i < 40; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        Je(gi.Panelu == 3 && gi.Receptu == Willage.Gen.Api.Ilustrace.KatalogVyrezu.Recepty.Count && gi.Obrazku == 35, $"galerie ilustrací: {gi.Panelu} panely, {gi.Receptu} receptů živého pohledu, {gi.Obrazku} statických obrázků");
+        Je(gi.PanelSbaleny is { MaVyrez: true, ZiveRozbaleno: false } sb && !sb.Vyrez.Visible && sb.Ilustrace.Texture is not null && gi.PanelRozbaleny is { ZiveRozbaleno: true } rb && rb.Vyrez.Visible && rb.Vyrez.Po is not null, "panel: sbalený = jen obrázek, rozbalený = i živý pohled");
+        if (renderer && snimky != "")
+        {
+            for (int i = 0; i < 6; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            GetViewport().GetTexture().GetImage().SavePng(System.IO.Path.Combine(snimky, "galerie-ilustraci.png"));
+            GD.Print("  snímek galerie-ilustraci.png");
+        }
         GD.Print($"\nOK {_ok}, CHYB {_chyb}");
         GetTree().Quit(_chyb == 0 ? 0 : 1);
     }
