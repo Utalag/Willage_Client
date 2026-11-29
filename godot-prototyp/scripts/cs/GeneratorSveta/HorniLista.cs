@@ -1,3 +1,4 @@
+using WillagePrototyp.Ui;
 using Godot;
 using WillagePrototyp.Jadro;
 
@@ -9,12 +10,16 @@ namespace WillagePrototyp.OknoGeneratoru;
 /// a DialogNacist ve scéně). Tlačítka a dialogy jsou ve scéně, tady jen napojení na jádro.
 /// </summary>
 [GlobalClass]
-public partial class HorniLista : HBoxContainer
+public partial class HorniLista : HFlowContainer
 {
     /// <summary>Načtení WPLN zařazeno do fronty (okno pak obnoví seznam a konfigurátor).</summary>
     [Signal] public delegate void NacitaniPlanetyEventHandler();
     public const string PriponaWpln = ".wpln";
     public Label Info { get; private set; } = null!;
+    /// <summary>Gen-UI 8: verze generátoru a odznak stavu planety (červený nepotvrzená / zelený potvrzená).</summary>
+    public Label Verze { get; private set; } = null!;
+    public PanelContainer Odznak { get; private set; } = null!;
+    public Label OdznakText => Odznak.GetNode<Label>("Text");
     public LineEdit Cesta { get; private set; } = null!;
     public SeedPlanety Seed { get; private set; } = null!;
     public FileDialog DialogUlozit { get; private set; } = null!;
@@ -22,7 +27,7 @@ public partial class HorniLista : HBoxContainer
 
     public override void _Ready()
     {
-        Info = GetNode<Label>("Info"); Cesta = GetNode<LineEdit>("Cesta"); Seed = GetNode<SeedPlanety>("Seed");
+        Info = GetNode<Label>("Info"); Verze = GetNode<Label>("Verze"); Odznak = GetNode<PanelContainer>("Odznak"); Cesta = GetNode<LineEdit>("Cesta"); Seed = GetNode<SeedPlanety>("Seed");
         DialogUlozit = GetNode<FileDialog>("DialogUlozit"); DialogNacist = GetNode<FileDialog>("DialogNacist");
         var j = WillageJadro.Instance; if (j is null) { Info.Text = "jádro chybí"; return; }
         GetNode<Button>("PrepocitatVse").Pressed += () => j.Generuj();
@@ -37,6 +42,10 @@ public partial class HorniLista : HBoxContainer
         {
             string otisk = (string)i["OtiskPlanety"];
             Info.Text = $"{i["GenVer"]} · otisk {(otisk.Length > 12 ? otisk[..12] : otisk)} · {((bool)i["Potvrzena"] ? "POTVRZENÁ" : "nepotvrzená")} · {i["Kompatibilita"]}";
+            bool potv = (bool)i["Potvrzena"];
+            Verze.Text = "Verze: " + i["GenVer"];
+            Odznak.ThemeTypeVariation = potv ? "OdznakZeleny" : "OdznakCerveny";
+            OdznakText.Text = potv ? "POTVRZENÁ PLANETA" : "NEPOTVRZENÁ PLANETA";
             GetNode<Button>("Potvrdit").Disabled = (bool)i["Potvrzena"];
             GetNode<Button>("VychoziVse").Disabled = (bool)i["Potvrzena"];
         };

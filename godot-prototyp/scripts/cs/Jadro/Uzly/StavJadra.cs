@@ -20,6 +20,7 @@ public partial class StavJadra : Label
     public override void _Process(double delta)
     {
         var j = WillageJadro.Instance; if (j is null) return;
-        Text = $"fronta {j.Cekajicich}, běží {j.Bezi ?? "-"}, poslední: {_posledni}";
+        Text = j.Bezi is null && j.Cekajicich == 0 ? "Jádro: připraveno" : $"Jádro: počítá {j.Bezi ?? "-"} (ve frontě {j.Cekajicich})";
+        TooltipText = $"fronta {j.Cekajicich}, běží {j.Bezi ?? "-"}, poslední: {_posledni}";
     }
 }

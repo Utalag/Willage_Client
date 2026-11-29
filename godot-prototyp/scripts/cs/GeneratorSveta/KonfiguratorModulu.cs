@@ -1,3 +1,4 @@
+using WillagePrototyp.Ui;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -28,6 +29,7 @@ public partial class KonfiguratorModulu : VBoxContainer
     bool _potvrzena;
     readonly Dictionary<string, EditorParametru> _editory = new();
     readonly List<SkupinaParametru> _skupiny = new();
+    readonly List<RozsahParametru> _rozsahy = new();
     /// <summary>Gen-UI 3: sbalení skupin pamatované za běhu okna (klíč „M4/Koryto“); bez záznamu je rozbalená jen první skupina modulu.</summary>
     readonly Dictionary<string, bool> _rozbaleno = new();
     HledaniLista _hledani = null!;
@@ -43,7 +45,18 @@ public partial class KonfiguratorModulu : VBoxContainer
     public HledaniLista Hledani => _hledani;
     public int ViditelnychEditoru => _editory.Values.Count(e => e.IsVisibleInTree());
 
-    Label _nadpis = null!, _stav = null!;
+    static readonly PackedScene _scenaSkupiny = GD.Load<PackedScene>("res://nastroje/ui/SkupinaParametru.tscn");
+    Label _nadpis = null!, _stav = null!, _popisModulu = null!;
+    TextureRect _ikona = null!;
+    StavovyStitek _stitek = null!;
+    /// <summary>Gen-UI 8: štítek stavu modulu v hlavičce (SPOČÍTÁNO / PROBÍHÁ / CHYBA / NEAKTIVNÍ).</summary>
+    public StavovyStitek Stitek => _stitek;
+    void ObnovStitek()
+    {
+        var m = WillageJadro.Instance?.PosledniModuly.FirstOrDefault(x => x.Id == Modul);
+        if (m is not null) _stitek.Nastav(m.Stav == Willage.Gen.Api.Dto.StavModuluDto.Ceka && WillageJadro.Instance?.Bezi is not null ? "Bezi" : m.Stav.ToString());
+    }
+    Button _ulozitSadu = null!;
     VBoxContainer _parametry = null!;
     Label _nehotovy = null!;
     Button _prepocitat = null!, _vychozi = null!, _izolovat = null!;
@@ -54,7 +67,8 @@ public partial class KonfiguratorModulu : VBoxContainer
 
     public override void _Ready()
     {
-        _nadpis = GetNode<Label>("Nadpis"); _stav = GetNode<Label>("Stav");
+        _nadpis = GetNode<Label>("%Nadpis"); _popisModulu = GetNode<Label>("%Popis"); _ikona = GetNode<TextureRect>("%Ikona"); _stitek = GetNode<StavovyStitek>("%Stitek");
+        _stav = GetNode<Label>("Stav"); _ulozitSadu = GetNode<Button>("Akce/UlozitSadu");
         _parametry = GetNode<VBoxContainer>("Svitek/Parametry"); _nehotovy = GetNode<Label>("Nehotovy");
         _prepocitat = GetNode<Button>("Akce/Prepocitat"); _vychozi = GetNode<Button>("Akce/Vychozi");
         _izolovat = GetNode<Button>("Akce/Izolovat");
@@ -67,6 +81,9 @@ public partial class KonfiguratorModulu : VBoxContainer
         _hledani.RozbalitVse += () => NastavVsechnySkupiny(true);
         _nehotovy.Visible = false;
         var j = WillageJadro.Instance; if (j is null) { _stav.Text = "jádro chybí (autoload WillageJadro)"; return; }
+        j.ModulySeznam += _ => ObnovStitek();
+        j.ModulHotov += (_, _, _, _) => ObnovStitek();
+        j.PraceSelhala += (_, _, _) => { if (Modul != "") _stitek.Nastav("Chyba"); };
         _prepocitat.Pressed += () => { j.Generuj(); _stav.Text = $"přepočet {Modul} a závislých: {string.Join(", ", Konfigurator.Zavisle(j.PosledniModuly, Modul))} (neplatné moduly, ostatní z paměti)"; };
         _vychozi.Pressed += VychoziModulu;
         j.ParametryModulu += (m, _) => { if (m == Modul) Postav(j.ParametryDto(m)); };
@@ -88,10 +105,13 @@ public partial class KonfiguratorModulu : VBoxContainer
         var j = WillageJadro.Instance; if (j is null) return;
         Modul = modul; _dotaz = ""; _hledani.Vymaz(); _napPanel.Visible = false;
         var m = j.PosledniModuly.FirstOrDefault(x => x.Id == modul);
-        _nadpis.Text = m is null ? modul : $"{m.Id} · {m.Nazev}  (verze {m.Verze}, závisí na {(m.Zavislosti.Count == 0 ? "–" : string.Join(", ", m.Zavislosti))})";
+        _nadpis.Text = m is null ? modul : $"{m.Id} · {m.Nazev}";
+        _popisModulu.Text = PopisModulu.Pro(modul).Popis;
+        _ikona.Texture = ObrazkySablony.IkonaModulu(modul); ObnovStitek();
         bool zast = m?.Zastupny ?? false;
         NastavTlacitkoIzolace(modul, 0);
         _nehotovy.Visible = zast; GetNode<Control>("Svitek").Visible = !zast; _hledani.Visible = !zast;
+        _ulozitSadu.Disabled = true;
         _prepocitat.Disabled = zast; _vychozi.Disabled = zast;
         if (zast) { Vycisti(); _nadpis.TooltipText = NapovedaParametru.Modul(m!, new string[0], 0, 0); _nehotovy.Text = $"Modul {m!.Id} zatím není hotový (fáze 3 plánu 05), ve výpočtu jen propouští data."; _stav.Text = m.Popis ?? ""; Postaveni++; EmitSignal(SignalName.Postaven, modul, 0); return; }
         j.Parametry(modul);
@@ -132,7 +152,17 @@ public partial class KonfiguratorModulu : VBoxContainer
     void Vycisti()
     {
         foreach (var c in _parametry.GetChildren()) { _parametry.RemoveChild(c); c.QueueFree(); }
-        _editory.Clear(); _skupiny.Clear();
+        _editory.Clear(); _skupiny.Clear(); _rozsahy.Clear();
+    }
+
+    EditorParametru NovyEditor(PopisEditoru pe, WillageJadro j)
+    {
+        var e = new EditorParametru();
+        e.Nastav(pe);
+        e.Zmena += (id, json) => j.Nastav(id, json);
+        e.Napoveda += UkazNapovedu;
+        _editory[pe.Parametr.Id] = e;
+        return e;
     }
 
     void Postav(IReadOnlyList<ParametrDto> par)
@@ -144,17 +174,26 @@ public partial class KonfiguratorModulu : VBoxContainer
         {
             var s = Popis.Skupiny[si];
             string klic = Modul + "/" + s.Nazev;
-            var sk = new SkupinaParametru();
+            var sk = _scenaSkupiny.Instantiate<SkupinaParametru>();
             _parametry.AddChild(sk); sk.Nastav(s.Nazev, s.Editory.Count, _rozbaleno.TryGetValue(klic, out var r) ? r : si == 0, Modul, s);
             sk.Prepnuto += (_, rozbaleno) => { if (_dotaz == "") _rozbaleno[klic] = rozbaleno; };
             _skupiny.Add(sk);
-            foreach (var pe in s.Editory)
+            var dvojice = DvojiceParametru.Najdi(s.Editory);
+            var maxy = dvojice.Select(d => d.max).ToHashSet();
+            for (int ei = 0; ei < s.Editory.Count; ei++)
             {
-                var e = new EditorParametru();
-                sk.Obsah.AddChild(e); e.Nastav(pe);
-                e.Zmena += (id, json) => j.Nastav(id, json);
-                e.Napoveda += UkazNapovedu;
-                _editory[pe.Parametr.Id] = e;
+                if (maxy.Contains(ei)) continue;   // max je v řádku Rozsah u svého minima
+                var pe = s.Editory[ei];
+                var e = NovyEditor(pe, j);
+                if (dvojice.Any(d => d.min == ei))
+                {
+                    var pm = s.Editory[dvojice.First(d => d.min == ei).max];
+                    var em = NovyEditor(pm, j);
+                    var rz = new RozsahParametru { Name = "R_" + pe.Parametr.Id.Replace('.', '_') };
+                    sk.Radky.AddChild(rz); rz.Nastav(DvojiceParametru.PopisekRozsahu(pe), e, em);
+                    _rozsahy.Add(rz);
+                }
+                else sk.Radky.AddChild(e);
             }
         }
         _vychozi.Disabled = _potvrzena;
@@ -190,6 +229,7 @@ public partial class KonfiguratorModulu : VBoxContainer
             sk.Zobraz(ids is null ? (_rozbaleno.TryGetValue(Modul + "/" + s.Nazev, out var r) ? r : i == 0) : shod > 0);
             sk.NastavShodu(shod);
         }
+        foreach (var rz in _rozsahy) rz.Visible = rz.Editory.Any(x => x.Visible);
         _hledani.NastavAkce(ids is null);
         _hledani.NastavPocet(ids is null ? "" : ids.Count == 0 ? $"nic nenalezeno (0 z {_editory.Count})" : $"{ids.Count} z {_editory.Count}");
     }

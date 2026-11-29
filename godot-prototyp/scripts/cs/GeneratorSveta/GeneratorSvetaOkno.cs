@@ -1,3 +1,5 @@
+using WillagePrototyp.Ui;
+using System.Linq;
 using Godot;
 using WillagePrototyp.Jadro;
 
@@ -23,6 +25,8 @@ public partial class GeneratorSvetaOkno : Control
     public HorniLista Lista { get; private set; } = null!;
     public Diagnostika Diagnostika { get; private set; } = null!;
     public PohledRezu Rez { get; private set; } = null!;
+    public PrubehVypoctu Prubeh { get; private set; } = null!;
+    public StavovyRadek Stavovy { get; private set; } = null!;
     public ZastaralostNahledu Zastaralost { get; private set; } = null!;
 
     public override void _Ready()
@@ -35,7 +39,19 @@ public partial class GeneratorSvetaOkno : Control
         Rez = GetNode<PohledRezu>("%PohledRezu");
         Zastaralost = GetNode<ZastaralostNahledu>("Zastaralost");
         Nahled.PripojZastaralost(Zastaralost); Rez.PripojZastaralost(Zastaralost);
-        Seznam.ModulVybran += id => { Konfigurator.Zobraz(id); Rez.NastavModul(id); Nahled.NastavModul(id); };
+        Stavovy = GetNode<StavovyRadek>("%StavovyRadek"); Prubeh = GetNode<PrubehVypoctu>("%Prubeh");
+        // Gen-UI 8: průběh výpočtu = podíl hotových modulů řetězu (bez zástupných), po dokončení planety 100 %
+        var hotove = new System.Collections.Generic.HashSet<string>();
+        void Procenta()
+        {
+            var vse = j.PosledniModuly.Where(m => !m.Zastupny).ToList(); if (vse.Count == 0) return;
+            int n = vse.Count(m => m.Stav is Willage.Gen.Api.Dto.StavModuluDto.Spocitano or Willage.Gen.Api.Dto.StavModuluDto.ZPameti || hotove.Contains(m.Id));
+            Prubeh.Nastav((double)n / vse.Count);
+        }
+        j.ModulySeznam += _ => Procenta();
+        j.ModulHotov += (id, _, st, _) => { if (st is "Spocitano" or "ZPameti") hotove.Add(id); Procenta(); };
+        j.PlanetaHotova += _ => { hotove.Clear(); Procenta(); };
+        Seznam.ModulVybran += id => { Stavovy.Zobraz(id); Retez.ZvyrazniModul(id); Konfigurator.Zobraz(id); Rez.NastavModul(id); Nahled.NastavModul(id); };
         // G-6 / G-7: úsečka z náhledu → řez; izolace z konfigurátoru → náhled (M1, M2, M4, M5, M6) nebo režim řezu (M3)
         Nahled.UseckaVybrana += (od, @do) => Rez.NastavUsecku(od, @do);
         Konfigurator.IzolaceZmenena += (m, st) => { if (m == "M3") Rez.NastavRezim(st); else Nahled.NastavIzolaci(st); };

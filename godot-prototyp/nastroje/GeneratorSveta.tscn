@@ -17,7 +17,20 @@
 [ext_resource type="Script" path="res://scripts/cs/GeneratorSveta/SeedPlanety.cs" id="16"]
 [ext_resource type="Script" path="res://scripts/cs/GeneratorSveta/HledaniLista.cs" id="17"]
 [ext_resource type="Script" path="res://scripts/cs/GeneratorSveta/ZastaralostNahledu.cs" id="18"]
+[ext_resource type="Script" path="res://scripts/cs/Ui/KartaPanel.cs" id="20"]
+[ext_resource type="Script" path="res://scripts/cs/Ui/SegmentovyPrepinac.cs" id="21"]
+[ext_resource type="Script" path="res://scripts/cs/GeneratorSveta/Sablona/StavovyRadek.cs" id="22"]
+[ext_resource type="Script" path="res://scripts/cs/Ui/TeckaStavu.cs" id="23"]
+[ext_resource type="Script" path="res://scripts/cs/Ui/StavovyStitek.cs" id="24"]
+[ext_resource type="Texture2D" path="res://nastroje/ilustrace/ikony/ui/prepocitat.png" id="i_Prepocitat"]
+[ext_resource type="Texture2D" path="res://nastroje/ilustrace/ikony/ui/vychozi.png" id="i_Vychozi"]
+[ext_resource type="Texture2D" path="res://nastroje/ilustrace/ikony/ui/izolovat.png" id="i_Izolovat"]
+[ext_resource type="Texture2D" path="res://nastroje/ilustrace/ikony/ui/ulozit.png" id="i_UlozitSadu"]
+[ext_resource type="Script" path="res://scripts/cs/Ui/Nahled3DTorus.cs" id="25"]
+[ext_resource type="Script" path="res://scripts/cs/Ui/AkcniTlacitka.cs" id="26"]
+[ext_resource type="Script" path="res://scripts/cs/Ui/PrubehVypoctu.cs" id="27"]
 [ext_resource type="Theme" path="res://nastroje/GeneratorSvetaTema.tres" id="19"]
+[ext_resource type="Texture2D" path="res://nastroje/ilustrace/ikony/m0.png" id="30"]
 
 [node name="GeneratorSveta" type="Control"]
 layout_mode = 3
@@ -45,73 +58,102 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 8.0
-offset_top = 6.0
-offset_right = -8.0
-offset_bottom = -6.0
 grow_horizontal = 2
 grow_vertical = 2
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = -8.0
+theme_override_constants/separation = 8
 
-[node name="HorniLista" type="HBoxContainer" parent="Svislo"]
+[node name="Horni" type="PanelContainer" parent="Svislo"]
+
+[node name="HorniLista" type="HFlowContainer" parent="Svislo/Horni"]
 unique_name_in_owner = true
 layout_mode = 2
 script = ExtResource("2")
+theme_override_constants/separation = 8
 
-[node name="Titulek" type="Label" parent="Svislo/HorniLista"]
+[node name="Logo" type="TextureRect" parent="Svislo/Horni/HorniLista"]
+custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Generátor světa"
+size_flags_vertical = 4
+texture = ExtResource("30")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Info" type="Label" parent="Svislo/HorniLista"]
+[node name="Titulek" type="Label" parent="Svislo/Horni/HorniLista"]
 layout_mode = 2
-size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "GENERÁTOR SVĚTA"
+
+[node name="Verze" type="Label" parent="Svislo/Horni/HorniLista"]
+layout_mode = 2
+theme_type_variation = &"Tlumeny"
+text = "Verze: …"
+
+[node name="Odznak" type="PanelContainer" parent="Svislo/Horni/HorniLista"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"OdznakCerveny"
+
+[node name="Text" type="Label" parent="Svislo/Horni/HorniLista/Odznak"]
+layout_mode = 2
+text = "PLANETA: …"
+
+[node name="Info" type="Label" parent="Svislo/Horni/HorniLista"]
+layout_mode = 2
+custom_minimum_size = Vector2(160, 0)
+theme_type_variation = &"Tlumeny"
+theme_override_font_sizes/font_size = 12
 text = "planeta: …"
 clip_text = true
 
-[node name="SeedPopisek" type="Label" parent="Svislo/HorniLista"]
+[node name="SeedPopisek" type="Label" parent="Svislo/Horni/HorniLista"]
 layout_mode = 2
-text = "seed"
+text = "Seed"
 
-[node name="Seed" type="SpinBox" parent="Svislo/HorniLista"]
+[node name="Seed" type="SpinBox" parent="Svislo/Horni/HorniLista"]
 custom_minimum_size = Vector2(130, 0)
 layout_mode = 2
 script = ExtResource("16")
 
-[node name="PrepocitatVse" type="Button" parent="Svislo/HorniLista"]
+[node name="PrepocitatVse" type="Button" parent="Svislo/Horni/HorniLista"]
 layout_mode = 2
+theme_type_variation = &"PrimarniTlacitko"
 text = "Přepočítat vše"
 
-[node name="Zrusit" type="Button" parent="Svislo/HorniLista"]
+[node name="Zrusit" type="Button" parent="Svislo/Horni/HorniLista"]
 layout_mode = 2
 text = "Zrušit"
 
-[node name="VychoziVse" type="Button" parent="Svislo/HorniLista"]
+[node name="VychoziVse" type="Button" parent="Svislo/Horni/HorniLista"]
 layout_mode = 2
 text = "Výchozí vše"
 
-[node name="Potvrdit" type="Button" parent="Svislo/HorniLista"]
+[node name="Potvrdit" type="Button" parent="Svislo/Horni/HorniLista"]
 layout_mode = 2
 tooltip_text = "Zamkne parametry a uloží WPLN (dál jen herní změny)."
 text = "Potvrdit planetu"
 
-[node name="Ulozit" type="Button" parent="Svislo/HorniLista"]
+[node name="Ulozit" type="Button" parent="Svislo/Horni/HorniLista"]
 layout_mode = 2
 tooltip_text = "Uloží planetu do souboru WPLN (dialog)."
-text = "Uložit jako…"
+text = "Uložit WPLN…"
 
-[node name="Nacti" type="Button" parent="Svislo/HorniLista"]
+[node name="Nacti" type="Button" parent="Svislo/Horni/HorniLista"]
 layout_mode = 2
 tooltip_text = "Načte planetu ze souboru WPLN (dialog)."
 text = "Načíst…"
 
-[node name="Cesta" type="LineEdit" parent="Svislo/HorniLista"]
-custom_minimum_size = Vector2(260, 0)
+[node name="Cesta" type="LineEdit" parent="Svislo/Horni/HorniLista"]
+custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
-tooltip_text = "Soubor planety (WPLN), do kterého se ukládá „Potvrdit planetu“. Mění se přes „Uložit jako…“ a „Načíst…“."
+tooltip_text = "Soubor planety (WPLN), do kterého se ukládá „Potvrdit planetu“. Mění se přes „Uložit WPLN…“ a „Načíst…“."
 text = "user://planeta.wpln"
 editable = false
 
-[node name="DialogUlozit" type="FileDialog" parent="Svislo/HorniLista"]
+[node name="DialogUlozit" type="FileDialog" parent="Svislo/Horni/HorniLista"]
 title = "Uložit planetu (WPLN)"
 size = Vector2i(820, 520)
 ok_button_text = "Uložit"
@@ -121,7 +163,7 @@ access = 2
 filters = PackedStringArray("*.wpln ; Soubor planety WPLN")
 use_native_dialog = false
 
-[node name="DialogNacist" type="FileDialog" parent="Svislo/HorniLista"]
+[node name="DialogNacist" type="FileDialog" parent="Svislo/Horni/HorniLista"]
 title = "Načíst planetu (WPLN)"
 size = Vector2i(820, 520)
 ok_button_text = "Načíst"
@@ -131,47 +173,102 @@ access = 2
 filters = PackedStringArray("*.wpln ; Soubor planety WPLN")
 use_native_dialog = false
 
-[node name="Hlavni" type="HSplitContainer" parent="Svislo"]
+[node name="Hlavni" type="HBoxContainer" parent="Svislo"]
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_constants/separation = 10
 
-[node name="SeznamModulu" type="ItemList" parent="Svislo/Hlavni"]
+[node name="KartaModulu" type="PanelContainer" parent="Svislo/Hlavni"]
+custom_minimum_size = Vector2(270, 0)
+layout_mode = 2
+script = ExtResource("20")
+Nadpis = "Moduly"
+
+[node name="SeznamModulu" type="VBoxContainer" parent="Svislo/Hlavni/KartaModulu"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(330, 0)
 layout_mode = 2
 script = ExtResource("3")
 
-[node name="Stred" type="HSplitContainer" parent="Svislo/Hlavni"]
+[node name="Stred" type="VBoxContainer" parent="Svislo/Hlavni"]
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.0
 
 [node name="KonfiguratorModulu" type="VBoxContainer" parent="Svislo/Hlavni/Stred"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_vertical = 3
 script = ExtResource("4")
 
-[node name="Nadpis" type="Label" parent="Svislo/Hlavni/Stred/KonfiguratorModulu"]
+[node name="HlavickaModulu" type="PanelContainer" parent="Svislo/Hlavni/Stred/KonfiguratorModulu"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "modul"
 
-[node name="Akce" type="HBoxContainer" parent="Svislo/Hlavni/Stred/KonfiguratorModulu"]
+[node name="Radek" type="HBoxContainer" parent="Svislo/Hlavni/Stred/KonfiguratorModulu/HlavickaModulu"]
 layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Ikona" type="TextureRect" parent="Svislo/Hlavni/Stred/KonfiguratorModulu/HlavickaModulu/Radek"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="VBoxContainer" parent="Svislo/Hlavni/Stred/KonfiguratorModulu/HlavickaModulu/Radek"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+
+[node name="Nadpis" type="Label" parent="Svislo/Hlavni/Stred/KonfiguratorModulu/HlavickaModulu/Radek/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "modul"
+mouse_filter = 0
+
+[node name="Popis" type="Label" parent="Svislo/Hlavni/Stred/KonfiguratorModulu/HlavickaModulu/Radek/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Tlumeny"
+autowrap_mode = 3
+
+[node name="Stitek" type="PanelContainer" parent="Svislo/Hlavni/Stred/KonfiguratorModulu/HlavickaModulu/Radek"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("24")
+
+[node name="Akce" type="HFlowContainer" parent="Svislo/Hlavni/Stred/KonfiguratorModulu"]
+layout_mode = 2
+script = ExtResource("26")
 
 [node name="Prepocitat" type="Button" parent="Svislo/Hlavni/Stred/KonfiguratorModulu/Akce"]
+icon = ExtResource("i_Prepocitat")
 layout_mode = 2
+theme_type_variation = &"PrimarniTlacitko"
 text = "Přepočítat modul + závislé"
 
 [node name="Vychozi" type="Button" parent="Svislo/Hlavni/Stred/KonfiguratorModulu/Akce"]
+icon = ExtResource("i_Vychozi")
 layout_mode = 2
 text = "Výchozí hodnoty"
 
 [node name="Izolovat" type="Button" parent="Svislo/Hlavni/Stred/KonfiguratorModulu/Akce"]
+icon = ExtResource("i_Izolovat")
 layout_mode = 2
 text = "Izolovat vrstvu"
 
+[node name="UlozitSadu" type="Button" parent="Svislo/Hlavni/Stred/KonfiguratorModulu/Akce"]
+icon = ExtResource("i_UlozitSadu")
+layout_mode = 2
+disabled = true
+tooltip_text = "TODO: uložení a načtení pojmenovaných sad parametrů modulu zatím není (jádro nemá sady)."
+text = "Uložit sadu…"
+
 [node name="Stav" type="Label" parent="Svislo/Hlavni/Stred/KonfiguratorModulu"]
 layout_mode = 2
+theme_type_variation = &"Tlumeny"
 text = "vyber modul"
 autowrap_mode = 3
 
@@ -205,8 +302,10 @@ horizontal_scroll_mode = 0
 [node name="Parametry" type="VBoxContainer" parent="Svislo/Hlavni/Stred/KonfiguratorModulu/Svitek"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/separation = 8
 
 [node name="NapovedaPanel" type="PanelContainer" parent="Svislo/Hlavni/Stred/KonfiguratorModulu"]
+theme_type_variation = &"InfoBox"
 visible = false
 layout_mode = 2
 
@@ -219,20 +318,34 @@ visible = false
 layout_mode = 2
 autowrap_mode = 3
 
-[node name="Prave" type="VBoxContainer" parent="Svislo/Hlavni/Stred"]
-custom_minimum_size = Vector2(500, 0)
+[node name="PraveSvitek" type="ScrollContainer" parent="Svislo/Hlavni"]
+custom_minimum_size = Vector2(600, 0)
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.15
+horizontal_scroll_mode = 0
 
-[node name="NahledModulu" type="VBoxContainer" parent="Svislo/Hlavni/Stred/Prave"]
+[node name="Prave" type="VBoxContainer" parent="Svislo/Hlavni/PraveSvitek"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="KartaNahled" type="PanelContainer" parent="Svislo/Hlavni/PraveSvitek/Prave"]
+layout_mode = 2
+script = ExtResource("20")
+Nadpis = "Náhled"
+
+[node name="NahledModulu" type="VBoxContainer" parent="Svislo/Hlavni/PraveSvitek/Prave/KartaNahled"]
 unique_name_in_owner = true
 layout_mode = 2
 script = ExtResource("5")
 
-[node name="Titulek" type="Label" parent="Svislo/Hlavni/Stred/Prave/NahledModulu"]
+[node name="Titulek" type="Label" parent="Svislo/Hlavni/PraveSvitek/Prave/KartaNahled/NahledModulu"]
+visible = false
 layout_mode = 2
 text = "Náhled modulu"
 
-[node name="Zastaraly" type="Label" parent="Svislo/Hlavni/Stred/Prave/NahledModulu"]
+[node name="Zastaraly" type="Label" parent="Svislo/Hlavni/PraveSvitek/Prave/KartaNahled/NahledModulu"]
 visible = false
 layout_mode = 2
 mouse_filter = 0
@@ -240,22 +353,32 @@ tooltip_text = "Parametr se změnil, mapa ukazuje starou planetu. Spusť Přepo�
 theme_override_colors/font_color = Color(1, 0.7, 0.25, 1)
 clip_text = true
 
-[node name="Volba" type="OptionButton" parent="Svislo/Hlavni/Stred/Prave/NahledModulu"]
+[node name="Zalozky" type="HFlowContainer" parent="Svislo/Hlavni/PraveSvitek/Prave/KartaNahled/NahledModulu"]
+layout_mode = 2
+script = ExtResource("21")
+
+[node name="Volba" type="OptionButton" parent="Svislo/Hlavni/PraveSvitek/Prave/KartaNahled/NahledModulu"]
+visible = false
 layout_mode = 2
 
-[node name="Nahled" type="TextureRect" parent="Svislo/Hlavni/Stred/Prave/NahledModulu"]
-custom_minimum_size = Vector2(490, 245)
+[node name="Nahled" type="TextureRect" parent="Svislo/Hlavni/PraveSvitek/Prave/KartaNahled/NahledModulu"]
+custom_minimum_size = Vector2(560, 280)
 layout_mode = 2
 script = ExtResource("8")
 Zmenseni = 2
 
-[node name="Mapa" type="TextureRect" parent="Svislo/Hlavni/Stred/Prave/NahledModulu"]
+[node name="Torus3D" type="SubViewportContainer" parent="Svislo/Hlavni/PraveSvitek/Prave/KartaNahled/NahledModulu"]
+visible = false
+layout_mode = 2
+script = ExtResource("25")
+
+[node name="Mapa" type="TextureRect" parent="Svislo/Hlavni/PraveSvitek/Prave/KartaNahled/NahledModulu"]
 clip_contents = true
-custom_minimum_size = Vector2(490, 270)
+custom_minimum_size = Vector2(560, 300)
 layout_mode = 2
 tooltip_text = "Dva kliky = úsečka řezu"
 
-[node name="Usecka" type="Control" parent="Svislo/Hlavni/Stred/Prave/NahledModulu/Mapa"]
+[node name="Usecka" type="Control" parent="Svislo/Hlavni/PraveSvitek/Prave/KartaNahled/NahledModulu/Mapa"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -265,7 +388,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("11")
 
-[node name="Body" type="Control" parent="Svislo/Hlavni/Stred/Prave/NahledModulu/Mapa"]
+[node name="Body" type="Control" parent="Svislo/Hlavni/PraveSvitek/Prave/KartaNahled/NahledModulu/Mapa"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -275,64 +398,122 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("14")
 
-[node name="Info" type="Label" parent="Svislo/Hlavni/Stred/Prave/NahledModulu"]
-custom_minimum_size = Vector2(490, 0)
+[node name="Velikost" type="Label" parent="Svislo/Hlavni/PraveSvitek/Prave/KartaNahled/NahledModulu"]
+layout_mode = 2
+theme_type_variation = &"Tlumeny"
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 2
+
+[node name="Info" type="Label" parent="Svislo/Hlavni/PraveSvitek/Prave/KartaNahled/NahledModulu"]
+custom_minimum_size = Vector2(540, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 autowrap_mode = 3
 
-[node name="Pasma" type="Tree" parent="Svislo/Hlavni/Stred/Prave/NahledModulu"]
+[node name="Pasma" type="Tree" parent="Svislo/Hlavni/PraveSvitek/Prave/KartaNahled/NahledModulu"]
 visible = false
-custom_minimum_size = Vector2(490, 92)
+custom_minimum_size = Vector2(540, 120)
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
 theme_override_font_sizes/title_button_font_size = 11
 script = ExtResource("15")
 
-[node name="PohledRezu" type="VBoxContainer" parent="Svislo/Hlavni/Stred/Prave"]
+[node name="KartaRez" type="PanelContainer" parent="Svislo/Hlavni/PraveSvitek/Prave"]
+layout_mode = 2
+script = ExtResource("20")
+Nadpis = "Řez terénem"
+
+[node name="PohledRezu" type="VBoxContainer" parent="Svislo/Hlavni/PraveSvitek/Prave/KartaRez"]
 unique_name_in_owner = true
 layout_mode = 2
 script = ExtResource("12")
 
-[node name="Titulek" type="Label" parent="Svislo/Hlavni/Stred/Prave/PohledRezu"]
+[node name="Titulek" type="Label" parent="Svislo/Hlavni/PraveSvitek/Prave/KartaRez/PohledRezu"]
 layout_mode = 2
+theme_type_variation = &"Tlumeny"
 theme_override_font_sizes/font_size = 12
 text = "Řez"
 clip_text = true
 
-[node name="Zastaraly" type="Label" parent="Svislo/Hlavni/Stred/Prave/PohledRezu"]
+[node name="Zastaraly" type="Label" parent="Svislo/Hlavni/PraveSvitek/Prave/KartaRez/PohledRezu"]
 visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.7, 0.25, 1)
 theme_override_font_sizes/font_size = 12
 clip_text = true
 
-[node name="Rezim" type="OptionButton" parent="Svislo/Hlavni/Stred/Prave/PohledRezu"]
+[node name="Rezim" type="OptionButton" parent="Svislo/Hlavni/PraveSvitek/Prave/KartaRez/PohledRezu"]
 layout_mode = 2
 
-[node name="Plocha" type="Control" parent="Svislo/Hlavni/Stred/Prave/PohledRezu"]
-custom_minimum_size = Vector2(490, 190)
+[node name="Plocha" type="Control" parent="Svislo/Hlavni/PraveSvitek/Prave/KartaRez/PohledRezu"]
+custom_minimum_size = Vector2(540, 220)
 layout_mode = 2
 script = ExtResource("13")
 
-[node name="Kurzor" type="Label" parent="Svislo/Hlavni/Stred/Prave/PohledRezu"]
+[node name="KurzorBox" type="PanelContainer" parent="Svislo/Hlavni/PraveSvitek/Prave/KartaRez/PohledRezu"]
+layout_mode = 2
+theme_type_variation = &"KurzorLista"
+
+[node name="Kurzor" type="Label" parent="Svislo/Hlavni/PraveSvitek/Prave/KartaRez/PohledRezu/KurzorBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "najeď myší na řez"
 clip_text = true
 
-[node name="Diagnostika" type="Label" parent="Svislo/Hlavni/Stred/Prave"]
+[node name="KartaDiag" type="PanelContainer" parent="Svislo/Hlavni/PraveSvitek/Prave"]
+layout_mode = 2
+script = ExtResource("20")
+Nadpis = "Diagnostika"
+
+[node name="Diagnostika" type="Label" parent="Svislo/Hlavni/PraveSvitek/Prave/KartaDiag"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_vertical = 3
 autowrap_mode = 3
 script = ExtResource("6")
 
-[node name="RetezPrepoctu" type="HFlowContainer" parent="Svislo"]
+[node name="Spodek" type="PanelContainer" parent="Svislo"]
+
+[node name="Radek" type="HFlowContainer" parent="Svislo/Spodek"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="RetezPopisek" type="Label" parent="Svislo/Spodek/Radek"]
+layout_mode = 2
+theme_type_variation = &"Tlumeny"
+text = "Řetěz přepočtu"
+
+[node name="RetezPrepoctu" type="HBoxContainer" parent="Svislo/Spodek/Radek"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 script = ExtResource("7")
 
-[node name="StavJadra" type="Label" parent="Svislo"]
+[node name="StavovyRadek" type="HBoxContainer" parent="Svislo/Spodek/Radek"]
+unique_name_in_owner = true
 layout_mode = 2
+script = ExtResource("22")
+
+[node name="Stitek" type="PanelContainer" parent="Svislo/Spodek/Radek/StavovyRadek"]
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("24")
+
+[node name="Tecka" type="Control" parent="Svislo/Spodek/Radek/StavovyRadek"]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("23")
+
+[node name="Text" type="Label" parent="Svislo/Spodek/Radek/StavovyRadek"]
+layout_mode = 2
+
+[node name="Prubeh" type="VBoxContainer" parent="Svislo/Spodek/Radek"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+script = ExtResource("27")
+
+[node name="StavJadra" type="Label" parent="Svislo/Spodek/Radek"]
+layout_mode = 2
+theme_type_variation = &"Tlumeny"
 script = ExtResource("10")

@@ -1,3 +1,4 @@
+using WillagePrototyp.Ui;
 using Godot;
 
 namespace WillagePrototyp.OknoGeneratoru;

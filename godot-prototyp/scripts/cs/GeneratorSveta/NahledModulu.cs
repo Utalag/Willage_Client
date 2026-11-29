@@ -1,6 +1,8 @@
+using WillagePrototyp.Ui;
 using System.Linq;
 using Godot;
 using Willage.Gen.Api.Dto;
+using Willage.Gen.Api.Konfigurator;
 using Willage.Gen.Api.Sluzby;
 using WillagePrototyp.Jadro;
 using WillagePrototyp.Jadro.Uzly;
@@ -27,6 +29,16 @@ public partial class NahledModulu : VBoxContainer
     [Export(PropertyHint.Range, "16,1024,16")] public int RozliseniVody { get; set; } = 128;
 
     OptionButton _volba = null!;
+    SegmentovyPrepinac _zalozky = null!; Label _velikost = null!;
+    Nahled3DTorus _torus = null!;
+    /// <summary>Index záložky „Torus (3D)“ (M0, M7) – není vrstva rozbalovátka.</summary>
+    public const int Zalozka3D = 1000;
+    /// <summary>Gen-UI 8: je zvolen 3D náhled toru (mapa planety omotaná na torus v SubViewportu).</summary>
+    public bool Je3D { get; private set; }
+    public Nahled3DTorus Torus3D => _torus;
+    public SegmentovyPrepinac Zalozky => _zalozky;
+    /// <summary>Gen-UI 8: popisek velikosti náhledu (např. „4 096 × 4 096 m · 256 × 256 px“).</summary>
+    public string VelikostText => _velikost.Text;
     TextureRect _mapa = null!;
     UseckaRezu _usecka = null!;
     Label _info = null!, _zastaraly = null!;
@@ -57,12 +69,17 @@ public partial class NahledModulu : VBoxContainer
 
     public override void _Ready()
     {
-        _volba = GetNode<OptionButton>("Volba"); Nahled = GetNode<NahledVrstvy>("Nahled");
+        _volba = GetNode<OptionButton>("Volba"); _zalozky = GetNode<SegmentovyPrepinac>("Zalozky"); _velikost = GetNode<Label>("Velikost"); _torus = GetNode<Nahled3DTorus>("Torus3D"); Nahled = GetNode<NahledVrstvy>("Nahled");
         _mapa = GetNode<TextureRect>("Mapa"); _usecka = GetNode<UseckaRezu>("Mapa/Usecka"); _info = GetNode<Label>("Info"); _zastaraly = GetNode<Label>("Zastaraly");
         _body = GetNode<BodyNahledu>("Mapa/Body"); Pasma = GetNode<TabulkaPasem>("Pasma");
         _mapa.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize; _mapa.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
         _mapa.TextureFilter = TextureFilterEnum.Nearest;
         _volba.ItemSelected += i => { Ukaz((int)i); PrevezmiIzolaciZVolby((int)i); };
+        _zalozky.Zvolena += i =>
+        {
+            if (i == Zalozka3D) { Zobraz3D(true); return; }
+            Zobraz3D(false); _volba.Select(i); Ukaz(i); PrevezmiIzolaciZVolby(i);
+        };
         _mapa.GuiInput += Klik;
         _mapa.Resized += PrekresliUsecku;
         var j = WillageJadro.Instance; if (j is null) return;
@@ -71,9 +88,16 @@ public partial class NahledModulu : VBoxContainer
             if (id != _uloha) return;
             _mapa.Texture = t; PrijatychNahledu++; _ceka = false; ObnovZnacku();
             var n = j.PosledniNahled!;
+            _velikost.Text = VelikostNahledu(n.Nx, n.Ny, n.KrokM);
             _info.Text = (n.Zastupny ? "[zástupné] " : "") + n.Popis + "\n" + string.Join(", ", n.Cisla.Where(c => !c.Key.StartsWith("ms_")).Select(c => $"{c.Key} {c.Value:0.###}"))
                 + (n.Body is null ? "" : $" · bodů {n.Body.Count}") + $" · {n.Nx}×{n.Ny} po {n.KrokM:0.#} m · {n.Ms:F0} ms";
             PrekresliUsecku();
+        };
+        j.MapaHotova += (_, _, t) =>
+        {
+            if (VlastniNahled) return;
+            _velikost.Text = $"mapa planety {t.GetWidth()} × {t.GetHeight()} px (zmenšení {Nahled.Zmenseni}×)";
+            if (Je3D) _torus.Nastav(Nahled.Texture);
         };
         j.PlanetaHotova += _ => { if (VlastniNahled && Modul != "") Ukaz(_volba.Selected); };
     }
@@ -99,9 +123,14 @@ public partial class NahledModulu : VBoxContainer
         _volba.Clear();
         if (VlastniNahled) foreach (var v in _vrstvyM) _volba.AddItem(v.ToString());
         else { _vrstvyP = Willage.Gen.Api.Konfigurator.Konfigurator.VrstvyModulu(modul).ToArray(); foreach (var v in _vrstvyP) _volba.AddItem("planeta: " + v); }
-        _mapa.Visible = VlastniNahled; _info.Visible = VlastniNahled; Nahled.Visible = !VlastniNahled;
+        _mapa.Visible = VlastniNahled; _info.Visible = VlastniNahled; Nahled.Visible = !VlastniNahled; _torus.Visible = false;
         Pasma.Visible = modul == "M5"; if (modul == "M5") Pasma.Obnov();
+        var zal = Enumerable.Range(0, _volba.ItemCount).Select(i => (VlastniNahled ? PopisModulu.Zalozka(_vrstvyM[i]) : "Mapa: " + PopisModulu.VrstvaPlanety(_vrstvyP[i]), i));
+        _zalozky.Nastav(VlastniNahled ? zal : zal.Prepend(("Torus (3D)", Zalozka3D)));
+        Je3D = false; _torus.Visible = false;
+        _velikost.Text = ""; if (KartaPanel.Nahoru(this) is { } karta) karta.NastavNadpis(PopisModulu.Pro(modul).NahledNadpis);
         _volba.Select(0); Ukaz(0); ObnovZnacku();
+        if (!VlastniNahled) Zobraz3D(true);   // jako v návrhu M0: výchozí záložka je Torus (3D)
         if (VlastniNahled)
         {
             // výchozí úsečka: M1/M2 řádek startu přes svět 4096 m, M3/M6 řez nástrojů „rez“ / „eroze rez“ (x 2000…2096, y 1984), M4/M5 přes planetu
@@ -137,6 +166,20 @@ public partial class NahledModulu : VBoxContainer
 
     public OptionButton VolbaVrstvy => _volba;
 
+    /// <summary>Přepne mezi 3D torusem a plochou mapou planety (jen M0, M7). 3D bere texturu mapy typů biomů.</summary>
+    public void Zobraz3D(bool zap)
+    {
+        if (VlastniNahled) zap = false;
+        Je3D = zap; _torus.Visible = zap; Nahled.Visible = !zap && !VlastniNahled;
+        if (zap)
+        {
+            _zalozky.Vyber(Zalozka3D);
+            if (Nahled.Vrstva != Willage.Gen.Api.Dto.VrstvaMapyDto.Biom) { Nahled.Vrstva = Willage.Gen.Api.Dto.VrstvaMapyDto.Biom; if (WillageJadro.Instance?.PosledniVysledek is not null) Nahled.Obnov(); }
+            _torus.Nastav(Nahled.Texture);
+        }
+        else if (!VlastniNahled) Ukaz(_volba.Selected);
+    }
+
     public void NastavIzolaci(bool zap) => NastavIzolaci(zap ? 1 : 0);
 
     /// <summary>G-7: náhled jiné oblasti (metry), např. M6 u pobřeží; přepočte aktuální vrstvu.</summary>
@@ -144,8 +187,12 @@ public partial class NahledModulu : VBoxContainer
 
     public void VyberVrstvu(VrstvaNahleduDto v) { int i = System.Array.IndexOf(_vrstvyM, v); if (i >= 0) { _volba.Select(i); Ukaz(i); } }
 
+    /// <summary>Velikost náhledu v metrech a pixelech, např. „4 096 × 4 096 m · 256 × 256 px“.</summary>
+    public static string VelikostNahledu(int nx, int ny, double krokM) => $"{FormatyUi.Cislo(nx * krokM)} × {FormatyUi.Cislo(ny * krokM)} m · {nx} × {ny} px";
+
     void Ukaz(int i)
     {
+        if (i >= 0 && i < _volba.ItemCount) _zalozky.Vyber(i);
         var j = WillageJadro.Instance; if (j is null || i < 0) return;
         if (!VlastniNahled)
         {

@@ -1,43 +1,59 @@
+using WillagePrototyp.Ui;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using WillagePrototyp.Jadro;
 
 namespace WillagePrototyp.OknoGeneratoru;
 
-/// <summary>G-5: seznam modulů M0–M7 + zástupné M6d, M8, M9 se stavem (spočteno / z paměti / čeká / zástupný) a časem; výběr modulu.</summary>
+/// <summary>
+/// G-5 / Gen-UI 8: seznam modulů M0–M7 + zástupné M6d, M8, M9. Každý modul je položka šablony PolozkaModulu (scéna sablona/PolozkaModulu.tscn):
+/// tečka stavu, ikona, název, stav a čas. Zvolený modul je zvýrazněný; výběr vyšle ModulVybran.
+/// </summary>
 [GlobalClass]
-public partial class SeznamModulu : ItemList
+public partial class SeznamModulu : VBoxContainer
 {
+    const string ScenaPolozky = "res://nastroje/ui/PolozkaModulu.tscn";
     [Signal] public delegate void ModulVybranEventHandler(string id);
 
     public string Vybrany { get; private set; } = "";
+    readonly Dictionary<string, PolozkaModulu> _polozky = new();
+    PackedScene? _scena;
+    public int ItemCount => _polozky.Count;
+    public IEnumerable<PolozkaModulu> Polozky => _polozky.Values;
+    public PolozkaModulu? Polozka(string id) => _polozky.GetValueOrDefault(id);
 
     public override void _Ready()
     {
+        AddThemeConstantOverride("separation", 4);
         var j = WillageJadro.Instance; if (j is null) return;
         j.ModulySeznam += _ => Obnov(j);
-        ItemSelected += i => { Vybrany = (string)GetItemMetadata((int)i); EmitSignal(SignalName.ModulVybran, Vybrany); };
     }
 
     void Obnov(WillageJadro j)
     {
-        Clear();
+        _scena ??= GD.Load<PackedScene>(ScenaPolozky);
         foreach (var m in j.PosledniModuly)
         {
-            string st = m.Stav.ToString();
-            int i = AddItem($"{m.Id}  {m.Nazev} · {StavyModulu.Text(st)}{(m.Ms > 0 ? $" · {m.Ms:F0} ms" : "")}");
-            SetItemMetadata(i, m.Id); SetItemCustomFgColor(i, StavyModulu.Barva(st));
-            SetItemTooltip(i, $"{m.Id} {m.Nazev}\nklíč {m.Klic}\nzávisí na {string.Join(", ", m.Zavislosti)}\nsoubory {string.Join(", ", m.Soubory)}{(m.Zastupny ? "\nzástupný: " + m.Popis : "")}");
-            if (m.Id == Vybrany) Select(i);
+            if (!_polozky.TryGetValue(m.Id, out var p))
+            {
+                p = _scena.Instantiate<PolozkaModulu>(); AddChild(p); _polozky[m.Id] = p;
+                string id = m.Id; p.Pressed += () => Vyber(id);
+            }
+            p.Nastav(m);
+            p.SetPressedNoSignal(m.Id == Vybrany);
         }
     }
 
-    /// <summary>Vybere modul (jako klik uživatele).</summary>
+    /// <summary>Vybere modul (jako klik uživatele) a vyšle ModulVybran.</summary>
     public void Vyber(string id)
     {
-        for (int i = 0; i < ItemCount; i++)
-            if ((string)GetItemMetadata(i) == id) { Select(i); Vybrany = id; EmitSignal(SignalName.ModulVybran, id); return; }
+        if (!_polozky.ContainsKey(id)) return;
+        Vybrany = id;
+        foreach (var (k, p) in _polozky) p.SetPressedNoSignal(k == id);
+        EmitSignal(SignalName.ModulVybran, id);
     }
 
-    public string StavPolozky(string id) => Enumerable.Range(0, ItemCount).Where(i => (string)GetItemMetadata(i) == id).Select(GetItemText).FirstOrDefault() ?? "";
+    /// <summary>Text položky (název + stav + čas) – např. „M6  Voda a průsak čeká“.</summary>
+    public string StavPolozky(string id) => _polozky.TryGetValue(id, out var p) ? p.NazevText + " " + p.StavText : "";
 }

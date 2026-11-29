@@ -1,3 +1,4 @@
+using WillagePrototyp.Ui;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -135,7 +136,7 @@ public partial class GeneratorSvetaTest : Node
         // 7. zástupný modul
         { int pred = konf.Postaveni; seznam.Vyber("M8"); await Cekej(() => konf.Postaveni > pred); }
         Je(konf.Editory.Count() == 0 && konf.GetNode<Label>("Nehotovy").Visible && konf.GetNode<Label>("Nehotovy").Text.Contains("zatím není hotový"), "M8: nehotový modul: krátký text, žádné editory");
-        Je(GetTree().GetNodesInGroup("zastupne").Count == 0 && konf.GetNodeOrNull("Akce/UlozitSadu") is null, "v okně nejsou zástupné panely ani tlačítko Uložit sadu");
+        Je(GetTree().GetNodesInGroup("zastupne").Count == 0 && konf.GetNodeOrNull<Button>("Akce/UlozitSadu") is { Disabled: true }, "Gen-UI 8: v okně nejsou zástupné panely; Uložit sadu je vypnuté tlačítko (TODO: jádro nemá sady)");
         await Snimek("03-okno-m8-nehotovy.png");
 
         // 7b. seed v horní liště (Gen-UI 2)

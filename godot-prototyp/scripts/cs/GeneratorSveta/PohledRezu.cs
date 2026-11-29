@@ -1,3 +1,4 @@
+using WillagePrototyp.Ui;
 using System;
 using System.Linq;
 using Godot;
@@ -39,7 +40,7 @@ public partial class PohledRezu : VBoxContainer
     public override void _Ready()
     {
         _titulek = GetNode<Label>("Titulek"); _zastaraly = GetNode<Label>("Zastaraly"); _rezim = GetNode<OptionButton>("Rezim"); Plocha = GetNode<ProfilRezu>("Plocha");
-        Kurzor = GetNode<Label>("Kurzor");
+        Kurzor = GetNode<Label>("KurzorBox/Kurzor");
         foreach (var r in new[] { "vše", "jen vrstvy (izolace)", "jen útvary + nitro sopek (izolace)" }) _rezim.AddItem(r);
         _rezim.ItemSelected += i => { NastavRezim((int)i); EmitSignal(SignalName.RezimVybran, (int)i); };
         Plocha.GuiInput += e => { if (e is InputEventMouseMotion m) Kurzor.Text = Popis(m.Position); };
@@ -71,7 +72,8 @@ public partial class PohledRezu : VBoxContainer
     {
         Modul = modul; _ceka = false;
         bool a = Aktivni;
-        Plocha.Visible = a; Kurzor.Visible = a; _rezim.Visible = a && modul == "M3";
+        if (KartaPanel.Nahoru(this) is { } karta) karta.NastavNadpis(Willage.Gen.Api.Konfigurator.PopisModulu.Pro(modul).RezNadpis);
+        Plocha.Visible = a; GetNode<Control>("KurzorBox").Visible = a; _rezim.Visible = a && modul == "M3";
         _titulek.Text = a ? $"Řez {modul}" : $"Řez: modul {modul} nemá řez";
         Plocha.Rez = null; Plocha.Obraz = null; Plocha.QueueRedraw();
         if (modul != "M3") { Rezim = RezimRezuDto.Vse; _rezim.Select(0); }
