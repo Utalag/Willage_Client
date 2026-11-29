@@ -243,3 +243,28 @@ Jan: „Mapa se jako torus chová, ale zobrazovat se bude jako rozvinutá plocha
 - **`PlanetaXM/YM` v M0 nerozhoduji**: náhled X × Y je dál jen lokální (výchozí 31 360 × 15 616 m), přesun parametrů do M0 čeká na Jana.
 - Zjištění: při dlouhé ose X (62 720 m) je plocha široká jako celý náhled, takže se s větším X zmenšuje její výška (ne šířka); mřížka se zhušťuje (8 × 2 bloků na čáru), v textu je to napsané.
 - Testy: C# celé **OK 863, chyb 0** (sekce GENUI 116); Godot GeneratorSvetaTest 52, NahledyTest 23, NahledyM4M6Test 23, JadroTest 12, GalerieUiTest 8, SablonaSnimkyTest 86, BlokyM0Test 27 – 0 chyb. Snímky v `docs/sjednoceni/reporty/gen-ui/10-sceny/` přegenerované: `m0-rozmery-31360x15616.png`, `m0-rozmery-62720x15616.png` (+ `m0-rozmery-12800x25600.png`, `m0-rozmery.png`, `m0-cely.png`, `m0-planeta.png`, `m0-prepinace*.png`, `m1-popisy.png`, `m4-popisy.png`).
+
+### Gen-UI 10 – M1: ověřené popisy a návrh scén (jen návrh, nic se nestaví)
+
+Zdroj pravdy: `godot-prototyp/nastroje/popisy/popisy.csv` (M1 = 5 karet bloků + 42 parametrů; **36 parametrů `navrh` = ověřeno v kódu, 6 `k-overeni`**; sloupec `zdroj` říká, kde v kódu je to ověřeno). Výchozí hodnoty ověřeny proti `Willage.Gen/Svet/ParametrySveta.cs`. Jan zadal „obětujeme vizuální prezentaci za efektivní zobrazení“: scény bloků jsou jednoduchá funkční schémata (2D řezy, grafy funkcí, mapy), ne hezká grafika. Scény mají volat **skutečné třídy z `Willage.Gen`** (`MapaBiomu`, `Relief`, `Masiv`, `Sopky.Kuzel`, `SvetFn.Smin`), ne vlastní aproximace.
+
+**Zjištění**
+- `MasivM0`/`MasivM1` nejsou moduly ani čísla bloků: jsou to meze `smoothstep(M0, M1, váha biomu hornatina)`; 0 = masiv se nezačne, 1 = plný masiv.
+- Nepoužívá se (6, všechny `k-overeni`): `KlimaMapaRoztecM`, `KlimaMapaPrechodM`, `KlimaMapaSila` (mapa klimatu není v C# přenesená, v GDScriptu běží jen pro klima ze seedu, které není v nabídce), `KlimaKVoda` (preset ji jen uloží), `MasivPodilDetail` (čte se nikde, ani v GDScriptu), `BiomVelkeOblasti` (zapnutí = `NotSupportedException`).
+- `KlimaKHorniny` je ověřený, ale všechny dnešní presety mají 1, takže zatím nic nemění. `Podil` (podíly biomů) vždy přepíše preset typu planety, ruční změna je bez účinku.
+- Recepty M1 z gen-ui-9 (Mapa klimatu, Biomy, Mapa hornin, Masiv, Sopky) byly **vlastní aproximace, ne kód světa**; pro scény M1 je nahradí volání skutečných tříd. `SopkaRezervaM` navíc **není** jediná rezerva: výška sopky je omezená `stropPovrchu − h0 − (2·amplituda sopečného biomu + 0,5)`.
+
+**Profil sopky (`Sopky.Kuzel`, `SvetFn.Smin`)**
+- Poloměry: `rz = hef / tan(SopkaSklonDeg)`, `rc = KraterRPodil · rz`, `R = rz + rc`; `hef = min(lerp(VyskaMin, VyskaMax, t), stropPovrchu − h0 − rezerva)`.
+- Mimo kužel `r ≥ R`: 0. Svah `rc ≤ r < R`: `h(r) = hef · ((R − r) / (R − rc))^γ`. Kráter `r < rc`: `h(r) = hef − D · (1 − (r/rc)²)`.
+- Omezení: `γ = min(SopkaGamma, (0,95·tan(SopkaStropDeg) − tanRel) / tan(SopkaSklonDeg))`, `D = min(KraterHloubkaPodil · hef, 0,5 · rc · (0,95·tan(SopkaStropDeg) − tanRel))`, `tanRel` = strop sklonu sopečného biomu.
+- Výsledná výška: `Smin(h0 + Σ kužel)`, `Smin(h) = min(h, c) − k·ln(1 + e^(−|h − c|/k))`, `c = SloupecM − SopkaRezervaM`, `k = StropPovrchuHladkostM`.
+
+**Návrh scén (interaktivní = mění parametry, náhled se hýbe)**
+1. *Mapa klimatu*: bez obrázku, jen popis a tři parametry šedě jako „nepoužívá se“; `KlimaKHorniny` = sloupcový graf 4 ukázkových vah hornin před/po `w^k` a normalizaci. Doporučení: skrýt/odstranit nepoužívané parametry po Janově schválení.
+2. *Biomy*: 2D mapa oblastí z `MapaBiomu` na pevném seedu (barva = biom; hýbe `BiomRoztecM`, `BiomPrechodM`), pruh podílů (jen čtení, přepíše preset), 5×6 tabulka tvaru reliéfu + 1D řez reliéfem vybraného biomu se sklonovým stropem `RezervaSklonu · tan(strop)` (hýbe tabulka, `Oktav`, `RezervaSklonu`).
+3. *Mapa hornin*: mapa oblastí z `MapaHornin` (`HorninyRoztecM`, `HorninyPrechodM`), sloupcový graf zastoupení hornin v jednom bodě s čárou 6 % a řezem na `Zastupcu` nejvýraznějších; `HorninyBiomu` jako seznam hornin podle názvů z `materialy_v1.csv`.
+4. *Masiv E87*: graf `smoothstep(M0, M1, w)` (hýbe MasivM0/M1), 1D řez přechodem nížina→hornatina se zdvihem, amplitudou, frekvencí, sklonovým stropem (`MasivPodilStropu`) a podhůřím (`PodhuriM`, `PodhuriVlnaM`), zvětšená výseč s jemnými nerovnostmi (`P87DetailM`, `P87Dfreq`, `DetailMaxM`). `MasivPodilDetail` šedě.
+5. *Sopky*: **2D řez kuželem podle vzorce výše**: dvě křivky (VyskaMin a VyskaMax) s vyplněným rozsahem, sklon určuje šířku, `SopkaGamma` zakřivení, přímka stropu sklonu (`SopkaStropDeg`), kráter (`KraterRPodil`, `KraterHloubkaPodil`), vodorovná čára `SloupecM − SopkaRezervaM` a měkký strop podle `StropPovrchuHladkostM`. Rozmístění na mapě (Sopek, rozteč, tolerance, okraj, odstup od startu) jen volitelně, malá mapa podle `Sopky` nebo jen popis.
+
+Testy po změně dat: C# **OK 863, chyb 0**; Godot BlokyM0Test 27, GeneratorSvetaTest 52 – 0 chyb.

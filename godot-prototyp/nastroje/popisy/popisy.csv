@@ -12,53 +12,53 @@ parametr;M0;Přepínače;ParametrySveta.More;;Moře a sklon pevnin;Přidá oceá
 parametr;M0;Přepínače;ParametrySveta.Panve;;Velké pánve pro jezera;Vyhloubí na pevnině velké sníženiny, ve kterých vzniknou velká jezera. Výchozí vypnuto.;schvaleno;Jan 2026-11-29
 parametr;M0;Přepínače;ParametrySveta.VseKrok06;;Eroze planety: moře, pánve, řeky;Hlavní přepínač: zapne moře, sklon, pánve, erozi řekami a podzemní vodníky. Vypnutý = holá geologie bez vody, M4 vypnutý. Výchozí zapnuto.;schvaleno;Jan 2026-11-29
 parametr;M0;Přepínače;ParametrySveta.KlimaKrok07;;Klima a biomy;Spočítá teplotu, srážky, vítr a biomy a podle nich dnešní vodu (prameny, aktivní a suchá koryta, oázy). Tvar terénu po erozi nemění. Jen se zapnutou erozí planety. Výchozí zapnuto.;schvaleno;Jan 2026-11-29
-skupina;M1;Mapa klimatu;;;Mapa klimatu;Hrubá mapa klimatu světa: velikost oblastí, přechody mezi nimi a síla vlivu.;k-overeni;ParametrySveta.cs
-parametr;M1;Mapa klimatu;ParametrySveta.KlimaMapaRoztecM;;Rozteč oblastí klimatu;Vzdálenost mezi středy oblastí klimatu v mapě klimatu (m).;k-overeni;ParametrySveta.cs
-parametr;M1;Mapa klimatu;ParametrySveta.KlimaMapaPrechodM;;Přechod mezi oblastmi klimatu;Šířka plynulého přechodu mezi sousedními oblastmi klimatu (m).;k-overeni;ParametrySveta.cs
-parametr;M1;Mapa klimatu;ParametrySveta.KlimaMapaSila;;Síla mapy klimatu;Jak silně mapa klimatu ovlivní výsledek (0 až 1).;k-overeni;ParametrySveta.cs
-parametr;M1;Mapa klimatu;ParametrySveta.KlimaKHorniny;;Vliv hornin na klima;Jak silně horniny ovlivňují klima.;k-overeni;ParametrySveta.cs
-parametr;M1;Mapa klimatu;ParametrySveta.KlimaKVoda;;Vliv vody na klima;Jak silně voda ovlivňuje klima.;k-overeni;ParametrySveta.cs
-skupina;M1;Biomy;;;Biomy;Rozložení biomů v reliéfu světa: velikost oblastí, přechody, podíly a tvar terénu každého biomu.;k-overeni;ParametrySveta.cs
-parametr;M1;Biomy;ParametrySveta.BiomRoztecM;;Rozteč oblastí biomů;Vzdálenost mezi středy oblastí biomů (m).;k-overeni;ParametrySveta.cs
-parametr;M1;Biomy;ParametrySveta.BiomPrechodM;;Přechod mezi biomy;Šířka plynulého přechodu mezi sousedními biomy (m).;k-overeni;ParametrySveta.cs
-parametr;M1;Biomy;ParametrySveta.BiomVelkeOblasti;;Velké oblasti biomů;Přepínač: biomy vytvoří větší souvislé oblasti.;k-overeni;ParametrySveta.cs
-parametr;M1;Biomy;ParametrySveta.Podil;;Podíly biomů;Pět čísel – podíl jednotlivých biomů na ploše, přepíše preset klimatu (klima_presety.csv) ve SvetFn.;navrh;ParametrySveta.cs, poznámka v schématu
-parametr;M1;Biomy;ParametrySveta.Biomy;;Tabulka biomů;Tabulka parametrů každého biomu (posun, převýšení, vlna, drsnost, strop sklonu, hřeben, svet_fn.gd vychozi().biomy).;navrh;ParametrySveta.cs (třída Biom)
-parametr;M1;Biomy;ParametrySveta.Oktav;;Počet oktáv šumu;Počet vrstev šumu reliéfu biomu, víc oktáv = víc detailu.;k-overeni;ParametrySveta.cs
-parametr;M1;Biomy;ParametrySveta.RezervaSklonu;;Rezerva sklonu;Rezerva (násobek) při omezení sklonu terénu.;k-overeni;ParametrySveta.cs
-skupina;M1;Mapa hornin;;;Mapa hornin;Které horniny leží v jakých oblastech: velikost oblastí a přechody, tabulka hornin pro každý biom.;k-overeni;ParametrySveta.cs
-parametr;M1;Mapa hornin;ParametrySveta.HorninyRoztecM;;Rozteč oblastí hornin;Vzdálenost mezi středy oblastí hornin (m).;k-overeni;ParametrySveta.cs
-parametr;M1;Mapa hornin;ParametrySveta.HorninyPrechodM;;Přechod mezi horninami;Šířka plynulého přechodu mezi sousedními oblastmi hornin (m).;k-overeni;ParametrySveta.cs
-parametr;M1;Mapa hornin;ParametrySveta.Zastupcu;;Počet zástupců hornin;Kolik různých hornin zastupuje oblast.;k-overeni;ParametrySveta.cs
-parametr;M1;Mapa hornin;ParametrySveta.HorninyBiomu;;Horniny podle biomu;Tabulka: čísla hornin (z katalogu hornin), které se vyskytují v každém biomu.;k-overeni;ParametrySveta.cs
-skupina;M1;Masiv E87;;;Masiv E87;Velký tvar terénu (masiv, krok E87): zdvih, vlnění, detail a podhůří.;k-overeni;ParametrySveta.cs
-parametr;M1;Masiv E87;ParametrySveta.MasivM0;;Masiv M0;Parametr masivu E87 (M0).;k-overeni;ParametrySveta.cs
-parametr;M1;Masiv E87;ParametrySveta.MasivM1;;Masiv M1;Parametr masivu E87 (M1).;k-overeni;ParametrySveta.cs
-parametr;M1;Masiv E87;ParametrySveta.MasivZdvihM;;Zdvih masivu;Výška, o kterou masiv zdvihá terén (m).;k-overeni;ParametrySveta.cs
-parametr;M1;Masiv E87;ParametrySveta.P87AmpM;;Amplituda vlnění;Výška velkého vlnění terénu (m).;k-overeni;ParametrySveta.cs
-parametr;M1;Masiv E87;ParametrySveta.P87Freq;;Frekvence vlnění;Jak hustě se velké vlnění opakuje (1/m).;k-overeni;ParametrySveta.cs
-parametr;M1;Masiv E87;ParametrySveta.P87DetailM;;Výška detailu;Výška jemného detailu povrchu (m).;k-overeni;ParametrySveta.cs
-parametr;M1;Masiv E87;ParametrySveta.P87Dfreq;;Frekvence detailu;Jak hustě se jemný detail opakuje.;k-overeni;ParametrySveta.cs
-parametr;M1;Masiv E87;ParametrySveta.MasivPodilStropu;;Podíl stropu masivu;Podíl masivu, který tvoří strop (0 až 1).;k-overeni;ParametrySveta.cs
-parametr;M1;Masiv E87;ParametrySveta.MasivPodilDetail;;Podíl detailu masivu;Podíl detailu na tvaru masivu (0 až 1).;k-overeni;ParametrySveta.cs
-parametr;M1;Masiv E87;ParametrySveta.DetailMaxM;;Největší detail;Strop výšky jemného detailu (m).;k-overeni;ParametrySveta.cs
-parametr;M1;Masiv E87;ParametrySveta.PodhuriM;;Výška podhůří;Výška podhůří kolem masivu (m).;k-overeni;ParametrySveta.cs
-parametr;M1;Masiv E87;ParametrySveta.PodhuriVlnaM;;Vlna podhůří;Vlnová délka (rozteč) vln podhůří (m).;k-overeni;ParametrySveta.cs
-skupina;M1;Sopky;;;Sopky;Sopky na mapě světa: počet, rozmístění, výška, sklon svahu a kráter.;k-overeni;ParametrySveta.cs
-parametr;M1;Sopky;ParametrySveta.Sopek;;Počet sopek;Kolik sopek se ve světě vytvoří.;k-overeni;ParametrySveta.cs
-parametr;M1;Sopky;ParametrySveta.SopkyRoztecM;;Rozteč sopek;Vzdálenost, ve které se sopky rozmísťují (m).;k-overeni;ParametrySveta.cs
-parametr;M1;Sopky;ParametrySveta.SopkyRoztecTol;;Tolerance rozteče;Povolená odchylka od rozteče (podíl).;k-overeni;ParametrySveta.cs
-parametr;M1;Sopky;ParametrySveta.SopkaVyskaMinM;;Nejmenší výška sopky;Spodní mez výšky sopky (m), s největší výškou tvoří rozsah.;k-overeni;ParametrySveta.cs
-parametr;M1;Sopky;ParametrySveta.SopkaVyskaMaxM;;Největší výška sopky;Horní mez výšky sopky (m).;k-overeni;ParametrySveta.cs
-parametr;M1;Sopky;ParametrySveta.SopkaSklonDeg;;Sklon svahu sopky;Sklon svahu kužele (stupně).;k-overeni;ParametrySveta.cs
-parametr;M1;Sopky;ParametrySveta.SopkaGamma;;Tvar kužele;Zakřivení profilu kužele (gama).;k-overeni;ParametrySveta.cs
-parametr;M1;Sopky;ParametrySveta.SopkaStropDeg;;Nejvyšší sklon sopky;Strop sklonu svahu (stupně).;k-overeni;ParametrySveta.cs
-parametr;M1;Sopky;ParametrySveta.KraterRPodil;;Poloměr kráteru;Poloměr kráteru jako podíl poloměru sopky.;k-overeni;ParametrySveta.cs
-parametr;M1;Sopky;ParametrySveta.KraterHloubkaPodil;;Hloubka kráteru;Hloubka kráteru jako podíl výšky sopky.;k-overeni;ParametrySveta.cs
-parametr;M1;Sopky;ParametrySveta.SopkaRezervaM;;Rezerva sopky;Rezerva výšky u sopky (m).;k-overeni;ParametrySveta.cs
-parametr;M1;Sopky;ParametrySveta.SopkyOkrajM;;Odstup od okraje;Vzdálenost sopek od okraje světa (m).;k-overeni;ParametrySveta.cs
-parametr;M1;Sopky;ParametrySveta.SopkaOdOkrajeStartuM;;Odstup od startu;Vzdálenost sopek od začáteční oblasti (m), začátek je kolem StartBlok.;navrh;Sopky.cs (StartBlok × BlokM)
-parametr;M1;Sopky;ParametrySveta.StropPovrchuHladkostM;;Hladkost stropu povrchu;Vyhlazení stropu povrchu (m).;k-overeni;ParametrySveta.cs
+skupina;M1;Mapa klimatu;;;Mapa klimatu;Zatím nepoužité: tři parametry mapy oblastí klimatu a dva koeficienty klimatu. Mapu klimatu výpočet v C# nečte, koeficienty nastavuje preset typu planety.;k-overeni;Svet/SvetFn.cs, Svet/KlimaPresety.cs, svet_fn.gd
+parametr;M1;Mapa klimatu;ParametrySveta.KlimaMapaRoztecM;;Rozteč oblastí klimatu;Nepoužívá se: měla by určovat vzdálenost mezi středy oblastí klimatu, ale mapa klimatu se do C# nepřenesla (v původním GDScriptu běží jen pro klima ze seedu, které v nabídce není). Výchozí 2048 m.;k-overeni;svet_fn.gd _klima_mapa, v C# žádné použití
+parametr;M1;Mapa klimatu;ParametrySveta.KlimaMapaPrechodM;;Přechod mezi oblastmi klimatu;Nepoužívá se: měl by určovat šířku přechodu mezi oblastmi klimatu, ale mapa klimatu se do C# nepřenesla. Výchozí 768 m.;k-overeni;svet_fn.gd klima_vahy, v C# žádné použití
+parametr;M1;Mapa klimatu;ParametrySveta.KlimaMapaSila;;Podíl oblastí s jiným klimatem;Nepoužívá se: v původním GDScriptu určuje, jaká část buněk dostane náhodně jiný typ klimatu, ale jen pro klima ze seedu, které v nabídce není. Výchozí 0,25.;k-overeni;svet_fn.gd _klima_mapa, v C# žádné použití
+parametr;M1;Mapa klimatu;ParametrySveta.KlimaKHorniny;;Zostření výběru hornin podle klimatu;Mocnina, kterou se při skládání vrstev zesílí (nad 1) nebo zploští (pod 1) převaha hlavních hornin. Nastavuje ji preset typu planety a všechny dnešní presety mají 1, takže zatím nic nemění. Výchozí 1.;navrh;Geologie/VrstvySloupce.cs řádek 80 a 123, KlimaPresety.cs
+parametr;M1;Mapa klimatu;ParametrySveta.KlimaKVoda;;Vliv klimatu na vodu;Nepoužívá se: hodnotu jen uloží preset typu planety (poušť 0,25 až mírné 1), ale kód ji nikde nečte, takže nic neovlivňuje. Výchozí 1.;k-overeni;KlimaPresety.cs (jen zápis), klima.gd: „k_voda se jen uloží“
+skupina;M1;Biomy;;;Biomy;Rozdělení krajiny na pět typů (nížina, mokřad, pahorkatina, hornatina, sopečná oblast): velikost oblastí a přechodů, podíly typů a tvar reliéfu každého z nich.;navrh;Svet/MapaBiomu.cs, Relief.cs
+parametr;M1;Biomy;ParametrySveta.BiomRoztecM;;Velikost oblastí biomů;Vzdálenost mezi středy sousedních oblastí biomů (m), menší číslo = drobnější mozaika. Výchozí 256 m.;navrh;MapaBiomu.cs: stanice na mřížce o této rozteči
+parametr;M1;Biomy;ParametrySveta.BiomPrechodM;;Šířka přechodu mezi biomy;Jak široký je plynulý přechod mezi sousedními biomy (m). Výchozí 320 m.;navrh;MapaBiomu.cs Vahy: váha q = 1 - (d - dmin) / B
+parametr;M1;Biomy;ParametrySveta.BiomVelkeOblasti;;Větší oblasti biomů;Přepínač pro větší sloučené oblasti byl jen srovnávací v GDScriptu a v C# není přenesený: zapnutí vyvolá chybu výpočtu. Výchozí vypnuto.;k-overeni;MapaBiomu.cs: NotSupportedException, DENIK a krok02.md: „není rozhodnutí“
+parametr;M1;Biomy;ParametrySveta.Podil;;Podíly biomů;Kolik plochy zabere nížina, mokřad, pahorkatina, hornatina a sopečná oblast (poměr, součet se přepočte na 100 %). Vždy ho přepíše preset typu planety, takže ruční změna nemá účinek. Výchozí 35 / 10 / 30 / 20 / 5 %.;navrh;MapaBiomu.cs, KlimaPresety.cs Uplatni (p.Podil = preset)
+parametr;M1;Biomy;ParametrySveta.Biomy;;Tvar reliéfu biomů;Tabulka pro pět biomů: posun výšky (m), převýšení (m), délka vlny (m), drsnost, strop sklonu (°) a hřebenovitost. Preset typu planety hodnoty přenásobí nebo posune. Výchozí např. hornatina: posun 8 m, převýšení 24 m, vlna 360 m, strop 40 °, hřeben ano.;navrh;Relief.cs, KlimaPresety.cs Uplatni
+parametr;M1;Biomy;ParametrySveta.Oktav;;Počet vrstev detailu reliéfu;Z kolika vrstev šumu se skládá reliéf každého biomu, víc vrstev = jemnější detail. Výchozí 4.;navrh;Relief.cs: p.Oktav → Sumy.Bg(…, p.Oktav)
+parametr;M1;Biomy;ParametrySveta.RezervaSklonu;;Využitelná část sklonového stropu;Jakou část povoleného sklonu smí reliéf využít (0,8 = 80 %), zbytek je rezerva, aby svah nepřekročil strop sklonu biomu. Výchozí 0,8.;navrh;Relief.cs: rozpočet = RezervaSklonu · (1 - podíl masivu) · tan(strop), Masiv.cs
+skupina;M1;Mapa hornin;;;Mapa hornin;Které horniny leží kde: velikost oblastí hornin a přechodů, kolik hornin se smí v jednom místě smísit a které horniny patří ke kterému biomu.;navrh;Svet/MapaHornin.cs, SvetFn.cs, Geologie/VrstvySloupce.cs
+parametr;M1;Mapa hornin;ParametrySveta.HorninyRoztecM;;Velikost oblastí hornin;Vzdálenost mezi středy sousedních oblastí hornin (m). Výchozí 192 m.;navrh;MapaHornin.cs: stanice na mřížce o této rozteči
+parametr;M1;Mapa hornin;ParametrySveta.HorninyPrechodM;;Šířka přechodu mezi horninami;Jak široký je plynulý přechod mezi oblastmi hornin (m). Výchozí 160 m.;navrh;MapaHornin.cs: váha q = 1 - (d - dmin) / B
+parametr;M1;Mapa hornin;ParametrySveta.Zastupcu;;Nejvíc hornin v jednom místě;Kolik nejvýraznějších hornin se smí v jednom sloupci smísit, slabší než 6 % se vynechají. Výchozí 3 (rozsah 1 až 6).;navrh;SvetFn.cs Sloupec, VrstvySloupce.cs (nmax a práh 0,06)
+parametr;M1;Mapa hornin;ParametrySveta.HorninyBiomu;;Horniny podle biomu;Pro každý z pěti biomů seznam čísel hornin z katalogu materiálů, které se v něm smějí objevit (např. 54 = spraš a zvětraliny, 3 = štěrk, 52 = křemenný pískovec, 6 = žula). Výchozí: nížina 54, 3, 52, 51, hornatina 6, 37, 34, 41, 40, 39.;navrh;MapaHornin.cs, materialy_v1.csv (názvy podle id)
+skupina;M1;Masiv E87;;;Masiv E87;Velká hora (masiv) uvnitř biomu hornatina: kde se objeví, jak je vysoká a členitá, jemné nerovnosti a podhůří, které ji plynule spojí s okolím.;navrh;Svet/Masiv.cs, SvetFn.cs
+parametr;M1;Masiv E87;ParametrySveta.MasivM0;;Začátek masivu (podíl hornatiny);Od jaké síly biomu hornatina se masiv začne objevovat (0 až 1), pod touto hodnotou masiv není. Není to modul ani číslo bloku. Výchozí 0,35.;navrh;Masiv.cs Vaha: smoothstep(M0, M1, váha hornatiny)
+parametr;M1;Masiv E87;ParametrySveta.MasivM1;;Plný masiv (podíl hornatiny);Při jaké síle biomu hornatina je masiv v plné výšce (0 až 1), mezi M0 a M1 plynule roste. Není to modul. Výchozí 1.;navrh;Masiv.cs Vaha
+parametr;M1;Masiv E87;ParametrySveta.MasivZdvihM;;Základní zdvih masivu;O kolik metrů zvedá masiv základ hory nad okolní krajinu (přičte se k jeho kolísání). Preset typu planety hodnotu násobí. Výchozí 8 m.;navrh;Masiv.cs H: Zdvih + Amp · šum, KlimaPresety.cs
+parametr;M1;Masiv E87;ParametrySveta.P87AmpM;;Výška kolísání masivu;O kolik metrů se výška masivu mění mezi nejnižším a nejvyšším místem, kód ji sníží, kdyby svahy překročily sklonový strop hor. Výchozí 12 m.;navrh;Masiv.cs: Amp = min(P87AmpM, rozpočet / gradient)
+parametr;M1;Masiv E87;ParametrySveta.P87Freq;;Hustota velkých vln masivu;Jak často se velké vlny masivu opakují (1/m, 0,008 odpovídá vlně dlouhé asi 125 m). Při příliš strmých svazích ji kód sám sníží. Výchozí 0,008.;navrh;Masiv.cs: freq se zmenšuje až 3×
+parametr;M1;Masiv E87;ParametrySveta.P87DetailM;;Výška jemných nerovností;Výška drobných nerovností povrchu masivu (plus minus metry), platí nižší z této hodnoty a DetailMaxM. Uplatní se jen v konečném povrchu, ne v hrubém tvaru. Výchozí 0,75 m.;navrh;Masiv.cs: Det = min(P87DetailM, DetailMaxM), H(detaily)
+parametr;M1;Masiv E87;ParametrySveta.P87Dfreq;;Hustota jemných nerovností;Jak často se drobné nerovnosti opakují (1/m, 0,05 odpovídá asi 20 m). Výchozí 0,05.;navrh;Masiv.cs: šum MASSIF87D
+parametr;M1;Masiv E87;ParametrySveta.MasivPodilStropu;;Podíl sklonu pro masiv;Jakou část povoleného sklonu hor si bere masiv (0,4 = 40 %), zbytek zůstane reliéfu hornatiny. Výchozí 0,4.;navrh;Masiv.cs rozpočet a Relief.cs podil (t = 3)
+parametr;M1;Masiv E87;ParametrySveta.MasivPodilDetail;;Podíl detailu masivu;Nepoužívá se: hodnota se nikde nečte, ani v C#, ani v původním GDScriptu (je jen ve výchozích parametrech). Výchozí 0,2.;k-overeni;svet_fn.gd řádek 64 (jen výchozí), v C# jen ParametrySveta.cs
+parametr;M1;Masiv E87;ParametrySveta.DetailMaxM;;Strop jemných nerovností;Nejvyšší povolená výška drobných nerovností masivu (m). Výchozí 2 m.;navrh;Masiv.cs: Det = min(P87DetailM, DetailMaxM)
+parametr;M1;Masiv E87;ParametrySveta.PodhuriM;;Výška podhůří;Výška nerovností podhůří, tedy pásu přechodu mezi masivem a okolím (m), nejvýraznější je uprostřed přechodu, na okrajích mizí. Preset typu planety hodnotu násobí. Výchozí 4 m.;navrh;SvetFn.cs: 4 · wm · (1 - wm) · PodAmp · šum
+parametr;M1;Masiv E87;ParametrySveta.PodhuriVlnaM;;Délka vln podhůří;Vzdálenost mezi vlnami nerovností podhůří (m). Výchozí 48 m.;navrh;Masiv.cs: fp = 1 / PodhuriVlnaM
+skupina;M1;Sopky;;;Sopky;Sopky: kolik jich je, kde stojí a jaký mají tvar kužele s kráterem, výška je omezená stropem povrchu pod horním okrajem sloupce.;navrh;Svet/Sopky.cs, SvetFn.cs
+parametr;M1;Sopky;ParametrySveta.Sopek;;Počet sopek;Kolik sopek ve světě stojí (0 až 8). Výchozí 2.;navrh;Sopky.cs
+parametr;M1;Sopky;ParametrySveta.SopkyRoztecM;;Vzdálenost mezi sopkami;Zhruba jak daleko od předchozí sopky se postaví další (m), první sopka stojí kolem začáteční oblasti. Výchozí 384 m.;navrh;Sopky.cs: d · (1 ± tol · 0,8)
+parametr;M1;Sopky;ParametrySveta.SopkyRoztecTol;;Tolerance vzdálenosti sopek;Jak moc se vzdálenost sopek smí lišit od zvolené (0,1 = o desetinu), blíž než 90 % vzdálenosti žádná nesmí. Výchozí 0,1.;navrh;Sopky.cs: odmítne c bližší než d · (1 - tol)
+parametr;M1;Sopky;ParametrySveta.SopkaVyskaMinM;;Nejmenší výška sopky;Nejnižší možná výška kužele (m), každá sopka dostane náhodnou výšku mezi nejmenší a největší, nejvýš však kolik dovolí strop povrchu. Výchozí 20 m.;navrh;Sopky.cs: hs = lerp(min, max, náhoda)
+parametr;M1;Sopky;ParametrySveta.SopkaVyskaMaxM;;Největší výška sopky;Nejvyšší možná výška kužele (m), viz nejmenší výška. Výchozí 40 m.;navrh;Sopky.cs
+parametr;M1;Sopky;ParametrySveta.SopkaSklonDeg;;Sklon svahu sopky;Jak strmý je svah kužele (stupně), určuje šířku sopky: poloměr kužele = výška / tan(sklon). Výchozí 17 °.;navrh;Sopky.cs: rz = hef / tan(sklon)
+parametr;M1;Sopky;ParametrySveta.SopkaGamma;;Tvar profilu kužele;Zakřivení svahu: 1 = rovný kužel, nad 1 strmější vrchol a pozvolná pata, pod 1 naopak. Kód ho sníží, aby svah včetně sklonu okolního reliéfu nepřekročil sklonový strop. Výchozí 1,5.;navrh;Sopky.cs Kuzel, gamma = min(SopkaGamma, (0,95 · tan(strop) - tanRel) / tan(sklon))
+parametr;M1;Sopky;ParametrySveta.SopkaStropDeg;;Největší sklon sopky;Strop sklonu: svah ani kráter nesmí být strmější (stupně), omezí tvarový parametr a hloubku kráteru. Výchozí 35 °.;navrh;Sopky.cs: TanSopka
+parametr;M1;Sopky;ParametrySveta.KraterRPodil;;Velikost kráteru;Poloměr kráteru jako podíl poloměru kužele (0,12 = 12 %), celkový poloměr sopky je kužel plus kráter. Výchozí 0,12.;navrh;Sopky.cs: rc = KraterRPodil · rz, R = rz + rc
+parametr;M1;Sopky;ParametrySveta.KraterHloubkaPodil;;Hloubka kráteru;Hloubka kráteru jako podíl výšky sopky (0,25 = čtvrtina), omezená sklonem stěn kráteru. Výchozí 0,25.;navrh;Sopky.cs: dk = min(podíl · hef, 0,5 · rc · (0,95 · tan(strop) - tanRel))
+parametr;M1;Sopky;ParametrySveta.SopkaRezervaM;;Rezerva pod stropem sloupce;Kolik metrů pod horním okrajem sloupce (128 m) musí zůstat volno: povrch se u stropu 128 - 5 = 123 m měkce zastaví a výška sopky se omezí tak, aby se tam vešla. Výchozí 5 m.;navrh;SvetFn.cs: StropPovrchuM = SloupecM - SopkaRezervaM, Sopky.cs hmax
+parametr;M1;Sopky;ParametrySveta.SopkyOkrajM;;Odstup sopek od okraje světa;Nejmenší vzdálenost středu sopky od okraje počítaného světa (m). Výchozí 320 m.;navrh;Sopky.cs: okraj
+parametr;M1;Sopky;ParametrySveta.SopkaOdOkrajeStartuM;;Odstup první sopky od startu;První sopka stojí na čtverci kolem začáteční oblasti (od rohu StartBlok, strana 384 m plus dvakrát tento odstup), hodnota je vzdálenost čtverce od startu. Výchozí 100 m. Rozměr 384 m je v kódu pevný, jeho význam jsem nepotvrdil.;navrh;Sopky.cs: strana = 384 + 2 · dOut
+parametr;M1;Sopky;ParametrySveta.StropPovrchuHladkostM;;Měkkost stropu povrchu;Jak plynule se povrch ohýbá u stropu pod horním okrajem sloupce: větší číslo = kulatější oříznutí místo ostrého useknutí. Platí pro celý povrch, ne jen pro sopky. Výchozí 2 m.;navrh;SvetFn.cs Smin: m - k · ln(1 + exp(-
 skupina;M2;Kontinenty;;;Kontinenty;Maska pevniny z periodického šumu: počet a velikost kontinentů, členitost pobřeží (krok 6c).;navrh;komentář „krok 6c“ v ParametrySveta.cs
 parametr;M2;Kontinenty;ParametrySveta.PlanetaXM;;Šířka planety (X);Rozměr planety (torusu) ve směru X (m).;navrh;ParametrySveta.cs, ParametryEroze.cs
 parametr;M2;Kontinenty;ParametrySveta.PlanetaYM;;Výška planety (Y);Rozměr planety (torusu) ve směru Y (m).;navrh;ParametrySveta.cs, ParametryEroze.cs
