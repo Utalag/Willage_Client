@@ -1,14 +1,14 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/cs/Ui/TorusRozmeryView.cs" id="1"]
-[ext_resource type="Script" path="res://scripts/cs/Ui/TorusKresba.cs" id="2"]
+[ext_resource type="Script" path="res://scripts/cs/Ui/PlochaRozmeryView.cs" id="1"]
+[ext_resource type="Script" path="res://scripts/cs/Ui/PlochaKresba.cs" id="2"]
 
-[node name="TorusRozmeryView" type="VBoxContainer"]
+[node name="PlochaRozmeryView" type="VBoxContainer"]
 custom_minimum_size = Vector2(340, 0)
 script = ExtResource("1")
 
 [node name="Kresba" type="Control" parent="."]
-custom_minimum_size = Vector2(340, 230)
+custom_minimum_size = Vector2(340, 300)
 layout_mode = 2
 script = ExtResource("2")
 
@@ -71,5 +71,5 @@ suffix = "m"
 layout_mode = 2
 theme_type_variation = &"Tlumeny"
 theme_override_font_sizes/font_size = 11
-text = "Jen náhled: tažením natáhneš referenční torus. Rozměr planety se tady nezapisuje (PlanetaXM / PlanetaYM jsou v modulech M2 a M4)."
+text = "Jen náhled: tažením natáhneš rozvinutou plochu planety (poměr X : Y). Rozměr planety se tady nezapisuje (PlanetaXM / PlanetaYM jsou v modulech M2 a M4)."
 autowrap_mode = 3

@@ -10,7 +10,7 @@ using WillagePrototyp.Ui.Bloky;
 namespace WillagePrototyp.Testy;
 
 /// <summary>
-/// Gen-UI 10: samostatné scény bloků M0 (Planeta, Rozměry, Přepínače), popisy parametrů z tabulky a interaktivita (torus se natahuje, volba typu planety s popisy, přepínače jako karty).
+/// Gen-UI 10: samostatné scény bloků M0 (Planeta, Rozměry, Přepínače), popisy parametrů z tabulky a interaktivita (rozvinutá plocha se natahuje podle X : Y, volba typu planety s popisy, přepínače jako karty).
 /// Snímky: --snimky=složka (pod Xvfb), celý M0, každý blok zvlášť a Rozměry při dvou hodnotách. Spuštění: Godot_mono --path godot-prototyp res://nastroje/testy/BlokyM0Test.tscn -- --snimky=/tmp/s
 /// </summary>
 public partial class BlokyM0Test : Node
@@ -63,26 +63,26 @@ public partial class BlokyM0Test : Node
         klima.TlacitkaVoleb.First(b => b.Name == "V_" + puvodni.Trim('"')).EmitSignal(BaseButton.SignalName.Pressed);
         await Snimky(10); Je(klima.HodnotaJson() == puvodni, "vrácení původního typu planety");
 
-        // ---- Rozměry: interaktivní referenční torus
-        var t = rozmery!.Torus; var kr = t.Kresba;
-        Je(!rozmery.MaVyrez && !rozmery.Ilustrace.Visible && t.Visible && rozmery.Uvod.Visible, "Rozměry: místo obrázku interaktivní torus (bez živého výřezu z generátoru)");
-        Je(kr.Policek > 200 && kr.Car > 100 && t.SouhrnText.Contains("245 × 122 bloků po 128 m") && t.SouhrnText.Contains("Sloupec: výška 128 m"), $"Rozměry: výchozí torus – {kr.Policek} políček, {kr.Car} čar mřížky; „{t.SouhrnText.Split('\n')[0]}“");
+        // ---- Rozměry: interaktivní rozvinutá plocha (torus zobrazený jako obdélník)
+        var t = rozmery!.Plocha; var kr = t.Kresba;
+        Je(!rozmery.MaVyrez && !rozmery.Ilustrace.Visible && t.Visible && rozmery.Uvod.Visible, "Rozměry: místo obrázku interaktivní rozvinutá plocha (bez živého výřezu z generátoru)");
+        Je(kr.CarX == 62 && kr.CarY == 62 && kr.Znacek == 12 && Math.Abs(kr.Obdelnik.Size.X / kr.Obdelnik.Size.Y - 31360.0 / 15616) < 0.01 && t.SouhrnText.Contains("245 × 122 bloků po 128 m") && t.SouhrnText.Contains("Sloupec: výška 128 m") && t.SouhrnText.Contains("levý ↔ pravý") && t.SouhrnText.Contains("horní ↔ dolní"), $"Rozměry: výchozí plocha {kr.Obdelnik.Size.X:0}×{kr.Obdelnik.Size.Y:0} px (poměr X:Y), {kr.CarX}×{kr.CarY} čar mřížky, {kr.Znacek} značek navazujících okrajů; „{t.SouhrnText.Split('\n')[0]}“");
         await Snimky(20); await Snimek("m0-rozmery-31360x15616.png", rozmery);
-        int p0 = kr.Policek, c0 = kr.Car; string s0 = t.SouhrnText; int zmeneno = 0; t.Zmeneno += () => zmeneno++;
+        var o0 = kr.Obdelnik; int c0 = kr.Car; string s0 = t.SouhrnText; int zmeneno = 0; t.Zmeneno += () => zmeneno++;
         t.NastavPlanetu(62720, 15616); await Snimky(20);
-        Je(zmeneno > 0 && t.SouhrnText.Contains("490 × 122 bloků") && t.SouhrnText != s0 && t.Kresba.XM == 62720, $"Rozměry: X = 62 720 m → {t.SouhrnText.Split('\n')[0]}");
+        Je(zmeneno > 0 && t.SouhrnText.Contains("490 × 122 bloků") && t.SouhrnText != s0 && t.Kresba.XM == 62720 && Math.Abs(kr.Obdelnik.Size.X / kr.Obdelnik.Size.Y - 62720.0 / 15616) < 0.01 && kr.Obdelnik.Size.Y < o0.Size.Y, $"Rozměry: X = 62 720 m → plocha {kr.Obdelnik.Size.X:0}×{kr.Obdelnik.Size.Y:0} px, {t.SouhrnText.Split('\n')[0]}");
         await Snimek("m0-rozmery-62720x15616.png", rozmery);
         t.NastavPlanetu(12800, 25600); await Snimky(20);
-        Je(t.SouhrnText.Contains("100 × 200 bloků") && t.Kresba.Policek > 100, $"Rozměry: X = 12 800, Y = 25 600 → {t.SouhrnText.Split('\n')[0]}");
+        Je(t.SouhrnText.Contains("100 × 200 bloků") && Math.Abs(kr.Obdelnik.Size.X / kr.Obdelnik.Size.Y - 0.5) < 0.01 && kr.CarX == 51 && kr.CarY == 51 && kr.Znacek == 12, $"Rozměry: X = 12 800, Y = 25 600 → plocha {kr.Obdelnik.Size.X:0}×{kr.Obdelnik.Size.Y:0} px, {t.SouhrnText.Split('\n')[0]}");
         await Snimek("m0-rozmery-12800x25600.png", rozmery);
         t.PosuvnikX.Value = 20480; await Snimky(5); Je(Math.Abs(t.PoleX.Value - 20480) < 1e-6 && t.SouhrnText.Contains("160 ×"), "posuvník a pole X jsou propojené");
-        t.NastavPlanetu(31360, 15616); await Snimky(20); Je(t.SouhrnText == s0 && kr.Policek == p0 && kr.Car == c0, "návrat na výchozí rozměr dá stejný obraz");
+        t.NastavPlanetu(31360, 15616); await Snimky(20); Je(t.SouhrnText == s0 && kr.Obdelnik == o0 && kr.Car == c0, "návrat na výchozí rozměr dá stejný obraz");
         var bm = K.Editor("ParametrySveta.BlokM")!; var sm = K.Editor("ParametrySveta.SvetMaxM")!;
-        Je(bm.Popis!.Parametr.JenCteni && sm.Popis!.Parametr.JenCteni && bm.Zamceny, "BlokM / SloupecM / SvetMaxM jsou jen ke čtení (neladí se) – schéma je ukazuje, torus je jen čte");
+        Je(bm.Popis!.Parametr.JenCteni && sm.Popis!.Parametr.JenCteni && bm.Zamceny, "BlokM / SloupecM / SvetMaxM jsou jen ke čtení (neladí se) – schéma je ukazuje, plocha je jen čte");
         Je(new[] { "BlokM", "SloupecM", "SvetMaxM", "StartBlok" }.All(n => K.Editor("ParametrySveta." + n) is { Info: not null } e && e.Popisky.GetNode<Label>("Interni").Text.StartsWith(n.ToLowerInvariant())), "Rozměry: každý řádek má název, popis a interní název malým písmem");
         var start = K.Editor("ParametrySveta.StartBlok")!; Je(start.Dvojice is { Length: 2 }, "StartBlok je dvojice [X, Y]"); double sx0 = start.Dvojice![0].Value, sy0 = start.Dvojice[1].Value;
         start.Dvojice![0].Value = 9; start.Dvojice[1].Value = 4; await Snimky(10);
-        Je(rozmery.Torus.SouhrnText.Contains("[9, 4]"), "změna StartBlok se promítne do torusu (červený blok)");
+        Je(rozmery.Plocha.SouhrnText.Contains("[9, 4]"), "změna StartBlok se promítne do plochy (červený čtverec na ploše)");
         start.Dvojice[0].Value = sx0; start.Dvojice[1].Value = sy0;
 
         // ---- Přepínače: bez obrázku, karty

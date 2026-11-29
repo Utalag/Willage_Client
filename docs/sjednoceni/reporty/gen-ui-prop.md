@@ -234,3 +234,12 @@ Po modulech (parametry návrh / k ověření): M1 3 / 39, M2 16 / 22, M3 2 / 14,
 - **Masiv E87 (12)**: interaktivní řez pevného masivu (recept `masiv`): zdvih, vlnění, detail, podhůří.
 - **Sopky (14)**: dva pohledy – izometrická sopka (výška, sklon, kráter) a mapa rozmístění (počet, rozteč, odstup od okraje a od startu); zbytek jen popis.
 - Před stavbou je potřeba od Jana schválit popisy M1 (3 návrh / 39 k ověření), hlavně významy parametrů Masivu E87 a Sopek.
+
+### Gen-UI 10 – změna 23:09: Rozměry jako rozvinutá plocha (místo 3D toru)
+Jan: „Mapa se jako torus chová, ale zobrazovat se bude jako rozvinutá plocha.“ Tím se **nahrazuje** 3D torus v bloku Rozměry popsaný výše (sekce Rozhodnutí a zjištění); statický obrázek bloku Planeta zůstává torus.
+- `BlokRozmery` kreslí obdélník v poměru X : Y (vložený na střed plochy náhledu) s mřížkou bloků po `BlokM`, žlutě `SvetMaxM` (od levého horního rohu), červeně `StartBlok`, malým blokem se sloupcem a popisky „X: 245 bloků (31 360 m)“ / „Y: 122 bloků“.
+- **Navazování okrajů**: na levém a pravém okraji jsou ve stejné výšce, na horním a dolním ve stejném místě tyrkysové šipky směřující ven (3 značky na hranu, 12 celkem) a nápis „okraje navazují (torus)“; souhrn pod plochou to říká i textem („levý ↔ pravý a horní ↔ dolní okraj na sebe navazují“).
+- Čistá logika `PlochaSchema` (Willage.Gen.Api, nahradila `TorusSchema`): vložení obdélníku, polohy čar mřížky (zhuštěné na nejvýš 64 čar na osu), podíl světa, zlomek začátečního bloku, značky okrajů, souhrnné texty. Godot: `PlochaKresba` (kresba), `PlochaRozmeryView` (posuvníky / pole X, Y a texty), scéna `nastroje/ui/PlochaRozmeryView.tscn`, uzel `Plocha` v `BlokRozmery.tscn`. Texty v `popisy.csv` (popis skupiny Rozměry) upraveny na „rozvinutou plochu“.
+- **`PlanetaXM/YM` v M0 nerozhoduji**: náhled X × Y je dál jen lokální (výchozí 31 360 × 15 616 m), přesun parametrů do M0 čeká na Jana.
+- Zjištění: při dlouhé ose X (62 720 m) je plocha široká jako celý náhled, takže se s větším X zmenšuje její výška (ne šířka); mřížka se zhušťuje (8 × 2 bloků na čáru), v textu je to napsané.
+- Testy: C# celé **OK 863, chyb 0** (sekce GENUI 116); Godot GeneratorSvetaTest 52, NahledyTest 23, NahledyM4M6Test 23, JadroTest 12, GalerieUiTest 8, SablonaSnimkyTest 86, BlokyM0Test 27 – 0 chyb. Snímky v `docs/sjednoceni/reporty/gen-ui/10-sceny/` přegenerované: `m0-rozmery-31360x15616.png`, `m0-rozmery-62720x15616.png` (+ `m0-rozmery-12800x25600.png`, `m0-rozmery.png`, `m0-cely.png`, `m0-planeta.png`, `m0-prepinace*.png`, `m1-popisy.png`, `m4-popisy.png`).

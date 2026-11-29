@@ -34,29 +34,26 @@ public static class TestyPopisy
         foreach (var (spatne, proc) in new[] { ("a;b\nx", "špatná hlavička"), (string.Join(';', TabulkaPopisu.Sloupce) + "\nparametr;M0;x", "krátký řádek"), (string.Join(';', TabulkaPopisu.Sloupce) + "\nzvire;;;;;;;navrh;", "neznámý typ"), (string.Join(';', TabulkaPopisu.Sloupce) + "\nparametr;;;;;;;hotovo;", "neznámý stav") })
         { try { TabulkaPopisu.Parsuj(spatne); T.Je(false, "chyba: " + proc); } catch (FormatException) { T.Je(true, "chybný vstup je chyba: " + proc); } }
 
-        T.Sekce("Gen-UI 10: scény bloků (sloupec scena) a referenční torus");
+        T.Sekce("Gen-UI 10: scény bloků (sloupec scena) a rozvinutá plocha planety");
         string ilu = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(csv))!, "ilustrace", "ilustrace-skupin.csv"), proj = Path.GetDirectoryName(Path.GetDirectoryName(csv))!;
         var zaz = KatalogIlustraci.Parsuj(File.ReadAllText(ilu)); proj = Path.GetDirectoryName(proj)!;
         var sc = zaz.Where(z => z.Scena != "").ToList();
         T.Je(sc.Count == 3 && sc.All(z => z.Modul == "M0" && File.Exists(Path.Combine(proj, z.Scena.Replace("res://", "")))) && sc.Select(z => z.Skupina).Order().SequenceEqual(new[] { "Planeta", "Přepínače", "Rozměry" }.Order()), "vlastní scénu mají zatím jen 3 bloky M0 a soubory .tscn existují");
         T.Je(zaz.First(z => z.Skupina == "Rozměry").Rezerva == "rozmery" && !zaz.First(z => z.Skupina == "Rozměry").JeZive, "starý živý recept Rozměrů je v rezervě, blok má vlastní scénu");
 
-        T.Je(TorusSchema.Bloku(31360, 128) == 245 && TorusSchema.Bloku(15616, 128) == 122 && TorusSchema.Bloku(127, 128) == 0 && TorusSchema.Bloku(100, 0) == 0, "počet bloků: 31 360 / 128 = 245, 15 616 / 128 = 122, neceločíselný zbytek se nepočítá");
-        T.Je(TorusSchema.KrokCar(30) == 1 && TorusSchema.KrokCar(245) == 4 && TorusSchema.KrokCar(245) * TorusSchema.MaxCarMrizky >= 245, "mřížka se zhustí na nejvýš 64 čar na osu");
-        var (R1, r1) = TorusSchema.Polomery(31360, 15616); var (R2, r2) = TorusSchema.Polomery(62720, 15616); var (R3, r3) = TorusSchema.Polomery(8192, 60000);
-        T.Je(Math.Abs(R1 + r1 - 1) < 1e-9 && Math.Abs(r1 / R1 - 15616.0 / 31360) < 1e-9 && r2 / R2 < r1 / R1 && Math.Abs(r3 / R3 - 0.85) < 1e-9, "torus: R : r = X : Y, delší X ho zeštíhlí, trubice se nikdy nezlomí do sebe (r ≤ 0,85 R)");
-        var p1 = TorusSchema.Povrch(31360, 15616); var p2 = TorusSchema.Povrch(62720, 15616);
-        T.Je(p1.Count > 200 && p1.All(q => q.A.Predni || q.B.Predni || q.C.Predni || q.D.Predni) && p1.Zip(p1.Skip(1)).All(d => d.First.Hloubka <= d.Second.Hloubka) && p1.All(q => q.Stin is >= 0 and <= 1), $"povrch: {p1.Count} předních políček seřazených zezadu dopředu");
-        double Sirka(List<PolickoTorusu> p) => p.Max(q => Math.Max(Math.Max(q.A.Sx, q.B.Sx), Math.Max(q.C.Sx, q.D.Sx))) - p.Min(q => Math.Min(Math.Min(q.A.Sx, q.B.Sx), Math.Min(q.C.Sx, q.D.Sx)));
-        double Vyska(List<PolickoTorusu> p) => p.Max(q => Math.Max(Math.Max(q.A.Sy, q.B.Sy), Math.Max(q.C.Sy, q.D.Sy))) - p.Min(q => Math.Min(Math.Min(q.A.Sy, q.B.Sy), Math.Min(q.C.Sy, q.D.Sy)));
-        T.Je(Math.Abs(Sirka(p1) - 2) < 0.05 && Vyska(p2) < Vyska(p1) && Vyska(TorusSchema.Povrch(31360, 40000)) > Vyska(p1), $"natažení: šířka obrazu je pevná (2), výška klesá s delším X ({Vyska(p1):0.00} → {Vyska(p2):0.00}) a roste s vyšším Y");
-        var m = TorusSchema.Mrizka(31360, 15616, 128); var m2 = TorusSchema.Mrizka(31360, 15616, 512);
-        T.Je(m.Count(u => u.Osa == 0) > 0 && m.Count(u => u.Osa == 1) > 0 && m.Count > m2.Count && TorusSchema.Mrizka(31360, 15616, 128, 1, 1).Count > m.Count, $"mřížka bloků: {m.Count} úseků po 128 m, méně po 512 m, hustší bez zhuštění");
-        var (su, sv) = TorusSchema.PodilSveta(31360, 15616, 4096);
-        T.Je(Math.Abs(su - 4096 / 31360.0) < 1e-9 && Math.Abs(sv - 4096 / 15616.0) < 1e-9 && TorusSchema.PodilSveta(1000, 1000, 5000) == (1, 1), "počítaný svět: podíl obvodu a ořez na celý obvod");
-        T.Je(TorusSchema.Oblast(31360, 15616, 0, 1, 0, 1, 8, 8, false).Count == 64 && TorusSchema.Oblast(31360, 15616, 0, 1, 0, 1, 8, 8).Count < 64 && TorusSchema.Oblast(31360, 15616, 0.5, 0.2, 0, 1, 4, 4, false).Count == 16, "oblast povrchu: zadní strana se vynechá, obrácené meze se ošetří");
-        var s = TorusSchema.Souhrn(31360, 15616, 128, 128, 4096, 3, 5);
-        T.Je(s.Length == 5 && s[0].Contains("245 × 122 bloků po 128 m") && s[1].Contains("4 × 2") && s[2].Contains("128 m (100 %") && s[3].Contains("32 × 32") && s[4].Contains("[3, 5]"), "souhrn pod torusem: počet bloků, hustota mřížky, výška sloupce, svět, start");
-        T.Je(TorusSchema.Souhrn(8192, 8192, 128, 256, 4096, 0, 0)[1].Contains("každá hranice") && TorusSchema.Souhrn(8192, 8192, 128, 256, 4096, 0, 0)[2].Contains("200 %"), "souhrn: řídká mřížka a vyšší sloupec");
+        T.Je(PlochaSchema.Bloku(31360, 128) == 245 && PlochaSchema.Bloku(15616, 128) == 122 && PlochaSchema.Bloku(127, 128) == 0 && PlochaSchema.Bloku(100, 0) == 0, "počet bloků: 31 360 / 128 = 245, 15 616 / 128 = 122, neceločíselný zbytek se nepočítá");
+        T.Je(PlochaSchema.KrokCar(30) == 1 && PlochaSchema.KrokCar(245) == 4 && PlochaSchema.KrokCar(245) * PlochaSchema.MaxCarMrizky >= 245, "mřížka se zhustí na nejvýš 64 čar na osu");
+        var (px, py, pw, ph) = PlochaSchema.Vloz(31360, 15616, 280, 200); var (_, _, pw2, ph2) = PlochaSchema.Vloz(62720, 15616, 280, 200); var (_, _, pw3, ph3) = PlochaSchema.Vloz(12800, 25600, 280, 200);
+        T.Je(Math.Abs(pw / ph - 31360.0 / 15616) < 1e-9 && Math.Abs(pw2 / ph2 - 62720.0 / 15616) < 1e-9 && Math.Abs(pw3 / ph3 - 0.5) < 1e-9 && pw <= 280 && ph <= 200 && ph3 <= 200 && Math.Abs(px + pw / 2 - 140) < 1e-9 && Math.Abs(py + ph / 2 - 100) < 1e-9, $"rozvinutá plocha je obdélník v poměru X : Y ({pw:0}×{ph:0} → {pw2:0}×{ph2:0} → {pw3:0}×{ph3:0}), vždy na středu plochy");
+        var cx = PlochaSchema.Cary(31360, 128); var cy = PlochaSchema.Cary(15616, 128); var cx1 = PlochaSchema.Cary(31360, 128, 1);
+        T.Je(cx.Count == 62 && cy.Count == 62 && cx[0] == 0 && Math.Abs(cx[^1] - 244 * 128.0 / 31360) < 1e-9 && cx.Zip(cx.Skip(1)).All(d => d.First < d.Second) && cx1.Count == 246 && PlochaSchema.Cary(31360, 1024).Count < cx.Count, $"mřížka bloků: {cx.Count} × {cy.Count} čar po 128 m (zhuštěno), bez zhuštění {cx1.Count}, méně po 1024 m");
+        var (su, sv) = PlochaSchema.PodilSveta(31360, 15616, 4096);
+        T.Je(Math.Abs(su - 4096 / 31360.0) < 1e-9 && Math.Abs(sv - 4096 / 15616.0) < 1e-9 && PlochaSchema.PodilSveta(1000, 1000, 5000) == (1, 1), "počítaný svět: podíl rozměru a ořez na celou plochu");
+        var sb = PlochaSchema.StartBlok(31360, 15616, 128, 14, 14); var sb2 = PlochaSchema.StartBlok(31360, 15616, 128, 9999, 0);
+        T.Je(Math.Abs(sb.X - 14 * 128 / 31360.0) < 1e-9 && Math.Abs(sb.W - 128 / 31360.0) < 1e-9 && sb2.X == 1 && sb2.W == 0, "začáteční blok: zlomek plochy, mimo plochu se ořízne");
+        T.Je(PlochaSchema.ZnackyOkraju.Length == 3 && PlochaSchema.ZnackyOkraju.All(z => z is > 0 and < 1), "značky navazování okrajů: 3 na každé hraně, stejné polohy na protilehlých okrajích");
+        var s = PlochaSchema.Souhrn(31360, 15616, 128, 128, 4096, 14, 14);
+        T.Je(s.Length == 6 && s[0].Contains("245 × 122 bloků po 128 m") && s[1].Contains("4 × 2") && s[2].Contains("128 m (100 %") && s[3].Contains("32 × 32") && s[4].Contains("[14, 14]") && s[5].Contains("levý ↔ pravý") && s[5].Contains("horní ↔ dolní"), "souhrn pod plochou: počet bloků, hustota mřížky, výška sloupce, svět, start, navazování okrajů");
+        T.Je(PlochaSchema.Souhrn(8192, 8192, 128, 256, 4096, 0, 0)[1].Contains("každá hranice") && PlochaSchema.Souhrn(8192, 8192, 128, 256, 4096, 0, 0)[2].Contains("200 %"), "souhrn: řídká mřížka a vyšší sloupec");
     }
 }

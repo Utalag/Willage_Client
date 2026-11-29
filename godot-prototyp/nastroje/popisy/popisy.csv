@@ -2,7 +2,7 @@ typ;modul;skupina;klic;hodnota;nazev;popis;stav;zdroj
 skupina;M0;Planeta;;;Planeta;Základ planety: seed a typ planety. Planeta je torus – povrch se na okrajích mapy spojuje.;navrh;M0 návrh (Gen-UI 10)
 parametr;M0;Planeta;ParametrySveta.Seed;;Seed planety;Číslo, ze kterého se odvodí celý svět, stejný seed dá vždy stejnou planetu.;navrh;M0 návrh (Gen-UI 10)
 parametr;M0;Planeta;ParametrySveta.Klima;;Typ planety (klima);Vybere předdefinovaná klimatická pásma a srážky planety.;navrh;ParametryKlimatu.cs, klima_v1.json
-skupina;M0;Rozměry;;;Rozměry;Rozměry modelu: velikost bloku a sloupce, největší počítaný svět a začáteční blok. Náhled ukazuje torus s mřížkou bloků.;navrh;M0 návrh (Gen-UI 10)
+skupina;M0;Rozměry;;;Rozměry;Rozměry modelu: velikost bloku a sloupce, největší počítaný svět a začáteční blok. Náhled ukazuje rozvinutou plochu planety (okraje navazují jako u torusu) s mřížkou bloků.;navrh;M0 návrh (Gen-UI 10)
 parametr;M0;Rozměry;ParametrySveta.BlokM;;Velikost bloku;Vodorovný rozměr jednoho bloku světa, rozměr modelu V1.0 (128 m), neladí se.;navrh;gen-ui-parametry.csv (poznámka)
 parametr;M0;Rozměry;ParametrySveta.SloupecM;;Výška sloupce;Svislý rozměr sloupce, rozměr modelu V1.0 (128 m), neladí se.;navrh;gen-ui-parametry.csv (poznámka)
 parametr;M0;Rozměry;ParametrySveta.SvetMaxM;;Největší svět;Největší rozměr počítaného světa, svět planety ho zvětší na planetu + pás prolnutí (ErozePlanety.SvetPlanety).;navrh;gen-ui-parametry.csv (poznámka)
