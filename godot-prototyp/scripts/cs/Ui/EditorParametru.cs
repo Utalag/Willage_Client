@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Godot;
 using Willage.Gen.Api.Konfigurator;
 
@@ -35,14 +36,20 @@ public partial class EditorParametru : HBoxContainer
     /// <summary>Hodnota prvku zaokrouhlená na desetiny kroku – Range ukládá min + n·krok, takže 315.36 by bylo 315.36000000000001.</summary>
     double Zaokrouhli(double v) => Math.Round(v, _desetin);
 
-    public void Nastav(PopisEditoru p)
+    /// <summary>Gen-UI 10: popis z tabulky popisů (název, popis, interní název); null = starý popisek ze schématu.</summary>
+    public InfoParametru? Info { get; private set; }
+    /// <summary>Popisky vlevo (název, popis, interní název) – VBox, když je znám popis z tabulky.</summary>
+    public Control Popisky => GetChild<Control>(0);
+
+    public void Nastav(PopisEditoru p, InfoParametru? info = null)
     {
-        Popis = p; Name = "E_" + p.Parametr.Id.Replace('.', '_');
+        Info = info; Popis = p; Name = "E_" + p.Parametr.Id.Replace('.', '_');
         PosledniOdeslany = p.Parametr.Hodnota;
-        _volby = null; _dvojice = null; Posuvnik = null;
+        _volby = null; _dvojice = null; Posuvnik = null; _vtl.Clear();
         foreach (var c in GetChildren()) { RemoveChild(c); c.QueueFree(); }
-        var l = new Label { Text = p.Popisek, CustomMinimumSize = new Vector2(190, 0), TooltipText = p.Parametr.Id + (string.IsNullOrEmpty(p.Parametr.Poznamka) ? "" : "\n" + p.Parametr.Poznamka), MouseFilter = MouseFilterEnum.Pass, ClipText = true };
-        AddChild(l);
+        string tip = p.Parametr.Id + (string.IsNullOrEmpty(p.Parametr.Poznamka) ? "" : "\n" + p.Parametr.Poznamka);
+        if (info is null) AddChild(new Label { Text = p.Popisek, CustomMinimumSize = new Vector2(190, 0), TooltipText = tip, MouseFilter = MouseFilterEnum.Pass, ClipText = true });
+        else AddChild(PostavPopisky(p, info, tip));
         string h = p.Parametr.Hodnota;
         switch (p.Druh)
         {
@@ -73,7 +80,8 @@ public partial class EditorParametru : HBoxContainer
                 var ob = new OptionButton(); string akt = Konfigurator.Retezec(h);
                 for (int i = 0; i < (p.Parametr.Volby?.Count ?? 0); i++) { ob.AddItem(p.Parametr.Volby![i], i); if (p.Parametr.Volby[i] == akt) ob.Selected = i; }
                 ob.ItemSelected += i => { Odesli(ob.GetItemText((int)i)); SynchronizujVolby(); }; Prvek = ob;
-                if (ob.ItemCount <= MaxTlacitekVolby) PostavTlacitkaVolby(ob, p);
+                if (info is { Volby.Count: > 0 } && Enumerable.Range(0, ob.ItemCount).All(i => info.Volby.Any(v => v.Hodnota == ob.GetItemText(i)))) PostavTlacitkaVolby(ob, p, info);
+                else if (ob.ItemCount <= MaxTlacitekVolby) PostavTlacitkaVolby(ob, p, null);
                 break;
             case DruhEditoru.Text:
                 var te = new LineEdit { Text = Konfigurator.Retezec(h), CustomMinimumSize = new Vector2(200, 0) }; te.TextSubmitted += t => Odesli(t); Prvek = te; break;
@@ -98,33 +106,55 @@ public partial class EditorParametru : HBoxContainer
         n.Pressed += () => EmitSignal(SignalName.Napoveda, Id, NapovedaText());
         AddChild(n);
         Zamkni(p.Zamceny, p.DuvodZamceni);
+        if (info is not null) foreach (var c in GetChildren().Skip(1)) if (c is Control cc && cc.SizeFlagsVertical == SizeFlags.Fill && cc.Name != "Volby") cc.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         if (Kompaktni) NastavKompaktni();
+    }
+
+    /// <summary>Gen-UI 10: název (hlavní řádek), jednovětný popis a malým písmem interní název (+ stav popisu).</summary>
+    static VBoxContainer PostavPopisky(PopisEditoru p, InfoParametru info, string tip)
+    {
+        bool prep = p.Druh == DruhEditoru.Prepinac;
+        var v = new VBoxContainer { Name = "Popisky", CustomMinimumSize = new Vector2(prep ? 330 : 240, 0), SizeFlagsHorizontal = prep ? SizeFlags.ExpandFill : SizeFlags.Fill, TooltipText = tip, MouseFilter = MouseFilterEnum.Pass };
+        v.AddThemeConstantOverride("separation", 1);
+        v.AddChild(new Label { Name = "Nazev", Text = info.Nazev, TooltipText = tip, MouseFilter = MouseFilterEnum.Pass, AutowrapMode = TextServer.AutowrapMode.WordSmart });
+        v.AddChild(new Label { Name = "Popis", Text = info.Popis, ThemeTypeVariation = "Tlumeny", AutowrapMode = TextServer.AutowrapMode.WordSmart });
+        var id = new Label { Name = "Interni", Text = info.Podpis, ThemeTypeVariation = "Tlumeny" };
+        id.AddThemeFontSizeOverride("font_size", 10); v.AddChild(id);
+        return v;
     }
 
     // ---- Gen-UI 8: řádky šablony ----
     /// <summary>Výběr z nejvýš tolika možností jsou přepínací tlačítka, delší výběr zůstane rozbalovací seznam.</summary>
     public const int MaxTlacitekVolby = 4;
-    HBoxContainer? _volby; SpinBox[]? _dvojice;
+    BoxContainer? _volby; SpinBox[]? _dvojice; readonly System.Collections.Generic.List<Button> _vtl = new();
     /// <summary>Tlačítka výběru (null = rozbalovací seznam).</summary>
-    public HBoxContainer? TlacitkaVolby => _volby;
+    public BoxContainer? TlacitkaVolby => _volby;
+    /// <summary>Tlačítka voleb (v obou režimech: v řadě i jako karty s popisem).</summary>
+    public System.Collections.Generic.IReadOnlyList<Button> TlacitkaVoleb => _vtl;
     /// <summary>Dvě číselná pole [X, Y] (null = parametr není dvojice).</summary>
     public SpinBox[]? Dvojice => _dvojice;
     /// <summary>Rozsah: editor ve dvojici min/max v řádku Rozsah (bez popisku, jazdce a „?“; řádek je v RozsahParametru).</summary>
     public bool Kompaktni { get; private set; }
 
-    void PostavTlacitkaVolby(OptionButton ob, PopisEditoru p)
+    void PostavTlacitkaVolby(OptionButton ob, PopisEditoru p, InfoParametru? info)
     {
-        ob.Visible = false;
-        _volby = new HBoxContainer { Name = "Volby" };
+        ob.Visible = false; bool karty = info is not null;
+        _volby = karty ? new VBoxContainer { Name = "Volby", SizeFlagsHorizontal = SizeFlags.ExpandFill } : new HBoxContainer { Name = "Volby" };
         var sk = new ButtonGroup();
         for (int i = 0; i < ob.ItemCount; i++)
         {
-            int ii = i;
-            var b = new Button { Text = ob.GetItemText(i), ToggleMode = true, ButtonGroup = sk, ThemeTypeVariation = "Zalozka", Name = "V_" + ob.GetItemText(i), ButtonPressed = ob.Selected == i };
-            string ik = $"{IlustraceSkupin.Zaklad}ikony/volby/{p.Parametr.Id.Replace('.', '_')}_{ob.GetItemText(i)}.png";   // volitelná ikona volby (zatím žádné soubory)
+            int ii = i; string hodnota = ob.GetItemText(i); var vp = info?.Volby.FirstOrDefault(v => v.Hodnota == hodnota);
+            var b = new Button { Text = vp?.Nazev ?? hodnota, ToggleMode = true, ButtonGroup = sk, ThemeTypeVariation = "Zalozka", Name = "V_" + hodnota, ButtonPressed = ob.Selected == i, TooltipText = hodnota };
+            string ik = $"{IlustraceSkupin.Zaklad}ikony/volby/{p.Parametr.Id.Replace('.', '_')}_{hodnota}.png";   // volitelná ikona volby (zatím žádné soubory)
             if (ResourceLoader.Exists(ik) || System.IO.File.Exists(ProjectSettings.GlobalizePath(ik))) { b.Icon = ObrazkySablony.Nacti(ik); b.ExpandIcon = true; }
             b.Pressed += () => { if (ob.Selected == ii) return; ob.Select(ii); Odesli(ob.GetItemText(ii)); };
-            _volby.AddChild(b);
+            _vtl.Add(b);
+            if (!karty) { _volby.AddChild(b); continue; }
+            b.CustomMinimumSize = new Vector2(110, 0);
+            var radek = new HBoxContainer { Name = "K_" + hodnota }; radek.AddThemeConstantOverride("separation", 8);
+            radek.AddChild(b);
+            radek.AddChild(new Label { Name = "Popis", Text = vp!.Popis, ThemeTypeVariation = "Tlumeny", SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter, CustomMinimumSize = new Vector2(200, 0), AutowrapMode = TextServer.AutowrapMode.WordSmart });
+            _volby.AddChild(radek);
         }
         AddChild(_volby);
     }
@@ -132,7 +162,7 @@ public partial class EditorParametru : HBoxContainer
     void SynchronizujVolby()
     {
         if (_volby is null || Prvek is not OptionButton o) return;
-        for (int i = 0; i < _volby.GetChildCount(); i++) if (_volby.GetChild(i) is Button b) b.SetPressedNoSignal(o.Selected == i);
+        for (int i = 0; i < _vtl.Count; i++) _vtl[i].SetPressedNoSignal(o.Selected == i);
     }
 
     void PostavDvojici(LineEdit model, double x, double y)
@@ -159,7 +189,7 @@ public partial class EditorParametru : HBoxContainer
     public void NastavKompaktni()
     {
         Kompaktni = true;
-        if (GetChildOrNull<Label>(0) is { } l) l.Visible = false;
+        if (GetChildOrNull<Control>(0) is { } l) l.Visible = false;
         if (Posuvnik is not null) Posuvnik.Visible = false;
         if (GetNodeOrNull<Button>("Napoveda") is { } n) n.Visible = false;
         if (Prvek is not null) Prvek.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
@@ -179,7 +209,7 @@ public partial class EditorParametru : HBoxContainer
     public void NastavHodnotu(string json)
     {
         if (Popis is null || json == PosledniOdeslany) return;
-        Nastav(Popis with { Parametr = Popis.Parametr with { Hodnota = json } });
+        Nastav(Popis with { Parametr = Popis.Parametr with { Hodnota = json } }, Info);
     }
 
     void Zamkni(bool z, string duvod)
@@ -191,7 +221,7 @@ public partial class EditorParametru : HBoxContainer
             case BaseButton b: b.Disabled = z; break;
         }
         if (Posuvnik is not null) Posuvnik.Editable = !z;
-        if (_volby is not null) foreach (var c in _volby.GetChildren()) if (c is Button vb) vb.Disabled = z;
+        foreach (var vb in _vtl) vb.Disabled = z;
         if (_dvojice is not null) foreach (var sp in _dvojice) sp.Editable = !z;
         if (z) { Prvek!.TooltipText = duvod; Modulate = new Color(0.8f, 0.8f, 0.8f); }
     }

@@ -45,7 +45,15 @@ public partial class KonfiguratorModulu : VBoxContainer
     public HledaniLista Hledani => _hledani;
     public int ViditelnychEditoru => _editory.Values.Count(e => e.IsVisibleInTree());
 
-    static readonly PackedScene _scenaSkupiny = GD.Load<PackedScene>("res://nastroje/ui/SkupinaParametru.tscn");
+    const string ObecnaScena = "res://nastroje/ui/SkupinaParametru.tscn";
+    static readonly System.Collections.Generic.Dictionary<string, PackedScene> _sceny = new();
+    /// <summary>Gen-UI 10: scéna bloku podle tabulky ilustrací (sloupec scena); bez záznamu obecná scéna skupiny.</summary>
+    static PackedScene ScenaSkupiny(string modul, string skupina)
+    {
+        string cesta = KatalogIlustraciUi.Najdi(modul, skupina) is { Scena: { Length: > 0 } sc } ? sc : ObecnaScena;
+        if (!_sceny.TryGetValue(cesta, out var ps)) _sceny[cesta] = ps = GD.Load<PackedScene>(cesta);
+        return ps;
+    }
     Label _nadpis = null!, _stav = null!, _popisModulu = null!;
     TextureRect _ikona = null!;
     StavovyStitek _stitek = null!;
@@ -158,7 +166,7 @@ public partial class KonfiguratorModulu : VBoxContainer
     EditorParametru NovyEditor(PopisEditoru pe, WillageJadro j)
     {
         var e = new EditorParametru();
-        e.Nastav(pe);
+        e.Nastav(pe, PopisyUi.Info(pe.Parametr.Id));
         e.Zmena += (id, json) => j.Nastav(id, json);
         e.Napoveda += UkazNapovedu;
         _editory[pe.Parametr.Id] = e;
@@ -174,7 +182,7 @@ public partial class KonfiguratorModulu : VBoxContainer
         {
             var s = Popis.Skupiny[si];
             string klic = Modul + "/" + s.Nazev;
-            var sk = _scenaSkupiny.Instantiate<SkupinaParametru>();
+            var sk = ScenaSkupiny(Modul, s.Nazev).Instantiate<SkupinaParametru>();
             _parametry.AddChild(sk); sk.Nastav(s.Nazev, s.Editory.Count, _rozbaleno.TryGetValue(klic, out var r) ? r : si == 0, Modul, s);
             sk.Prepnuto += (_, rozbaleno) => { if (_dotaz == "") _rozbaleno[klic] = rozbaleno; };
             _skupiny.Add(sk);
@@ -193,7 +201,7 @@ public partial class KonfiguratorModulu : VBoxContainer
                     sk.Radky.AddChild(rz); rz.Nastav(DvojiceParametru.PopisekRozsahu(pe), e, em);
                     _rozsahy.Add(rz);
                 }
-                else sk.Radky.AddChild(e);
+                else sk.PridejRadek(e);
             }
         }
         _vychozi.Disabled = _potvrzena;

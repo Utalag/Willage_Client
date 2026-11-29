@@ -16,8 +16,8 @@ skupina;M1;Mapa klimatu;;;Mapa klimatu;Hrubá mapa klimatu světa: velikost obla
 parametr;M1;Mapa klimatu;ParametrySveta.KlimaMapaRoztecM;;Rozteč oblastí klimatu;Vzdálenost mezi středy oblastí klimatu v mapě klimatu (m).;k-overeni;ParametrySveta.cs
 parametr;M1;Mapa klimatu;ParametrySveta.KlimaMapaPrechodM;;Přechod mezi oblastmi klimatu;Šířka plynulého přechodu mezi sousedními oblastmi klimatu (m).;k-overeni;ParametrySveta.cs
 parametr;M1;Mapa klimatu;ParametrySveta.KlimaMapaSila;;Síla mapy klimatu;Jak silně mapa klimatu ovlivní výsledek (0 až 1).;k-overeni;ParametrySveta.cs
-parametr;M1;Mapa klimatu;ParametrySveta.KlimaKHorniny;;Vliv hornin na klima;Násobek, kterým horniny ovlivňují klima (komentář v kódu: „klima (uplatni)“).;k-overeni;ParametrySveta.cs
-parametr;M1;Mapa klimatu;ParametrySveta.KlimaKVoda;;Vliv vody na klima;Násobek, kterým voda ovlivňuje klima (komentář v kódu: „klima (uplatni)“).;k-overeni;ParametrySveta.cs
+parametr;M1;Mapa klimatu;ParametrySveta.KlimaKHorniny;;Vliv hornin na klima;Jak silně horniny ovlivňují klima.;k-overeni;ParametrySveta.cs
+parametr;M1;Mapa klimatu;ParametrySveta.KlimaKVoda;;Vliv vody na klima;Jak silně voda ovlivňuje klima.;k-overeni;ParametrySveta.cs
 skupina;M1;Biomy;;;Biomy;Rozložení biomů v reliéfu světa: velikost oblastí, přechody, podíly a tvar terénu každého biomu.;k-overeni;ParametrySveta.cs
 parametr;M1;Biomy;ParametrySveta.BiomRoztecM;;Rozteč oblastí biomů;Vzdálenost mezi středy oblastí biomů (m).;k-overeni;ParametrySveta.cs
 parametr;M1;Biomy;ParametrySveta.BiomPrechodM;;Přechod mezi biomy;Šířka plynulého přechodu mezi sousedními biomy (m).;k-overeni;ParametrySveta.cs

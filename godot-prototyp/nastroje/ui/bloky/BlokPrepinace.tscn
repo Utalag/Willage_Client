@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://nastroje/ui/SkupinaParametru.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/cs/Ui/Bloky/BlokPrepinace.cs" id="2"]
+
+[node name="BlokPrepinace" instance=ExtResource("1")]
+script = ExtResource("2")

@@ -20,6 +20,8 @@ public partial class PanelSbalitelny : PanelContainer
     public TextureRect Ilustrace { get; private set; } = null!;
     /// <summary>Gen-UI 9: volitelný živý pohled (referenční výřez / řez / izo blok podle hodnot parametrů) pod statickým obrázkem; rozbalí se klikem na obrázek nebo tlačítko.</summary>
     public ReferencniVyrez Vyrez { get; private set; } = null!;
+    /// <summary>Gen-UI 10: blok bez úvodního obrázku (např. M0 Přepínače) – úvod zůstane skrytý i po skončení hledání; popis bloku se ukazuje.</summary>
+    public bool BezUvodu { get; protected set; }
     public bool MaVyrez { get; private set; }
     public bool ZiveRozbaleno { get; private set; }
     bool _pripojeno;
@@ -56,7 +58,7 @@ public partial class PanelSbalitelny : PanelContainer
     public void NastavShodu(int shod)
     {
         Najdi(); _shod = shod; bool uvod = shod < 0 && _popis.Text != "";
-        _uvod.Visible = uvod; _popis.Visible = uvod; Obnov();
+        _uvod.Visible = uvod && !BezUvodu; _popis.Visible = uvod; Obnov();
     }
 
     /// <summary>Gen-UI 9: zapne živý pohled skupiny (sbalený; obrázek zůstává) – recept z tabulky ilustrací, vlevo výchozí, vpravo aktuální hodnoty.</summary>
