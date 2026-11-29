@@ -31,7 +31,7 @@ public static class TestySopkaRez
         T.Je(nizky.StropPovrchuM == 108 && nizky.Max.Hef < 40 && nizky.Max.OrezanoStropem, $"větší rezerva (20 m) sníží strop na 108 m a omezí výšku sopky na {nizky.Max.Hef:0.#} m");
         // gamma: výchozí strop sklonu ji omezí
         var g3 = SopkaRez.Spocti(v with { Gamma = 3 }).Max; double capG = (0.95 * Math.Tan(35 * Math.PI / 180) - r.TanReliefu) / tanS;
-        T.Je(Math.Abs(g3.Gamma - capG) < 1e-9 && g3.Gamma < 3 && g3.Gamma > 1.5, $"gamma 3 omezí strop sklonu 35 °: skutečně {g3.Gamma:0.00} (vzorec (0,95·tan(strop) − tanRel) / tan(sklon))");
+        T.Je(Math.Abs(g3.Gamma - capG) < 1e-9 && g3.Gamma < 3 && g3.Gamma > 1.5 && g3.GammaZadano == 3 && SopkaRez.Souhrn(SopkaRez.Spocti(v with { Gamma = 3 }))[1].Contains("zadáno 3, omezil to strop sklonu") && !SopkaRez.Souhrn(r)[1].Contains("omezil"), $"gamma 3 omezí strop sklonu 35 °: skutečně {g3.Gamma:0.00} (vzorec (0,95·tan(strop) − tanRel) / tan(sklon))");
         var g3b = SopkaRez.Spocti(v with { Gamma = 3, StropDeg = 60 }).Max;
         T.Je(g3b.Gamma == 3 && g3b.Kuzel[st + 40] < mx.Kuzel[st + 40] && SopkaRez.Spocti(v with { Gamma = 1 }).Max.Gamma == 1, "při volném stropu (60 °) platí gamma 3 a svah je při patě plošší než u 1,5; gamma 1 = rovný kužel");
         var k4 = SopkaRez.Spocti(v with { KraterRPodil = 0.4 }).Max;

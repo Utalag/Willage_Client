@@ -40,7 +40,7 @@ public static class TestyPopisy
         string ilu = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(csv))!, "ilustrace", "ilustrace-skupin.csv"), proj = Path.GetDirectoryName(Path.GetDirectoryName(csv))!;
         var zaz = KatalogIlustraci.Parsuj(File.ReadAllText(ilu)); proj = Path.GetDirectoryName(proj)!;
         var sc = zaz.Where(z => z.Scena != "").ToList();
-        T.Je(sc.Count == 3 && sc.All(z => z.Modul == "M0" && File.Exists(Path.Combine(proj, z.Scena.Replace("res://", "")))) && sc.Select(z => z.Skupina).Order().SequenceEqual(new[] { "Planeta", "Přepínače", "Rozměry" }.Order()), "vlastní scénu mají zatím jen 3 bloky M0 a soubory .tscn existují");
+        T.Je(sc.Count == 4 && sc.All(z => File.Exists(Path.Combine(proj, z.Scena.Replace("res://", "")))) && sc.Select(z => z.Modul + "/" + z.Skupina).Order().SequenceEqual(new[] { "M0/Planeta", "M0/Přepínače", "M0/Rozměry", "M1/Sopky" }.Order()), "vlastní scénu mají zatím 3 bloky M0 a Sopky (M1), soubory .tscn existují");
         T.Je(zaz.First(z => z.Skupina == "Rozměry").Rezerva == "rozmery" && !zaz.First(z => z.Skupina == "Rozměry").JeZive, "starý živý recept Rozměrů je v rezervě, blok má vlastní scénu");
 
         T.Je(PlochaSchema.Bloku(31360, 128) == 245 && PlochaSchema.Bloku(15616, 128) == 122 && PlochaSchema.Bloku(127, 128) == 0 && PlochaSchema.Bloku(100, 0) == 0, "počet bloků: 31 360 / 128 = 245, 15 616 / 128 = 122, neceločíselný zbytek se nepočítá");

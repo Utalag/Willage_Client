@@ -6,7 +6,7 @@ M1;Mapa klimatu;res://nastroje/ilustrace/m1/mapa-klimatu.png;atlas-4:5:0;placeho
 M1;Biomy;res://nastroje/ilustrace/m1/biomy.png;atlas-4:5:3;placeholder-atlas;;;;biom-oblasti;
 M1;Mapa hornin;res://nastroje/ilustrace/m1/mapa-hornin.png;atlas-4:1:3;placeholder-atlas;;;;horniny-oblasti;
 M1;Masiv E87;res://nastroje/ilustrace/m1/masiv-e87.png;atlas-4:1:0;placeholder-atlas;;;;masiv;
-M1;Sopky;res://nastroje/ilustrace/m1/sopky.png;atlas-4:1:1;placeholder-atlas;;;;sopky;
+M1;Sopky;res://nastroje/ilustrace/m1/sopky.png;atlas-4:1:1;placeholder-atlas;;;;sopky;res://nastroje/ui/bloky/BlokSopky.tscn
 M2;Kontinenty;res://nastroje/ilustrace/m2/kontinenty.png;atlas-4:1:2;placeholder-atlas;;;;kontinenty;
 M2;Moře;res://nastroje/ilustrace/m2/more.png;atlas-4:2:0;placeholder-atlas;more;izo;izometrický blok: hladina moře, hloubka pánve a podíl moře;;
 M2;Šev torusu;res://nastroje/ilustrace/m2/sev-torusu.png;atlas-4:0:0;placeholder-atlas;sev;izo;izometrický blok: šev, kde se okraje mapy potkávají – měkký pás a zvlnění;;
