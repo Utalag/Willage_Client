@@ -17,6 +17,16 @@ public static class IlustraceSkupin
         return string.Join('-', r.ToString().Split('-', StringSplitOptions.RemoveEmptyEntries));
     }
 
+    /// <summary>Gen-UI 8: ikona hlavičky skupiny – vlastní soubor <c>nastroje/ilustrace/&lt;modul&gt;/&lt;skupina&gt;-ikona.png</c> (doplní Jan), jinak zástupná podle názvu skupiny.</summary>
+    public static string Ikona(string modul, string skupina) => $"{Zaklad}{modul.ToLowerInvariant()}/{Slug(skupina)}-ikona.png";
+
+    public static string IkonaZastupna(string skupina)
+    {
+        string s = Slug(skupina);
+        string k = s.Contains("rozmer") ? "rozmery" : s.Contains("planet") ? "planeta" : s.Contains("start") ? "start" : s.Contains("rozliseni") ? "rozliseni" : "skupina";
+        return $"{Zaklad}ikony/ui/{k}.png";
+    }
+
     public static string Cesta(string modul, string skupina) => $"{Zaklad}{modul.ToLowerInvariant()}/{Slug(skupina)}.png";
 
     /// <summary>Popis skupiny z metadat (až bude ve schématu text skupiny, nahradí se): počet a názvy prvních parametrů.</summary>

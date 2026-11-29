@@ -1,0 +1,144 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/cs/Ui/GalerieUi.cs" id="1"]
+[ext_resource type="Script" path="res://scripts/cs/Ui/KartaPanel.cs" id="2"]
+[ext_resource type="Theme" path="res://nastroje/GeneratorSvetaTema.tres" id="3"]
+[ext_resource type="Texture2D" path="res://nastroje/ilustrace/ikony/m1.png" id="4"]
+
+[node name="GalerieUi" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3")
+script = ExtResource("1")
+
+[node name="Pozadi" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Svitek" type="ScrollContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = -8.0
+horizontal_scroll_mode = 0
+
+[node name="Obsah" type="VBoxContainer" parent="Svitek"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Hlavicka" type="HBoxContainer" parent="Svitek/Obsah"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Logo" type="TextureRect" parent="Svitek/Obsah/Hlavicka"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Texty" type="VBoxContainer" parent="Svitek/Obsah/Hlavicka"]
+layout_mode = 2
+
+[node name="Titulek" type="Label" parent="Svitek/Obsah/Hlavicka/Texty"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Willage – Knihovna UI kontejnerů"
+
+[node name="Podtitulek" type="Label" parent="Svitek/Obsah/Hlavicka/Texty"]
+layout_mode = 2
+theme_type_variation = &"Tlumeny"
+text = "Všechny typy kontejnerů a komponent pro moduly generátoru světa (M0 – M9). Hodnoty v galerii jsou ilustrační."
+
+[node name="Radek1" type="HBoxContainer" parent="Svitek/Obsah"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Panely" type="PanelContainer" parent="Svitek/Obsah/Radek1"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+script = ExtResource("2")
+Nadpis = "Základní kontejnery (panely)"
+
+[node name="Vstupy" type="PanelContainer" parent="Svitek/Obsah/Radek1"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+script = ExtResource("2")
+Nadpis = "Vstupní prvky – hodnoty"
+size_flags_horizontal = 3
+
+[node name="Volby" type="PanelContainer" parent="Svitek/Obsah/Radek1"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(330, 0)
+layout_mode = 2
+script = ExtResource("2")
+Nadpis = "Přepínače a volby"
+
+[node name="Nahledy" type="PanelContainer" parent="Svitek/Obsah/Radek1"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+script = ExtResource("2")
+Nadpis = "Náhledové kontejnery"
+
+[node name="Radek2" type="HBoxContainer" parent="Svitek/Obsah"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Tabulka" type="PanelContainer" parent="Svitek/Obsah/Radek2"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+script = ExtResource("2")
+Nadpis = "Tabulka / seznam"
+
+[node name="Stavy" type="PanelContainer" parent="Svitek/Obsah/Radek2"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(330, 0)
+layout_mode = 2
+script = ExtResource("2")
+Nadpis = "Stavové indikátory"
+
+[node name="Ikony" type="PanelContainer" parent="Svitek/Obsah/Radek2"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+script = ExtResource("2")
+Nadpis = "Ikony (kategorie)"
+size_flags_horizontal = 3
+
+[node name="Radek3" type="HBoxContainer" parent="Svitek/Obsah"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Akce" type="PanelContainer" parent="Svitek/Obsah/Radek3"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+script = ExtResource("2")
+Nadpis = "Akční tlačítka"
+
+[node name="Navigace" type="PanelContainer" parent="Svitek/Obsah/Radek3"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+script = ExtResource("2")
+Nadpis = "Navigace modulů (pipeline)"
+size_flags_horizontal = 3

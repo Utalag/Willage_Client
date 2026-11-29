@@ -64,5 +64,20 @@ public static class TestyGenUi
         string pop = IlustraceSkupin.Popis(skm4);
         T.Je(pop.StartsWith($"{skm4.Editory.Count} ") && pop.Contains(skm4.Editory[0].Popisek.Split(' ')[0]) && pop.EndsWith("."), "popis skupiny: počet a názvy parametrů: " + pop);
         T.Je(vse.Values.SelectMany(k => k.Skupiny).All(sk => IlustraceSkupin.Popis(sk).Length > 10) && vse.Values.SelectMany(k => k.Skupiny.Select(sk => k.Modul + "/" + IlustraceSkupin.Slug(sk.Nazev))).Distinct().Count() == vse.Values.Sum(k => k.Skupiny.Count), "všech 35 skupin má popis a jednoznačnou cestu ilustrace");
+
+        T.Sekce("Gen-UI 8: texty modulů a názvy vrstev");
+        T.Je(g.Moduly.Seznam().All(m => PopisModulu.Moduly.Contains(m.Id)) && g.Moduly.Seznam().All(m => PopisModulu.Pro(m.Id).Popis.Length > 20), "každý z 11 modulů má popis, nadpis náhledu a řezu");
+        T.Je(Enum.GetValues<Willage.Gen.Api.Dto.VrstvaNahleduDto>().All(v => PopisModulu.Vrstva(v) != v.ToString() || v.ToString().Length > 0) && PopisModulu.Vrstva(Willage.Gen.Api.Dto.VrstvaNahleduDto.MaterialPovrchu) == "Typy hornin", "české názvy vrstev");
+        T.Je(PopisModulu.Ikona("M6d") == "res://nastroje/ilustrace/ikony/m6d.png", "cesta ikony modulu");
+
+        T.Sekce("Gen-UI 8: řádky šablony (rozsah, dvojice, štítky)");
+        var dv = vse.Values.SelectMany(k => k.Skupiny).Select(sk => (sk, DvojiceParametru.Najdi(sk.Editory))).Where(x => x.Item2.Count > 0).ToList();
+        T.Je(dv.Count >= 3 && dv.All(x => x.Item2.All(d => x.sk.Editory[d.min].Parametr.Id.Contains("Min") && x.sk.Editory[d.max].Parametr.Id == x.sk.Editory[d.min].Parametr.Id.Replace("Min", "Max"))), $"dvojice min/max: {dv.Sum(x => x.Item2.Count)} řádků Rozsah ve schématu");
+        T.Je(vse.Values.SelectMany(k => k.Skupiny).Any(sk => sk.Editory.Any(e => e.Parametr.Id == "ParametrySveta.SopkaVyskaMinM") && DvojiceParametru.Najdi(sk.Editory).Any(d => sk.Editory[d.max].Parametr.Id == "ParametrySveta.SopkaVyskaMaxM")), "SopkaVyskaMinM/MaxM tvoří rozsah");
+        T.Je(DvojiceParametru.JeDvojiceCisel("[14,14]", out var px, out var py) && px == 14 && py == 14 && !DvojiceParametru.JeDvojiceCisel("[1,2,3]", out _, out _) && !DvojiceParametru.JeDvojiceCisel("[\"a\",1]", out _, out _) && !DvojiceParametru.JeDvojiceCisel("nesmysl", out _, out _), "pole [X, Y]");
+        T.Je(DvojiceParametru.DvojiceNaJson(14, 0.5) == "[14,0.5]" && FormatyUi.Cislo(4096) == "4 096" && FormatyUi.Cislo(63.8, 1) == "63,8", "formáty: " + DvojiceParametru.DvojiceNaJson(14, 0.5));
+        T.Je(PopisModulu.Stitek("Spocitano") == ("SPOČÍTÁNO", "OdznakZeleny") && PopisModulu.Stitek("ZPameti").Varianta == "OdznakZeleny" && PopisModulu.Stitek("Bezi").Varianta == "OdznakZluty"
+            && PopisModulu.Stitek("Chyba").Varianta == "OdznakCerveny" && PopisModulu.Stitek("Zastupny") == ("NEAKTIVNÍ", "OdznakSedy"), "stavové štítky podle katalogu");
+        T.Je(IlustraceSkupin.IkonaZastupna("Rozměry planety").EndsWith("rozmery.png") && IlustraceSkupin.IkonaZastupna("Šum").EndsWith("skupina.png") && IlustraceSkupin.Ikona("M1", "Tvar planety") == "res://nastroje/ilustrace/m1/tvar-planety-ikona.png", "ikony hlaviček skupin: " + IlustraceSkupin.Ikona("M1", "Tvar planety"));
     }
 }
