@@ -44,4 +44,35 @@ Textura: Janův snímek vrstevnatého pískovce (originál 4096×4096, 14,9 MB) 
 
 ## Výsledky
 
-*(doplním po implementaci a testech, včetně negativních nálezů.)*
+Commity: 8285318 PROP plán, 1de3f0a textura 2048, a9a9180 `VoxelSit` + C# testy, dále scéna/shader/snímky (viz git log větve).
+
+### Co vzniklo
+- `cs/Willage.Koncepty/VoxelSit.cs` — culled-face mesh 8×8×8 bez Godotu. Buňka **0,25 m**, blok **2 × 2 × 2 m**. Varianty: plná kostka, výkus 4×4×4, schody, schody přes dva bloky (`SchodySvet`).
+- Godot uzly: `CameraRig`, `VoxelBlok`, kořen `KonceptVoxelTextura` (scény v `godot-prototyp/nastroje/koncepty/voxel-textura/`).
+- Shader `shaders/koncepty/voxel_triplanar.gdshader`: režim 0 = UV z meshe (per-voxel), režim 1 = triplanár z `MODEL_MATRIX * VERTEX` a vah `pow(abs(n), ostrost)` jako `rock.gdshader`. Měřítko je **metry na 1 opakování** (výchozí 2 m).
+- Parametry ve scéně: měřítko, offset X/Y, posun obou bloků, posun jen pravého (mezera na švu).
+
+### Testy
+
+| Test | Výsledek |
+|---|---|
+| C# `--jen=VOXEL` | **OK 23, chyb 0** — 384 stěn plné kostky i výkusu, 10 stěn dvou voxelů, šev dvou plných bloků 320, world UV na švu x = 2 m shodné, posun bloku mění UV o Δ/měřítko, per-voxel UV v [0, 1] a nezávislé na počátku |
+| C# celá sada | **OK 777, chyb 0** (původních 754 + 23 nových) |
+| Godot headless | KonceptVoxelTexturaTest **14/0** |
+| Godot Xvfb (`DISPLAY=:99`, llvmpipe) | KonceptVoxelTexturaTest **14/0**, 4 snímky |
+
+Snímky: `docs/koncepty/voxel-textura/01-per-voxel-vs-globalni.png`, `02-detail-hrany.png`, `03-dva-bloky.png`, `04-dva-bloky-mezera.png`.
+
+### Hypotézy
+Vše potvrzené. Na osově zarovnaných kostkách je triplanární váha jedné osy 1 (žádný mix), jak bylo v rizicích.
+
+### Negativní nálezy / slabiny
+1. **Textura není bezešvá.** Zmenšená kopie 2048×2048: průměrný rozdíl okrajů L–R 24,9, T–B 27,1 (max 158 / 170 v kanálech 0–255). Při měřítku 2 m je na bloku právě jedno opakování, šev textury tedy na 8×8×8 kostce skoro nevidět; na větších plochách nebo menším měřítku bude vidět. Texturu jsem neupravoval.
+2. **Chevron na hranách výkusu.** Na svislé hraně mezi projekcemi X a Z se směr kresby v rovině UV neshoduje (U = Z vs. U = X). Vrstvy ve výšce (V = Y) navazují. Typické pro triplanár, ne chyba meshe.
+3. **Rozmazání na šikmých ploškách se v konceptu neukáže** — všechny stěny jsou osově zarovnané. Mix podle normály začne hrát až u měkkého meshe (MC / dual contouring).
+4. **Jemná čára na švu dvou bloků** (snímek 03) je ze stínování (normály / dva meshe), ne z nesouladu textury. Po odsunutí pravého o 0,5 m (snímek 04) textura na obou kusech zůstává ukotvená ke světu.
+5. Prototyp `jednotky.gd` má pořád `CELL_M := 0,5` (starší konvence scény ostrova). Koncept bere dohodnutou datovou buňku 0,25 m (1.1). Sjednocení prototypu je jiný úkol.
+6. Editor materiálů (T-3, 3D vzorky VPMG) není napojený — záměrně. Stejné world-space mapování lze později dát na dlaždice z VPMG.
+
+### Jak spustit
+Viz `docs/koncepty/voxel-textura/README.md`. Na Janově PC: větev `koncept-voxel-textura`, Godot `C:\Users\krejc\OneDrive\Desktop\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64.exe --path godot-prototyp nastroje/koncepty/voxel-textura/KonceptVoxelTextura.tscn`.
