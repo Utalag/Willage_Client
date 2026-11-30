@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://nastroje/ui/SkupinaParametru.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/cs/Ui/Bloky/BlokSchema.cs" id="2"]
+[ext_resource type="PackedScene" path="res://nastroje/ui/SchemaView.tscn" id="3"]
+
+[node name="BlokErozeSP" instance=ExtResource("1")]
+script = ExtResource("2")
+Schema = "eroze-stream"
+Poznamka = "Náhled je skutečný stream power (StreamPower.Krok) na zmenšené planetě; mapa, profil toku i křivka kroku se přepočítají z parametrů. Velké povodí celé planety by řezalo víc."
+
+[node name="Schema" parent="Karta/Obsah/Uvod" index="3" instance=ExtResource("3")]
+layout_mode = 2

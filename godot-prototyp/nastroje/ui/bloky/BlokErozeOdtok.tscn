@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://nastroje/ui/SkupinaParametru.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/cs/Ui/Bloky/BlokSchema.cs" id="2"]
+[ext_resource type="PackedScene" path="res://nastroje/ui/SchemaView.tscn" id="3"]
+
+[node name="BlokErozeOdtok" instance=ExtResource("1")]
+script = ExtResource("2")
+Schema = "eroze-odtok"
+Poznamka = "Náhled počítá skutečný VypocetEroze na zmenšené planetě (112 × 72 uzlů, seed 49): odtokem je moře, jezera vyplňuje PriorityFlood, plochu povodí dává Smerovani.Akumulace."
+
+[node name="Schema" parent="Karta/Obsah/Uvod" index="3" instance=ExtResource("3")]
+layout_mode = 2

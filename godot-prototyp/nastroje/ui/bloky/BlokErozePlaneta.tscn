@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://nastroje/ui/SkupinaParametru.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/cs/Ui/Bloky/BlokSchema.cs" id="2"]
+[ext_resource type="PackedScene" path="res://nastroje/ui/SchemaView.tscn" id="3"]
+
+[node name="BlokErozePlaneta" instance=ExtResource("1")]
+script = ExtResource("2")
+Schema = "eroze-planeta"
+Poznamka = "Náhled: šev planety je skutečný PeriodickyPodklad nad světem bez moře, mapa je zmenšená planeta (112 × 72 uzlů v kroku mřížky, seed 49) ze skutečného ErozePlanety a VypocetEroze."
+
+[node name="Schema" parent="Karta/Obsah/Uvod" index="3" instance=ExtResource("3")]
+layout_mode = 2
