@@ -17,6 +17,11 @@ public partial class IsoKamera : Node3D
     public Camera3D Kamera { get; private set; } = null!;
     [Export] public float Zoom { get; set; } = 5.0f;
     [Export] public Vector3 Cil { get; set; } = new(1.0f, 0.8f, 1.0f);
+    /// <summary>Rozsah zoomu scény (výchozí = konstanty 2–8 pro malé koncepty). Velký ostrov nastaví vlastní.</summary>
+    [Export] public float ZoomMinimum { get; set; } = ZoomMin;
+    [Export] public float ZoomMaximum { get; set; } = ZoomMax;
+    [Export] public float VzdalenostKamery { get; set; } = Vzdalenost;
+    [Export] public float Daleko { get; set; } = 80f;
 
     public override void _Ready()
     {
@@ -24,7 +29,7 @@ public partial class IsoKamera : Node3D
         if (Kamera.GetParent() is null) AddChild(Kamera);
         Kamera.Projection = Camera3D.ProjectionType.Orthogonal;
         Kamera.Near = 0.05f;
-        Kamera.Far = 80f;
+        Kamera.Far = Daleko;
         Kamera.Current = true;
         Obnov();
     }
@@ -40,7 +45,7 @@ public partial class IsoKamera : Node3D
 
     public void NastavZoom(float z)
     {
-        Zoom = Mathf.Clamp(z, ZoomMin, ZoomMax);
+        Zoom = Mathf.Clamp(z, ZoomMinimum, ZoomMaximum);
         Obnov();
     }
 
@@ -53,13 +58,14 @@ public partial class IsoKamera : Node3D
     public void Obnov()
     {
         if (Kamera is null) return;
-        Zoom = Mathf.Clamp(Zoom, ZoomMin, ZoomMax);
+        Zoom = Mathf.Clamp(Zoom, ZoomMinimum, ZoomMaximum);
         float cp = Mathf.Cos(Vyskac);
         var smer = new Vector3(Mathf.Sin(Azimut) * cp, Mathf.Sin(Vyskac), Mathf.Cos(Azimut) * cp);
         GlobalPosition = Cil;
         Kamera.Projection = Camera3D.ProjectionType.Orthogonal;
+        Kamera.Far = Daleko;
         Kamera.Size = Zoom;
-        Kamera.Position = smer * Vzdalenost;
+        Kamera.Position = smer * VzdalenostKamery;
         Kamera.LookAt(Cil, Vector3.Up);
     }
 }

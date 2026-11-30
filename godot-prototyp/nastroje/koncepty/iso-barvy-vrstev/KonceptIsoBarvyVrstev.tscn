@@ -1,0 +1,37 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/cs/Koncepty/IsoBarvy/KonceptIsoBarvyVrstev.cs" id="1"]
+[ext_resource type="Script" path="res://scripts/cs/Koncepty/Voxel/IsoKamera.cs" id="2"]
+[ext_resource type="Script" path="res://scripts/cs/Koncepty/IsoBarvy/IsoSvetBlok.cs" id="3"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.10, 0.11, 0.12, 1)
+ambient_light_source = 1
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 1.0
+
+[node name="KonceptIsoBarvyVrstev" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Prostredi" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Svetlo" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.707107, -0.353553, 0.612372, 0, 0.866025, 0.5, -0.707107, -0.353553, 0.612372, 0, 40, 0)
+light_energy = 0.4
+
+[node name="IsoKamera" type="Node3D" parent="."]
+script = ExtResource("2")
+ZoomMinimum = 18.0
+ZoomMaximum = 200.0
+VzdalenostKamery = 400.0
+Daleko = 800.0
+Zoom = 150.0
+
+[node name="Blok" type="MeshInstance3D" parent="."]
+script = ExtResource("3")
+KrokM = 0.5
+BlokIx = 14
+BlokIy = 14
+Seed = 49
