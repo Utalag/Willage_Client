@@ -1,0 +1,50 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/cs/Koncepty/Voxel/KonceptVoxelKameny.cs" id="1"]
+[ext_resource type="PackedScene" path="res://nastroje/koncepty/voxel-textura/CameraRig.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://nastroje/koncepty/voxel-textura/VoxelBlok.tscn" id="3"]
+[ext_resource type="Script" path="res://scripts/cs/Koncepty/Voxel/KamenyOstrov.cs" id="4"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.08, 0.07, 0.06, 1)
+ambient_light_source = 1
+ambient_light_color = Color(0.42, 0.4, 0.36, 1)
+ambient_light_energy = 0.42
+
+[node name="KonceptVoxelKameny" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Prostredi" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Svetlo" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.766044, -0.55667, 0.321394, 0, 0.5, 0.866025, -0.642788, -0.663414, 0.383022, 0, 4, 0)
+shadow_enabled = true
+light_energy = 1.25
+
+[node name="CameraRig" parent="." instance=ExtResource("2")]
+
+[node name="Porovnani" type="Node3D" parent="."]
+
+[node name="Ostrov" type="Node3D" parent="Porovnani"]
+script = ExtResource("4")
+
+[node name="Kostky" parent="Porovnani" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0, 0)
+
+[node name="PopisOstrov" type="Label3D" parent="Porovnani"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2.35, 1)
+billboard = 1
+text = "kameny (vápenec)"
+font_size = 48
+outline_size = 6
+pixel_size = 0.006
+
+[node name="PopisKostky" type="Label3D" parent="Porovnani"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 2.35, 1)
+billboard = 1
+text = "holé kostky"
+font_size = 48
+outline_size = 6
+pixel_size = 0.006
