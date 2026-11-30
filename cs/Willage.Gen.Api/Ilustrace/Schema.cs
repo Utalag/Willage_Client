@@ -127,6 +127,11 @@ public static class SchemaRejstrik
         ["prusak"] = SchemataM6.Prusak,
         ["pobrezi"] = SchemataM6.Pobrezi,
         ["koeficient"] = SchemataM6.Koeficient,
+        ["kontinenty"] = SchemataM2.Kontinenty,
+        ["more"] = SchemataM2.More,
+        ["sev"] = SchemataM2.Sev,
+        ["ostrovy"] = SchemataM2.Ostrovy,
+        ["panve"] = SchemataM2.Panve,
     };
 
     public static SchemaVysledek Spocti(string klic, KontextSchemat k, IEnumerable<KeyValuePair<string, string>> idJson)

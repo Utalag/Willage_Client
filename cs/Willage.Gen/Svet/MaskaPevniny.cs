@@ -21,6 +21,11 @@ public sealed class MaskaPevniny
     public double Podil { get; }
     public double StartMin { get; }
     public int Ostrovu => _ox.Length;
+    /// <summary>Jen čtení pro UI (Gen-UI 10): středy kontinentů (x, y) a ostrovy (x, y, poloměr); výpočet nemění.</summary>
+    public IReadOnlyList<(double X, double Y)> StredyKontinentu => _cx.Select((c, i) => (c, _cy[i])).ToList();
+    public IReadOnlyList<(double X, double Y, double R)> Ostrovy => _ox.Select((c, i) => (c, _oy[i], _or[i])).ToList();
+    public double StartX => _sx;
+    public double StartY => _sy;
 
     public MaskaPevniny(ParametrySveta p, HashSveta h)
     {
