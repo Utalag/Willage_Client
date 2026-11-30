@@ -58,8 +58,9 @@ public static class TestyKonceptKameny
         T.Je(c.Count > 0 && !a.SequenceEqual(c), "jiný seed změní rozložení");
         T.Je(a.Count <= obn && a.Count > obn * 0.5, $"kamenů {a.Count} ≤ obnažených {obn} (slučování 2×1)");
         T.Je(a.All(u => KamenRozlozeni.Obnazena(ostrov, u.X, u.Y, u.Z)), "každý kámen stojí na obnažené buňce");
-        T.Je(a.All(u => u.Spicaty == !KamenRozlozeni.Plna(ostrov, u.X, u.Y - 1, u.Z)),
-            "špičatý právě když pod buňkou není soused");
+        T.Je(a.All(u => u.Spicaty == (!KamenRozlozeni.Plna(ostrov, u.X, u.Y - 1, u.Z) && u.Y <= 2)),
+            "špičatý jen dole (y ≤ 2) a jen když pod buňkou není soused");
+        T.Je(a.Where(u => u.Y >= 3).All(u => !u.Spicaty), "boky nad y=2 jsou kvádry, ne krápníky");
         T.Je(a.Any(u => u.Spicaty) && a.Any(u => !u.Spicaty), "jsou špičaté i obyčejné kameny");
         T.Je(a.Any(u => u.SirkaBunek == 2) && a.Any(u => u.SirkaBunek == 1), "jsou sloučené lavice i jednotlivé kameny");
         T.Je(a.All(u => u.Textura is >= 0 and <= 2 && u.Tvar is >= 0 and < KamenTvar.Pocet), "textura 0–2, tvar 0–7");

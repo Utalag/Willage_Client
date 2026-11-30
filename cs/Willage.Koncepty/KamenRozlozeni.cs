@@ -81,7 +81,8 @@ public static class KamenRozlozeni
         {
             if (pouzito[Idx(x, y, z)] || !Obnazena(bunky, x, y, z)) continue;
             bool pod = Plna(bunky, x, y - 1, z);
-            bool spicaty = !pod;
+            // špička jen na spodku ostrova (pár krápníků), ne na každé římse boku
+            bool spicaty = !pod && y <= 2;
             int h = HashI(x, y, z, seed);
             int sirka = 1, sx = 0, sz = 0;
             if (slucovat && !spicaty && (h & 3) == 0)
@@ -111,7 +112,7 @@ public static class KamenRozlozeni
             float rx = spicaty ? 0 : ((h >> 10 & 255) / 255f - 0.5f) * 0.16f; // ±4,5°
             float rz = spicaty ? 0 : ((h >> 14 & 255) / 255f - 0.5f) * 0.16f;
 
-            float mer = bunkaM * (0.90f + 0.10f * ((h >> 18 & 255) / 255f));
+            float mer = bunkaM * (0.94f + 0.08f * ((h >> 18 & 255) / 255f));
             float mx = mer * (sirka == 2 && sx == 1 ? 1.92f : 1f);
             float mz = mer * (sirka == 2 && sz == 1 ? 1.92f : 1f);
             float my = mer * (spicaty ? 1f : 0.96f + 0.06f * ((h >> 20 & 127) / 127f));

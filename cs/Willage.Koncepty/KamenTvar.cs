@@ -94,10 +94,10 @@ public static class KamenTvar
 
         static (float R, float G, float B) Barva(Vector3 n)
         {
-            float t = 0.88f + 0.22f * MathF.Max(n.Y, 0) - 0.28f * MathF.Max(-n.Y, 0);
+            float t = 0.84f + 0.12f * MathF.Max(n.Y, 0) - 0.22f * MathF.Max(-n.Y, 0);
             // sražené / šikmé hrany trochu světlejší
             float hrana = 1 - MathF.Max(MathF.Abs(n.X), MathF.Max(MathF.Abs(n.Y), MathF.Abs(n.Z)));
-            t += 0.10f * hrana;
+            t = Math.Clamp(t + 0.08f * hrana, 0.55f, 1f);
             return (t, t * 0.99f, t * 0.96f);
         }
 
