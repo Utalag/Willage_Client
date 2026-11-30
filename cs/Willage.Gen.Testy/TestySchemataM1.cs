@@ -12,7 +12,7 @@ public static class TestySchemataM1
 
     public static void Vypis(string n, SchemaVysledek v)
     {
-        if (Environment.GetEnvironmentVariable("SCHEMA_VYPIS") != "1" && Environment.GetEnvironmentVariable("PROBA_M6") != "1") return;
+        if (Environment.GetEnvironmentVariable("SCHEMA_VYPIS") != "1") return;
         Console.WriteLine($"## {n}");
         foreach (var p in v.Panely) Console.WriteLine($"  panel {p.Nadpis} serie={p.Serie.Count} sloupce={p.Sloupce.Count} rastr={p.Rastr is not null}");
         foreach (var s in v.Souhrn) Console.WriteLine("  S: " + s);
@@ -70,31 +70,5 @@ public static class TestySchemataM1
         T.Je(rj.Panely.Count == 3 && rj.Upozorneni.Any(x => x.StartsWith("Hodnota přeskočena")), "Rejstřík: špatně zadaná hodnota se přeskočí s upozorněním a schéma se spočítá");
         T.Je(new[] { "biomy", "horniny", "klima", "masiv" }.All(SchemaRejstrik.Schemata.ContainsKey), "Rejstřík schémat obsahuje 4 bloky M1");
         var jednou = SchemataM1.Biomy(z); T.Je(jednou.Panely[0].Rastr!.Tridy.SequenceEqual(bio.Panely[0].Rastr!.Tridy), "Schémata jsou deterministická (stejné hodnoty = stejná mapa)");
-    }
-}
-
-public static class ProbaVoda
-{
-    public static void Spust()
-    {
-        if (Environment.GetEnvironmentVariable("PROBA_M6") == "1")
-        {
-            var d0 = Willage.Gen.Data.DataSveta.Najdi(AppContext.BaseDirectory); var k0 = Willage.Gen.Api.Ilustrace.KontextSchemat.ZDat(d0);
-            foreach (var (n, f) in Willage.Gen.Api.Ilustrace.SchemaRejstrik.Schemata.Where(q => !new[] { "masiv", "biomy", "horniny", "klima" }.Contains(q.Key)))
-            { var sw = System.Diagnostics.Stopwatch.StartNew(); var v = f(k0.Zaklad!, k0); Console.WriteLine($"## {n} {sw.ElapsedMilliseconds} ms panelu {v.Panely.Count}"); TestySchemataM1.Vypis(n, v); }
-        }
-        if (Environment.GetEnvironmentVariable("PROBA_VODA") != "1") return;
-        var d = Willage.Gen.Data.DataSveta.Najdi(AppContext.BaseDirectory); var k = Willage.Gen.Api.Ilustrace.KontextSchemat.ZDat(d);
-        var g = new Willage.Gen.Api.Ilustrace.ReferencniGeologie(60);
-        var p = (Willage.Gen.Voda.ParametryVody)k.Zaklad!.Objekt("ParametryVody");
-        var fn = new Willage.Gen.Voda.PodzemniVodaFn(g, k.Katalog, p, k.PrusakJson);
-        for (double x = 0; x <= 820; x += 20)
-        {
-            var pr = fn.Profil(x, 0); double pov = g.Povrch(x, 0);
-            string sev = string.Join(",", pr.Sevrene.Select(v => $"{v.Lo:0}-{v.Hi:0}(m{v.Material}) h={(fn.TlakovaVyska(x, 0, v) is double h ? h.ToString("0.0") : "null")}"));
-            Console.WriteLine($"x={x,4} pov={pov,6:0.0} sur={fn.Hladina.Surova(x, 0),6:0.0} L={pr.Hladina,6:0.0} top={g.MaterialPovrchu(x, 0),2} nas={(pr.Nasyceno is { } n ? $"{n.Lo:0}-{n.Hi:0}" : "-")} zav={pr.Zavesena.Count} sev=[{sev}]");
-        }
-        var pram = fn.Prameny.VOblasti(430, 0, 820, 120);
-        Console.WriteLine($"prameny {pram.Count}: " + string.Join(" ", pram.Select(q => $"{q.Druh}@{q.X:0}")));
     }
 }
