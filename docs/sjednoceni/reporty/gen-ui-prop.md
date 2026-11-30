@@ -406,3 +406,26 @@ Testy: C# **OK 875, chyb 0** (nová sada „referenční 2D řez sopkou“ ově�
 5. *Koryto*: příčný řez korytem (`ErozeSvetaFn.Koryto`) pro tři průtoky, křivky šířky a hloubky podle Q (`ErozeSvetaFn.Rozmer`), srovnání tří interpolací E mezi uzly.
 
 **Rizika předem:** nehlídané vstupy (`KrokM ≤ 0` shodí výpočet výjimkou i AggregateException, `EpsilonVyplneM ≤ 0` zruší odtok z jezer, `PasProlnutiM` obří zdrží výpočet řádově sekundy, `KrokuCasu` v tisících) – schéma je odchytí větou, ne pádem. Do `ErozeSvetaFn` přibyde jen veřejná statická `Rozmer` (výpočet šířky a hloubky; konstruktor ji používá, výsledek se nemění).
+
+### Gen-UI 10 – M4: výsledek (30. 11.)
+
+**Hotovo:** 5 bloků (Planeta a mřížka, Odtok a srážky, Stream power, Toky a vodníci, Koryto) nad skutečnými třídami `ErozePlanety`, `VypocetEroze`, `PriorityFlood`, `Smerovani`, `StreamPower`, `SitToku`, `Vodnici`, `ErozeSvetaFn`, `PeriodickyPodklad` (schémata `SchemataM4`). Přibyla jen veřejná statická `ErozeSvetaFn.Rozmer` (výpočet šířky a hloubky koryta, konstruktor ji používá, výsledek je stejný). Referenční kus je „mini planeta“ 112 × 72 uzlů v kroku `KrokM` (seed 49, jeden kontinent, moře kolem) sestavená stejným kódem jako pipeline (`M4Eroze`); mapa se drží v keši podle parametrů, které ji mění (změna koryta ji nepřepočítá, test ověřuje počítadlem).
+
+**Zjištění v reálném kódu:**
+1. **`OdtokPodil` se nepoužije.** `M4Eroze` běží jen s `VseKrok06`, ten vždy staví `SvetFn.More`, a `VypocetEroze` pak bere odtok z `OdtokMore` (moře), ne z `Odtoky(podil)`. Zkouška: 0 % a 100 % dají bitově shodné `A` i `H`. Popis nese „Nepoužívá se“ (zešedne); nic jsem nemazal.
+2. **`EpsilonVyplneM ≤ 0` zruší řeky.** Editor povolí 0–0,1; při 0 jsou vyplněná jezera dokonale rovná, D8 z nich nenajde spád a koryta zmizí (104 → 0 uzlů koryta v náhledu).
+3. **Pády:** `KrokM ≤ 0` skončí `AggregateException` (0) nebo `IndexOutOfRangeException` (záporný), `SchemaRejstrik.Spocti` AggregateException nechytá, proto schéma vstup odmítne větou. Planeta menší než 2 uzly totéž.
+4. **Pomalé vstupy:** `PasProlnutiM` 10⁶ m trvá přes 28 s (svět se staví jako planeta + pás), `KrokuCasu` 1000 přes 2 s (editor povolí nejvýš 200). Schéma je v náhledu odmítne větou.
+5. **`PlanetaXM`/`PlanetaYM`** se zaokrouhlí na celé uzly: `Nx = round(PlanetaXM / KrokM)` („zadáno 31360 m, platí 31368 m“ při kroku 24 m). Mřížka planety je 980 × 488 = 478 240 uzlů (paměť ≈ 8,6 MB); časy odhaduji jen z mini planety (≈ 14 s).
+6. **Šev:** funkce světa je na švu nespojitá, `PeriodickyPodklad` ji vyhladí pásem; `PasProlnutiM` 0 i záporný pás prolnutí vypnou (podmínka `xs < W`), šev zůstane skokem.
+7. **Stream power:** `K`, `KrokuCasu`, `DtRoku`, `MaxEroseM` ≤ 0 → eroze 0 (záporné `K` terén zvedá, ale výsledek se ořízne na podklad: `H = min(h, H0)`); `M = 1` v náhledu vyhloubí jezera do odtoku; `Srazky = 0` → plocha povodí 0, žádné koryto ani vodník.
+8. **Vodníci mají dvě cesty:** M4 (`Vodnici.Najdi`) a M5 (`HydrologieKlimatu.Vodnici`, výchozí s klimatem). Tři parametry (`AKritM2`, `SpecifickyOdtokLsKm2`, `VodnikVahaKopcu`) platí v obou, ale M5 počítá plochu z klimatického odtoku. Náhled ukazuje větev M4.
+9. **Koryto:** šířka je shora omezena krokem mřížky, zdola `KorytoMinSirkaM`; `KorytoMinSirkaM` větší než krok → platí krok. `InterpolaceE` s neznámou hodnotou se potichu bere jako `bilinearni`. B-spline uzly neprotíná, bilineární a Catmull-Rom ano (test).
+10. **Klíč keše mapy** vynechává koryto, vodníky a interpolaci – jejich změna mapu nemění, jak ukazuje i naše keš.
+11. **Editor omezuje rozsahy:** `KrokuCasu` max 200, `KorytoMinSirkaM` max 10, `Srazky` max 10, `OdtokPodil` 0–1, takže část pádů přes UI nedosáhnu (`KrokM` min 8 je nad nulou).
+
+**Co je slabé:** referenční kus je zmenšená planeta (3,6 × 2,3 km při kroku 32 m), takže plochy povodí jsou řádově menší než na celé planetě (1,8 km² proti stovkám km²) a eroze je v náhledu jiného rozsahu; moře a kontinent v něm jsou ze seedu 49 s výchozím mořem, ne z parametrů M2; náhled vodníků je větev M4, ne klimatická větev M5; první sestavení světa ≈ 0,12 s a výpočet mapy 0,2–0,4 s v hlavním vlákně (změna parametrů mapy se projeví s tímto zpožděním); `Planeta` blok staví svět bez moře pro šev (jiný než mapa); odhad času celé planety je hrubý.
+
+**Negativní výsledky:** (1) první pokus o referenční kus na počátku skutečné planety byl z většiny moře (šev) – nahrazen mini planetou; (2) `OdtokPodil` jsem původně chtěl ukazovat jako mapu odtoků – sonda ukázala, že se nepoužije; (3) předpoklad, že `KrokuCasu` 1000 jde přes UI, byl chybný (max 200), test upraven na 200.
+
+**Testy:** C# `TestySchemataM4` (~35 kontrol: srovnání se skutečnými třídami, sondy pádů, keš), Godot `BlokyM4Test` 30 kontrol 0 chyb; snímky `10-sceny/m4-*.png`. Popisy M4: ověřené v kódu = `navrh`, nic `schvaleno`.
