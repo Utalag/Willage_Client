@@ -43,4 +43,24 @@ Varianta 8bit / 47 dlaždic (diagonály, blob) v tomto konceptu **nedělám**: 4
 
 ## Výsledky
 
-*(doplním po implementaci, včetně negativních nálezů.)*
+Zaznamenáno 2026-11-30 (Europe/Prague). Větev `koncept-voxel-autotile`.
+
+Testy: C# `--jen=AUTOTILE` 77/0, `--jen=VOXEL` 23/0, `--jen=KAMENY` 44/0. Godot `KonceptVoxelAutotileTest` 32/0 (Xvfb :99, llvmpipe). Ostrov seed 1: 123 viditelných stěn, 40 karet, **všech 16 masek** je na ostrově s dírami vidět.
+
+Snímky: `01-iso-celek.png`, `02-detail-znaky.png`, `03-pred-odebranim.png`, `04-po-odebrani.png`. Atlas znaků: `godot-prototyp/nastroje/koncepty/voxel-autotile/glyphs/atlas-16.png`.
+
+### Co vychází
+
+- Pevná ortografická iso kamera (45° / 35,264°), zoom jen v rozsahu 2–8. Staví se jen +Y / +X / +Z. Temeno je teplé, pravý bok modrý, levý růžový.
+- 4bit autotile sedí: umělá konfigurace všech 16 masek, plná kostka (střed temene 15, roh 3). Znaky X, O, T, L, U… jsou v detailu čitelné; červené značky jsou na hranách **bez** souseda (obrys, díra) a mezi spojenými stěnami stejného směru ne.
+- Interaktivita: LMB odebírá, RMB přidá na vnější stranu stěny, R reset, H karty, kolečko zoom. Po odebrání 6 buněk se síť a masky změní (snímky 03→04).
+- Determinismus sítě i masek platí.
+
+### Negativa a opravy
+
+- První `PrepoctiOkoli` bralo jen 6 stěnových sousedů. Odebrání (x,y,z) obnaží stěnu (x,y−1,z) a tím změní in-plane masku **hranového** souseda (x±1,y−1,z). Na ostrově to udělalo 2 neshody proti plnému přepočtu. Opraveno (6 + 12 hranových sousedů), přidaná regrese. V PROP nechávám jako nález.
+- Karty pod spodkem jsou v síti (40 kusů, vrcholy až y ≈ −0,39 m), ale na snímcích skoro nejsou vidět — pravděpodobně vrstva 16 v `Texture2DArray` nebo hloubka / překrytí boky. Zástupce „krápníků“ tedy v konceptu existuje datově, ne vizuálně spolehlivě.
+- Apostrof (maska 0) v DejaVu Sans Bold vypadá jako tlustá čárka / patka, ne jako typografické `'`.
+- Varianta 8bit / 47 dlaždic není (záměrně, znaky by se pletly).
+- Klik myší v Godot testu neověřuju (headless bez kurzoru); přepočet jde přes API `OdeberBunky`. Klik na hraně dvou stěn může trefit tu bližší — na ostrově to Jan uvidí sám.
+- Mezi dlaždicemi je tenká spára (1 px rámeček glyphu), ne z-fighting. Na skutečné textuře bude potřeba bezšvý atlas.
