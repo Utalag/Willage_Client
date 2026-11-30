@@ -323,3 +323,38 @@ Testy: C# **OK 875, chyb 0** (nová sada „referenční 2D řez sopkou“ ově�
 **Testy:** C# plná sada **OK 931, chyb 0** (nové `TestySchemataM1`, `TestySchemataM6` ~60 kontrol); Godot: GeneratorSvetaTest 52, NahledyTest 23, NahledyM4M6Test 23, JadroTest 12, GalerieUiTest 8, SablonaSnimkyTest 86, BlokyM0Test 27, BlokySopkyTest 18, BlokyM1Test 18, nový BlokyM6Test 31 – vše 0 chyb. Snímky: `docs/sjednoceni/reporty/gen-ui/10-sceny/m1-*.png`, `m6-*.png`.
 
 **Popisy:** M6 parametry, které jsou ověřené v kódu (hladina, profil, prameny kromě `QSnih`/`Tlakovy`, Seed, PobrezPorovitost), mají stav `navrh`; `schvaleno` jen to, co schválil Jan. Zbývá `k-overeni` u `QSnih`, `Tlakovy`, M5 dobití je `navrh`.
+
+### Gen-UI 10 – M2 (Moře a kontinenty): PROP před implementací (30. 11.)
+
+**Skutečný kód (přečteno):** `MaskaPevniny` (kontinenty = Voronoi buňky ze seedu, `m = tanh(e/(KontinentVelikost·2500)) + ClenitostSila·F`, ostrovy, šev, start, práh = kvantil masky na mřížce `MrizkaPrahuM`), `MoreSklon` (moře `Aplikuj`: pod k = 0,5 sníží povrch o `HloubkaMoreM + max(0, h − neutral)`, sklon `SklonKontinentu·max(0, D − D0)`, `D0 = max(SklonOdPobreziM, největší D ve startu)`), `Panve` (profil `−D(1 − (r/R)²)²`), `PeriodickySum`, `ParametryMore`.
+
+**Návrh scén (M2 je planetární měřítko, 31 360 × 15 616 m, seed 49 jako M1; nezávisle na generovaném světě):**
+1. *Kontinenty*: mapa pevniny planety z `MaskaPevniny.K` (+ středy kontinentů, ostrovy, start), distribuční funkce masky s prahem (ukazuje, jak kvantil dává `PodilMore`), řez maskou. Hýbou: `KontinentuMin/Max`, `KontinentVelikost`, `Clenitost*`, `SumVln`, `WarpVln`, `*Lambda*`, `WarpM`, `MrizkaPrahuM`.
+2. *Moře*: řez pobřežím přes `MoreSklon.Aplikuj` (před/po, hladina moře), křivka sklonu s `D0` („zadáno `SklonOdPobreziM`, platí D0“), sloupce podílu moře zadáno / po odchylce / skutečné.
+3. *Šev torusu*: řez maskou přes šev (s a bez parametrů švu) a mapa pásu švu se zvlněným okrajem.
+4. *Ostrovy a start*: mapa planety s ostrovy, detail ostrova a startu, zvednutí startu, „zadáno N ostrovů, platí M“.
+5. *Pánve*: mapa středů pánví, profil `Panve.Posun` přes střed, „zadáno N, platí M“.
+
+**Rizika předem:** výpočet masky na celé planetě je dražší než M1/M6 (kvantil na mřížce, Dijkstra pro `MoreSklon`); změřit a případně zhrubit výchozí mřížku jen v náhledu. Vstupy, které kód nehlídá (`Math.Clamp` s `KontinentuMin > KontinentuMax`, `SumVln = 0` → NaN) ošetřit upozorněním. K Panve/Ostrovům/Středům přidáno jen čtení (`MaskaPevniny.Ostrovy`, `StredyKontinentu`, `StartX/Y`), výpočet se nemění.
+
+### Gen-UI 10 – M2: výsledek (30. 11.)
+
+**Co je hotovo:** 5 bloků (Kontinenty, Moře, Šev torusu, Ostrovy a start, Pánve) nad skutečnými třídami `MaskaPevniny`, `MoreSklon`, `Panve`, `PeriodickySum` (schémata `SchemataM2`, registr `SchemaRejstrik`). Do `MaskaPevniny` přibyly jen čtecí přístupy (`StredyKontinentu`, `Ostrovy`, `StartX/Y`), chování generátoru se nezměnilo.
+
+**Zjištění v reálném kódu:**
+1. `HladinaMoreM` povrch neupravuje; jen určuje, co je moře (`JeMore`) a je zdrojem pro vodu M5/M6. Pokud `neutrál − HloubkaMoreM ≥ HladinaMoreM`, moře nevznikne (varování ve schématu).
+2. `D0` (začátek sklonu) je `max(SklonOdPobreziM, největší vzdálenost od moře ve startu)` – výchozí 0 → platí 607 m; „zadáno X, platí Y“.
+3. `SevMekkySpad = 0` (výchozí) znamená, že `SevMekkyPasM` nic nemění; `SevZvlneniM = 0` vyřadí obě vlnové délky švu.
+4. Horní mez vlnové délky zkreslení je `SumLambdaMaxM` (vlastní parametr není).
+5. Podíl moře: zadáno 0,35 → po odchylce ze seedu 0,374 → na mapě 0,373 (seed posune o ±OdchylkaMoreProcBodu, kód omezí na 1–90 %).
+6. Počet ostrovů: výchozí 4 z 5 (kód zkouší nejvýš 512 kandidátů); pánví při `PanviPocet` 12 nalezne méně → „zadáno N, platí M“. Pánve jsou zapnuté až `VseKrok06` (vlajka `Panve` je výchozí false).
+7. Nehlídané vstupy (generátor shodí): `KontinentuMin > KontinentuMax`, `MrizkaPrahuM`/`MrizkaVzdalenostiM` ≤ 0 nebo příliš jemné. Schéma je odchytí a vypíše větu místo pádu; editor sám Min>Max nezabrání (rozsahy 1–8).
+8. Výpočet masky na celé planetě je dražší než M1/M6 (Moře ≈ 640 ms v jednom vlákně) → přepočet je omezen na 120 ms a běží v hlavním vlákně.
+
+**Nález v UI (opraveno):** blok schématu bral hodnoty jen z editorů svého bloku, ale M2 (a i M1/M6) sdílí parametry mezi bloky (maska ↔ moře ↔ šev ↔ ostrovy). `BlokSchema` nyní čte všechny editory modulu a sleduje jejich změny. Dopad na M1/M6: výstup je teď správně závislý i na parametrech z jiných bloků (dřív by ukazoval výchozí).
+
+**Co je slabé:** náhledy jsou planetární (31 360 × 15 616 m, seed 49), ne generovaný svět; Moře je jen 1D řez rovným terénem, ne reliéfem; mřížka mapy 128×64 (grafický kompromis); ostrovy se losují ze seedu, takže drobná změna parametru může přesunout celé rozložení.
+
+**Negativní výsledky:** (1) první předpoklad, že KontinentuMin 0 jde zadat, je chybný (editor min 1); (2) předpoklad, že Min>Max je jediný pád, byl chybný, proběhla sonda; (3) test jediného kontinentu původně selhával kvůli sdíleným editorům (viz nález).
+
+**Testy:** C# `TestySchemataM2` (~40 kontrol, včetně přímého porovnání se skutečnými třídami a Throws), Godot `BlokyM2Test` 28 kontrol 0 chyb; snímky `10-sceny/m2-*.png`. Popisy M2: ověřené v kódu = `navrh`, nic `schvaleno`.
