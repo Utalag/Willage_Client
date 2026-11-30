@@ -2,7 +2,7 @@
 
 Větev `koncept-iso-barvy-vrstev` (2026-11-30). Jan t1140u: „vrstvám přiřaď barvy. zkusíme vykreslit svět tak jak by měl být ve hře izometricky s pevnou kamerou.“ Zároveň platí: **klasické zobrazení** (barva na viditelné stěny voxelů). Autotile i 3D kameny jsou odložené studie — jako vzhled je neberu; znovu použiju jen kameru a culled-face meshování.
 
-Základ větve: `koncept-voxel-autotile` (`1682415`), ne holý `main`. **Zdůvodnění:** `origin/main` je pořád `cd7bbe4`, stejný commmit, ze kterého vyšel `koncept-voxel-textura`. Na autotile větvi už je `VoxelSit`, `IsoKamera` (ortho 45° / 35,264°) a háčky testů. Generátor (`Willage.Gen`) je stejný jako na main. Vzhled autotile/kamenů do scény nepatří.
+Základ větve: `koncept-voxel-autotile` (`1682415`), ne holý `main`. **Zdůvodnění:** `origin/main` je pořád `cd7bbe4`, stejný commit, ze kterého vyšel `koncept-voxel-textura`. Na autotile větvi už je `VoxelSit`, `IsoKamera` (ortho 45° / 35,264°) a háčky testů. Generátor (`Willage.Gen`) je stejný jako na main. Vzhled autotile/kamenů do scény nepatří.
 
 Do `docs/sjednoceni/` nic nepatří.
 
@@ -44,4 +44,23 @@ Pozn.: Spodek ostrova jako kužel v datech není (docs 1.3) — sloupec končí 
 
 ## Výsledky
 
-*(doplním po implementaci, včetně negativních nálezů.)*
+Implementováno na větvi `koncept-iso-barvy-vrstev`. Scéna `godot-prototyp/nastroje/koncepty/iso-barvy-vrstev/KonceptIsoBarvyVrstev.tscn`. Snímky v této složce.
+
+### Co vyšlo
+
+- Centrální tabulka `Willage.Koncepty.BarvyVrstev` (78 záznamů): každé id z `materialy_v1.csv` + voda 250, české názvy, jedinečná RGB u neprůhledných. Vzduch (0) průhledný, nekreslí se. Viz tabulka v `README.md`.
+- Startovní blok 128 × 128 m z `GeologieCs` (seed 49, `StartBlok` 14,14, `VseKrok06` + klima), ne testovací kostky. 23 materiálů v bloku, všechny v tabulce.
+- Pevná ortho kamera 45° / 35,264°, zoom 18–200 (předvolby 1/2/3: 150 / 70 / 24), konstanty autotile 2–8 beze změny.
+- Culled +X/+Y/+Z, greedy slučování, stín vrch 1,00 / +Z 0,84 / +X 0,70. Na řezných stěnách je vrstvení čitelné (snímek `02-detail-boku.png`).
+- Legenda přítomných materiálů ve scéně (`03-legenda.png` je výřez).
+- Časy na boxu (llvmpipe): ctor geologie 0,5 s, vzorek 9,1 s, síť 2,4 s, celkem `_Ready` 12,6 s. Síť 5490 stěn. FPS ve stavovém řádku **30–35** (Engine.FPS 38). Smyčka `FramePostDraw` bez vsync nahlásila falešných ~450 FPS — nepoužívat. Na Janově GPU by mělo být s rezervou plynulé.
+- Testy: C# `--jen=ISOBARVY` 22/0, `VOXEL` 23/0, `KAMENY` 44/0, `AUTOTILE` 77/0. Godot `KonceptIsoBarvyVrstevTest` 14/0.
+
+### Negativní nálezy
+
+- **Vodorovný krok 0,5 m, ne 0,25 m.** 512 × 512 `Sloupec` by po prvním zkompilování GEO2 trvalo řádově minuty i paralelně (64 × 64 @ 2 m = 1,8 s → 256× více). Svisle zůstává 0,25 m, vrstvy jsou metry mocné, na řezech jsou čitelné. Na povrchu i na řezech jsou proto vodorovné „schodky“ 0,5 m.
+- **Řez stěnou bloku ≠ přírodní ostrov.** Spodek ostrova v datech není (docs 1.3). Startovní blok je vnitrozemí: povrch 67–74 m, hladina moře 60 m, na temeni žádné moře. Vrstvy jsou vidět, protože jsme uřízli 128 m kostku od z = 0 m nahoru.
+- **Voda 250 je v legendě, na povrchu bloku ale skoro není.** Doplňuje se jen do vzduchu pod hladinou 60 m (dutiny). Není to pobřežní ostrov.
+- **Odchylky od CSV:** černé uhlí (50) je v katalogu žluté — přepsáno na téměř černou. Minerály 100–107 a voda mají v CSV zápis `~#… (barva třídy)` — doplněny konkrétní tóny. Řada šedých / béžových horských typů (55–74) by z katalogu splývala; rozrůznil jsem je (některé páry mimo startovní blok zůstávají blízké, pod vzdáleností ~20 v RGB). Ortorula / svor jsou čitelně růžové a červené, spíš „mapa“ než čistě přírodní kámen. Ornice (2) a dolomit (49) mají ve startovním bloku vzdálenost ~18, ale sedí v jiné výšce.
+- Autotile ani 3D kameny se jako vzhled nepoužily (jen `IsoKamera` a myšlenka culled faces).
+- llvmpipe podhodnocuje FPS a bez vsync nejde měřit smyčkou `FramePostDraw`.
