@@ -40,8 +40,14 @@ public partial class BlokSchema : SkupinaParametru
 
     public override void PripojEditor(EditorParametru e) { base.PripojEditor(e); e.Zmena += (_, _) => _spinave = true; _spinave = true; }
 
+    /// <summary>Konfigurátor celého modulu: schéma bere hodnoty ze VŠECH editorů modulu (maska pevniny, voda i klima sdílejí parametry mezi bloky), ne jen z vlastního bloku.</summary>
+    KonfiguratorModulu? Konf() { Node? n = GetParent(); while (n is not null && n is not KonfiguratorModulu) n = n.GetParent(); return n as KonfiguratorModulu; }
+    readonly HashSet<EditorParametru> _sledovane = new();
+    void SledujVse() { var k = Konf(); if (k is null) return; foreach (var e in k.Editory) if (_sledovane.Add(e)) { e.Zmena += (_, _) => _spinave = true; _spinave = true; } }
+
     public override void _Process(double delta)
     {
+        if (Engine.GetProcessFrames() % 15 == 0) SledujVse();
         if (!_spinave || Time.GetTicksMsec() - _posledni < 120) return;
         Obnov();
     }
@@ -51,7 +57,7 @@ public partial class BlokSchema : SkupinaParametru
     {
         _spinave = false; _posledni = Time.GetTicksMsec();
         if (Schema == "" || !IsInsideTree()) return;
-        var hodnoty = Editory.Select(e => new KeyValuePair<string, string>(e.Id, e.HodnotaJson()));
+        SledujVse(); var vse = Konf()?.Editory ?? Editory; var hodnoty = vse.Select(e => new KeyValuePair<string, string>(e.Id, e.HodnotaJson()));
         Pohled.Nastav(SchemaRejstrik.Spocti(Schema, Kontext(), hodnoty)); Prepoctu++;
     }
 }

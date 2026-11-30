@@ -62,46 +62,46 @@ parametr;M1;Sopky;ParametrySveta.StropPovrchuHladkostM;;Měkkost stropu povrchu;
 skupina;M2;Kontinenty;;;Kontinenty;Maska pevniny z periodického šumu: počet a velikost kontinentů, členitost pobřeží (krok 6c).;navrh;komentář „krok 6c“ v ParametrySveta.cs
 parametr;M2;Kontinenty;ParametrySveta.PlanetaXM;;Šířka planety (X);Rozměr planety (torusu) ve směru X (m).;navrh;ParametrySveta.cs, ParametryEroze.cs
 parametr;M2;Kontinenty;ParametrySveta.PlanetaYM;;Výška planety (Y);Rozměr planety (torusu) ve směru Y (m).;navrh;ParametrySveta.cs, ParametryEroze.cs
-parametr;M2;Kontinenty;ParametrySveta.KontinentuMin;;Nejméně kontinentů;Spodní mez počtu kontinentů.;k-overeni;komentář „krok 6c“ v ParametrySveta.cs
-parametr;M2;Kontinenty;ParametrySveta.KontinentuMax;;Nejvíc kontinentů;Horní mez počtu kontinentů.;k-overeni;komentář „krok 6c“ v ParametrySveta.cs
-parametr;M2;Kontinenty;ParametrySveta.KontinentVelikost;;Velikost kontinentů;Násobek velikosti kontinentů (1 = výchozí).;k-overeni;komentář „krok 6c“ v ParametrySveta.cs
-parametr;M2;Kontinenty;ParametrySveta.Clenitost;;Členitost pobřeží;Násobek členitosti pobřeží.;k-overeni;komentář „krok 6c“ v ParametrySveta.cs
-parametr;M2;Kontinenty;ParametrySveta.ClenitostSila;;Síla členitosti;Síla zubatosti pobřeží (0 až 1).;k-overeni;komentář „krok 6c“ v ParametrySveta.cs
-parametr;M2;Kontinenty;ParametrySveta.SumVln;;Počet vln šumu;Počet vln šumu, ze kterých se skládá maska pevniny.;k-overeni;komentář „krok 6c“ v ParametrySveta.cs
-parametr;M2;Kontinenty;ParametrySveta.WarpVln;;Počet vln zkreslení;Počet vln šumu pro zkreslení tvaru.;k-overeni;komentář „krok 6c“ v ParametrySveta.cs
-parametr;M2;Kontinenty;ParametrySveta.SumLambdaMinM;;Nejmenší vlnová délka šumu;Nejkratší vlnová délka šumu pevniny (m).;k-overeni;komentář „krok 6c“ v ParametrySveta.cs
-parametr;M2;Kontinenty;ParametrySveta.SumLambdaMaxM;;Největší vlnová délka šumu;Nejdelší vlnová délka šumu pevniny (m).;k-overeni;komentář „krok 6c“ v ParametrySveta.cs
-parametr;M2;Kontinenty;ParametrySveta.WarpLambdaMinM;;Nejmenší vlnová délka zkreslení;Nejkratší vlnová délka zkreslení (m).;k-overeni;komentář „krok 6c“ v ParametrySveta.cs
-parametr;M2;Kontinenty;ParametrySveta.WarpM;;Síla zkreslení;Velikost posunu při zkreslení tvaru (m).;k-overeni;komentář „krok 6c“ v ParametrySveta.cs
-parametr;M2;Kontinenty;ParametrySveta.MrizkaPrahuM;;Mřížka prahu;Rozteč mřížky pro hledání prahu moře (m).;k-overeni;komentář „krok 6c“ v ParametrySveta.cs
-parametr;M2;Kontinenty;ParametrySveta.MrizkaVzdalenostiM;;Mřížka vzdálenosti;Rozteč mřížky pro vzdálenost od pobřeží (m).;k-overeni;komentář „krok 6c“ v ParametrySveta.cs
-skupina;M2;Moře;;;Moře;Hladina a hloubka moře, podíl moře a sklon kontinentu k pobřeží (krok 6b, zapíná se přepínačem Moře).;navrh;komentář „krok 6b“ v ParametrySveta.cs
-parametr;M2;Moře;ParametrySveta.PodilMore;;Podíl moře;Kolik planety zabírá moře (komentář: 30 % ± 5 p. b. ze seedu).;navrh;komentář „krok 6b“ v ParametrySveta.cs
-parametr;M2;Moře;ParametrySveta.OdchylkaMoreProcBodu;;Odchylka podílu moře;O kolik procentních bodů se podíl moře smí lišit podle seedu.;navrh;komentář „krok 6b“ v ParametrySveta.cs
-parametr;M2;Moře;ParametrySveta.HladinaMoreM;;Hladina moře;Výška hladiny moře (m).;navrh;komentář „krok 6b“ v ParametrySveta.cs
-parametr;M2;Moře;ParametrySveta.HloubkaMoreM;;Hloubka moře;Hloubka moře pod hladinou (m).;navrh;komentář „krok 6b“ v ParametrySveta.cs
-parametr;M2;Moře;ParametrySveta.SklonKontinentu;;Sklon kontinentu;Sklon pevniny směrem k pobřeží.;navrh;komentář „krok 6b“ v ParametrySveta.cs
-parametr;M2;Moře;ParametrySveta.SklonOdPobreziM;;Dosah sklonu od pobřeží;Vzdálenost od pobřeží, na které sklon působí (m).;k-overeni;komentář „krok 6b“ v ParametrySveta.cs
-parametr;M2;Moře;ParametrySveta.MorePrechod;;Přechod pobřeží;Šířka přechodu mezi pevninou a mořem.;k-overeni;komentář „krok 6b“ v ParametrySveta.cs
+parametr;M2;Kontinenty;ParametrySveta.KontinentuMin;;Nejméně kontinentů;Spodní mez počtu kontinentů, počet se losuje ze seedu mezi min a max. 0 = planeta bez kontinentů (jedna pevnina s mořem na švu), víc než Max kód shodí (ArgumentException).;navrh;komentář „krok 6c“ v ParametrySveta.cs
+parametr;M2;Kontinenty;ParametrySveta.KontinentuMax;;Nejvíc kontinentů;Horní mez počtu kontinentů, při 4 jsou buňky 2 × 2, jinak vedle sebe v jedné řadě, hranice buněk = šev.;navrh;komentář „krok 6c“ v ParametrySveta.cs
+parametr;M2;Kontinenty;ParametrySveta.KontinentVelikost;;Velikost kontinentů;Násobek velikosti kontinentů: okraj masky tanh(e / (velikost · 2500 m)), větší = pozvolnější a širší pevnina. 0 kód nehlídá (dělení nulou).;navrh;komentář „krok 6c“ v ParametrySveta.cs
+parametr;M2;Kontinenty;ParametrySveta.Clenitost;;Členitost pobřeží;Sklon amplitudy šumu pobřeží (amplituda ∝ λ^β), menší = víc drobných zálivů.;navrh;komentář „krok 6c“ v ParametrySveta.cs
+parametr;M2;Kontinenty;ParametrySveta.ClenitostSila;;Síla členitosti;Váha šumu v masce pevniny (maska = tanh + síla · šum), 0 = hladké pobřeží.;navrh;komentář „krok 6c“ v ParametrySveta.cs
+parametr;M2;Kontinenty;ParametrySveta.SumVln;;Počet vln šumu;Počet vln, ze kterých se skládá šum pobřeží, 0 = bez šumu.;navrh;komentář „krok 6c“ v ParametrySveta.cs
+parametr;M2;Kontinenty;ParametrySveta.WarpVln;;Počet vln zkreslení;Počet vln zkreslení souřadnic (warp), 0 = bez zkreslení.;navrh;komentář „krok 6c“ v ParametrySveta.cs
+parametr;M2;Kontinenty;ParametrySveta.SumLambdaMinM;;Nejmenší vlnová délka šumu;Nejkratší vlnová délka šumu pobřeží (m), ≤ 0 kód nehlídá (nesmyslný šum).;navrh;komentář „krok 6c“ v ParametrySveta.cs
+parametr;M2;Kontinenty;ParametrySveta.SumLambdaMaxM;;Největší vlnová délka šumu;Nejdelší vlnová délka šumu pobřeží (m), platí i jako horní mez vln zkreslení.;navrh;komentář „krok 6c“ v ParametrySveta.cs
+parametr;M2;Kontinenty;ParametrySveta.WarpLambdaMinM;;Nejmenší vlnová délka zkreslení;Nejkratší vlnová délka zkreslení (m), horní mez je SumLambdaMaxM.;navrh;komentář „krok 6c“ v ParametrySveta.cs
+parametr;M2;Kontinenty;ParametrySveta.WarpM;;Síla zkreslení;O kolik metrů se souřadnice při zkreslení posunou.;navrh;komentář „krok 6c“ v ParametrySveta.cs
+parametr;M2;Kontinenty;ParametrySveta.MrizkaPrahuM;;Mřížka prahu;Rozteč mřížky, na které se hledá práh masky (kvantil podílu moře). 0 kód shodí, jemná mřížka zpomalí generování.;navrh;komentář „krok 6c“ v ParametrySveta.cs
+parametr;M2;Kontinenty;ParametrySveta.MrizkaVzdalenostiM;;Mřížka vzdálenosti;Rozteč mřížky vzdálenosti k moři pro sklon kontinentu a pánve. 0 kód shodí.;navrh;komentář „krok 6c“ v ParametrySveta.cs
+skupina;M2;Moře;;;Moře;Hladina a hloubka moře, podíl moře a sklon kontinentu k pobřeží (krok 6b, ve světě zapnuté s krokem 6, VseKrok06).;navrh;komentář „krok 6b“ v ParametrySveta.cs
+parametr;M2;Moře;ParametrySveta.PodilMore;;Podíl moře;Cílový podíl moře (kvantil masky), seed ho posune o ±OdchylkaMoreProcBodu, kód ho omezí na 1–90 %.;navrh;komentář „krok 6b“ v ParametrySveta.cs
+parametr;M2;Moře;ParametrySveta.OdchylkaMoreProcBodu;;Odchylka podílu moře;O kolik procentních bodů seed podíl moře posune (±).;navrh;komentář „krok 6b“ v ParametrySveta.cs
+parametr;M2;Moře;ParametrySveta.HladinaMoreM;;Hladina moře;Výška hladiny moře (m): určuje, co je moře (povrch pod hladinou a podíl pevniny < 0,5), povrch sama neupravuje.;navrh;komentář „krok 6b“ v ParametrySveta.cs
+parametr;M2;Moře;ParametrySveta.HloubkaMoreM;;Hloubka moře;Pod mořem se povrch sníží o hloubku a část terénu nad neutrální výškou, dno je neutrální výška − hloubka. Musí být pod hladinou moře, jinak moře nevznikne.;navrh;komentář „krok 6b“ v ParametrySveta.cs
+parametr;M2;Moře;ParametrySveta.SklonKontinentu;;Sklon kontinentu;Sklon pevniny od moře (m na m): přírůstek výšky sklon · max(0, D − D0).;navrh;komentář „krok 6b“ v ParametrySveta.cs
+parametr;M2;Moře;ParametrySveta.SklonOdPobreziM;;Dosah sklonu od pobřeží;Vzdálenost od moře D0, odkud sklon začíná, kód ji zvětší na největší vzdálenost od moře uvnitř startu.;navrh;komentář „krok 6b“ v ParametrySveta.cs
+parametr;M2;Moře;ParametrySveta.MorePrechod;;Přechod pobřeží;Šířka přechodu pobřeží v jednotkách masky (smoothstep podílu pevniny).;navrh;komentář „krok 6b“ v ParametrySveta.cs
 skupina;M2;Šev torusu;;;Šev torusu;Šev, kde se okraje mapy potkávají (torus): rezerva, přechod, měkký spád a zvlnění okraje (kroky 6c–6d).;navrh;komentář „krok 6d“ v ParametrySveta.cs
-parametr;M2;Šev torusu;ParametrySveta.RezervaSevuM;;Rezerva švu;Rezerva kolem švu torusu (m).;k-overeni;komentář „krok 6d“ v ParametrySveta.cs
-parametr;M2;Šev torusu;ParametrySveta.SevPrechodM;;Přechod u švu;Šířka přechodu u švu (m).;k-overeni;komentář „krok 6d“ v ParametrySveta.cs
-parametr;M2;Šev torusu;ParametrySveta.SevMekkySpad;;Měkký spád švu;Síla měkkého spádu u švu (0 až 1), 0 = bez spádu.;navrh;MaskaPevniny.cs
-parametr;M2;Šev torusu;ParametrySveta.SevMekkyPasM;;Pás měkkého spádu;Šířka pásu, ve kterém spád působí (m).;navrh;MaskaPevniny.cs
-parametr;M2;Šev torusu;ParametrySveta.SevZvlneniM;;Zvlnění okraje švu;Velikost zvlnění okraje pásu švu (m).;navrh;komentář „zvlněný okraj pásu švu“
-parametr;M2;Šev torusu;ParametrySveta.SevZvlneniLambdaMinM;;Nejmenší vlna zvlnění;Nejkratší vlnová délka zvlnění švu (m).;k-overeni;komentář „krok 6d“ v ParametrySveta.cs
-parametr;M2;Šev torusu;ParametrySveta.SevZvlneniLambdaMaxM;;Největší vlna zvlnění;Nejdelší vlnová délka zvlnění švu (m).;k-overeni;komentář „krok 6d“ v ParametrySveta.cs
+parametr;M2;Šev torusu;ParametrySveta.RezervaSevuM;;Rezerva švu;Šířka tvrdého pásu kolem švu (m), kde je maska snížená o 10, tedy vždy moře.;navrh;komentář „krok 6d“ v ParametrySveta.cs
+parametr;M2;Šev torusu;ParametrySveta.SevPrechodM;;Přechod u švu;Šířka plynulého přechodu za tvrdým pásem švu (m).;navrh;komentář „krok 6d“ v ParametrySveta.cs
+parametr;M2;Šev torusu;ParametrySveta.SevMekkySpad;;Měkký spád švu;Plynulý pokles masky u švu, 0 = nepoužívá se a SevMekkyPasM pak nic nemění.;navrh;MaskaPevniny.cs
+parametr;M2;Šev torusu;ParametrySveta.SevMekkyPasM;;Pás měkkého spádu;Šířka pásu měkkého poklesu masky (m), při SevMekkySpad = 0 nic nemění.;navrh;MaskaPevniny.cs
+parametr;M2;Šev torusu;ParametrySveta.SevZvlneniM;;Zvlnění okraje švu;O kolik se okraj tvrdého pásu zvlní (od 0 do hodnoty, jen širší), 0 = rovný okraj.;navrh;komentář „zvlněný okraj pásu švu“
+parametr;M2;Šev torusu;ParametrySveta.SevZvlneniLambdaMinM;;Nejmenší vlna zvlnění;Nejkratší vlnová délka zvlnění okraje švu (m), počet vln (24) je pevný.;navrh;komentář „krok 6d“ v ParametrySveta.cs
+parametr;M2;Šev torusu;ParametrySveta.SevZvlneniLambdaMaxM;;Největší vlna zvlnění;Nejdelší vlnová délka zvlnění okraje švu (m).;navrh;komentář „krok 6d“ v ParametrySveta.cs
 skupina;M2;Ostrovy a start;;;Ostrovy a start;Ostrovy v průlivech a začáteční oblast světa (krok 6d).;navrh;komentář „krok 6d“ v ParametrySveta.cs
-parametr;M2;Ostrovy a start;ParametrySveta.OstrovuPocet;;Počet ostrovů;Kolik ostrovů v průlivech vznikne.;navrh;komentář „krok 6d“ v ParametrySveta.cs
-parametr;M2;Ostrovy a start;ParametrySveta.OstrovPolomerM;;Poloměr ostrova;Poloměr ostrova (m).;navrh;komentář „krok 6d“ v ParametrySveta.cs
-parametr;M2;Ostrovy a start;ParametrySveta.OstrovVyska;;Výška ostrova;Výška ostrova (násobek).;k-overeni;komentář „krok 6d“ v ParametrySveta.cs
-parametr;M2;Ostrovy a start;ParametrySveta.StartPolomerM;;Poloměr startu;Poloměr začáteční oblasti (m).;k-overeni;komentář „krok 6d“ v ParametrySveta.cs
-parametr;M2;Ostrovy a start;ParametrySveta.StartPrechodM;;Přechod startu;Šířka přechodu kolem začáteční oblasti (m).;k-overeni;komentář „krok 6d“ v ParametrySveta.cs
-parametr;M2;Ostrovy a start;ParametrySveta.StartRezerva;;Rezerva startu;Rezerva nad hladinou moře u začáteční oblasti.;navrh;MaskaPevniny.cs
-skupina;M2;Pánve;;;Pánve;Velké pánve pro velká jezera (zapíná se přepínačem Pánve): počet, poloměr, hloubka.;navrh;komentář „velké pánve pro velká jezera“
-parametr;M2;Pánve;ParametrySveta.PanviPocet;;Počet pánví;Kolik pánví se vyhloubí.;navrh;komentář „velké pánve pro velká jezera“
-parametr;M2;Pánve;ParametrySveta.PanevPolomerM;;Poloměr pánve;Poloměr pánve (m).;navrh;komentář „velké pánve pro velká jezera“
-parametr;M2;Pánve;ParametrySveta.PanevHloubkaM;;Hloubka pánve;Hloubka pánve (m).;navrh;komentář „velké pánve pro velká jezera“
+parametr;M2;Ostrovy a start;ParametrySveta.OstrovuPocet;;Počet ostrovů;Nejvýš kolik ostrovů se vytvoří, kód zkouší 512 kandidátů a bere jen ty, kde je celé okolí v moři, takže jich bývá míň.;navrh;komentář „krok 6d“ v ParametrySveta.cs
+parametr;M2;Ostrovy a start;ParametrySveta.OstrovPolomerM;;Poloměr ostrova;Základní poloměr ostrova (m), skutečný je 0,6× až 1,4× ze seedu.;navrh;komentář „krok 6d“ v ParametrySveta.cs
+parametr;M2;Ostrovy a start;ParametrySveta.OstrovVyska;;Výška ostrova;Výška ostrova nad prahem v jednotkách masky (ne v metrech).;navrh;komentář „krok 6d“ v ParametrySveta.cs
+parametr;M2;Ostrovy a start;ParametrySveta.StartPolomerM;;Poloměr startu;Poloměr plného zvednutí masky kolem startu (m).;navrh;komentář „krok 6d“ v ParametrySveta.cs
+parametr;M2;Ostrovy a start;ParametrySveta.StartPrechodM;;Přechod startu;Šířka přechodu, na které zvednutí kolem startu mizí (m).;navrh;komentář „krok 6d“ v ParametrySveta.cs
+parametr;M2;Ostrovy a start;ParametrySveta.StartRezerva;;Rezerva startu;Rezerva masky nad prahem a přechodem pobřeží, kterou musí mít celý start, podle ní kód dopočítá zvednutí (nejvýš 12 iterací).;navrh;MaskaPevniny.cs
+skupina;M2;Pánve;;;Pánve;Velké pánve pro velká jezera (ve světě zapnuté s krokem 6, VseKrok06): počet, poloměr, hloubka.;navrh;komentář „velké pánve pro velká jezera“
+parametr;M2;Pánve;ParametrySveta.PanviPocet;;Počet pánví;Nejvýš kolik pánví se umístí (ze 256 kandidátů), jen na pevnině, mimo start a od sebe aspoň 2R, takže jich může být míň.;navrh;komentář „velké pánve pro velká jezera“
+parametr;M2;Pánve;ParametrySveta.PanevPolomerM;;Poloměr pánve;Poloměr pánve (m), profil −D · (1 − (r/R)²)².;navrh;komentář „velké pánve pro velká jezera“
+parametr;M2;Pánve;ParametrySveta.PanevHloubkaM;;Hloubka pánve;Hloubka pánve ve středu (m).;navrh;komentář „velké pánve pro velká jezera“
 skupina;M3;Vrstvy a mince E82;;;Vrstvy a mince E82;Vrstvy hornin pod povrchem: pásma (spodek, krystalinikum, sedimenty, svrchní), vložka vápence a přechod přes šev bloků.;k-overeni;ParametrySveta.cs
 parametr;M3;Vrstvy a mince E82;ParametrySveta.P82Vapenec;;Vložka vápence;Zapne vložku vápence ve vrstvách (krok E82).;k-overeni;ParametrySveta.cs
 parametr;M3;Vrstvy a mince E82;ParametrySveta.P82Podil;;Podíl vápence;Podíl vápence ve vrstvě (0 až 1).;k-overeni;ParametrySveta.cs
