@@ -119,6 +119,14 @@ public static class SchemaRejstrik
         ["biomy"] = (s, k) => SchemataM1.Biomy(s),
         ["horniny"] = SchemataM1.Horniny,
         ["klima"] = SchemataM1.Klima,
+        ["hladina"] = SchemataM6.Hladina,
+        ["obecne"] = SchemataM6.Obecne,
+        ["profil"] = SchemataM6.Profil,
+        ["prameny"] = SchemataM6.Prameny,
+        ["dobiti"] = SchemataM6.Dobiti,
+        ["prusak"] = SchemataM6.Prusak,
+        ["pobrezi"] = SchemataM6.Pobrezi,
+        ["koeficient"] = SchemataM6.Koeficient,
     };
 
     public static SchemaVysledek Spocti(string klic, KontextSchemat k, IEnumerable<KeyValuePair<string, string>> idJson)
@@ -129,7 +137,7 @@ public static class SchemaRejstrik
             var v = Schemata[klic](s, k);
             return chyby.Count == 0 ? v : v with { Upozorneni = v.Upozorneni.Concat(chyby.Select(c => "Hodnota přeskočena: " + c)).ToList() };
         }
-        catch (Exception e) when (e is ArgumentException or InvalidOperationException or NotSupportedException or IndexOutOfRangeException or DivideByZeroException or OverflowException)
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException or NotSupportedException or IndexOutOfRangeException or DivideByZeroException or OverflowException or System.Text.Json.JsonException or KeyNotFoundException or FormatException)
         {
             return SchemaVysledek.Prazdny("Schéma se pro tyto hodnoty nepodařilo spočítat: " + e.Message);
         }
