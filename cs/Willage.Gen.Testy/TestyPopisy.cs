@@ -32,7 +32,7 @@ public static class TestyPopisy
         var schv = tab.Radky.Where(r => r.Stav == "schvaleno" && r.Modul != "M0").ToList();
         T.Je(kp > 0 && np > 0 && tab.Pocet("parametr", null, Dalsi) == kp + np + 14 && schv.Count == 15 && schv.All(r => r.Modul == "M1" && r.Skupina == "Sopky") && schv.Count(r => r.Typ == "parametr") == 14, $"M1–M6: schválen jen blok Sopky (karta + 14 parametrů, Jan 29. 11. 23:39), ostatní návrh: {np} parametrů návrh z kódu, {kp} parametrů a {kg} skupin „k ověření“");
         TestySopkaRez.Spust();
-        TestySchemataM1.Spust(); SchemaVypis.Spust(); TestySchemataM2.Spust(); TestySchemataM6.Spust(); TestySchemataM3.Spust();
+        TestySchemataM1.Spust(); SchemaVypis.Spust(); TestySchemataM2.Spust(); TestySchemataM6.Spust(); TestySchemataM3.Spust(); TestySchemataM4.Spust();
         T.Je(new InfoParametru("A.VseKrok06", "n", "p", "k-overeni", new List<VolbaPopis>()).Podpis == "vsekrok06 · k ověření" && tab.Parametr("Neexistuje") is null, "štítek neschváleného popisu a chybějící parametr");
         foreach (var (spatne, proc) in new[] { ("a;b\nx", "špatná hlavička"), (string.Join(';', TabulkaPopisu.Sloupce) + "\nparametr;M0;x", "krátký řádek"), (string.Join(';', TabulkaPopisu.Sloupce) + "\nzvire;;;;;;;navrh;", "neznámý typ"), (string.Join(';', TabulkaPopisu.Sloupce) + "\nparametr;;;;;;;hotovo;", "neznámý stav") })
         { try { TabulkaPopisu.Parsuj(spatne); T.Je(false, "chyba: " + proc); } catch (FormatException) { T.Je(true, "chybný vstup je chyba: " + proc); } }

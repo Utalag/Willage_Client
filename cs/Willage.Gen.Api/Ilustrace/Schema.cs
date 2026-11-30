@@ -139,6 +139,11 @@ public static class SchemaRejstrik
         ["vrstvy"] = SchemataM3.Vrstvy,
         ["utvary"] = SchemataM3.Utvary,
         ["nitro"] = SchemataM3.Nitro,
+        ["eroze-planeta"] = SchemataM4.Planeta,
+        ["eroze-odtok"] = SchemataM4.Odtok,
+        ["eroze-stream"] = SchemataM4.StreamPowerSchema,
+        ["eroze-toky"] = SchemataM4.Toky,
+        ["eroze-koryto"] = SchemataM4.Koryto,
     };
 
     public static SchemaVysledek Spocti(string klic, KontextSchemat k, IEnumerable<KeyValuePair<string, string>> idJson)
