@@ -285,3 +285,41 @@ Jan schválil popisy bloku Sopky („Souhrn“ 23:39): karta + 14 parametrů maj
 - Řez na pevném referenčním místě záměrně ignoruje preset typu planety (ten násobí tabulku biomů, tedy strop sklonu reliéfu); to je v poznámce pod řezem.
 
 Testy: C# **OK 875, chyb 0** (nová sada „referenční 2D řez sopkou“ ověřuje všech 241 vzorků proti vzorci profilu, `Smin`, omezení stropem, gammu, kráter); Godot nový `BlokySopkyTest` 18 kontrol; ostatní sady viz zpráva. Snímky: `docs/sjednoceni/reporty/gen-ui/10-sceny/m1-sopky-vychozi.png`, `m1-sopky-gamma3.png`, `m1-sopky-krater04.png`, doplňkově `m1-sopky-gamma3-strop60.png`.
+
+### Gen-UI 10 – M1 (Masiv, Biomy, Mapa hornin, Mapa klimatu) a M6 (voda): funkční scény nad skutečným kódem (30. 11.)
+
+**Zadání (Jan 00:21):** všude, kde se konfiguruje, funkční scéna jako BlokSopky: skutečné třídy generátoru na pevném referenčním místě, nezávislém na světě; parametry hýbou schématem živě, kde to dává smysl, jinak jen popis; nepoužívané parametry zešedlé „kód nepoužívá“ (skrytí rozhodne Jan); kde kód mlčky omezí hodnotu, „zadáno X, platí Y“. Pořadí: M1, M6 (důraz zvodnění), pak M2–M5 (zatím nehotové).
+
+**Architektura (společná, malá):** čisté C# třídy schémat v `Willage.Gen.Api/Ilustrace` (`SchemataM1`, `SchemataM6`, rejstřík `SchemaRejstrik`, výsledek `SchemaVysledek` = panely Xy/sloupce/rastr + souhrn + upozornění) volají SKUTEČNÉ třídy (Masiv, Relief, MapaBiomu, MapaHornin, SvetFn, VrstvySloupce, PodzemniVodaFn, RegionalniHladina, Doplnovani, ProfilSloupce, Prameny, VykonPramene, PobrezniPas, PrusakDutina, PrusakKoeficient, NapajeniVody). Godot je kreslí obecně (`SchemaView`, `SchemaPanelKresba`), blok je `BlokSchema` + vlastní `.tscn` (`Blok*.tscn`, sloupec `scena`). Přepočet se omezuje na ~120 ms; těžké případy se hlídají (pramenů > 60 000 kandidátů = „nepočítá“). Čáry s NaN se v kresliči přerušují (7c, tlaková výška).
+
+**Behavior-preserving refaktor** (jen zpřístupnění, bez změny výsledků, C# sady beze změny): `SvetFn.VyskaBezSopek` statická, `VrstvySloupce.ZostriVahy`, `NapajeniVody.ZdrojDobiti`, `Relief.Freq`.
+
+**Zjištění o skutečném chování (M1):**
+- Délky vln se při velké amplitudě NATAHUJÍ (frekvence se až 3× sníží), nejsou omezeny: `P87AmpM` 60 m → „zadáno 125 m, platí …“; i výchozí pahorkatina má zadáno 140 m, platí 172 m. Souhrn to ukazuje.
+- `Podil`, `KlimaKHorniny`, `KlimaKVoda`, `PlanetaXM/YM`, `SvetMaxM`, `BlokM`, `SloupecM` jsou v editoru jen ke čtení (`JenCteni`); presety přepisují `Podil`, `KlimaKHorniny`, `KlimaKVoda`, tabulku biomů, `P87AmpM`, `MasivZdvihM`, `PodhuriM` – referenční schémata presety záměrně ignorují (poznámka v bloku).
+- Nepoužívané (zešedlé): `MasivPodilDetail`, `KlimaMapaRoztecM`, `KlimaMapaPrechodM`, `KlimaMapaSila`, `KlimaKVoda` (nastavují ho presety, kód ho nečte). `BiomVelkeOblasti = ano` shodí generátor (`NotSupportedException`); schéma to zobrazí jako upozornění a kreslí dál.
+- Hornina id 53 (hnědé uhlí / lignit) je v seznamech hornin, ale chybí v katalogu materiálů – kód ji bere jako těsnění.
+
+**Referenční krajina pro vodu** (`ReferencniGeologie : IGeologie`, ručně popsaná, ne generovaný svět; řez y = 0, x 0–820 m): moře vlevo (hladina 60 m, břeh x = 100, pláž ze štěrku, strmý břeh +14 m na 50 m), hřbet x = 450 (104 m), údolí x ≈ 620 s roklí (eroze 5 m), drsný reliéf (sinusy), vrstvy zula/pískovec/jíl/slepenec skloněné ze hřbetu do údolí 0,2 m/m, sopečná zátka x 530–560 (nitro), jílová čočka v hloubce 3,5–4,5 m (x 640–720), vápencová čepice x 700–780. Obsahuje všechny druhy: vývěr, kontakt, kras, zavěšenou a sevřenou vodu.
+
+**Jak zvodnění ve skutečnosti funguje (z kódu, ověřeno schématy):**
+1. *Regionální hladina* (`RegionalniHladina`): vážený průměr povrchu v uzlech mřížky (8 m) v okně poloměru 48 m, minus `HloubkaD0M` (1,5 m), plus `β·(průměr − povrch)`. U moře lineární/plynulý přechod `HladinaPrechodM` k hladině moře, mořské uzly vstupují hladinou moře (`HladinaBezMorskychUzlu`), podlaha. Není to proudění: žádný sklon, propustnost ani doplňování – hladina je tlumená kopie terénu. V referenčním řezu leží hladina průměrně 2 m pod povrchem, nejhlouběji 8 m, i na hřbetu je mělko; v ~8 úsecích je nad povrchem (vývěrová zóna).
+2. *Hladina sleduje erozi*: hladina se počítá z povrchu před erozí a o hrubou erozi se sníží, takže rokle hladinu odkryje (75,52 vs 75,69 m v ose rokle).
+3. *Profil sloupce* (`ProfilSloupce`): z vrstev a propustnosti (ostrý práh K ≥ 6,3·10⁻⁸ m/s nebo rozpustný; spraš/pískovec K = 10⁻⁷ se chová jako štěrk 10⁻⁴) dělí sloupec na volnou nasycenou vodu, zavěšenou vodu (film 0,5 m nad těsněním ležícím nad hladinou – konstanta) a sevřenou (tlakovou) vrstvu pod těsněním. `SopkaNepropustna` dělá ze sopečné zátky těsnění.
+4. *Artéská voda* (`Doplnovani`): sevřená vrstva má tlakovou výšku = nejvyšší výchoz STEJNÉ HORNINY (podle id materiálu, ne podle vrstvy) na mřížce 8 m v okruhu 192 m. V referenčním řezu přetéká nad povrch x = 480–528 a 560–664 m; kde v okruhu žádný výchoz není (x ≥ 668), kód tlak nezná a vrstvu bere jako běžnou.
+5. *Prameny* (`Prameny`, `VykonPramene`): kandidáti v buňkách 24 m (krok 2 m), buňka dá pramen s pravděpodobností 0,6, jen v zóně vývěru; druh určí povrch (sníh > kontakt [sklon ≥ 0,5] > kras > vývěr); rozestup 8 m; `Q*` určují jen jmenovitý výkon, skutečný výkon omezuje kapacita okolních buněk. V ref. výřezu 22 pramenů (vývěr 14, kras 7, kontakt 1). Seed vody se v kódu uplatní JEN u pramenů.
+6. *Dobití 7c* (`NapajeniVody`, modul M5): dobití e = max ze tří zdrojů (smoothstep odtoku w klimatu 0,05→0,3; vzdálenost od pobřeží 100→400 m; koryta 48→160 m; vodníci/oázy 96→250 m); kde e = 0, hladina vůbec neexistuje, jinde je snížená o `HladinaSuchoM·(1 − e)`, nejvýš 30 m. Funguje jen se zapnutým klimatem.
+7. *Průsak* (`PrusakDutina`, `PrusakKoeficient`): dnes jen plnění uzavřených dutin (hra/nástroj), regionální hladinu ani prameny neovlivňuje; kromě pobřežního pásu. Štěrk 50 % za 10 min, slepenec 17 h, pískovec 7 dní, jíl se za 13 dní téměř nezaplní.
+8. *Pobřežní pás* (`PobrezniPas`): s `PrusakPobrezi = ano` je šířka dosah mořské vody v nejpropustnější vrstvě v okně pod povrchem za `PobrezHorizontDni`, spád z rozdílu hladin / `PobrezTlakDelkaM` v mezích Min–Max; jinak pevný `HladinaPrechodM`. `PobrezMaxM` je zároveň dosah hledání břehu.
+
+**Co je slabé / chybí:**
+- Hladina není hydrologie: žádné proudění, žádný sklon hladiny z propustnosti, žádné doplňování srážkami (kromě volitelného 7c); hladina přilne k terénu (mělká i na hřbetu).
+- Ostrý práh propustnosti (pískovec = štěrk), tlak jen z výchozu stejné horniny (ne z vrstvy), zavěšená voda jen film 0,5 m, průsak se do hladiny nepromítá, tabulka koeficientu je jen JSON.
+- Nehlídané vstupy: `KrokKandidatuM` > buňka (editor povolí max 10 m, takže jen při malé buňce), `MrizkaHladinyM`/`PolomerHladinyM` tak, že v okně nezbude uzel → hladina NaN („bez hladiny“); `PobrezPorovitost` nic nemění (žádný propustný materiál bez porozity); id 53 chybí v katalogu.
+- 7c: kde není dobití, hladina neexistuje (přerušená čára) – netriviální chování pro uživatele.
+
+**Negativní výsledky:** (1) první referenční krajina byla příliš hladká, prameny nevznikaly → přidán drsný reliéf; (2) původní pláž příliš pozvolná, přechod u moře se nepoznal → strmý břeh +14 m na 50 m; (3) kreslič rastru ztrácel texturu (bílá mapa pramenů), opraveno držením `ImageTexture`; (4) hodnoty `KrokKandidatuM` 40 a 100 m nelze v editoru zadat (strop 10); (5) 7c panel používá vymyšlený průběh vlhkosti w(x) – je to v textu.
+
+**Testy:** C# plná sada **OK 931, chyb 0** (nové `TestySchemataM1`, `TestySchemataM6` ~60 kontrol); Godot: GeneratorSvetaTest 52, NahledyTest 23, NahledyM4M6Test 23, JadroTest 12, GalerieUiTest 8, SablonaSnimkyTest 86, BlokyM0Test 27, BlokySopkyTest 18, BlokyM1Test 18, nový BlokyM6Test 31 – vše 0 chyb. Snímky: `docs/sjednoceni/reporty/gen-ui/10-sceny/m1-*.png`, `m6-*.png`.
+
+**Popisy:** M6 parametry, které jsou ověřené v kódu (hladina, profil, prameny kromě `QSnih`/`Tlakovy`, Seed, PobrezPorovitost), mají stav `navrh`; `schvaleno` jen to, co schválil Jan. Zbývá `k-overeni` u `QSnih`, `Tlakovy`, M5 dobití je `navrh`.
