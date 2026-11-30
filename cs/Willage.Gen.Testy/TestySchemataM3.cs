@@ -97,7 +97,9 @@ public static class TestySchemataM3
         T.Je(Souhrn(klic).Contains("kolizí klíče") && Upoz(klic).Contains("UtvaryKlicGd") && Souhrn(ut).Contains("UtvaryKlicGd = ne"), "Útvary: UtvaryKlicGd = ano → kolize klíče a upozornění");
         // A1
         var a1off = SchemataM3.Utvary(S(("A1Hostitele", false)), k);
-        T.Je(Souhrn(a1off).Contains("A1Hostitele = ne") && Souhrn(ut).Contains("A1Hostitele = ano"), "Útvary: A1Hostitele ve větě podle přepínače");
+        var hn = new HostiteleUtvaru(true, d); var h0 = new HostiteleUtvaru(false, d); var ids = g.Geo.Katalog.Horniny.Where(r => r.Active && r.Idx <= 40 && r.Kind is "layer" or "seam").Select(r => r.Id).Distinct().ToList();
+        int n8 = ids.Count(v => hn.MineralOk(8, v));
+        T.Je(Souhrn(a1off).Contains("A1Hostitele = ne") && Souhrn(ut).Contains("A1Hostitele = ano") && Souhrn(ut).Contains($"minerál 8 smí do {n8} z {ids.Count} vrstev") && Souhrn(a1off).Contains($"minerál 8 smí do {ids.Count} z {ids.Count} vrstev") && n8 < ids.Count && ids.All(v => h0.MineralOk(8, v)), "Útvary: A1Hostitele omezí minerál 8 na hostitelské vrstvy (skutečné MineralOk), vypnuto = všechny");
 
         // ---- Nitro sopky
         var ni = SchemataM3.Nitro(z, k); TestySchemataM1.Vypis("nitro", ni);

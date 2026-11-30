@@ -102,25 +102,25 @@ skupina;M2;Pánve;;;Pánve;Velké pánve pro velká jezera (ve světě zapnuté 
 parametr;M2;Pánve;ParametrySveta.PanviPocet;;Počet pánví;Nejvýš kolik pánví se umístí (ze 256 kandidátů), jen na pevnině, mimo start a od sebe aspoň 2R, takže jich může být míň.;navrh;komentář „velké pánve pro velká jezera“
 parametr;M2;Pánve;ParametrySveta.PanevPolomerM;;Poloměr pánve;Poloměr pánve (m), profil −D · (1 − (r/R)²)².;navrh;komentář „velké pánve pro velká jezera“
 parametr;M2;Pánve;ParametrySveta.PanevHloubkaM;;Hloubka pánve;Hloubka pánve ve středu (m).;navrh;komentář „velké pánve pro velká jezera“
-skupina;M3;Vrstvy a mince E82;;;Vrstvy a mince E82;Vrstvy hornin pod povrchem: pásma (spodek, krystalinikum, sedimenty, svrchní), vložka vápence a přechod přes šev bloků.;k-overeni;ParametrySveta.cs
-parametr;M3;Vrstvy a mince E82;ParametrySveta.P82Vapenec;;Vložka vápence;Zapne vložku vápence ve vrstvách (krok E82).;k-overeni;ParametrySveta.cs
-parametr;M3;Vrstvy a mince E82;ParametrySveta.P82Podil;;Podíl vápence;Podíl vápence ve vrstvě (0 až 1).;k-overeni;ParametrySveta.cs
-parametr;M3;Vrstvy a mince E82;ParametrySveta.P82PodM;;Podloží vápence;Parametr vložky vápence (m).;k-overeni;ParametrySveta.cs
-parametr;M3;Vrstvy a mince E82;ParametrySveta.DomPasmoSedimenty;;Pásmo sedimentů;Zapne pásmo sedimentů mezi vrstvami.;k-overeni;ParametrySveta.cs
-parametr;M3;Vrstvy a mince E82;ParametrySveta.PasmoSpodek;;Pásmo spodku;Podíl nejhlubšího pásma.;k-overeni;ParametrySveta.cs
-parametr;M3;Vrstvy a mince E82;ParametrySveta.PasmoKrystalinikum;;Pásmo krystalinika;Podíl pásma krystalinika.;k-overeni;ParametrySveta.cs
-parametr;M3;Vrstvy a mince E82;ParametrySveta.PasmoSedimenty;;Pásmo sedimentů (podíl);Podíl pásma sedimentů.;k-overeni;ParametrySveta.cs
-parametr;M3;Vrstvy a mince E82;ParametrySveta.PasmoSvrchni;;Svrchní pásmo;Podíl nejvrchnějšího pásma.;k-overeni;ParametrySveta.cs
-parametr;M3;Vrstvy a mince E82;ParametrySveta.P82PrechodM;;Přechod mince přes šev bloků;Šířka přechodu mince E82 přes šev bloků (m), 0 = původní skok na švu.;navrh;komentář v ParametrySveta.cs
-skupina;M3;Útvary a šum hornin;;;Útvary a šum hornin;Geologické útvary a drobný šum hornin.;k-overeni;ParametrySveta.cs
-parametr;M3;Útvary a šum hornin;ParametrySveta.A1Hostitele;;Hostitelé útvarů;Zapne hostitelské horniny útvarů (A1).;k-overeni;ParametrySveta.cs
-parametr;M3;Útvary a šum hornin;ParametrySveta.A10SumHornin;;Šum hornin;Zapne drobný šum rozložení hornin (A10).;k-overeni;ParametrySveta.cs
-parametr;M3;Útvary a šum hornin;ParametrySveta.UtvaryKlicGd;;Klíč keše útvarů jako GDScript;Keš výšky středu útvaru s klíčem round(4·c) jako GDScript, vypnuto = přesný klíč.;navrh;komentář v ParametrySveta.cs
-skupina;M3;Nitro sopky;;;Nitro sopky;Vnitřek sopek: průduch, sloupec a materiál lávy a popela. Pro vodu jsou nitra sopek těsnění.;k-overeni;ParametrySveta.cs
-parametr;M3;Nitro sopky;ParametrySveta.SopkaPruduchRM;;Poloměr průduchu;Poloměr sopečného průduchu (m).;k-overeni;ParametrySveta.cs
-parametr;M3;Nitro sopky;ParametrySveta.SopkaSlupkaM;;Sloupec sopky;Výška sloupce nitra sopky (m).;k-overeni;ParametrySveta.cs
-parametr;M3;Nitro sopky;ParametrySveta.SopkaLavaId;;Materiál lávy;Číslo materiálu lávy v katalogu.;k-overeni;ParametrySveta.cs
-parametr;M3;Nitro sopky;ParametrySveta.SopkaPopelId;;Materiál popela;Číslo materiálu popela v katalogu.;k-overeni;ParametrySveta.cs
+skupina;M3;Vrstvy a mince E82;;;Vrstvy a mince E82;Vrstvy hornin ve sloupci: pásma (spodek, krystalinikum, sedimenty, svrchní) dělí výšku tvaru, mince E82 po blocích 128 m zvedá vápenec a vyklíňuje jíl nad ním, mezi bloky hladký přechod. Náhled je řez skutečným světem seed 49.;navrh;VrstvySloupce.cs, MinceE82.cs
+parametr;M3;Vrstvy a mince E82;ParametrySveta.P82Vapenec;;Vložka vápence (mince E82);Zapne minci E82: bloky 128 m s vápencem (hash seedu) zvednou vápenec k výšce tvaru − P82PodM a vyklíní jíl nad ním. Vypnuto = síla mince 0, P82Podil, P82PodM a P82PrechodM pak nic nemění.;navrh;MinceE82.cs: Sila
+parametr;M3;Vrstvy a mince E82;ParametrySveta.P82Podil;;Podíl bloků s vápencem;Podíl 128m bloků, které mají vápenec (0 až 1): blok ho má, když hash bloku (0–1) < podíl. 0 = žádný, 1 = všechny, skutečný podíl je jen přibližný (hash).;navrh;MinceE82.cs: Blok
+parametr;M3;Vrstvy a mince E82;ParametrySveta.P82PodM;;Odstup vápence pod tvarem;Cíl zvednutého vápence je výška tvaru − tato hodnota (m). Když je cíl pod 0,25 m, mince se vůbec neuplatní, záporná hodnota zvedne vápenec až k povrchu tvaru.;navrh;VrstvySloupce.cs: MinceZvedni
+parametr;M3;Vrstvy a mince E82;ParametrySveta.DomPasmoSedimenty;;Dóm v pásmu sedimentů;Střed solné kopule (dómu) leží v pásmu sedimentů (15–85 % jeho výšky podle podílů pásem), vypnuto = na 55–75 % výšky tvaru (nejméně 6 m, nejvýš výška tvaru − 3 m). Týká se útvarů, ne vrstev.;navrh;TvorbaUtvaru.cs: Make (dome)
+parametr;M3;Vrstvy a mince E82;ParametrySveta.PasmoSpodek;;Pásmo spodku (podíl);Podíl výšky tvaru pro nejhlubší pásmo (horniny číslo 0–12 v katalogu). Podíly všech čtyř pásem se dělí jejich součtem, při součtu ≤ 0 se dělí 1 a sloupec je jen záložní vrstva.;navrh;VrstvySloupce.cs: HraniceImpl
+parametr;M3;Vrstvy a mince E82;ParametrySveta.PasmoKrystalinikum;;Pásmo krystalinika (podíl);Podíl výšky tvaru pro pásmo krystalinika (horniny 13–25), normalizuje se součtem podílů.;navrh;VrstvySloupce.cs
+parametr;M3;Vrstvy a mince E82;ParametrySveta.PasmoSedimenty;;Pásmo sedimentů (podíl);Podíl výšky tvaru pro pásmo sedimentů (horniny 26–36), normalizuje se součtem podílů, podle něj leží i střed dómu (DomPasmoSedimenty).;navrh;VrstvySloupce.cs, TvorbaUtvaru.cs
+parametr;M3;Vrstvy a mince E82;ParametrySveta.PasmoSvrchni;;Svrchní pásmo (podíl);Podíl výšky tvaru pro nejvyšší pásmo (horniny 37–40), normalizuje se součtem podílů.;navrh;VrstvySloupce.cs
+parametr;M3;Vrstvy a mince E82;ParametrySveta.P82PrechodM;;Přechod mince přes šev bloků;Šířka (m) pásu kolem švu bloků, ve kterém mince přechází hladce mezi sousedními bloky, 0 = původní skok. Větší než blok (128 m) = mince nikdy nedosáhne plné síly ani uprostřed bloku.;navrh;MinceE82.cs: Sila
+skupina;M3;Útvary a šum hornin;;;Útvary a šum hornin;Útvary E84 (žíly, čočky, kras, dómy, komíny) z pevné mřížky v kódu a šum mocnosti hornin. Náhled je okolí referenčního místa světa seed 49.;navrh;TvorbaUtvaru.cs, Utvary.cs, SumHornin.cs, HostiteleUtvaru.cs
+parametr;M3;Útvary a šum hornin;ParametrySveta.A1Hostitele;;Hostitelé minerálů v útvarech;Minerály 8 a 9 v žíle nebo čočce smějí jen do hostitelských vrstev (mineraly_hostitele.json), vypnuto = do jakékoli vrstvy. Jiný vliv kód (HostiteleUtvaru.MineralOk) nemá.;navrh;HostiteleUtvaru.cs: MineralOk
+parametr;M3;Útvary a šum hornin;ParametrySveta.A10SumHornin;;Šum mocnosti hornin (A10);Zapne šum mocnosti podle horniny z tabulky sum_hornin_v1.csv (měřítko, amplituda, oktávy, persistence), vypnuto = všude původní šum 180 m, 1 oktáva. Šum přítomnosti hornin se nemění.;navrh;SumHornin.cs: Parametry
+parametr;M3;Útvary a šum hornin;ParametrySveta.UtvaryKlicGd;;Klíč keše útvarů jako GDScript;Zapne starý klíč keše výšky středu útvaru round(4·c) jako v GDScriptu, výška útvaru pak může záviset na pořadí dotazů, jen pro porovnání. Vypnuto = přesný střed.;navrh;TvorbaUtvaru.cs: Zs
+skupina;M3;Nitro sopky;;;Nitro sopky;Vnitřek sopek: průduch od dna kráteru dolů a střídavé pruhy lávy a popela od povrchu kužele. Pro vodu jsou nitra sopek těsnění. Náhled je řez první sopkou skutečného světa.;navrh;NitroSopky.cs, TvarE84.cs
+parametr;M3;Nitro sopky;ParametrySveta.SopkaPruduchRM;;Poloměr průduchu;Nejmenší poloměr průduchu (m), platí větší z této hodnoty a 35 % poloměru kráteru sopky. Průduch vede od dna kráteru dolů.;navrh;NitroSopky.cs: Mat
+parametr;M3;Nitro sopky;ParametrySveta.SopkaSlupkaM;;Tloušťka pruhů nitra;Výška (m), po které se od povrchu kužele dolů střídá láva a popel, nejméně 0,5 m.;navrh;NitroSopky.cs: Mat
+parametr;M3;Nitro sopky;ParametrySveta.SopkaLavaId;;Materiál lávy (sudé pruhy);Číslo materiálu prvního a každého druhého pruhu nitra (od povrchu kužele dolů), výchozí 7. Id mimo katalog kód použije, klient ho nezná.;navrh;NitroSopky.cs: Mat
+parametr;M3;Nitro sopky;ParametrySveta.SopkaPopelId;;Materiál popela (liché pruhy);Číslo materiálu druhého a každého druhého dalšího pruhu nitra, výchozí 57. Stejné jako láva = pruhy se nerozliší.;navrh;NitroSopky.cs: Mat
 skupina;M4;Planeta a mřížka;;;Planeta a mřížka;Rozměr planety (torus), krok výpočetní mřížky eroze a pás prolnutí u švu.;navrh;ParametryEroze.cs
 parametr;M4;Planeta a mřížka;ParametryEroze.PlanetaXM;;Šířka planety (X);Rozměr planety ve směru X (m).;navrh;ParametryEroze.cs
 parametr;M4;Planeta a mřížka;ParametryEroze.PlanetaYM;;Výška planety (Y);Rozměr planety ve směru Y (m).;navrh;ParametryEroze.cs

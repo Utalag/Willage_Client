@@ -242,6 +242,10 @@ public static class SchemataM3
                 souhrn.Add($"Žíla: pegmatit (38) {peg}, minerály 8 / 9: {min8} / {min9} buněk v řezu. {(p.A1Hostitele ? "A1Hostitele = ano: minerál je jen v hostitelské vrstvě (poradi_hornin / mineraly_hostitele), jinak zůstane pegmatit." : "A1Hostitele = ne: minerál se dá do žíly v libovolné vrstvě.")}");
             }
             else souhrn.Add("V okně není žádná žíla, řez žílou se nekreslí.");
+            {
+                var host = new HostiteleUtvaru(p.A1Hostitele, k.Data); var vrstvy = g.Geo.Katalog.Horniny.Where(r => r.Active && r.Idx <= 40 && r.Kind is "layer" or "seam").Select(r => r.Id).Distinct().ToList();
+                souhrn.Add($"Hostitelé minerálů (HostiteleUtvaru.MineralOk): minerál 8 smí do {vrstvy.Count(v => host.MineralOk(8, v))} z {vrstvy.Count} vrstev, minerál 9 do {vrstvy.Count(v => host.MineralOk(9, v))} ({(p.A1Hostitele ? "A1Hostitele = ano" : "A1Hostitele = ne, bez omezení")}).");
+            }
 
             // 3) řez dómem (pásmo sedimentů)
             var dome = vse.Where(v => v.Druh == DruhUtvaru.Dome).OrderBy(v => (v.X - mx) * (v.X - mx) + (v.Y - my) * (v.Y - my)).FirstOrDefault();

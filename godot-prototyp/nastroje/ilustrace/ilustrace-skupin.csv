@@ -12,9 +12,9 @@ M2;Moře;res://nastroje/ilustrace/m2/more.png;atlas-4:2:0;placeholder-atlas;more
 M2;Šev torusu;res://nastroje/ilustrace/m2/sev-torusu.png;atlas-4:0:0;placeholder-atlas;sev;izo;izometrický blok: šev, kde se okraje mapy potkávají – měkký pás a zvlnění;;res://nastroje/ui/bloky/BlokSev.tscn
 M2;Ostrovy a start;res://nastroje/ilustrace/m2/ostrovy-a-start.png;atlas-4:2:2;placeholder-atlas;;;;ostrovy;res://nastroje/ui/bloky/BlokOstrovy.tscn
 M2;Pánve;res://nastroje/ilustrace/m2/panve.png;atlas-4:2:3;placeholder-atlas;;;;panve;res://nastroje/ui/bloky/BlokPanve.tscn
-M3;Vrstvy a mince E82;res://nastroje/ilustrace/m3/vrstvy-a-mince-e82.png;atlas-4:3:0;placeholder-atlas;vrstvy;rez;svislý řez: pásma hornin a vložka vápence;;
-M3;Útvary a šum hornin;res://nastroje/ilustrace/m3/utvary-a-sum-hornin.png;atlas-4:3:1;placeholder-atlas;;;;;
-M3;Nitro sopky;res://nastroje/ilustrace/m3/nitro-sopky.png;atlas-4:3:2;placeholder-atlas;;;;;
+M3;Vrstvy a mince E82;res://nastroje/ilustrace/m3/vrstvy-a-mince-e82.png;atlas-4:3:0;placeholder-atlas;vrstvy;rez;svislý řez: pásma hornin a vložka vápence;;res://nastroje/ui/bloky/BlokVrstvy.tscn
+M3;Útvary a šum hornin;res://nastroje/ilustrace/m3/utvary-a-sum-hornin.png;atlas-4:3:1;placeholder-atlas;;;;;res://nastroje/ui/bloky/BlokUtvary.tscn
+M3;Nitro sopky;res://nastroje/ilustrace/m3/nitro-sopky.png;atlas-4:3:2;placeholder-atlas;;;;;res://nastroje/ui/bloky/BlokNitro.tscn
 M4;Planeta a mřížka;res://nastroje/ilustrace/m4/planeta-a-mrizka.png;atlas-4:0:2;placeholder-atlas;;;;;
 M4;Odtok a srážky;res://nastroje/ilustrace/m4/odtok-a-srazky.png;atlas-4:5:1;placeholder-atlas;;;;odtok;
 M4;Stream power;res://nastroje/ilustrace/m4/stream-power.png;atlas-4:4:0;placeholder-atlas;;;;eroze;

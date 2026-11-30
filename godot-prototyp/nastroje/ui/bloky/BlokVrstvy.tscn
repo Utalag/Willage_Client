@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://nastroje/ui/SkupinaParametru.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/cs/Ui/Bloky/BlokSchema.cs" id="2"]
+[ext_resource type="PackedScene" path="res://nastroje/ui/SchemaView.tscn" id="3"]
+
+[node name="BlokVrstvy" instance=ExtResource("1")]
+script = ExtResource("2")
+Schema = "vrstvy"
+Poznamka = "Náhled je skutečný svislý řez světem seed 49 přes šev dvou bloků (GeologieCs, jen vrstvy) na pevném místě, bez moře a pánví. Pásma, vápenec a mince se hýbou živě; reliéf místa ovlivňují i parametry z M1. Přepočet trvá zlomek sekundy."
+
+[node name="Schema" parent="Karta/Obsah/Uvod" index="3" instance=ExtResource("3")]
+layout_mode = 2

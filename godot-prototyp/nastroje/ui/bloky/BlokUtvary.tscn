@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://nastroje/ui/SkupinaParametru.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/cs/Ui/Bloky/BlokSchema.cs" id="2"]
+[ext_resource type="PackedScene" path="res://nastroje/ui/SchemaView.tscn" id="3"]
+
+[node name="BlokUtvary" instance=ExtResource("1")]
+script = ExtResource("2")
+Schema = "utvary"
+Poznamka = "Náhled je okolí referenčního místa světa seed 49: mapa útvarů z TvorbaUtvaru, skutečné řezy žílou a dómem (GeologieCs) a šum mocnosti hornin ze SumHornin. Mřížku a četnost útvarů určuje kód, ne parametr."
+
+[node name="Schema" parent="Karta/Obsah/Uvod" index="3" instance=ExtResource("3")]
+layout_mode = 2
