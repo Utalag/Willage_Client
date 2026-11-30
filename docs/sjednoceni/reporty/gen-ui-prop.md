@@ -366,3 +366,25 @@ Testy: C# **OK 875, chyb 0** (nová sada „referenční 2D řez sopkou“ ově�
 **Návrh:** schémata nesestavují vlastní aproximaci, ale skutečný `GeologieCs` světa seed 49 na pevném místě (nejbližší šev bloků s různou mincí od středu světa při podílu 0,5, tedy místo se s parametry nehýbe) a čtou z něj skutečné sloupce. Referenční svět je bez moře a pánví (jinak místo leží pod mořem – první sonda ukázala výšku 39 m = dno moře). Bloky: *Vrstvy a mince E82* (řez přes šev, síla mince podél řezu, pásma zadáno × skutečně, vrstvy se mincí/bez), *Útvary a šum hornin* (mapa útvarů, řez žílou, řez dómem, šum hornin A10 zapnuto × původní), *Nitro sopky* (řez první sopkou).
 
 **Rizika předem:** cena (konstrukce `GeologieCs` ≈ 0,3 s, sloupec ≈ 3 ms → drží se jedna instance pro stejné parametry), závislost na reliéfu (místo je ve skutečném světě, relief z M1 se v něm tedy projeví – je to správně, ale řez není „rovná krajina“), `NitroSopky.Mat` × skutečný sloupec se v ~3 % buněk liší (hranice pruhu, povrch pod kuželem).
+
+### Gen-UI 10 – M3: výsledek (30. 11.)
+
+**Hotovo:** 3 bloky (Vrstvy a mince E82, Útvary a šum hornin, Nitro sopky) nad skutečným `GeologieCs` (seed 49, pevné místo u středu světa, bez moře a pánví); řezy jsou skutečné sloupce (`SloupecRezim` JenVrstvy / Vse), mince `MinceE82.Sila`, vrstvy `GeoVrstvy.Hranice`, útvary `TvorbaUtvaru.UtvarBunky`, šum `SumHornin.MocnostN01`, nitro `NitroSopky`. Přibyly jen čtecí přístupy (`VrstvySloupce.PasmaIdx`/`VapenecId`) a `KontextSchemat.Data`/`Zna`.
+
+**Zjištění v reálném kódu:**
+1. `P82PrechodM` větší než blok (128 m): smoothstep nikdy nedosáhne 0/1, mince nedosáhne plné síly ani uprostřed bloku (ověřeno přímo na `MinceE82`). Záporný přechod = původní skok.
+2. `P82Podil` je jen práh na hashi bloku: skutečný podíl bloků s vápencem na světě 4096 m je přibližný (0,49 při 0,5); 0 = nikde, 1 = všude. `P82Vapenec = ne` vypíná i `P82Podil`, `P82PodM` a `P82PrechodM`.
+3. `P82PodM`: cíl vápence je výška tvaru − P82PodM; pod 0,25 m se mince neuplatní; vápenec končí právě na výšce tvaru − 2 m (79,5 m z 81,5 m), jíl nad ním se vyklíní.
+4. Podíly pásem se normalizují součtem (dvojnásobek všech = totéž); součet ≤ 0 → dělí se 1, výška pásem 0, zbyde záložní vrstva (hornina 20).
+5. `DomPasmoSedimenty` patří svým účinkem k útvarům (poloha středu dómu), ne k vrstvám, ale je ve skupině Vrstvy a mince (podle metadat). Mění výšku středu dómu (zde z 59,6 m na hodnotu na 55–75 % výšky tvaru; test ověřuje rozdíl > 0,5 m).
+6. `A1Hostitele` omezuje jen minerály 8 a 9 (`HostiteleUtvaru.MineralOk`): minerál 8 smí do 2 z 19 vrstev, 9 také; ostatní části `utvary_hostitele.json` kód nečte (jen se načtou). Minerály jsou ve žíle vzácné (8 % výškových hladin), v jednom řezu často nejsou vůbec.
+7. `A10SumHornin`: všech 19 aktivních vrstevních hornin má vlastní řádek v `sum_hornin_v1.csv`; šum přítomnosti hornin (V1_PRES) přepínač nemění.
+8. Hustota útvarů je velká: v okně 320 × 320 m je 1878 útvarů (740 žil, 459 čoček, 450 krasů, 159 dómů, 70 komínů); mřížka a četnost jsou pevné v kódu (`TvorbaUtvaru.Mrizka`).
+9. `UtvaryKlicGd`: s klíčem round(4·c) kód počítá výšku tvaru jinak než index těles (ten ho přímo nepoužívá); kolize klíče se v okně počítají.
+10. Nitro sopky: `SopkaPruduchRM` platí jen jako dolní mez, skutečný poloměr průduchu je max(zadáno, 35 % poloměru kráteru) – výchozí „zadáno 2 m, platí 4,29 m“; `SopkaSlupkaM` < 0,5 platí 0,5. Pruhy se měří od povrchu kužele (`zPovKuz`), ne od skutečného povrchu po měkkém stropu, proto je ~3 % buněk řezu proti `NitroSopky.Mat` mírně jinak (hranice pruhu, povrch pod kuželem).
+
+**Co je slabé:** náhled je jedno místo světa (ne průměr ani celý svět); relief místa závisí na parametrech M1; schéma staví skutečný `GeologieCs` (první sestavení ≈ 0,3 s, další sloupce ≈ 3 ms) – živý přepočet na hlavním vlákně trvá 0,2–0,35 s; mapa útvarů je jen přehled středů (ne tvary); minerály v řezu často nejsou vidět; popisky legendy rastru jsou zkrácené.
+
+**Negativní výsledky:** (1) první referenční svět s mořem měl v místě dno moře (výška 39 m) – vypnuto moře a pánve jen v náhledu; (2) předpoklad, že řez sopkou = `NitroSopky.Mat`, platí jen z ~97 %; (3) minerály 8/9 se v běžném řezu žílou neukázaly (proto čtecí věta o hostitelích).
+
+**Testy:** C# `TestySchemataM3` (~35 kontrol, srovnání se skutečnými třídami) – celá sada OK 1002, chyb 0, Godot `BlokyM3Test` 23 kontrol 0 chyb; snímky `10-sceny/m3-*.png`. Popisy M3: ověřené v kódu = `navrh`.
