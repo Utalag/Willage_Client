@@ -1,0 +1,65 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/cs/Koncepty/Voxel/KonceptVoxelTextura.cs" id="1"]
+[ext_resource type="PackedScene" path="res://nastroje/koncepty/voxel-textura/CameraRig.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://nastroje/koncepty/voxel-textura/VoxelBlok.tscn" id="3"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.12, 0.14, 0.13, 1)
+ambient_light_source = 1
+ambient_light_color = Color(0.45, 0.46, 0.44, 1)
+ambient_light_energy = 0.55
+
+[node name="KonceptVoxelTextura" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Prostredi" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Svetlo" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.766044, -0.55667, 0.321394, 0, 0.5, 0.866025, -0.642788, -0.663414, 0.383022, 0, 4, 0)
+shadow_enabled = true
+light_energy = 1.15
+
+[node name="CameraRig" parent="." instance=ExtResource("2")]
+
+[node name="Porovnani" type="Node3D" parent="."]
+
+[node name="PerVoxel" parent="Porovnani" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 0)
+
+[node name="Svet" parent="Porovnani" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 0)
+
+[node name="PopisPer" type="Label3D" parent="Porovnani"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 2.25, 0)
+billboard = 1
+text = "per-voxel UV"
+font_size = 48
+outline_size = 6
+pixel_size = 0.006
+
+[node name="PopisSvet" type="Label3D" parent="Porovnani"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 2.25, 0)
+billboard = 1
+text = "globální ukotvení"
+font_size = 48
+outline_size = 6
+pixel_size = 0.006
+
+[node name="DvaBloky" type="Node3D" parent="."]
+
+[node name="BlokA" parent="DvaBloky" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4.5)
+
+[node name="BlokB" parent="DvaBloky" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 4.5)
+
+[node name="PopisDva" type="Label3D" parent="DvaBloky"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.25, 4.5)
+billboard = 1
+text = "dva sousední bloky (2 m + 2 m)"
+font_size = 40
+outline_size = 6
+pixel_size = 0.006
