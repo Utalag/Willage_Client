@@ -87,7 +87,11 @@ public static class AutotileMask
     public static IEnumerable<SmerSteny> SmerVse =>
         [SmerSteny.PlusY, SmerSteny.PlusX, SmerSteny.PlusZ];
 
-    /// <summary>Buňka a šest ortogonálních sousedů (dosah 4bitové masky a zakrytí stěny).</summary>
+    /// <summary>
+    /// Buňka, 6 stěnových a 12 hranových sousedů. (Rohy stačí vynechat — 4bit
+    /// nepoužívá úhlopříčky. Hranový soused je nutný: odebrání (x,y,z) obnaží
+    /// stěnu (x,y−1,z) a tím změní in-plane masku (x±1,y−1,z).)
+    /// </summary>
     public static IEnumerable<(int X, int Y, int Z)> DotceneBunky(int x, int y, int z)
     {
         yield return (x, y, z);
@@ -97,6 +101,18 @@ public static class AutotileMask
         yield return (x, y - 1, z);
         yield return (x, y, z + 1);
         yield return (x, y, z - 1);
+        yield return (x + 1, y + 1, z);
+        yield return (x + 1, y - 1, z);
+        yield return (x - 1, y + 1, z);
+        yield return (x - 1, y - 1, z);
+        yield return (x + 1, y, z + 1);
+        yield return (x + 1, y, z - 1);
+        yield return (x - 1, y, z + 1);
+        yield return (x - 1, y, z - 1);
+        yield return (x, y + 1, z + 1);
+        yield return (x, y + 1, z - 1);
+        yield return (x, y - 1, z + 1);
+        yield return (x, y - 1, z - 1);
     }
 
     public static int IdxMasky(int x, int y, int z, SmerSteny s) =>

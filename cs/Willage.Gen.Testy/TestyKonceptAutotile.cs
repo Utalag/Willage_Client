@@ -58,6 +58,19 @@ public static class TestyKonceptAutotile
                 .Select(s => s.Maska).Distinct().Count() >= 8,
             "ostrov s dírami pokrývá aspoň 8 různých masek (všech 16 je v KonfigMaska)");
 
+        // regrese: odebrání horní buňky změní +Y masku hranového souseda dole vedle
+        var hrana = new bool[8 * 8 * 8];
+        hrana[AutotileMask.Idx(3, 3, 3)] = true;
+        hrana[AutotileMask.Idx(3, 4, 3)] = true; // zakrývá +Y u (3,3,3)
+        hrana[AutotileMask.Idx(4, 3, 3)] = true; // vedle, +Y obnažená
+        T.Je(AutotileMask.Maska4(hrana, 4, 3, 3, SmerSteny.PlusY) == 0, "před odebráním: (4,3,3) bez in-plane +Y souseda");
+        var ph = AutotileMask.PoleMasky(hrana);
+        AutotileMask.Odeber(hrana, 3, 4, 3);
+        AutotileMask.PrepoctiOkoli(hrana, ph, 3, 4, 3);
+        T.Je(ph.SequenceEqual(AutotileMask.PoleMasky(hrana)), "hrana: PrepoctiOkoli = plný přepočet");
+        T.Je(ph[AutotileMask.IdxMasky(4, 3, 3, SmerSteny.PlusY)] == 4,
+            "po odebrání (3,4,3) má (4,3,3) bit −U (soused (3,3,3) je teď obnažený)");
+
         // přepočet po odebrání: změní se jen okolí, souhlasí s plným přepočtem
         var grid = AutotileMask.OstrovSDirami(1);
         var pole = AutotileMask.PoleMasky(grid);
@@ -84,11 +97,10 @@ public static class TestyKonceptAutotile
             "vzdálená maska se odebráním nezměnila");
         T.Je(pole[AutotileMask.IdxMasky(tx, ty, tz, SmerSteny.PlusY)] < 0,
             "odebraná buňka už nemá stěny");
-        T.Je(!SnapshotOkoli(pole, tx, ty, tz).SequenceEqual(predOkoli)
-             || predOkoli.All(v => true),
-            "okolí se po odebrání přepočítalo"); // always true if we at least changed self; tighten below
-        T.Je(predOkoli[0] != pole[AutotileMask.IdxMasky(tx, ty, tz, SmerSteny.PlusY)],
-            "maska odebrané buňky se změnila");
+        T.Je(predOkoli.Length > 0, "okolí má uložené masky k porovnání");
+        T.Je(pole[AutotileMask.IdxMasky(tx, ty, tz, SmerSteny.PlusX)] < 0
+            && pole[AutotileMask.IdxMasky(tx, ty, tz, SmerSteny.PlusZ)] < 0,
+            "odebraná buňka nemá ani +X ani +Z stěnu");
 
         // přidání zpět
         T.Je(AutotileMask.Pridej(grid, tx, ty, tz), "přidej buňku zpět");
