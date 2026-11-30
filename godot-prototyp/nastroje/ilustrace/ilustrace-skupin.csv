@@ -26,11 +26,11 @@ M5;Oázy;res://nastroje/ilustrace/m5/oazy.png;atlas-4:5:3;placeholder-atlas;;;;o
 M5;Odtok a prameny;res://nastroje/ilustrace/m5/odtok-a-prameny.png;atlas-4:6:2;placeholder-atlas;;;;;
 M5;Biomy;res://nastroje/ilustrace/m5/biomy.png;atlas-4:5:3;placeholder-atlas;;;;biomy;
 M5;Pásma planet;res://nastroje/ilustrace/m5/pasma-planet.png;atlas-4:5:0;placeholder-atlas;pasma;mapa;zeměpisná pásma od rovníku k pólu: podíl a zapnutí pásem (typ planety „mírné“);;
-M6;Dobití hladiny 7c;res://nastroje/ilustrace/m6/dobiti-hladiny-7c.png;atlas-4:6:3;placeholder-atlas;;;;;
-M6;Obecné;res://nastroje/ilustrace/m6/obecne.png;atlas-4:0:3;placeholder-atlas;;;;;
-M6;Regionální hladina;res://nastroje/ilustrace/m6/regionalni-hladina.png;atlas-4:6:3;placeholder-atlas;regionalni;rez;svislý řez terénem: hladina podzemní vody, poloměr vyhlazení a zesílení v údolích;;
-M6;Profil a artéská voda;res://nastroje/ilustrace/m6/profil-a-arteska-voda.png;atlas-4:6:1;placeholder-atlas;;;;;
-M6;Prameny;res://nastroje/ilustrace/m6/prameny.png;atlas-4:6:2;placeholder-atlas;;;;;
-M6;Průsak;res://nastroje/ilustrace/m6/prusak.png;atlas-4:6:0;placeholder-atlas;;;;;
-M6;Pobřežní pás;res://nastroje/ilustrace/m6/pobrezni-pas.png;atlas-4:2:1;placeholder-atlas;;;;;
-M6;Koeficient průsaku;res://nastroje/ilustrace/m6/koeficient-prusaku.png;atlas-4:3:3;placeholder-atlas;;;;;
+M6;Dobití hladiny 7c;res://nastroje/ilustrace/m6/dobiti-hladiny-7c.png;atlas-4:6:3;placeholder-atlas;;;;;res://nastroje/ui/bloky/BlokDobiti.tscn
+M6;Obecné;res://nastroje/ilustrace/m6/obecne.png;atlas-4:0:3;placeholder-atlas;;;;;res://nastroje/ui/bloky/BlokObecne.tscn
+M6;Regionální hladina;res://nastroje/ilustrace/m6/regionalni-hladina.png;atlas-4:6:3;placeholder-atlas;regionalni;rez;svislý řez terénem: hladina podzemní vody, poloměr vyhlazení a zesílení v údolích;;res://nastroje/ui/bloky/BlokHladina.tscn
+M6;Profil a artéská voda;res://nastroje/ilustrace/m6/profil-a-arteska-voda.png;atlas-4:6:1;placeholder-atlas;;;;;res://nastroje/ui/bloky/BlokProfil.tscn
+M6;Prameny;res://nastroje/ilustrace/m6/prameny.png;atlas-4:6:2;placeholder-atlas;;;;;res://nastroje/ui/bloky/BlokPrameny.tscn
+M6;Průsak;res://nastroje/ilustrace/m6/prusak.png;atlas-4:6:0;placeholder-atlas;;;;;res://nastroje/ui/bloky/BlokPrusak.tscn
+M6;Pobřežní pás;res://nastroje/ilustrace/m6/pobrezni-pas.png;atlas-4:2:1;placeholder-atlas;;;;;res://nastroje/ui/bloky/BlokPobrezi.tscn
+M6;Koeficient průsaku;res://nastroje/ilustrace/m6/koeficient-prusaku.png;atlas-4:3:3;placeholder-atlas;;;;;res://nastroje/ui/bloky/BlokKoeficient.tscn

@@ -50,6 +50,8 @@ public partial class SchemaPanelKresba : Control
         return (n < 1.5 ? 1 : n < 3.5 ? 2 : n < 7.5 ? 5 : 10) * mag;
     }
 
+    Texture2D? _rastrTex; // drží texturu rastru naživu do dalšího překreslení
+
     public override void _Draw()
     {
         DrawRect(new Rect2(Vector2.Zero, Size), Pozadi); Prvku = 0;
@@ -94,7 +96,7 @@ public partial class SchemaPanelKresba : Control
                 var c = B(r.Paleta[Math.Min(r.Tridy[i], r.Paleta.Length - 1)]); data[i * 4] = (byte)(c.R * 255); data[i * 4 + 1] = (byte)(c.G * 255); data[i * 4 + 2] = (byte)(c.B * 255); data[i * 4 + 3] = 255;
             }
             var img = Image.CreateFromData(r.Sirka, r.Vyska, false, Image.Format.Rgba8, data);
-            DrawTextureRect(ImageTexture.CreateFromImage(img), plocha, false); Prvku++;
+            _rastrTex = ImageTexture.CreateFromImage(img); DrawTextureRect(_rastrTex, plocha, false); Prvku++;
         }
         for (double x = Math.Ceiling(x0 / kx) * kx; x <= x1 + 1e-9; x += kx)
         {
@@ -119,8 +121,25 @@ public partial class SchemaPanelKresba : Control
         }
         foreach (var s in p.Serie)
         {
-            var c = B(s.Barva); var pts = new Vector2[s.X.Length]; for (int i = 0; i < pts.Length; i++) pts[i] = new Vector2(X(s.X[i]), Mathf.Clamp(Y(s.Y[i]), plocha.Position.Y - 2, plocha.End.Y + 2));
-            if (pts.Length > 1) { if (s.Caskovana) { for (int i = 0; i + 1 < pts.Length; i += 6) DrawPolyline(pts[i..Math.Min(i + 4, pts.Length)], c, s.Tloustka, true); } else DrawPolyline(pts, c, s.Tloustka, true); }
+            var c = B(s.Barva);
+            // NaN/nekonečno = mezera v čáře (např. 7c bez doplňování, tlaková výška mimo dosah)
+            var beh = new List<Vector2>();
+            void Vykresli()
+            {
+                if (beh.Count > 1)
+                {
+                    var pts = beh.ToArray();
+                    if (s.Caskovana) { for (int i = 0; i + 1 < pts.Length; i += 6) DrawPolyline(pts[i..Math.Min(i + 4, pts.Length)], c, s.Tloustka, true); }
+                    else DrawPolyline(pts, c, s.Tloustka, true);
+                }
+                beh.Clear();
+            }
+            for (int i = 0; i < s.X.Length; i++)
+            {
+                if (!double.IsFinite(s.Y[i]) || !double.IsFinite(s.X[i])) { Vykresli(); continue; }
+                beh.Add(new Vector2(X(s.X[i]), Mathf.Clamp(Y(s.Y[i]), plocha.Position.Y - 2, plocha.End.Y + 2)));
+            }
+            Vykresli();
             Prvku++;
         }
         foreach (var c in p.Cary)

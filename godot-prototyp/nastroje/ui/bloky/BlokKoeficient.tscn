@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://nastroje/ui/SkupinaParametru.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/cs/Ui/Bloky/BlokSchema.cs" id="2"]
+[ext_resource type="PackedScene" path="res://nastroje/ui/SchemaView.tscn" id="3"]
+
+[node name="BlokKoeficient" instance=ExtResource("1")]
+script = ExtResource("2")
+Schema = "koeficient"
+Poznamka = "Tabulka prusak_v1.json: koeficient každé horniny 0–255 podle skutečného PrusakKoeficient. Tabulka se nedá editovat jako číslo, schéma ukazuje, jak ji kód čte."
+
+[node name="Schema" parent="Karta/Obsah/Uvod" index="3" instance=ExtResource("3")]
+layout_mode = 2

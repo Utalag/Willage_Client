@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://nastroje/ui/SkupinaParametru.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/cs/Ui/Bloky/BlokSchema.cs" id="2"]
+[ext_resource type="PackedScene" path="res://nastroje/ui/SchemaView.tscn" id="3"]
+
+[node name="BlokHladina" instance=ExtResource("1")]
+script = ExtResource("2")
+Schema = "hladina"
+Poznamka = "Náhled je řez pevnou referenční krajinou. Hladina je tlumená kopie povrchu (ne proudění): graf ukazuje, co s ní dělá mřížka, poloměr, hloubka, β a přechod u moře."
+
+[node name="Schema" parent="Karta/Obsah/Uvod" index="3" instance=ExtResource("3")]
+layout_mode = 2

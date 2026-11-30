@@ -193,32 +193,32 @@ parametr;M6;Dobití hladiny 7c;ParametryKlimatu.HladinaKorytoDoM;;Koryto – dos
 parametr;M6;Dobití hladiny 7c;ParametryKlimatu.HladinaZdrojPlneM;;Zdroj – plné dobití;Plné dobití u vodníků a oáz (m).;navrh;ParametryKlimatu.cs
 parametr;M6;Dobití hladiny 7c;ParametryKlimatu.HladinaZdrojDoM;;Zdroj – dosah;Dosah dobití od vodníků a oáz (m).;navrh;ParametryKlimatu.cs
 skupina;M6;Obecné;;;Obecné;Obecné nastavení vody: seed, těsnění sopek a sledování eroze.;navrh;ParametryVody.cs
-parametr;M6;Obecné;ParametryVody.Seed;;Seed vody;Seed náhody pro vodu (prameny).;k-overeni;ParametryVody.cs
+parametr;M6;Obecné;ParametryVody.Seed;;Seed vody;Seed náhody pro vodu. Kód ho používá jen u pramenů (existence pramene v buňce, priorita při shodě), hladinu ani profil sloupce nemění.;navrh;ParametryVody.cs
 parametr;M6;Obecné;ParametryVody.SopkaNepropustna;;Sopky jsou těsnění;Nitro sopky (průduch, láva, popel) je pro vodu těsnění, vypnuto = jako krok 4.;navrh;ParametryVody.cs
 parametr;M6;Obecné;ParametryVody.HladinaSledujeErozi;;Hladina sleduje erozi;Hladina se počítá z povrchu před erozí a sníží o hrubou erozi (koryto hladinu odkryje).;navrh;ParametryVody.cs
 skupina;M6;Regionální hladina;;;Regionální hladina;Regionální hladina podzemní vody: mřížka, poloměr vyhlazení, hloubka pod terénem, přechod u moře a podlaha.;navrh;ParametryVody.cs
-parametr;M6;Regionální hladina;ParametryVody.MrizkaHladinyM;;Mřížka hladiny;Rozteč mřížky hladiny (m).;k-overeni;ParametryVody.cs
-parametr;M6;Regionální hladina;ParametryVody.PolomerHladinyM;;Poloměr hladiny;Poloměr, ze kterého se hladina vyhlazuje (m).;k-overeni;ParametryVody.cs
-parametr;M6;Regionální hladina;ParametryVody.HloubkaD0M;;Hloubka pod terénem;Základní hloubka hladiny pod terénem (m).;k-overeni;ParametryVody.cs
-parametr;M6;Regionální hladina;ParametryVody.ZesileniUdoliBeta;;Zesílení v údolích;Jak se hladina v údolích přibližuje povrchu (beta).;k-overeni;ParametryVody.cs
+parametr;M6;Regionální hladina;ParametryVody.MrizkaHladinyM;;Mřížka hladiny;Rozteč uzlů, ve kterých se bere povrch do průměru pro regionální hladinu (m). Hladina je tlumená kopie povrchu, ne proudění.;navrh;ParametryVody.cs
+parametr;M6;Regionální hladina;ParametryVody.PolomerHladinyM;;Poloměr hladiny;Poloměr okna, ze kterého se povrch průměruje (m). Větší poloměr = hladina méně kopíruje drobné nerovnosti.;navrh;ParametryVody.cs
+parametr;M6;Regionální hladina;ParametryVody.HloubkaD0M;;Hloubka pod terénem;Nejmenší hloubka hladiny pod povrchem (m): hladina = průměr − d0 + β · (průměr − povrch), nejvýš povrch.;navrh;ParametryVody.cs
+parametr;M6;Regionální hladina;ParametryVody.ZesileniUdoliBeta;;Zesílení v údolích;Zesílení odchylky průměru od povrchu (beta): 0 = hladina je jen průměr, 1 = výchozí, v údolích je hladina blíž povrchu, na hřbetech hlouběji.;navrh;ParametryVody.cs
 parametr;M6;Regionální hladina;ParametryVody.HladinaPrechodM;;Přechod u moře;U moře je hladina = hladina moře, plynulý přechod do vnitrozemí na této vzdálenosti od břehu (m), 0 = vypnuto.;navrh;ParametryVody.cs
 parametr;M6;Regionální hladina;ParametryVody.HladinaBezMorskychUzlu;;Bez mořských uzlů;Mořské uzly vstupují do průměru hladinou moře, ne hloubkou dna (mořské dno nestáhne hladinu u břehu).;navrh;ParametryVody.cs
 parametr;M6;Regionální hladina;ParametryVody.HladinaPodlahaPodil;;Podíl moře pro podlahu;Podíl mořských uzlů v okně, od kterého je pevninská hladina nejméně na hladině moře.;navrh;ParametryVody.cs
 parametr;M6;Regionální hladina;ParametryVody.HladinaPodlahaM;;Hloubka podlahy;O kolik m pod hladinou moře leží podlaha při nulovém podílu moře v okně.;navrh;ParametryVody.cs
-skupina;M6;Profil a artéská voda;;;Profil a artéská voda;Profil sloupce a artéská voda.;k-overeni;ParametryVody.cs
-parametr;M6;Profil a artéská voda;ParametryVody.FilmM;;Tloušťka filmu;Tloušťka vodního filmu ve sloupci (m).;k-overeni;ParametryVody.cs
-parametr;M6;Profil a artéská voda;ParametryVody.MrizkaDoplnM;;Mřížka doplnění;Rozteč mřížky doplnění artéské vody (m).;k-overeni;ParametryVody.cs
-parametr;M6;Profil a artéská voda;ParametryVody.PolomerDoplnM;;Poloměr doplnění;Poloměr doplnění artéské vody (m).;k-overeni;ParametryVody.cs
-skupina;M6;Prameny;;;Prameny;Kde a s jakým průtokem vyvěrají prameny.;k-overeni;ParametryVody.cs
+skupina;M6;Profil a artéská voda;;;Profil a artéská voda;Profil sloupce a artéská voda.;navrh;ParametryVody.cs
+parametr;M6;Profil a artéská voda;ParametryVody.FilmM;;Tloušťka filmu;Tloušťka zavěšené vody (filmu) nad těsněním, které leží nad hladinou (m). Je to konstanta, ne výpočet.;navrh;ParametryVody.cs
+parametr;M6;Profil a artéská voda;ParametryVody.MrizkaDoplnM;;Mřížka doplnění;Rozteč mřížky, na které se hledá nejvyšší výchoz stejné horniny pro tlakovou výšku sevřené vrstvy (m).;navrh;ParametryVody.cs
+parametr;M6;Profil a artéská voda;ParametryVody.PolomerDoplnM;;Poloměr doplnění;Dosah hledání výchozu stejné horniny (m). Bez výchozu v dosahu vrstva tlak nemá a bere se jako běžná vrstva.;navrh;ParametryVody.cs
+skupina;M6;Prameny;;;Prameny;Kde a s jakým průtokem vyvěrají prameny.;navrh;ParametryVody.cs
 parametr;M6;Prameny;ParametryVody.BunkaPramenuM;;Buňka pramenů;Velikost buňky pro hledání pramenů (m, 24 m / 0,6).;navrh;ParametryVody.cs
-parametr;M6;Prameny;ParametryVody.KrokKandidatuM;;Krok kandidátů;Krok, po kterém se testují kandidáti na pramen (m).;k-overeni;ParametryVody.cs
-parametr;M6;Prameny;ParametryVody.PravdepodobnostBunky;;Pravděpodobnost buňky;Pravděpodobnost, že buňka dá pramen.;k-overeni;ParametryVody.cs
-parametr;M6;Prameny;ParametryVody.RozestupM;;Rozestup pramenů;Nejmenší rozestup pramenů (m).;k-overeni;ParametryVody.cs
-parametr;M6;Prameny;ParametryVody.SklonKontakt;;Sklon kontaktu;Sklon vrstev pro kontaktní prameny.;k-overeni;ParametryVody.cs
+parametr;M6;Prameny;ParametryVody.KrokKandidatuM;;Krok kandidátů;Krok kandidátů v buňce pramenů (m): počet kandidátů na stranu je round(buňka / krok). Editor povolí nejvýš 10 m.;navrh;ParametryVody.cs
+parametr;M6;Prameny;ParametryVody.PravdepodobnostBunky;;Pravděpodobnost buňky;Pravděpodobnost, že buňka pramen má, pramen vznikne jen v zóně vývěru a poté se vyřadí rozestupem.;navrh;ParametryVody.cs
+parametr;M6;Prameny;ParametryVody.RozestupM;;Rozestup pramenů;Nejmenší rozestup pramenů (m), bližší pramen s nižší prioritou se vyřadí.;navrh;ParametryVody.cs
+parametr;M6;Prameny;ParametryVody.SklonKontakt;;Sklon kontaktu;Od jakého sklonu je pramen kontaktní (propustné nad těsnicím).;navrh;ParametryVody.cs
 parametr;M6;Prameny;ParametryVody.QSnih;;Průtok ze sněhu;Průtok pramenů ze sněhu (l/s).;k-overeni;ParametryVody.cs
-parametr;M6;Prameny;ParametryVody.QKontakt;;Průtok kontaktní;Průtok kontaktních pramenů (l/s).;k-overeni;ParametryVody.cs
-parametr;M6;Prameny;ParametryVody.QKras;;Průtok krasový;Průtok krasových pramenů (l/s).;k-overeni;ParametryVody.cs
-parametr;M6;Prameny;ParametryVody.QVyver;;Průtok vývěru;Průtok vývěrů (l/s).;k-overeni;ParametryVody.cs
+parametr;M6;Prameny;ParametryVody.QKontakt;;Průtok kontaktní;Jmenovitý průtok kontaktních pramenů (l/s), určuje jen výkon, ne místo pramene.;navrh;ParametryVody.cs
+parametr;M6;Prameny;ParametryVody.QKras;;Průtok krasový;Jmenovitý průtok krasových pramenů (l/s), určuje jen výkon, ne místo pramene.;navrh;ParametryVody.cs
+parametr;M6;Prameny;ParametryVody.QVyver;;Průtok vývěru;Jmenovitý průtok vývěrů (l/s), určuje jen výkon, ne místo pramene.;navrh;ParametryVody.cs
 parametr;M6;Prameny;ParametryVody.Tlakovy;;Tlakový pramen;Zapne tlakové (artéské) prameny.;k-overeni;ParametryVody.cs
 skupina;M6;Průsak;;;Průsak;Průsak vody do uzavřených prostor (dutin).;navrh;ParametryVody.cs
 parametr;M6;Průsak;ParametryVody.PrusakKoeficient;;Koeficient průsaku;Použít koeficient průsaku (těsnost materiálu 0–255), ovlivní jen průsak do uzavřených prostor. Výchozí vypnuto.;navrh;ParametryVody.cs
@@ -231,7 +231,7 @@ parametr;M6;Pobřežní pás;ParametryVody.PobrezSpad;;Stálý spád;Stálý sp�
 parametr;M6;Pobřežní pás;ParametryVody.PobrezSpadMin;;Nejmenší spád;Dolní mez spádu u pobřeží.;navrh;ParametryVody.cs
 parametr;M6;Pobřežní pás;ParametryVody.PobrezSpadMax;;Největší spád;Horní mez spádu u pobřeží.;navrh;ParametryVody.cs
 parametr;M6;Pobřežní pás;ParametryVody.PobrezTlakDelkaM;;Délka tlaku;Délka (m), na které se rozdíl hladin projeví jako spád u pobřeží.;navrh;ParametryVody.cs
-parametr;M6;Pobřežní pás;ParametryVody.PobrezPorovitost;;Porovitost;Porovitost, když ji katalog u materiálu nemá.;navrh;ParametryVody.cs
+parametr;M6;Pobřežní pás;ParametryVody.PobrezPorovitost;;Porovitost;Porovitost pro materiál bez porozity v katalogu i v tabulce. Dnes takový propustný materiál není, parametr nic nemění.;navrh;ParametryVody.cs
 parametr;M6;Pobřežní pás;ParametryVody.PobrezMaxM;;Největší šířka pásu;Strop šířky pásu (m), současně dosah hledání břehu, proto ≤ ~30 m.;navrh;ParametryVody.cs
 parametr;M6;Pobřežní pás;ParametryVody.PobrezOknoM;;Okno hloubky;Hloubka pod povrchem u břehu (m), ve které se hledá nejpropustnější vrstva.;navrh;ParametryVody.cs
 skupina;M6;Koeficient průsaku;;;Koeficient průsaku;Tabulka koeficientu průsaku (těsnost materiálu 0–255).;navrh;ParametryVody.cs

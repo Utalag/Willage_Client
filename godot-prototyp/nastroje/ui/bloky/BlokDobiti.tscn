@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://nastroje/ui/SkupinaParametru.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/cs/Ui/Bloky/BlokSchema.cs" id="2"]
+[ext_resource type="PackedScene" path="res://nastroje/ui/SchemaView.tscn" id="3"]
+
+[node name="BlokDobiti" instance=ExtResource("1")]
+script = ExtResource("2")
+Schema = "dobiti"
+Poznamka = "Dobití hladiny 7c (modul M5): hladina se zvedne jen tam, kde skutečná vlhkost w přes práh ukáže na vodu (ZdrojDobiti z NapajeniVody). Ukázkový průběh vlhkosti w(x) je v náhledu vymyšlený a je to v textu uvedeno; počítá se skutečný kód dobití."
+
+[node name="Schema" parent="Karta/Obsah/Uvod" index="3" instance=ExtResource("3")]
+layout_mode = 2
