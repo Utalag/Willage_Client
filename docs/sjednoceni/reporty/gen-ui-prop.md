@@ -388,3 +388,21 @@ Testy: C# **OK 875, chyb 0** (nová sada „referenční 2D řez sopkou“ ově�
 **Negativní výsledky:** (1) první referenční svět s mořem měl v místě dno moře (výška 39 m) – vypnuto moře a pánve jen v náhledu; (2) předpoklad, že řez sopkou = `NitroSopky.Mat`, platí jen z ~97 %; (3) minerály 8/9 se v běžném řezu žílou neukázaly (proto čtecí věta o hostitelích).
 
 **Testy:** C# `TestySchemataM3` (~35 kontrol, srovnání se skutečnými třídami) – celá sada OK 1002, chyb 0, Godot `BlokyM3Test` 23 kontrol 0 chyb; snímky `10-sceny/m3-*.png`. Popisy M3: ověřené v kódu = `navrh`.
+
+### Gen-UI 10 – M4 (Eroze planety): PROP před implementací (30. 11.)
+
+**Skutečný kód (přečteno):** `ParametryEroze`, `VypocetEroze.Spocti` (podklad → odtoky → opakovaně `PriorityFlood.Vypln` → `Smerovani.D8` → `Smerovani.Akumulace` → `StreamPower.Krok`), `SitToku.Oznac/Toky/DelkaKoryt`, `Vodnici.Najdi`, `ErozeSvetaFn` (koryto, interpolace E), `PeriodickyPodklad` (pás prolnutí u švu), `M4Eroze` (jak pipeline modul sestavuje svět planety) a `HydrologieKlimatu.Vodnici` (M5 používá stejné parametry vodníků).
+
+**Co z kódu plyne předem:**
+1. `M4Eroze` běží jen s `VseKrok06`, a ten staví `SvetFn.More` (moře) vždy; `VypocetEroze` pak bere odtok z `OdtokMore`, ne z `Odtoky(podil)`. Parametr `OdtokPodil` se tedy při generování nepoužije (ověřím sondou: hodnoty 0 a 1 dají shodnou mapu).
+2. Vodníci z `Vodnici.Najdi` (M4) se v pipeline při zapnutém klimatu (výchozí) nahradí `HydrologieKlimatu.Vodnici` (M5); parametry `AKritM2`, `SpecifickyOdtokLsKm2`, `VodnikVahaKopcu` platí v obou, ale plocha povodí je v M5 vážená klimatickým odtokem.
+3. `Kanonicky()` vynechává koryto, vodníky a interpolaci z klíče keše mapy, protože mapu nemění.
+
+**Návrh scén (náhled = skutečný výpočet na zmenšené planetě):** referenční „mini planeta“ 112 × 72 uzlů v kroku `KrokM` (při 32 m 3,6 × 2,3 km), seed 49, jeden kontinent, moře kolem – stavba je skutečný `ErozePlanety.SvetPlanety` + `VypocetEroze.Spocti`, žádná vlastní aproximace; výsledek se drží v keši podle parametrů, které mapu mění (úprava koryta ho nepřepočítává). Celá planeta (31 km, 980 × 488 uzlů) pro živý náhled nejde (sekundy).
+1. *Planeta a mřížka*: počet uzlů Nx × Ny a paměť („zadáno rozměr, platí Nx·KrokM“), šev planety: skutečný `PeriodickyPodklad` přes šev vs. surová funkce světa, mapa podkladu mini planety.
+2. *Odtok a srážky*: mapa moře (odtok) a jezer (`PriorityFlood`), mapa plochy povodí A, sloupce odtok/jezera/hloubka výplně.
+3. *Stream power*: mapa eroze E se stropem `MaxEroseM`, podélný profil nejdelšího toku (podklad × po erozi), křivka kroku F(A) = K·dt·A^m/L, souhrn (kroky × dt, uzly na stropu).
+4. *Toky a vodníci*: mapa koryt, pramenů a vodníků (`Vodnici.Najdi`), rozdělení ploch povodí s prahem `AKritM2`, váha kopce pramenů vs. práh vodníka.
+5. *Koryto*: příčný řez korytem (`ErozeSvetaFn.Koryto`) pro tři průtoky, křivky šířky a hloubky podle Q (`ErozeSvetaFn.Rozmer`), srovnání tří interpolací E mezi uzly.
+
+**Rizika předem:** nehlídané vstupy (`KrokM ≤ 0` shodí výpočet výjimkou i AggregateException, `EpsilonVyplneM ≤ 0` zruší odtok z jezer, `PasProlnutiM` obří zdrží výpočet řádově sekundy, `KrokuCasu` v tisících) – schéma je odchytí větou, ne pádem. Do `ErozeSvetaFn` přibyde jen veřejná statická `Rozmer` (výpočet šířky a hloubky; konstruktor ji používá, výsledek se nemění).

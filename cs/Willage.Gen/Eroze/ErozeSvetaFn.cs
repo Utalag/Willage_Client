@@ -28,10 +28,14 @@ public sealed class ErozeSvetaFn : IErozeSveta
         {
             if ((m.Priznaky[k] & MapaEroze.Koryto) == 0 || m.Prijemce[k] < 0) continue;
             double q = Prutok(k) / 1000.0;   // m³/s
-            _w[k] = (float)(0.5 * Math.Min(t.Krok, Math.Max(p.KorytoMinSirkaM, p.KorytoA * Math.Sqrt(q))));
-            _d[k] = (float)Math.Min(p.KorytoMaxHloubkaM, p.KorytoC * Math.Pow(q, 0.4));
+            var (sirka, hloubka) = Rozmer(p, q, t.Krok);
+            _w[k] = (float)(0.5 * sirka); _d[k] = (float)hloubka;
         }
     }
+
+    /// <summary>Šířka (celá, m) a hloubka (m) koryta pro průtok <paramref name="qM3s"/> (m³/s): w = min(krok, max(KorytoMinSirkaM, a·Q^0,5)), d = min(KorytoMaxHloubkaM, c·Q^0,4). Veřejné, aby ho znal i graf v UI (Gen-UI 10) – stejný vzorec, ne kopie.</summary>
+    public static (double sirka, double hloubka) Rozmer(ParametryEroze p, double qM3s, double krok) =>
+        (Math.Min(krok, Math.Max(p.KorytoMinSirkaM, p.KorytoA * Math.Sqrt(qM3s))), Math.Min(p.KorytoMaxHloubkaM, p.KorytoC * Math.Pow(qM3s, 0.4)));
 
     /// <summary>Průtok v uzlu (l/s).</summary>
     public double Prutok(int k) => _m.A[k] / 1e6 * _p.SpecifickyOdtokLsKm2;
