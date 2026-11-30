@@ -358,3 +358,11 @@ Testy: C# **OK 875, chyb 0** (nová sada „referenční 2D řez sopkou“ ově�
 **Negativní výsledky:** (1) první předpoklad, že KontinentuMin 0 jde zadat, je chybný (editor min 1); (2) předpoklad, že Min>Max je jediný pád, byl chybný, proběhla sonda; (3) test jediného kontinentu původně selhával kvůli sdíleným editorům (viz nález).
 
 **Testy:** C# `TestySchemataM2` (~40 kontrol, včetně přímého porovnání se skutečnými třídami a Throws), Godot `BlokyM2Test` 28 kontrol 0 chyb; snímky `10-sceny/m2-*.png`. Popisy M2: ověřené v kódu = `navrh`, nic `schvaleno`.
+
+### Gen-UI 10 – M3 (Geologie): PROP před scénami (30. 11.)
+
+**Skutečný kód (přečteno):** `MinceE82` (50/50 podle hashe bloku 128 m, hladký přechod `P82PrechodM` bilineárně v rohu), `VrstvySloupce` (zástupci pásem, `ZostriVahy`, oříznutí na 25 % výšky tvaru, `SlucTenke` pod 0,25 m, `MinceZvedni` zvedá vápenec k `zTvar − P82PodM` a vyklíní jíl), `SumHornin` (A10, tabulka sum_hornin_v1.csv), `HostiteleUtvaru` (A1), `TvorbaUtvaru`/`Utvary` (E84: mřížka a četnost útvarů pevné v kódu), `NitroSopky` a jeho analytická kopie `TvarSopky` (GEO2, to, co skutečně generuje sloupce). `GeologieCs.SloupecRezim` už má izolaci vrstev/útvarů (G-6).
+
+**Návrh:** schémata nesestavují vlastní aproximaci, ale skutečný `GeologieCs` světa seed 49 na pevném místě (nejbližší šev bloků s různou mincí od středu světa při podílu 0,5, tedy místo se s parametry nehýbe) a čtou z něj skutečné sloupce. Referenční svět je bez moře a pánví (jinak místo leží pod mořem – první sonda ukázala výšku 39 m = dno moře). Bloky: *Vrstvy a mince E82* (řez přes šev, síla mince podél řezu, pásma zadáno × skutečně, vrstvy se mincí/bez), *Útvary a šum hornin* (mapa útvarů, řez žílou, řez dómem, šum hornin A10 zapnuto × původní), *Nitro sopky* (řez první sopkou).
+
+**Rizika předem:** cena (konstrukce `GeologieCs` ≈ 0,3 s, sloupec ≈ 3 ms → drží se jedna instance pro stejné parametry), závislost na reliéfu (místo je ve skutečném světě, relief z M1 se v něm tedy projeví – je to správně, ale řez není „rovná krajina“), `NitroSopky.Mat` × skutečný sloupec se v ~3 % buněk liší (hranice pruhu, povrch pod kuželem).

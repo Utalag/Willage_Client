@@ -12,8 +12,10 @@ public static class SchemaVypis
     {
         if (Environment.GetEnvironmentVariable("SCHEMA_VYPIS") != "1") return;
         var k = KontextSchemat.ZDat(DataSveta.Najdi(AppContext.BaseDirectory));
+        var jen = Environment.GetEnvironmentVariable("SCHEMA_JEN")?.Split(',');
         foreach (var (n, f) in SchemaRejstrik.Schemata)
         {
+            if (jen is not null && Array.IndexOf(jen, n) < 0) continue;
             var sw = Stopwatch.StartNew(); var v = f(k.Zaklad!, k);
             Console.WriteLine($"## {n}: {sw.ElapsedMilliseconds} ms, panelů {v.Panely.Count}");
             TestySchemataM1.Vypis(n, v);

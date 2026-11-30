@@ -48,6 +48,10 @@ public sealed class KontextSchemat
     readonly Dictionary<int, (string nazev, uint barva)> _hor;
     /// <summary>Dnešní účinné hodnoty z dat (základ, na který se kladou hodnoty z editorů); null u testů bez dat.</summary>
     public SadaParametru? Zaklad { get; private set; }
+    /// <summary>Cesty k datům (katalogy, tabulky); schémata, která staví skutečnou geologii světa (M3), je potřebují. null u testů bez dat.</summary>
+    public DataSveta? Data { get; private set; }
+    /// <summary>Zná katalog (materialy_v1.csv) hornin s tímto id?</summary>
+    public bool Zna(int id) => _hor.ContainsKey(id);
     public KontextSchemat(KatalogMaterialu k, string prusakJson, Dictionary<int, (string, uint)> hor) { Katalog = k; PrusakJson = prusakJson; _hor = hor; }
 
     /// <summary>Sada = základ z dat + hodnoty z editorů (id → JSON text). Hodnotu, kterou kód neumí převést, přeskočí a vrátí v <paramref name="chyby"/>.</summary>
@@ -77,7 +81,7 @@ public sealed class KontextSchemat
             uint b = hex.Length == 6 && uint.TryParse(hex, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var v) ? v : 0x888888u;
             hor[id] = (c[1], b);
         }
-        return new KontextSchemat(KatalogMaterialu.ZeSouboru(d.KatalogMaterialu), File.ReadAllText(d.PrusakV1), hor) { Zaklad = SadaParametru.ZDat(d) };
+        return new KontextSchemat(KatalogMaterialu.ZeSouboru(d.KatalogMaterialu), File.ReadAllText(d.PrusakV1), hor) { Zaklad = SadaParametru.ZDat(d), Data = d };
     }
 
     /// <summary>Řádek CSV s uvozovkami (názvy materiálů obsahují čárky).</summary>
@@ -132,6 +136,9 @@ public static class SchemaRejstrik
         ["sev"] = SchemataM2.Sev,
         ["ostrovy"] = SchemataM2.Ostrovy,
         ["panve"] = SchemataM2.Panve,
+        ["vrstvy"] = SchemataM3.Vrstvy,
+        ["utvary"] = SchemataM3.Utvary,
+        ["nitro"] = SchemataM3.Nitro,
     };
 
     public static SchemaVysledek Spocti(string klic, KontextSchemat k, IEnumerable<KeyValuePair<string, string>> idJson)

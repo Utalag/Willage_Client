@@ -8,6 +8,10 @@ public sealed class VrstvySloupce
 {
     private static readonly int[] Jil = { 4, 12, 51 }, Vapenec = { 5, 44, 49 };
     private static readonly (string jmeno, int idx0, int idx1)[] Pasma = { ("spodek", 0, 12), ("krystalinikum", 13, 25), ("sedimenty", 26, 36), ("svrchni", 37, 40) };
+    /// <summary>Pásma hornin podle indexu v katalogu (jen ke čtení; čte ji náhled M3 v UI, chování se nemění).</summary>
+    public static IReadOnlyList<(string Jmeno, int Idx0, int Idx1)> PasmaIdx => Pasma;
+    /// <summary>Id materiálů vápence, které mince E82 zvedá (jen ke čtení pro náhled M3).</summary>
+    public static IReadOnlyList<int> VapenecId => Vapenec;
     private const double MinT = 0.25;
     private readonly SvetFn _s; private readonly KatalogHornin _k; private readonly SumHornin _sum; private readonly MinceE82 _m;
     private readonly List<Hornina>[] _pasmoHornin = new List<Hornina>[4];
