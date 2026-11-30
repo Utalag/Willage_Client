@@ -109,6 +109,12 @@ if (jen == "VOXEL")
     Console.WriteLine($"OK {T.Ok}, chyb {T.Chyb}");
     return T.Chyb == 0 ? 0 : 1;
 }
+if (jen == "KAMENY")
+{
+    TestyKonceptKameny.Spust();
+    Console.WriteLine($"OK {T.Ok}, chyb {T.Chyb}");
+    return T.Chyb == 0 ? 0 : 1;
+}
 if (jen is "G5" or "G6" or "G7" or "G6DLUHY")
 {
     if (jen == "G5") TestyG5.Spust(); else if (jen == "G6") TestyG6.Spust(); else if (jen == "G6DLUHY") TestyG6Dluhy.Spust(); else TestyG7.Spust();
@@ -198,6 +204,7 @@ TestyG6.Spust();
 TestyG7.Spust();
 TestyG6Dluhy.Spust();
 TestyKonceptVoxel.Spust();
+TestyKonceptKameny.Spust();
 TestyGeo2K1.Spust(data);
 TestyGeo2K1b.Spust(data);
 TestyGeo2K2.Spust(data);
