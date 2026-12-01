@@ -46,4 +46,27 @@ Rostliny, cesty a stavby už v devlogu mají být samostatná vrstva nad teréne
 
 ## Výsledky
 
-*(doplním po implementaci, včetně negativních nálezů.)*
+Priorita (kroky 1 a 2) je hotová. Scénu Jan skládá podle `NAVOD.md`. Referenční scéna a snímky ověřují, že návod sedí.
+
+### Co vyšlo
+
+- C# bez Godotu: `ITeren` + `TerenRovina` (výchozí 256 × 256 m, dvě pole 128 m, konstantní výška), `Rostlina` (druh, X/Y/Z, měřítko, yaw, fáze sazenice/mladý/dospělý), `VegetaceRozlozeni` (shluky stromů, solitéry, keře, záhony květin, min. vzdálenosti, determinismus ze seedu vlastním RNG).
+- Tenké Godot skripty k připojení: `TerenPlocha.cs`, `VegetaceVrstva.cs` (MultiMesh, procedurální low-poly), znovu použitá `IsoKamera`.
+- Návod v češtině: kroky 1 plocha, 2 kamera, 3 vegetace; 4 postava a 5 vzdálenost jen jako výhled.
+- Seed 1 na 256 × 256 m: **920** rostlin — 81 listnáčů, 55 jehličnanů, 280 keřů, 504 květin.
+- FPS referenční scény na boxu (llvmpipe): **Engine.FPS 49–74**. Smyčka `ProcessFrame` bez vsync zase nadsazuje (~700+), nepoužívat. 920 instancí ve 4 MultiMesh je lehké.
+- Testy: C# `--jen=HRAVEG` 24/0, Godot `KonceptHraVegetaceTest` 14/0 (síť ve scéně = C# data).
+- Snímky: `01-plocha-kamera.png`, `02-vegetace-celek.png`, `03-vegetace-detail.png`.
+
+### Co čeká (Další kroky)
+
+- Postava (kapsle/low-poly), WASD v iso osách, klik na cíl, kolize s kmeny, kamera za postavou — C# logika i kapitola 4 návodu.
+- Vykreslovací vzdálenost (chunky, vzdálenost z výseku při max. zoomu, měření instancí) — kapitola 5, k tomu případně větší plocha.
+
+### Negativní nálezy
+
+- Plocha je jednolitá barva `#569c40`, bez textury trávy (v návodu je to ke změně v inspektoru).
+- Procedurální koruny jsou osmistěny: z izometrie trochu „krystal / houba“, na překryvu korun jsou světlé švy (z-fight). Existující `.glb` (víc materiálů) do MultiMesh nepůjdou jen tak — v návodu jsou jako volitelná pozdější výměna.
+- V celku 256 m jsou kvítky a keře drobné; shluky stromů jsou ale čitelné.
+- Hustá louka ze studie trávy C sem nešla (mimo „objekty nad terénem“, na 256 m drahá).
+- Postava a ořez vzdálenosti v této větvi ještě nejsou (záměrně až po ploše a vegetaci).
