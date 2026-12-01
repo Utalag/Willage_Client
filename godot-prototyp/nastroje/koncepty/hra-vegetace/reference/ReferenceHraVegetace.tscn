@@ -1,0 +1,41 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/cs/Koncepty/Voxel/IsoKamera.cs" id="1"]
+[ext_resource type="Script" path="res://scripts/cs/Koncepty/HraVegetace/TerenPlocha.cs" id="2"]
+[ext_resource type="Script" path="res://scripts/cs/Koncepty/HraVegetace/VegetaceVrstva.cs" id="3"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.62, 0.78, 0.92, 1)
+ambient_light_source = 1
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 1.0
+
+[node name="ReferenceHraVegetace" type="Node3D"]
+
+[node name="Prostredi" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Svetlo" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.707107, -0.353553, 0.612372, 0, 0.866025, 0.5, -0.707107, -0.353553, 0.612372, 0, 40, 0)
+light_energy = 0.7
+
+[node name="IsoKamera" type="Node3D" parent="."]
+script = ExtResource("1")
+Zoom = 200.0
+Cil = Vector3(128, 1, 128)
+ZoomMinimum = 25.0
+ZoomMaximum = 240.0
+VzdalenostKamery = 500.0
+Daleko = 1200.0
+
+[node name="Teren" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+SirkaM = 256.0
+DelkaM = 256.0
+VyskaM = 0.0
+
+[node name="Vegetace" type="Node3D" parent="."]
+script = ExtResource("3")
+TerenCesta = NodePath("../Teren")
+Seed = 1
