@@ -4,6 +4,8 @@ Stav: **kostra**. V konceptu rovné plochy zatím není pohyb postavy (má přij
 
 Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výchozí výsledek je z poměru dovedností a nářadí; volitelná minihra ho může zvednout nad default, nástroj zastropuje.
 
+Dědí také blok [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): hlad (a další potřeby), povaha, vlohy, zručnost, statečnost, kladné a záporné vlastnosti.
+
 ## Parametry (návrh)
 
 | Parametr | Typ | Jednotka | Rozsah / výchozí | Význam |
@@ -26,6 +28,7 @@ Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výchozí výsle
 - → [Dovednosti](Dovednosti_PARAMETRY.md): specializace, recepty, výtěžnost; body z fondu.
 - → [Obchod](../Obchod/_PARAMETRY.md): prodej výrobků, nástrojů a služeb.
 - → [Budovy](../Budovy/_PARAMETRY.md): stavba, výroba, sklad.
+- ← [Živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): hlad, povaha, vlohy, zručnost, statečnost, vlastnosti.
 
 ## Příklad (návrh, ne rozhodnutí)
 

@@ -2,7 +2,7 @@
 
 Úroveň: **říše**. Stejné dědění jako u [Rostlin](../Rostliny/_PARAMETRY.md) (pravidlo v [../README.md](../README.md)): nižší taxon uvádí jen identitu, nové parametry a výslovné přepisy. Víc parametrů, než se nakonec použije, je záměr.
 
-Jedlé části používají [Výživu](../Spolecne/Vyziva_PARAMETRY.md), kvalita [Kvalitu](../Spolecne/Kvalita_PARAMETRY.md), podčásti [Části](../Spolecne/Casti_PARAMETRY.md) (řezník, alchymista).
+Jedlé části používají [Výživu](../Spolecne/Vyziva_PARAMETRY.md), kvalita [Kvalitu](../Spolecne/Kvalita_PARAMETRY.md), podčásti [Části](../Spolecne/Casti_PARAMETRY.md) (řezník, alchymista). Druh i jedinec dědí blok [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md) (hlad, povaha, vlohy, zručnost, statečnost, vlastnosti).
 
 ## Identifikace
 
@@ -48,9 +48,9 @@ Jedlé části používají [Výživu](../Spolecne/Vyziva_PARAMETRY.md), kvalita
 | `PodminkyOchoceni` | text | — | — | Věk (typicky mládě), krmení, ohrada, čas, klid. U `uz_ochočen` jde o výchovu mláděte, ne o krocení divočiny. |
 | `OblastVyskytu` | text / vazba | — | biom, podnebí | Divoký výskyt; u hospodářských místo chovu (stáj, výběh). Vazba na [Prostředí](../Prostredi/_PARAMETRY.md). |
 | `Zdroje` | seznam | — | maso, kůže, vlna, mléko, vejce, kosti, rohy / parohy, tuk, peří, … | Co druh poskytne. Váže se na [Části](../Spolecne/Casti_PARAMETRY.md) a řeznictví: bez dovednosti často jen `maso_neurcite`. |
-| `Temperament` | enum / text | — | klidný, plašší, agresivní, … | Herní návrh, ne etologická škála. |
-| `Nebezpecnost` | enum | — | `velmi_nizka` … `vysoka` | Riziko pro postavu / stádo. |
-| `Inteligence` | enum | — | `nizsi`, `stredni`, `vysoka` | Herní hrubost, ne IQ. |
+| `Povaha` | viz [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md) | — | klidná, plašší, agresivní, … | Dříve tu jako `Temperament` — stejný význam; u příkladů druhů se starší sloupec čte jako povaha. |
+| `Nebezpecnost` | enum | — | `velmi_nizka` … `vysoka` | Riziko pro postavu / stádo. Zůstává u druhu, není v bloku živé bytosti. |
+| `Inteligence` | enum | — | `nizsi`, `stredni`, `vysoka` | Typická hrubost **druhu**, ne atribut postavy. |
 | `StadniChovani` | enum | — | `stadni`, `smečka`, `hejno`, `tlupa`, `samotar`, … | Sociální uspořádání. |
 | `DruhStravy` | enum + text | — | `bylozravec`, `vsezravec`, `masozravec` | Typ potravy / krmiva. |
 | `HmotnostKg` | rozsah | kg | dospělý, případně pohlaví | Přibližně, se zdrojem u druhu. |
@@ -76,6 +76,7 @@ Kvalita sklizně / chovu / bourání: default z dovednost × nářadí (nůž, �
 - [NPC](../NPC/_PARAMETRY.md) / [Nestvůry](../Nestvury/_PARAMETRY.md): role na druhu, ne čeleď.
 - Hospodářská zvířata nemají vlastní kořenovou skupinu: jsou druhy zde se značkou `hospodarske`.
 - [Části](../Spolecne/Casti_PARAMETRY.md), [Výrobky](../Vyrobky/_PARAMETRY.md), [Nářadí](../Naradi/_PARAMETRY.md) (`nuz`), [Prostredi](../Prostredi/_PARAMETRY.md), [Obchod](../Obchod/_PARAMETRY.md).
+- [Živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): hlad, povaha, vlohy; typ druhu může nastavit výchozí, jedinec doplní vlastnosti.
 
 ## Otevřené otázky
 

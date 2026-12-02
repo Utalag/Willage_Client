@@ -4,6 +4,8 @@ Stav: **kostra**. V kódu vesničané ještě nejsou. Směr: budovatelská vesni
 
 Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výchozí výsledek je z poměru dovedností a nářadí; volitelná minihra ho může zvednout nad default, nástroj zastropuje.
 
+Dědí také blok [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): hlad, povaha, vlohy, zručnost, statečnost, vlastnosti. Položka „potřeby“ níže se s tím slučuje (`Hlad` a zástup dalších potřeb).
+
 NPC **není taxon**. Taxonomický druh (člověk) patří do [Živočichové](../Zivocichove/_PARAMETRY.md); zde je herní role (`Role = npc`), práce a potřeby.
 
 ## Parametry definice a instance (návrh)
@@ -13,7 +15,7 @@ NPC **není taxon**. Taxonomický druh (člověk) patří do [Živočichové](..
 | `Id` druhu | string | — | — | Typ vesničana nebo role. |
 | `Nazev` | string | — | — | Jméno nebo typ. |
 | `Prace` | vazba | — | — | Druh práce / budova. |
-| Potřeby | seznam | — | jídlo, spánek, … | Co NPC spotřebovává (plody, zrno, voda, přístřešek). |
+| Potřeby | viz [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md) | — | `Hlad` + další (spánek, …) | Ne druhý seznam vedle bloku; jídlo z produktů rostlin / masa, voda, přístřešek. |
 | Inventář | seznam | — | ? | Zda má vlastní inventář. |
 
 ## Vazby
@@ -24,6 +26,7 @@ NPC **není taxon**. Taxonomický druh (člověk) patří do [Živočichové](..
 - → [Zivocichove](../Zivocichove/_PARAMETRY.md): druh, ke kterému se role váže.
 - → [Dovednosti](../Postava/Dovednosti_PARAMETRY.md): stejné dovednosti jako postava; služba v obchodě.
 - → [Postava](../Postava/_PARAMETRY.md): zadávání práce, později [obchod](../Obchod/_PARAMETRY.md).
+- ← [Živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): hlad, povaha, vlohy, zručnost, statečnost, vlastnosti.
 
 ## Příklad (návrh, ne rozhodnutí)
 

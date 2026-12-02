@@ -85,7 +85,7 @@ Parametry rozmístění z `ParametryVegetace` (`MinVzdalenostStromM`, `Keru`, �
 
 U živočichů je analogická značka `Role` (`npc`, `hospodarske`, `lovne`, `hrozba`). Skupiny [NPC](NPC/_PARAMETRY.md) a [Nestvůry](Nestvury/_PARAMETRY.md) popisují herní chování a vážou se na druh v [Živočichové](Zivocichove/_PARAMETRY.md).
 
-### Výživa, pěstování, kvalita, části (sdílené bloky)
+### Výživa, pěstování, kvalita, části, živá bytost (sdílené bloky)
 
 Jedlé položky používají [Spolecne/Vyziva_PARAMETRY.md](Spolecne/Vyziva_PARAMETRY.md). Kanonická energie je **kJ na 100 g jedlé části**.
 
@@ -96,6 +96,8 @@ Pěstované rostliny (a u stromů lesnická podmnožina polí) používají [Spo
 Dovednosti (předběžný náhled): [Postava/Dovednosti_PARAMETRY.md](Postava/Dovednosti_PARAMETRY.md). Platí i pro NPC. Atributy: [Postava/Atributy_PARAMETRY.md](Postava/Atributy_PARAMETRY.md) (inspirace Dračí doupě). Fond bodů: 5 × atribut na 1. úrovni, + atribut na každé sudé úrovni.
 
 Části organismu, které odhalí specializace: [Spolecne/Casti_PARAMETRY.md](Spolecne/Casti_PARAMETRY.md). Zpracované recepty: [Vyrobky](Vyrobky/_PARAMETRY.md) (lektvary, nápoje).
+
+**Živá bytost** (postava, NPC, živočich, nestvůra): [Spolecne/ZivaBytost_PARAMETRY.md](Spolecne/ZivaBytost_PARAMETRY.md) — hlad a další potřeby, povaha, vlohy, zručnost, statečnost, kladné a záporné vlastnosti. Rostliny blok nemají.
 
 Zdroje čísel: [ZDROJE.md](ZDROJE.md).
 
@@ -123,6 +125,7 @@ Vazba je odkaz `Skupina.Id` nebo cesta taxonu (čeleď / rod / druh). Typické s
 | Recept výrobku | `Dovednost.Uroven` + typ vstupu | odemčení od prahu; navazující vaření / alchymie podle identifikace |
 | [Kvalita](Spolecne/Kvalita_PARAMETRY.md) / vzácnost | [Obchod](Obchod/_PARAMETRY.md) | cena zboží a služeb |
 | [Atributy](Postava/Atributy_PARAMETRY.md) a úroveň postavy | fond bodů dovedností | 1. úroveň: 5 × atribut; každá sudá: + atribut |
+| [Živá bytost](Spolecne/ZivaBytost_PARAMETRY.md) | [Postava](Postava/_PARAMETRY.md), [NPC](NPC/_PARAMETRY.md), [Živočichové](Zivocichove/_PARAMETRY.md), [Nestvůry](Nestvury/_PARAMETRY.md) | hlad, povaha, vlohy, zručnost, statečnost, vlastnosti |
 | Fond bodů dovedností | trh | nikdo neobsáhne všechno → směna výrobků, nástrojů a služeb |
 
 Jednotlivé `_PARAMETRY.md` vazby rozvádějí.
@@ -152,8 +155,8 @@ Jednotlivé `_PARAMETRY.md` vazby rozvádějí.
 - **Suroviny** se berou z terénu nebo vodního tělesa (později i z povrchových objektů). Nesměšovat s dřevem a vlákny. Analogická nerostná hierarchie je jen návrh, viz Suroviny.
 - **Nářadí** je potřebné k těžbě, sklizni i **výrobě / kraftění**. Recept chce typ a minimální kvalitu; kvalita kusu zastropuje výsledek.
 - **Budovy** mají účel, části s materiálem (suroviny a produkty rostlin), kapacitu osob, kvalitu ze stavitele × nářadí × materiálu, vybavení a obyvatele. Některé dál vyrábějí nebo skladují. Výstavba chce dovednost a nářadí.
-- **Živočichové** jsou taxonomie (stejné dědění jako rostliny) plus herní parametry druhu (typ masa, ochočení, výskyt, zdroje, temperament, …). **NPC** a **nestvůry** jsou role (`Role`) na druhu, plus chování, které do čeledi nepatří.
-- **Postava** nese inventář (suroviny, produkty, nářadí, vybavení, zbraně).
+- **Živočichové** jsou taxonomie (stejné dědění jako rostliny) plus herní parametry druhu (typ masa, ochočení, výskyt, zdroje, …) a blok [živé bytosti](Spolecne/ZivaBytost_PARAMETRY.md) (povaha dříve jako temperament). **NPC** a **nestvůry** jsou role (`Role`) na druhu a tentýž blok dědí.
+- **Postava** nese inventář a dědí tutéž živou bytost (hlad, povaha, vlohy, …).
 - **Vybavení** se navléká nebo nese v slotech postavy (a později NPC).
 - **Zbraně** se vážou na druhy se značkou `hrozba` / skupinu Nestvůry (poškození, dosah). Dokud není rozhodnutý rozsah boje, je to jen místo v tabulce.
 - **Části** (`Casti`) jsou podčásti druhu rostliny nebo živočicha. Úroveň dovednosti určuje výtěžnost a jak jemně je část identifikovaná (řezník: `maso_neurcite` vs. kyčle / plec / …; alchymista: kůra, žláza, …). Bez dovednosti není určená část samostatnou ingrediencí.
