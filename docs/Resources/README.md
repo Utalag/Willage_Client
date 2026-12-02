@@ -4,6 +4,8 @@ Stav: **návrh kostry**, čeká na Jana. Složka popisuje herní obsah jako data
 
 Aktuální herní koncept (větev `koncept-hra-vegetace`, geologie odložená): rovná plocha, jedna vrstva, objekty nad terénem, bez kopání a podzemních vrstev. Vegetace je už modelovaná jako data. Tahle dokumentace z toho vychází a rozšiřuje ho o další skupiny; čísla a pravidla, která v kódu ještě nejsou, jsou označená jako návrh.
 
+Rostliny a živočichové se člení **podobně jako v biologii** (druhy, čeledi, …), zjednodušeně na úrovně, které hře k něčemu jsou. Herní užití (strom, zelenina, NPC, nestvůra) je značka, ne složka.
+
 ## Konvence
 
 ### Jednotky
@@ -17,48 +19,93 @@ Aktuální herní koncept (větev `koncept-hra-vegetace`, geologie odložená): 
 ### Identifikátory
 
 - **Suroviny a produkty rostlin:** stabilní `Id` ve `snake_case`. Kde už klíč existuje ve studii těžby (`tezba-studie/data/horniny_tezba_navrh.json`), použije se stejný (`pisek`, `jil`, `hlina`, `ruda_med`, `ruda_zelezo`).
-- **Druhy rostlin v C#:** zůstávají PascalCase, jak jsou v kódu (`Listnac`, `Jehlicnan`, `Ker`, `Kvetiny`, `FazeRustu.Sazenice` / `Mlady` / `Dospely`).
+- **Taxony rostlin a živočichů:** `Id` ve `snake_case` podle českého jména (`dub_letni`, `smrk_ztepily`) plus pole `NazevLatinsky`. V C# konceptu vegetace zatím zůstávají PascalCase enumy (`Listnac`, `Jehlicnan`, `Ker`, `Kvetiny`, `FazeRustu`) — to je hrubý herní typ, ne taxonomický druh. Mapování je v [Rostliny/_PARAMETRY.md](Rostliny/_PARAMETRY.md).
 - `Id` se po zveřejnění nemění. Zobrazovaný `Nazev` se smí upravit.
 
 ### Definice jako data
 
-Každá položka je definice (druh) oddělená od instance ve světě. Stejný přístup jako u `Rostlina` (data) a MultiMesh (zobrazení). Nové položky se přidávají daty, ne novým kódem.
+Každá položka je definice (u organismů **druh**) oddělená od instance ve světě. Stejný přístup jako u `Rostlina` (data) a MultiMesh (zobrazení). Nové položky se přidávají daty, ne novým kódem. Instance ve světě je vždy druh (případně odrůda), nikdy čeleď ani rod.
+
+### Taxonomie rostlin a živočichů
+
+Biologická řada je:
+
+**Říše → Oddělení** (rostliny) **nebo Kmen** (živočichové) **→ Třída → Řád → Čeleď → Rod → Druh**.
+
+Ve složkách používáme úrovně, které nesou společné herní parametry:
+
+| Úroveň | Rostliny | Živočichové | Složka |
+|---|---|---|---|
+| říše | Rostliny | Živočichové | kořen skupiny |
+| oddělení / kmen | např. krytosemenné, nahosemenné | např. strunatci, členovci | ano |
+| třída | např. dvouděložné, jednoděložné, jehličnany | např. savci, ptáci | ano |
+| řád | např. bukotvaré, lipnotvaré | např. primáti | **jen údaj** v `_PARAMETRY.md` čeledi (`Rad`, `RadLatinsky`), bez vlastní složky |
+| čeleď | např. bukovité, lipnicovité | později | ano |
+| rod | např. dub, pšenice | později | ano |
+| druh | např. dub letní, pšenice setá | později | ano (složka s `_PARAMETRY.md`) |
+
+Řád jako složku vynecháváme, protože u první sady nepřidává vlastní herní parametry. Když se ukáže, že je potřeba, složka se doplní. Odrůda (např. zelí jako kultivar brukve zelné) není taxon ve stromu; je to volitelné pole u druhu.
+
+Názvy složek jsou bez diakritiky (`Bukovite`, `DubLetni`). Nadpis souboru nese české i latinské jméno.
+
+### Dědění parametrů
+
+1. Každá úroveň taxonu má právě jeden soubor **`_PARAMETRY.md`**.
+2. Nižší úroveň **dědí všechny parametry předků** (říše → … → přímý rodič).
+3. V `_PARAMETRY.md` nižší úrovně se uvádí jen:
+   - totožnost (`Id`, `Nazev`, `NazevLatinsky`) a odkaz na rodiče;
+   - **nové** parametry, které na vyšších úrovních nejsou;
+   - **přepis** zděděné hodnoty, vždy označený jako přepis (neopisovat beze změny celou tabulku předka).
+4. Platná hodnota parametru u druhu je nejbližší přepis směrem nahoru. Není-li přepis, platí hodnota z říše (nebo „nenastaveno“).
+5. Vazby (produkt, nářadí) se chovají stejně: čeleď může nastavit výchozí produkt, druh ho může přepsat nebo doplnit.
+
+### Užitková kategorie (značka, ne složka)
+
+Dřívější složky Stromy, Keře, Zelenina, Ovoce, Obiloviny, Byliny a Technické rostliny **nejsou taxonomie**. Jsou to herní užití, pole `UzitkovaKategorie` (seznam značek) typicky na rodu nebo druhu.
+
+Hodnoty první sady: `strom`, `ker`, `zelenina`, `ovoce`, `obilovina`, `bylina`, `kvetina`, `technicka`. Jeden druh může mít víc značek (jabloň domácí: `strom` + `ovoce`).
+
+Parametry rozmístění z `ParametryVegetace` (`MinVzdalenostStromM`, `Keru`, …) patří k **značce**, ne k čeledi, a zůstávají v [Rostliny/_PARAMETRY.md](Rostliny/_PARAMETRY.md).
+
+U živočichů je analogická značka `Role` (`npc`, `hospodarske`, `lovne`, `hrozba`). Skupiny [NPC](NPC/_PARAMETRY.md) a [Nestvůry](Nestvury/_PARAMETRY.md) popisují herní chování a vážou se na druh v [Živočichové](Zivocichove/_PARAMETRY.md).
 
 ### Soubory
 
-V každé skupině (a podskupině rostlin) je právě jeden sjednocující soubor **`_PARAMETRY.md`**. Vypisuje parametry, které položky skupiny mohou mít (název, typ, jednotka, rozsah nebo výchozí hodnota, význam), a k čemu se vážou.
+V každé herní skupině a na každé úrovni taxonu je právě jeden sjednocující soubor **`_PARAMETRY.md`**. Vypisuje parametry (název, typ, jednotka, rozsah nebo výchozí hodnota, význam) a vazby. U taxonu jen to, co úroveň přidává nebo přepisuje.
 
-Konkrétní položky jsou zatím jen u skupin, které rozepisujeme napřed: **Suroviny** a **Rostliny** (včetně produktů). Ostatní skupiny zůstávají kostrou. Příklad v kostře je vždy označený jako *příklad / návrh*, není to rozhodnutí.
+Konkrétní druhy a položky jsou zatím u **Rostlin** (příklady čeledí mírné Evropy) a **Surovin**. [Živočichové](Zivocichove/_PARAMETRY.md) jsou kostra hierarchie. Ostatní skupiny zůstávají kostrou herních rolí. Příklad v kostře je vždy označený jako *příklad / návrh*, není to rozhodnutí.
 
 ### Vazby
 
-Vazba je odkaz `Skupina.Id` (případně podskupina). Typické směry jsou v tabulce skupin níže a v jednotlivých `_PARAMETRY.md`.
+Vazba je odkaz `Skupina.Id` nebo cesta taxonu (čeleď / rod / druh). Typické směry jsou v tabulce skupin níže a v jednotlivých `_PARAMETRY.md`.
 
 ## Skupiny
 
 | Složka | Obsah | Stav |
 |---|---|---|
 | [Suroviny](Suroviny/_PARAMETRY.md) | jen nerostné a anorganické suroviny (kámen, hlína, jíl, písek, rudy, voda, …) | podrobné, první na řadě |
-| [Rostliny](Rostliny/_PARAMETRY.md) | rostliny a jejich produkty (dřevo, plody, zrno, vlákna) | podrobné, druhé na řadě |
+| [Rostliny](Rostliny/_PARAMETRY.md) | říše rostlin: taxonomie + produkty (dřevo, plody, zrno, vlákna) | podrobné, taxonomie |
+| [Zivocichove](Zivocichove/_PARAMETRY.md) | říše živočichů: taxonomie; NPC a nestvůry se sem vážou | kostra taxonomie |
 | [Prostredi](Prostredi/_PARAMETRY.md) | terén, kamera, světlo, později den a noc, voda ve světě, počasí | kostra |
 | [Postava](Postava/_PARAMETRY.md) | pohyb, inventář, nosnost | kostra |
 | [Naradi](Naradi/_PARAMETRY.md) | nástroje k těžbě, sklizni a stavbě | kostra |
 | [Vybaveni](Vybaveni/_PARAMETRY.md) | oblečení, batoh, nošené předměty mimo zbraně a nářadí | kostra |
 | [Budovy](Budovy/_PARAMETRY.md) | stavby, dílny, sklady, recepty | kostra |
-| [NPC](NPC/_PARAMETRY.md) | vesničané, práce, potřeby | kostra |
-| [Nestvury](Nestvury/_PARAMETRY.md) | zvířata a hrozby | kostra |
+| [NPC](NPC/_PARAMETRY.md) | herní role vesničanů (práce, potřeby), ne taxonomie | kostra |
+| [Nestvury](Nestvury/_PARAMETRY.md) | herní role hrozby / lovu, ne taxonomie | kostra |
 | [Zbrane](Zbrane/_PARAMETRY.md) | zbraně a vztah k nestvůrám | kostra |
 
 ## Jak se skupiny vážou
 
 - **Prostředí** nese terén, na který se staví rostliny a budovy. Voda ve světě (tok, studna, hladina) je zdroj suroviny `voda`.
-- **Rostliny** rostou na terénu. Sklizeň dává **produkty rostlin** (dřevo, plody, zrno, vlákna), ne položky skupiny Suroviny.
-- **Suroviny** se berou z terénu nebo vodního tělesa (později i z povrchových objektů). Nesměšovat s dřevem a vlákny.
-- **Nářadí** určuje, čím jde surovina nebo rostlina získat (sekera → dřevo, motyka → záhon, krumpáč → kámen a rudy).
+- **Rostliny** rostou na terénu jako druhy v taxonomii. Sklizeň dává **produkty rostlin** (dřevo, plody, zrno, vlákna), ne položky skupiny Suroviny.
+- **Suroviny** se berou z terénu nebo vodního tělesa (později i z povrchových objektů). Nesměšovat s dřevem a vlákny. Analogická nerostná hierarchie je jen návrh, viz Suroviny.
+- **Nářadí** určuje, čím jde surovina nebo druh rostliny získat (sekera → dřevo, motyka → záhon, krumpáč → kámen a rudy).
 - **Budovy** spotřebovávají suroviny a produkty rostlin podle receptu; některé budovy suroviny a produkty dále zpracovávají nebo skladují. NPC mají v budovách práci.
+- **Živočichové** jsou taxonomie. **NPC** a **nestvůry** jsou role (`Role`) na druhu živočicha, plus herní parametry (práce, životy), které do čeledi nepatří.
 - **Postava** nese inventář (suroviny, produkty, nářadí, vybavení, zbraně).
 - **Vybavení** se navléká nebo nese v slotech postavy (a později NPC).
-- **Zbraně** se vážou na **nestvůry** (poškození, dosah). Dokud není rozhodnutý rozsah boje, je to jen místo v tabulce.
+- **Zbraně** se vážou na druhy se značkou `hrozba` / skupinu Nestvůry (poškození, dosah). Dokud není rozhodnutý rozsah boje, je to jen místo v tabulce.
 
 ## Co sem nepatří
 
@@ -66,9 +113,11 @@ Katalog hornin, výnosy buněk a výrobní jednotky studie těžby zůstávají 
 
 ## Otevřené otázky (společné)
 
-1. Sjednotit později identifikátory na jeden styl (`snake_case` u dat, PascalCase u C# enumů), nebo nechat obojí a držet převodní tabulku?
+1. Sjednotit později identifikátory na jeden styl (`snake_case` u dat, PascalCase u C# enumů), nebo nechat obojí a držet převodní tabulku? U taxonů používat české, nebo latinské `Id`?
 2. Jak přesně se herní suroviny napojí na `Material.Id` / `materialy.csv`, až se vrátí kopání a vrstvy terénu?
 3. Mají se stavby a postava počítat v metrech, nebo v `hj` (0,25 m)?
 4. Jaký je první rozsah hry (spíš stavba vesnice, přežití, nebo i boj)? Od toho se odvíjí hloubka NPC, nestvůr a zbraní.
 5. Inventář: sloty, hmotnost, objem, nebo kombinace?
 6. Cesty: podskupina budov, nebo vrstva prostředí (v `docs/sjednoceni` jsou stavby a cesty oddělené)?
+7. Mají mít řády vlastní složky, nebo stačí údaj u čeledi?
+8. Mají nerostné suroviny analogickou hierarchii (třída → skupina → minerál/hornina)? Návrh je v [Suroviny/_PARAMETRY.md](Suroviny/_PARAMETRY.md).
