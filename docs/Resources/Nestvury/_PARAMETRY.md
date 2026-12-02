@@ -1,6 +1,8 @@
 # Skupina: Nestvůry
 
-Stav: **kostra**. V kódu nejsou. Patří sem později zvířata (lov) i hrozby (noc, obrana vesnice). Boj je v navrhovaném pořadí obsahu až na konci.
+Stav: **kostra**. V kódu nejsou. Tahle skupina je **herní role** hrozby nebo lovu, ne taxonomie.
+
+Druh (vlk, …) patří do [Živočichové](../Zivocichove/_PARAMETRY.md) se značkou `Role` = `hrozba` a/nebo `lovne`. Zde zůstávají bojové parametry (životy, kořist), které do čeledi nepatří. Boj je v navrhovaném pořadí obsahu až na konci.
 
 ## Parametry definice (návrh)
 
@@ -17,6 +19,7 @@ Stav: **kostra**. V kódu nejsou. Patří sem později zvířata (lov) i hrozby 
 
 - ← [Zbrane](../Zbrane/_PARAMETRY.md): poškození, dosah.
 - → [Prostredi](../Prostredi/_PARAMETRY.md): výskyt (den/noc, později biom).
+- → [Zivocichove](../Zivocichove/_PARAMETRY.md): taxonomický druh.
 - → [Budovy](../Budovy/_PARAMETRY.md): obrana vesnice, až bude boj.
 
 ## Příklad (návrh, ne rozhodnutí)

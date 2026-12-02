@@ -55,6 +55,22 @@ V aktuálním konceptu hry (rovina, bez kopání) ještě není zdroj nerostů v
 
 Ve `suroviny` katalogu T01 ještě jsou mimo jiné: `blok_horniny` (200, stavební kámen / kvádr), `sterk` (201), `vapno` (205), `sul` (206), `sadrovec` (207), `uhli` (208), `lignit` (209), `ruda_fe_ti` (212), `ruda_zlato` (213), `ruda_vzacne` (214), `drahokamy` (215), `diamanty` (216), `granaty` (217), `kremenny_pisek` (218), `snih` (219), `prach` (220), `jalovina` (221). Do první sady je nedáváme; `Id` je rezervované.
 
+
+## Návrh analogické hierarchie (otevřená otázka)
+
+Nerosty se **nedělí biologicky**. Jestli mají mít podobný strom složek jako rostliny a živočichové, je rozhodnutí pro Jana. Návrh, zatím **bez rozházení existujících souborů** položek:
+
+| Úroveň (návrh) | Příklady | Poznámka |
+|---|---|---|
+| Třída látky | minerál, hornina, ruda, kapalina | Blízko dnešnímu `TypSuroviny` (`Nerost`, `Ruda`, `Kapalina`). |
+| Skupina | silikáty, karbonáty, oxidy, zeminy, rudy Fe/Cu, … | Chemická nebo praktická skupina; u hornin spíš petrografická třída (vyvřelina, usazenina, …). |
+| Minerál / hornina | křemen, kalcit, žula, jíl | Odpovídá `KatalogMaterialId` / `materialy.csv`. |
+| Herní surovina | `pisek`, `jil`, `ruda_med`, `voda` | To, co hráč nese — někdy totožné s horninou, někdy výstup (ruda z horniny). |
+
+`kamen` / `blok_horniny` ukazuje problém: jeden herní předmět může krýt víc hornin. Strom by tedy neměl nahradit seznam surovin, jen je zařadit.
+
+Dokud to Jan neschválí, položky první sady zůstávají naplocho v této složce. Dědění parametrů (jako u rostlin) by dávalo smysl až u společných vlastností skupiny (sypkost, minimální třída nástroje).
+
 ## Otevřené otázky
 
 1. Má první verze jeden `kamen`, nebo hned rozdělení na `blok_horniny` a `sterk` podle katalogu?
@@ -62,3 +78,4 @@ Ve `suroviny` katalogu T01 ještě jsou mimo jiné: `blok_horniny` (200, stavebn
 3. Jednotka množství: sjednotit na kg, na m³, nebo nechat vodu v litrech a sypké v kg / m³?
 4. Mají se do první sady přidat `uhli` nebo `vapno`, nebo stačí kámen, hlína, jíl, písek, dvě rudy a voda?
 5. Musí hráč rudu nejdřív určit dovedností Mineralogie (studie těžby), nebo v první verzi padne už jako `ruda_med` / `ruda_zelezo`?
+6. Zavést u surovin strom třída → skupina → minerál/hornina, nebo nechat plochý seznam s `TypSuroviny`?
