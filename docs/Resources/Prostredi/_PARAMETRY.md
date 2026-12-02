@@ -2,7 +2,7 @@
 
 Stav: **kostra**. Parametry, které už existují u rovné plochy a kamery, jsou opsané z kódu. Ostatní (den a noc, počasí, voda ve světě, vykreslovací vzdálenost) jsou návrh.
 
-Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výsledek práce je *f*(dovednosti, kvalita nářadí, herní skóre činnosti, volitelně kvalita vstupu); nástroj výsledek zastropuje.
+Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výchozí výsledek je z poměru dovedností a nářadí; volitelná minihra ho může zvednout nad default, nástroj zastropuje.
 
 Zdroj v kódu (větev `koncept-hra-vegetace`): `ITeren`, `TerenRovina`, `TerenPlocha`, `IsoKamera`.
 

@@ -2,7 +2,7 @@
 
 Stav: **kostra**. V kódu nejsou. Tahle skupina je **herní role** hrozby nebo lovu, ne taxonomie.
 
-Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výsledek práce je *f*(dovednosti, kvalita nářadí, herní skóre činnosti, volitelně kvalita vstupu); nástroj výsledek zastropuje.
+Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výchozí výsledek je z poměru dovedností a nářadí; volitelná minihra ho může zvednout nad default, nástroj zastropuje.
 
 Druh (vlk, …) patří do [Živočichové](../Zivocichove/_PARAMETRY.md) se značkou `Role` = `hrozba` a/nebo `lovne`. Zde zůstávají bojové parametry (životy, kořist), které do čeledi nepatří. Boj je v navrhovaném pořadí obsahu až na konci.
 

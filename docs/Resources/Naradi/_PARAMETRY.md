@@ -15,7 +15,7 @@ Stav: **kostra**. V herním kódu nástroje ještě nejsou. Třídy nástrojů z
 | Životnost | ? | — | ? | Zda se nářadí opotřebuje. Není rozhodnuto. |
 
 
-Nářadí **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md). Kvalita konkrétního kusu je strop výsledku práce: s podprůměrnou sekerou nedá ani mistr dřevorubec víc než **průměrné** dřevo. Výroba nářadí sama používá stejný vzorec (dovednost řemesla, nástroje dílny, herní skóre).
+Nářadí **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md). Kvalita konkrétního kusu je strop výsledku práce: s podprůměrnou sekerou nedá ani mistr dřevorubec víc než **průměrné** dřevo. Výroba nářadí sama používá stejný vzorec (dovednost řemesla × nástroje dílny; volitelná minihra může výsledek zvednout nad default).
 
 ## Kvalita kusu a stupně (návrh)
 

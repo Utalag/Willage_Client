@@ -2,7 +2,7 @@
 
 Stav: **kostra**. V konceptu rovné plochy zatím není pohyb postavy (má přijít po ploše a vegetaci). Výška 1,75 m = 7 hj je rozhodnutí z prototypu ostrova (E89, 2026-11-19).
 
-Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výsledek práce je *f*(dovednosti, kvalita nářadí, herní skóre činnosti, volitelně kvalita vstupu); nástroj výsledek zastropuje.
+Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výchozí výsledek je z poměru dovedností a nářadí; volitelná minihra ho může zvednout nad default, nástroj zastropuje.
 
 ## Parametry (návrh)
 

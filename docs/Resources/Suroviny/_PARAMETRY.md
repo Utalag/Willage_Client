@@ -2,7 +2,7 @@
 
 Stav: **podrobný návrh první sady**, čeká na Jana.
 
-Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výsledek práce je *f*(dovednosti, kvalita nářadí, herní skóre činnosti, volitelně kvalita vstupu); nástroj výsledek zastropuje.
+Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výchozí výsledek je z poměru dovedností a nářadí; volitelná minihra ho může zvednout nad default, nástroj zastropuje.
 
 Tato skupina obsahuje **jen nerostné a anorganické** suroviny: kámen, hlínu, jíl, písek, rudy, vodu a později další položky z katalogu těžby. **Dřevo, plody, zrno a vlákna sem nepatří** — jsou to [produkty rostlin](../Rostliny/Produkty/_PARAMETRY.md).
 

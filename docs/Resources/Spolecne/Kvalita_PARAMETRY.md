@@ -12,16 +12,28 @@ Jádro pravidla (specializace × nástroj) je v [../README.md](../README.md). Be
 |---|---|---|---|---|
 | `Kvalita` | číslo nebo stupeň | návrh A: 0–100; návrh B: stupně (nízká / podprůměrná / průměrná / vysoká / výjimečná) | výchozí „průměrná“ / střed škály | Aktuální kvalita instance (sklizeň, kus nářadí, šarže suroviny). |
 | `KvalitaZaklad` | stejný typ | — | typ druhu nebo receptu | Výchozí kvalita definice, než se uplatní vzorec. |
-| `SkoreCinnosti` | číslo? | návrh 0–100 | — | **Herní skóre** této jedné činnosti (viz níže). Vstup do vzorce, ne trvalá vlastnost předmětu. |
+| `SkoreCinnosti` | číslo? | návrh 0–100 | nevyužito = bez minihry | **Volitelná minihra** této jedné činnosti (viz níže). Bez ní platí default z dovednost × nářadí. Ne trvalá vlastnost předmětu. |
 
-## Herní skóre činnosti (návrh)
+## Herní skóre činnosti (rozhodnuto: volitelná minihra)
 
-`SkoreCinnosti` je **výkon hráče v této konkrétní akci**, ne úroveň dovednosti a ne kvalita nástroje.
+`SkoreCinnosti` je **volitelná minihra** v této konkrétní akci, ne úroveň dovednosti a ne kvalita nástroje. (Jan, t1161.)
 
-- Návrh významu: jak dobře činnost tentokrát provedl — například výsledek minihry, přesnost provedení, včasnost zásahu. Rozsah v návrhu **0–100**.
-- **Přesný význam není rozhodnutý** a je otázka pro Jana: je to minihra, automatický výsledek z ovládání, nebo něco jiného? Používá ho i NPC (náhodné / podle dovednosti), nebo jen hráč?
+- **Bez minihry** platí **default** z poměru **dovedností a nářadí** (plus volitelně kvalita vstupu). Hráč nemusí minihru spouštět.
+- **S minihrou** lze získat **lepší surovinu / výrobek, než je ten default** (vyšší kvalita, případně i výtěžnost — návrh).
+- Návrh rozsahu minihry: **0–100**.
+- Dovednost říká, co postava *umí* a jaké části umí identifikovat. Minihra říká, jestli tentokrát výsledek *přitlačil* nad obvyklý poměr dovednost × nářadí.
 
-Dovednost říká, co postava *umí*. Herní skóre říká, jak *dopadla tahle jedna práce*. Špatné provedení může stáhnout i zkušeného, dobré provedení pomůže začátečníkovi — ale strop nástroje platí pořád.
+Návrh, **jak** minihra default zvedne (není rozhodnutí):
+
+```
+default         = f(dovednosti…, naradi, KvalitaVstupu?)   # už zahrnuje poměr k nástroji
+bonus           = h(SkoreCinnosti)                         # 0, když se minihra nehraje
+potencial       = default + bonus                          # alternativa: default × (1 + bonus)
+KvalitaVysledek = min(potencial, stropNastroje)
+```
+
+- **Návrh:** bonus jde **nad default**, ale **nástroj výsledek pořád zastropuje**. Se špatným nástrojem tedy minihra neprotlačí špičkovou kvalitu (stejné jádro pravidla). Minihra pomáhá hlavně tehdy, když je mezi defaultem a stropem nástroje rezervy (dobrý nástroj, střední dovednost — nebo naopak).
+- **Otevřené:** je bonus součet, nebo součin? Může minihra strop nástroje přerůst? Když je default už na stropu, zlepší minihra aspoň výtěžnost nebo identifikaci? Může neúspěch v minihře výsledek *pod* default stáhnout, nebo je minihra jen bonus bez rizika? Má minihru i NPC?
 
 ## Návrh vzorce výsledné kvality
 
@@ -33,25 +45,26 @@ Vstupy:
 |---|---|
 | Použité **dovednosti** (může jich být **víc najednou**) | Např. pěstování + vaření, nebo tesařina + stavitelství. Jak se slučují (minimum, průměr, váhy), není rozhodnuté. |
 | **Nářadí** (jeden nebo více nástrojů) | Typ, třída a především `Kvalita` nástroje. Opotřebení kvalitu nástroje snižuje. |
-| **Herní skóre** činnosti | `SkoreCinnosti`, viz výše. |
-| Volitelně **kvalita vstupního materiálu** | Osivo, surovina, dřevo, ruda, polotovar. |
+| **Herní skóre** činnosti | Volitelná minihra `SkoreCinnosti`. Bez ní se do vzorce nepočítá. |
+| Volitelně **kvalita vstupního materiálu** | Osivo, surovina, dřevo, ruda, polotovar; u vaření třeba typ masa. |
 
 Návrh tvaru (není kód, váhy nejsou rozhodnuté):
 
 ```
-potencial    = f(dovednosti…, SkoreCinnosti, KvalitaVstupu?)
-stropNastroje = g(KvalitaNastroje, …)     # podprůměrný nástroj → strop ≈ průměr
+default         = f(dovednosti…, naradi, KvalitaVstupu?)   # bez minihry
+potencial       = default + bonus(SkoreCinnosti)           # minihra; návrh, viz výše
+stropNastroje   = g(KvalitaNastroje, …)                    # podprůměrný nástroj → strop ≈ průměr
 KvalitaVysledek = min(potencial, stropNastroje)
 ```
 
 Důsledky:
 
-- Vysoká dovednost + podprůměrný nebo špatný nástroj → **nejvýš průměrná** kvalita. Nástroj výsledek **zastropuje**. Nestačí umět, je potřeba i nástroj.
-- Špičkový nástroj bez dovednosti (a bez slušného skóre) taky nestačí: `potencial` zůstane nízký. Kvalitní výsledek chce **dovednost i nástroj** (a rozumné provedení).
-- Lepší recepty se odemykají úrovní dovednosti; nástroj bez dovednosti je neodemyká.
+- Vysoká dovednost + podprůměrný nebo špatný nástroj → **nejvýš průměrná** kvalita. Nástroj výsledek **zastropuje**. Nestačí umět, je potřeba i nástroj. Návrh: ani minihra ten strop nepřeleze (otevřené).
+- Špičkový nástroj bez dovednosti taky nestačí: `default` zůstane nízký. Kvalitní výsledek chce **dovednost i nástroj**. Minihra může default trochu zvednout, ale z nuly mistra neudělá.
+- Lepší recepty a identifikace částí se odemykají **úrovní dovednosti**, ne minihrou; nástroj bez dovednosti je neodemyká.
 - Proto má smysl **obchod**: prodat výrobek, nástroj i službu (práci někoho, kdo to umí a má nářadí). Viz [Obchod](../Obchod/_PARAMETRY.md).
 
-Výtěžnost (množství) používá stejné vstupy, ale strop nástroje ji může omezovat jinak než kvalitu — přesné rozdělení není rozhodnuté.
+Výtěžnost (množství, %) řídí především úroveň dovednosti; minihra ji může přilepšit. Strop nástroje ji může omezovat jinak než kvalitu — přesné rozdělení není rozhodnuté.
 
 ## Odkud se ještě bere kontext
 
@@ -92,7 +105,7 @@ Vzorec výše je jádro výpočtu. Následující zdroje můžou vstoupit do `po
 ## Otevřené otázky
 
 1. Stupnice kvality: spojité 0–100, diskrétní stupně, nebo stupně navenek a číslo uvnitř?
-2. **Co přesně je herní skóre činnosti?** Minihra, výsledek ovládání, nebo něco jiného? Má ho i NPC? Je 0–100 vhodný rozsah?
+2. **Herní skóre je volitelná minihra** (t1161) — to je rozhodnuté. Otevřené: tvar bonusu (součet / součin), jestli minihra **smí přerůst strop nástroje**, jestli při defaultu už na stropu zlepší výtěžnost / identifikaci, jestli neúspěch může jít *pod* default, rozsah (návrh 0–100) a zda má minihru i NPC.
 3. Jak sloučit **více dovedností** a **více nástrojů** v jedné akci?
 4. Má špatný vstup v receptu výsledek zprůměrovat, nebo ho přebije nejhorší kus?
 5. Mění kvalita čísla výživy (kJ), nebo jen herní účinek a cenu?
