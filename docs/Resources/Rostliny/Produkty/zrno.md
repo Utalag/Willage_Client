@@ -2,7 +2,7 @@
 
 > Schéma: [_PARAMETRY.md](_PARAMETRY.md). Stav: **návrh**.
 
-Sklizeň [obilovin](../Obiloviny/_PARAMETRY.md). V kódu obiloviny zatím nejsou.
+Sklizeň druhů se značkou `obilovina`. Výchozí produkt čeledi [Lipnicovité](../Krytosemenne/Jednodlozne/Lipnicovite/_PARAMETRY.md). V kódu obiloviny zatím nejsou.
 
 ## Parametry
 
@@ -13,14 +13,14 @@ Sklizeň [obilovin](../Obiloviny/_PARAMETRY.md). V kódu obiloviny zatím nejsou
 | `JednotkaMnozstvi` | návrh: `kg` |
 | `Skladovatelne` | ano (stodola) |
 | `Palivo` | ne |
-| `ZdrojDruh` | druhy podskupiny Obiloviny |
+| `ZdrojDruh` | příklad: [pšenice setá](../Krytosemenne/Jednodlozne/Lipnicovite/Psenice/PseniceSeta/_PARAMETRY.md) |
 | `FazeMin` | `Dospely` (zralé pole) |
 
 ## Vazby
 
-- **Zdroj:** sklizeň pole / záhonu obilovin.
-- **Nářadí:** návrh — `srp` nebo kosy; setí motykou / rukou.
-- **Budovy:** stodola (sklad), později mlýn (`mlyn` ve studii těžby je spíš na nerosty — nazývat jinak?).
+- **Zdroj:** sklizeň pole druhu s `UzitkovaKategorie = obilovina`.
+- **Nářadí:** návrh — `srp` nebo kosa; setí motykou / rukou.
+- **Budovy:** stodola (sklad), později mlýn (název zařízení oddělit od `mlyn` ve studii těžby?).
 - **Použití:** jídlo, osivo zpět na pole, později krmivo, pokud budou zvířata.
 - **Prostředí / suroviny:** záhon může chtít `hlina` a zálivku `voda` — není rozhodnuto.
 

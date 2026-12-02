@@ -13,12 +13,12 @@ V katalogu těžby je dřevo zmíněné jako vnější vstup (ne z hornin) u mil
 | `JednotkaMnozstvi` | návrh: `kus` nebo m³ |
 | `Skladovatelne` | ano |
 | `Palivo` | ano |
-| `ZdrojDruh` | `Listnac`, `Jehlicnan` (podskupina [Stromy](../Stromy/_PARAMETRY.md)) |
+| `ZdrojDruh` | druhy se značkou `strom` — příklady: [dub letní](../Krytosemenne/Dvoudlozne/Bukovite/Dub/DubLetni/_PARAMETRY.md) (`Listnac`), [smrk ztepilý](../Nahosemenne/Jehlicnany/Borovicovite/Smrk/SmrkZtepily/_PARAMETRY.md) (`Jehlicnan`); výchozí produkt čeledí Bukovité a Borovicovité |
 | `FazeMin` | `Mlady` malý výnos, `Dospely` plný; `Sazenice` typicky ne |
 
 ## Vazby
 
-- **Zdroj:** kácení stromu. Výnos by měl růst s `Faze` a `Meritko` — čísla nejsou rozhodnutá.
+- **Zdroj:** kácení druhu se značkou `strom`. Výnos by měl růst s `Faze` a `Meritko` — čísla nejsou rozhodnutá.
 - **Nářadí:** typ `sekera` (návrh). V kódu sekera není.
 - **Stavby:** hlavní stavební vstup dřevěných budov a krovů, násady, palisáda.
 - **Výroba nářadí:** násada (spolu s kamenem nebo kovem).
@@ -27,5 +27,5 @@ V katalogu těžby je dřevo zmíněné jako vnější vstup (ne z hornin) u mil
 
 ## Otevřené otázky
 
-1. Jedno `drevo`, nebo listnaté / jehličnaté zvlášť?
+1. Jedno `drevo`, nebo listnaté / jehličnaté zvlášť (bukovité vs borovicovité)?
 2. Zůstane pařez / znovu růst, nebo strom po kácení zmizí (v objektové vrstvě sjednocení se ukládá jen změna vůči seedu)?

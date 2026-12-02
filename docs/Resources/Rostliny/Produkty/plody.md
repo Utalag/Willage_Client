@@ -2,7 +2,7 @@
 
 > Schéma: [_PARAMETRY.md](_PARAMETRY.md). Stav: **návrh**.
 
-Obecný jedlý plod. Konkrétní jablka, bobule atd. mohou později být zvláštní `Id`, nebo jen vlastnost druhu rostliny.
+Obecný jedlý plod. Konkrétní jablka, bobule atd. mohou později být zvláštní `Id`, nebo jen vlastnost druhu.
 
 ## Parametry
 
@@ -13,17 +13,17 @@ Obecný jedlý plod. Konkrétní jablka, bobule atd. mohou později být zvláš
 | `JednotkaMnozstvi` | návrh: `kus` nebo `kg` |
 | `Skladovatelne` | ano; trvanlivost není rozhodnutá |
 | `Palivo` | ne |
-| `ZdrojDruh` | podskupiny [Ovoce](../Ovoce/_PARAMETRY.md) a část [Kere](../Kere/_PARAMETRY.md) |
+| `ZdrojDruh` | druhy se značkou `ovoce` — příklad: [jabloň domácí](../Krytosemenne/Dvoudlozne/Ruzovite/Jablon/JablonDomaci/_PARAMETRY.md); později i keře (zatím bez taxonu) |
 | `FazeMin` | typicky `Dospely` |
 
 ## Vazby
 
-- **Zdroj:** sklizeň ovocného druhu nebo keře. Strom se typicky nekácí.
-- **Nářadí:** návrh — ruce (`ruka`), případně žebřík u stromů (zařízení, ne nářadí).
+- **Zdroj:** sklizeň druhu (strom typicky zůstává).
+- **Nářadí:** návrh — ruce (`ruka`).
 - **Použití:** jídlo postavy a NPC; později kuchyně / spíž jako [Budovy](../../Budovy/_PARAMETRY.md).
 - **Sázení:** část plodů může být sadba — není rozhodnuto (oddělit semeno?).
 
 ## Otevřené otázky
 
 1. Obecné `plody`, nebo položka na druh (jablko, bobule)?
-2. Spadá sklizená zelenina pod `plody`, nebo má vlastní produkt?
+2. Spadá sklizeň zeleniny (brukev zelná) pod `plody`, nebo má vlastní produkt?

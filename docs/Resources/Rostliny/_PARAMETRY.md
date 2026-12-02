@@ -1,47 +1,69 @@
-# Skupina: Rostliny
+# Říše: Rostliny (Plantae)
 
-Stav: **podrobný návrh**, čeká na Jana. Společné parametry druhu, instance a rozmístění přebírají názvy z C# na větvi `koncept-hra-vegetace`:
+Úroveň: **říše**. Potomci dědí vše v tomto souboru a uvádějí jen přídavky a přepisy. Pravidlo dědění je v [../README.md](../README.md).
+
+Stav: **návrh taxonomie**, čeká na Jana. Společné parametry instance, fází a rozmístění přebírají názvy z C# na větvi `koncept-hra-vegetace`:
 
 - `cs/Willage.Koncepty/Hra/DruhVegetace.cs` — `DruhVegetace`, `FazeRustu`
 - `cs/Willage.Koncepty/Hra/Rostlina.cs` — instance
 - `cs/Willage.Koncepty/Hra/ParametryVegetace.cs` — hustoty a rozestupy
 - `cs/Willage.Koncepty/Hra/VegetaceRozlozeni.cs` — jak se z parametrů losuje fáze a měřítko
 
-V kódu jsou zatím čtyři druhy: `Listnac`, `Jehlicnan`, `Ker`, `Kvetiny`. Podskupiny zelenina, ovoce, obiloviny a technické rostliny v kódu nejsou — jsou tu jako místo pro data, až se druhy přidají.
+`DruhVegetace` v C# (`Listnac`, `Jehlicnan`, `Ker`, `Kvetiny`) je **hrubý herní typ**, ne taxonomický druh. Mapování na příklady taxonů je níže.
 
 **Produkty rostlin** (dřevo, plody, zrno, vlákna) nejsou suroviny. Žijí v [Produkty/](Produkty/_PARAMETRY.md).
 
-## Podskupiny
+## Oddělení v této dokumentaci
 
-Každá podskupina má vlastní `_PARAMETRY.md`: parametry navíc nad společnými, typické produkty a vazby na nářadí a budovy.
+| Oddělení | Složka | Příklad |
+|---|---|---|
+| Krytosemenné (Magnoliophyta) | [Krytosemenne](Krytosemenne/_PARAMETRY.md) | dub, jabloň, pšenice, zelí, len |
+| Nahosemenné (Pinophyta) | [Nahosemenne](Nahosemenne/_PARAMETRY.md) | smrk |
 
-| Složka | Podskupina | Druhy už v kódu | Typické produkty |
-|---|---|---|---|
-| [Stromy](Stromy/_PARAMETRY.md) | stromy | `Listnac`, `Jehlicnan` | `drevo` |
-| [Kere](Kere/_PARAMETRY.md) | keře | `Ker` | `plody`, výjimečně `vlakna` |
-| [Zelenina](Zelenina/_PARAMETRY.md) | zelenina | — | jedlé části (zatím pod `plody`, nebo vlastní typ — otázka) |
-| [Ovoce](Ovoce/_PARAMETRY.md) | ovoce | — | `plody` |
-| [Obiloviny](Obiloviny/_PARAMETRY.md) | obiloviny | — | `zrno` |
-| [Byliny](Byliny/_PARAMETRY.md) | byliny a květiny | `Kvetiny` | zatím spíš výzdoba; později koření / léčivka |
-| [TechnickeRostliny](TechnickeRostliny/_PARAMETRY.md) | technické rostliny | — | `vlakna` (len, konopí) |
+## Příklady druhů (mírná Evropa, vesnice)
 
-## Společné parametry definice druhu
+Cesta je říše → oddělení → třída → čeleď → rod → druh. Řád je uveden u čeledi, bez složky.
+
+| Druh | Latinsky | Čeleď | `UzitkovaKategorie` | Produkt | C# typ |
+|---|---|---|---|---|---|
+| [Dub letní](Krytosemenne/Dvoudlozne/Bukovite/Dub/DubLetni/_PARAMETRY.md) | *Quercus robur* | Bukovité | `strom` | `drevo` | `Listnac` |
+| [Jabloň domácí](Krytosemenne/Dvoudlozne/Ruzovite/Jablon/JablonDomaci/_PARAMETRY.md) | *Malus domestica* | Růžovité | `strom`, `ovoce` | `plody` (`drevo` při kácení) | — |
+| [Brukev zelná](Krytosemenne/Dvoudlozne/Brukvovite/Brukev/BrukevZelna/_PARAMETRY.md) | *Brassica oleracea* | Brukvovité | `zelenina` | zatím `plody` (otázka) | — |
+| [Len setý](Krytosemenne/Dvoudlozne/Lnovite/Len/LenSety/_PARAMETRY.md) | *Linum usitatissimum* | Lnovité | `technicka` | `vlakna` | — |
+| [Pšenice setá](Krytosemenne/Jednodlozne/Lipnicovite/Psenice/PseniceSeta/_PARAMETRY.md) | *Triticum aestivum* | Lipnicovité | `obilovina` | `zrno` | — |
+| [Smrk ztepilý](Nahosemenne/Jehlicnany/Borovicovite/Smrk/SmrkZtepily/_PARAMETRY.md) | *Picea abies* | Borovicovité | `strom` | `drevo` | `Jehlicnan` |
+
+Keře (`Ker`) a květiny (`Kvetiny`) z C# zatím nemají taxon — chybí příklad čeledi (např. meruzalkovité u rybízu). Doplní se stejně, značka zůstane `ker` / `kvetina`.
+
+## Identifikace této úrovně
+
+| Parametr | Typ | Jednotka | Hodnota | Význam |
+|---|---|---|---|---|
+| `Id` | string | — | `rostliny` | Říše. |
+| `Nazev` | string | — | Rostliny | — |
+| `NazevLatinsky` | string | — | Plantae | — |
+
+## Parametry definice (dědí každý druh, dokud je nepřepíše)
 
 | Parametr | Typ | Jednotka | Rozsah / výchozí | Význam |
 |---|---|---|---|---|
-| `Druh` / `Id` | enum / string | — | v kódu enum `DruhVegetace` | Identifikátor druhu. Existující hodnoty: `Listnac = 1`, `Jehlicnan = 2`, `Ker = 3`, `Kvetiny = 4`. Nové druhy dostanou nové id. |
-| `Podskupina` | enum | — | viz tabulka výše | Zařazení do podskupiny. V kódu zatím není, vyplývá z druhu. |
-| `PolomerKmeneM` (základ) | float | m | viz podskupiny | Vodorovný poloměr kmene / kolize **před** měřítkem. V `Rostlina.PolomerKmeneM` je už po měřítku: základ × `Meritko`. |
-| Produkty | seznam | — | — | Co druh dává při sklizni / kácení: `Id` produktu, výnos podle `Faze`, nářadí. |
+| `Id` | string | — | `snake_case` | U konkrétního taxonu (druh: `dub_letni`). |
+| `KonceptCs` | enum? | — | `DruhVegetace` nebo prázdné | Vazba na C# typ konceptu, pokud existuje. |
+| `UzitkovaKategorie` | seznam značek | — | `strom`, `ker`, `zelenina`, `ovoce`, `obilovina`, `bylina`, `kvetina`, `technicka` | Herní užití, **ne** umístění ve stromu složek. Typicky se nastaví až u rodu nebo druhu. |
+| `Odruda` | string? | — | prázdné | Kultivar pod druhem (např. hlávkové zelí u brukve zelné). Není složka. |
+| `PolomerKmeneM` (základ) | float | m | nastaví rod/druh | Vodorovný poloměr kmene / kolize **před** měřítkem. V `Rostlina.PolomerKmeneM` je už po měřítku: základ × `Meritko`. |
+| Produkty | seznam vazeb | — | viz [Produkty](Produkty/_PARAMETRY.md) | Co druh dává při sklizni / kácení. |
 | Mesh | odkaz | — | MultiMesh na druh | Zobrazení, ne herní data. V konceptu jeden draw call na druh. |
 
 Časy růstu mezi fázemi v kódu **nejsou** — fáze se losuje při rozmístění a dál se nemění.
 
 ## Parametry instance (`Rostlina`)
 
+Platí pro vysazený **druh**.
+
 | Parametr | Typ | Jednotka | Rozsah / výchozí | Význam |
 |---|---|---|---|---|
-| `Druh` | `DruhVegetace` | — | viz výše | Druh. |
+| `Druh` | odkaz na taxon / v kódu `DruhVegetace` | — | — | V datech odkaz na taxonomický druh; v současném C# enum. |
 | `X`, `Y`, `Z` | float | m | na ploše `ITeren` | Pozice. `Y` je výška povrchu (`teren.VyskaV(x, z)`), v Godotu nahoru. |
 | `Meritko` | float | — | podle fáze, viz níže | Velikost instance. |
 | `YawRad` | float | rad | 0 … 2π | Natočení kolem svislé osy. |
@@ -56,20 +78,33 @@ Každá podskupina má vlastní `_PARAMETRY.md`: parametry navíc nad společný
 | `Mlady` | 20 % (`u < 0,28`) | 0,60–0,80 |
 | `Dospely` | 72 % | 0,90–1,20; solitérní dospělý strom 1,05–1,30 |
 
-Keř po výpočtu fáze ještě násobí měřítko 0,85–1,15. Květiny mají měřítko 0,70–1,20 bez tabulky stromu.
+Keř po výpočtu fáze ještě násobí měřítko 0,85–1,15. Květiny mají měřítko 0,70–1,20 bez tabulky stromu. To jsou přepisy podle značky `ker` / `kvetina`, ne podle čeledi.
 
-## Společné parametry rozmístění (`ParametryVegetace`)
+## Parametry rozmístění (`ParametryVegetace`)
 
-Čísla platí na **celou plochu**, ne na buňku.
+Čísla platí na **celou plochu**, ne na buňku. Společná pole patří říši; další pole patří **užitkové značce**, ne čeledi.
 
-| Parametr | Typ | Jednotka | Výchozí v kódu | Význam |
-|---|---|---|---|---|
-| `Seed` | int | — | 1 | Seed deterministického `VegetaceRng` (splitmix32). |
-| `OkrajM` | float | m | 4 | Pás od hrany plochy, kam se rostliny nedávají. |
+| Parametr | Typ | Jednotka | Výchozí v kódu | Význam | Značka |
+|---|---|---|---|---|---|
+| `Seed` | int | — | 1 | Seed deterministického `VegetaceRng` (splitmix32). | všechny |
+| `OkrajM` | float | m | 4 | Pás od hrany plochy, kam se rostliny nedávají. | všechny |
+| `MinVzdalenostStromM` | float | m | 6,5 | Minimální vzdálenost mezi stromy. | `strom` |
+| `ShlukuListnac` | int | — | 8 | Počet shluků listnáčů na ploše. | `strom` + C# `Listnac` |
+| `ShlukuJehlicnan` | int | — | 6 | Počet shluků jehličnanů. | `strom` + C# `Jehlicnan` |
+| `PolomerShlukuM` | float | m | 16 | Poloměr shluku stromů. Středy aspoň 1,6 × tohoto poloměru od sebe. | `strom` |
+| `StromuVeShlukuOd`, `StromuVeShlukuDo` | int | — | 6–12 | Počet stromů v jednom shluku (včetně). | `strom` |
+| `SoliteruListnac` | int | — | 10 | Solitéry listnáčů mimo shluky. | `strom` + `Listnac` |
+| `SoliteruJehlicnan` | int | — | 8 | Solitéry jehličnanů. | `strom` + `Jehlicnan` |
+| `MinVzdalenostKerM` | float | m | 2,4 | Minimální vzdálenost mezi keři. Keře se nesázejí přes kmeny (0,7 × tato vzdálenost). | `ker` |
+| `Keru` | int | — | 280 | Cílový počet keřů na ploše. | `ker` |
+| `MinVzdalenostKvetM` | float | m | 1,1 | Minimální vzdálenost mezi trsy. | `kvetina` |
+| `Kvetin` | int | — | 520 | Cílový počet trsů na ploše. | `kvetina` |
+| `SklukuKvetin` | int | — | 18 | Počet středů shluků. Název je z kódu včetně překlepu (chybí „h“ ve „Shluku“). | `kvetina` |
+| `PolomerKvetinovehoSklukuM` | float | m | 8 | Poloměr shluku květin. | `kvetina` |
 
-Další pole (`MinVzdalenostStromM`, počty shluků, `Keru`, `Kvetin`, …) patří podskupinám, i když dnes leží v jedné třídě `ParametryVegetace`.
+Zelenina, obiloviny a technické rostliny se typicky sejou na záhon / pole (ne ze seedu jako les). Parametry pole zatím nejsou v kódu.
 
-## Vazby skupiny
+## Vazby říše
 
 - → [Prostredi](../Prostredi/_PARAMETRY.md): umístění na `ITeren`.
 - → [Produkty](Produkty/_PARAMETRY.md): výnos při sklizni / kácení.
@@ -80,8 +115,10 @@ Další pole (`MinVzdalenostStromM`, počty shluků, `Keru`, `Kvetin`, …) pat�
 
 ## Otevřené otázky
 
-1. Mají ovocné stromy patřit do podskupiny Ovoce, do Stromů, nebo do Stromů s produktem `plody`?
-2. Mají se fáze časem měnit (růst ve hře), nebo zůstat losované při výsadbě, jak je to teď?
-3. Nové druhy jako další hodnoty `DruhVegetace`, nebo obecný datový `Id` mimo enum?
-4. Úhly v datech v radiánech (`YawRad`), nebo ve stupních?
-5. Je tráva rostlina (bylina), nebo jen barva / materiál prostředí?
+1. Mají se fáze růstu ve hře měnit v čase, nebo zůstat losované při výsadbě, jak je to teď?
+2. Nové druhy jako datové `Id` taxonu, a `DruhVegetace` jen jako hrubý typ / fallback?
+3. Úhly v datech v radiánech (`YawRad`), nebo ve stupních?
+4. Je tráva druh (bylina, lipnicovité), nebo jen barva / materiál prostředí?
+5. Stačí obecné produkty, nebo je dělit podle druhu? Má zelenina vlastní produkt, nebo spadne pod `plody`?
+6. Jaké čeledi doplnit pro `ker` a `kvetina`?
+7. Odrůda jako pole u druhu, nebo později další úroveň pod druhem?

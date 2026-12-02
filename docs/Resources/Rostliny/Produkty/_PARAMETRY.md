@@ -1,6 +1,8 @@
 # Produkty rostlin
 
-Stav: **návrh**. Produkty vznikají sklizní nebo kácením rostlin. **Nejsou** položkami skupiny [Suroviny](../../Suroviny/_PARAMETRY.md).
+Stav: **návrh**. Produkty vznikají sklizní nebo kácením **druhu** rostliny. **Nejsou** položkami skupiny [Suroviny](../../Suroviny/_PARAMETRY.md) a nejsou taxony.
+
+Výchozí produkt může nastavit čeleď nebo rod; druh ho dědí, nebo přepíše. Zdroj je vždy taxonomický druh, ne užitková značka (značka jen napovídá, co čekat: `strom` → typicky `drevo`).
 
 ## Parametry definice produktu
 
@@ -11,12 +13,12 @@ Stav: **návrh**. Produkty vznikají sklizní nebo kácením rostlin. **Nejsou**
 | `JednotkaMnozstvi` | enum | — | návrh: `kus`, `kg` | Jak se počítá v inventáři a v receptu. |
 | `Skladovatelne` | bool | — | ano | Zda vydrží ve skladu (trvanlivost plodů není rozhodnutá). |
 | `Palivo` | bool | — | jen `drevo` v první sadě | Zda se dá spálit. |
-| `ZdrojDruh` | seznam | — | `DruhVegetace` nebo Id druhu | Z které rostliny produkt padá. |
+| `ZdrojDruh` | seznam taxonů | — | id druhu, nebo výchozí z čeledi/rodu | Z kterého druhu produkt padá. |
 | `FazeMin` | `FazeRustu` | — | typicky `Dospely` | Od které fáze dává plný výnos. Sazenice typicky ne. |
 
 ## Vazby (společné)
 
-- ← podskupina rostlin (výnos, fáze).
+- ← taxonomický druh (výnos, fáze); čeleď/rod může dát výchozí hodnotu.
 - ← [Nářadí](../../Naradi/_PARAMETRY.md): nástroj sklizně / kácení.
 - → [Budovy](../../Budovy/_PARAMETRY.md): recept stavby nebo zpracování.
 - → [Postava](../../Postava/_PARAMETRY.md) / [NPC](../../NPC/_PARAMETRY.md): inventář, jídlo, práce.
@@ -24,15 +26,15 @@ Stav: **návrh**. Produkty vznikají sklizní nebo kácením rostlin. **Nejsou**
 
 ## Položky první sady
 
-| Id | Název | Soubor | Hlavní zdroj |
+| Id | Název | Soubor | Příklad zdroje |
 |---|---|---|---|
-| `drevo` | dřevo | [drevo.md](drevo.md) | Stromy (`Listnac`, `Jehlicnan`) |
-| `plody` | plody | [plody.md](plody.md) | Ovoce, část keřů |
-| `zrno` | zrno | [zrno.md](zrno.md) | Obiloviny |
-| `vlakna` | vlákna | [vlakna.md](vlakna.md) | Technické rostliny (len, konopí) |
+| `drevo` | dřevo | [drevo.md](drevo.md) | [dub letní](../Krytosemenne/Dvoudlozne/Bukovite/Dub/DubLetni/_PARAMETRY.md), [smrk ztepilý](../Nahosemenne/Jehlicnany/Borovicovite/Smrk/SmrkZtepily/_PARAMETRY.md) |
+| `plody` | plody | [plody.md](plody.md) | [jabloň domácí](../Krytosemenne/Dvoudlozne/Ruzovite/Jablon/JablonDomaci/_PARAMETRY.md) |
+| `zrno` | zrno | [zrno.md](zrno.md) | [pšenice setá](../Krytosemenne/Jednodlozne/Lipnicovite/Psenice/PseniceSeta/_PARAMETRY.md) |
+| `vlakna` | vlákna | [vlakna.md](vlakna.md) | [len setý](../Krytosemenne/Dvoudlozne/Lnovite/Len/LenSety/_PARAMETRY.md) |
 
 ## Otevřené otázky
 
-1. Stačí čtyři obecné produkty, nebo dělit dřevo podle druhu (`drevo` z `Listnac` vs `Jehlicnan`), plody podle ovoce, vlákna na len a konopí?
-2. Má zelenina vlastní produkt, nebo spadne pod `plody`?
+1. Stačí čtyři obecné produkty, nebo dělit dřevo podle druhu, plody podle ovoce, vlákna na len a konopí?
+2. Má zelenina (brukev zelná) vlastní produkt, nebo spadne pod `plody`?
 3. Trvanlivost jídla (`plody`, `zrno`) v první verzi?
