@@ -12,7 +12,7 @@ Hráči se mají **specializovat**. Vyšší specializace odemyká **lepší rec
 
 Výchozí výsledek (kvalita i výtěžnost) je u **všeho** z **poměru** použitých [dovedností](Postava/Dovednosti_PARAMETRY.md) (může jich být víc) a [kvality nářadí](Naradi/_PARAMETRY.md). Volitelně vstupuje i kvalita materiálu. **Herní skóre** je **volitelná minihra**: bez ní platí ten default; úspěch v ní může výsledek **nad default zvednout**. Návrh: bonus nad potenciál, nástroj pořád zastropuje (jak přesně, je otevřené). Vzorec je v [Spolecne/Kvalita_PARAMETRY.md](Spolecne/Kvalita_PARAMETRY.md).
 
-**Nářadí je potřebná součást výroby a kraftění** (Jan t1165). Recept vyžaduje typ nástroje a minimální kvalitu; bez toho se výroba neprovede. **Nástroj výsledek zastropuje:** vysoká dovednost a podprůměrný nástroj dají **nejvýš průměrnou** kvalitu. Nestačí umět, je potřeba i odpovídající nářadí. Naopak dobrý nástroj bez dovednosti špičkový výsledek taky neudělá.
+**Nářadí je potřebná součást výroby a kraftění** (Jan t1165). Recept vyžaduje typ nástroje a minimální kvalitu; bez toho se výroba neprovede. **Některé činnosti jdou dělat `rukou`**, ale výsledek je **hodně mizerný**: `ruka` je nejnižší stupeň nářadí s velmi nízkým stropem a jen u receptů, které ji povolí (t1168). **Nástroj výsledek zastropuje:** vysoká dovednost a podprůměrný nástroj dají **nejvýš průměrnou** kvalitu. Nestačí umět, je potřeba i odpovídající nářadí.
 
 **Jedna postava se nemůže naučit všechny dovednosti** — musí si vybrat. Limit jsou **body přiřazované do dovedností**. Fond se počítá z [atributů](Postava/Atributy_PARAMETRY.md) a úrovně postavy: na 1. úrovni **5 × atribut**, na každé sudé úrovni **+ atribut** (Jan t1162). Který atribut do vzorce vstupuje a další detaily **doplnit později**. Zapomínání a přerozdělení bodů (respec) zůstávají otevřené.
 
@@ -85,11 +85,13 @@ Parametry rozmístění z `ParametryVegetace` (`MinVzdalenostStromM`, `Keru`, �
 
 U živočichů je analogická značka `Role` (`npc`, `hospodarske`, `lovne`, `hrozba`). Skupiny [NPC](NPC/_PARAMETRY.md) a [Nestvůry](Nestvury/_PARAMETRY.md) popisují herní chování a vážou se na druh v [Živočichové](Zivocichove/_PARAMETRY.md).
 
-### Výživa, pěstování, kvalita, části, živá bytost (sdílené bloky)
+### Výživa, pěstování, chov, kvalita, části, živá bytost (sdílené bloky)
 
 Jedlé položky používají [Spolecne/Vyziva_PARAMETRY.md](Spolecne/Vyziva_PARAMETRY.md). Kanonická energie je **kJ na 100 g jedlé části**.
 
 Pěstované rostliny (a u stromů lesnická podmnožina polí) používají [Spolecne/Pestovani_PARAMETRY.md](Spolecne/Pestovani_PARAMETRY.md): zemina, spon, výnos, semena, doba růstu, podnebí, teploty a další.
+
+Hospodářská zvířata používají [Spolecne/Chov_PARAMETRY.md](Spolecne/Chov_PARAMETRY.md): krmivo, prostor, ustájení, rozmnožování, produkce, péče (jako pěstování u rostlin).
 
 **Kvalita** je důležitý parametr skoro u všeho. Schéma, vznik, šíření a účinky jsou v [Spolecne/Kvalita_PARAMETRY.md](Spolecne/Kvalita_PARAMETRY.md). Skupiny ho dědí.
 
@@ -116,7 +118,7 @@ Vazba je odkaz `Skupina.Id` nebo cesta taxonu (čeleď / rod / druh). Typické s
 | Od | K | Přes / pravidlo |
 |---|---|---|
 | [Dovednosti](Postava/Dovednosti_PARAMETRY.md) | výtěžnost %, identifikace [částí](Spolecne/Casti_PARAMETRY.md), odemčené [recepty](Vyrobky/_PARAMETRY.md), kvalita | úroveň z přidělených bodů; bez dovednosti nízká šance a neurčitý kus |
-| [Nářadí](Naradi/_PARAMETRY.md) typ + `KvalitaMin` | podmínka receptu | bez požadovaného nástroje výroba neproběhne |
+| [Nářadí](Naradi/_PARAMETRY.md) typ + `KvalitaMin` | podmínka receptu | bez požadovaného nástroje výroba neproběhne; některé recepty povolují `ruku` s velmi nízkým stropem |
 | [Nářadí](Naradi/_PARAMETRY.md) `.Kvalita` | strop výsledku | `KvalitaVysledek = min(potencial, stropNastroje)` |
 | Herní skóre (volitelná minihra) | bonus nad default dovednost × nářadí | bez minihry platí default; návrh: nástroj strop drží |
 | Kvalita vstupu (volitelně) | default / potenciál | materiál / organismus / ingredience (např. kyčle vs. `maso_neurcite`) |
@@ -126,6 +128,7 @@ Vazba je odkaz `Skupina.Id` nebo cesta taxonu (čeleď / rod / druh). Typické s
 | [Kvalita](Spolecne/Kvalita_PARAMETRY.md) / vzácnost | [Obchod](Obchod/_PARAMETRY.md) | cena zboží a služeb |
 | [Atributy](Postava/Atributy_PARAMETRY.md) a úroveň postavy | fond bodů dovedností | 1. úroveň: 5 × atribut; každá sudá: + atribut |
 | [Živá bytost](Spolecne/ZivaBytost_PARAMETRY.md) | [Postava](Postava/_PARAMETRY.md), [NPC](NPC/_PARAMETRY.md), [Živočichové](Zivocichove/_PARAMETRY.md), [Nestvůry](Nestvury/_PARAMETRY.md) | hlad, povaha, vlohy, zručnost, statečnost, vlastnosti |
+| [Chov](Spolecne/Chov_PARAMETRY.md) | hospodářští [Živočichové](Zivocichove/_PARAMETRY.md); ustájení → [Budovy](Budovy/_PARAMETRY.md) | krmivo, prostor, rozmnožování, produkce, péče |
 | Fond bodů dovedností | trh | nikdo neobsáhne všechno → směna výrobků, nástrojů a služeb |
 
 Jednotlivé `_PARAMETRY.md` vazby rozvádějí.
@@ -155,7 +158,7 @@ Jednotlivé `_PARAMETRY.md` vazby rozvádějí.
 - **Suroviny** se berou z terénu nebo vodního tělesa (později i z povrchových objektů). Nesměšovat s dřevem a vlákny. Analogická nerostná hierarchie je jen návrh, viz Suroviny.
 - **Nářadí** je potřebné k těžbě, sklizni i **výrobě / kraftění**. Recept chce typ a minimální kvalitu; kvalita kusu zastropuje výsledek.
 - **Budovy** mají účel, části s materiálem (suroviny a produkty rostlin), kapacitu osob, kvalitu ze stavitele × nářadí × materiálu, vybavení a obyvatele. Některé dál vyrábějí nebo skladují. Výstavba chce dovednost a nářadí.
-- **Živočichové** jsou taxonomie (stejné dědění jako rostliny) plus herní parametry druhu (typ masa, ochočení, výskyt, zdroje, …) a blok [živé bytosti](Spolecne/ZivaBytost_PARAMETRY.md) (povaha dříve jako temperament). **NPC** a **nestvůry** jsou role (`Role`) na druhu a tentýž blok dědí.
+- **Živočichové** jsou taxonomie (stejné dědění jako rostliny) plus herní parametry druhu (typ masa, ochočení, výskyt, zdroje, …), blok [živé bytosti](Spolecne/ZivaBytost_PARAMETRY.md) (povaha dříve jako temperament) a u hospodářských [Chov](Spolecne/Chov_PARAMETRY.md). **NPC** a **nestvůry** jsou role (`Role`) na druhu a blok živé bytosti dědí.
 - **Postava** nese inventář a dědí tutéž živou bytost (hlad, povaha, vlohy, …).
 - **Vybavení** se navléká nebo nese v slotech postavy (a později NPC).
 - **Zbraně** se vážou na druhy se značkou `hrozba` / skupinu Nestvůry (poškození, dosah). Dokud není rozhodnutý rozsah boje, je to jen místo v tabulce.
