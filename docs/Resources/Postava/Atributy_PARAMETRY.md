@@ -7,7 +7,7 @@ Stav: **kostra**. Inspirace [Dračí doupě](../ZDROJE.md) (pět vlastností); h
 | Atribut | `Id` | Význam (jedním řádkem) |
 |---|---|---|
 | Síla | `sila` | Tělesná síla, těžká práce, nosnost. |
-| Obratnost | `obratnost` | Pohyb, přesnost, jemná práce. |
+| Obratnost | `obratnost` | Pohyb, přesnost, jemná práce. **Návrh:** z ní se odvozuje `Zrucnost` živé bytosti (otevřené, viz [ZivaBytost](../Spolecne/ZivaBytost_PARAMETRY.md)). |
 | Odolnost | `odolnost` | Výdrž, odolávání zátěži a nepohodě. |
 | Inteligence | `inteligence` | Učení, znalosti, složitější postupy. |
 | Charisma | `charisma` | Jednání s lidmi, smlouvání, služby. |
@@ -31,6 +31,7 @@ Příklad (atribut 3): 1. úroveň → 15 bodů; 2. → 18; 4. → 21.
 
 - ← [Postava](_PARAMETRY.md): nese atributy a `UrovenPostavy`.
 - → [Dovednosti](Dovednosti_PARAMETRY.md): fond bodů k přiřazení.
+- → [Živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): návrh — `Zrucnost` z obratnosti (otevřené).
 - Stejný blok může platit i pro [NPC](../NPC/_PARAMETRY.md).
 
 ## Doplnit později
@@ -39,3 +40,4 @@ Příklad (atribut 3): 1. úroveň → 15 bodů; 2. → 18; 4. → 21.
 2. Rozsah hodnot a případné opravy.
 3. Jak postava získává úroveň a jak rostou atributy.
 4. Mapování atributů na skupiny dovedností; jeden fond, nebo oddělené.
+5. Přesný převod obratnost → `Zrucnost` (návrh: odvozeno, není rozhodnutí).

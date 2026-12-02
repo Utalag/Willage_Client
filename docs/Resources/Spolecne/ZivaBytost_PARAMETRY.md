@@ -14,7 +14,7 @@ Stupnice, přesné účinky a úplný seznam vlastností **doplnit později**.
 | Další potřeby | zástupný seznam | — | žízeň, spánek, únava, … | Zatím jen místo; detaily doplnit později. |
 | `Povaha` | enum / text | — | klidná, plašší, agresivní, … | Základní temperament bytosti. |
 | `Vlohy` | seznam | — | — | Nadání k činnostem nebo atributům. Vazba na [Dovednosti](../Postava/Dovednosti_PARAMETRY.md) a [Atributy](../Postava/Atributy_PARAMETRY.md) (např. snazší růst dovednosti, sklon k atributu). |
-| `Zrucnost` | stupeň / číslo? | — | — | Šikovnost při práci rukama a jemných úkonech. |
+| `Zrucnost` | stupeň / číslo? | — | návrh: odvozeno z [Obratnosti](../Postava/Atributy_PARAMETRY.md) | Šikovnost při práci rukama a jemných úkonech. **Návrh (t1169):** odvozuje se z atributu obratnost; není to rozhodnutí, otázka zůstává otevřená. |
 | `Statecnost` | stupeň / číslo? | — | — | Jak bytost snáší strach, boj a hrozbu. |
 | `Vlastnosti` | seznam znaků | — | kladné i záporné | Pojmenované rysy s herním účinkem, viz níže. |
 
@@ -41,13 +41,13 @@ Povaha je celkový temperament, vlastnosti jsou jednotlivé rysy. Totéž nepsat
 ## Vazby
 
 - → [Výživa](Vyziva_PARAMETRY.md): jídlo snižuje `Hlad`.
-- → [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Atributy](../Postava/Atributy_PARAMETRY.md): `Vlohy`, případně `Zrucnost`.
+- → [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Atributy](../Postava/Atributy_PARAMETRY.md): `Vlohy`; `Zrucnost` návrhově z obratnosti.
 - → [Zivocichove](../Zivocichove/_PARAMETRY.md): výchozí povaha a potřeby druhu; ochočení může brát povahu a vlastnosti.
 - → [Postava](../Postava/_PARAMETRY.md), [NPC](../NPC/_PARAMETRY.md), [Nestvury](../Nestvury/_PARAMETRY.md): instance bytosti.
 
 ## Otevřené otázky
 
 1. Stupnice hladu, zručnosti a statečnosti (slova, nebo číslo)?
-2. Je `Zrucnost` samostatná, nebo se odvozuje z atributu obratnost?
+2. `Zrucnost`: **návrh (t1169) — odvozeno z Obratnosti**, ale zůstává otevřené (přesný převod, zda jde přepsat vlohou / vlastností).
 3. Které další potřeby vedle hladu opravdu budou (žízeň, spánek, …)?
 4. Mají zvířata vlohy jen jako typ druhu, nebo i jedinec?
