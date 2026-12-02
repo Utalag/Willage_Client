@@ -51,3 +51,21 @@ Zástupný řez (ne divočina zvlášť). Divočina bývá typicky sušší — 
 ## Části (návrh)
 
 Bez řeznictví: `maso_neurcite`. Mistr: porce, sádlo, kůže, kosti, vnitřnosti.
+
+## Chov
+
+Schéma: [Chov](../../../../../../Spolecne/Chov_PARAMETRY.md). Platí pro **domácí formu**; divočák ve volnosti blok typicky nemá.
+
+| Parametr | Hodnota (přibližně, domácí forma) |
+|---|---|
+| `Krmivo` | zbytky, `zrno`, případně pastva; všežravec; voda |
+| `SpotrebaKrmiva` | výchozí EFSA pro prase na výkrm (60 kg): **2,20 kg sušiny/den** [33] — řád spotřeby, ne hmotnost dospělého vesnického prasete |
+| `Ustajeni` | chlív, vazba na budovy |
+| `ProstorNaKusM2` | legislativní minimum EU: nad 110 kg **1,00 m²**/ks; prasnice 2,25 m²; kanec 6 m² [35]. Vesnický chlív může být volnější. |
+| `BrezostDny` | okolo 115 dní; vrh často 4–6 selat [30] |
+| `DnyDoDospelosti` | řádově 8–12 měsíců (návrh podle chovatelského řádu; u divočáka jinak, viz druh) |
+| `ProdukceMasa` | jednorázově při porážce (ne denní užitek) |
+| `Podnebi` | mírný pás; kance a selata chránit před mrazem přístřeškem (volný popis) |
+| `Pece` | krmení, napájení, čistota chléva |
+| `ZdraviNemoci` | zástupně: paraziti, červenka, mor prasat — bez mechaniky |
+

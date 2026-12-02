@@ -60,3 +60,21 @@ Položka USDA má přidaný vitamin D — jako hrubý zástup mléka skotu, ne j
 ## Části (návrh)
 
 Viz [Casti](../../../../../../Spolecne/Casti_PARAMETRY.md) a [řezník](../../../../../../Postava/Dovednosti_PARAMETRY.md#příklad-řezník). Bez řeznictví: `maso_neurcite`. Mistr: kyčle, plec, žebra, vnitřnosti, kůže, kosti, tuk; mléko a rohy zvlášť jako zdroje.
+
+## Chov
+
+Schéma: [Chov](../../../../../../Spolecne/Chov_PARAMETRY.md). Zdroje: [ZDROJE](../../../../../../ZDROJE.md).
+
+| Parametr | Hodnota (přibližně) |
+|---|---|
+| `Krmivo` | pastva, seno, případně jádro (`zrno`); voda |
+| `SpotrebaKrmiva` | výchozí v posouzení krmiv: dojnice **20 kg sušiny/den** (650 kg živé hmotnosti) [33] — ne vesnická dávka, jen řád |
+| `Ustajeni` | stáj / výběh, vazba na [Budovy](../../../../../../Budovy/_PARAMETRY.md) (`chlev` / stáj) |
+| `ProstorNaKusM2` | konkrétní m² bez obecné směrnice neuvádím |
+| `BrezostDny` | řádově 9 měsíců (asi 280 dní) |
+| `DnyDoDospelosti` | první otelení typicky okolo 2 let — běžný chovatelský řád, bez plemene |
+| `ProdukceMleka` | průměr v ČR kolem 1989/1994 řádově **4000 kg/krávu/rok**; širší střední Evropa tehdy cca 2000–5000 kg [36]. Ne dnešní vysokoužitkový strop. Denní průměr z toho hrubě ~10 l v laktaci (dopočet, ne samostatný zdroj). |
+| `Podnebi` | mírný pás; s přístřeškem snáší zimu |
+| `Pece` | krmení, napájení, dojení, podestýlka / hnůj |
+| `ZdraviNemoci` | zástupně: zánět vemene, paraziti, kulhání — bez mechaniky |
+

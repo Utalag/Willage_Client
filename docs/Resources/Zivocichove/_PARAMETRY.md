@@ -2,7 +2,7 @@
 
 Úroveň: **říše**. Stejné dědění jako u [Rostlin](../Rostliny/_PARAMETRY.md) (pravidlo v [../README.md](../README.md)): nižší taxon uvádí jen identitu, nové parametry a výslovné přepisy. Víc parametrů, než se nakonec použije, je záměr.
 
-Jedlé části používají [Výživu](../Spolecne/Vyziva_PARAMETRY.md), kvalita [Kvalitu](../Spolecne/Kvalita_PARAMETRY.md), podčásti [Části](../Spolecne/Casti_PARAMETRY.md) (řezník, alchymista). Druh i jedinec dědí blok [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md) (hlad, povaha, vlohy, zručnost, statečnost, vlastnosti).
+Jedlé části používají [Výživu](../Spolecne/Vyziva_PARAMETRY.md), kvalita [Kvalitu](../Spolecne/Kvalita_PARAMETRY.md), podčásti [Části](../Spolecne/Casti_PARAMETRY.md) (řezník, alchymista). Druh i jedinec dědí blok [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md) (hlad, povaha, vlohy, zručnost, statečnost, vlastnosti). Hospodářská zvířata navíc [Chov](../Spolecne/Chov_PARAMETRY.md) (jako pěstování u rostlin).
 
 ## Identifikace
 
@@ -77,11 +77,12 @@ Kvalita sklizně / chovu / bourání: default z dovednost × nářadí (nůž, �
 - Hospodářská zvířata nemají vlastní kořenovou skupinu: jsou druhy zde se značkou `hospodarske`.
 - [Části](../Spolecne/Casti_PARAMETRY.md), [Výrobky](../Vyrobky/_PARAMETRY.md), [Nářadí](../Naradi/_PARAMETRY.md) (`nuz`), [Prostredi](../Prostredi/_PARAMETRY.md), [Obchod](../Obchod/_PARAMETRY.md).
 - [Živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): hlad, povaha, vlohy; typ druhu může nastavit výchozí, jedinec doplní vlastnosti.
+- [Chov](../Spolecne/Chov_PARAMETRY.md): hospodářské druhy (krmivo, ustájení, produkce).
 
 ## Otevřené otázky
 
 1. Stačí značky `Role`, nebo mají hospodářská zvířata vlastní herní skupinu?
 2. Je hráčova [postava](../Postava/_PARAMETRY.md) také druh *Homo sapiens*?
-3. Oddělený blok **chovu** (jako pěstování u rostlin), nebo stačí parametry zde?
+3. **Rozhodnuto (t1168):** chov je samostatný blok, jako pěstování u rostlin — [Chov](../Spolecne/Chov_PARAMETRY.md). Otevřené: je to i samostatná dovednost?
 4. Stupnice ochočení, nebezpečnosti a inteligence — nechat slovní, nebo čísla?
 5. *Sus scrofa*: jeden druh s domácí a divokou formou (jak je to tu), nebo dva záznamy?
