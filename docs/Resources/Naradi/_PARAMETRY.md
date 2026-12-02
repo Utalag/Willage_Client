@@ -28,6 +28,7 @@ Vedle materiálu má **každý kus** svou `Kvalita`.
 
 | Stupeň (návrh navenek) | Význam pro strop výsledku |
 |---|---|
+| `ruka` (nejnižší stupeň) | strop **velmi nízko** — výsledek je hodně mizerný (Jan t1168) |
 | podprůměrná / špatná | strop pod průměrem nebo na něm |
 | průměrná | strop ≈ průměr |
 | vysoká | dovolí nadprůměr, pokud stačí dovednost |
@@ -35,7 +36,7 @@ Vedle materiálu má **každý kus** svou `Kvalita`.
 
 Číselná škála je otázka u kvality. Opotřebení snižuje `Kvalita`, a tím i strop. Recept může vedle typu chtít i `KvalitaMin` — pod ní se kraft nepodaří, i kdyby typ seděl.
 
-`ruka` je nouzový „nástroj“ s nízkým stropem. Jestli stačí u některých jednoduchých receptů, nebo výroba vždy chce pojmenovaný typ, je otázka. Pravidlo je, že výroba bez požadovaného nářadí nejde.
+**`ruka` je nejnižší stupeň nářadí** (třída / typ nouzového nástroje). Některé činnosti a recepty ji **povolují**, výsledek je ale **hodně mizerný** (velmi nízký strop kvality i výtěžnosti). Jiné recepty `ruku` nepovolí — chtějí pojmenovaný typ (kladivo, sekera, …) a bez něj se výroba neprovede. Které recepty ruku připouštějí, se uvede u receptu.
 
 ## Které dovednosti nástroj obsluhuje (návrh)
 
@@ -53,7 +54,7 @@ Příklady (ne rozhodnutí): `sekera` → `drevorubectvi` (případně stavitels
 
 ## Příklad (návrh, ne rozhodnutí)
 
-`sekera` z kamene nebo lepší kácí strom a dává `drevo`. Výroba železné sekery v dílně chce kladivo (typ) alespoň průměrné kvality; výslednou sekeru zastropuje kvalita toho kladiva (a dovednost kováře).
+`sekera` z kamene nebo lepší kácí strom a dává `drevo`. Trhat trávu nebo lámat větve jde i `rukou`, ale kus bude mizerný. Výroba železné sekery v dílně `ruku` nepovolí — chce kladivo (typ) alespoň průměrné kvality; výslednou sekeru zastropuje kvalita toho kladiva (a dovednost kováře).
 
 ## Otevřené otázky
 
@@ -61,5 +62,5 @@ Příklady (ne rozhodnutí): `sekera` → `drevorubectvi` (případně stavitels
 2. Může být nářadí zároveň zbraní, nebo jsou to vždy dvě položky?
 3. Opotřebení a oprava: ano / ne, a kde se opravuje?
 4. Je materiál (`kamen` … `ocel`) totéž co strop kvality, nebo dvě osy (z čeho je vs. jak je udělaný)?
-5. Stačí u některých receptů `ruka`, nebo je pojmenovaný typ vždy povinný?
+5. **Rozhodnuto (t1168):** některé činnosti jdou `rukou`, výsledek je hodně mizerný; `ruka` je nejnižší stupeň s velmi nízkým stropem a jen u receptů, které ji povolí. Otevřené: konkrétní seznam takových receptů / činností.
 6. Je `KvalitaMin` u receptu tvrdá podmínka, nebo jen varování?

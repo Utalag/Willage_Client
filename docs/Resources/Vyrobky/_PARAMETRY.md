@@ -14,7 +14,7 @@ Recept je odemčený **úrovní dovednosti** a často i **typem vstupu**: určen
 | `Dovednost` | vazba | — | např. `alchymie`, `vareni` | Která dovednost recept odemyká. |
 | `UrovenMin` | int | — | 0 = umí ho skoro každý (pořád s nízkou kvalitou) | Minimální úroveň dovednosti k odemčení. Lepší recepty = vyšší práh. |
 | `Vstupy` | seznam | — | část organismu, surovina, produkt, `voda`, … | Ingredience + množství. Některé recepty berou jen určenou část (`kycle`), ne `maso_neurcite`. |
-| `Nastroje` | seznam | — | typ + `KvalitaMin` | Povinné nářadí receptu. Chybí-li typ nebo je kus pod `KvalitaMin`, výroba neproběhne. Kvalita kusu je strop výsledku. |
+| `Nastroje` | seznam | — | typ + `KvalitaMin`, nebo `ruka` | Povinné nářadí. Některé recepty povolují `ruku` (nejnižší stupeň, velmi nízký strop — výsledek mizerný). Jiné chtějí pojmenovaný typ; bez něj výroba neproběhne. Kvalita kusu je strop. |
 | `Budova` | vazba? | — | alchymistická dílna, kuchyně | Volitelně. |
 | `Vystup` | vazba | — | vyráběná položka | — |
 | `Efekty` | seznam | — | léčení, posílení, … | Herní účinek výrobku; může záviset na kvalitě. |
@@ -46,3 +46,4 @@ Jídlo zatím nemá vlastní podsložku; až přibude, postaví se stejně jako 
 1. Jsou lektvary a nápoje dvě skupiny, nebo nápoj je typ lektvaru?
 2. Jde recept „uhodnout“ bez odemčení (s velkým rizikem), nebo je zamčený natvrdo?
 3. Smí kuchař do lepšího receptu dosadit neurčitý kus s trestem ke kvalitě, nebo je vstup tvrdá podmínka?
+4. Které konkrétní recepty a činnosti povolují `ruku`?
