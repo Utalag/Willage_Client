@@ -2,6 +2,8 @@
 
 Stav: **kostra**. V konceptu rovné plochy zatím není pohyb postavy (má přijít po ploše a vegetaci). Výška 1,75 m = 7 hj je rozhodnutí z prototypu ostrova (E89, 2026-11-19).
 
+Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výsledek práce je *f*(dovednosti, kvalita nářadí, herní skóre činnosti, volitelně kvalita vstupu); nástroj výsledek zastropuje.
+
 ## Parametry (návrh)
 
 | Parametr | Typ | Jednotka | Rozsah / výchozí | Význam |
@@ -18,6 +20,8 @@ Stav: **kostra**. V konceptu rovné plochy zatím není pohyb postavy (má přij
 - → [Prostredi](../Prostredi/_PARAMETRY.md): pohyb po terénu, později kamera.
 - → [Naradi](../Naradi/_PARAMETRY.md), [Vybaveni](../Vybaveni/_PARAMETRY.md), [Zbrane](../Zbrane/_PARAMETRY.md): vybavené sloty.
 - → [Suroviny](../Suroviny/_PARAMETRY.md) a [produkty rostlin](../Rostliny/Produkty/_PARAMETRY.md): obsah inventáře.
+- → [Dovednosti](Dovednosti_PARAMETRY.md): specializace, recepty, výtěžnost.
+- → [Obchod](../Obchod/_PARAMETRY.md): prodej výrobků, nástrojů a služeb.
 - → [Budovy](../Budovy/_PARAMETRY.md): stavba, výroba, sklad.
 
 ## Příklad (návrh, ne rozhodnutí)

@@ -2,6 +2,8 @@
 
 Stav: **podrobný návrh první sady**, čeká na Jana.
 
+Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výsledek práce je *f*(dovednosti, kvalita nářadí, herní skóre činnosti, volitelně kvalita vstupu); nástroj výsledek zastropuje.
+
 Tato skupina obsahuje **jen nerostné a anorganické** suroviny: kámen, hlínu, jíl, písek, rudy, vodu a později další položky z katalogu těžby. **Dřevo, plody, zrno a vlákna sem nepatří** — jsou to [produkty rostlin](../Rostliny/Produkty/_PARAMETRY.md).
 
 Identifikátory, které už existují ve `tezba-studie/data/horniny_tezba_navrh.json`, se přebírají beze změny. Katalog hornin a výnosy buněk zůstávají ve studii těžby; tady jde o herní předmět (co hráč nese, skládá a dává do receptu).

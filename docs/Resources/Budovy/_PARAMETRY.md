@@ -2,6 +2,8 @@
 
 Stav: **kostra**. V konceptu rovné plochy stavby ještě nejsou. Půdorys v metrech je rozhodnutí z objektové vrstvy (`docs/sjednoceni`, 1.12). Seznam pecí a dílen ze studie těžby (`tezba-studie/navrhy/zarizeni.md`) sem patří jako pozdější katalog, ne jako první sada.
 
+Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výsledek práce je *f*(dovednosti, kvalita nářadí, herní skóre činnosti, volitelně kvalita vstupu); nástroj výsledek zastropuje.
+
 ## Parametry definice (návrh)
 
 | Parametr | Typ | Jednotka | Rozsah / výchozí | Význam |
