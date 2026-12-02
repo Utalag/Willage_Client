@@ -46,7 +46,7 @@ Stavba se skládá z částí. Každá má svůj materiál (vazba na [Suroviny](
 
 U každé části (návrh): `Material`, množství, `Kvalita` (z materiálu a práce), případně podíl na `Zatepleni` a `Odolnost`.
 
-Zda se staví **po částech**, nebo z plánu hotového typu, je otevřená otázka.
+Způsob stavby **není rozhodnutý** (Jan t1168). Obě varianty zůstávají ve hře jako možnosti, viz otevřené otázky.
 
 ## Vazby
 
@@ -56,7 +56,7 @@ Zda se staví **po částech**, nebo z plánu hotového typu, je otevřená otá
 - ↔ [Vybaveni](../Vybaveni/_PARAMETRY.md): seznam vybavení v budově; výroba vybavení.
 - ↔ [Postava](../Postava/_PARAMETRY.md) / [NPC](../NPC/_PARAMETRY.md): obyvatelé, stavba, práce.
 - → [Výrobky](../Vyrobky/_PARAMETRY.md): dílna jako místo receptu.
-- → [Zivocichove](../Zivocichove/_PARAMETRY.md): chlév / kurník jako místo chovu (návrh).
+- → [Zivocichove](../Zivocichove/_PARAMETRY.md) / [Chov](../Spolecne/Chov_PARAMETRY.md): chlév / kurník jako ustájení.
 - → [Prostredi](../Prostredi/_PARAMETRY.md): kotva na terénu.
 
 ## Příklad (návrh, ne rozhodnutí)
@@ -66,7 +66,9 @@ Malý dům: účel `bydleni` + trochu `sklad`, kapacita pár osob, zdi a podlaha
 ## Otevřené otázky
 
 1. První sada budov: jen sklad a přístřešek, nebo hned dílna, dům a pec?
-2. Stavět po částech, nebo z plánu (hotový typ)?
+2. **Způsob stavby — nerozhodnuto (t1168).** Dvě varianty (můžou i vedle sebe, není to teď volba jedné):
+   - **Volné stavění** (po částech): hráč skládá základy, zdi, střechu, podlahu, dveře a okna postupně; každá část má svůj materiál a kvalitu.
+   - **Plán** (hotový typ): vybere typ budovy (dům, sklad, …), splatí recept a dobu výstavby, vznikne celek.
 3. Cesty jako podskupina budov, nebo zvlášť?
 4. Převzít identifikátory zařízení ze studie těžby (`milir`, `pec_hrncirska`, …) beze změny?
 5. Jednotka doby výstavby (dny, body práce) a kdo smí stavět ve víc lidech.
