@@ -12,7 +12,7 @@ Hráči se mají **specializovat**. Vyšší specializace odemyká **lepší rec
 
 Výchozí výsledek (kvalita i výtěžnost) je u **všeho** z **poměru** použitých [dovedností](Postava/Dovednosti_PARAMETRY.md) (může jich být víc) a [kvality nářadí](Naradi/_PARAMETRY.md). Volitelně vstupuje i kvalita materiálu. **Herní skóre** je **volitelná minihra**: bez ní platí ten default; úspěch v ní může výsledek **nad default zvednout**. Návrh: bonus nad potenciál, nástroj pořád zastropuje (jak přesně, je otevřené). Vzorec je v [Spolecne/Kvalita_PARAMETRY.md](Spolecne/Kvalita_PARAMETRY.md).
 
-**Nástroj výsledek zastropuje.** Vysoká dovednost a podprůměrný nebo špatný nástroj dají **nejvýš průměrnou** kvalitu. Nestačí umět, je potřeba i odpovídající nářadí. Naopak dobrý nástroj bez dovednosti špičkový výsledek taky neudělá.
+**Nářadí je potřebná součást výroby a kraftění** (Jan t1165). Recept vyžaduje typ nástroje a minimální kvalitu; bez toho se výroba neprovede. **Nástroj výsledek zastropuje:** vysoká dovednost a podprůměrný nástroj dají **nejvýš průměrnou** kvalitu. Nestačí umět, je potřeba i odpovídající nářadí. Naopak dobrý nástroj bez dovednosti špičkový výsledek taky neudělá.
 
 **Jedna postava se nemůže naučit všechny dovednosti** — musí si vybrat. Limit jsou **body přiřazované do dovedností**. Fond se počítá z [atributů](Postava/Atributy_PARAMETRY.md) a úrovně postavy: na 1. úrovni **5 × atribut**, na každé sudé úrovni **+ atribut** (Jan t1162). Který atribut do vzorce vstupuje a další detaily **doplnit později**. Zapomínání a přerozdělení bodů (respec) zůstávají otevřené.
 
@@ -105,7 +105,7 @@ Zdroje čísel: [ZDROJE.md](ZDROJE.md).
 
 V každé herní skupině a na každé úrovni taxonu je právě jeden sjednocující soubor **`_PARAMETRY.md`**. Vypisuje parametry (název, typ, jednotka, rozsah nebo výchozí hodnota, význam) a vazby. U taxonu jen to, co úroveň přidává nebo přepisuje.
 
-Konkrétní druhy a položky jsou zatím u **Rostlin** (příklady čeledí mírné Evropy) a **Surovin**. [Živočichové](Zivocichove/_PARAMETRY.md) jsou kostra hierarchie. Ostatní skupiny zůstávají kostrou herních rolí. Příklad v kostře je vždy označený jako *příklad / návrh*, není to rozhodnutí.
+Konkrétní druhy a položky jsou u **Rostlin** a **Živočichů** (příklady mírné Evropy / vesnice) a u **Surovin**. Ostatní skupiny zůstávají kostrou herních rolí. Příklad v kostře je vždy označený jako *příklad / návrh*, není to rozhodnutí.
 
 ### Vazby
 
@@ -114,6 +114,7 @@ Vazba je odkaz `Skupina.Id` nebo cesta taxonu (čeleď / rod / druh). Typické s
 | Od | K | Přes / pravidlo |
 |---|---|---|
 | [Dovednosti](Postava/Dovednosti_PARAMETRY.md) | výtěžnost %, identifikace [částí](Spolecne/Casti_PARAMETRY.md), odemčené [recepty](Vyrobky/_PARAMETRY.md), kvalita | úroveň z přidělených bodů; bez dovednosti nízká šance a neurčitý kus |
+| [Nářadí](Naradi/_PARAMETRY.md) typ + `KvalitaMin` | podmínka receptu | bez požadovaného nástroje výroba neproběhne |
 | [Nářadí](Naradi/_PARAMETRY.md) `.Kvalita` | strop výsledku | `KvalitaVysledek = min(potencial, stropNastroje)` |
 | Herní skóre (volitelná minihra) | bonus nad default dovednost × nářadí | bez minihry platí default; návrh: nástroj strop drží |
 | Kvalita vstupu (volitelně) | default / potenciál | materiál / organismus / ingredience (např. kyčle vs. `maso_neurcite`) |
@@ -132,12 +133,12 @@ Jednotlivé `_PARAMETRY.md` vazby rozvádějí.
 |---|---|---|
 | [Suroviny](Suroviny/_PARAMETRY.md) | jen nerostné a anorganické suroviny (kámen, hlína, jíl, písek, rudy, voda, …) | podrobné, první na řadě |
 | [Rostliny](Rostliny/_PARAMETRY.md) | říše rostlin: taxonomie + produkty (dřevo, plody, zrno, vlákna) | podrobné, taxonomie |
-| [Zivocichove](Zivocichove/_PARAMETRY.md) | říše živočichů: taxonomie; NPC a nestvůry se sem vážou | kostra taxonomie |
+| [Zivocichove](Zivocichove/_PARAMETRY.md) | říše živočichů: taxonomie + chov / lov (ochočení, zdroje, výskyt, …); NPC a nestvůry se sem vážou | taxonomie, příklady druhů |
 | [Prostredi](Prostredi/_PARAMETRY.md) | terén, kamera, světlo, později den a noc, voda ve světě, počasí | kostra |
 | [Postava](Postava/_PARAMETRY.md) | pohyb, inventář, nosnost | kostra |
-| [Naradi](Naradi/_PARAMETRY.md) | nástroje k těžbě, sklizni a stavbě | kostra |
+| [Naradi](Naradi/_PARAMETRY.md) | nástroje; povinná součást výroby (typ + min. kvalita, strop výsledku) | návrh |
 | [Vybaveni](Vybaveni/_PARAMETRY.md) | oblečení, batoh, nošené předměty mimo zbraně a nářadí | kostra |
-| [Budovy](Budovy/_PARAMETRY.md) | stavby, dílny, sklady, recepty | kostra |
+| [Budovy](Budovy/_PARAMETRY.md) | stavby (účel, části a materiál, kapacita, kvalita, obyvatelé, …) | návrh |
 | [NPC](NPC/_PARAMETRY.md) | herní role vesničanů (práce, potřeby), ne taxonomie | kostra |
 | [Nestvury](Nestvury/_PARAMETRY.md) | herní role hrozby / lovu, ne taxonomie | kostra |
 | [Zbrane](Zbrane/_PARAMETRY.md) | zbraně a vztah k nestvůrám | kostra |
@@ -149,9 +150,9 @@ Jednotlivé `_PARAMETRY.md` vazby rozvádějí.
 - **Prostředí** nese terén, na který se staví rostliny a budovy. Voda ve světě (tok, studna, hladina) je zdroj suroviny `voda`.
 - **Rostliny** rostou na terénu jako druhy v taxonomii. Sklizeň dává **produkty rostlin** (dřevo, plody, zrno, vlákna), ne položky skupiny Suroviny.
 - **Suroviny** se berou z terénu nebo vodního tělesa (později i z povrchových objektů). Nesměšovat s dřevem a vlákny. Analogická nerostná hierarchie je jen návrh, viz Suroviny.
-- **Nářadí** určuje, čím jde surovina nebo druh rostliny získat (sekera → dřevo, motyka → záhon, krumpáč → kámen a rudy).
-- **Budovy** spotřebovávají suroviny a produkty rostlin podle receptu; některé budovy suroviny a produkty dále zpracovávají nebo skladují. NPC mají v budovách práci.
-- **Živočichové** jsou taxonomie. **NPC** a **nestvůry** jsou role (`Role`) na druhu živočicha, plus herní parametry (práce, životy), které do čeledi nepatří.
+- **Nářadí** je potřebné k těžbě, sklizni i **výrobě / kraftění**. Recept chce typ a minimální kvalitu; kvalita kusu zastropuje výsledek.
+- **Budovy** mají účel, části s materiálem (suroviny a produkty rostlin), kapacitu osob, kvalitu ze stavitele × nářadí × materiálu, vybavení a obyvatele. Některé dál vyrábějí nebo skladují. Výstavba chce dovednost a nářadí.
+- **Živočichové** jsou taxonomie (stejné dědění jako rostliny) plus herní parametry druhu (typ masa, ochočení, výskyt, zdroje, temperament, …). **NPC** a **nestvůry** jsou role (`Role`) na druhu, plus chování, které do čeledi nepatří.
 - **Postava** nese inventář (suroviny, produkty, nářadí, vybavení, zbraně).
 - **Vybavení** se navléká nebo nese v slotech postavy (a později NPC).
 - **Zbraně** se vážou na druhy se značkou `hrozba` / skupinu Nestvůry (poškození, dosah). Dokud není rozhodnutý rozsah boje, je to jen místo v tabulce.
