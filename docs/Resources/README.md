@@ -6,6 +6,20 @@ Aktuální herní koncept (větev `koncept-hra-vegetace`, geologie odložená): 
 
 Rostliny a živočichové se člení **podobně jako v biologii** (druhy, čeledi, …), zjednodušeně na úrovně, které hře k něčemu jsou. Herní užití (strom, zelenina, NPC, nestvůra) je značka, ne složka.
 
+## Základní pravidlo: specializace × nástroj
+
+Hráči se mají **specializovat**. Vyšší specializace odemyká **lepší recepty** a vyšší **výtěžnost**.
+
+Výsledek (kvalita i výtěžnost) je u **všeho** funkce použitých [dovedností](Postava/Dovednosti_PARAMETRY.md) (může jich být víc), [kvality nářadí](Naradi/_PARAMETRY.md) a **herního skóre** činnosti (návrh: výkon v této akci, např. minihra, 0–100 — přesný význam je otevřená otázka). Volitelně vstupuje i kvalita materiálu. Návrh vzorce je v [Spolecne/Kvalita_PARAMETRY.md](Spolecne/Kvalita_PARAMETRY.md).
+
+**Nástroj výsledek zastropuje.** Vysoká dovednost a podprůměrný nebo špatný nástroj dají **nejvýš průměrnou** kvalitu. Nestačí umět, je potřeba i odpovídající nářadí. Naopak dobrý nástroj bez dovednosti špičkový výsledek taky neudělá.
+
+**Jedna postava se nemůže naučit všechny dovednosti** — musí si vybrat. Návrh limitu (není rozhodnutí): **body dovedností** (omezený počet bodů k rozdělení) a/nebo **maximum specializací** (strop počtu skupin, ve kterých jde do hloubky). Zda se nepoužívaná dovednost zapomíná, je otevřená otázka.
+
+To otevírá **trh**: výrobky, nástroje a **služby** specialistů. Viz [Obchod](Obchod/_PARAMETRY.md). Je to zjednodušený realismus — nikdo ve skutečnosti taky neumí všechno stejně dobře.
+
+Specializace umí organismus **rozdělit dál**. Příklad: **alchymista** u rostlin a živočichů vidí a získává části (kořen, list, květ, semeno, kůra, žláza, krev, kosti, …), které ostatní jako samostatné ingredience nevidí. Model: seznam `Casti` u druhu; vlastnosti části (účinné látky / efekty, toxicita, kvalita) jsou viditelné a získatelné jen s příslušnou dovedností. Viz [Spolecne/Casti_PARAMETRY.md](Spolecne/Casti_PARAMETRY.md). Z částí se vaří [výrobky](Vyrobky/_PARAMETRY.md) (lektvary, nápoje, …); recept odemyká úroveň dovednosti.
+
 ## Konvence
 
 ### Jednotky
@@ -24,7 +38,7 @@ Rostliny a živočichové se člení **podobně jako v biologii** (druhy, čeled
 
 ### Definice jako data
 
-Každá položka je definice (u organismů **druh**) oddělená od instance ve světě. Stejný přístup jako u `Rostlina` (data) a MultiMesh (zobrazení). Nové položky se přidávají daty, ne novým kódem. Instance ve světě je vždy druh (případně odrůda), nikdy čeleď ani rod.
+Každá položka je definice (u organismů **druh**) oddělená od instance ve světě. Stejný přístup jako u `Rostlina` (data) a MultiMesh (zobrazení). Nové položky se přidávají daty, ne novým kódem. Instance ve světě je vždy **druh** — nejnižší úroveň taxonu. Odrůdy (kultivary) neřešíme, je to zjednodušené. Nikdy se ve světě nestaví čeleď ani rod.
 
 ### Taxonomie rostlin a živočichů
 
@@ -44,7 +58,7 @@ Ve složkách používáme úrovně, které nesou společné herní parametry:
 | rod | např. dub, pšenice | později | ano |
 | druh | např. dub letní, pšenice setá | později | ano (složka s `_PARAMETRY.md`) |
 
-Řád jako složku vynecháváme, protože u první sady nepřidává vlastní herní parametry. Když se ukáže, že je potřeba, složka se doplní. Odrůda (např. zelí jako kultivar brukve zelné) není taxon ve stromu; je to volitelné pole u druhu.
+Řád jako složku vynecháváme, protože u první sady nepřidává vlastní herní parametry. Když se ukáže, že je potřeba, složka se doplní. Odrůdy se nezavádějí (ani jako pole): brukev zelná je druh, ne „odrůda zelí“.
 
 Názvy složek jsou bez diakritiky (`Bukovite`, `DubLetni`). Nadpis souboru nese české i latinské jméno.
 
@@ -69,9 +83,21 @@ Parametry rozmístění z `ParametryVegetace` (`MinVzdalenostStromM`, `Keru`, �
 
 U živočichů je analogická značka `Role` (`npc`, `hospodarske`, `lovne`, `hrozba`). Skupiny [NPC](NPC/_PARAMETRY.md) a [Nestvůry](Nestvury/_PARAMETRY.md) popisují herní chování a vážou se na druh v [Živočichové](Zivocichove/_PARAMETRY.md).
 
-### Výživa (sdílený blok)
+### Výživa, pěstování, kvalita, části (sdílené bloky)
 
-Jedlé položky (produkty rostlin, později i potraviny živočichů) používají společné schéma v [Spolecne/Vyziva_PARAMETRY.md](Spolecne/Vyziva_PARAMETRY.md). Kanonická energie je **kJ na 100 g jedlé části**. Zdroje čísel: [ZDROJE.md](ZDROJE.md).
+Jedlé položky používají [Spolecne/Vyziva_PARAMETRY.md](Spolecne/Vyziva_PARAMETRY.md). Kanonická energie je **kJ na 100 g jedlé části**.
+
+Pěstované rostliny (a u stromů lesnická podmnožina polí) používají [Spolecne/Pestovani_PARAMETRY.md](Spolecne/Pestovani_PARAMETRY.md): zemina, spon, výnos, semena, doba růstu, podnebí, teploty a další.
+
+**Kvalita** je důležitý parametr skoro u všeho. Schéma, vznik, šíření a účinky jsou v [Spolecne/Kvalita_PARAMETRY.md](Spolecne/Kvalita_PARAMETRY.md). Skupiny ho dědí.
+
+Dovednosti (předběžný náhled): [Postava/Dovednosti_PARAMETRY.md](Postava/Dovednosti_PARAMETRY.md). Platí i pro NPC. Jedna postava se nenaučí všechno (limit: body dovedností / max. specializací).
+
+Části organismu, které odhalí specializace: [Spolecne/Casti_PARAMETRY.md](Spolecne/Casti_PARAMETRY.md). Zpracované recepty: [Vyrobky](Vyrobky/_PARAMETRY.md) (lektvary, nápoje).
+
+Zdroje čísel: [ZDROJE.md](ZDROJE.md).
+
+**Víc parametrů, než se nakonec použije, je záměr.** Lepší je mít údaje připravené a později některé vypnout, než je doplňovat zpětně (Jan, t1155).
 
 ### Soubory
 
@@ -81,7 +107,21 @@ Konkrétní druhy a položky jsou zatím u **Rostlin** (příklady čeledí mír
 
 ### Vazby
 
-Vazba je odkaz `Skupina.Id` nebo cesta taxonu (čeleď / rod / druh). Typické směry jsou v tabulce skupin níže a v jednotlivých `_PARAMETRY.md`.
+Vazba je odkaz `Skupina.Id` nebo cesta taxonu (čeleď / rod / druh). Typické směry:
+
+| Od | K | Přes / pravidlo |
+|---|---|---|
+| [Dovednosti](Postava/Dovednosti_PARAMETRY.md) | kvalita, výtěžnost, odemčené [recepty](Vyrobky/_PARAMETRY.md), viditelné [části](Spolecne/Casti_PARAMETRY.md) | úroveň dovednosti; bez ní nízká šance |
+| [Nářadí](Naradi/_PARAMETRY.md) `.Kvalita` | strop výsledku | `KvalitaVysledek = min(potencial, stropNastroje)` |
+| Herní skóre činnosti | potenciál výsledku | výkon této akce (návrh 0–100) |
+| Kvalita vstupu (volitelně) | potenciál | materiál / organismus / ingredience |
+| Druh rostliny / živočicha | `Casti` | vlastnosti části (účinky, toxicita, kvalita) |
+| `Casti` | [Výrobky](Vyrobky/_PARAMETRY.md) | ingredience lektvarů, nápojů, …; jen kdo část umí získat |
+| Recept výrobku | `Dovednost.Uroven` | odemčení od prahu; lepší recepty výš |
+| [Kvalita](Spolecne/Kvalita_PARAMETRY.md) / vzácnost | [Obchod](Obchod/_PARAMETRY.md) | cena zboží a služeb |
+| Specializační limit | trh | nikdo neumí všechno → směna výrobků, nástrojů a služeb |
+
+Jednotlivé `_PARAMETRY.md` vazby rozvádějí.
 
 ## Skupiny
 
@@ -98,6 +138,8 @@ Vazba je odkaz `Skupina.Id` nebo cesta taxonu (čeleď / rod / druh). Typické s
 | [NPC](NPC/_PARAMETRY.md) | herní role vesničanů (práce, potřeby), ne taxonomie | kostra |
 | [Nestvury](Nestvury/_PARAMETRY.md) | herní role hrozby / lovu, ne taxonomie | kostra |
 | [Zbrane](Zbrane/_PARAMETRY.md) | zbraně a vztah k nestvůrám | kostra |
+| [Vyrobky](Vyrobky/_PARAMETRY.md) | zpracované recepty (lektvary, nápoje, …); odemčení dovedností | kostra |
+| [Obchod](Obchod/_PARAMETRY.md) | směna výrobků, nástrojů a služeb; cena z kvality a vzácnosti | kostra |
 
 ## Jak se skupiny vážou
 
@@ -110,6 +152,9 @@ Vazba je odkaz `Skupina.Id` nebo cesta taxonu (čeleď / rod / druh). Typické s
 - **Postava** nese inventář (suroviny, produkty, nářadí, vybavení, zbraně).
 - **Vybavení** se navléká nebo nese v slotech postavy (a později NPC).
 - **Zbraně** se vážou na druhy se značkou `hrozba` / skupinu Nestvůry (poškození, dosah). Dokud není rozhodnutý rozsah boje, je to jen místo v tabulce.
+- **Části** (`Casti`) jsou podčásti druhu rostliny nebo živočicha. Specialista (např. alchymista) je vidí a získává; bez dovednosti nejsou samostatnou ingrediencí.
+- **Výrobky** vznikají z receptu (lektvary, nápoje, …). Recept odemyká úroveň dovednosti; vstupy můžou být části, suroviny i produkty rostlin.
+- **Obchod** je směna výrobků, nástrojů, částí i **služeb**. Cena se odvíjí od kvality a vzácnosti. Drží pohromadě specializaci: jedna postava se nenaučí všechny dovednosti, proto vzniká trh.
 
 ## Co sem nepatří
 
@@ -125,3 +170,6 @@ Katalog hornin, výnosy buněk a výrobní jednotky studie těžby zůstávají 
 6. Cesty: podskupina budov, nebo vrstva prostředí (v `docs/sjednoceni` jsou stavby a cesty oddělené)?
 7. Mají mít řády vlastní složky, nebo stačí údaj u čeledi?
 8. Mají nerostné suroviny analogickou hierarchii (třída → skupina → minerál/hornina)? Návrh je v [Suroviny/_PARAMETRY.md](Suroviny/_PARAMETRY.md).
+9. Limit specializace: **body dovedností**, **maximum specializací**, nebo obojí? Zapomíná se nepoužívaná dovednost?
+10. Co přesně je herní skóre činnosti (minihra, ovládání, …) a jaký má rozsah?
+11. Vidí specialista části organismu už v terénu, nebo až při zpracování? Jsou lektvary a nápoje dvě skupiny?

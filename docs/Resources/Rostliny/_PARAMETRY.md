@@ -50,7 +50,6 @@ Keře (`Ker`) a květiny (`Kvetiny`) z C# zatím nemají taxon — chybí přík
 | `Id` | string | — | `snake_case` | U konkrétního taxonu (druh: `dub_letni`). |
 | `KonceptCs` | enum? | — | `DruhVegetace` nebo prázdné | Vazba na C# typ konceptu, pokud existuje. |
 | `UzitkovaKategorie` | seznam značek | — | `strom`, `ker`, `zelenina`, `ovoce`, `obilovina`, `bylina`, `kvetina`, `technicka` | Herní užití, **ne** umístění ve stromu složek. Typicky se nastaví až u rodu nebo druhu. |
-| `Odruda` | string? | — | prázdné | Kultivar pod druhem (např. hlávkové zelí u brukve zelné). Není složka. |
 | `PolomerKmeneM` (základ) | float | m | nastaví rod/druh | Vodorovný poloměr kmene / kolize **před** měřítkem. V `Rostlina.PolomerKmeneM` je už po měřítku: základ × `Meritko`. |
 | Produkty | seznam vazeb | — | viz [Produkty](Produkty/_PARAMETRY.md) | Co druh dává při sklizni / kácení. |
 | Mesh | odkaz | — | MultiMesh na druh | Zobrazení, ne herní data. V konceptu jeden draw call na druh. |
@@ -112,11 +111,18 @@ Zelenina, obiloviny a technické rostliny se typicky sejou na záhon / pole (ne 
 - → [Budovy](../Budovy/_PARAMETRY.md): zpracování produktů, skleník / stodola / milíř (návrh).
 - → [Postava](../Postava/_PARAMETRY.md) / [NPC](../NPC/_PARAMETRY.md): práce a inventář.
 - Záhon a zálivka: případně [Suroviny](../Suroviny/_PARAMETRY.md) `hlina`, `voda` — není rozhodnuto.
+- → [Části](../Spolecne/Casti_PARAMETRY.md): seznam `Casti` u druhu (kořen, list, květ, semeno, kůra, …). Specialista (např. alchymista) je vidí a získává; jdou do [výrobků](../Vyrobky/_PARAMETRY.md).
 
 
 ## Výživa
 
+Pěstování (zemina, spon, výnos, semena, růst, podnebí, teploty, …) je ve sdíleném bloku [Spolecne/Pestovani_PARAMETRY.md](../Spolecne/Pestovani_PARAMETRY.md); druh ho dědí a vyplňuje hodnoty. Stromy v lese používají podmnožinu (spon, výnos dřeva, podnebí). Víc parametrů, než se nakonec použije, je záměr.
+
+Kvalita druhu, sklizně i produktu dědí [Spolecne/Kvalita_PARAMETRY.md](../Spolecne/Kvalita_PARAMETRY.md) (půda a podmínky vůči optimu, péče, dovednost, nářadí).
+
 Jedlé části druhů (dužina, zrno, semeno, žalud, …) používají sdílený blok [Spolecne/Vyziva_PARAMETRY.md](../Spolecne/Vyziva_PARAMETRY.md): energie v **kJ na 100 g jedlé části**, volitelně bílkoviny / tuky / sacharidy, jed (látka, dávka ze zdroje, způsob — syrové/vařené/mletí/vyluhování může jedovatost změnit), herní efekty a trvanlivost. Čísla a citace jsou u příkladů druhů a v [ZDROJE.md](../ZDROJE.md). Nejedlé produkty (`drevo`, `vlakna`) blok nemají.
+
+Specializace dál dělí druh na `Casti` (kořen, list, květ, semeno, kůra, …): účinné látky / efekty, toxicita a kvalita části. Bez dovednosti část jako ingredience není vidět. Schéma: [Spolecne/Casti_PARAMETRY.md](../Spolecne/Casti_PARAMETRY.md).
 
 ## Otevřené otázky
 
@@ -126,4 +132,4 @@ Jedlé části druhů (dužina, zrno, semeno, žalud, …) používají sdílen�
 4. Je tráva druh (bylina, lipnicovité), nebo jen barva / materiál prostředí?
 5. Stačí obecné produkty, nebo je dělit podle druhu? Má zelenina vlastní produkt, nebo spadne pod `plody`?
 6. Jaké čeledi doplnit pro `ker` a `kvetina`?
-7. Odrůda jako pole u druhu, nebo později další úroveň pod druhem?
+7. Které parametry pěstování se ve hře opravdu použijí, a které zůstanou jen v datech?
