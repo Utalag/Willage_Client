@@ -2,7 +2,11 @@
 
 Stav: **předběžný náhled**, ne rozhodnutí. Čeká na Jana.
 
-**Základní pravidlo** (viz [../README.md](../README.md)): hráči se mají **specializovat**. **Jedna postava se nemůže naučit všechny dovednosti** — musí si vybrat (návrh limitu: **body dovedností** a/nebo **maximum specializací**). Vyšší specializace odemyká **lepší recepty** a vyšší **výtěžnost** a umí organismus **rozdělit na části** (alchymista vidí kořen, list, květ, semeno, kůru, žlázu, krev, kosti, …). Výsledek (kvalita i výtěžnost) je funkce dovedností, kvality nářadí a [herního skóre](../Spolecne/Kvalita_PARAMETRY.md) činnosti. Podprůměrný nástroj výsledek **zastropuje** na průměr — vysoká dovednost se špatným nástrojem nestačí. Proto vzniká [obchod](../Obchod/_PARAMETRY.md) s výrobky, nástroji i službami. Zjednodušený realismus.
+**Základní pravidlo** (viz [../README.md](../README.md)): hráči se mají **specializovat**. **Jedna postava se nemůže naučit všechny dovednosti** — musí si vybrat. Limit je **přiřazování bodů do dovedností**: postava má omezený počet bodů a rozděluje je mezi dovednosti (`BodyPridelene` → úroveň). Součet bodů nesmí překročit fond. Kolik bodů fond má a jak se získávají, ještě není rozhodnuté. Zapomínání a přerozdělení bodů (respec) zůstávají otevřené.
+
+Úroveň dovednosti řídí **výtěžnost (%)**, **míru identifikace částí** organismu a **přístup k navazujícím receptům**. Příklad: [řezník](#příklad-řezník) a [alchymista](../Spolecne/Casti_PARAMETRY.md).
+
+Výchozí výsledek (kvalita i množství) je z **poměru dovedností a nářadí**. [Herní skóre](../Spolecne/Kvalita_PARAMETRY.md) je **volitelná minihra**: bez ní platí ten default; úspěch v ní může výsledek nad default zvednout (návrh: bonus, nástroj pořád zastropuje). Podprůměrný nástroj výsledek **zastropuje** na průměr — vysoká dovednost se špatným nástrojem nestačí. Proto vzniká [obchod](../Obchod/_PARAMETRY.md) s výrobky, nástroji i službami. Zjednodušený realismus.
 
 Kdokoli může zkusit kteroukoli činnost **i bez dovednosti**, jen s velmi nízkou šancí na úspěch a typicky nízkým výnosem i kvalitou. Stejný seznam platí pro [postavu](_PARAMETRY.md) i [NPC](../NPC/_PARAMETRY.md).
 
@@ -10,11 +14,12 @@ Kdokoli může zkusit kteroukoli činnost **i bez dovednosti**, jen s velmi níz
 
 | Parametr | Typ | Jednotka | Rozsah / výchozí | Význam |
 |---|---|---|---|---|
-| `Id` | string | — | snake_case | Např. `pestovani`, `drevorubectvi`. |
-| `Uroven` | int? | — | od 0 (žádná) nahoru | Jak dobře to postava umí. Stupnice není rozhodnutá. Odemyká recepty od určité úrovně. |
-| `Zkusenosti` | číslo? | — | 0 | Postup k další úrovni. |
-| Růst | — | — | učením / používáním | Návrh: hlavně praxe, případně učitel NPC. Rychlost ani zapomínání nejsou rozhodnuté. |
-| `OdemceneRecepty` | seznam vazeb | — | podle `Uroven` | Lepší recepty ([Výrobky](../Vyrobky/_PARAMETRY.md): lektvary, nápoje, jídlo, nářadí, stavby) jen od dané úrovně. |
+| `Id` | string | — | snake_case | Např. `pestovani`, `drevorubectvi`, `reznictvi`. |
+| `BodyPridelene` | int | bod | 0 až fond | Body **přiřazené** do této dovednosti. Limit specializace je součet těchto bodů vůči fondu postavy. |
+| `Uroven` | int? | — | od 0 (žádná) nahoru | Jak dobře to postava umí; odvozená z přidělených bodů (přesný převod není rozhodnutý). Řídí výtěžnost, identifikaci částí a odemčení receptů. |
+| `Zkusenosti` | číslo? | — | 0 | Případný postup k dalším bodům / úrovni. Jak se body získávají, je otázka. |
+| Růst | — | — | učením / používáním | Návrh: hlavně praxe, případně učitel NPC. Rychlost, zapomínání a přerozdělení bodů nejsou rozhodnuté. |
+| `OdemceneRecepty` | seznam vazeb | — | podle `Uroven` | Lepší recepty ([Výrobky](../Vyrobky/_PARAMETRY.md): lektvary, nápoje, jídlo, nářadí, stavby) jen od dané úrovně. Identifikovaná část odemyká navazující recepty, neurčitý kus ne. |
 
 ## Skupiny činností (první náčrt)
 
@@ -27,7 +32,8 @@ Kdokoli může zkusit kteroukoli činnost **i bez dovednosti**, jen s velmi níz
 | Alchymie | oddělení částí organismu, lektvary | [části](../Spolecne/Casti_PARAMETRY.md) jako ingredience, [lektvary](../Vyrobky/Lektvary/_PARAMETRY.md) |
 | Řemesla | kování, tkaní, hrnčířství, tesařina | nářadí, vybavení, výrobky |
 | Stavitelství | stavba a oprava budov | kvalita stavby |
-| Lov | stopařství, lov zvěře | kořist |
+| Lov | stopařství, lov zvěře | kořist (ještě nebouraná) |
+| Řeznictví | bourání, identifikace porcí | výtěžnost; `maso_neurcite` nebo určené části (kyčle, plec, …) |
 | Boj | zacházení se zbraní | až bude boj |
 
 Seznam je záměrně hrubý. Poddovednosti zatím nezavádíme.
@@ -37,18 +43,30 @@ Seznam je záměrně hrubý. Poddovednosti zatím nezavádíme.
 Bez dovednosti není šance nula, ale strop i výtěžnost zůstanou nízko.
 
 ```
-uspech         ≈ f(dovednosti…, nastroj, SkoreCinnosti, podminky)   # základ > 0 i při úrovni 0
-potencial      ≈ f(dovednosti…, SkoreCinnosti, KvalitaVstupu, podminky)
-vytaznost      ≈ f(potencial, …)
-KvalitaVysledek = min(potencial, stropNastroje)
+default           = f(dovednosti…, naradi, KvalitaVstupu?)   # bez minihry; už z poměru dovednost × nářadí
+potencial         = default + bonus(SkoreCinnosti)         # jen když hráč minihrou jde; návrh
+vytaznost         = f(Uroven, …)                           # % z těla / rostliny; minihra může přihodit
+KvalitaVysledek   = min(potencial, stropNastroje)
 ```
 
-- `stropNastroje` z kvality použitého nářadí: podprůměrný nástroj → **nejvýš průměrná** kvalita, i při vysoké dovednosti a vysokém skóre.
-- Kvalitní výsledek chce **dovednost i nástroj** (a slušné herní skóre).
+- Bez minihry platí `default`. Minihra je volitelná a může výsledek **nad default zvednout**. Návrh: bonus přičtený k defaultu, **nástroj pořád zastropuje** (otevřené, viz [Kvalita](../Spolecne/Kvalita_PARAMETRY.md)).
+- `stropNastroje`: podprůměrný nástroj → **nejvýš průměrná** kvalita, i při vysoké dovednosti.
+- Kvalitní výsledek chce **dovednost i nástroj**.
 - V jedné akci může vstoupit **více dovedností** a **více nástrojů** (slučování je otázka).
-- Přesný vzorec a váhy: [Kvalita](../Spolecne/Kvalita_PARAMETRY.md).
-- Specializace **odhaluje části** druhu ([Casti](../Spolecne/Casti_PARAMETRY.md)) a **odemyká recepty** ([Vyrobky](../Vyrobky/_PARAMETRY.md)).
-- Limit: postava si musí vybrat; nikdo neobsáhne všechny skupiny ve špičce (trh).
+- **Úroveň dovednosti** obecně řídí: (1) výtěžnost v %, (2) jak jemně jsou části identifikované, (3) které navazující recepty jdou použít. Platí u řezníka, alchymisty i jinde.
+- Limit: body se přiřazují do dovedností, fond nestačí na všechno (trh).
+
+## Příklad: Řezník
+
+Dovednost `reznictvi`, vazba na [části živočicha](../Spolecne/Casti_PARAMETRY.md). Čísla výtěžnosti jsou **návrh**, ne balans.
+
+| Úroveň `reznictvi` | Výtěžnost (návrh) | Identifikace částí |
+|---|---|---|
+| 0 (bez dovednosti) | omezená (návrh: jen zlomek těla, např. ~30 %) | jen neurčitý kus `maso_neurcite` |
+| rostoucí | vyšší % | postupně určené porce |
+| mistr | **celé** tělo (návrh: ~100 % využitelné hmoty) | kyčle, plec, žebra, vnitřnosti, kůže, kosti, tuk — každá se svou kvalitou |
+
+V [vaření](../Vyrobky/_PARAMETRY.md) jde z určené porce (např. kyčle) udělat **lepší recept** než z `maso_neurcite`. Bez řeznictví kuchař dostane jen neurčitý kus, a tím i slabší sadu receptů — i kdyby uměl vařit výborně.
 
 ## Vazby
 
@@ -65,6 +83,7 @@ KvalitaVysledek = min(potencial, stropNastroje)
 1. Jedna dovednost na skupinu (pěstování), nebo hned jemnější (sázení / sklizeň)?
 2. Stupnice úrovně (0–5, 0–100, pojmenované stupně)?
 3. Jde bez správného nářadí vždy aspoň zkusit (`ruka`), nebo jsou činnosti s nástrojem jako podmínkou?
-4. Limit: **body dovedností**, **maximum specializací**, nebo obojí? Zapomíná se nepoužívaná dovednost? (Jedna postava se nemá naučit všechno — to je pravidlo, ne otázka; otázka je jen tvar limitu.)
+4. **Rozhodnuto (t1161):** limit jsou **body přiřazované do dovedností**. Otevřené zůstává: velikost fondu a jak se body získávají; **zapomínání** a **přerozdělení** (respec).
 5. Učí NPC postavu, nebo jen společná praxe?
-6. Je `alchymie` samostatná dovednost, nebo větev vaření / řemesla?
+6. Je `alchymie` samostatná dovednost, nebo větev vaření / řemesla? Je `reznictvi` oddělené od lovu?
+7. Konkrétní prahy úrovně a procenta výtěžnosti u řezníka (tabulka výše je jen náčrt).

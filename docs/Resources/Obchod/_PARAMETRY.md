@@ -19,7 +19,7 @@ Cena se odvíjí od [kvality](../Spolecne/Kvalita_PARAMETRY.md) a vzácnosti. M�
 
 - ← [Kvalita](../Spolecne/Kvalita_PARAMETRY.md): cena a slíbená úroveň služby.
 - ← [Suroviny](../Suroviny/_PARAMETRY.md), [produkty rostlin](../Rostliny/Produkty/_PARAMETRY.md), [Výrobky](../Vyrobky/_PARAMETRY.md), [části](../Spolecne/Casti_PARAMETRY.md), [Naradi](../Naradi/_PARAMETRY.md), [Vybaveni](../Vybaveni/_PARAMETRY.md): zboží.
-- ← [Dovednosti](../Postava/Dovednosti_PARAMETRY.md): služba specialisty; recepty, které umí jen vyšší úroveň. Limit specializací (body / maximum) je důvod, proč trh existuje.
+- ← [Dovednosti](../Postava/Dovednosti_PARAMETRY.md): služba specialisty (např. bourání na určené porce); recepty, které umí jen vyšší úroveň. Důvod trhu: body do dovedností nestačí na všechno.
 - ← [Postava](../Postava/_PARAMETRY.md) / [NPC](../NPC/_PARAMETRY.md): prodávající a kupující.
 
 ## Příklad (návrh, ne rozhodnutí)

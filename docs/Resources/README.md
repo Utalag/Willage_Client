@@ -10,15 +10,17 @@ Rostliny a živočichové se člení **podobně jako v biologii** (druhy, čeled
 
 Hráči se mají **specializovat**. Vyšší specializace odemyká **lepší recepty** a vyšší **výtěžnost**.
 
-Výsledek (kvalita i výtěžnost) je u **všeho** funkce použitých [dovedností](Postava/Dovednosti_PARAMETRY.md) (může jich být víc), [kvality nářadí](Naradi/_PARAMETRY.md) a **herního skóre** činnosti (návrh: výkon v této akci, např. minihra, 0–100 — přesný význam je otevřená otázka). Volitelně vstupuje i kvalita materiálu. Návrh vzorce je v [Spolecne/Kvalita_PARAMETRY.md](Spolecne/Kvalita_PARAMETRY.md).
+Výchozí výsledek (kvalita i výtěžnost) je u **všeho** z **poměru** použitých [dovedností](Postava/Dovednosti_PARAMETRY.md) (může jich být víc) a [kvality nářadí](Naradi/_PARAMETRY.md). Volitelně vstupuje i kvalita materiálu. **Herní skóre** je **volitelná minihra**: bez ní platí ten default; úspěch v ní může výsledek **nad default zvednout**. Návrh: bonus nad potenciál, nástroj pořád zastropuje (jak přesně, je otevřené). Vzorec je v [Spolecne/Kvalita_PARAMETRY.md](Spolecne/Kvalita_PARAMETRY.md).
 
 **Nástroj výsledek zastropuje.** Vysoká dovednost a podprůměrný nebo špatný nástroj dají **nejvýš průměrnou** kvalitu. Nestačí umět, je potřeba i odpovídající nářadí. Naopak dobrý nástroj bez dovednosti špičkový výsledek taky neudělá.
 
-**Jedna postava se nemůže naučit všechny dovednosti** — musí si vybrat. Návrh limitu (není rozhodnutí): **body dovedností** (omezený počet bodů k rozdělení) a/nebo **maximum specializací** (strop počtu skupin, ve kterých jde do hloubky). Zda se nepoužívaná dovednost zapomíná, je otevřená otázka.
+**Jedna postava se nemůže naučit všechny dovednosti** — musí si vybrat. Limit jsou **body přiřazované do dovedností** (omezený fond, Jan t1161). Velikost fondu a způsob získání bodů ještě nejsou rozhodnuté. Zapomínání a přerozdělení bodů (respec) zůstávají otevřené.
+
+Úroveň dovednosti obecně řídí **výtěžnost (%)**, **identifikaci částí** a **přístup k navazujícím receptům**.
 
 To otevírá **trh**: výrobky, nástroje a **služby** specialistů. Viz [Obchod](Obchod/_PARAMETRY.md). Je to zjednodušený realismus — nikdo ve skutečnosti taky neumí všechno stejně dobře.
 
-Specializace umí organismus **rozdělit dál**. Příklad: **alchymista** u rostlin a živočichů vidí a získává části (kořen, list, květ, semeno, kůra, žláza, krev, kosti, …), které ostatní jako samostatné ingredience nevidí. Model: seznam `Casti` u druhu; vlastnosti části (účinné látky / efekty, toxicita, kvalita) jsou viditelné a získatelné jen s příslušnou dovedností. Viz [Spolecne/Casti_PARAMETRY.md](Spolecne/Casti_PARAMETRY.md). Z částí se vaří [výrobky](Vyrobky/_PARAMETRY.md) (lektvary, nápoje, …); recept odemyká úroveň dovednosti.
+Specializace umí organismus **rozdělit dál**. Příklad: **alchymista** vidí kořen, list, květ, semeno, kůru, žlázu, krev, kosti, …. **Řezník** bez dovednosti dostane jen neurčitý kus `maso_neurcite` a omezené množství; mistr vytěží celé tělo a porce identifikuje (kyčle, plec, žebra, vnitřnosti, kůže, kosti, tuk). Z určené porce jde ve [vaření](Vyrobky/_PARAMETRY.md) udělat lepší recept než z neurčitého masa. Model: seznam `Casti` u druhu; vlastnosti části jsou viditelné a získatelné jen s příslušnou dovedností. Viz [Spolecne/Casti_PARAMETRY.md](Spolecne/Casti_PARAMETRY.md).
 
 ## Konvence
 
@@ -91,7 +93,7 @@ Pěstované rostliny (a u stromů lesnická podmnožina polí) používají [Spo
 
 **Kvalita** je důležitý parametr skoro u všeho. Schéma, vznik, šíření a účinky jsou v [Spolecne/Kvalita_PARAMETRY.md](Spolecne/Kvalita_PARAMETRY.md). Skupiny ho dědí.
 
-Dovednosti (předběžný náhled): [Postava/Dovednosti_PARAMETRY.md](Postava/Dovednosti_PARAMETRY.md). Platí i pro NPC. Jedna postava se nenaučí všechno (limit: body dovedností / max. specializací).
+Dovednosti (předběžný náhled): [Postava/Dovednosti_PARAMETRY.md](Postava/Dovednosti_PARAMETRY.md). Platí i pro NPC. Jedna postava se nenaučí všechno: do dovedností se **přiřazují body** z omezeného fondu.
 
 Části organismu, které odhalí specializace: [Spolecne/Casti_PARAMETRY.md](Spolecne/Casti_PARAMETRY.md). Zpracované recepty: [Vyrobky](Vyrobky/_PARAMETRY.md) (lektvary, nápoje).
 
@@ -111,15 +113,15 @@ Vazba je odkaz `Skupina.Id` nebo cesta taxonu (čeleď / rod / druh). Typické s
 
 | Od | K | Přes / pravidlo |
 |---|---|---|
-| [Dovednosti](Postava/Dovednosti_PARAMETRY.md) | kvalita, výtěžnost, odemčené [recepty](Vyrobky/_PARAMETRY.md), viditelné [části](Spolecne/Casti_PARAMETRY.md) | úroveň dovednosti; bez ní nízká šance |
+| [Dovednosti](Postava/Dovednosti_PARAMETRY.md) | výtěžnost %, identifikace [částí](Spolecne/Casti_PARAMETRY.md), odemčené [recepty](Vyrobky/_PARAMETRY.md), kvalita | úroveň z přidělených bodů; bez dovednosti nízká šance a neurčitý kus |
 | [Nářadí](Naradi/_PARAMETRY.md) `.Kvalita` | strop výsledku | `KvalitaVysledek = min(potencial, stropNastroje)` |
-| Herní skóre činnosti | potenciál výsledku | výkon této akce (návrh 0–100) |
-| Kvalita vstupu (volitelně) | potenciál | materiál / organismus / ingredience |
-| Druh rostliny / živočicha | `Casti` | vlastnosti části (účinky, toxicita, kvalita) |
-| `Casti` | [Výrobky](Vyrobky/_PARAMETRY.md) | ingredience lektvarů, nápojů, …; jen kdo část umí získat |
-| Recept výrobku | `Dovednost.Uroven` | odemčení od prahu; lepší recepty výš |
+| Herní skóre (volitelná minihra) | bonus nad default dovednost × nářadí | bez minihry platí default; návrh: nástroj strop drží |
+| Kvalita vstupu (volitelně) | default / potenciál | materiál / organismus / ingredience (např. kyčle vs. `maso_neurcite`) |
+| Druh rostliny / živočicha | `Casti` | vlastnosti části (účinky, toxicita, kvalita); identita podle dovednosti |
+| `Casti` | [Výrobky](Vyrobky/_PARAMETRY.md) | ingredience; určená část odemyká lepší recept než neurčitý kus |
+| Recept výrobku | `Dovednost.Uroven` + typ vstupu | odemčení od prahu; navazující vaření / alchymie podle identifikace |
 | [Kvalita](Spolecne/Kvalita_PARAMETRY.md) / vzácnost | [Obchod](Obchod/_PARAMETRY.md) | cena zboží a služeb |
-| Specializační limit | trh | nikdo neumí všechno → směna výrobků, nástrojů a služeb |
+| Fond bodů dovedností | trh | nikdo neobsáhne všechno → směna výrobků, nástrojů a služeb |
 
 Jednotlivé `_PARAMETRY.md` vazby rozvádějí.
 
@@ -152,9 +154,9 @@ Jednotlivé `_PARAMETRY.md` vazby rozvádějí.
 - **Postava** nese inventář (suroviny, produkty, nářadí, vybavení, zbraně).
 - **Vybavení** se navléká nebo nese v slotech postavy (a později NPC).
 - **Zbraně** se vážou na druhy se značkou `hrozba` / skupinu Nestvůry (poškození, dosah). Dokud není rozhodnutý rozsah boje, je to jen místo v tabulce.
-- **Části** (`Casti`) jsou podčásti druhu rostliny nebo živočicha. Specialista (např. alchymista) je vidí a získává; bez dovednosti nejsou samostatnou ingrediencí.
-- **Výrobky** vznikají z receptu (lektvary, nápoje, …). Recept odemyká úroveň dovednosti; vstupy můžou být části, suroviny i produkty rostlin.
-- **Obchod** je směna výrobků, nástrojů, částí i **služeb**. Cena se odvíjí od kvality a vzácnosti. Drží pohromadě specializaci: jedna postava se nenaučí všechny dovednosti, proto vzniká trh.
+- **Části** (`Casti`) jsou podčásti druhu rostliny nebo živočicha. Úroveň dovednosti určuje výtěžnost a jak jemně je část identifikovaná (řezník: `maso_neurcite` vs. kyčle / plec / …; alchymista: kůra, žláza, …). Bez dovednosti není určená část samostatnou ingrediencí.
+- **Výrobky** vznikají z receptu (lektvary, nápoje, jídlo, …). Recept odemyká úroveň dovednosti; určená část odemyká lepší navazující recept než neurčitý kus.
+- **Obchod** je směna výrobků, nástrojů, částí i **služeb**. Cena se odvíjí od kvality a vzácnosti. Drží pohromadě specializaci: body do dovedností nestačí na všechno, proto vzniká trh.
 
 ## Co sem nepatří
 
@@ -170,6 +172,6 @@ Katalog hornin, výnosy buněk a výrobní jednotky studie těžby zůstávají 
 6. Cesty: podskupina budov, nebo vrstva prostředí (v `docs/sjednoceni` jsou stavby a cesty oddělené)?
 7. Mají mít řády vlastní složky, nebo stačí údaj u čeledi?
 8. Mají nerostné suroviny analogickou hierarchii (třída → skupina → minerál/hornina)? Návrh je v [Suroviny/_PARAMETRY.md](Suroviny/_PARAMETRY.md).
-9. Limit specializace: **body dovedností**, **maximum specializací**, nebo obojí? Zapomíná se nepoužívaná dovednost?
-10. Co přesně je herní skóre činnosti (minihra, ovládání, …) a jaký má rozsah?
+9. **Rozhodnuto (t1161):** limit jsou body přiřazované do dovedností. Otevřené: velikost fondu, jak se body získávají, **zapomínání** a **přerozdělení** (respec).
+10. **Rozhodnuto (t1161):** herní skóre je volitelná minihra; bez ní platí default z dovednost × nářadí, úspěch může výsledek zvednout nad default. Otevřené: tvar bonusu, strop nástroje vs. minihra, riziko neúspěchu, rozsah, NPC — viz [Kvalita](Spolecne/Kvalita_PARAMETRY.md).
 11. Vidí specialista části organismu už v terénu, nebo až při zpracování? Jsou lektvary a nápoje dvě skupiny?
