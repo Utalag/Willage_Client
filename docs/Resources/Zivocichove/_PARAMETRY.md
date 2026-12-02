@@ -38,14 +38,14 @@ Nižší úroveň dědí a jen přidává nebo přepisuje.
 
 Jedlé produkty živočicha (maso, mléko, vejce) použijí stejný blok [Spolecne/Vyziva_PARAMETRY.md](../Spolecne/Vyziva_PARAMETRY.md) jako rostliny. Hodnoty se doplní, až budou druhy.
 
-Druh má seznam `Casti` (maso, kosti, krev, žláza, kůže, …). Alchymista (a další specializace) vidí a získává části, které ostatní jako ingredience nevidí. Schéma: [Spolecne/Casti_PARAMETRY.md](../Spolecne/Casti_PARAMETRY.md).
+Druh má seznam `Casti`. Úroveň dovednosti řídí výtěžnost, identifikaci a navazující recepty. Bez [řeznictví](../Postava/Dovednosti_PARAMETRY.md#příklad-řezník) vznikne jen neurčitý kus `maso_neurcite` a omezené množství; mistr vytěží celé tělo a identifikuje kyčle, plec, žebra, vnitřnosti, kůži, kosti, tuk (každá se svou kvalitou). Alchymista navíc vidí žlázu, krev, kosti jako ingredience lektvarů. Schéma a tabulka: [Spolecne/Casti_PARAMETRY.md](../Spolecne/Casti_PARAMETRY.md).
 
 ## Vazba na herní skupiny
 
 - [NPC](../NPC/_PARAMETRY.md) popisuje **roli** vesničana (práce, potřeby), ne čeleď. Druh (typicky člověk) žije v této taxonomii; `Role` obsahuje `npc`.
 - [Nestvury](../Nestvury/_PARAMETRY.md) popisuje **roli** hrozby nebo lovu (`hrozba`, `lovne`). Taxon (vlk, …) sem patří jako druh, až ho doplníme.
 - Hospodářská zvířata nemají vlastní kořenovou skupinu: jsou druhy zde se značkou `hospodarske`. To je návrh, viz otázky.
-- [Části](../Spolecne/Casti_PARAMETRY.md) a [Výrobky](../Vyrobky/_PARAMETRY.md): žláza, krev, kosti a další jako ingredience lektvarů / nápojů, jen s dovedností.
+- [Části](../Spolecne/Casti_PARAMETRY.md) a [Výrobky](../Vyrobky/_PARAMETRY.md): řeznictví (maso a porce → vaření) a alchymie (žláza, krev, kosti → lektvary), jen s dovedností.
 
 ## Otevřené otázky
 
@@ -53,4 +53,4 @@ Druh má seznam `Casti` (maso, kosti, krev, žláza, kůže, …). Alchymista (a
 2. Je hráčova [postava](../Postava/_PARAMETRY.md) také druh *Homo sapiens* v této říši, nebo jen herní ovládání?
 3. Jaké druhy mírné Evropy doplnit jako první příklady (slepice, kráva, vlk, …)?
 
-Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výsledek práce je *f*(dovednosti, kvalita nářadí, herní skóre činnosti, volitelně kvalita vstupu); nástroj výsledek zastropuje.
+Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výchozí výsledek je z poměru dovedností a nářadí; volitelná minihra ho může zvednout nad default, nástroj zastropuje.

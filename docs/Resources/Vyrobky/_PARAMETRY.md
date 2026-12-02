@@ -2,7 +2,7 @@
 
 Stav: **kostra**. Zpracované předměty z receptu — ne surovina z terénu a ne surový produkt rostliny (`drevo`, `plody`, `zrno`). Sem patří mimo jiné **lektvary** a **nápoje**. Další větve (jídlo z kuchyně, kované zboží) se doplní stejně.
 
-Recept je odemčený **úrovní dovednosti**. Výsledná kvalita výrobku je stejný vzorec jako u všeho: *f*(dovednosti, kvalita nářadí, herní skóre, volitelně kvalita ingrediencí); **nástroj zastropuje** výsledek. Viz [Kvalita](../Spolecne/Kvalita_PARAMETRY.md).
+Recept je odemčený **úrovní dovednosti** a často i **typem vstupu**: určená [část](../Spolecne/Casti_PARAMETRY.md) odemyká lepší recept než neurčitý kus (řezník → vaření: z kyčle jde uvařit víc než z `maso_neurcite`). Výchozí kvalita výrobku je z poměru dovedností a nářadí; volitelná minihra ji může zvednout nad default, **nástroj zastropuje**. Viz [Kvalita](../Spolecne/Kvalita_PARAMETRY.md).
 
 ## Parametry receptu (návrh)
 
@@ -13,7 +13,7 @@ Recept je odemčený **úrovní dovednosti**. Výsledná kvalita výrobku je ste
 | `Skupina` | enum | — | `lektvar`, `napoj`, … | Podsložka. |
 | `Dovednost` | vazba | — | např. `alchymie`, `vareni` | Která dovednost recept odemyká. |
 | `UrovenMin` | int | — | 0 = umí ho skoro každý (pořád s nízkou kvalitou) | Minimální úroveň dovednosti k odemčení. Lepší recepty = vyšší práh. |
-| `Vstupy` | seznam | — | část organismu, surovina, produkt, `voda`, … | Ingredience + množství. Části z [Casti](../Spolecne/Casti_PARAMETRY.md) vyžadují, aby je postava uměla získat. |
+| `Vstupy` | seznam | — | část organismu, surovina, produkt, `voda`, … | Ingredience + množství. Některé recepty berou jen určenou část (`kycle`), ne `maso_neurcite`. |
 | `Nastroje` | seznam | — | kotlík, hmoždíř, … | Nářadí / vybavení dílny; jejich kvalita je strop. |
 | `Budova` | vazba? | — | alchymistická dílna, kuchyně | Volitelně. |
 | `Vystup` | vazba | — | vyráběná položka | — |
@@ -29,13 +29,20 @@ Recept je odemčený **úrovní dovednosti**. Výsledná kvalita výrobku je ste
 ## Vazby
 
 - ← [Dovednosti](../Postava/Dovednosti_PARAMETRY.md): odemčení receptu úrovní.
-- ← [Části](../Spolecne/Casti_PARAMETRY.md): ingredience, které vidí specialista.
+- ← [Části](../Spolecne/Casti_PARAMETRY.md): ingredience; identifikace na vstupu (řezník, alchymista) odemyká lepší recept než neurčitý kus.
 - ← [Suroviny](../Suroviny/_PARAMETRY.md), [produkty rostlin](../Rostliny/Produkty/_PARAMETRY.md): běžné vstupy.
 - ← [Naradi](../Naradi/_PARAMETRY.md), [Budovy](../Budovy/_PARAMETRY.md): strop kvality a místo výroby.
 - → [Kvalita](../Spolecne/Kvalita_PARAMETRY.md), [Výživa](../Spolecne/Vyziva_PARAMETRY.md) / efekty.
 - → [Obchod](../Obchod/_PARAMETRY.md): prodej výrobků a služeb vaření / alchymie.
 
+## Příklad: vaření z masa
+
+Bez řeznictví je vstup `maso_neurcite` — základní recepty (návrh: jednoduchá pečeně, vývar). Z identifikovaných porcí (kyčle, plec, žebra, vnitřnosti, …) jdou **lepší recepty**, které neurčitý kus nepřijmou. Úroveň **vaření** recept odemyká a určuje kvalitu pokrmu; úroveň **řeznictví** (vlastní, koupená porce, nebo služba) rozhoduje, jestli ten vstup vůbec je. Podrobnosti: [Casti — Řezník](../Spolecne/Casti_PARAMETRY.md).
+
+Jídlo zatím nemá vlastní podsložku; až přibude, postaví se stejně jako lektvary.
+
 ## Otevřené otázky
 
 1. Jsou lektvary a nápoje dvě skupiny, nebo nápoj je typ lektvaru?
 2. Jde recept „uhodnout“ bez odemčení (s velkým rizikem), nebo je zamčený natvrdo?
+3. Smí kuchař do lepšího receptu dosadit neurčitý kus s trestem ke kvalitě, nebo je vstup tvrdá podmínka?
