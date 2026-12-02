@@ -14,13 +14,16 @@ Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výchozí výsle
 | `DosahM` | float | m | ? | Dosah sběru a práce. |
 | Inventář | seznam | — | ? | Nesené předměty (suroviny, produkty rostlin, nářadí, vybavení, zbraně). |
 | `Nosnost` | ? | kg / sloty / m³ | ? | Limit inventáře. Model není rozhodnutý. |
+| `UrovenPostavy` | int | — | od 1 | Úroveň postavy (ne dovednosti). Vstup do fondu bodů. Jak se získává, doplnit později. |
+| Atributy | viz [Atributy](Atributy_PARAMETRY.md) | — | síla, obratnost, odolnost, inteligence, charisma | Inspirace Dračí doupě. Z nich a úrovně se počítá fond dovedností. |
 
 ## Vazby
 
 - → [Prostredi](../Prostredi/_PARAMETRY.md): pohyb po terénu, později kamera.
 - → [Naradi](../Naradi/_PARAMETRY.md), [Vybaveni](../Vybaveni/_PARAMETRY.md), [Zbrane](../Zbrane/_PARAMETRY.md): vybavené sloty.
 - → [Suroviny](../Suroviny/_PARAMETRY.md) a [produkty rostlin](../Rostliny/Produkty/_PARAMETRY.md): obsah inventáře.
-- → [Dovednosti](Dovednosti_PARAMETRY.md): specializace, recepty, výtěžnost.
+- → [Atributy](Atributy_PARAMETRY.md): vlastnosti postavy; s `UrovenPostavy` dávají fond bodů.
+- → [Dovednosti](Dovednosti_PARAMETRY.md): specializace, recepty, výtěžnost; body z fondu.
 - → [Obchod](../Obchod/_PARAMETRY.md): prodej výrobků, nástrojů a služeb.
 - → [Budovy](../Budovy/_PARAMETRY.md): stavba, výroba, sklad.
 

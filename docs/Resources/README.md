@@ -14,7 +14,7 @@ Výchozí výsledek (kvalita i výtěžnost) je u **všeho** z **poměru** použ
 
 **Nástroj výsledek zastropuje.** Vysoká dovednost a podprůměrný nebo špatný nástroj dají **nejvýš průměrnou** kvalitu. Nestačí umět, je potřeba i odpovídající nářadí. Naopak dobrý nástroj bez dovednosti špičkový výsledek taky neudělá.
 
-**Jedna postava se nemůže naučit všechny dovednosti** — musí si vybrat. Limit jsou **body přiřazované do dovedností** (omezený fond, Jan t1161). Velikost fondu a způsob získání bodů ještě nejsou rozhodnuté. Zapomínání a přerozdělení bodů (respec) zůstávají otevřené.
+**Jedna postava se nemůže naučit všechny dovednosti** — musí si vybrat. Limit jsou **body přiřazované do dovedností**. Fond se počítá z [atributů](Postava/Atributy_PARAMETRY.md) a úrovně postavy: na 1. úrovni **5 × atribut**, na každé sudé úrovni **+ atribut** (Jan t1162). Který atribut do vzorce vstupuje a další detaily **doplnit později**. Zapomínání a přerozdělení bodů (respec) zůstávají otevřené.
 
 Úroveň dovednosti obecně řídí **výtěžnost (%)**, **identifikaci částí** a **přístup k navazujícím receptům**.
 
@@ -93,7 +93,7 @@ Pěstované rostliny (a u stromů lesnická podmnožina polí) používají [Spo
 
 **Kvalita** je důležitý parametr skoro u všeho. Schéma, vznik, šíření a účinky jsou v [Spolecne/Kvalita_PARAMETRY.md](Spolecne/Kvalita_PARAMETRY.md). Skupiny ho dědí.
 
-Dovednosti (předběžný náhled): [Postava/Dovednosti_PARAMETRY.md](Postava/Dovednosti_PARAMETRY.md). Platí i pro NPC. Jedna postava se nenaučí všechno: do dovedností se **přiřazují body** z omezeného fondu.
+Dovednosti (předběžný náhled): [Postava/Dovednosti_PARAMETRY.md](Postava/Dovednosti_PARAMETRY.md). Platí i pro NPC. Atributy: [Postava/Atributy_PARAMETRY.md](Postava/Atributy_PARAMETRY.md) (inspirace Dračí doupě). Fond bodů: 5 × atribut na 1. úrovni, + atribut na každé sudé úrovni.
 
 Části organismu, které odhalí specializace: [Spolecne/Casti_PARAMETRY.md](Spolecne/Casti_PARAMETRY.md). Zpracované recepty: [Vyrobky](Vyrobky/_PARAMETRY.md) (lektvary, nápoje).
 
@@ -121,6 +121,7 @@ Vazba je odkaz `Skupina.Id` nebo cesta taxonu (čeleď / rod / druh). Typické s
 | `Casti` | [Výrobky](Vyrobky/_PARAMETRY.md) | ingredience; určená část odemyká lepší recept než neurčitý kus |
 | Recept výrobku | `Dovednost.Uroven` + typ vstupu | odemčení od prahu; navazující vaření / alchymie podle identifikace |
 | [Kvalita](Spolecne/Kvalita_PARAMETRY.md) / vzácnost | [Obchod](Obchod/_PARAMETRY.md) | cena zboží a služeb |
+| [Atributy](Postava/Atributy_PARAMETRY.md) a úroveň postavy | fond bodů dovedností | 1. úroveň: 5 × atribut; každá sudá: + atribut |
 | Fond bodů dovedností | trh | nikdo neobsáhne všechno → směna výrobků, nástrojů a služeb |
 
 Jednotlivé `_PARAMETRY.md` vazby rozvádějí.
@@ -172,6 +173,6 @@ Katalog hornin, výnosy buněk a výrobní jednotky studie těžby zůstávají 
 6. Cesty: podskupina budov, nebo vrstva prostředí (v `docs/sjednoceni` jsou stavby a cesty oddělené)?
 7. Mají mít řády vlastní složky, nebo stačí údaj u čeledi?
 8. Mají nerostné suroviny analogickou hierarchii (třída → skupina → minerál/hornina)? Návrh je v [Suroviny/_PARAMETRY.md](Suroviny/_PARAMETRY.md).
-9. **Rozhodnuto (t1161):** limit jsou body přiřazované do dovedností. Otevřené: velikost fondu, jak se body získávají, **zapomínání** a **přerozdělení** (respec).
+9. **Rozhodnuto:** body do dovedností (t1161); fond = 5 × atribut na 1. úrovni a + atribut na každé sudé (t1162). **Doplnit později:** který atribut, jeden fond nebo víc, zisk úrovně, růst atributů. Otevřené: **zapomínání** a **přerozdělení** (respec).
 10. **Rozhodnuto (t1161):** herní skóre je volitelná minihra; bez ní platí default z dovednost × nářadí, úspěch může výsledek zvednout nad default. Otevřené: tvar bonusu, strop nástroje vs. minihra, riziko neúspěchu, rozsah, NPC — viz [Kvalita](Spolecne/Kvalita_PARAMETRY.md).
 11. Vidí specialista části organismu už v terénu, nebo až při zpracování? Jsou lektvary a nápoje dvě skupiny?

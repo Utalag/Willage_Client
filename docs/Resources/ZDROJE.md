@@ -35,3 +35,7 @@ Hodnoty výživy jsou z USDA FoodData Central, datový typ SR Legacy, zveřejně
 19. University of Wisconsin Extension, A3565 (a související listy). — pěstování zelí / brukve v mírném pásmu.
 20. Dobrovolný, L. et al. Standing volume and target crop oaks in floodplain oak stands (SEEFOR; české lužní doubravy). — zásoba přibližně 500–700 m³/ha, 130–160 cílových dubů/ha.
 21. Mendelova univerzita v Brně. *Pěstování lesů* / silviculture (ekologie smrku ztepilého a dubu). — stanoviště a ekologie; objemové výnosy smrku odtud nepřevádíme bez konkrétního čísla.
+
+## Herní inspirace
+
+22. Altar. *Dračí doupě* (typicky pravidla 1.6) a *Dračí doupě Plus*. https://www.altar.cz/drd/ — inspirace pro seznam atributů postavy (síla, obratnost, odolnost, inteligence, charisma). Herní text ani tabulky pravidel sem nepřebíráme.
