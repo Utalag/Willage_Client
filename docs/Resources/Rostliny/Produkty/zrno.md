@@ -24,6 +24,11 @@ Sklizeň druhů se značkou `obilovina`. Výchozí produkt čeledi [Lipnicovité
 - **Použití:** jídlo, osivo zpět na pole, později krmivo, pokud budou zvířata.
 - **Prostředí / suroviny:** záhon může chtít `hlina` a zálivku `voda` — není rozhodnuto.
 
+
+## Výživa
+
+Příklad: zrno [pšenice seté](../Krytosemenne/Jednodlozne/Lipnicovite/Psenice/PseniceSeta/_PARAMETRY.md) 1368 kJ / 100 g suchého zrna [3]. Schéma: [Spolecne/Vyziva_PARAMETRY.md](../../Spolecne/Vyziva_PARAMETRY.md).
+
 ## Otevřené otázky
 
 1. Jedno `zrno`, nebo pšenice / ječmen / žito zvlášť?

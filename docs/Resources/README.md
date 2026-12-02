@@ -69,6 +69,10 @@ Parametry rozmístění z `ParametryVegetace` (`MinVzdalenostStromM`, `Keru`, �
 
 U živočichů je analogická značka `Role` (`npc`, `hospodarske`, `lovne`, `hrozba`). Skupiny [NPC](NPC/_PARAMETRY.md) a [Nestvůry](Nestvury/_PARAMETRY.md) popisují herní chování a vážou se na druh v [Živočichové](Zivocichove/_PARAMETRY.md).
 
+### Výživa (sdílený blok)
+
+Jedlé položky (produkty rostlin, později i potraviny živočichů) používají společné schéma v [Spolecne/Vyziva_PARAMETRY.md](Spolecne/Vyziva_PARAMETRY.md). Kanonická energie je **kJ na 100 g jedlé části**. Zdroje čísel: [ZDROJE.md](ZDROJE.md).
+
 ### Soubory
 
 V každé herní skupině a na každé úrovni taxonu je právě jeden sjednocující soubor **`_PARAMETRY.md`**. Vypisuje parametry (název, typ, jednotka, rozsah nebo výchozí hodnota, význam) a vazby. U taxonu jen to, co úroveň přidává nebo přepisuje.

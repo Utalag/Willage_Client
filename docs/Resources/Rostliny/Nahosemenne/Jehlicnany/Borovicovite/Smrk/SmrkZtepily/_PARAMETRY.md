@@ -22,3 +22,8 @@
 ## Příklad instance (koncept vegetace)
 
 `Faze = Dospely`, `Meritko ≈ 1,1`, kácení sekerou → `drevo`. Rozmístění podle značky `strom` a polí `ShlukuJehlicnan` / `SoliteruJehlicnan`.
+
+
+## Výživa
+
+Jedlá část v první sadě není (hlavní produkt `drevo`). Výhonky nebo čaj z jehličí sem nedáváme. Schéma výživy: [Spolecne/Vyziva_PARAMETRY.md](../../../../../../Spolecne/Vyziva_PARAMETRY.md).

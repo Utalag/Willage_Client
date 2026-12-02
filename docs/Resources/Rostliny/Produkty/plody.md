@@ -23,6 +23,11 @@ Obecný jedlý plod. Konkrétní jablka, bobule atd. mohou později být zvláš
 - **Použití:** jídlo postavy a NPC; později kuchyně / spíž jako [Budovy](../../Budovy/_PARAMETRY.md).
 - **Sázení:** část plodů může být sadba — není rozhodnuto (oddělit semeno?).
 
+
+## Výživa
+
+Hodnoty nese druh, ne obecný produkt. Příklad: dužina [jabloně domácí](../Krytosemenne/Dvoudlozne/Ruzovite/Jablon/JablonDomaci/_PARAMETRY.md) 218 kJ / 100 g syrové se slupkou [1]. Schéma: [Spolecne/Vyziva_PARAMETRY.md](../../Spolecne/Vyziva_PARAMETRY.md).
+
 ## Otevřené otázky
 
 1. Obecné `plody`, nebo položka na druh (jablko, bobule)?

@@ -33,6 +33,11 @@ Výchozí produkt může nastavit čeleď nebo rod; druh ho dědí, nebo přepí
 | `zrno` | zrno | [zrno.md](zrno.md) | [pšenice setá](../Krytosemenne/Jednodlozne/Lipnicovite/Psenice/PseniceSeta/_PARAMETRY.md) |
 | `vlakna` | vlákna | [vlakna.md](vlakna.md) | [len setý](../Krytosemenne/Dvoudlozne/Lnovite/Len/LenSety/_PARAMETRY.md) |
 
+
+## Výživa
+
+Jedlé produkty (`plody`, `zrno`, později semeno, žalud) používají společný blok [Spolecne/Vyziva_PARAMETRY.md](../../Spolecne/Vyziva_PARAMETRY.md). Konkrétní kJ a živiny jsou u **druhu** (jedlá část), ne u obecného `Id` produktu — obecné `plody` nemají jednu energii. Zdroje: [ZDROJE.md](../../ZDROJE.md).
+
 ## Otevřené otázky
 
 1. Stačí čtyři obecné produkty, nebo dělit dřevo podle druhu, plody podle ovoce, vlákna na len a konopí?

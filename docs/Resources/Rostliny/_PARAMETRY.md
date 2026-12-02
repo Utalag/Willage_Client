@@ -113,6 +113,11 @@ Zelenina, obiloviny a technické rostliny se typicky sejou na záhon / pole (ne 
 - → [Postava](../Postava/_PARAMETRY.md) / [NPC](../NPC/_PARAMETRY.md): práce a inventář.
 - Záhon a zálivka: případně [Suroviny](../Suroviny/_PARAMETRY.md) `hlina`, `voda` — není rozhodnuto.
 
+
+## Výživa
+
+Jedlé části druhů (dužina, zrno, semeno, žalud, …) používají sdílený blok [Spolecne/Vyziva_PARAMETRY.md](../Spolecne/Vyziva_PARAMETRY.md): energie v **kJ na 100 g jedlé části**, volitelně bílkoviny / tuky / sacharidy, jed (látka, dávka ze zdroje, způsob — syrové/vařené/mletí/vyluhování může jedovatost změnit), herní efekty a trvanlivost. Čísla a citace jsou u příkladů druhů a v [ZDROJE.md](../ZDROJE.md). Nejedlé produkty (`drevo`, `vlakna`) blok nemají.
+
 ## Otevřené otázky
 
 1. Mají se fáze růstu ve hře měnit v čase, nebo zůstat losované při výsadbě, jak je to teď?
