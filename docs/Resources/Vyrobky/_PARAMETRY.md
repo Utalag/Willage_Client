@@ -2,7 +2,7 @@
 
 Stav: **kostra**. Zpracované předměty z receptu — ne surovina z terénu a ne surový produkt rostliny (`drevo`, `plody`, `zrno`). Sem patří mimo jiné **lektvary** a **nápoje**. Další větve (jídlo z kuchyně, kované zboží) se doplní stejně.
 
-Recept je odemčený **úrovní dovednosti** a často i **typem vstupu**: určená [část](../Spolecne/Casti_PARAMETRY.md) odemyká lepší recept než neurčitý kus (řezník → vaření: z kyčle jde uvařit víc než z `maso_neurcite`). Výchozí kvalita výrobku je z poměru dovedností a nářadí; volitelná minihra ji může zvednout nad default, **nástroj zastropuje**. Viz [Kvalita](../Spolecne/Kvalita_PARAMETRY.md).
+Recept je odemčený **úrovní dovednosti** a často i **typem vstupu**: určená [část](../Spolecne/Casti_PARAMETRY.md) odemyká lepší recept než neurčitý kus (řezník → vaření: z kyčle jde uvařit víc než z `maso_neurcite`). **Nářadí je potřebná součást výroby:** recept vyžaduje typ nástroje a minimální kvalitu; bez toho se výroba neprovede. Výchozí kvalita je z poměru dovedností a nářadí; volitelná minihra ji může zvednout nad default, **nástroj zastropuje**. Viz [Nářadí](../Naradi/_PARAMETRY.md) a [Kvalita](../Spolecne/Kvalita_PARAMETRY.md).
 
 ## Parametry receptu (návrh)
 
@@ -14,7 +14,7 @@ Recept je odemčený **úrovní dovednosti** a často i **typem vstupu**: určen
 | `Dovednost` | vazba | — | např. `alchymie`, `vareni` | Která dovednost recept odemyká. |
 | `UrovenMin` | int | — | 0 = umí ho skoro každý (pořád s nízkou kvalitou) | Minimální úroveň dovednosti k odemčení. Lepší recepty = vyšší práh. |
 | `Vstupy` | seznam | — | část organismu, surovina, produkt, `voda`, … | Ingredience + množství. Některé recepty berou jen určenou část (`kycle`), ne `maso_neurcite`. |
-| `Nastroje` | seznam | — | kotlík, hmoždíř, … | Nářadí / vybavení dílny; jejich kvalita je strop. |
+| `Nastroje` | seznam | — | typ + `KvalitaMin` | Povinné nářadí receptu. Chybí-li typ nebo je kus pod `KvalitaMin`, výroba neproběhne. Kvalita kusu je strop výsledku. |
 | `Budova` | vazba? | — | alchymistická dílna, kuchyně | Volitelně. |
 | `Vystup` | vazba | — | vyráběná položka | — |
 | `Efekty` | seznam | — | léčení, posílení, … | Herní účinek výrobku; může záviset na kvalitě. |
@@ -31,7 +31,7 @@ Recept je odemčený **úrovní dovednosti** a často i **typem vstupu**: určen
 - ← [Dovednosti](../Postava/Dovednosti_PARAMETRY.md): odemčení receptu úrovní.
 - ← [Části](../Spolecne/Casti_PARAMETRY.md): ingredience; identifikace na vstupu (řezník, alchymista) odemyká lepší recept než neurčitý kus.
 - ← [Suroviny](../Suroviny/_PARAMETRY.md), [produkty rostlin](../Rostliny/Produkty/_PARAMETRY.md): běžné vstupy.
-- ← [Naradi](../Naradi/_PARAMETRY.md), [Budovy](../Budovy/_PARAMETRY.md): strop kvality a místo výroby.
+- ← [Naradi](../Naradi/_PARAMETRY.md), [Budovy](../Budovy/_PARAMETRY.md): typ a `KvalitaMin` jako podmínka receptu; kvalita kusu je strop; dílna jako místo.
 - → [Kvalita](../Spolecne/Kvalita_PARAMETRY.md), [Výživa](../Spolecne/Vyziva_PARAMETRY.md) / efekty.
 - → [Obchod](../Obchod/_PARAMETRY.md): prodej výrobků a služeb vaření / alchymie.
 
