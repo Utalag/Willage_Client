@@ -12,6 +12,11 @@
 
 ## Dědí
 
-Parametry strunatců a říše. Třída nic nepřepisuje. Čeledi a druhy (člověk, skot, vlk, …) se doplní později.
+Parametry strunatců a říše.
 
-NPC typicky odsud (hominidé). Hospodářská zvířata a část nestvůr taky.
+## Potomci (příklady)
+
+- [Turovití](Turoviti/_PARAMETRY.md) — tur, ovce
+- [Prasatovití](Prasatoviti/_PARAMETRY.md) — prase / divočák
+- [Jelenovití](Jelenoviti/_PARAMETRY.md) — jelen
+- [Psovití](Psoviti/_PARAMETRY.md) — vlk

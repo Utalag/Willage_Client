@@ -12,9 +12,9 @@
 
 ## Dědí
 
-Parametry říše (`Role`, instance druhu). Kmen zatím nic nepřepisuje.
+Parametry říše. Kmen nic nepřepisuje.
 
-## Potomci v kostře
+## Potomci
 
 - [Savci](Savci/_PARAMETRY.md)
 - [Ptáci](Ptaci/_PARAMETRY.md)

@@ -39,3 +39,23 @@ Hodnoty výživy jsou z USDA FoodData Central, datový typ SR Legacy, zveřejně
 ## Herní inspirace
 
 22. Altar. *Dračí doupě* (typicky pravidla 1.6) a *Dračí doupě Plus*. https://www.altar.cz/drd/ — inspirace pro seznam atributů postavy (síla, obratnost, odolnost, inteligence, charisma). Herní text ani tabulky pravidel sem nepřebíráme.
+
+## Složení masa, mléka a vajec
+
+Stejná konvence jako u rostlin: USDA SR Legacy, 1. 4. 2019, **kJ na 100 g** jedlé části (syrové). Položka je zástupný řez nebo typ, ne plemeno. Odkaz: https://fdc.nal.usda.gov/ (FDC ID níže).
+
+23. U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, SR Legacy, FDC ID 169483: *Beef, composite of trimmed retail cuts, separable lean and fat, trimmed to 1/8" fat, all grades, raw*. https://fdc.nal.usda.gov/ — hovězí (směs řezů): 902 kJ (215 kcal), bílkoviny 20,0 g, tuky 14,4 g, sacharidy 0 g na 100 g.
+24. Tamtéž, FDC ID 171265: *Milk, whole, 3.25% milkfat, with added vitamin D* — plnotučné kravské mléko: 254 kJ (61 kcal), bílkoviny 3,15 g, tuky 3,25 g, sacharidy 4,8 g na 100 g. Přidaný vitamin D v položce ignorujeme jako herní vlastnost.
+25. Tamtéž, FDC ID 172545: *Lamb, composite of trimmed retail cuts, separable lean and fat, trimmed to 1/8" fat, choice, raw* — skopové (směs řezů): 1020 kJ (243 kcal), bílkoviny 17,5 g, tuky 18,7 g, sacharidy 0 g na 100 g.
+26. Tamtéž, FDC ID 167818: *Pork, fresh, loin, whole, separable lean and fat, raw* — vepřová pečeně (bedra): 828 kJ (198 kcal), bílkoviny 19,7 g, tuky 12,6 g, sacharidy 0 g na 100 g.
+27. Tamtéž, FDC ID 171447: *Chicken, broilers or fryers, meat and skin, raw* — kuře s kůží (brojler jako zástup složení, ne tempo růstu vesnického kura): 900 kJ (215 kcal), bílkoviny 18,6 g, tuky 15,1 g, sacharidy 0 g na 100 g.
+28. Tamtéž, FDC ID 171287: *Egg, whole, raw, fresh* — celé vejce: 599 kJ (143 kcal), bílkoviny 12,6 g, tuky 9,51 g, sacharidy 0,72 g na 100 g.
+29. Tamtéž, FDC ID 173855: *Game meat, deer, raw* (*Odocoileus* spp.) — zvěřina (zástup, ne *Cervus elaphus*): 502 kJ (120 kcal), bílkoviny 23,0 g, tuky 2,42 g, sacharidy 0 g na 100 g.
+
+## Ekologie a chov (živočichové)
+
+30. Tack, J., 2018. *Wild Boar (Sus scrofa) populations in Europe: a scientific review of population trends and implications for management*. European Landowners’ Organization, Brussels. — divočák ve střední Evropě: hmotnost, všežravost, tlupa, březost okolo 115 dní, vrh často 4–6, životnost.
+31. Vorstman, průvodce savci Evropy: *Red deer (Cervus elaphus)*. https://vorstman.com/zoogdiergids_eur/en/species/red-deer.html — výskyt, hmotnost (typicky jelen 160–240 kg, laň 120–170 kg, silně podle oblasti), stádní chování, říje, potrava, březost 240–262 dní, aktivita. Doplňkově The British Deer Society, *Red deer*. https://bds.org.uk/information-advice/about-deer/deer-species/red-deer/ — životnost zřídka kolem 18 let, říje, rozmnožování.
+32. KORA. *Wolf (Canis lupus) — profile*. https://www.kora.ch/en/species/wolf/profile — střední Evropa: hmotnost řádově 30 kg, kohoutek 65–80 cm, smečka typicky okolo 5, potrava kopytníci, životnost až cca 14 let. Doplňkově LCIE, *Wolf*. https://www.lcie.org/Largecarnivores/Wolf.aspx (rozsah hmotnosti) a DBBW, *Species portrait: European wolf*. https://www.dbb-wolf.de/en/about-wolves/species-portrait (hmotnosti v Německu).
+33. EFSA FEEDAP Panel, 2017. Guidance on the assessment of the safety of feed additives for the target species. *EFSA Journal* 15(10):5021. https://doi.org/10.2903/j.efsa.2017.5021 — výchozí živá hmotnost v posouzení krmiv (ne plemeno): dojnice 650 kg, ovce 60 kg, nosnice 2 kg. Default „prase na výkrm“ z této tabulky jako dospělou hmotnost vesnického prasete nepoužíváme.
+

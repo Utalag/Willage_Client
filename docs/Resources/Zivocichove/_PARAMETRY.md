@@ -1,6 +1,8 @@
 # Říše: Živočichové (Animalia)
 
-Úroveň: **říše**. Kostra hierarchie, stejné dědění jako u [Rostlin](../Rostliny/_PARAMETRY.md) (pravidlo v [../README.md](../README.md)). Konkrétní čeledi a druhy zatím nedoplňujeme.
+Úroveň: **říše**. Stejné dědění jako u [Rostlin](../Rostliny/_PARAMETRY.md) (pravidlo v [../README.md](../README.md)): nižší taxon uvádí jen identitu, nové parametry a výslovné přepisy. Víc parametrů, než se nakonec použije, je záměr.
+
+Jedlé části používají [Výživu](../Spolecne/Vyziva_PARAMETRY.md), kvalita [Kvalitu](../Spolecne/Kvalita_PARAMETRY.md), podčásti [Části](../Spolecne/Casti_PARAMETRY.md) (řezník, alchymista).
 
 ## Identifikace
 
@@ -14,8 +16,6 @@
 
 Říše → **kmen** (ne oddělení) → třída → řád (jen údaj u čeledi, bez složky) → čeleď → rod → druh.
 
-V kostře jsou jen kmeny a třídy, aby bylo vidět členění:
-
 | Úroveň | Taxon | Složka |
 |---|---|---|
 | kmen | Strunatci (Chordata) | [Strunatci](Strunatci/_PARAMETRY.md) |
@@ -23,34 +23,64 @@ V kostře jsou jen kmeny a třídy, aby bylo vidět členění:
 | třída | Ptáci (Aves) | [Ptaci](Strunatci/Ptaci/_PARAMETRY.md) |
 | kmen | Členovci (Arthropoda) | [Clenovci](Clenovci/_PARAMETRY.md) |
 
-Příklad cesty, až přibude druh (složky řádu, čeledi, rodu a druhu se založí stejně jako u rostlin): člověk moudrý — Strunatci → Savci → (řád Primáti) → Hominidé → Homo → *Homo sapiens*.
+## Příklady druhů (mírná Evropa, vesnice)
 
-## Parametry říše (návrh)
+| Druh | Latinsky | Čeleď | `Role` | Hlavní zdroje |
+|---|---|---|---|---|
+| [Tur domácí](Strunatci/Savci/Turoviti/Tur/TurDomaci/_PARAMETRY.md) | *Bos taurus* | Turovití | `hospodarske` | maso, mléko, kůže, kosti, rohy |
+| [Ovce domácí](Strunatci/Savci/Turoviti/Ovce/OvceDomaci/_PARAMETRY.md) | *Ovis aries* | Turovití | `hospodarske` | maso, vlna, mléko, kůže |
+| [Prase (*Sus scrofa*)](Strunatci/Savci/Prasatoviti/Prase/PraseDivoke/_PARAMETRY.md) | *Sus scrofa* | Prasatovití | `hospodarske`, `lovne` | maso, sádlo, kůže, kosti (domácí i divočák, jeden druh) |
+| [Kur domácí](Strunatci/Ptaci/Bazantoviti/Kur/KurDomaci/_PARAMETRY.md) | *Gallus gallus* | Bažantovití | `hospodarske` | maso, vejce, peří |
+| [Jelen evropský](Strunatci/Savci/Jelenoviti/Jelen/JelenEvropsky/_PARAMETRY.md) | *Cervus elaphus* | Jelenovití | `lovne` | maso, kůže, parohy, kosti |
+| [Vlk obecný](Strunatci/Savci/Psoviti/Vlk/VlkObecny/_PARAMETRY.md) | *Canis lupus* | Psovití | `hrozba`, `lovne` | kůže, kosti (maso zřídka) |
 
-Nižší úroveň dědí a jen přidává nebo přepisuje.
+Člověk moudrý se sem jako druh zatím nedává (otázka, zda je hráčova postava taxon).
+
+## Parametry definice (dědí každý druh, dokud je nepřepíše)
 
 | Parametr | Typ | Jednotka | Rozsah / výchozí | Význam |
 |---|---|---|---|---|
 | `Id` | string | — | `snake_case` | Taxon. |
 | `Nazev`, `NazevLatinsky` | string | — | — | — |
-| `Role` | seznam značek | — | `npc`, `hospodarske`, `lovne`, `hrozba` | Herní užití, **ne** složka. Analogie k `UzitkovaKategorie` u rostlin. |
+| `Role` | seznam značek | — | `npc`, `hospodarske`, `lovne`, `hrozba` | Herní užití, **ne** složka. Analogie k `UzitkovaKategorie`. |
+| `TypMasa` | enum / string | — | `hovezi`, `skopove`, `veprove`, `drubez`, `zverina`, … | Typ masa pro vaření a výživu. |
+| `NarocnostOchoceni` | enum | — | `uz_ochočen`, `nizka`, `stredni`, `vysoka`, `prakticky_nemozna` | Jak těžké je druh (nebo jedince z divočiny) ochočit. Herní návrh. |
+| `PodminkyOchoceni` | text | — | — | Věk (typicky mládě), krmení, ohrada, čas, klid. U `uz_ochočen` jde o výchovu mláděte, ne o krocení divočiny. |
+| `OblastVyskytu` | text / vazba | — | biom, podnebí | Divoký výskyt; u hospodářských místo chovu (stáj, výběh). Vazba na [Prostředí](../Prostredi/_PARAMETRY.md). |
+| `Zdroje` | seznam | — | maso, kůže, vlna, mléko, vejce, kosti, rohy / parohy, tuk, peří, … | Co druh poskytne. Váže se na [Části](../Spolecne/Casti_PARAMETRY.md) a řeznictví: bez dovednosti často jen `maso_neurcite`. |
+| `Temperament` | enum / text | — | klidný, plašší, agresivní, … | Herní návrh, ne etologická škála. |
+| `Nebezpecnost` | enum | — | `velmi_nizka` … `vysoka` | Riziko pro postavu / stádo. |
+| `Inteligence` | enum | — | `nizsi`, `stredni`, `vysoka` | Herní hrubost, ne IQ. |
+| `StadniChovani` | enum | — | `stadni`, `smečka`, `hejno`, `tlupa`, `samotar`, … | Sociální uspořádání. |
+| `DruhStravy` | enum + text | — | `bylozravec`, `vsezravec`, `masozravec` | Typ potravy / krmiva. |
+| `HmotnostKg` | rozsah | kg | dospělý, případně pohlaví | Přibližně, se zdrojem u druhu. |
+| `VyskaKohoutkuM` / `DelkaTelaM` | rozsah | m | volitelné | — |
+| `BrezostDny` / inkubace | číslo | d | — | Březost nebo doba sezení. |
+| `PocetMladat` | rozsah | — | — | Vrh / snůška. |
+| `ZivotnostRoky` | rozsah | r | — | Typicky v přírodě nebo v chovu, jak uvádí zdroj. |
+| `Aktivita` | enum | — | `denni`, `nocni`, `soumrakova` | Kdy je zvíře aktivní. |
 | `Pozice` | Vector3 | m | — | Instance ve světě je vždy **druh**. |
 
-Jedlé produkty živočicha (maso, mléko, vejce) použijí stejný blok [Spolecne/Vyziva_PARAMETRY.md](../Spolecne/Vyziva_PARAMETRY.md) jako rostliny. Hodnoty se doplní, až budou druhy.
+Druh vyplní hodnoty. Čeleď nebo rod může nastavit výchozí `TypMasa` / `DruhStravy`.
 
-Druh má seznam `Casti`. Úroveň dovednosti řídí výtěžnost, identifikaci a navazující recepty. Bez [řeznictví](../Postava/Dovednosti_PARAMETRY.md#příklad-řezník) vznikne jen neurčitý kus `maso_neurcite` a omezené množství; mistr vytěží celé tělo a identifikuje kyčle, plec, žebra, vnitřnosti, kůži, kosti, tuk (každá se svou kvalitou). Alchymista navíc vidí žlázu, krev, kosti jako ingredience lektvarů. Schéma a tabulka: [Spolecne/Casti_PARAMETRY.md](../Spolecne/Casti_PARAMETRY.md).
+## Části, výživa, kvalita
+
+Bez [řeznictví](../Postava/Dovednosti_PARAMETRY.md#příklad-řezník) vznikne jen neurčitý kus `maso_neurcite` a omezené množství; mistr vytěží celek a identifikuje porce (kyčle, plec, žebra, vnitřnosti, kůže, kosti, tuk). Alchymista vidí žlázu, krev, kosti jako ingredience lektvarů. Schéma: [Casti](../Spolecne/Casti_PARAMETRY.md).
+
+Výživa jedlých částí (maso, mléko, vejce) je kJ / 100 g + makra, citace v [ZDROJE.md](../ZDROJE.md). USDA položka je typicky jeden řez nebo směs, ne „odrůda“ druhu.
+
+Kvalita sklizně / chovu / bourání: default z dovednost × nářadí (nůž, …), volitelná minihra, nástroj zastropuje.
 
 ## Vazba na herní skupiny
 
-- [NPC](../NPC/_PARAMETRY.md) popisuje **roli** vesničana (práce, potřeby), ne čeleď. Druh (typicky člověk) žije v této taxonomii; `Role` obsahuje `npc`.
-- [Nestvury](../Nestvury/_PARAMETRY.md) popisuje **roli** hrozby nebo lovu (`hrozba`, `lovne`). Taxon (vlk, …) sem patří jako druh, až ho doplníme.
-- Hospodářská zvířata nemají vlastní kořenovou skupinu: jsou druhy zde se značkou `hospodarske`. To je návrh, viz otázky.
-- [Části](../Spolecne/Casti_PARAMETRY.md) a [Výrobky](../Vyrobky/_PARAMETRY.md): řeznictví (maso a porce → vaření) a alchymie (žláza, krev, kosti → lektvary), jen s dovedností.
+- [NPC](../NPC/_PARAMETRY.md) / [Nestvůry](../Nestvury/_PARAMETRY.md): role na druhu, ne čeleď.
+- Hospodářská zvířata nemají vlastní kořenovou skupinu: jsou druhy zde se značkou `hospodarske`.
+- [Části](../Spolecne/Casti_PARAMETRY.md), [Výrobky](../Vyrobky/_PARAMETRY.md), [Nářadí](../Naradi/_PARAMETRY.md) (`nuz`), [Prostredi](../Prostredi/_PARAMETRY.md), [Obchod](../Obchod/_PARAMETRY.md).
 
 ## Otevřené otázky
 
-1. Stačí značky `Role`, nebo mají hospodářská zvířata vlastní herní skupinu vedle NPC a nestvůr?
-2. Je hráčova [postava](../Postava/_PARAMETRY.md) také druh *Homo sapiens* v této říši, nebo jen herní ovládání?
-3. Jaké druhy mírné Evropy doplnit jako první příklady (slepice, kráva, vlk, …)?
-
-Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výchozí výsledek je z poměru dovedností a nářadí; volitelná minihra ho může zvednout nad default, nástroj zastropuje.
+1. Stačí značky `Role`, nebo mají hospodářská zvířata vlastní herní skupinu?
+2. Je hráčova [postava](../Postava/_PARAMETRY.md) také druh *Homo sapiens*?
+3. Oddělený blok **chovu** (jako pěstování u rostlin), nebo stačí parametry zde?
+4. Stupnice ochočení, nebezpečnosti a inteligence — nechat slovní, nebo čísla?
+5. *Sus scrofa*: jeden druh s domácí a divokou formou (jak je to tu), nebo dva záznamy?

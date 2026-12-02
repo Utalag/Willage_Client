@@ -12,4 +12,8 @@
 
 ## Dědí
 
-Parametry strunatců a říše. Třída nic nepřepisuje. První příklady (slepice se značkou `hospodarske`) až po rozhodnutí o rozsahu.
+Parametry strunatců a říše. Typ masa výchozí návrh: `drubez` (druh může přepsat).
+
+## Potomci (příklady)
+
+- [Bažantovití](Bazantoviti/_PARAMETRY.md) — kur domácí
