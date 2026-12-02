@@ -1,0 +1,64 @@
+# Skupina: Suroviny
+
+Stav: **podrobný návrh první sady**, čeká na Jana.
+
+Tato skupina obsahuje **jen nerostné a anorganické** suroviny: kámen, hlínu, jíl, písek, rudy, vodu a později další položky z katalogu těžby. **Dřevo, plody, zrno a vlákna sem nepatří** — jsou to [produkty rostlin](../Rostliny/Produkty/_PARAMETRY.md).
+
+Identifikátory, které už existují ve `tezba-studie/data/horniny_tezba_navrh.json`, se přebírají beze změny. Katalog hornin a výnosy buněk zůstávají ve studii těžby; tady jde o herní předmět (co hráč nese, skládá a dává do receptu).
+
+V aktuálním konceptu hry (rovina, bez kopání) ještě není zdroj nerostů ve světě. Vazby „odkud se bere“ jsou proto návrh na později (povrchové výchozy, objekty jako kameny, nebo návrat kopání). Vodu ve světě koncept taky ještě nemá.
+
+## Parametry definice
+
+| Parametr | Typ | Jednotka | Rozsah / výchozí | Význam |
+|---|---|---|---|---|
+| `Id` | string | — | `snake_case`, stabilní | Identifikátor definice. U položek z katalogu těžby stejný klíč (`pisek`, `jil`, `hlina`, `ruda_med`, …). |
+| `Nazev` | string | — | český zobrazený název | Lze změnit, `Id` ne. |
+| `TypSuroviny` | enum | — | `Nerost`, `Ruda`, `Kapalina` | Hrubé třídění první sady. |
+| `KatalogSurovinaId` | int? | — | 200–221, nebo prázdné | Číselné id z `horniny_tezba_navrh.json` (`pisek` = 202, …). `voda` a návrhové `kamen` ho nemají. |
+| `KatalogMaterialId` | int? | — | id z `materialy.csv` | Hornina, ze které surovina typicky vzniká po obnovení kopání. Volitelné. |
+| `JednotkaMnozstvi` | enum | — | `kg`, `m3`, `l`, případně `kus` | Jak se množství počítá v inventáři a v receptu. Není rozhodnuté jednotně — u každé položky je návrh. |
+| `HustotaKgM3` | float? | kg/m³ | z katalogu materiálů, pokud je | Převod mezi hmotností a objemem. |
+| `Kusovy` | bool | — | v katalogu těžby u sypkých `false` | Zda jde o kusy (drahokamy), nebo sypkou / spojitou surovinu. |
+| `Skladovatelne` | bool | — | výchozí ano | Zda jde uložit do inventáře a skladu. |
+| `Palivo` | bool | — | výchozí ne | Zda se surovina pálí jako palivo (uhlí později; dřevo je produkt rostlin). |
+
+Čísla výnosu, doby těžby a kvality sem zatím nedáváme jako závazná — ve studii těžby už některé jsou, ale do hry nejsou schválené.
+
+## Vazby (co může mít každá surovina)
+
+| Vazba | Směr | Cíl | Význam |
+|---|---|---|---|
+| `ZdrojTyp` | surovina → svět | `BunkaTerenu` / `PovrchovyObjekt` / `VodniTeleso` | Odkud se bere. V aktuálním konceptu nic z toho ve hře není, kromě budoucího napojení. |
+| `ZdrojId` | surovina → svět | `Material.Key` nebo id objektu | Konkrétní hornina nebo objekt. |
+| `MinTridaNastroje` | surovina → [Nářadí](../Naradi/_PARAMETRY.md) | `ruka`, `kamen`, `bronz`, `zelezo`, `ocel` | Minimální třída nástroje z T01. |
+| `NastrojId` | surovina → [Nářadí](../Naradi/_PARAMETRY.md) | `ryc`, `krumpac`, … | Typ nářadí (návrh, v kódu není). |
+| `PouzitiStavba` | surovina → [Budovy](../Budovy/_PARAMETRY.md) | recept stavby | Vstup do stavby. |
+| `PouzitiVyroba` | surovina → [Budovy](../Budovy/_PARAMETRY.md) / [Nářadí](../Naradi/_PARAMETRY.md) | recept výroby | Zpracování (pec, dílna) nebo výroba nástroje. |
+| `PouzitiPostava` | surovina → [Postava](../Postava/_PARAMETRY.md) / [NPC](../NPC/_PARAMETRY.md) | spotřeba | Typicky pití (`voda`). |
+
+## Položky první sady
+
+| Id | Název | Typ | Soubor |
+|---|---|---|---|
+| `kamen` | kámen | Nerost | [kamen.md](kamen.md) |
+| `hlina` | hlína | Nerost | [hlina.md](hlina.md) |
+| `jil` | jíl | Nerost | [jil.md](jil.md) |
+| `pisek` | písek | Nerost | [pisek.md](pisek.md) |
+| `ruda_med` | měděná ruda | Ruda | [ruda_med.md](ruda_med.md) |
+| `ruda_zelezo` | železná ruda | Ruda | [ruda_zelezo.md](ruda_zelezo.md) |
+| `voda` | voda | Kapalina | [voda.md](voda.md) |
+
+`hlina` a `jil` jsou v katalogu dvě položky, proto mají dva soubory. `kamen` je návrhový souhrn za stavební kámen; katalog má zvlášť `blok_horniny` a `sterk`.
+
+## Další položky v katalogu těžby (zatím bez vlastního souboru)
+
+Ve `suroviny` katalogu T01 ještě jsou mimo jiné: `blok_horniny` (200, stavební kámen / kvádr), `sterk` (201), `vapno` (205), `sul` (206), `sadrovec` (207), `uhli` (208), `lignit` (209), `ruda_fe_ti` (212), `ruda_zlato` (213), `ruda_vzacne` (214), `drahokamy` (215), `diamanty` (216), `granaty` (217), `kremenny_pisek` (218), `snih` (219), `prach` (220), `jalovina` (221). Do první sady je nedáváme; `Id` je rezervované.
+
+## Otevřené otázky
+
+1. Má první verze jeden `kamen`, nebo hned rozdělení na `blok_horniny` a `sterk` podle katalogu?
+2. Odkud se nerosty berou, dokud je kopání odložené — povrchové kameny / výchozy jako objekty nad terénem, nebo suroviny až po návratu vrstev?
+3. Jednotka množství: sjednotit na kg, na m³, nebo nechat vodu v litrech a sypké v kg / m³?
+4. Mají se do první sady přidat `uhli` nebo `vapno`, nebo stačí kámen, hlína, jíl, písek, dvě rudy a voda?
+5. Musí hráč rudu nejdřív určit dovedností Mineralogie (studie těžby), nebo v první verzi padne už jako `ruda_med` / `ruda_zelezo`?
