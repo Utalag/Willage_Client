@@ -2,7 +2,7 @@
 
 Stav: **návrh schématu**. Tento soubor je **sdílený blok parametrů**, ne herní skupina. Použijí ho jedlé [produkty rostlin](../Rostliny/Produkty/_PARAMETRY.md), později pokrmy, krmivo i [živočichové](../Zivocichove/_PARAMETRY.md) (maso, mléko, …).
 
-Hodnoty u konkrétních druhů jsou přibližné (odrůda, půda, vlhkost a úprava se liší). Zdroje čísel jsou v [../ZDROJE.md](../ZDROJE.md), v textu značky `[n]`.
+Hodnoty u konkrétních druhů jsou přibližné (půda, vlhkost a úprava se liší; zdrojové tabulky často popisují konkrétní typ, ve hře je taxon druh). Zdroje čísel jsou v [../ZDROJE.md](../ZDROJE.md), v textu značky `[n]`.
 
 ## Základna množství
 

@@ -17,7 +17,7 @@ Bukovité / dub: `UzitkovaKategorie = strom`, produkt `drevo`, nářadí `sekera
 
 ## Přidává
 
-Žádný přepis proti rodu. Mesh a konkrétní výnos dřeva podle `Faze` / `Meritko` doplní data, až budou čísla.
+Žádný přepis proti rodu u vizuálu. Výnos dřeva a spon viz pěstování (lesnická podmnožina) níže.
 
 ## Příklad instance (koncept vegetace)
 
@@ -48,3 +48,22 @@ Hodnoty výživy jsou z USDA *Nuts, acorns, raw* [5] (rod *Quercus*, druh v tabu
 | `JedZpusob` | syrový žalud je hořký a špatně stravitelný; tradičně se třísloviny snižují vyluhováním ve vodě nebo vařením [10]. Po úpravě (`vyluhovane` / `varene`) lze žalud jíst; zvlášť sada výživových čísel po úpravě zatím není. |
 | `Kazivost` | `stredni` (návrh) |
 | `Efekty` | prázdné (herní `otrava` u syrového žaludu je otázka, ne rozhodnutí) |
+
+## Pěstování (lesnická podmnožina)
+
+Schéma: [Spolecne/Pestovani_PARAMETRY.md](../../../../../../Spolecne/Pestovani_PARAMETRY.md). Zdroje: [ZDROJE.md](../../../../../../ZDROJE.md). Pole záhonu (výsevek na m² zeleniny) se tu nepoužívají.
+
+| Parametr | Hodnota (přibližně) |
+|---|---|
+| `Zemina` | lužní ekotyp (hospodářsky hlavní): hlubší, vlhčí, úživná niva / fluvizem, hladina podzemní vody v dosahu kořenů [21]; vazba `hlina`, ne vysychavá mělká půda |
+| `Uzivnost` | `stredni` až `vysoka` |
+| `RostlinNaM2` | v dospělém českém lužním porostu asi 130–160 cílových dubů/ha (0,013–0,016 / m²) [20]; výsadba je hustší a probírá se (spon výsadby tu bez zdroje neuvádím) |
+| `VynosM3Ha` | stojící zásoba lužního porostu (přes 100 let) v porovnávaných českých a chorvatských plochách 500–700 m³/ha [20] |
+| `ZpusobMnozeni` | `vysev` (žalud) nebo `sazenice` |
+| `DnyDoDospelosti` | mýtní věk v řádu desítek až přes 100 let (plochy ve [20] jsou přes 100 let) — přesnou obmýtní dobu bez dalšího zdroje neuvádím |
+| `Zivotnost` | `drevina` |
+| `Podnebi` | mírný pás; lužní stanoviště s vlhkostí [21] |
+| `PotrebaVody` | `vysoka` u lužního ekotypu (voda v dosahu kořenů, snáší jarní záplavu) [21] |
+| `PotrebaSvetla` | světlomilný, jen slabý zástin, k obnově potřebuje uvolnění [21] |
+| `SkudciChoroby` | zástupný seznam — bez mechaniky |
+
