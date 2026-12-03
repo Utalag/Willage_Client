@@ -70,9 +70,9 @@ V [vaření](../Vyrobky/_PARAMETRY.md) jde z určené porce (např. kyčle) udě
 
 ## Učení
 
-Návrh, Jan t1173.
+Návrh, Jan t1173 a t1174.
 
-Hráč i NPC může někoho **naučit činnost** — předat zkušenost v konkrétní dovednosti (učení jiných NPC, nebo předávání hráčských zkušeností). Platí strop:
+Hráč i NPC může někoho **naučit činnost** — předat zkušenost v konkrétní dovednosti (učení jiných NPC, nebo předávání hráčských zkušeností). **Základní NPC (vesničané) se taky musí dovzdělávat** (t1174). Platí strop:
 
 ```
 stropZaka = UrovenUcitele − 5
@@ -87,16 +87,24 @@ stropZaka = UrovenUcitele − 5
 | `Dovednost` | vazba | — | `Id` této dovednosti | Která činnost se předává. |
 | `StropUceni` | int | úroveň | `UrovenUcitele − 5` | Nejvyšší úroveň, na kterou lze žáka tímto učením dostat. |
 | `DobaUceni` | ? | — | — | Jak dlouho učení trvá. Otevřené. |
-| `CenaUceni` | ? | měna / naturálie / služba | — | Pokud je učení služba (typicky u NPC). Měna je otázka u [Obchodu](../Obchod/_PARAMETRY.md). |
+| `CenaUceni` | ? | měna / naturálie / směna | — | Úplata nebo směna, když je učení [obchodovatelná služba](../Obchod/_PARAMETRY.md). |
+| `ZpusobUceni` | enum | — | viz níže | Jak se žák k učiteli dostane. |
 
-U vesničanů i speciálních NPC je učení vazba na tento oddíl: může jít o **službu** (naučí za cenu) a u **delegace** může správce učit svěřené vesničany (návrh).
+**Způsoby** (t1174), strop učitele − 5 platí u všech:
+
+1. **Učení hráčem** — hráč vesničana (nebo někoho jiného) učí sám.
+2. **Poslání k jinému hráči** (multiplayer, pokud ve hře bude) nebo k **NPC** — žák jde do učení za úplatu nebo směnou ([Obchod](../Obchod/_PARAMETRY.md)).
+3. Už dříve: učení jako služba speciálního NPC a návrh, že správce při delegaci učí svěřené vesničany.
+
+U vesničanů i speciálních NPC je učení vazba na tento oddíl.
 
 ## Vazby
 
 - → [Kvalita](../Spolecne/Kvalita_PARAMETRY.md): dovednosti a skóre jsou vstupy vzorce; nástroj je strop.
 - → [Naradi](../Naradi/_PARAMETRY.md): typ, třída a kvalita nástroje; nástroj uvádí, které dovednosti obsluhuje.
-- → [NPC](../NPC/_PARAMETRY.md) (vesničané i [speciální](../NPC/SpecialniNPC_PARAMETRY.md)): stejné dovednosti; učení jako služba nebo součást delegace; služba práce v [Obchodu](../Obchod/_PARAMETRY.md).
-- → [Učení](#učení): strop žáka = úroveň učitele − 5 (t1173).
+- → [NPC](../NPC/_PARAMETRY.md) (vesničané i [speciální](../NPC/SpecialniNPC_PARAMETRY.md)): stejné dovednosti; dovzdělávání vesničanů (učení hráčem, nebo poslání jinam); učení jako služba / součást delegace.
+- → [Učení](#učení): strop žáka = úroveň učitele − 5; způsoby a platba (t1173, t1174).
+- → [Obchod](../Obchod/_PARAMETRY.md): učení jako obchodovatelná služba (úplata nebo směna, i mezi hráči).
 - → [Budovy](../Budovy/_PARAMETRY.md): dílna / pole jako místo praxe a odemčených receptů.
 - → [Suroviny](../Suroviny/_PARAMETRY.md) a [produkty rostlin](../Rostliny/Produkty/_PARAMETRY.md): výtěžnost a kvalita.
 - → [Části](../Spolecne/Casti_PARAMETRY.md): odhalení a zisk podčástí rostlin a živočichů.
@@ -109,6 +117,6 @@ U vesničanů i speciálních NPC je učení vazba na tento oddíl: může jít 
 2. Stupnice úrovně (0–5, 0–100, pojmenované stupně)?
 3. Jde bez správného nářadí vždy aspoň zkusit (`ruka`), nebo jsou činnosti s nástrojem jako podmínkou?
 4. **Rozhodnuto:** limit jsou body přiřazované do dovedností (t1161); fond je **5 × atribut** na 1. úrovni a **+ atribut** na každé sudé úrovni postavy (t1162). **Doplnit později:** který atribut (hlavní / součet / průměr), jeden fond nebo fondy po skupinách, jak se získává úroveň, růst atributů. Otevřené pořád: **zapomínání** a **přerozdělení** (respec).
-5. **Rozhodnuto (t1173):** učení má strop `UrovenUcitele − 5` (hráč i NPC někoho učí nejvýš o pět úrovní níž, než mají sami). Otevřené: jak dlouho učení trvá; zda žák potřebuje body z fondu; zda k učení stačí umět tu činnost, nebo je potřeba i dovednost učitele; platí stejné pravidlo, když se hráč učí od NPC?
+5. **Rozhodnuto (t1173 / t1174):** učení má strop `UrovenUcitele − 5`; vesničané se dovzdělávají — učí je hráč sám, nebo je pošle k jinému hráči / NPC za úplatu či směnu. Otevřené: jak dlouho učení trvá; zda žák potřebuje body z fondu; zda k učení stačí umět tu činnost, nebo je potřeba i dovednost učitele; platí stejné pravidlo, když se hráč učí od NPC; je hra multiplayer (posílání k jiným hráčům)?; co žák během učení jinde dělá a zda je záruka návratu — viz i [NPC](../NPC/_PARAMETRY.md) a [Obchod](../Obchod/_PARAMETRY.md).
 6. Je `alchymie` samostatná dovednost, nebo větev vaření / řemesla? Je `reznictvi` oddělené od lovu?
 7. Konkrétní prahy úrovně a procenta výtěžnosti u řezníka (tabulka výše je jen náčrt).
