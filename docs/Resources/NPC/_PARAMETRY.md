@@ -6,7 +6,7 @@ NPC **není taxon**. Taxonomický druh (člověk) patří do [Živočichové](..
 
 Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výchozí výsledek práce je z poměru dovedností a nářadí; volitelná minihra ho může zvednout nad default, nástroj zastropuje.
 
-Dědí také blok [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): hlad, další potřeby, povaha, vlohy, zručnost, statečnost, vlastnosti. Potřeby níže **nejsou druhý seznam** — berou se z toho bloku; zde je jen, jak je vesničan řeší.
+Dědí také blok [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): hlad, další potřeby, povaha, vlohy, zručnost, statečnost, vlastnosti. Potřeby níže **nejsou druhý seznam** — berou se z toho bloku; zde je jen, jak je vesničan řeší. Skládání simulace (moduly a konfigurace, profil vesničana / speciálního NPC) je v [Modulech](../Spolecne/Moduly_PARAMETRY.md) (Jan 2026-12-03).
 
 Hra stojí na **budování a craftingu** (proto seznamy zvířat, rostlin a surovin). Svět se má chovat **uvěřitelně**, ale **nejde o simulátor vesnice** — jen lehká verze.
 
@@ -123,6 +123,7 @@ Protějšek: vesnice může **přijímat nové** NPC. Jak přesně přicházejí
 ## Vazby
 
 - ← [Živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): stavy 0–100, rysy povahy, vlohy, zručnost, statečnost, vlastnosti; dlouho neuspokojené potřeby a povaha vstupují do odchodu.
+- ← [Moduly](../Spolecne/Moduly_PARAMETRY.md): profil vesničana / speciálního NPC (jádro + hlubší konfigurace, paměť jako rozšíření).
 - → [Budovy](../Budovy/_PARAMETRY.md): `Domov` a pracoviště (obyvatelé); při odchodu z `Obyvatele` zmizí.
 - → [Rodina](#domov-rodina-a-denní-rozvrh): skupina vesničanů kolem určitých NPC.
 - ← [Rostliny](../Rostliny/_PARAMETRY.md) / [produkty](../Rostliny/Produkty/_PARAMETRY.md), [Zivocichove](../Zivocichove/_PARAMETRY.md): sběr, lov, jídlo a suroviny — jen z těchto seznamů.
