@@ -176,6 +176,10 @@ Jednotlivé `_PARAMETRY.md` vazby rozvádějí.
 - **Výrobky** vznikají z receptu (lektvary, nápoje, jídlo, …). Recept odemyká úroveň dovednosti; určená část odemyká lepší navazující recept než neurčitý kus.
 - **Obchod** je směna výrobků, nástrojů, částí i **služeb**. Cena se odvíjí od kvality a vzácnosti. Drží pohromadě specializaci: body do dovedností nestačí na všechno, proto vzniká trh. Účastní se ho i NPC (nákup podle peněz, prodej, služby); speciální NPC mají i vlastní sortiment.
 
+## Návrhy od GPT
+
+Návrhy od ChatGPT jsou na větvi [`gpt-navrhy`](https://github.com/Utalag/Willage_Client/tree/gpt-navrhy/docs/navrhy/gpt) ve složce `docs/navrhy/gpt/`. Pravidla a šablony jsou v README té složky. Do tohoto `docs/Resources` se dostanou až po hodnocení Willage-ideas a souhlasu Jana.
+
 ## Co sem nepatří
 
 Katalog hornin, výnosy buněk a výrobní jednotky studie těžby zůstávají ve `tezba-studie/` a v `docs/sjednoceni/materialy.csv`. Sem se z nich přebírají jen **identifikátory a názvy** surovin, které mají být herním předmětem. Geologie je teď odložená; kopání v aktuálním konceptu hry není.
