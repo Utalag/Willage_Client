@@ -76,3 +76,4 @@ Stejná konvence jako u rostlin: USDA SR Legacy, 1. 4. 2019, **kJ na 100 g** jed
 ## Herní inspirace (postava)
 
 41. Výtahy pravidel *Dračího doupěte* pro hráče a postavy (povolání řady Edice E a sbírka dovedností), poskytl Jan, bez URL. Inspirace pro obecné principy postavy, povolání a dovedností. Shrnutí vlastními slovy: [Principy/Postava_PRINCIPY.md](Principy/Postava_PRINCIPY.md). Herní text, tabulky ani čísla pravidel sem nepřebíráme.
+42. *HeroesOfLegends_V2* (veřejný repozitář Jana). https://github.com/Utalag/HeroesOfLegends_V2 — starší pokus o model ras a vlastností. Inspirace pro oddělení **definice** rasy / druhu od **instance** a pro anatomii u definice (části těla, počet nohou). Shrnutí vlastními slovy: [Principy/Postava_PRINCIPY.md](Principy/Postava_PRINCIPY.md), [Postava/Rasy_PARAMETRY.md](Postava/Rasy_PARAMETRY.md). Model, architekturu ani čísla (tabulky bonusů, rozsahy) nepřebíráme.

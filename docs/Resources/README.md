@@ -18,7 +18,7 @@ Výchozí výsledek (kvalita i výtěžnost) je u **všeho** z **poměru** použ
 
 **Jedna postava se nemůže naučit všechny dovednosti** — musí si vybrat. Limit jsou **body přiřazované do dovedností**. **Dočasné pravidlo (3. 12. 2026):** každý [atribut](Postava/Atributy_PARAMETRY.md) má **vlastní fond** (na 1. úrovni **5 × hodnota atributu**, na každé sudé úrovni postavy **+ táž hodnota**); body jdou jen do dovedností pod tím atributem. Zapomínání a přerozdělení bodů (respec) zůstávají otevřené.
 
-[Úroveň postavy](Postava/_PARAMETRY.md) dovoluje učit se některá [povolání](Postava/Povolani_PARAMETRY.md) (willageovská, ne kopie z DrD). [Dovednosti](Postava/Dovednosti_PARAMETRY.md) se učí **doplňkově** nad jejich rámec. Stejný princip platí u [NPC](NPC/_PARAMETRY.md). Souhrn: [Principy postavy](Principy/Postava_PRINCIPY.md).
+[Úroveň postavy](Postava/_PARAMETRY.md) dovoluje učit se některá [povolání](Postava/Povolani_PARAMETRY.md) (willageovská, ne kopie z DrD). [Dovednosti](Postava/Dovednosti_PARAMETRY.md) se učí **doplňkově** nad jejich rámec. Stejný princip platí u [NPC](NPC/_PARAMETRY.md). [Rasy a nestvůry](Postava/Rasy_PARAMETRY.md) sdílejí jeden model **definice** druhu (anatomie, rozsahy atributů), oddělený od instance. Hratelné jsou i **jiné rasy než člověk**. Souhrn: [Principy postavy](Principy/Postava_PRINCIPY.md).
 
 **Učení** (t1173 / t1174): žák nejvýš na úroveň o **5 níž** než učitel. Vesničané se dovzdělávají — učí je hráč sám, nebo je pošle k jinému hráči / NPC za úplatu či směnu ([Učení](Postava/Dovednosti_PARAMETRY.md#učení), [Obchod](Obchod/_PARAMETRY.md)).
 
@@ -101,7 +101,7 @@ Hospodářská zvířata používají [Spolecne/Chov_PARAMETRY.md](Spolecne/Chov
 
 **Kvalita** je důležitý parametr skoro u všeho. Schéma, vznik, šíření a účinky jsou v [Spolecne/Kvalita_PARAMETRY.md](Spolecne/Kvalita_PARAMETRY.md). Skupiny ho dědí.
 
-Dovednosti (předběžný náhled): [Postava/Dovednosti_PARAMETRY.md](Postava/Dovednosti_PARAMETRY.md). Platí i pro NPC. Atributy: [Postava/Atributy_PARAMETRY.md](Postava/Atributy_PARAMETRY.md) (inspirace Dračí doupě). Dočasně má každý atribut vlastní fond (5 × hodnota na 1. úrovni, + hodnota na každé sudé úrovni). Povolání: [Postava/Povolani_PARAMETRY.md](Postava/Povolani_PARAMETRY.md). Principy: [Principy/Postava_PRINCIPY.md](Principy/Postava_PRINCIPY.md).
+Dovednosti (předběžný náhled): [Postava/Dovednosti_PARAMETRY.md](Postava/Dovednosti_PARAMETRY.md). Platí i pro NPC. Atributy: [Postava/Atributy_PARAMETRY.md](Postava/Atributy_PARAMETRY.md) — právě pět základních, každý je **stupeň + bonus** (bonus z tabulky podle stupně; tabulka později, bez čísel). Ostatní hodnoty se z nich **dopočítávají** + tabulky. Dočasně má každý atribut vlastní fond (5 × hodnota na 1. úrovni, + hodnota na každé sudé úrovni). Povolání: [Postava/Povolani_PARAMETRY.md](Postava/Povolani_PARAMETRY.md). Rasy / druhy (definice): [Postava/Rasy_PARAMETRY.md](Postava/Rasy_PARAMETRY.md). Principy: [Principy/Postava_PRINCIPY.md](Principy/Postava_PRINCIPY.md).
 
 Části organismu, které odhalí specializace: [Spolecne/Casti_PARAMETRY.md](Spolecne/Casti_PARAMETRY.md). Zpracované recepty: [Vyrobky](Vyrobky/_PARAMETRY.md) (lektvary, nápoje).
 
@@ -134,7 +134,9 @@ Vazba je odkaz `Skupina.Id` nebo cesta taxonu (čeleď / rod / druh). Typické s
 | `Casti` | [Výrobky](Vyrobky/_PARAMETRY.md) | ingredience; určená část odemyká lepší recept než neurčitý kus |
 | Recept výrobku | `Dovednost.Uroven` + typ vstupu | odemčení od prahu; navazující vaření / alchymie podle identifikace |
 | [Kvalita](Spolecne/Kvalita_PARAMETRY.md) / vzácnost | [Obchod](Obchod/_PARAMETRY.md) | cena zboží a služeb |
+| [Atributy](Postava/Atributy_PARAMETRY.md) | stupeň + bonus; odvozené hodnoty | bonus je tabulková hodnota ze stupně; ostatní veličiny z pěti atributů + tabulek (tabulky později, bez čísel) |
 | [Atributy](Postava/Atributy_PARAMETRY.md) a úroveň postavy | fond bodů dovedností | 1. úroveň: 5 × atribut; každá sudá: + atribut |
+| [Rasy](Postava/Rasy_PARAMETRY.md) (definice) | [Postava](Postava/_PARAMETRY.md), [NPC](NPC/_PARAMETRY.md), [Nestvůry](Nestvury/_PARAMETRY.md) | společná definice druhu (anatomie, rozsahy atributů) oddělená od instance; hratelné i jiné rasy než člověk; anatomie → [Části](Spolecne/Casti_PARAMETRY.md) |
 | [Živá bytost](Spolecne/ZivaBytost_PARAMETRY.md) | [Postava](Postava/_PARAMETRY.md), [NPC](NPC/_PARAMETRY.md), [Živočichové](Zivocichove/_PARAMETRY.md), [Nestvůry](Nestvury/_PARAMETRY.md) | stavy a rysy 0–100, povaha, vlohy, zručnost, statečnost, vlastnosti |
 | [Chov](Spolecne/Chov_PARAMETRY.md) | hospodářští [Živočichové](Zivocichove/_PARAMETRY.md); ustájení → [Budovy](Budovy/_PARAMETRY.md) | krmivo, prostor, rozmnožování, produkce, péče |
 | Fond bodů dovedností | trh | nikdo neobsáhne všechno → směna výrobků, nástrojů a služeb |
@@ -155,12 +157,12 @@ Jednotlivé `_PARAMETRY.md` vazby rozvádějí.
 | [Rostliny](Rostliny/_PARAMETRY.md) | říše rostlin: taxonomie + produkty (dřevo, plody, zrno, vlákna) | podrobné, taxonomie |
 | [Zivocichove](Zivocichove/_PARAMETRY.md) | říše živočichů: taxonomie + chov / lov; zjednodušené potřeby zvěře (hlad, žízeň, únava, strach); NPC a nestvůry se sem vážou | taxonomie, příklady druhů |
 | [Prostredi](Prostredi/_PARAMETRY.md) | terén, kamera, světlo, později den a noc, voda ve světě, počasí | kostra |
-| [Postava](Postava/_PARAMETRY.md) | pohyb, inventář, nosnost; úroveň, [atributy](Postava/Atributy_PARAMETRY.md), [povolání](Postava/Povolani_PARAMETRY.md), [dovednosti](Postava/Dovednosti_PARAMETRY.md) | kostra |
+| [Postava](Postava/_PARAMETRY.md) | pohyb, inventář, nosnost; úroveň, [atributy](Postava/Atributy_PARAMETRY.md), [povolání](Postava/Povolani_PARAMETRY.md), [dovednosti](Postava/Dovednosti_PARAMETRY.md), [rasy / druhy](Postava/Rasy_PARAMETRY.md) | kostra |
 | [Naradi](Naradi/_PARAMETRY.md) | nástroje; povinná součást výroby (typ + min. kvalita, strop výsledku) | návrh |
 | [Vybaveni](Vybaveni/_PARAMETRY.md) | oblečení, batoh, nošené předměty mimo zbraně a nářadí | kostra |
 | [Budovy](Budovy/_PARAMETRY.md) | stavby (účel, části a materiál, kapacita, kvalita, obyvatelé, …) | návrh |
 | [NPC](NPC/_PARAMETRY.md) | vesničané (potřeby, rodina, práce, trh, odchod/příchod) a [speciální NPC](NPC/SpecialniNPC_PARAMETRY.md) (služby, obchod, delegace); ne taxonomie | návrh |
-| [Nestvury](Nestvury/_PARAMETRY.md) | herní role hrozby / lovu (agresivita, teritorium, hlad k vesnici, strach z ohně/světla), ne taxonomie | návrh |
+| [Nestvury](Nestvury/_PARAMETRY.md) | herní role hrozby / lovu (agresivita, teritorium, hlad k vesnici, strach z ohně/světla); definice druhu sdílená s rasami, ne taxonomie | návrh |
 | [Zbrane](Zbrane/_PARAMETRY.md) | zbraně a vztah k nestvůrám | kostra |
 | [Vyrobky](Vyrobky/_PARAMETRY.md) | zpracované recepty (lektvary, nápoje, …); odemčení dovedností | kostra |
 | [Obchod](Obchod/_PARAMETRY.md) | směna výrobků, nástrojů a služeb; cena z kvality a vzácnosti | kostra |
@@ -172,9 +174,9 @@ Jednotlivé `_PARAMETRY.md` vazby rozvádějí.
 - **Suroviny** se berou z terénu nebo vodního tělesa (později i z povrchových objektů). Nesměšovat s dřevem a vlákny. Analogická nerostná hierarchie je jen návrh, viz Suroviny.
 - **Nářadí** je potřebné k těžbě, sklizni i **výrobě / kraftění**. Recept chce typ a minimální kvalitu; kvalita kusu zastropuje výsledek.
 - **Budovy** mají účel, části s materiálem (suroviny a produkty rostlin), kapacitu osob, kvalitu ze stavitele × nářadí × materiálu, vybavení a obyvatele. Některé dál vyrábějí nebo skladují. Výstavba chce dovednost a nářadí.
-- **Živočichové** jsou taxonomie (stejné dědění jako rostliny) plus herní parametry druhu (typ masa, ochočení, výskyt, zdroje, …), blok [živé bytosti](Spolecne/ZivaBytost_PARAMETRY.md) (stavy 0–100, povaha dříve jako temperament) a u hospodářských [Chov](Spolecne/Chov_PARAMETRY.md). Zvěř má **zjednodušenou** simulaci potřeb (hledání potravy a vody, útěk, odpočinek, migrace). **NPC** a **nestvůry** jsou role (`Role`) na druhu a blok živé bytosti dědí. Nestvůry navíc: agresivita, teritorium, lov, hlad může hnát k vesnici, strach z ohně / světla.
-- **NPC** jsou běžní vesničané (lehký život: potřeby, rodina u budovy, rozvrh, povolání = dovednosti, role na trhu — ne simulátor vesnice) a [speciální NPC](NPC/SpecialniNPC_PARAMETRY.md), které hráč nalézá nebo získává: ze začátku suplují dovednosti a trochu obchodují, později na ně lze delegovat část chodu vesnice. **Nejsou trvalou součástí vesnice** — za určitých podmínek mohou odejít; protějškem je příchod nových ([příchod a odchod](NPC/_PARAMETRY.md#příchod-a-odchod-t1175)).
-- **Postava** nese inventář a dědí tutéž živou bytost (hlad, povaha, vlohy, …).
+- **Živočichové** jsou taxonomie (stejné dědění jako rostliny) plus herní parametry druhu (typ masa, ochočení, výskyt, zdroje, …), blok [živé bytosti](Spolecne/ZivaBytost_PARAMETRY.md) (stavy 0–100, povaha dříve jako temperament) a u hospodářských [Chov](Spolecne/Chov_PARAMETRY.md). Zvěř má **zjednodušenou** simulaci potřeb (hledání potravy a vody, útěk, odpočinek, migrace). **NPC** a **nestvůry** jsou role (`Role`) na druhu a blok živé bytosti dědí. Definice rasy / druhu (anatomie, rozsahy atributů) je společná a oddělená od instance — [Rasy](Postava/Rasy_PARAMETRY.md). Nestvůry navíc: agresivita, teritorium, lov, hlad může hnát k vesnici, strach z ohně / světla.
+- **NPC** jsou běžní vesničané (lehký život: potřeby, rodina u budovy, rozvrh, povolání a dovednosti navíc, role na trhu — ne simulátor vesnice) a [speciální NPC](NPC/SpecialniNPC_PARAMETRY.md), které hráč nalézá nebo získává: ze začátku suplují dovednosti a trochu obchodují, později na ně lze delegovat část chodu vesnice. Mohou být i **jiné rasy než člověk**. **Nejsou trvalou součástí vesnice** — za určitých podmínek mohou odejít; protějškem je příchod nových ([příchod a odchod](NPC/_PARAMETRY.md#příchod-a-odchod-t1175)).
+- **Postava** nese inventář, odkaz na [rasu](Postava/Rasy_PARAMETRY.md) a dědí tutéž živou bytost (hlad, povaha, vlohy, …). Hratelné jsou i jiné rasy než člověk.
 - **Vybavení** se navléká nebo nese v slotech postavy (a později NPC).
 - **Zbraně** se vážou na druhy se značkou `hrozba` / skupinu Nestvůry (poškození, dosah). Dokud není rozhodnutý rozsah boje, je to jen místo v tabulce.
 - **Části** (`Casti`) jsou podčásti druhu rostliny nebo živočicha. Úroveň dovednosti určuje výtěžnost a jak jemně je část identifikovaná (řezník: `maso_neurcite` vs. kyčle / plec / …; alchymista: kůra, žláza, …). Bez dovednosti není určená část samostatnou ingrediencí.
@@ -195,6 +197,6 @@ Katalog hornin, výnosy buněk a výrobní jednotky studie těžby zůstávají 
 6. Cesty: podskupina budov, nebo vrstva prostředí (v `docs/sjednoceni` jsou stavby a cesty oddělené)?
 7. Mají mít řády vlastní složky, nebo stačí údaj u čeledi?
 8. Mají nerostné suroviny analogickou hierarchii (třída → skupina → minerál/hornina)? Návrh je v [Suroviny/_PARAMETRY.md](Suroviny/_PARAMETRY.md).
-9. **Rozhodnuto (t1161 / t1162, upřesněno 3. 12. 2026):** body do dovedností; **každý atribut má vlastní fond** (5 × hodnota atributu na 1. úrovni, + táž hodnota na každé sudé). Pravidlo je **dočasné**. Úroveň postavy otevírá učení některých [povolání](Postava/Povolani_PARAMETRY.md); dovednosti se učí navíc. Otevřené: mapování dovedností na atributy, zisk úrovně, růst atributů, **zapomínání** a **přerozdělení** (respec). Viz [Principy postavy](Principy/Postava_PRINCIPY.md).
+9. **Rozhodnuto (t1161 / t1162, upřesněno 3. 12. 2026):** body do dovedností; **každý atribut má vlastní fond** (5 × hodnota atributu na 1. úrovni, + táž hodnota na každé sudé). Pravidlo je **dočasné**. Úroveň postavy otevírá učení některých [povolání](Postava/Povolani_PARAMETRY.md); dovednosti se učí navíc. Atribut je **stupeň + bonus**; ostatní hodnoty z pěti atributů a tabulek (tabulky později). Rasy a nestvůry sdílejí definici druhu oddělenou od instance; hratelné i jiné rasy než člověk. Otevřené: mapování dovedností na atributy, zisk úrovně, růst atributů, **zapomínání** a **přerozdělení** (respec), seznam ras a odvozených hodnot. Viz [Principy postavy](Principy/Postava_PRINCIPY.md).
 10. **Rozhodnuto (t1161):** herní skóre je volitelná minihra; bez ní platí default z dovednost × nářadí, úspěch může výsledek zvednout nad default. Otevřené: tvar bonusu, strop nástroje vs. minihra, riziko neúspěchu, rozsah, NPC — viz [Kvalita](Spolecne/Kvalita_PARAMETRY.md).
 11. Vidí specialista části organismu už v terénu, nebo až při zpracování? Jsou lektvary a nápoje dvě skupiny?
