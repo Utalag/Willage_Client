@@ -25,6 +25,8 @@ Zdroj pravdy **pro čtení** je větev **`main`**. Před každou prací:
 
 Všechny commity jdou na `gpt-navrhy`. Žádné GitHub Actions. Malé commity s popisnou zprávou a prefixem **`gpt:`** (např. `gpt: návrh architektury simulace — první verze`).
 
+**Když GPT nemůže pushnout na GitHub:** pošle soubor návrhu (`NAVRH.md`) Janovi. Willage-ideas ho na větev `gpt-navrhy` uloží **beze změn obsahu** do složky tématu, commitne se zprávou prefixu `gpt:` a v těle uvede: autor obsahu je ChatGPT, soubor nahrál Willage-ideas za Jana. Hodnocení (`HODNOCENI.md`) pak probíhá jako obvykle.
+
 ## Před každou prací
 
 1. Načti aktuální `main`.
