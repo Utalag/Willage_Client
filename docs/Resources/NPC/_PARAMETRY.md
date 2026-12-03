@@ -2,7 +2,7 @@
 
 Stav: **návrh schématu**. Obecné, detaily doplnit později. **Víc parametrů, než se nakonec ve hře použije, je záměr.** V kódu vesničané ještě nejsou.
 
-NPC **není taxon**. Taxonomický druh patří do [Živočichové](../Zivocichove/_PARAMETRY.md); herní **definice rasy / druhu** je v [Rasy](../Postava/Rasy_PARAMETRY.md). Popisuje se **stejným katalogem** jako postava a nestvůra ([Popis tvora](../Spolecne/Tvor_PARAMETRY.md)), typicky s víc komponentami než jednoduchá hrozba, včetně povolání; neochočuje se. Zde je herní role (`Role = npc`), život, práce a vztah k hráči. Vesničan může být i **jiné rasy než člověk**.
+NPC **není taxon**. Taxonomický druh patří do [Živočichové](../Zivocichove/_PARAMETRY.md); herní **definice rasy / druhu** je v [Rasy](../Postava/Rasy_PARAMETRY.md). Popisuje se **stejnými moduly** jako postava (humanoidní skladba, [Popis tvora](../Spolecne/Tvor_PARAMETRY.md), [Moduly](../Spolecne/Moduly_PARAMETRY.md)), typicky s víc moduly než jednoduchá hrozba, včetně povolání a obvykle přesvědčení; neochočuje se. Zde je herní role (`Role = npc`), život, práce a vztah k hráči. Vesničan může být i **jiné rasy než člověk**.
 
 Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výchozí výsledek práce je z poměru dovedností a nářadí; volitelná minihra ho může zvednout nad default, nástroj zastropuje.
 
@@ -125,7 +125,8 @@ Protějšek: vesnice může **přijímat nové** NPC. Jak přesně přicházejí
 
 ## Vazby
 
-- ← [Popis tvora](../Spolecne/Tvor_PARAMETRY.md): stejné schéma jako postava, typicky včetně povolání; komponenta ochočení se nepřipojuje.
+- ← [Moduly](../Spolecne/Moduly_PARAMETRY.md): profil vesničana / speciálního NPC (humanoidní skladba).
+- ← [Popis tvora](../Spolecne/Tvor_PARAMETRY.md): stejné schéma jako postava, typicky včetně povolání a přesvědčení; modul ochočení se nepřipojuje.
 - ← [Rasy](../Postava/Rasy_PARAMETRY.md): definice rasy / druhu (anatomie, rozsahy, sada komponent); NPC je instance, může být i jiné rasy než člověk.
 - ← [Živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): stavy 0–100, rysy povahy, vlohy, zručnost, statečnost, vlastnosti; dlouho neuspokojené potřeby a povaha vstupují do odchodu.
 - → [Budovy](../Budovy/_PARAMETRY.md): `Domov` a pracoviště (obyvatelé); při odchodu z `Obyvatele` zmizí.

@@ -6,7 +6,7 @@ Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výchozí výsle
 
 Dědí také blok [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): hlad (a další potřeby), povaha, vlohy, zručnost, statečnost, kladné a záporné vlastnosti.
 
-Popisuje se **stejným katalogem** jako NPC a nestvůra ([Popis tvora](../Spolecne/Tvor_PARAMETRY.md)), jen **podrobněji**, a má **povolání**. Komponenty, které se na hráčovu postavu nevztahují (typicky ochočení), se nepřipojují.
+Popisuje se **stejnými moduly** jako NPC (humanoidní skladba, [Popis tvora](../Spolecne/Tvor_PARAMETRY.md), [Moduly](../Spolecne/Moduly_PARAMETRY.md)), jen **podrobněji**, a má **povolání**. Úroveň postavy je v modulu `uroven_vitalita` (obdoba životaschopnosti tvora). Moduly, které se na hráčovu postavu nevztahují (typicky ochočení), se nepřipojují.
 
 
 ## Parametry (návrh)
@@ -19,7 +19,7 @@ Popisuje se **stejným katalogem** jako NPC a nestvůra ([Popis tvora](../Spolec
 | `DosahM` | float | m | ? | Dosah sběru a práce. |
 | Inventář | seznam | — | ? | Nesené předměty (suroviny, produkty rostlin, nářadí, vybavení, zbraně). |
 | `Nosnost` | ? | kg / sloty / m³ | ? | Limit inventáře. Model není rozhodnutý. |
-| `UrovenPostavy` | int | — | od 1 | Úroveň postavy (ne dovednosti). Dovoluje učit se některá [povolání](Povolani_PARAMETRY.md) a vstupuje do fondů bodů. Jak se získává, doplnit později. |
+| `UrovenPostavy` | int | — | od 1 | Úroveň postavy (ne dovednosti). V modulu `uroven_vitalita` je obdoba životaschopnosti tvora; převod doplnit později. Dovoluje učit se některá [povolání](Povolani_PARAMETRY.md) a vstupuje do fondů bodů. Jak se získává, doplnit později. |
 | `Rasa` | vazba | — | viz [Rasy](Rasy_PARAMETRY.md) | Definice rasy / druhu (anatomie, rozsahy atributů). Instance je oddělená, složená z komponent. Hratelné jsou i **jiné rasy než člověk**. |
 | Atributy | viz [Atributy](Atributy_PARAMETRY.md) | — | právě pět: síla, obratnost, odolnost, inteligence, charisma | Každý je **stupeň + bonus** (bonus z tabulky podle stupně; tabulka později, bez čísel). Každý má **vlastní fond** dovedností (dočasné pravidlo, 3. 12. 2026). Ostatní hodnoty se z těchto pěti dopočítávají. |
 | Povolání | viz [Povolání](Povolani_PARAMETRY.md) | — | willageovská, seznam později | Úroveň postavy otevírá učení některých povolání. Dovednosti se učí navíc. Povolání z DrD se nepřebírají. |
@@ -29,7 +29,7 @@ Popisuje se **stejným katalogem** jako NPC a nestvůra ([Popis tvora](../Spolec
 - → [Prostredi](../Prostredi/_PARAMETRY.md): pohyb po terénu, později kamera.
 - → [Naradi](../Naradi/_PARAMETRY.md), [Vybaveni](../Vybaveni/_PARAMETRY.md), [Zbrane](../Zbrane/_PARAMETRY.md): vybavené sloty.
 - → [Suroviny](../Suroviny/_PARAMETRY.md) a [produkty rostlin](../Rostliny/Produkty/_PARAMETRY.md): obsah inventáře.
-- → [Popis tvora](../Spolecne/Tvor_PARAMETRY.md): společné schéma; postava = totéž podrobněji + povolání (P12, P13).
+- → [Popis tvora](../Spolecne/Tvor_PARAMETRY.md), [Moduly](../Spolecne/Moduly_PARAMETRY.md): humanoidní skladba; postava = totéž podrobněji + povolání (P12–P14).
 - → [Rasy](Rasy_PARAMETRY.md): definice rasy (sdílená s nestvůrami); postava je instance, ne ta definice.
 - → [Atributy](Atributy_PARAMETRY.md): stupeň a bonus; s `UrovenPostavy` dávají **fondy** bodů po atributech. Ostatní hodnoty se dopočítávají z pěti atributů a tabulek.
 - → [Povolání](Povolani_PARAMETRY.md): která povolání smí postava na své úrovni začít učit.

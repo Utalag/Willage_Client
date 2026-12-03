@@ -52,7 +52,7 @@ Stejný princip platí i pro [NPC](../NPC/_PARAMETRY.md).
 - ← [Rasy](Rasy_PARAMETRY.md): definice rasy / druhu může určit rozsah stupňů; instance nese konkrétní stupeň a z něj bonus.
 - → [Dovednosti](Dovednosti_PARAMETRY.md): pět fondů; body jen do dovedností pod příslušným atributem.
 - → [Povolání](Povolani_PARAMETRY.md): úroveň postavy (spolu s atributy) je předpoklad k učení povolání.
-- → [Popis tvora](../Spolecne/Tvor_PARAMETRY.md): odvozené hodnoty (životy, útok, obrana, pohyb, vytrvalost) z atributů a tabulek; použitelnost komponent podle druhu.
+- → [Popis tvora](../Spolecne/Tvor_PARAMETRY.md), [Moduly](../Spolecne/Moduly_PARAMETRY.md): odvozené hodnoty (životy z `uroven_vitalita` a odolnosti, útok, obrana, pohyb) z atributů a tabulek; použitelnost modulů podle druhu.
 - → [Živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): návrh — `Zrucnost` z obratnosti (otevřené); zapadá mezi odvozené hodnoty.
 - Stejný princip fondů platí i pro [NPC](../NPC/_PARAMETRY.md).
 

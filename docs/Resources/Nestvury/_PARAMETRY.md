@@ -4,9 +4,9 @@ Stav: **kostra**. V kódu nejsou. Tahle skupina je **herní role** hrozby nebo l
 
 Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výchozí výsledek je z poměru dovedností a nářadí; volitelná minihra ho může zvednout nad default, nástroj zastropuje.
 
-Dědí také blok [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md) (stavy 0–100, zjednodušeně jako u zvěře). Výchozí povahu a potřeby typicky bere z druhu v [Živočichové](../Zivocichove/_PARAMETRY.md); instance (hrozba) je může přepsat (statečnost, vlastnosti, agresivita).
+Dědí také blok [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md) (stavy 0–100, zjednodušeně jako u zvěře). Skládá se ze stejných [modulů](../Spolecne/Moduly_PARAMETRY.md) jako zvěř nebo humanoid, plus modulů hrozby (Jan 2026-12-03). Výchozí povahu a potřeby typicky bere z druhu v [Živočichové](../Zivocichove/_PARAMETRY.md); instance (hrozba) je může přepsat (statečnost, vlastnosti, agresivita).
 
-**Definice druhu** (anatomie, rozsahy atributů, sada komponent) je stejný model jako u hratelných ras: [Rasy](../Postava/Rasy_PARAMETRY.md). Nestvůra ve světě je **instance** oddělená od té definice a popisuje se **stejným katalogem** jako postava a NPC ([Popis tvora](../Spolecne/Tvor_PARAMETRY.md)) — typicky s menší sadou komponent (často bez povolání a bez ochočení u inteligentních). Nemá všechna pole katalogu vyplněná nulou.
+**Definice druhu** (anatomie, rozsahy atributů, sada modulů) je stejný model jako u hratelných ras: [Rasy](../Postava/Rasy_PARAMETRY.md). Nestvůra ve světě je **instance** oddělená od té definice. **Není třetí biologie:** skládá se z modulů **zvěře nebo humanoida** a k tomu z modulů typických pro hrozbu / lov ([Popis tvora](../Spolecne/Tvor_PARAMETRY.md), [Moduly](../Spolecne/Moduly_PARAMETRY.md)). Často bez povolání a bez ochočení u inteligentních. Má jen zapojené moduly, ne všechna pole vyplněná nulou.
 
 Taxon (vlk, …) patří do [Živočichové](../Zivocichove/_PARAMETRY.md) se značkou `Role` = `hrozba` a/nebo `lovne`. Zde zůstávají **herní role** hrozby / lovu a bojové parametry (životy, kořist), které do definice rasy ani do čeledi nepatří. Boj je v navrhovaném pořadí obsahu až na konci.
 
@@ -33,7 +33,8 @@ Simulace potřeb u nestvůr je **zjednodušená** a navazuje na zvěř (t1180): 
 
 - ← [Zbrane](../Zbrane/_PARAMETRY.md): poškození, dosah.
 - → [Prostredi](../Prostredi/_PARAMETRY.md): výskyt (den/noc, později biom).
-- ← [Popis tvora](../Spolecne/Tvor_PARAMETRY.md): stejné schéma jako postava / NPC, jen použitelné komponenty.
+- ← [Moduly](../Spolecne/Moduly_PARAMETRY.md): skladba z profilu zvěře nebo humanoida + moduly hrozby.
+- ← [Popis tvora](../Spolecne/Tvor_PARAMETRY.md): stejné schéma jako postava / NPC, jen zapojené moduly.
 - ← [Rasy](../Postava/Rasy_PARAMETRY.md): společná definice druhu (anatomie, rozsahy, sada komponent); zde role a instance.
 - → [Zivocichove](../Zivocichove/_PARAMETRY.md): taxonomický druh; zjednodušené [chování zvěře](../Zivocichove/_PARAMETRY.md#potřeby-a-chování-zjednodušeně-t1180) jako základ.
 - → [Budovy](../Budovy/_PARAMETRY.md): obrana vesnice; hlad může hnát k útoku na osadu.
@@ -51,4 +52,4 @@ Zatím bez konkrétního druhu — nejdřív je potřeba rozhodnutí, jestli prv
 4. Je `Agresivita` samostatný parametr, nebo jen rys / povaha z živé bytosti?
 5. **Výkon:** kolik hrozeb zároveň počítat stavy a pohyb (stejná otázka jako u zvěře)?
 6. Mají nestvůry u instance stejných pět atributů (stupeň + bonus) jako postava, nebo jen rozsahy na definici a odvozené hodnoty z tabulek? Viz [Rasy](../Postava/Rasy_PARAMETRY.md) a [Atributy](../Postava/Atributy_PARAMETRY.md).
-7. Které komponenty z [popisu tvora](../Spolecne/Tvor_PARAMETRY.md) jsou u typické hrozby povinné (vitalita, útok, kořist, …) a které skoro nikdy?
+7. Které **moduly** z [popisu tvora](../Spolecne/Tvor_PARAMETRY.md) jsou u typické hrozby povinné (životaschopnost, boj, kořist, …) a které skoro nikdy? Kdy je základ zvěř a kdy humanoid?

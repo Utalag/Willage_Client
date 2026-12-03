@@ -2,7 +2,7 @@
 
 Stav: **zápis rozhodnutí** Jana z 3. 12. 2026, plus otevřené detaily. Není to implementace ani katalog čísel.
 
-Tento soubor drží pohromadě, jak ve Willage funguje **postava**: úroveň, povolání, dovednosti, fondy bodů, učení, **rasy / druhy**, složení atributů a **společný popis tvora**. Navazuje na [Postava](../Postava/_PARAMETRY.md), [Atributy](../Postava/Atributy_PARAMETRY.md), [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Povolání](../Postava/Povolani_PARAMETRY.md), [Rasy](../Postava/Rasy_PARAMETRY.md) a [Popis tvora](../Spolecne/Tvor_PARAMETRY.md) — pravidla tam neopakuje, jen je zasazuje. Totéž platí pro [NPC](../NPC/_PARAMETRY.md) a [nestvůry](../Nestvury/_PARAMETRY.md).
+Tento soubor drží pohromadě, jak ve Willage funguje **postava**: úroveň, povolání, dovednosti, fondy bodů, učení, **rasy / druhy**, složení atributů a **společný popis tvora**. Navazuje na [Postava](../Postava/_PARAMETRY.md), [Atributy](../Postava/Atributy_PARAMETRY.md), [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Povolání](../Postava/Povolani_PARAMETRY.md), [Rasy](../Postava/Rasy_PARAMETRY.md) , [Popis tvora](../Spolecne/Tvor_PARAMETRY.md) a [Moduly](../Spolecne/Moduly_PARAMETRY.md) — pravidla tam neopakuje, jen je zasazuje. Totéž platí pro [NPC](../NPC/_PARAMETRY.md) a [nestvůry](../Nestvury/_PARAMETRY.md).
 
 Inspirace z výtahů pravidel Dračího doupěte pro hráče je jen obecná ([41](../ZDROJE.md)). Oddělení definice rasy od instance a anatomie u druhu se inspiruje i starším pokusem [42](../ZDROJE.md). Společné schéma popisu tvora se inspiruje obecným výkladem polí bestiáře ([43](../ZDROJE.md)). Text je **vlastními slovy**. Povolání z DrD **nepřebíráme**, tabulky, hesla a čísla pravidel (ani z DrD, ani z toho pokusu) sem nepatří.
 
@@ -105,23 +105,37 @@ Hráčova postava nemusí být jen člověk; zpřístupníme i **jiné rasy**. K
 
 ### P12 — Společné schéma popisu tvora; postava je totéž podrobněji a s povoláním
 
-Nestvůra, NPC i hratelná postava se popisují **stejným schématem**. Hratelná postava je de facto **totéž**, jen **podrobněji zpracované** a má **povolání**. NPC stojí mezi tím: stejný katalog, typicky víc komponent než jednoduchá nestvůra, včetně povolání.
+Nestvůra, NPC i hratelná postava se popisují **stejným schématem**, složeným z [modulů](../Spolecne/Moduly_PARAMETRY.md). Hratelná postava je de facto **totéž**, jen **podrobněji zpracované** a má **povolání**. NPC stojí mezi tím: stejné moduly, typicky víc než jednoduchá nestvůra, včetně povolání.
 
-Kostra polí a odvození z pěti atributů je v [Popisu tvora](../Spolecne/Tvor_PARAMETRY.md). Čísla, tabulky a konkrétní tvory z inspirace sem nepatří.
+Skládání profilů a odvození z atributů je v [Popisu tvora](../Spolecne/Tvor_PARAMETRY.md). Čísla, tabulky a konkrétní tvory z inspirace sem nepatří.
 
 **Stav:** rozhodnuto (3. 12. 2026).
 
-### P13 — Katalog je sdílený, každá položka je volitelná podle druhu
+### P13 — Univerzální jádro, katalog modulů a specifikace
 
-Všichni tvorové sdílejí **jeden katalog parametrů**, ale **ne každý tvor má každé pole**. U druhu (a u instance) je parametr buď použitelný, nebo se nepřipojuje. Instance je **komponentová**: má jen ty části, které se na ni vztahují — ne jeden objekt se všemi poli vyplněnými nulou.
+Každý tvor má **stejné univerzální jádro** (identita, anatomie, životaschopnost / úroveň, potřeby, povaha, rozhodování, činnosti, pohyb — hloubka je konfigurace). Vedle toho je **jeden katalog modulů**. Konkrétní druh tvora je **specifikace**: k jádru přidá potřebné moduly, povinné nebo volitelné.
 
-Použitelnost určují obecná pravidla. Příklady (prahy bez čísel, doplnit později): **ochočení** jen pod prahem inteligence (inteligentní bytosti se neochočují); **charisma** typicky jen u inteligentních; **bojovnost / instinktivní morálka** spíš tam, kde nestačí plný rozmysl; **manévrování** jen u letce nebo vodního tvora; **povolání** a podrobné dovednosti u postavy a NPC, ne u každé nestvůry.
+Používají se už navržené **moduly živé bytosti a zvířat** (potřeby, povaha, rozhodování, pohyb, výživa, chov, části, …). Nestvůra **není třetí biologie**: zvolí se specifikace **zvěře, nebo humanoida** a k ní se přidají typické moduly hrozby (boj, kořist, teritorium, …). Co specifikace nepřidá, instance nemá — ne jeden objekt se všemi poli vyplněnými nulou.
+
+Rozpis jádra, rejstřík a profily: [Popis tvora](../Spolecne/Tvor_PARAMETRY.md).
+
+Použitelnost určují obecná pravidla. Příklady (prahy bez čísel, doplnit později): **ochočení** jen pod prahem inteligence; **charisma** typicky jen u inteligentních; **přesvědčení** typicky u inteligentních / humanoidů; **manévrování** jen u letce nebo vodního tvora; **povolání** a podrobné dovednosti u postavy a NPC.
 
 Inspirace volitelných částí definice: [42](../ZDROJE.md). Směr „má jen to, co platí“ bereme; jejich vždy přítomná pole s výchozí nulou ne.
 
-**Vazba:** [Popis tvora](../Spolecne/Tvor_PARAMETRY.md), [Rasy](../Postava/Rasy_PARAMETRY.md).
+**Vazba:** [Moduly](../Spolecne/Moduly_PARAMETRY.md), [Popis tvora](../Spolecne/Tvor_PARAMETRY.md), [Rasy](../Postava/Rasy_PARAMETRY.md), [Živočichové](../Zivocichove/_PARAMETRY.md).
 
 **Stav:** rozhodnuto (3. 12. 2026).
+
+### P14 — Přesvědčení a životaschopnost jako moduly
+
+**Přesvědčení** je samostatný modul. V **základu** určuje, zda je tvor **dobrý, nebo zlý**. Stojí vedle povahy, ne místo ní. Jemnější odstíny jsou otevřené. Cizí stupnice nepřebíráme.
+
+**Životaschopnost je obdoba úrovně** tvora (modul `uroven_vitalita`). U postavy a NPC je kanonická úroveň postavy, u nestvůry a typicky u zvěře životaschopnost. Mezi nimi platí **převod** (naše pravidlo, doplnit později, bez cizích čísel). Z tohoto modulu se odvozuje **zdraví / životy** a váže se na něj **hodnota zkušenosti / výuky**.
+
+**Vazba:** [Moduly](../Spolecne/Moduly_PARAMETRY.md), [Popis tvora](../Spolecne/Tvor_PARAMETRY.md).
+
+**Stav:** rozhodnuto (směr, 3. 12. 2026); převod a odstíny přesvědčení později.
 
 ## Otevřené otázky
 
@@ -139,11 +153,11 @@ Inspirace volitelných částí definice: [42](../ZDROJE.md). Směr „má jen t
 12. Bere se stupeň jedince z rozsahu rasy **kostkami**, volbou hráče, nebo jinak?
 13. Ovlivňuje rasa fondy dovedností **jen přes stupeň** atributu, nebo má i další úpravy fondu?
 14. Jaký bude první **seznam hratelných ras**, a které definice jsou jen pro nestvůry? Jak se rasa vztahuje k taxonu v [Živočichové](../Zivocichove/_PARAMETRY.md)?
-15. Které pole popisu tvora je **jádro** (vždy) a které jen typické? Viz [Popis tvora](../Spolecne/Tvor_PARAMETRY.md).
-16. Přesné vzorce **vitality, útoku, obrany, pohybu a vytrvalosti** — naše tabulky později.
+15. Má se povinné **jádro** v [Popisu tvora](../Spolecne/Tvor_PARAMETRY.md) ještě zúžit, nebo rozšířit? Princip jádro + specifikace platí.
+16. Tvar **převodu** životaschopnost ↔ úroveň postavy a přesné vzorce životů, útoku, obrany, pohybu a hodnoty zkušenosti / výuky — naše tabulky později.
 17. Kde jsou **prahy inteligence** pro ochočení, bojovnost a charisma? (doplnit později, teď bez čísel)
 18. Je hodnota zkušenosti / výuky způsob, jak postava **získává úroveň**, nebo jen výuková hodnota při učení?
-19. Stačí u směřování chování **povaha**, nebo chceme zvlášť něco jako přesvědčení?
+19. **Rozhodnuto (3. 12. 2026):** přesvědčení je modul, v základu dobro / zlo, vedle povahy. Otevřené: jemnější odstíny a u kterých typů zvěře se zapojuje.
 20. Jaký bude první seznam **skupin pohybu** a **typů zranitelnosti** (vlastní, ne cizí kódy)?
 
 ## Zdroj
@@ -152,6 +166,6 @@ Inspirace volitelných částí definice: [42](../ZDROJE.md). Směr „má jen t
 
 [42] *HeroesOfLegends_V2* (veřejný repozitář Jana). Inspirace pro oddělení definice rasy / druhu od instance, pro anatomii u definice a pro to, že některé části mohou chybět. Model, architekturu ani čísla (tabulky bonusů, rozsahy) nepřebíráme. Shrnutí vlastními slovy je tento soubor, [Rasy](../Postava/Rasy_PARAMETRY.md) a [Popis tvora](../Spolecne/Tvor_PARAMETRY.md).
 
-[43] Fotky stran bestiáře *Dračího doupěte* (parametry popisu nestvůry a ukázková hesla), poskytl Jan, 3. 12. 2026, bez URL. Inspirace pro společné schéma popisu tvora a pro to, že ne každé pole platí u každého tvora. Shrnutí vlastními slovy je tento soubor a [Popis tvora](../Spolecne/Tvor_PARAMETRY.md). Herní text, tabulky, hesla ani čísla pravidel sem nepřebíráme.
+[43] Fotky stran bestiáře *Dračího doupěte* (parametry popisu nestvůry a ukázková hesla), poskytl Jan, 3. 12. 2026, bez URL. Inspirace pro společné schéma popisu tvora a pro to, že ne každé pole platí u každého tvora. Shrnutí vlastními slovy je tento soubor, [Popis tvora](../Spolecne/Tvor_PARAMETRY.md) a [Moduly](../Spolecne/Moduly_PARAMETRY.md). Herní text, tabulky, hesla ani čísla pravidel sem nepřebíráme.
 
 Seznam pěti atributů je ve zdrojích už jako [22](../ZDROJE.md).

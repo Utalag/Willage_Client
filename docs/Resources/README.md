@@ -10,6 +10,8 @@ Rostliny a živočichové se člení **podobně jako v biologii** (druhy, čeled
 
 **Hra je multiplayer od začátku** (Jan t1176).
 
+**Živé bytosti jsou modulární** (Jan 2026-12-03): entita je sada zapojených [modulů](Spolecne/Moduly_PARAMETRY.md) a jejich konfigurace. Stejný modul je pro všechny stejný, liší se hloubkou; entita ukládá jen to, co má. Tvor (zvěř, humanoid, nestvůra, postava) se z těchto modulů **skládá**; nestvůra je zvěř nebo humanoid plus moduly hrozby. Viz [Popis tvora](Spolecne/Tvor_PARAMETRY.md).
+
 Hráči se mají **specializovat**. Vyšší specializace odemyká **lepší recepty** a vyšší **výtěžnost**.
 
 Výchozí výsledek (kvalita i výtěžnost) je u **všeho** z **poměru** použitých [dovedností](Postava/Dovednosti_PARAMETRY.md) (může jich být víc) a [kvality nářadí](Naradi/_PARAMETRY.md). Volitelně vstupuje i kvalita materiálu. **Herní skóre** je **volitelná minihra**: bez ní platí ten default; úspěch v ní může výsledek **nad default zvednout**. Návrh: bonus nad potenciál, nástroj pořád zastropuje (jak přesně, je otevřené). Vzorec je v [Spolecne/Kvalita_PARAMETRY.md](Spolecne/Kvalita_PARAMETRY.md).
@@ -91,7 +93,7 @@ Parametry rozmístění z `ParametryVegetace` (`MinVzdalenostStromM`, `Keru`, �
 
 U živočichů je analogická značka `Role` (`npc`, `hospodarske`, `lovne`, `hrozba`). Skupiny [NPC](NPC/_PARAMETRY.md) a [Nestvůry](Nestvury/_PARAMETRY.md) popisují herní chování a vážou se na druh v [Živočichové](Zivocichove/_PARAMETRY.md).
 
-### Výživa, pěstování, chov, kvalita, části, živá bytost (sdílené bloky)
+### Výživa, pěstování, chov, kvalita, části, živá bytost, moduly (sdílené bloky)
 
 Jedlé položky používají [Spolecne/Vyziva_PARAMETRY.md](Spolecne/Vyziva_PARAMETRY.md). Kanonická energie je **kJ na 100 g jedlé části**.
 
@@ -105,9 +107,12 @@ Dovednosti (předběžný náhled): [Postava/Dovednosti_PARAMETRY.md](Postava/Do
 
 Části organismu, které odhalí specializace: [Spolecne/Casti_PARAMETRY.md](Spolecne/Casti_PARAMETRY.md). Zpracované recepty: [Vyrobky](Vyrobky/_PARAMETRY.md) (lektvary, nápoje).
 
-**Živá bytost** (postava, NPC, živočich, nestvůra): [Spolecne/ZivaBytost_PARAMETRY.md](Spolecne/ZivaBytost_PARAMETRY.md) — základní stavy a rysy povahy na stupnici **0–100** (hlad, žízeň, únava, stres, štěstí, …), povaha, vlohy, zručnost, statečnost, vlastnosti. Rostliny blok nemají.
+**Živá bytost** (postava, NPC, živočich, nestvůra): [Spolecne/ZivaBytost_PARAMETRY.md](Spolecne/ZivaBytost_PARAMETRY.md) — základní stavy a rysy povahy na stupnici **0–100** (hlad, žízeň, únava, stres, štěstí, …), povaha, vlohy, zručnost, statečnost, vlastnosti. Rostliny blok nemají. Skládání simulace: [Moduly](Spolecne/Moduly_PARAMETRY.md).
 
-**Popis tvora** (postava, NPC, nestvůra): [Spolecne/Tvor_PARAMETRY.md](Spolecne/Tvor_PARAMETRY.md) — sdílený katalog parametrů (vitalita, útok, obrana, velikost, pohyb, zranitelnost, kořist, ochočení, …). Každá položka je podle druhu použitelná, nebo se nepřipojuje; instance má jen ty komponenty, které platí.
+**Moduly** živé bytosti: [Spolecne/Moduly_PARAMETRY.md](Spolecne/Moduly_PARAMETRY.md) — jednotná architektura, fáze zapojení, profily zvěře a vesničana; doplněné moduly složení tvora (anatomie, atributy, životaschopnost / úroveň, boj, přesvědčení, …).
+
+**Popis tvora:** [Spolecne/Tvor_PARAMETRY.md](Spolecne/Tvor_PARAMETRY.md) — **univerzální jádro** (má každý tvor), katalog modulů a **specifikace** (zvěř, humanoid, NPC, postava, nestvůra). Postava je humanoid podrobněji a má povolání. Nestvůra = specifikace zvěře nebo humanoida + moduly hrozby. Životaschopnost je obdoba úrovně (převod později). Přesvědčení v základu dobro / zlo.
+
 
 
 Zdroje čísel: [ZDROJE.md](ZDROJE.md).
@@ -140,7 +145,8 @@ Vazba je odkaz `Skupina.Id` nebo cesta taxonu (čeleď / rod / druh). Typické s
 | [Atributy](Postava/Atributy_PARAMETRY.md) | stupeň + bonus; odvozené hodnoty | bonus je tabulková hodnota ze stupně; ostatní veličiny z pěti atributů + tabulek (tabulky později, bez čísel) |
 | [Atributy](Postava/Atributy_PARAMETRY.md) a úroveň postavy | fond bodů dovedností | 1. úroveň: 5 × atribut; každá sudá: + atribut |
 | [Rasy](Postava/Rasy_PARAMETRY.md) (definice) | [Postava](Postava/_PARAMETRY.md), [NPC](NPC/_PARAMETRY.md), [Nestvůry](Nestvury/_PARAMETRY.md) | společná definice druhu (anatomie, rozsahy atributů, sada komponent) oddělená od instance; hratelné i jiné rasy než člověk; anatomie → [Části](Spolecne/Casti_PARAMETRY.md) |
-| [Popis tvora](Spolecne/Tvor_PARAMETRY.md) | [Postava](Postava/_PARAMETRY.md), [NPC](NPC/_PARAMETRY.md), [Nestvůry](Nestvury/_PARAMETRY.md) | stejný katalog; postava = totéž podrobněji + povolání; pole volitelná podle druhu (komponenty) |
+| [Moduly](Spolecne/Moduly_PARAMETRY.md) | živé entity (kompozice + konfigurace) | jednotná architektura; fáze zapojení; stejný modul, různá hloubka; doplněné moduly složení tvora (Jan 2026-12-03) |
+| [Popis tvora](Spolecne/Tvor_PARAMETRY.md) | [Postava](Postava/_PARAMETRY.md), [NPC](NPC/_PARAMETRY.md), [Nestvůry](Nestvury/_PARAMETRY.md), [Živočichové](Zivocichove/_PARAMETRY.md) | univerzální jádro + katalog + specifikace; nestvůra = zvěř nebo humanoid + hrozba; životaschopnost ≈ úroveň; přesvědčení dobro / zlo |
 | [Živá bytost](Spolecne/ZivaBytost_PARAMETRY.md) | [Postava](Postava/_PARAMETRY.md), [NPC](NPC/_PARAMETRY.md), [Živočichové](Zivocichove/_PARAMETRY.md), [Nestvůry](Nestvury/_PARAMETRY.md) | stavy a rysy 0–100, povaha, vlohy, zručnost, statečnost, vlastnosti |
 | [Chov](Spolecne/Chov_PARAMETRY.md) | hospodářští [Živočichové](Zivocichove/_PARAMETRY.md); ustájení → [Budovy](Budovy/_PARAMETRY.md) | krmivo, prostor, rozmnožování, produkce, péče |
 | Fond bodů dovedností | trh | nikdo neobsáhne všechno → směna výrobků, nástrojů a služeb |
@@ -201,6 +207,6 @@ Katalog hornin, výnosy buněk a výrobní jednotky studie těžby zůstávají 
 6. Cesty: podskupina budov, nebo vrstva prostředí (v `docs/sjednoceni` jsou stavby a cesty oddělené)?
 7. Mají mít řády vlastní složky, nebo stačí údaj u čeledi?
 8. Mají nerostné suroviny analogickou hierarchii (třída → skupina → minerál/hornina)? Návrh je v [Suroviny/_PARAMETRY.md](Suroviny/_PARAMETRY.md).
-9. **Rozhodnuto (t1161 / t1162, upřesněno 3. 12. 2026):** body do dovedností; **každý atribut má vlastní fond** (5 × hodnota atributu na 1. úrovni, + táž hodnota na každé sudé). Pravidlo je **dočasné**. Úroveň postavy otevírá učení některých [povolání](Postava/Povolani_PARAMETRY.md); dovednosti se učí navíc. Atribut je **stupeň + bonus**; ostatní hodnoty z pěti atributů a tabulek (tabulky později). Rasy a nestvůry sdílejí definici druhu oddělenou od instance; hratelné i jiné rasy než člověk. Nestvůra, NPC i postava sdílejí katalog popisu tvora; ne každé pole platí u každého (komponenty). Otevřené: mapování dovedností na atributy, zisk úrovně, růst atributů, **zapomínání** a **přerozdělení** (respec), seznam ras a odvozených hodnot, prahy použitelnosti. Viz [Principy postavy](Principy/Postava_PRINCIPY.md).
+9. **Rozhodnuto (t1161 / t1162, upřesněno 3. 12. 2026):** body do dovedností; **každý atribut má vlastní fond** (5 × hodnota atributu na 1. úrovni, + táž hodnota na každé sudé). Pravidlo je **dočasné**. Úroveň postavy otevírá učení některých [povolání](Postava/Povolani_PARAMETRY.md); dovednosti se učí navíc. Atribut je **stupeň + bonus**; ostatní hodnoty z pěti atributů a tabulek (tabulky později). Rasy a nestvůry sdílejí definici druhu oddělenou od instance; hratelné i jiné rasy než člověk. Nestvůra, NPC i postava se skládají z modulů; nestvůra je zvěř nebo humanoid plus hrozba. Životaschopnost je obdoba úrovně (převod později). Přesvědčení v základu dobro / zlo. Otevřené: mapování dovedností na atributy, zisk úrovně, růst atributů, **zapomínání** a **přerozdělení** (respec), seznam ras a odvozených hodnot, prahy použitelnosti. Viz [Principy postavy](Principy/Postava_PRINCIPY.md).
 10. **Rozhodnuto (t1161):** herní skóre je volitelná minihra; bez ní platí default z dovednost × nářadí, úspěch může výsledek zvednout nad default. Otevřené: tvar bonusu, strop nástroje vs. minihra, riziko neúspěchu, rozsah, NPC — viz [Kvalita](Spolecne/Kvalita_PARAMETRY.md).
 11. Vidí specialista části organismu už v terénu, nebo až při zpracování? Jsou lektvary a nápoje dvě skupiny?

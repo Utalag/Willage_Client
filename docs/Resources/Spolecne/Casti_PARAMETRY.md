@@ -31,6 +31,7 @@ Bez příslušné dovednosti část ve světě „fyzicky je“, ale neotevře s
 
 - ← [Rostliny](../Rostliny/_PARAMETRY.md), [Živočichové](../Zivocichove/_PARAMETRY.md): seznam na druhu.
 - ← [Rasy](../Postava/Rasy_PARAMETRY.md): anatomie definice rasy / druhu (které části, kolik jich je).
+- ← [Moduly](Moduly_PARAMETRY.md) (`anatomie`), [Popis tvora](Tvor_PARAMETRY.md): části jsou data anatomického modulu.
 - ← [Dovednosti](../Postava/Dovednosti_PARAMETRY.md): odhalení a zisk (např. `alchymie`).
 - → [Vyrobky](../Vyrobky/_PARAMETRY.md): ingredience receptů (lektvary, nápoje, …).
 - → [Kvalita](Kvalita_PARAMETRY.md), [Výživa](Vyziva_PARAMETRY.md): vlastnosti části.
