@@ -2,9 +2,9 @@
 
 Stav: **předběžný náhled**, ne rozhodnutí. Čeká na Jana.
 
-**Základní pravidlo** (viz [../README.md](../README.md)): hráči se mají **specializovat**. **Jedna postava se nemůže naučit všechny dovednosti** — musí si vybrat. Limit je **přiřazování bodů do dovedností**: postava má omezený fond a rozděluje ho mezi dovednosti (`BodyPridelene` → úroveň). Součet nesmí překročit fond. Fond se počítá z [atributů](Atributy_PARAMETRY.md) a úrovně postavy: na 1. úrovni **5 × atribut**, na každé sudé úrovni **+ atribut**. Zapomínání a přerozdělení (respec) zůstávají otevřené. Detaily (který atribut, jeden fond nebo víc) **doplnit později**.
+**Základní pravidlo** (viz [../README.md](../README.md)): hráči se mají **specializovat**. **Jedna postava se nemůže naučit všechny dovednosti** — musí si vybrat. Limit je **přiřazování bodů do dovedností**: postava má omezený fond a rozděluje ho mezi dovednosti (`BodyPridelene` → úroveň). Součet nesmí překročit fond. Fond se počítá z [atributů](Atributy_PARAMETRY.md) a úrovně postavy: na 1. úrovni **5 × atribut**, na každé sudé úrovni **+ atribut** (dočasné pravidlo; u [NPC](../NPC/_PARAMETRY.md) obdobně). Zapomínání a přerozdělení (respec) zůstávají otevřené. Detaily (který atribut, jeden fond nebo víc) **doplnit později**.
 
-Úroveň dovednosti řídí **výtěžnost (%)**, **míru identifikace částí** organismu a **přístup k navazujícím receptům**. Příklad: [řezník](#příklad-řezník) a [alchymista](../Spolecne/Casti_PARAMETRY.md).
+Úroveň dovednosti řídí **výtěžnost (%)**, **míru identifikace částí** organismu, **odemčení [postupů](../Spolecne/Zdroje_PARAMETRY.md)** a **přístup k navazujícím receptům**. Seznam postupů není součástí definice dovednosti (nový zdroj katalog dovedností nemění). Příklad: [řezník](#příklad-řezník) a [alchymista](../Spolecne/Casti_PARAMETRY.md).
 
 Výchozí výsledek (kvalita i množství) je z **poměru dovedností a nářadí**. [Herní skóre](../Spolecne/Kvalita_PARAMETRY.md) je **volitelná minihra**: bez ní platí ten default; úspěch v ní může výsledek nad default zvednout (návrh: bonus, nástroj pořád zastropuje). Podprůměrný nástroj výsledek **zastropuje** na průměr — vysoká dovednost se špatným nástrojem nestačí. Proto vzniká [obchod](../Obchod/_PARAMETRY.md) s výrobky, nástroji i službami. Zjednodušený realismus.
 
@@ -106,10 +106,10 @@ U vesničanů i speciálních NPC je učení vazba na tento oddíl.
 - → [Učení](#učení): strop žáka = úroveň učitele − 5; způsoby a platba (t1173, t1174).
 - → [Obchod](../Obchod/_PARAMETRY.md): učení jako obchodovatelná služba (úplata nebo směna, i mezi hráči).
 - → [Budovy](../Budovy/_PARAMETRY.md): dílna / pole jako místo praxe a odemčených receptů.
-- → [Suroviny](../Suroviny/_PARAMETRY.md) a [produkty rostlin](../Rostliny/Produkty/_PARAMETRY.md): výtěžnost a kvalita.
-- → [Části](../Spolecne/Casti_PARAMETRY.md): odhalení a zisk podčástí rostlin a živočichů.
-- → [Výrobky](../Vyrobky/_PARAMETRY.md): odemčení receptu úrovní (`UrovenMin`).
-- ← [Atributy](Atributy_PARAMETRY.md): fond bodů z atributu a úrovně postavy.
+- → [Suroviny](../Suroviny/_PARAMETRY.md) a [produkty rostlin](../Rostliny/Produkty/_PARAMETRY.md): výtěžnost a kvalita (prvotní členění [katalogu materiálů](../Spolecne/Materialy_PARAMETRY.md)).
+- → [Části](../Spolecne/Casti_PARAMETRY.md) a [Výrobky](../Vyrobky/_PARAMETRY.md): odhalení částí a odemčení receptu — zápisy téhož [modelu postupů](../Spolecne/Zdroje_PARAMETRY.md).
+- → [Zdroje a postupy](../Spolecne/Zdroje_PARAMETRY.md): dovednost je podmínka postupu, ne katalog zdrojů.
+- ← [Atributy](Atributy_PARAMETRY.md): fond bodů z atributu a úrovně postavy (5 × atribut na 1. úrovni, + atribut na sudé; NPC obdobně).
 
 ## Otevřené otázky
 
