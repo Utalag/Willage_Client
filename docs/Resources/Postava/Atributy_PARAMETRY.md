@@ -1,8 +1,10 @@
 # Atributy postavy
 
-Stav: **kostra**. Inspirace [Dračí doupě](../ZDROJE.md) ([22](../ZDROJE.md), obecné principy [41](../ZDROJE.md)); herní text pravidel sem nepřebíráme. Rozsah, opravy a růst atributů **doplnit později**. Souhrn: [Principy postavy](../Principy/Postava_PRINCIPY.md).
+Stav: **kostra**. Inspirace [Dračí doupě](../ZDROJE.md) ([22](../ZDROJE.md), obecné principy [41](../ZDROJE.md)); složení stupně a bonusu a odvozené hodnoty jsou rozhodnutí z 3. 12. 2026, inspirace směru i [42](../ZDROJE.md). Herní text pravidel, tabulky a čísla sem nepřebíráme. Souhrn: [Principy postavy](../Principy/Postava_PRINCIPY.md).
 
 ## Seznam (návrh)
+
+Základních atributů je **právě pět**. Další základní se nezavádějí; ostatní veličiny se z těchto pěti **dopočítávají** (viz níže).
 
 | Atribut | `Id` | Význam (jedním řádkem) |
 |---|---|---|
@@ -11,6 +13,21 @@ Stav: **kostra**. Inspirace [Dračí doupě](../ZDROJE.md) ([22](../ZDROJE.md), 
 | Odolnost | `odolnost` | Výdrž, odolávání zátěži a nepohodě. |
 | Inteligence | `inteligence` | Učení, znalosti, složitější postupy. |
 | Charisma | `charisma` | Jednání s lidmi, smlouvání, služby. |
+
+## Složení atributu: stupeň a bonus
+
+**Rozhodnuto (3. 12. 2026).** Každý ze pěti atributů se skládá ze **stupně** a **bonusu**.
+
+- **Stupeň** je základní hodnota atributu u instance (postava, NPC, jiná bytost se stejným modelem). Typický **rozsah stupně** může nést [definice rasy / druhu](Rasy_PARAMETRY.md).
+- **Bonus** je **tabulková hodnota odvozená od stupně**. Tabulka bude **naše**; zatím je tu jen zástupné místo, **bez čísel**.
+
+Rozsahy stupňů a konkrétní tabulku bonusů doplnit později.
+
+## Odvozené hodnoty
+
+**Rozhodnuto (3. 12. 2026).** Všechny **ostatní** (odvozené) hodnoty se počítají z **pěti základních atributů** a **tabulek**. Tabulky jsou naše, navrhneme je později — sem patří jen místo v pravidlech, bez čísel.
+
+Seznam odvozených veličin není uzavřený. Kandidáti (ne rozhodnutí): nosnost, rychlost, zručnost, případně další. Přesný výčet doplnit později.
 
 ## Fondy bodů dovedností (dočasné pravidlo)
 
@@ -25,22 +42,23 @@ Každý z pěti atributů má **vlastní fond** bodů. Body z fondu jdou **jen d
 fond(A) = hodnota(A) × (5 + floor(UrovenPostavy / 2))
 ```
 
-Příklad (síla 3): fond síly na 1. úrovni → 15 bodů; na 2. → 18; na 4. → 21. Tyto body nelze dát do dovednosti pod jiný atribut.
+Příklad (síla ve stupni 3): fond síly na 1. úrovni → 15 bodů; na 2. → 18; na 4. → 21. Tyto body nelze dát do dovednosti pod jiný atribut. Zda je ve vzorci „hodnota“ právě **stupeň**, nebo něco jiného, je otevřené.
 
 Stejný princip platí i pro [NPC](../NPC/_PARAMETRY.md).
 
 ## Vazby
 
-- ← [Postava](_PARAMETRY.md): nese atributy a `UrovenPostavy`.
+- ← [Postava](_PARAMETRY.md): nese atributy (stupeň a bonus) a `UrovenPostavy`.
+- ← [Rasy](Rasy_PARAMETRY.md): definice rasy / druhu může určit rozsah stupňů; instance nese konkrétní stupeň a z něj bonus.
 - → [Dovednosti](Dovednosti_PARAMETRY.md): pět fondů; body jen do dovedností pod příslušným atributem.
 - → [Povolání](Povolani_PARAMETRY.md): úroveň postavy (spolu s atributy) je předpoklad k učení povolání.
-- → [Živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): návrh — `Zrucnost` z obratnosti (otevřené).
+- → [Živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): návrh — `Zrucnost` z obratnosti (otevřené); zapadá mezi odvozené hodnoty.
 - Stejný princip fondů platí i pro [NPC](../NPC/_PARAMETRY.md).
 
 ## Doplnit později
 
-1. Přesné významy a vedlejší účinky atributů (nosnost, životy, …).
-2. Rozsah hodnot a případné opravy.
-3. Jak postava získává úroveň a jak rostou atributy.
-4. **Částečně rozhodnuto (3. 12. 2026):** fondy jsou **oddělené po atributech** (dočasné pravidlo). Otevřené: **mapování** konkrétních dovedností na atributy.
+1. Přesné významy atributů a **seznam odvozených hodnot** (nosnost, životy, …) — bez čísel, dokud nebudou naše tabulky.
+2. Rozsahy **stupňů** a **tabulka bonusů** (naše, později).
+3. Jak postava získává úroveň a jak rostou atributy (stupně).
+4. **Částečně rozhodnuto (3. 12. 2026):** fondy jsou **oddělené po atributech** (dočasné pravidlo). Otevřené: **mapování** konkrétních dovedností na atributy; co ve vzorci fondu je **hodnota** (stupeň, nebo něco jiného); zda rasa fond ještě nějak upravuje.
 5. Přesný převod obratnost → `Zrucnost` (návrh: odvozeno, není rozhodnutí).
