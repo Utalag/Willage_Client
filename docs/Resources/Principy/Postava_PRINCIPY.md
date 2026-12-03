@@ -10,11 +10,11 @@ Inspirace z výtahů pravidel Dračího doupěte pro hráče je jen obecná ([41
 
 ### P1 — Úroveň postavy otevírá učení povolání
 
-Postava má **úroveň postavy** (ne úroveň jednotlivé dovednosti). Ta jí dovoluje začít se učit **některá povolání**. Bez dostatečné úrovně se k danému povolání nedostane. Jak se úroveň získává a která úroveň odemyká které povolání, zůstává otevřené.
+Postava má **úroveň postavy** (ne úroveň jednotlivé dovednosti). Ta jí dovoluje začít se učit **některá povolání**. Bez dostatečné úrovně se k danému povolání nedostane. Úroveň se získává **zkušenostmi** (P15). Která úroveň odemyká které povolání, zůstává otevřené.
 
 **Vazba:** [Postava](../Postava/_PARAMETRY.md) (`UrovenPostavy`), [Povolání](../Postava/Povolani_PARAMETRY.md).
 
-**Stav:** rozhodnuto (směr); prahy a postup úrovně doplnit později.
+**Stav:** rozhodnuto (směr); prahy povolání doplnit později. Postup úrovně viz P15.
 
 ### P2 — Povolání budou willageovská, ne kopie z DrD
 
@@ -41,7 +41,7 @@ Pět atributů zůstává: síla, obratnost, odolnost, inteligence, charisma. Ke
 - na **1. úrovni**: fond atributu = **5 × hodnota atributu**
 - na každé **sudé** úrovni postavy (2, 4, 6, …): k fondu toho atributu **+ hodnota téhož atributu**
 
-Body z fondu jednoho atributu jdou **jen do dovedností, které pod ten atribut patří**. Přesunout je do jiného atributu nelze (přerozdělení a zapomínání zůstávají otevřené).
+Body z fondu jednoho atributu jdou **jen do dovedností, které pod ten atribut patří**. Přesunout je do jiného atributu nelze (zapomínání a volné přerozdělení mimo vzestup úrovně zůstávají otevřené). Při vzestupu úrovně se fond přepočítá a body se rozdělují do dovedností (P15).
 
 Toto pravidlo je **dočasné**, dokud ho nenahradíme lepším. Vzorec a příslušnost dovedností k atributům jsou v [Atributy](../Postava/Atributy_PARAMETRY.md) a [Dovednosti](../Postava/Dovednosti_PARAMETRY.md). Co ve vzorci znamená „hodnota“ po rozhodnutí o stupni a bonusu (typicky stupeň, nebo něco jiného), je otevřené.
 
@@ -129,24 +129,42 @@ Inspirace volitelných částí definice: [42](../ZDROJE.md). Směr „má jen t
 
 ### P14 — Přesvědčení a životaschopnost jako moduly
 
-**Přesvědčení** je samostatný modul. V **základu** určuje, zda je tvor **dobrý, nebo zlý**. Stojí vedle povahy, ne místo ní. Jemnější odstíny jsou otevřené. Cizí stupnice nepřebíráme.
+**Přesvědčení** je samostatný modul. Osa v **základu** zůstává **dobrý, nebo zlý** (kladné hodnoty k dobru, záporné ke zlu). Hodnota je celé číslo v rozsahu **−100 … +100**. Pět pojmenovaných stupňů jsou **pásma** na této ose (návrh hranic, přesné řezy otevřené — viz [Popis tvora](../Spolecne/Tvor_PARAMETRY.md#přesvědčení)):
 
-**Životaschopnost je obdoba úrovně** tvora (modul `uroven_vitalita`). U postavy a NPC je kanonická úroveň postavy, u nestvůry a typicky u zvěře životaschopnost. Mezi nimi platí **převod** (naše pravidlo, doplnit později, bez cizích čísel). Z tohoto modulu se odvozuje **zdraví / životy** a váže se na něj **hodnota zkušenosti / výuky**.
+- zákonně zlý
+- zmateně zlý
+- neutrální
+- zmateně dobrý
+- zákonně dobrý
+
+Stojí vedle povahy, ne místo ní. Cizí stupnice a tabulky nepřebíráme. U zvěře je výchozí hodnota **0** (pásmo neutrální, pokud je modul zapojený); zda ho zvěř má vždy, je otevřené.
+
+**Životaschopnost je obdoba úrovně** tvora (modul `uroven_vitalita`). U postavy a NPC je kanonická úroveň postavy, u nestvůry a typicky u zvěře životaschopnost. **Zatím platí převod 1 : 1** (prozatímní pravidlo, 3. 12. 2026). Z tohoto modulu se odvozuje **zdraví / životy** (vzorec životů později). Zkušenosti, které úroveň zvyšují, popisuje P15.
 
 **Vazba:** [Moduly](../Spolecne/Moduly_PARAMETRY.md), [Popis tvora](../Spolecne/Tvor_PARAMETRY.md).
 
-**Stav:** rozhodnuto (směr, 3. 12. 2026); převod a odstíny přesvědčení později.
+**Stav:** rozhodnuto (3. 12. 2026 / t1213, t1215); přesné hranice pásem a vzorec životů později.
+
+### P15 — Zkušenosti zvyšují hlavní úroveň; při vzestupu se přepočítají body do dovedností
+
+**Zkušenosti** slouží k získání **hlavní úrovně** postavy (NPC stejně v principu). Při zvýšení úrovně se **přepočítá fond** bodů podle dočasného pravidla po atributech (P4) a body se **rozdělují do dovedností**.
+
+Otevřené: odkud přesně zkušenosti přicházejí (činnost, porážka, …); zda nové body přiděluje hráč, nebo se rozdělí samy; zapomínání a volný respec mimo vzestup úrovně. Učení dovednosti od učitele (strop −5) tím není zrušené.
+
+**Vazba:** [Postava](../Postava/_PARAMETRY.md), [Atributy](../Postava/Atributy_PARAMETRY.md), [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Popis tvora](../Spolecne/Tvor_PARAMETRY.md).
+
+**Stav:** rozhodnuto (směr, 3. 12. 2026 / t1213).
 
 ## Otevřené otázky
 
-1. Jak postava (a NPC) **získává úroveň postavy**? Čím se měří postup, a rostou s úrovní i atributy (stupně)?
+1. **Částečně rozhodnuto (t1213):** úroveň se získává **zkušenostmi**; při vzestupu se přepočítají body do dovedností (P15). Otevřené: odkud zkušenosti přicházejí, kdo přiděluje nové body, a **rostou s úrovní i atributy** (stupně)?
 2. **Která povolání** Willage bude mít a od jaké úrovně postavy se které smí začít učit? Kolik povolání smí jedna postava držet najednou?
 3. Co povolání **konkrétně dává** (přístup k receptům, výchozí dovednosti, jen oprávnění učit se obor, …), a jak se to liší od volně přiřazených dovedností?
 4. **Mapování dovedností na atributy** — která činnost patří pod který fond? (Skupiny činností v [Dovednostech](../Postava/Dovednosti_PARAMETRY.md) zatím atribut nemají.)
 5. Musí žák při učení **utratit body z fondu**, nebo stačí čas u učitele? Platí strop −5 i když se hráč učí od NPC?
 6. Čím se dočasný model pěti fondů **nahradí**, až přestane stačit? (jen poznamenej, že je dočasný; nástupce teď nevymýšlíme.)
 7. Mají NPC **stejné číselné fondy** jako hráčova postava, nebo jen stejný princip v lehčí podobě?
-8. **Zapomínání** a **přerozdělení** bodů (respec) zůstávají otevřené.
+8. **Zapomínání** a volné **přerozdělení** bodů (respec) **mimo vzestup úrovně** zůstávají otevřené. Při vzestupu se fond přepočítá a body se rozdělují (P15).
 9. Rozsahy **stupňů** atributů, podoba **tabulky bonusů** a seznam **odvozených hodnot** — viz [Atributy](../Postava/Atributy_PARAMETRY.md) (doplnit později, bez čísel teď).
 10. Co ve vzorci fondu (P4) je **hodnota** atributu — stupeň, nebo něco jiného?
 11. **Které odvozené hodnoty** existují (nosnost, rychlost, zručnost, životy, …)?
@@ -154,10 +172,10 @@ Inspirace volitelných částí definice: [42](../ZDROJE.md). Směr „má jen t
 13. Ovlivňuje rasa fondy dovedností **jen přes stupeň** atributu, nebo má i další úpravy fondu?
 14. Jaký bude první **seznam hratelných ras**, a které definice jsou jen pro nestvůry? Jak se rasa vztahuje k taxonu v [Živočichové](../Zivocichove/_PARAMETRY.md)?
 15. Má se povinné **jádro** v [Popisu tvora](../Spolecne/Tvor_PARAMETRY.md) ještě zúžit, nebo rozšířit? Princip jádro + specifikace platí.
-16. Tvar **převodu** životaschopnost ↔ úroveň postavy a přesné vzorce životů, útoku, obrany, pohybu a hodnoty zkušenosti / výuky — naše tabulky později.
+16. **Rozhodnuto prozatím (t1213):** životaschopnost a úroveň platí **1 : 1**. Otevřené: přesné vzorce **životů**, útoku, obrany a pohybu — naše tabulky později.
 17. Kde jsou **prahy inteligence** pro ochočení, bojovnost a charisma? (doplnit později, teď bez čísel)
-18. Je hodnota zkušenosti / výuky způsob, jak postava **získává úroveň**, nebo jen výuková hodnota při učení?
-19. **Rozhodnuto (3. 12. 2026):** přesvědčení je modul, v základu dobro / zlo, vedle povahy. Otevřené: jemnější odstíny a u kterých typů zvěře se zapojuje.
+18. **Rozhodnuto (t1213):** zkušenosti slouží k získání **hlavní úrovně**; při vzestupu se přepočítají body do dovedností. Učení od učitele (strop −5) zůstává. Otevřené: zdroje zkušeností a způsob rozdělení bodů.
+19. **Rozhodnuto (t1213 / t1215):** přesvědčení je modul, osa dobro / zlo, rozsah **−100 … +100**, pět pojmenovaných **pásem**. U zvěře výchozí hodnota **0**. Otevřené: **přesné hranice pásem** (návrh je v [Popisu tvora](../Spolecne/Tvor_PARAMETRY.md#přesvědčení)) a zda zvěř modul zapojuje vždy, nebo jen někdy.
 20. Jaký bude první seznam **skupin pohybu** a **typů zranitelnosti** (vlastní, ne cizí kódy)?
 
 ## Zdroj
