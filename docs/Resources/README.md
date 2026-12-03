@@ -130,6 +130,11 @@ Vazba je odkaz `Skupina.Id` nebo cesta taxonu (čeleď / rod / druh). Typické s
 | [Živá bytost](Spolecne/ZivaBytost_PARAMETRY.md) | [Postava](Postava/_PARAMETRY.md), [NPC](NPC/_PARAMETRY.md), [Živočichové](Zivocichove/_PARAMETRY.md), [Nestvůry](Nestvury/_PARAMETRY.md) | hlad, povaha, vlohy, zručnost, statečnost, vlastnosti |
 | [Chov](Spolecne/Chov_PARAMETRY.md) | hospodářští [Živočichové](Zivocichove/_PARAMETRY.md); ustájení → [Budovy](Budovy/_PARAMETRY.md) | krmivo, prostor, rozmnožování, produkce, péče |
 | Fond bodů dovedností | trh | nikdo neobsáhne všechno → směna výrobků, nástrojů a služeb |
+| [NPC](NPC/_PARAMETRY.md) potřeby | [Živá bytost](Spolecne/ZivaBytost_PARAMETRY.md); uspokojení ze zásob, sběru/lovu, nákupu, práce | priorita podle situace a peněz; bez peněz spíš sběr než drahý nákup |
+| [NPC](NPC/_PARAMETRY.md) `Domov` / `Rodina` | [Budovy](Budovy/_PARAMETRY.md) `.Obyvatele` | žijí v rodinách kolem určitých NPC |
+| [NPC](NPC/_PARAMETRY.md) povolání | [Dovednosti](Postava/Dovednosti_PARAMETRY.md) × [Nářadí](Naradi/_PARAMETRY.md) | stejný vzorec kvality jako u postavy |
+| [NPC](NPC/_PARAMETRY.md) role na trhu | [Obchod](Obchod/_PARAMETRY.md) | nákup, prodej přebytků, služby |
+| [Speciální NPC](NPC/SpecialniNPC_PARAMETRY.md) | služby za hráče, sortiment, později delegace chodu vesnice | dovednost × nářadí; správa budov a vesničanů |
 
 Jednotlivé `_PARAMETRY.md` vazby rozvádějí.
 
@@ -145,7 +150,7 @@ Jednotlivé `_PARAMETRY.md` vazby rozvádějí.
 | [Naradi](Naradi/_PARAMETRY.md) | nástroje; povinná součást výroby (typ + min. kvalita, strop výsledku) | návrh |
 | [Vybaveni](Vybaveni/_PARAMETRY.md) | oblečení, batoh, nošené předměty mimo zbraně a nářadí | kostra |
 | [Budovy](Budovy/_PARAMETRY.md) | stavby (účel, části a materiál, kapacita, kvalita, obyvatelé, …) | návrh |
-| [NPC](NPC/_PARAMETRY.md) | herní role vesničanů (práce, potřeby), ne taxonomie | kostra |
+| [NPC](NPC/_PARAMETRY.md) | vesničané (potřeby, rodina, práce, trh) a [speciální NPC](NPC/SpecialniNPC_PARAMETRY.md) (služby, obchod, delegace); ne taxonomie | návrh |
 | [Nestvury](Nestvury/_PARAMETRY.md) | herní role hrozby / lovu, ne taxonomie | kostra |
 | [Zbrane](Zbrane/_PARAMETRY.md) | zbraně a vztah k nestvůrám | kostra |
 | [Vyrobky](Vyrobky/_PARAMETRY.md) | zpracované recepty (lektvary, nápoje, …); odemčení dovedností | kostra |
@@ -159,12 +164,13 @@ Jednotlivé `_PARAMETRY.md` vazby rozvádějí.
 - **Nářadí** je potřebné k těžbě, sklizni i **výrobě / kraftění**. Recept chce typ a minimální kvalitu; kvalita kusu zastropuje výsledek.
 - **Budovy** mají účel, části s materiálem (suroviny a produkty rostlin), kapacitu osob, kvalitu ze stavitele × nářadí × materiálu, vybavení a obyvatele. Některé dál vyrábějí nebo skladují. Výstavba chce dovednost a nářadí.
 - **Živočichové** jsou taxonomie (stejné dědění jako rostliny) plus herní parametry druhu (typ masa, ochočení, výskyt, zdroje, …), blok [živé bytosti](Spolecne/ZivaBytost_PARAMETRY.md) (povaha dříve jako temperament) a u hospodářských [Chov](Spolecne/Chov_PARAMETRY.md). **NPC** a **nestvůry** jsou role (`Role`) na druhu a blok živé bytosti dědí.
+- **NPC** jsou běžní vesničané (lehký život: potřeby, rodina u budovy, rozvrh, povolání = dovednosti, role na trhu — ne simulátor vesnice) a [speciální NPC](NPC/SpecialniNPC_PARAMETRY.md), které hráč nalézá nebo získává: ze začátku suplují dovednosti a trochu obchodují, později na ně lze delegovat část chodu vesnice.
 - **Postava** nese inventář a dědí tutéž živou bytost (hlad, povaha, vlohy, …).
 - **Vybavení** se navléká nebo nese v slotech postavy (a později NPC).
 - **Zbraně** se vážou na druhy se značkou `hrozba` / skupinu Nestvůry (poškození, dosah). Dokud není rozhodnutý rozsah boje, je to jen místo v tabulce.
 - **Části** (`Casti`) jsou podčásti druhu rostliny nebo živočicha. Úroveň dovednosti určuje výtěžnost a jak jemně je část identifikovaná (řezník: `maso_neurcite` vs. kyčle / plec / …; alchymista: kůra, žláza, …). Bez dovednosti není určená část samostatnou ingrediencí.
 - **Výrobky** vznikají z receptu (lektvary, nápoje, jídlo, …). Recept odemyká úroveň dovednosti; určená část odemyká lepší navazující recept než neurčitý kus.
-- **Obchod** je směna výrobků, nástrojů, částí i **služeb**. Cena se odvíjí od kvality a vzácnosti. Drží pohromadě specializaci: body do dovedností nestačí na všechno, proto vzniká trh.
+- **Obchod** je směna výrobků, nástrojů, částí i **služeb**. Cena se odvíjí od kvality a vzácnosti. Drží pohromadě specializaci: body do dovedností nestačí na všechno, proto vzniká trh. Účastní se ho i NPC (nákup podle peněz, prodej, služby); speciální NPC mají i vlastní sortiment.
 
 ## Co sem nepatří
 
