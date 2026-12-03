@@ -17,7 +17,8 @@ Dědí také blok [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): hlad (a 
 | Inventář | seznam | — | ? | Nesené předměty (suroviny, produkty rostlin, nářadí, vybavení, zbraně). |
 | `Nosnost` | ? | kg / sloty / m³ | ? | Limit inventáře. Model není rozhodnutý. |
 | `UrovenPostavy` | int | — | od 1 | Úroveň postavy (ne dovednosti). Dovoluje učit se některá [povolání](Povolani_PARAMETRY.md) a vstupuje do fondů bodů. Jak se získává, doplnit později. |
-| Atributy | viz [Atributy](Atributy_PARAMETRY.md) | — | síla, obratnost, odolnost, inteligence, charisma | Inspirace Dračí doupě. Každý má **vlastní fond** dovedností (dočasné pravidlo, 3. 12. 2026). |
+| `Rasa` | vazba | — | viz [Rasy](Rasy_PARAMETRY.md) | Definice rasy / druhu (anatomie, rozsahy atributů). Instance je oddělená, složená z komponent. Hratelné jsou i **jiné rasy než člověk**. |
+| Atributy | viz [Atributy](Atributy_PARAMETRY.md) | — | právě pět: síla, obratnost, odolnost, inteligence, charisma | Každý je **stupeň + bonus** (bonus z tabulky podle stupně; tabulka později, bez čísel). Každý má **vlastní fond** dovedností (dočasné pravidlo, 3. 12. 2026). Ostatní hodnoty se z těchto pěti dopočítávají. |
 | Povolání | viz [Povolání](Povolani_PARAMETRY.md) | — | willageovská, seznam později | Úroveň postavy otevírá učení některých povolání. Dovednosti se učí navíc. Povolání z DrD se nepřebírají. |
 
 ## Vazby
@@ -25,7 +26,8 @@ Dědí také blok [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): hlad (a 
 - → [Prostredi](../Prostredi/_PARAMETRY.md): pohyb po terénu, později kamera.
 - → [Naradi](../Naradi/_PARAMETRY.md), [Vybaveni](../Vybaveni/_PARAMETRY.md), [Zbrane](../Zbrane/_PARAMETRY.md): vybavené sloty.
 - → [Suroviny](../Suroviny/_PARAMETRY.md) a [produkty rostlin](../Rostliny/Produkty/_PARAMETRY.md): obsah inventáře.
-- → [Atributy](Atributy_PARAMETRY.md): vlastnosti postavy; s `UrovenPostavy` dávají **fondy** bodů po atributech.
+- → [Rasy](Rasy_PARAMETRY.md): definice rasy (sdílená s nestvůrami); postava je instance, ne ta definice.
+- → [Atributy](Atributy_PARAMETRY.md): stupeň a bonus; s `UrovenPostavy` dávají **fondy** bodů po atributech. Ostatní hodnoty se dopočítávají z pěti atributů a tabulek.
 - → [Povolání](Povolani_PARAMETRY.md): která povolání smí postava na své úrovni začít učit.
 - → [Dovednosti](Dovednosti_PARAMETRY.md): doplňková specializace, recepty, výtěžnost; body z fondu příslušného atributu.
 - → [Principy postavy](../Principy/Postava_PRINCIPY.md): souhrn rozhodnutí.
@@ -42,3 +44,4 @@ Postava vysoká 1,75 m chodí po rovině a v dosahu kácí strom sekerou; do inv
 1. Inventář: sloty, hmotnost, objem, nebo kombinace?
 2. Počítat rozměry postavy v metrech, nebo v `hj`?
 3. Je ve hře jedna ovládaná postava, nebo i přepínání / výprava (brána výprav od úrovně vesnice 10 je starší rozhodnutí, sem zatím nepatří)?
+4. Jaký bude první seznam **hratelných ras**? Viz otevřené u [Ras](Rasy_PARAMETRY.md).
