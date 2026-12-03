@@ -10,7 +10,9 @@ Anatomie se napojuje na společný blok [Části](../Spolecne/Casti_PARAMETRY.md
 
 Taxonomie živočichů v [Živočichové](../Zivocichove/_PARAMETRY.md) zůstává. Definice rasy se na taxon **může** odkázat, ale nesplývá s čeledí ani s herní rolí hrozby v [Nestvůry](../Nestvury/_PARAMETRY.md).
 
-Inspirace oddělení definice a instance a anatomie u druhu: [42](../ZDROJE.md) (starší pokus *HeroesOfLegends_V2*). Přebíráme jen směr, ne jejich model ani čísla.
+Definice zároveň říká, **které komponenty** ze [společného popisu tvora](../Spolecne/Tvor_PARAMETRY.md) druh nabízí. Ne každý druh má každé pole (ochočení jen pod prahem inteligence, manévrování jen u letce / vodního tvora, …). Instance pak má jen ty komponenty, které definice povolí a které se na ni vztahují.
+
+Inspirace oddělení definice a instance, anatomie a volitelných částí: [42](../ZDROJE.md) (starší pokus *HeroesOfLegends_V2*). Přebíráme jen směr „má jen to, co platí“, ne jejich model ani čísla. Obecný výklad polí: [43](../ZDROJE.md).
 
 ## Parametry definice (návrh)
 
@@ -22,11 +24,13 @@ Inspirace oddělení definice a instance a anatomie u druhu: [42](../ZDROJE.md) 
 | `Taxon` | vazba? | — | volitelné | Odkaz na druh v [Živočichové](../Zivocichove/_PARAMETRY.md), pokud dává smysl. |
 | `PocetNohou` | int? | — | ? | Příklad anatomie; další rozměry doplnit později. |
 | `Casti` | seznam | — | viz [Části](../Spolecne/Casti_PARAMETRY.md) | Části těla této rasy / tohoto druhu (včetně počtu, kde to dává smysl). |
-| `RozsahyAtributu` | mapa | stupeň | min–max u každého z pěti atributů | Typický rozsah **stupně** atributu u této definice. Čísla teď nezavádíme. Jak se z rozsahu bere hodnota jedince, je otevřené. |
+| `RozsahyAtributu` | mapa | stupeň | min–max u použitelných z pěti atributů | Typický rozsah **stupně** atributu u této definice. Čísla teď nezavádíme. Atribut, který se na druh nevztahuje (často charisma), se sem nepřipojuje. |
+| `SkupinaPohybu` | enum | — | humanoid, zvěř, letec, vodní, … | Výchozí skupina pohybu druhu; určuje pohybové komponenty. Seznam otevřený. |
+| `Komponenty` | seznam id | — | viz [Popis tvora](../Spolecne/Tvor_PARAMETRY.md) | Které položky katalogu druh nabízí (ochočení, manévrování, bojovnost, povolání, …). Co tu není, instance nemá. |
 
 ## Instance (nepatří do této definice)
 
-Postava, NPC a konkrétní nestvůra nesou **odkaz na tuto definici** a své vlastní hodnoty (stupeň a bonus atributů, úroveň, povolání, dovednosti, stavy živé bytosti, inventář, …) jako **komponenty**. Sem se neslučují bojové statistiky, kořist, teritorium ani fondy — ty patří instanci, nebo u hrozby do [Nestvůry](../Nestvury/_PARAMETRY.md).
+Postava, NPC a konkrétní nestvůra nesou **odkaz na tuto definici** a své vlastní hodnoty jako **komponenty** ze [společného popisu](../Spolecne/Tvor_PARAMETRY.md) (jen ty, které definice povolí: stupeň a bonus atributů, úroveň, povolání, dovednosti, vitalita, útok a obrana, …). Sem se neslučují teritorium ani role hrozby — ty zůstávají u [Nestvůry](../Nestvury/_PARAMETRY.md).
 
 ## Vazby
 
@@ -35,7 +39,8 @@ Postava, NPC a konkrétní nestvůra nesou **odkaz na tuto definici** a své vla
 - → [Postava](_PARAMETRY.md), [NPC](../NPC/_PARAMETRY.md): instance hratelné (nebo jiné) rasy.
 - → [Nestvůry](../Nestvury/_PARAMETRY.md): stejná definice druhu; zde zůstává herní role hrozby / lovu.
 - → [Živočichové](../Zivocichove/_PARAMETRY.md): volitelný odkaz na taxon.
-- → [Principy postavy](../Principy/Postava_PRINCIPY.md): souhrn rozhodnutí (P8, P9).
+- → [Popis tvora](../Spolecne/Tvor_PARAMETRY.md): katalog parametrů a pravidla použitelnosti (P12, P13).
+- → [Principy postavy](../Principy/Postava_PRINCIPY.md): souhrn rozhodnutí (P8, P9, P12, P13).
 
 ## Otevřené otázky
 
@@ -44,3 +49,4 @@ Postava, NPC a konkrétní nestvůra nesou **odkaz na tuto definici** a své vla
 3. Ovlivňuje rasa fondy dovedností **jen přes stupeň** atributu, nebo má i další úpravy fondu?
 4. Které anatomické údaje patří do definice vedle počtu nohou a seznamu částí (výška, hmotnost, …)?
 5. Jak se fantastická rasa vztahuje k taxonomii v [Živočichové](../Zivocichove/_PARAMETRY.md) — vždycky odkaz na taxon, nebo někdy jen tahle definice?
+6. Které komponenty jsou u hratelné rasy povinné a které u nestvůry typicky chybí?

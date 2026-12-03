@@ -6,6 +6,9 @@ Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výchozí výsle
 
 Dědí také blok [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): hlad (a další potřeby), povaha, vlohy, zručnost, statečnost, kladné a záporné vlastnosti.
 
+Popisuje se **stejným katalogem** jako NPC a nestvůra ([Popis tvora](../Spolecne/Tvor_PARAMETRY.md)), jen **podrobněji**, a má **povolání**. Komponenty, které se na hráčovu postavu nevztahují (typicky ochočení), se nepřipojují.
+
+
 ## Parametry (návrh)
 
 | Parametr | Typ | Jednotka | Rozsah / výchozí | Význam |
@@ -26,6 +29,7 @@ Dědí také blok [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): hlad (a 
 - → [Prostredi](../Prostredi/_PARAMETRY.md): pohyb po terénu, později kamera.
 - → [Naradi](../Naradi/_PARAMETRY.md), [Vybaveni](../Vybaveni/_PARAMETRY.md), [Zbrane](../Zbrane/_PARAMETRY.md): vybavené sloty.
 - → [Suroviny](../Suroviny/_PARAMETRY.md) a [produkty rostlin](../Rostliny/Produkty/_PARAMETRY.md): obsah inventáře.
+- → [Popis tvora](../Spolecne/Tvor_PARAMETRY.md): společné schéma; postava = totéž podrobněji + povolání (P12, P13).
 - → [Rasy](Rasy_PARAMETRY.md): definice rasy (sdílená s nestvůrami); postava je instance, ne ta definice.
 - → [Atributy](Atributy_PARAMETRY.md): stupeň a bonus; s `UrovenPostavy` dávají **fondy** bodů po atributech. Ostatní hodnoty se dopočítávají z pěti atributů a tabulek.
 - → [Povolání](Povolani_PARAMETRY.md): která povolání smí postava na své úrovni začít učit.

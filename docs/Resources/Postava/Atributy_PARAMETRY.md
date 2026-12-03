@@ -27,7 +27,7 @@ Rozsahy stupňů a konkrétní tabulku bonusů doplnit později.
 
 **Rozhodnuto (3. 12. 2026).** Všechny **ostatní** (odvozené) hodnoty se počítají z **pěti základních atributů** a **tabulek**. Tabulky jsou naše, navrhneme je později — sem patří jen místo v pravidlech, bez čísel.
 
-Seznam odvozených veličin není uzavřený. Kandidáti (ne rozhodnutí): nosnost, rychlost, zručnost, případně další. Přesný výčet doplnit později.
+Seznam odvozených veličin není uzavřený. Kandidáti (ne rozhodnutí): nosnost, rychlost, zručnost, **vitalita / životy**, **útok**, **obrana**, **pohyblivost**, **vytrvalost**. Přesný výčet a vzorce jsou v [Popisu tvora](../Spolecne/Tvor_PARAMETRY.md) a doplní se později.
 
 ## Fondy bodů dovedností (dočasné pravidlo)
 
@@ -52,6 +52,7 @@ Stejný princip platí i pro [NPC](../NPC/_PARAMETRY.md).
 - ← [Rasy](Rasy_PARAMETRY.md): definice rasy / druhu může určit rozsah stupňů; instance nese konkrétní stupeň a z něj bonus.
 - → [Dovednosti](Dovednosti_PARAMETRY.md): pět fondů; body jen do dovedností pod příslušným atributem.
 - → [Povolání](Povolani_PARAMETRY.md): úroveň postavy (spolu s atributy) je předpoklad k učení povolání.
+- → [Popis tvora](../Spolecne/Tvor_PARAMETRY.md): odvozené hodnoty (životy, útok, obrana, pohyb, vytrvalost) z atributů a tabulek; použitelnost komponent podle druhu.
 - → [Živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): návrh — `Zrucnost` z obratnosti (otevřené); zapadá mezi odvozené hodnoty.
 - Stejný princip fondů platí i pro [NPC](../NPC/_PARAMETRY.md).
 

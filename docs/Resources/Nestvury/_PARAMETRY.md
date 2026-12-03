@@ -6,7 +6,7 @@ Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výchozí výsle
 
 Dědí také blok [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md) (stavy 0–100, zjednodušeně jako u zvěře). Výchozí povahu a potřeby typicky bere z druhu v [Živočichové](../Zivocichove/_PARAMETRY.md); instance (hrozba) je může přepsat (statečnost, vlastnosti, agresivita).
 
-**Definice druhu** (anatomie, rozsahy atributů) je stejný model jako u hratelných ras: [Rasy](../Postava/Rasy_PARAMETRY.md). Nestvůra ve světě je **instance** oddělená od té definice, ne jeden objekt se vším najednou.
+**Definice druhu** (anatomie, rozsahy atributů, sada komponent) je stejný model jako u hratelných ras: [Rasy](../Postava/Rasy_PARAMETRY.md). Nestvůra ve světě je **instance** oddělená od té definice a popisuje se **stejným katalogem** jako postava a NPC ([Popis tvora](../Spolecne/Tvor_PARAMETRY.md)) — typicky s menší sadou komponent (často bez povolání a bez ochočení u inteligentních). Nemá všechna pole katalogu vyplněná nulou.
 
 Taxon (vlk, …) patří do [Živočichové](../Zivocichove/_PARAMETRY.md) se značkou `Role` = `hrozba` a/nebo `lovne`. Zde zůstávají **herní role** hrozby / lovu a bojové parametry (životy, kořist), které do definice rasy ani do čeledi nepatří. Boj je v navrhovaném pořadí obsahu až na konci.
 
@@ -16,7 +16,7 @@ Taxon (vlk, …) patří do [Živočichové](../Zivocichove/_PARAMETRY.md) se zn
 |---|---|---|---|---|
 | `Id` | string | — | snake_case | Stabilní identifikátor. |
 | `Nazev` | string | — | — | Zobrazovaný název. |
-| `Rasa` / `Druh` | vazba | — | viz [Rasy](../Postava/Rasy_PARAMETRY.md) | Definice druhu (anatomie, rozsahy atributů). Tato skupina je role a instance, ne ta definice. |
+| `Rasa` / `Druh` | vazba | — | viz [Rasy](../Postava/Rasy_PARAMETRY.md), [Popis tvora](../Spolecne/Tvor_PARAMETRY.md) | Definice druhu a použitelné komponenty (vitalita, útok, obrana, velikost, pohyb, zranitelnost, kořist, …). Tato skupina je role a instance, ne ta definice. |
 | `Typ` | enum | — | zvíře / hrozba? | Rozlišení lovu a útoku. |
 | `Zivoty` | ? | — | ? | Model boje není rozhodnutý. |
 | `Odolnost` | vazba | — | — | Vůči typům poškození ze [Zbrane](../Zbrane/_PARAMETRY.md). |
@@ -33,7 +33,8 @@ Simulace potřeb u nestvůr je **zjednodušená** a navazuje na zvěř (t1180): 
 
 - ← [Zbrane](../Zbrane/_PARAMETRY.md): poškození, dosah.
 - → [Prostredi](../Prostredi/_PARAMETRY.md): výskyt (den/noc, později biom).
-- ← [Rasy](../Postava/Rasy_PARAMETRY.md): společná definice druhu (anatomie, rozsahy atributů); zde role a instance.
+- ← [Popis tvora](../Spolecne/Tvor_PARAMETRY.md): stejné schéma jako postava / NPC, jen použitelné komponenty.
+- ← [Rasy](../Postava/Rasy_PARAMETRY.md): společná definice druhu (anatomie, rozsahy, sada komponent); zde role a instance.
 - → [Zivocichove](../Zivocichove/_PARAMETRY.md): taxonomický druh; zjednodušené [chování zvěře](../Zivocichove/_PARAMETRY.md#potřeby-a-chování-zjednodušeně-t1180) jako základ.
 - → [Budovy](../Budovy/_PARAMETRY.md): obrana vesnice; hlad může hnát k útoku na osadu.
 - ← [Živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): stavy 0–100 (hlad žene k útoku, strach z ohně / světla), povaha, agresivita, statečnost, vlastnosti.
@@ -50,3 +51,4 @@ Zatím bez konkrétního druhu — nejdřív je potřeba rozhodnutí, jestli prv
 4. Je `Agresivita` samostatný parametr, nebo jen rys / povaha z živé bytosti?
 5. **Výkon:** kolik hrozeb zároveň počítat stavy a pohyb (stejná otázka jako u zvěře)?
 6. Mají nestvůry u instance stejných pět atributů (stupeň + bonus) jako postava, nebo jen rozsahy na definici a odvozené hodnoty z tabulek? Viz [Rasy](../Postava/Rasy_PARAMETRY.md) a [Atributy](../Postava/Atributy_PARAMETRY.md).
+7. Které komponenty z [popisu tvora](../Spolecne/Tvor_PARAMETRY.md) jsou u typické hrozby povinné (vitalita, útok, kořist, …) a které skoro nikdy?
