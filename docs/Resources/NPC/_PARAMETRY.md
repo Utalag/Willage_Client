@@ -10,7 +10,7 @@ Dědí také blok [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): hlad, da
 
 Hra stojí na **budování a craftingu** (proto seznamy zvířat, rostlin a surovin). Svět se má chovat **uvěřitelně**, ale **nejde o simulátor vesnice** — jen lehká verze.
 
-Inspirace podle Jana (lehce, bez citace zdroje): Daniel Vávra (Kingdom Come) — NPC řeší potřeby (třeba hlad) i podle toho, kolik mají peněz: když nemají, šetří a jdou si spíš něco nasbírat, než aby kupovali drahé jídlo. Tady z toho bereme jen tenhle smysl, ne hloubku simulátoru.
+Inspirace podle Jana, lehce: [39](../ZDROJE.md) — NPC řeší potřeby i podle peněz (když nemají, šetří a spíš nasbírají, než aby kupovali drahé jídlo). **Počet NPC ve vesnici zůstává malý**, takže u nich může být **hlubší simulace** a zmírní se problém pathfindingu (t1179). Pořád to není nutně plný simulátor; možné rozšíření je níže.
 
 NPC **nejsou trvalou součástí vesnice**: za určitých podmínek mohou odejít. Platí pro vesničany i [speciální NPC](SpecialniNPC_PARAMETRY.md) (t1175). Protějškem odchodu je příchod nových.
 
@@ -27,8 +27,8 @@ Dva okruhy:
 | `Nazev` | string | — | — | Jméno nebo typ. |
 | `TypNpc` | enum | — | `vesnican`, `specialni` | Běžný obyvatel, nebo [speciální NPC](SpecialniNPC_PARAMETRY.md). |
 | `Druh` | vazba | — | člověk v [Živočichové](../Zivocichove/_PARAMETRY.md) | Taxon, ke kterému se role váže. |
-| Potřeby | viz [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md) | — | `Hlad` + další (spánek, …) | Stav potřeb; stupnice doplnit později. |
-| `PrioritaPotreb` | seznam / pořadí | — | návrh: spánek, hlad, práce, … | Čemu dá přednost, když se potřeby bijí. Přesné pořadí doplnit později. |
+| Potřeby | viz [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md) | 0–100 | hlad, žízeň, únava, stres, štěstí (volitelně frustrace, stud) | Základní stavy; stupnice ve sdíleném bloku [39](../ZDROJE.md). |
+| `PrioritaPotreb` | pořadí skupin | — | viz níže (t1178) | Čemu dá přednost, když se potřeby bijí. |
 | `ZpusobyUspokojeni` | seznam | — | zásoby, sběr/lov, nákup, práce | Jak potřebu řeší — viz níže. |
 | `Povolani` | vazba / text | — | — | Povolání = [dovednosti](../Postava/Dovednosti_PARAMETRY.md), které ovládá (specializace). |
 | `Dovednosti` | seznam | — | úroveň z bodů / typ povolání | Stejný model jako u postavy; detaily fondu u NPC doplnit později. |
@@ -45,16 +45,35 @@ Dva okruhy:
 
 ## Potřeby a způsoby uspokojení
 
-Potřeby bere z [živé bytosti](../Spolecne/ZivaBytost_PARAMETRY.md) (`Hlad` a zástup dalších: žízeň, spánek, únava, …). Tady se řeší **jak** a **v jakém pořadí**.
+Potřeby a rysy bere z [živé bytosti](../Spolecne/ZivaBytost_PARAMETRY.md) (stupnice 0–100). Tady je **pořadí priorit** a **jak** je vesničan řeší (t1178, [39](../ZDROJE.md)). Číselné prahy „kritický“ / „pod práh“ doplnit později.
 
-Způsoby (návrh, může jich použít víc, podle situace a peněz):
+### Pořadí priorit
+
+1. **Akutní přežití.** Kritická žízeň: voda **zdarma** ze studny / potoka (surovina `voda`, ne drahý nákup). Kritický hlad: nejdřív **levné / vlastní / nasbírané** jídlo, drahá hospoda až nakonec.
+2. **Bezpečí a spánek.** Vysoká únava, nízké zdraví — hledá úkryt, domov, spánek. Až když ho přežití netlačí tak ostře.
+3. **Práce a obživa.** Když klesnou peníze nebo zásoby pod práh, mají práce, sběr a výroba **přednost před zbytnými výdaji**.
+4. **Sociální a psychické potřeby** (stres, zábava, hygiena) — až po pokrytí přežití.
+
+### Způsoby uspokojení
+
+Návrh, může jich použít víc, podle situace, priority a peněz:
 
 1. **Vlastní zásoby** — sní, co má doma nebo v inventáři (produkty rostlin, maso, voda).
 2. **Sběr / lov** — bere z reálných [Rostlin](../Rostliny/_PARAMETRY.md) a [Živočichů](../Zivocichove/_PARAMETRY.md) ve světě (ne z abstraktního „jídla“ mimo ty seznamy).
-3. **Nákup** — podle [ceny](../Obchod/_PARAMETRY.md) a toho, kolik má `Penize`. Když nemá (nebo je zboží drahé), **šetří** a spíš jde nasbírat / ulovit, než aby kupoval drahé jídlo.
+3. **Nákup** — podle [ceny](../Obchod/_PARAMETRY.md) a `Penize`. Drahé jídlo (hospoda) až když nestačí levnější cesty.
 4. **Práce / výroba** — vydělá (mzda, prodej výrobku) nebo si věc vyrobí sám, pokud má dovednost a nářadí.
 
-Který způsob zvolí, vyplývá z priority potřeb, peněz, dostupnosti zásob a toho, co je ve světě k dispozici. Přesná pravidla doplnit později.
+### Možná rozšíření / hlubší simulace
+
+**Počet NPC ve vesnici zůstává malý**, proto u nich může jít simulace hlouběji (t1179). Obecně, bez rozpracování teď:
+
+- paměť
+- drby
+- vztahy
+- kronika
+- trávicí smyčka
+
+Není to povinná součást prvního schématu.
 
 ## Domov, rodina a denní rozvrh
 
@@ -103,7 +122,7 @@ Protějšek: vesnice může **přijímat nové** NPC. Jak přesně přicházejí
 
 ## Vazby
 
-- ← [Živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): hlad a další potřeby, povaha, vlohy, zručnost, statečnost, vlastnosti; dlouho neuspokojené potřeby a povaha vstupují do odchodu.
+- ← [Živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): stavy 0–100, rysy povahy, vlohy, zručnost, statečnost, vlastnosti; dlouho neuspokojené potřeby a povaha vstupují do odchodu.
 - → [Budovy](../Budovy/_PARAMETRY.md): `Domov` a pracoviště (obyvatelé); při odchodu z `Obyvatele` zmizí.
 - → [Rodina](#domov-rodina-a-denní-rozvrh): skupina vesničanů kolem určitých NPC.
 - ← [Rostliny](../Rostliny/_PARAMETRY.md) / [produkty](../Rostliny/Produkty/_PARAMETRY.md), [Zivocichove](../Zivocichove/_PARAMETRY.md): sběr, lov, jídlo a suroviny — jen z těchto seznamů.
@@ -119,7 +138,7 @@ Dřevorubec bydlí s rodinou v malém domě, má sekeru průměrné kvality a do
 
 ## Otevřené otázky
 
-1. **Částečně rozhodnuto (t1170):** vesničané mají lehký vlastní život (potřeby, rodina, rozvrh, trh), ne čistě pracovní sílu a ne plný simulátor. Otevřené: jak hluboko to sahá (nálada, návštěvy, zvyky).
+1. **Částečně rozhodnuto (t1170 / t1178 / t1179):** vesničané mají vlastní život (potřeby se stupnicí a pořadím priorit, rodina, rozvrh, trh). Počet NPC je malý, hlubší simulace je možná (paměť, drby, vztahy, kronika, … — zatím jen jako rozšíření). Otevřené: které rozšíření přijde a jak hluboko.
 2. Jak se přidělují práce — ručně hráčem, automaticky podle budov, nebo delegací na [speciální NPC](SpecialniNPC_PARAMETRY.md)?
 3. Sdílí rodina jednu pokladnu a zásoby, nebo má každý svoje?
 4. Mají běžní vesničané stejný fond bodů dovedností jako postava, nebo jen typ povolání s úrovní?
@@ -130,3 +149,5 @@ Dřevorubec bydlí s rodinou v malém domě, má sekeru průměrné kvality a do
 9. Odchází s ním vždycky **rodina**, nebo jen někdy? Co přesně z majetku si odnese a co zůstane v domě?
 10. Za jakých podmínek se může **vrátit**? Jak přicházejí **noví** NPC (sami, po nabídce, do prázdného domu, …)?
 11. Jak rozeznat dočasnou nepřítomnost (učení jinde) od trvalého odchodu?
+12. **Výkon:** pathfinding mnoha NPC po mapě (sběr, učení, obchod) může být problém. Malý počet vesničanů to zmírňuje — stačí to, nebo je potřeba zjednodušit pohyb (teleport mezi činnostmi, hrubší cesty, …)?
+13. Význam krajů stupnice 0–100 a číselné prahy (kritická žízeň / hlad, práh peněz a zásob) — viz [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md).

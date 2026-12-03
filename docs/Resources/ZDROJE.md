@@ -67,3 +67,7 @@ Stejná konvence jako u rostlin: USDA SR Legacy, 1. 4. 2019, **kJ na 100 g** jed
 37. FAO. *Wool, meat and milk yield from carpet wool sheep breeds in the Mediterranean*. https://www.fao.org/4/u5700t/u5700T0m.htm — hrubá / směsná vlna typicky **1–3 kg** rouna za rok; dojivost ovcí v tabulce často **50–150 kg** mléka za laktaci (středomořské trojstranné chovy, ne nutně česká masná ovce).
 38. FAO. *Decision tools for family poultry development* (2014). https://www.fao.org/4/i3542e/i3542e.pdf — nezlepšené / autochtonní slepice často **40–60 vajec** za rok (kvočna sedí a neodnáší se 300 vajec průmyslové nosnice).
 
+
+## Herní inspirace (NPC, potřeby)
+
+39. FB příspěvek Daniela Vávry, 27. 11. 2026, screenshoty od Jana, bez URL — veřejný příspěvek o RPG simulaci vesnice. Převzato: stupnice základních stavů a povahových rysů **0–100** a **pořadí priorit** potřeb NPC (akutní přežití, bezpečí a spánek, práce a obživa, sociální a psychické potřeby). Paměť, drby, vztahy, kronika a trávicí smyčka nejsou v jádru schématu; jsou jen jako **možné rozšíření / hlubší simulace** (malý počet NPC ve vesnici).

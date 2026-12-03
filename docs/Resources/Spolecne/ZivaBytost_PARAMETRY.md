@@ -4,15 +4,20 @@ Stav: **kostra**, obecné. Tento soubor je **sdílený blok parametrů**, ne her
 
 Druh může nastavit výchozí hodnoty (typická povaha vlka). Konkrétní bytost (postava, vesničan, jedinec zvířete) je může přepsat nebo doplnit vlastnostmi.
 
-Stupnice, přesné účinky a úplný seznam vlastností **doplnit později**.
+Základní stavy a povahové rysy mají stupnici **0–100** (t1178, [39](../ZDROJE.md)). Platí jako **sdílený základ pro všechny živé bytosti** (postava, NPC, živočich, nestvůra; t1180). Role a druh můžou používat jen podmnožinu (u zvěře typicky hlad, žízeň, únava, strach/stres). Význam krajů (co je 0 a co 100) a prahy „kritický“ **doplnit později** — sem čísla nedávám. Účinky a úplný seznam vlastností taky později.
 
 ## Parametry (návrh)
 
 | Parametr | Typ | Jednotka | Rozsah / výchozí | Význam |
 |---|---|---|---|---|
-| `Hlad` | ? | — | sytý … hladový | Potřeba jídla. Klesá jídlem ([Výživa](Vyziva_PARAMETRY.md)). |
-| Další potřeby | zástupný seznam | — | žízeň, spánek, únava, … | Zatím jen místo; detaily doplnit později. |
+| `Hlad` | číslo | 0–100 | — | Potřeba jídla. Mění se jídlem ([Výživa](Vyziva_PARAMETRY.md)). |
+| `Zizen` | číslo | 0–100 | — | Potřeba vody. |
+| `Unava` | číslo | 0–100 | — | Únava; souvisí se spánkem / odpočinkem. |
+| `Stres` | číslo | 0–100 | — | Tlak, neklid; u zvěře a nestvůr i **strach**. |
+| `Stesti` | číslo | 0–100 | — | Celková pohoda. U zvěře nemusí být použité. |
+| `Frustrace`, `Stud` | číslo | 0–100 | volitelné | Doplňkové stavy; nejsou povinné. |
 | `Povaha` | enum / text | — | klidná, plašší, agresivní, … | Základní temperament bytosti. |
+| `RysyPovahy` | seznam stupňů | 0–100 | svědomitost, pracovitost, agresivita, … | Jemnější kresba povahy. Hlavně u postavy / NPC; u zvířat stačí často `Povaha` a `Nebezpecnost`. Seznam rysů je otevřený. |
 | `Vlohy` | seznam | — | — | Nadání k činnostem nebo atributům. Vazba na [Dovednosti](../Postava/Dovednosti_PARAMETRY.md) a [Atributy](../Postava/Atributy_PARAMETRY.md) (např. snazší růst dovednosti, sklon k atributu). |
 | `Zrucnost` | stupeň / číslo? | — | návrh: odvozeno z [Obratnosti](../Postava/Atributy_PARAMETRY.md) | Šikovnost při práci rukama a jemných úkonech. **Návrh (t1169):** odvozuje se z atributu obratnost; není to rozhodnutí, otázka zůstává otevřená. |
 | `Statecnost` | stupeň / číslo? | — | — | Jak bytost snáší strach, boj a hrozbu. |
@@ -30,7 +35,9 @@ Každá vlastnost má `Id`, název, znaménko (`kladna` / `zaporna`) a návrh ú
 | `bojacnost` | záporná | dřív útěk, postih ke `Statecnost` |
 | `tvrdohlavost` | záporná | hůř se nechává vést / ochočit |
 
-Povaha je celkový temperament, vlastnosti jsou jednotlivé rysy. Totéž nepsat dvakrát (plašší povaha a zvlášť „plachost“ jen tehdy, když má vlastnost jiný účinek).
+Povaha je celkový temperament, `RysyPovahy` jsou její stupně (0–100), vlastnosti (`Vlastnosti`) jsou pojmenované znaky se znaménkem. Totéž nepsat dvakrát (plašší povaha a zvlášť „plachost“ jen tehdy, když má vlastnost jiný účinek).
+
+Pořadí, v jakém bytost potřeby řeší, je u [NPC](../NPC/_PARAMETRY.md) rozepsané; u [živočichů](../Zivocichove/_PARAMETRY.md) a [nestvůr](../Nestvury/_PARAMETRY.md) platí zjednodušená verze podle druhu (t1180).
 
 ## Sladění s parametry živočichů
 
@@ -40,14 +47,15 @@ Povaha je celkový temperament, vlastnosti jsou jednotlivé rysy. Totéž nepsat
 
 ## Vazby
 
-- → [Výživa](Vyziva_PARAMETRY.md): jídlo snižuje `Hlad`.
+- → [Výživa](Vyziva_PARAMETRY.md): jídlo mění `Hlad`; voda `Zizen`.
 - → [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Atributy](../Postava/Atributy_PARAMETRY.md): `Vlohy`; `Zrucnost` návrhově z obratnosti.
 - → [Zivocichove](../Zivocichove/_PARAMETRY.md): výchozí povaha a potřeby druhu; ochočení může brát povahu a vlastnosti.
 - → [Postava](../Postava/_PARAMETRY.md), [NPC](../NPC/_PARAMETRY.md), [Nestvury](../Nestvury/_PARAMETRY.md): instance bytosti. U NPC vstupují dlouho neuspokojené potřeby a povaha do [odchodu z vesnice](../NPC/_PARAMETRY.md#příchod-a-odchod-t1175).
 
 ## Otevřené otázky
 
-1. Stupnice hladu, zručnosti a statečnosti (slova, nebo číslo)?
+1. **Částečně (t1178):** základní stavy a `RysyPovahy` mají stupnici **0–100**. Otevřené: význam krajů (0 vs. 100), prahy „kritický“, stupnice zručnosti a statečnosti, zda mají zvířata všechny stavy, nebo jen podmnožinu.
 2. `Zrucnost`: **návrh (t1169) — odvozeno z Obratnosti**, ale zůstává otevřené (přesný převod, zda jde přepsat vlohou / vlastností).
-3. Které další potřeby vedle hladu opravdu budou (žízeň, spánek, …)?
+3. **Částečně (t1178 / t1180):** základní sada je hlad, žízeň, únava, stres (strach), štěstí; volitelně frustrace a stud. Otevřené: zdraví jako samostatný stav, hygiena / zábava jako stav, nebo jen činnost v prioritách NPC.
 4. Mají zvířata vlohy jen jako typ druhu, nebo i jedinec?
+5. Jak se `RysyPovahy` slučují s `Povaha` a s `Vlastnostmi` (je povaha souhrn rysů, nebo samostatný štítek)?
