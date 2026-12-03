@@ -62,6 +62,8 @@ Vesničané se pohybují a žijí **v rodinách kolem určitých NPC** (hlava do
 
 **Povolání = dovednosti.** Vesničan má (typicky úzkou) specializaci stejně jako postava: řemeslo, sběr, chov, stavba, … Výsledek práce řídí stejný vzorec dovednost × nářadí, strop nástroje platí. Tím vzniká smysl trhu: kdo něco neumí, koupí výrobek nebo službu.
 
+**Učení:** hráč i NPC může vesničana (nebo někoho jiného) naučit činnost, ale jen na úroveň o 5 níž, než má vyučující. Viz [Učení](../Postava/Dovednosti_PARAMETRY.md#učení). Může to být i služba (za cenu).
+
 Na trhu může prodávat přebytky, kupovat, co mu chybí, nebo nabízet práci. Vazba na [Obchod](../Obchod/_PARAMETRY.md).
 
 ## Vazby
@@ -71,7 +73,7 @@ Na trhu může prodávat přebytky, kupovat, co mu chybí, nebo nabízet práci.
 - → [Rodina](#domov-rodina-a-denní-rozvrh): skupina vesničanů kolem určitých NPC.
 - ← [Rostliny](../Rostliny/_PARAMETRY.md) / [produkty](../Rostliny/Produkty/_PARAMETRY.md), [Zivocichove](../Zivocichove/_PARAMETRY.md): sběr, lov, jídlo a suroviny — jen z těchto seznamů.
 - ← [Suroviny](../Suroviny/_PARAMETRY.md): voda a nerosty, které zpracovává.
-- → [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Nářadí](../Naradi/_PARAMETRY.md): povolání a kvalita práce.
+- → [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Nářadí](../Naradi/_PARAMETRY.md): povolání a kvalita práce; [učení](../Postava/Dovednosti_PARAMETRY.md#učení) (strop = učitel − 5).
 - → [Obchod](../Obchod/_PARAMETRY.md): nákup, prodej, služby; cena vs. peníze.
 - → [Postava](../Postava/_PARAMETRY.md): zadávání práce, obchod, později delegace přes [speciální NPC](SpecialniNPC_PARAMETRY.md).
 - → [Zivocichove](../Zivocichove/_PARAMETRY.md): druh, ke kterému se role váže.
@@ -87,3 +89,4 @@ Dřevorubec bydlí s rodinou v malém domě, má sekeru průměrné kvality a do
 3. Sdílí rodina jednu pokladnu a zásoby, nebo má každý svoje?
 4. Mají běžní vesničané stejný fond bodů dovedností jako postava, nebo jen typ povolání s úrovní?
 5. Je `Rozvrh` vázaný na herní den / počasí, nebo stačí hrubé stavy (pracuje / jí / spí)?
+6. Učení vesničanů: doba, cena a body z fondu — viz otevřené u [Učení](../Postava/Dovednosti_PARAMETRY.md#učení).

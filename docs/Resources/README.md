@@ -14,7 +14,7 @@ Výchozí výsledek (kvalita i výtěžnost) je u **všeho** z **poměru** použ
 
 **Nářadí je potřebná součást výroby a kraftění** (Jan t1165). Recept vyžaduje typ nástroje a minimální kvalitu; bez toho se výroba neprovede. **Některé činnosti jdou dělat `rukou`**, ale výsledek je **hodně mizerný**: `ruka` je nejnižší stupeň nářadí s velmi nízkým stropem a jen u receptů, které ji povolí (t1168). **Nástroj výsledek zastropuje:** vysoká dovednost a podprůměrný nástroj dají **nejvýš průměrnou** kvalitu. Nestačí umět, je potřeba i odpovídající nářadí.
 
-**Jedna postava se nemůže naučit všechny dovednosti** — musí si vybrat. Limit jsou **body přiřazované do dovedností**. Fond se počítá z [atributů](Postava/Atributy_PARAMETRY.md) a úrovně postavy: na 1. úrovni **5 × atribut**, na každé sudé úrovni **+ atribut** (Jan t1162). Který atribut do vzorce vstupuje a další detaily **doplnit později**. Zapomínání a přerozdělení bodů (respec) zůstávají otevřené.
+**Jedna postava se nemůže naučit všechny dovednosti** — musí si vybrat. Limit jsou **body přiřazované do dovedností**. Fond se počítá z [atributů](Postava/Atributy_PARAMETRY.md) a úrovně postavy: na 1. úrovni **5 × atribut**, na každé sudé úrovni **+ atribut** (Jan t1162). Který atribut do vzorce vstupuje a další detaily **doplnit později**. Zapomínání a přerozdělení bodů (respec) zůstávají otevřené. **Učení** (předání zkušenosti hráčem nebo NPC): žák nejvýš na úroveň o **5 níž** než učitel — [Dovednosti, Učení](Postava/Dovednosti_PARAMETRY.md#učení) (t1173).
 
 Úroveň dovednosti obecně řídí **výtěžnost (%)**, **identifikaci částí** a **přístup k navazujícím receptům**.
 
@@ -118,6 +118,7 @@ Vazba je odkaz `Skupina.Id` nebo cesta taxonu (čeleď / rod / druh). Typické s
 | Od | K | Přes / pravidlo |
 |---|---|---|
 | [Dovednosti](Postava/Dovednosti_PARAMETRY.md) | výtěžnost %, identifikace [částí](Spolecne/Casti_PARAMETRY.md), odemčené [recepty](Vyrobky/_PARAMETRY.md), kvalita | úroveň z přidělených bodů; bez dovednosti nízká šance a neurčitý kus |
+| [Učení](Postava/Dovednosti_PARAMETRY.md#učení) | [Postava](Postava/_PARAMETRY.md), [NPC](NPC/_PARAMETRY.md) (vesničan i [speciální](NPC/SpecialniNPC_PARAMETRY.md)) | strop žáka = úroveň učitele − 5; může být služba nebo součást delegace |
 | [Nářadí](Naradi/_PARAMETRY.md) typ + `KvalitaMin` | podmínka receptu | bez požadovaného nástroje výroba neproběhne; některé recepty povolují `ruku` s velmi nízkým stropem |
 | [Nářadí](Naradi/_PARAMETRY.md) `.Kvalita` | strop výsledku | `KvalitaVysledek = min(potencial, stropNastroje)` |
 | Herní skóre (volitelná minihra) | bonus nad default dovednost × nářadí | bez minihry platí default; návrh: nástroj strop drží |

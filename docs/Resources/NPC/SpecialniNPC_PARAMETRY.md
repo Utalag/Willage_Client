@@ -25,6 +25,7 @@ Později (Jan t1172) mohou **zabezpečovat určitý chod vesnice**: hráč nemus
 | `NabizeneDovednosti` | seznam vazeb | — | id dovednosti + úroveň | Co umí udělat za hráče (třeba řeznictví, kovářství, chov). Vazba na [Dovednosti](../Postava/Dovednosti_PARAMETRY.md). |
 | `Naradi` | vazba | — | typ + kvalita | Čím službu provádí; strop výsledku platí stejně jako u hráče. |
 | `SluzbaHracovi` | text / recept práce | — | činnost, ne jen prodej | Provede práci za hráče, nebo mu ji nabídne jako službu. |
+| `UceniJakoSluzba` | vazba | — | viz [Učení](../Postava/Dovednosti_PARAMETRY.md#učení) | Může hráče nebo vesničany naučit svou dovednost; strop žáka = jeho úroveň − 5. |
 | `ObchodniSortiment` | seznam vazeb | — | zboží, případně výkup | Trochu obchodník: co prodává a co vykupuje. Vazba na [Obchod](../Obchod/_PARAMETRY.md). |
 
 Kvalita odvedené práce = default z jeho dovednosti a nářadí (volitelná minihra, je-li u služby ve hře; nástroj zastropuje). Špatné nářadí i u něj drží výsledek nízko.
@@ -42,13 +43,14 @@ Hráč může speciálnímu NPC **svěřit oblast** správy, aby nemusel řídit
 | `Priority` | seznam / pořadí | — | — | Čemu ve svěřené oblasti dá přednost (nejdřív hlad zvířat, pak oprava, …). |
 | `SvereniVesnicane` | seznam vazeb | — | běžní NPC | Koho ve své oblasti vede nebo zaměstnává. |
 | `SvereneBudovy` | seznam vazeb | — | [Budovy](../Budovy/_PARAMETRY.md) | Které stavby spravuje (chlév, pole u budovy, sklad, dílna, …). |
+| `UceniSverenych` | ano / ne, vazba | — | [Učení](../Postava/Dovednosti_PARAMETRY.md#učení) | Návrh: ve svěřené oblasti může učit vesničany (stejný strop učitel − 5). |
 
 Delegace je **volitelná**: hráč může dál řídit sám. Kolik oblastí unese jeden speciální NPC a jak se to střetne s jeho vlastními potřebami, doplnit později.
 
 ## Vazby
 
 - ← [NPC](_PARAMETRY.md): typ, potřeby, dovednosti, peníze; není to oddělená skupina.
-- → [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Nářadí](../Naradi/_PARAMETRY.md), [Kvalita](../Spolecne/Kvalita_PARAMETRY.md): služba za hráče a efektivita správy.
+- → [Dovednosti](../Postava/Dovednosti_PARAMETRY.md) ([učení](../Postava/Dovednosti_PARAMETRY.md#učení)), [Nářadí](../Naradi/_PARAMETRY.md), [Kvalita](../Spolecne/Kvalita_PARAMETRY.md): služba za hráče, učení jako služba / součást delegace, efektivita správy.
 - → [Obchod](../Obchod/_PARAMETRY.md): sortiment, cena služby, mzda.
 - → [Postava](../Postava/_PARAMETRY.md): získání, zakázka, delegace.
 - → běžní [vesničané](_PARAMETRY.md) a [Budovy](../Budovy/_PARAMETRY.md): svěřený chod vesnice.
@@ -66,3 +68,4 @@ Hráč na mapě narazí na člověka, který umí chov a řeznictví. Za poplate
 4. Co všechno smí delegace pokrýt a co musí zůstat hráči? Potřebuje NPC na rozhodnutí souhlas?
 5. Unese jeden speciální NPC víc oblastí, nebo je správa vždy jeden člověk — jedna oblast?
 6. Jak se delegace snáší s potřebami a rozvrhem jeho samotného i svěřených vesničanů (když má hlad on nebo oni)?
+7. Učení jako služba a učení svěřených: stejné otevřené body jako u [Učení](../Postava/Dovednosti_PARAMETRY.md#učení) (doba, cena, fond, dovednost učitele, učení hráče od NPC).

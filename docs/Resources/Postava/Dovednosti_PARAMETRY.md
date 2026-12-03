@@ -18,7 +18,7 @@ Kdokoli může zkusit kteroukoli činnost **i bez dovednosti**, jen s velmi níz
 | `BodyPridelene` | int | bod | 0 až fond | Body **přiřazené** do této dovednosti. Součet vůči fondu z atributů a úrovně postavy (viz [Atributy](Atributy_PARAMETRY.md)). |
 | `Uroven` | int? | — | od 0 (žádná) nahoru | Úroveň **dovednosti** (ne postavy); z přidělených bodů. Přesný převod doplnit později. Řídí výtěžnost, identifikaci částí a odemčení receptů. |
 | `Zkusenosti` | číslo? | — | 0 | Případný postup. Jak postava stoupá v úrovni, doplnit později. |
-| Růst | — | — | učením / používáním | Návrh: hlavně praxe, případně učitel NPC. Rychlost, zapomínání a přerozdělení bodů nejsou rozhodnuté. |
+| Růst | — | — | praxe / [učení](#učení) | Praxe, nebo předání od učitele (strop = úroveň učitele − 5, t1173). Zapomínání a přerozdělení bodů zůstávají otevřené. |
 | `OdemceneRecepty` | seznam vazeb | — | podle `Uroven` | Lepší recepty ([Výrobky](../Vyrobky/_PARAMETRY.md): lektvary, nápoje, jídlo, nářadí, stavby) jen od dané úrovně. Identifikovaná část odemyká navazující recepty, neurčitý kus ne. |
 
 ## Skupiny činností (první náčrt)
@@ -68,11 +68,35 @@ Dovednost `reznictvi`, vazba na [části živočicha](../Spolecne/Casti_PARAMETR
 
 V [vaření](../Vyrobky/_PARAMETRY.md) jde z určené porce (např. kyčle) udělat **lepší recept** než z `maso_neurcite`. Bez řeznictví kuchař dostane jen neurčitý kus, a tím i slabší sadu receptů — i kdyby uměl vařit výborně.
 
+## Učení
+
+Návrh, Jan t1173.
+
+Hráč i NPC může někoho **naučit činnost** — předat zkušenost v konkrétní dovednosti (učení jiných NPC, nebo předávání hráčských zkušeností). Platí strop:
+
+```
+stropZaka = UrovenUcitele − 5
+```
+
+Žák se touhle cestou nedostane výš než o **pět úrovní níž**, než má vyučující. Pravidlo je obecné (učitel může být postava i NPC, žák taky); detaily níže jsou otevřené.
+
+| Parametr | Typ | Jednotka | Rozsah / výchozí | Význam |
+|---|---|---|---|---|
+| `Ucitel` | vazba | — | [Postava](_PARAMETRY.md) / [NPC](../NPC/_PARAMETRY.md) | Kdo učí. |
+| `Zak` | vazba | — | postava / NPC (vesničan i [speciální](../NPC/SpecialniNPC_PARAMETRY.md)) | Kdo se učí. |
+| `Dovednost` | vazba | — | `Id` této dovednosti | Která činnost se předává. |
+| `StropUceni` | int | úroveň | `UrovenUcitele − 5` | Nejvyšší úroveň, na kterou lze žáka tímto učením dostat. |
+| `DobaUceni` | ? | — | — | Jak dlouho učení trvá. Otevřené. |
+| `CenaUceni` | ? | měna / naturálie / služba | — | Pokud je učení služba (typicky u NPC). Měna je otázka u [Obchodu](../Obchod/_PARAMETRY.md). |
+
+U vesničanů i speciálních NPC je učení vazba na tento oddíl: může jít o **službu** (naučí za cenu) a u **delegace** může správce učit svěřené vesničany (návrh).
+
 ## Vazby
 
 - → [Kvalita](../Spolecne/Kvalita_PARAMETRY.md): dovednosti a skóre jsou vstupy vzorce; nástroj je strop.
 - → [Naradi](../Naradi/_PARAMETRY.md): typ, třída a kvalita nástroje; nástroj uvádí, které dovednosti obsluhuje.
-- → [NPC](../NPC/_PARAMETRY.md): stejné dovednosti; služba (práce) se dá nabízet v [Obchodu](../Obchod/_PARAMETRY.md).
+- → [NPC](../NPC/_PARAMETRY.md) (vesničané i [speciální](../NPC/SpecialniNPC_PARAMETRY.md)): stejné dovednosti; učení jako služba nebo součást delegace; služba práce v [Obchodu](../Obchod/_PARAMETRY.md).
+- → [Učení](#učení): strop žáka = úroveň učitele − 5 (t1173).
 - → [Budovy](../Budovy/_PARAMETRY.md): dílna / pole jako místo praxe a odemčených receptů.
 - → [Suroviny](../Suroviny/_PARAMETRY.md) a [produkty rostlin](../Rostliny/Produkty/_PARAMETRY.md): výtěžnost a kvalita.
 - → [Části](../Spolecne/Casti_PARAMETRY.md): odhalení a zisk podčástí rostlin a živočichů.
@@ -85,6 +109,6 @@ V [vaření](../Vyrobky/_PARAMETRY.md) jde z určené porce (např. kyčle) udě
 2. Stupnice úrovně (0–5, 0–100, pojmenované stupně)?
 3. Jde bez správného nářadí vždy aspoň zkusit (`ruka`), nebo jsou činnosti s nástrojem jako podmínkou?
 4. **Rozhodnuto:** limit jsou body přiřazované do dovedností (t1161); fond je **5 × atribut** na 1. úrovni a **+ atribut** na každé sudé úrovni postavy (t1162). **Doplnit později:** který atribut (hlavní / součet / průměr), jeden fond nebo fondy po skupinách, jak se získává úroveň, růst atributů. Otevřené pořád: **zapomínání** a **přerozdělení** (respec).
-5. Učí NPC postavu, nebo jen společná praxe?
+5. **Rozhodnuto (t1173):** učení má strop `UrovenUcitele − 5` (hráč i NPC někoho učí nejvýš o pět úrovní níž, než mají sami). Otevřené: jak dlouho učení trvá; zda žák potřebuje body z fondu; zda k učení stačí umět tu činnost, nebo je potřeba i dovednost učitele; platí stejné pravidlo, když se hráč učí od NPC?
 6. Je `alchymie` samostatná dovednost, nebo větev vaření / řemesla? Je `reznictvi` oddělené od lovu?
 7. Konkrétní prahy úrovně a procenta výtěžnosti u řezníka (tabulka výše je jen náčrt).
