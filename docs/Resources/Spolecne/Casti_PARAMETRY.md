@@ -2,7 +2,9 @@
 
 Stav: **kostra**. Druh rostliny i živočicha může mít seznam `Casti`. Specializace dovednosti **odhaluje a umožňuje získat** další podčásti, které bez ní hráč jako samostatné suroviny nevidí (zjednodušený realismus).
 
-**Obecné pravidlo:** úroveň příslušné dovednosti řídí (1) **výtěžnost v %**, (2) **míru identifikace** částí a (3) **přístup k navazujícím receptům** ([Výrobky](../Vyrobky/_PARAMETRY.md)). Bez dovednosti je výtěžnost nízká a výstup je **neurčitý kus**. S rostoucí úrovní stoupá podíl využité hmoty a části dostanou jména (a vlastní kvalitu). Mistr vytěží celek a části identifikuje. Stejný princip platí u řezníka, alchymisty i jinde.
+Bourání, sběr částí a alchymické oddělení jsou **postupy** téhož modelu jako sklizeň a recepty: zdroj (organismus) → podmínky (dovednost, nářadí) → výstupy do [katalogu materiálů](Materialy_PARAMETRY.md). Viz [Zdroje a postupy](Zdroje_PARAMETRY.md) (t1202). Tento soubor popisuje části organismu a příklady (řezník, alchymista), ne druhý systém pravidel.
+
+**Obecné pravidlo:** úroveň příslušné dovednosti řídí (1) **výtěžnost v %**, (2) **míru identifikace** částí a (3) **přístup k navazujícím receptům** ([Výrobky](../Vyrobky/_PARAMETRY.md)) — tedy odemyká postupy a výstupy, nejen kvalitu. Bez dovednosti je výtěžnost nízká a výstup je **neurčitý kus**. S rostoucí úrovní stoupá podíl využité hmoty a části dostanou jména (a vlastní kvalitu). Mistr vytěží celek a části identifikuje. Stejný princip platí u řezníka, alchymisty i jinde.
 
 Příklad alchymisty: u rostlin kořen, list, květ, semeno, kůra; u živočichů žláza, krev, kosti. Z nich vaří [lektvary a nápoje](../Vyrobky/_PARAMETRY.md). Příklad řezníka je níže.
 
@@ -29,11 +31,13 @@ Bez příslušné dovednosti část ve světě „fyzicky je“, ale neotevře s
 
 ## Vazby
 
-- ← [Rostliny](../Rostliny/_PARAMETRY.md), [Živočichové](../Zivocichove/_PARAMETRY.md): seznam na druhu.
-- ← [Dovednosti](../Postava/Dovednosti_PARAMETRY.md): odhalení a zisk (např. `alchymie`).
-- → [Vyrobky](../Vyrobky/_PARAMETRY.md): ingredience receptů (lektvary, nápoje, …).
+- ← [Rostliny](../Rostliny/_PARAMETRY.md), [Živočichové](../Zivocichove/_PARAMETRY.md): seznam na druhu (zdroj).
+- ← [Dovednosti](../Postava/Dovednosti_PARAMETRY.md): odhalení a zisk (např. `alchymie`) — podmínky postupu; fond atributů viz [Zdroje](Zdroje_PARAMETRY.md).
+- → [Vyrobky](../Vyrobky/_PARAMETRY.md): navazující postupy (recepty) ve stejném modelu.
+- → [Materiály](Materialy_PARAMETRY.md): výstupy (neurčitý kus i určená část) jsou definice katalogu; šarže zatím množství + kvalita.
 - → [Kvalita](Kvalita_PARAMETRY.md), [Výživa](Vyziva_PARAMETRY.md): vlastnosti části.
-- → [Obchod](../Obchod/_PARAMETRY.md): vzácnější části jako zboží.
+- → [Obchod](../Obchod/_PARAMETRY.md): vzácnější části jako zboží; kdo postup neumí, koupí výsledek.
+- ↔ [Zdroje a postupy](Zdroje_PARAMETRY.md): tento soubor je zápis téhož modelu.
 
 ## Příklad: Řezník (živočichové)
 
@@ -57,5 +61,5 @@ Minihra (herní skóre) je volitelná a může kvalitu nebo výtěžnost bourán
 
 1. Je `alchymie` samostatná dovednost, nebo větev vaření / řemesla? Je `reznictvi` oddělené od lovu?
 2. Vidí specialista části už v terénu, nebo až při zpracování v dílně?
-3. Mají se obecné produkty (`plody`, `drevo`, `zrno`, `maso_neurcite`) brát jako části s nízkým `UrovenMin`?
+3. Mají se obecné produkty (`plody`, `drevo`, `zrno`, `maso_neurcite`) brát jako části s nízkým `UrovenMin`, nebo jen jako výstupy postupů v [katalogu materiálů](Materialy_PARAMETRY.md)?
 4. Konkrétní prahy úrovně a procenta výtěžnosti (tabulka řezníka je náčrt).

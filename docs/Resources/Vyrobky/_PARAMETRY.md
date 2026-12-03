@@ -1,8 +1,10 @@
 # Skupina: Výrobky
 
-Stav: **kostra**. Zpracované předměty z receptu — ne surovina z terénu a ne surový produkt rostliny (`drevo`, `plody`, `zrno`). Sem patří mimo jiné **lektvary** a **nápoje**. Další větve (jídlo z kuchyně, kované zboží) se doplní stejně.
+Stav: **kostra**. Zpracované předměty z receptu. Dnešní oddělení od suroviny z terénu a produktu rostliny (`drevo`, `plody`, `zrno`) je **prvotní členění**: výrobky patří do [jednotného katalogu materiálů](../Spolecne/Materialy_PARAMETRY.md) a soubory položek se zatím nestěhují (t1202). Sem patří mimo jiné **lektvary** a **nápoje**. Další větve (jídlo z kuchyně, kované zboží) se doplní stejně.
 
-Recept je odemčený **úrovní dovednosti** a často i **typem vstupu**: určená [část](../Spolecne/Casti_PARAMETRY.md) odemyká lepší recept než neurčitý kus (řezník → vaření: z kyčle jde uvařit víc než z `maso_neurcite`). **Nářadí je potřebná součást výroby:** recept vyžaduje typ nástroje a minimální kvalitu; bez toho se výroba neprovede. Výchozí kvalita je z poměru dovedností a nářadí; volitelná minihra ji může zvednout nad default, **nástroj zastropuje**. Viz [Nářadí](../Naradi/_PARAMETRY.md) a [Kvalita](../Spolecne/Kvalita_PARAMETRY.md).
+Recept je **postup** téhož modelu jako sklizeň a bourání ([Zdroje a postupy](../Spolecne/Zdroje_PARAMETRY.md)): podmínky (dovednost, nářadí, případně dílna), vstupy a výstupy jsou materiály. Recept je odemčený **úrovní dovednosti** a často i **typem vstupu**: určená [část](../Spolecne/Casti_PARAMETRY.md) odemyká lepší recept než neurčitý kus (řezník → vaření: z kyčle jde uvařit víc než z `maso_neurcite`). **Nářadí je potřebná součást výroby:** recept vyžaduje typ nástroje a minimální kvalitu; bez toho se výroba neprovede. Výchozí kvalita je z poměru dovedností a nářadí; volitelná minihra ji může zvednout nad default, **nástroj zastropuje**. Žádný druhý vzorec. Viz [Nářadí](../Naradi/_PARAMETRY.md) a [Kvalita](../Spolecne/Kvalita_PARAMETRY.md).
+
+Crafting je **nezávislý na tom, kudy vstup do zásob přišel** (sběr, výroba, koupě, dar). Kdo neumí předchozí postup (třeba řeznictví), koupí určenou porci a vaří dál.
 
 ## Parametry receptu (návrh)
 
@@ -28,12 +30,13 @@ Recept je odemčený **úrovní dovednosti** a často i **typem vstupu**: určen
 
 ## Vazby
 
-- ← [Dovednosti](../Postava/Dovednosti_PARAMETRY.md): odemčení receptu úrovní.
-- ← [Části](../Spolecne/Casti_PARAMETRY.md): ingredience; identifikace na vstupu (řezník, alchymista) odemyká lepší recept než neurčitý kus.
-- ← [Suroviny](../Suroviny/_PARAMETRY.md), [produkty rostlin](../Rostliny/Produkty/_PARAMETRY.md): běžné vstupy.
+- ← [Dovednosti](../Postava/Dovednosti_PARAMETRY.md): odemčení receptu (postupu) úrovní; fond atributů viz [Zdroje](../Spolecne/Zdroje_PARAMETRY.md).
+- ← [Části](../Spolecne/Casti_PARAMETRY.md): ingredience; identifikace na vstupu (řezník, alchymista) odemyká lepší recept než neurčitý kus — tentýž model postupů.
+- ← [Suroviny](../Suroviny/_PARAMETRY.md), [produkty rostlin](../Rostliny/Produkty/_PARAMETRY.md): běžné vstupy (prvotní členění [katalogu materiálů](../Spolecne/Materialy_PARAMETRY.md)).
 - ← [Naradi](../Naradi/_PARAMETRY.md), [Budovy](../Budovy/_PARAMETRY.md): typ a `KvalitaMin` jako podmínka receptu; kvalita kusu je strop; dílna jako místo.
-- → [Kvalita](../Spolecne/Kvalita_PARAMETRY.md), [Výživa](../Spolecne/Vyziva_PARAMETRY.md) / efekty.
+- → [Kvalita](../Spolecne/Kvalita_PARAMETRY.md), [Výživa](../Spolecne/Vyziva_PARAMETRY.md) / efekty. Šarže výstupu zatím množství + kvalita.
 - → [Obchod](../Obchod/_PARAMETRY.md): prodej výrobků a služeb vaření / alchymie.
+- ↔ [Zdroje a postupy](../Spolecne/Zdroje_PARAMETRY.md): recept je postup, ne oddělený systém.
 
 ## Příklad: vaření z masa
 
