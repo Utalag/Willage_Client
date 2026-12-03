@@ -4,7 +4,7 @@ Stav: **předběžný náhled** seznamu činností; fondy a vztah k povolání j
 
 **Základní pravidlo** (viz [../README.md](../README.md)): hráči se mají **specializovat**. **Jedna postava se nemůže naučit všechny dovednosti** — musí si vybrat. Limit je **přiřazování bodů do dovedností**.
 
-**Dočasné pravidlo (3. 12. 2026):** každý [atribut](Atributy_PARAMETRY.md) má **vlastní fond** (na 1. úrovni **5 × hodnota atributu**, na každé sudé úrovni postavy **+ hodnota téhož atributu**). Body z fondu jdou **jen do dovedností pod tím atributem**. Součet `BodyPridelene` u dovedností jednoho atributu nesmí překročit jeho fond. **Zkušenosti** zvyšují hlavní úroveň; při vzestupu se fond přepočítá a body se rozdělují do dovedností (P15). Zapomínání a volný respec mimo vzestup úrovně zůstávají otevřené. Pravidlo platí, dokud ho nenahradíme lepším.
+**Dočasné pravidlo (3. 12. 2026):** každý [atribut](Atributy_PARAMETRY.md) má **vlastní fond** (na 1. úrovni **5 × hodnota atributu**, na každé sudé úrovni postavy **+ hodnota téhož atributu**). Body z fondu jdou **jen do dovedností pod tím atributem**. Součet `BodyPridelene` u dovedností jednoho atributu nesmí překročit jeho fond. **Zkušenosti** z všemožných činností (práce, výroba, učení, průzkum, boj, …) zvyšují hlavní úroveň. Při vzestupu se fond přepočítá: u hráčovy postavy body rozděluje **hráč**, u NPC **plán rozvoje** (hráč ho může částečně ovlivnit) — P15. Zapomínání a volný respec mimo vzestup úrovně zůstávají otevřené. Pravidlo platí, dokud ho nenahradíme lepším.
 
 Dovednosti se učí **doplňkově**, nad rámec [povolání](Povolani_PARAMETRY.md). Povolání z DrD se nepřebírají.
 
@@ -23,7 +23,7 @@ Kdokoli může zkusit kteroukoli činnost **i bez dovednosti**, jen s velmi níz
 | `BodyPridelene` | int | bod | 0 až fond daného atributu | Body **přiřazené** do této dovednosti. Součet u dovedností téhož atributu nesmí překročit [fond toho atributu](Atributy_PARAMETRY.md). |
 | `Uroven` | int? | — | od 0 (žádná) nahoru | Úroveň **dovednosti** (ne postavy); z přidělených bodů. Přesný převod doplnit později. Řídí výtěžnost, identifikaci částí a odemčení receptů. |
 | `Zkusenosti` | číslo? | — | 0 | Případný postup. Jak postava stoupá v úrovni, doplnit později. |
-| Růst | — | — | praxe / [učení](#učení) | Praxe, nebo předání od učitele (strop = úroveň učitele − 5, t1173). Zapomínání a přerozdělení bodů zůstávají otevřené. |
+| Růst | — | — | praxe / [učení](#učení) / vzestup úrovně | Praxe, nebo předání od učitele (strop = úroveň učitele − 5, t1173). Při vzestupu hlavní úrovně se do dovedností rozdělují body z přepočítaného fondu (P15). Zapomínání a volný respec mimo vzestup zůstávají otevřené. |
 | `OdemceneRecepty` | seznam vazeb | — | podle `Uroven` | Lepší recepty ([Výrobky](../Vyrobky/_PARAMETRY.md): lektvary, nápoje, jídlo, nářadí, stavby) jen od dané úrovně. Identifikovaná část odemyká navazující recepty, neurčitý kus ne. |
 
 ## Skupiny činností (první náčrt)
@@ -123,7 +123,7 @@ U vesničanů i speciálních NPC je učení vazba na tento oddíl.
 1. Jedna dovednost na skupinu (pěstování), nebo hned jemnější (sázení / sklizeň)?
 2. Stupnice úrovně (0–5, 0–100, pojmenované stupně)?
 3. Jde bez správného nářadí vždy aspoň zkusit (`ruka`), nebo jsou činnosti s nástrojem jako podmínkou?
-4. **Rozhodnuto (t1161 / t1162, upřesněno 3. 12. 2026 / t1213):** limit jsou body do dovedností; fondy jsou **po atributech** (5 × hodnota atributu na 1. úrovni, + táž hodnota na každé sudé úrovni). Úroveň se získává **zkušenostmi**; při vzestupu se fond přepočítá a body se rozdělují do dovedností. Pravidlo fondů je **dočasné**. Otevřené: mapování dovedností na atributy, zdroje zkušeností, kdo body přiděluje, růst atributů, **zapomínání** a volný **respec** mimo vzestup úrovně.
+4. **Rozhodnuto (t1161 / t1162, upřesněno 3. 12. 2026 / t1213, t1216):** limit jsou body do dovedností; fondy jsou **po atributech** (5 × hodnota atributu na 1. úrovni, + táž hodnota na každé sudé úrovni). Úroveň se získává **zkušenostmi za všemožné činnosti**; při vzestupu se fond přepočítá, u hráče body rozděluje **hráč**, u NPC **plán rozvoje** (částečný vliv hráče). Pravidlo fondů je **dočasné**. Otevřené: mapování dovedností na atributy, váhy činností, podoba plánu a způsob vlivu, růst atributů, **zapomínání** a volný **respec** mimo vzestup úrovně.
 5. **Rozhodnuto (t1173 / t1174):** učení má strop `UrovenUcitele − 5`; vesničané se dovzdělávají — učí je hráč sám, nebo je pošle k jinému hráči / NPC za úplatu či směnu. Otevřené: jak dlouho učení trvá; zda žák potřebuje body z fondu; zda k učení stačí umět tu činnost, nebo je potřeba i dovednost učitele; platí stejné pravidlo, když se hráč učí od NPC; co žák během učení jinde dělá a zda je záruka návratu — viz i [NPC](../NPC/_PARAMETRY.md) a [Obchod](../Obchod/_PARAMETRY.md).
 6. Je `alchymie` samostatná dovednost, nebo větev vaření / řemesla? Je `reznictvi` oddělené od lovu?
 7. Konkrétní prahy úrovně a procenta výtěžnosti u řezníka (tabulka výše je jen náčrt).

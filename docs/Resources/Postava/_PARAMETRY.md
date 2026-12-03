@@ -19,9 +19,9 @@ Popisuje se **stejnými moduly** jako NPC (humanoidní skladba, [Popis tvora](..
 | `DosahM` | float | m | ? | Dosah sběru a práce. |
 | Inventář | seznam | — | ? | Nesené předměty (suroviny, produkty rostlin, nářadí, vybavení, zbraně). |
 | `Nosnost` | ? | kg / sloty / m³ | ? | Limit inventáře. Model není rozhodnutý. |
-| `UrovenPostavy` | int | — | od 1 | Úroveň postavy (ne dovednosti). V modulu `uroven_vitalita` zatím **1 : 1** s životaschopností tvora. Získává se **zkušenostmi**; při vzestupu se přepočítají body do dovedností (P15). Dovoluje učit se některá [povolání](Povolani_PARAMETRY.md) a vstupuje do fondů bodů. |
+| `UrovenPostavy` | int | — | od 1 | Úroveň postavy (ne dovednosti). V modulu `uroven_vitalita` zatím **1 : 1** s životaschopností tvora. Získává se **zkušenostmi za všemožné činnosti** (nejen boj). Při vzestupu se fond přepočítá a **hráč** rozděluje body do dovedností (P15). Dovoluje učit se některá [povolání](Povolani_PARAMETRY.md) a vstupuje do fondů bodů. |
 | `Rasa` | vazba | — | viz [Rasy](Rasy_PARAMETRY.md) | Definice rasy / druhu (anatomie, rozsahy atributů). Instance je oddělená, složená z komponent. Hratelné jsou i **jiné rasy než člověk**. |
-| `Presvedceni` | int / pásmo | — | **−100 … +100** | Modul přesvědčení (osa dobro / zlo, pět pásem). Viz [Popis tvora](../Spolecne/Tvor_PARAMETRY.md#přesvědčení). |
+| `Presvedceni` | int / pásmo | — | **−100 … +100** | Modul přesvědčení (osa dobro / zlo, pět pásem). Hranice **prozatím schválené** (t1216). Viz [Popis tvora](../Spolecne/Tvor_PARAMETRY.md#přesvědčení). |
 | Atributy | viz [Atributy](Atributy_PARAMETRY.md) | — | právě pět: síla, obratnost, odolnost, inteligence, charisma | Každý je **stupeň + bonus** (bonus z tabulky podle stupně; tabulka později, bez čísel). Každý má **vlastní fond** dovedností (dočasné pravidlo, 3. 12. 2026). Ostatní hodnoty se z těchto pěti dopočítávají. |
 | Povolání | viz [Povolání](Povolani_PARAMETRY.md) | — | willageovská, seznam později | Úroveň postavy otevírá učení některých povolání. Dovednosti se učí navíc. Povolání z DrD se nepřebírají. |
 
