@@ -127,7 +127,7 @@ Modul `uroven_vitalita` patří do **jádra**. **Životaschopnost je obdoba úro
 
 Z tohoto modulu se odvozuje **zdraví / počet životů** (spolu s odolností, pokud je zapojený modul `atributy`, a s naší tabulkou — vzorec životů **doplnit později**).
 
-**Zkušenosti** slouží k získání **hlavní úrovně**. Při zvýšení úrovně se **přepočítá fond** bodů po atributech a body se **rozdělují do dovedností** (P15, dočasné pravidlo fondů). Učení od učitele (strop −5) tím není zrušené. Odkud zkušenosti přicházejí a kdo nové body přiděluje, je otevřené.
+**Zkušenosti** se získávají **za všemožné činnosti** (práce, výroba, učení, průzkum, boj a podobně, nejen boj) a slouží k získání **hlavní úrovně**. Při zvýšení úrovně se **přepočítá fond** bodů po atributech a body se rozdělují do dovedností: u hráčovy postavy je rozděluje **hráč**, u NPC **plán rozvoje** (hráč ho může částečně ovlivnit) — P15. Učení od učitele (strop −5) tím není zrušené. Váhy činností, podoba plánu a způsob vlivu jsou otevřené (bez čísel teď).
 
 Vztah k otevřenému modulu `zdravi` v katalogu simulace je otevřený — životy se odvozují zde; samostatné zdraví jako stav nebo modul není rozhodnuté.
 
@@ -135,9 +135,9 @@ Vztah k otevřenému modulu `zdravi` v katalogu simulace je otevřený — živo
 
 Modul `presvedceni` stojí vedle povahy, ne místo ní. Osa v základu je **dobrý, nebo zlý**. Hodnota je celé číslo **−100 … +100** (záporné ke zlu, kladné k dobru, 0 uprostřed). Pět pojmenovaných stupňů jsou **pásma** na této ose.
 
-Návrh hranic (symetricky kolem nuly, neutrální pás širší o jeden stupeň). **Přesné řezy jsou otevřené** a čekají na potvrzení:
+Hranice jsou **prozatím schválené** (t1216; symetricky kolem nuly, neutrální pás širší o jeden stupeň):
 
-| Pásmo | `Id` (návrh) | Návrh rozsahu |
+| Pásmo | `Id` | Rozsah (prozatím, t1216) |
 |---|---|---|
 | zákonně zlý | `zakonne_zly` | −100 … −61 |
 | zmateně zlý | `zmatene_zly` | −60 … −21 |
@@ -145,7 +145,7 @@ Návrh hranic (symetricky kolem nuly, neutrální pás širší o jeden stupeň)
 | zmateně dobrý | `zmatene_dobry` | +21 … +60 |
 | zákonně dobrý | `zakonne_dobry` | +61 … +100 |
 
-U zvěře je výchozí hodnota **0** (spadá do návrhu neutrálního pásma). Zda zvěř modul zapojuje vždy, nebo jen někdy, zůstává otevřené.
+U zvěře je výchozí hodnota **0** (spadá do neutrálního pásma). Zda zvěř modul zapojuje vždy, nebo jen někdy, zůstává otevřené.
 
 ## Odvozené hodnoty (návrh)
 
@@ -157,7 +157,7 @@ Vzorce jsou naše, později, bez čísel.
 | Útok | `boj` (podle specifikace) | atributy (zblízka typicky síla, na dálku typicky obratnost — otevřené) + zbraň nebo přirozená zbraň z `anatomie` |
 | Obrana | `boj` (podle specifikace) | atributy (typicky obratnost) + zbroj nebo přirozená ochrana z `anatomie` (zbroj a kůže typicky nesčítat, otevřené) |
 | Pohyblivost, vytrvalost, manévrování | konfigurace `pohyb` (jádro) | pohyblivost může souviset s obratností; vytrvalost s odolností; manévrování jen letec / vodní |
-| Zkušenosti | vazba na `uroven_vitalita` (jádro) | zvyšují hlavní úroveň; při vzestupu se přepočítají body do dovedností (P15). Zdroje a způsob přidělení otevřené. |
+| Zkušenosti | vazba na `uroven_vitalita` (jádro) | z všemožných činností (nejen boj) zvyšují hlavní úroveň; při vzestupu body u hráče rozděluje hráč, u NPC plán rozvoje (P15). Váhy a podoba plánu otevřené. |
 
 ## Vazby
 
@@ -175,8 +175,8 @@ Vzorce jsou naše, později, bez čísel.
 3. Který atribut vstupuje do kterého útoku (síla zblízka, obratnost na dálku)?
 4. Seznam **skupin pohybu** — má být kratší, nebo jemnější? Platí vytrvalost u všech?
 5. Kde přesně je **práh inteligence** pro ochočení, bojovnost a charisma? (později, bez čísel)
-6. **Rozhodnuto (t1213 / t1215):** přesvědčení má rozsah −100 … +100 a pět pojmenovaných pásem; u zvěře výchozí **0**. Otevřené: **přesné hranice pásem** (návrh výše) a zda zvěř modul zapojuje vždy.
-7. **Rozhodnuto (t1213):** zkušenosti zvyšují hlavní úroveň; při vzestupu se přepočítají body do dovedností. Otevřené: zdroje zkušeností a kdo body přiděluje.
+6. **Rozhodnuto (t1213 / t1215 / t1216):** přesvědčení má rozsah −100 … +100 a pět pojmenovaných pásem s **prozatím schválenými** hranicemi (tabulka výše); u zvěře výchozí **0**. Otevřené: zda zvěř modul zapojuje vždy.
+7. **Rozhodnuto (t1213 / t1216):** zkušenosti z všemožných činností (nejen boj) zvyšují hlavní úroveň; při vzestupu body u hráče rozděluje hráč, u NPC plán rozvoje (částečný vliv hráče). Otevřené: váhy činností, podoba plánu a způsob vlivu.
 8. Jaké **typy zranitelnosti** Willage zavede (vlastní seznam)?
 9. Počítá se u zbroje a přirozené ochrany jen jeden strop?
 10. Jak se otevřené `zdravi` slučuje s životy z `uroven_vitalita`?
