@@ -1,6 +1,6 @@
 # Společný blok: Popis tvora
 
-Stav: **kostra**. Rozhodnutí Jana z 3. 12. 2026 (po fotkách z bestiáře a upřesnění o modulech). Není to katalog čísel, typů poškození ani konkrétních tvorů. Souhrn: [Principy postavy](../Principy/Postava_PRINCIPY.md) (P12–P14).
+Stav: **kostra**. Rozhodnutí Jana z 3. 12. 2026 (po fotkách z bestiáře a upřesnění o modulech). Není to katalog čísel, typů poškození ani konkrétních tvorů. Souhrn: [Principy postavy](../Principy/Postava_PRINCIPY.md) (P12–P15).
 
 **Organizační princip:** nejdřív **univerzální jádro**, které má **každý** tvor; vedle něj je **katalog modulů**; konkrétní druh tvora (zvěř, humanoid, nestvůra, hratelná postava, …) je **specifikace** — k jádru přidá potřebné moduly (povinné, nebo volitelné).
 
@@ -14,7 +14,7 @@ Jádro je **povinné**. Liší se jen **konfigurace a hloubka** (u zvěře třeb
 |---|---|---|
 | Identita | `identita` | Kdo to je: jméno, odkaz na definici rasy / druhu, role. |
 | Anatomie | `anatomie` | Plán těla, velikost, [části](Casti_PARAMETRY.md) (i krátký seznam). |
-| Životaschopnost / úroveň | `uroven_vitalita` | Obdoba úrovně (u postavy `UrovenPostavy`, u nestvůry / zvěře životaschopnost) a odvozené životy. Viz [níže](#životaschopnost-a-úroveň). |
+| Životaschopnost / úroveň | `uroven_vitalita` | Obdoba úrovně (u postavy `UrovenPostavy`, u nestvůry / zvěře životaschopnost). **Zatím 1 : 1.** Odvozené životy a zkušenosti viz [níže](#životaschopnost-a-úroveň). |
 | Potřeby | `potreby` | Stavy z [živé bytosti](ZivaBytost_PARAMETRY.md) (0–100). U zvěře typicky podmnožina. |
 | Povaha a rysy | `povaha_rysy` | Temperament a rysy; hloubka podle druhu. |
 | Rozhodování | `rozhodovani` | Z potřeb a situace vybere záměr. |
@@ -31,7 +31,7 @@ To je stejné simulační jádro jako ve [fázi 1 katalogu](Moduly_PARAMETRY.md#
 |---|---|---|
 | Atributy | `atributy` | Pět základů (stupeň + bonus); inteligence řídí chování i použitelnost jiných modulů. |
 | Boj | `boj` | Útok, obrana, zranitelnost; životy čte z `uroven_vitalita`. |
-| Přesvědčení | `presvedceni` | V základu **dobrý, nebo zlý**; vedle povahy, ne místo ní. |
+| Přesvědčení | `presvedceni` | Osa dobro / zlo, hodnota **−100 … +100**, pět pojmenovaných pásem. Viz [níže](#přesvědčení). |
 | Ochočení | `ochoceni` | Zdomácnění; jen pod prahem inteligence; opírá se o [Chov](Chov_PARAMETRY.md). |
 | Kořist | `korist` | Co po tvoru zbude (hrozba / lov). |
 | Povolání | `povolani` | Willageovské povolání. |
@@ -63,7 +63,7 @@ Vychází z už navržených profilů v [Modulech](Moduly_PARAMETRY.md#profily-e
 | `boj` | volitelný | typicky povinný | volitelný (spíš útěk) |
 | `ochoceni` | volitelný (pod prahem inteligence) | volitelný (pod prahem inteligence) | typicky povinný |
 | `korist` | volitelný (lov) | volitelný (lov) | — / podle porážky |
-| `atributy`, `presvedceni`, `povolani`, `dovednosti` | — / jen kde dávají smysl | — / jen kde dávají smysl | typicky — |
+| `atributy`, `presvedceni`, `povolani`, `dovednosti` | — / jen kde dávají smysl (přesvědčení výchozí **0**, zapojení otevřené) | — / jen kde dávají smysl | typicky — |
 
 ### Humanoid (základ)
 
@@ -72,7 +72,7 @@ Společný základ pro vesničana, speciální NPC, hratelnou postavu a humanoid
 | Modul | Povinný / volitelný |
 |---|---|
 | `atributy` | povinný |
-| `presvedceni` | typicky povinný (dobrý / zlý) |
+| `presvedceni` | typicky povinný (osa dobro / zlo, −100 … +100) |
 | `vyziva`, `vnimani` | typicky povinný |
 | `socialni_vazby` | typicky povinný u vesničana; u jiné role podle druhu |
 | `rozvrh` | typicky povinný u vesničana; jinde volitelný |
@@ -109,7 +109,7 @@ Specifikace **humanoida**, jen **podrobněji**, a má povolání:
 |---|---|
 | `boj` | typicky povinný |
 | `korist` | typicky povinný u lovu / hrozby |
-| `presvedceni` | typicky u humanoidní nestvůry; u zvěře často — (stačí povaha a potřeby) |
+| `presvedceni` | typicky u humanoidní nestvůry; u zvěře výchozí **0**, zda modul zapojit vždy, je otevřené |
 
 Teritorium a hlad k vesnici jsou **konfigurace** `rozhodovani` (a potřeb), ne nutně nové moduly. Role `hrozba` / `lovne` zůstává značkou u [Živočichů](../Zivocichove/_PARAMETRY.md) a skupiny [Nestvůry](../Nestvury/_PARAMETRY.md).
 
@@ -123,11 +123,29 @@ Modul `uroven_vitalita` patří do **jádra**. **Životaschopnost je obdoba úro
 
 - U hratelné postavy a NPC je kanonická hodnota **úroveň postavy** (`UrovenPostavy`).
 - U nestvůry a typicky u zvěře je kanonická hodnota **životaschopnost**.
-- Mezi nimi platí **převod** na naši tabulku / pravidlo. Tvar převodu **doplnit později**, bez cizích čísel.
+- **Zatím platí převod 1 : 1** (prozatímní pravidlo, 3. 12. 2026 / t1213): stejné číslo znamená stejnou úroveň.
 
-Z tohoto modulu se odvozuje **zdraví / počet životů** (spolu s odolností, pokud je zapojený modul `atributy`, a s naší tabulkou, taky později). Na tutéž hodnotu se váže **hodnota zkušenosti / výuky** (zda je to postup úrovně postavy, výuka, nebo obojí, zůstává otevřené; učení má už strop učitel − 5).
+Z tohoto modulu se odvozuje **zdraví / počet životů** (spolu s odolností, pokud je zapojený modul `atributy`, a s naší tabulkou — vzorec životů **doplnit později**).
+
+**Zkušenosti** slouží k získání **hlavní úrovně**. Při zvýšení úrovně se **přepočítá fond** bodů po atributech a body se **rozdělují do dovedností** (P15, dočasné pravidlo fondů). Učení od učitele (strop −5) tím není zrušené. Odkud zkušenosti přicházejí a kdo nové body přiděluje, je otevřené.
 
 Vztah k otevřenému modulu `zdravi` v katalogu simulace je otevřený — životy se odvozují zde; samostatné zdraví jako stav nebo modul není rozhodnuté.
+
+## Přesvědčení
+
+Modul `presvedceni` stojí vedle povahy, ne místo ní. Osa v základu je **dobrý, nebo zlý**. Hodnota je celé číslo **−100 … +100** (záporné ke zlu, kladné k dobru, 0 uprostřed). Pět pojmenovaných stupňů jsou **pásma** na této ose.
+
+Návrh hranic (symetricky kolem nuly, neutrální pás širší o jeden stupeň). **Přesné řezy jsou otevřené** a čekají na potvrzení:
+
+| Pásmo | `Id` (návrh) | Návrh rozsahu |
+|---|---|---|
+| zákonně zlý | `zakonne_zly` | −100 … −61 |
+| zmateně zlý | `zmatene_zly` | −60 … −21 |
+| neutrální | `neutralni` | −20 … +20 |
+| zmateně dobrý | `zmatene_dobry` | +21 … +60 |
+| zákonně dobrý | `zakonne_dobry` | +61 … +100 |
+
+U zvěře je výchozí hodnota **0** (spadá do návrhu neutrálního pásma). Zda zvěř modul zapojuje vždy, nebo jen někdy, zůstává otevřené.
 
 ## Odvozené hodnoty (návrh)
 
@@ -139,7 +157,7 @@ Vzorce jsou naše, později, bez čísel.
 | Útok | `boj` (podle specifikace) | atributy (zblízka typicky síla, na dálku typicky obratnost — otevřené) + zbraň nebo přirozená zbraň z `anatomie` |
 | Obrana | `boj` (podle specifikace) | atributy (typicky obratnost) + zbroj nebo přirozená ochrana z `anatomie` (zbroj a kůže typicky nesčítat, otevřené) |
 | Pohyblivost, vytrvalost, manévrování | konfigurace `pohyb` (jádro) | pohyblivost může souviset s obratností; vytrvalost s odolností; manévrování jen letec / vodní |
-| Hodnota zkušenosti / výuky | vazba na `uroven_vitalita` (jádro) | otevřené, k čemu přesně slouží |
+| Zkušenosti | vazba na `uroven_vitalita` (jádro) | zvyšují hlavní úroveň; při vzestupu se přepočítají body do dovedností (P15). Zdroje a způsob přidělení otevřené. |
 
 ## Vazby
 
@@ -148,17 +166,17 @@ Vzorce jsou naše, později, bez čísel.
 - → [Rasy](../Postava/Rasy_PARAMETRY.md): definice určuje specifikaci, sadu modulů a rozsahy.
 - → [Atributy](../Postava/Atributy_PARAMETRY.md), [Povolání](../Postava/Povolani_PARAMETRY.md), [Dovednosti](../Postava/Dovednosti_PARAMETRY.md).
 - → [Postava](../Postava/_PARAMETRY.md), [NPC](../NPC/_PARAMETRY.md), [Nestvůry](../Nestvury/_PARAMETRY.md): instance specifikací.
-- → [Principy postavy](../Principy/Postava_PRINCIPY.md): P12–P14.
+- → [Principy postavy](../Principy/Postava_PRINCIPY.md): P12–P15.
 
 ## Otevřené otázky
 
 1. Má se povinné jádro ještě zúžit, nebo rozšířit (např. zda `rozhodovani`, `cinnosti` a `pohyb` musí mít úplně každý tvor)? Princip „jádro + specifikace“ platí.
-2. Tvar **převodu** životaschopnost ↔ úroveň postavy a přesné vzorce životů a hodnoty zkušenosti / výuky (naše tabulky později).
+2. **Rozhodnuto prozatím (t1213):** životaschopnost a úroveň jsou **1 : 1**. Otevřené: přesný vzorec **životů** (a útoku, obrany, pohybu).
 3. Který atribut vstupuje do kterého útoku (síla zblízka, obratnost na dálku)?
 4. Seznam **skupin pohybu** — má být kratší, nebo jemnější? Platí vytrvalost u všech?
 5. Kde přesně je **práh inteligence** pro ochočení, bojovnost a charisma? (později, bez čísel)
-6. Má přesvědčení jen osu dobro / zlo, nebo i jemnější odstíny? U kterých typů zvěře se zapojuje?
-7. Je hodnota zkušenosti / výuky způsob, jak postava **získává úroveň**, výuka, nebo obojí?
+6. **Rozhodnuto (t1213 / t1215):** přesvědčení má rozsah −100 … +100 a pět pojmenovaných pásem; u zvěře výchozí **0**. Otevřené: **přesné hranice pásem** (návrh výše) a zda zvěř modul zapojuje vždy.
+7. **Rozhodnuto (t1213):** zkušenosti zvyšují hlavní úroveň; při vzestupu se přepočítají body do dovedností. Otevřené: zdroje zkušeností a kdo body přiděluje.
 8. Jaké **typy zranitelnosti** Willage zavede (vlastní seznam)?
 9. Počítá se u zbroje a přirozené ochrany jen jeden strop?
 10. Jak se otevřené `zdravi` slučuje s životy z `uroven_vitalita`?

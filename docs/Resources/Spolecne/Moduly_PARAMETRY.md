@@ -96,13 +96,13 @@ Zvěř už má profily v tabulce níž (býložravec, dravec, chované zvíře).
 |---|---|---|---|---|
 | Anatomie | `anatomie` | Plán těla, velikost, části organismu, počet končetin. | [Části](Casti_PARAMETRY.md), [Rasy](../Postava/Rasy_PARAMETRY.md) | typicky u všech; hloubka podle druhu |
 | Atributy | `atributy` | Pět základních (stupeň + bonus) a vstup do odvozených hodnot. Inteligence v tomto modulu řídí chování i to, které jiné moduly dávají smysl. | [Atributy](../Postava/Atributy_PARAMETRY.md) | typicky humanoid a podrobnější tvor; u zvěře podle potřeby; charisma typicky jen u inteligentních |
-| Životaschopnost / úroveň | `uroven_vitalita` | **Životaschopnost je obdoba úrovně tvora.** U postavy a NPC je to `UrovenPostavy`; u nestvůry a zvěře životaschopnost. Mezi nimi platí **převod** (naše pravidlo, doplnit později, **bez cizích čísel**). Z tohoto modulu se odvozuje **zdraví / životy** a váže se na něj **hodnota zkušenosti / výuky**. | [Postava](../Postava/_PARAMETRY.md), [Atributy](../Postava/Atributy_PARAMETRY.md) (odolnost u životů), [Popis tvora](Tvor_PARAMETRY.md) | typicky u všech, kdo mají úroveň nebo životaschopnost |
+| Životaschopnost / úroveň | `uroven_vitalita` | **Životaschopnost je obdoba úrovně tvora.** U postavy a NPC je to `UrovenPostavy`; u nestvůry a zvěře životaschopnost. **Zatím platí převod 1 : 1** (prozatímní pravidlo). Z tohoto modulu se odvozují **životy** (vzorec později). **Zkušenosti** zvyšují hlavní úroveň; při vzestupu se přepočítají body do dovedností. | [Postava](../Postava/_PARAMETRY.md), [Atributy](../Postava/Atributy_PARAMETRY.md) (odolnost u životů), [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Popis tvora](Tvor_PARAMETRY.md) | typicky u všech, kdo mají úroveň nebo životaschopnost |
 | Boj | `boj` | Útok, obrana, zranitelnost; životy čte z `uroven_vitalita` (a odolnosti). | [Atributy](../Postava/Atributy_PARAMETRY.md), [Části](Casti_PARAMETRY.md), [Zbraně](../Zbrane/_PARAMETRY.md) | u toho, kdo může bojovat |
-| Přesvědčení | `presvedceni` | V **základu** určuje, zda je tvor **dobrý, nebo zlý**. Jemnější odstíny jsou otevřené. Není náhradou povahy — stojí vedle [povahy a rysů](#katalog-modulů). Cizí stupnice nepřebíráme. | [Živá bytost](ZivaBytost_PARAMETRY.md) (povaha, ne zdvojení) | typicky u inteligentních / humanoidů; u zvěře často nezapojen (stačí povaha a potřeby) |
+| Přesvědčení | `presvedceni` | Osa v **základu** je **dobrý, nebo zlý**. Hodnota je celé číslo **−100 … +100**. Pět pojmenovaných stupňů jsou **pásma** (zákonně zlý, zmateně zlý, neutrální, zmateně dobrý, zákonně dobrý). Návrh hranic a otevřené řezy: [Popis tvora](Tvor_PARAMETRY.md#přesvědčení). Není náhradou povahy. | [Živá bytost](ZivaBytost_PARAMETRY.md) (povaha, ne zdvojení) | typicky u inteligentních / humanoidů; u zvěře výchozí hodnota **0**, zda modul zapojit vždy, je otevřené |
 | Ochočení | `ochoceni` | Zdomácnění a krocení. | [Chov](Chov_PARAMETRY.md), [Živočichové](../Zivocichove/_PARAMETRY.md) (`NarocnostOchoceni`) | jen pod prahem inteligence; inteligentní bytosti modul nemají |
 | Kořist | `korist` | Co po tvoru zbude. | [Nestvůry](../Nestvury/_PARAMETRY.md) | typicky hrozba / lov; u postavy je inventář, ne kořist |
 | Povolání | `povolani` | Willageovské povolání. | [Povolání](../Postava/Povolani_PARAMETRY.md) | jen postava a NPC |
-| Dovednosti | `dovednosti` | Dovednosti a fondy po atributech. | [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Atributy](../Postava/Atributy_PARAMETRY.md) | typicky postava a NPC, u hráče podrobněji |
+| Dovednosti | `dovednosti` | Dovednosti a fondy po atributech. Při vzestupu hlavní úrovně se fond přepočítá a body se rozdělují do dovedností. | [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Atributy](../Postava/Atributy_PARAMETRY.md), `uroven_vitalita` | typicky postava a NPC, u hráče podrobněji |
 
 Skupina pohybu, pohyblivost, vytrvalost a manévrování jsou **konfigurace** už existujícího modulu `pohyb`, ne nové položky katalogu. Bojovnost / morálka je konfigurace `povaha_rysy` a `rozhodovani`.
 
@@ -159,6 +159,7 @@ Doplněné moduly složení typicky: anatomie u všech profilů; `uroven_vitalit
 4. Spouštěče **úrovně detailu** (vzdálenost, aktivní oblast, význam události) a co se musí počítat ve vzdálené simulaci.
 5. Má být **časování** samostatný modul, nebo jen pravidlo infrastruktury mimo katalog entity?
 6. Kdy přesně zapojit fázi 2 a 3 — po ověření jádra na několika existujících příkladech (vesničan, jelen, vlk, chované zvíře), bez zavádění nových druhů.
-7. Jaký bude **převod** mezi životaschopností tvora a úrovní postavy? (naše pravidlo, později, bez cizích čísel) Jak přesně se z něj počítají životy a hodnota zkušenosti / výuky?
-8. Má přesvědčení jen osu dobro / zlo, nebo později i jemnější odstíny? U kterých profilů zvěře se zapojuje?
+7. **Rozhodnuto prozatím (t1213):** životaschopnost a úroveň jsou **1 : 1**. Otevřené: vzorec **životů**.
+8. **Rozhodnuto (t1213 / t1215):** přesvědčení má rozsah −100 … +100 a pět pojmenovaných pásem; u zvěře výchozí **0**. Otevřené: **přesné hranice pásem** a zda zvěř modul zapojuje vždy.
 9. Jak se otevřené `zdravi` slučuje s životy odvozenými z `uroven_vitalita`?
+10. Odkud přicházejí **zkušenosti** a kdo při vzestupu úrovně **přiděluje** nové body do dovedností?
