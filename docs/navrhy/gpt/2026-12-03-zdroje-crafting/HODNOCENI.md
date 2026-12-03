@@ -90,4 +90,11 @@ Otázky 1–5 zodpovězené 2026-12-03 (t1202), viz níže. Otázka 6 zůstává
 
 ## Co zapracováno kam
 
-Zapracování je na větvi `zdroje-crafting` (z `origin/main` `53cd3b6`). **Ne do `main`.** Konkrétní commity se doplní po zápisu.
+Zapracováno obecně na větvi `zdroje-crafting` (z `origin/main` `53cd3b6`). **Ne do `main`.** Položky se nestěhují; datové kontrakty se nezavádějí.
+
+| Co | Kam v `docs/Resources` | Commit |
+|---|---|---|
+| Model zdroj → postup → materiál; rozložitelnost; rudy obecně; šarže množství + kvalita; přechod skupin | [Zdroje_PARAMETRY.md](https://github.com/Utalag/Willage_Client/blob/zdroje-crafting/docs/Resources/Spolecne/Zdroje_PARAMETRY.md), [Materialy_PARAMETRY.md](https://github.com/Utalag/Willage_Client/blob/zdroje-crafting/docs/Resources/Spolecne/Materialy_PARAMETRY.md) | `0703e92` (`zdroje-crafting`) |
+| Části a recepty jako zápis téhož modelu postupů | `Casti_PARAMETRY.md`, `Vyrobky/_PARAMETRY.md` | `7a6f8f0` |
+| Poznámka o přechodu, soubory položek beze stěhování | `Suroviny`, `Rostliny/Produkty`, `Rostliny`, `Zivocichove` | `5900e18` |
+| Jádro pravidel, vazby, fond dovedností, citace [40] | `README.md`, `ZDROJE.md`, `Dovednosti`, `Kvalita`, `Obchod`, `Budovy` | `aa8543e` (HEAD větve) |
