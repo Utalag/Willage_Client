@@ -71,3 +71,8 @@ Stejná konvence jako u rostlin: USDA SR Legacy, 1. 4. 2019, **kJ na 100 g** jed
 ## Herní inspirace (NPC, potřeby)
 
 39. FB příspěvek Daniela Vávry, 27. 11. 2026, screenshoty od Jana, bez URL — veřejný příspěvek o RPG simulaci vesnice. Převzato: stupnice základních stavů a povahových rysů **0–100** a **pořadí priorit** potřeb NPC (akutní přežití, bezpečí a spánek, práce a obživa, sociální a psychické potřeby). Paměť, drby, vztahy, kronika a trávicí smyčka nejsou v jádru schématu; jsou jen jako **možné rozšíření / hlubší simulace** (malý počet NPC ve vesnici).
+
+
+## Herní inspirace (postava)
+
+41. Výtahy pravidel *Dračího doupěte* pro hráče a postavy (povolání řady Edice E a sbírka dovedností), poskytl Jan, bez URL. Inspirace pro obecné principy postavy, povolání a dovedností. Shrnutí vlastními slovy: [Principy/Postava_PRINCIPY.md](Principy/Postava_PRINCIPY.md). Herní text, tabulky ani čísla pravidel sem nepřebíráme.

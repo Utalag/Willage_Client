@@ -16,7 +16,11 @@ Výchozí výsledek (kvalita i výtěžnost) je u **všeho** z **poměru** použ
 
 **Nářadí je potřebná součást výroby a kraftění** (Jan t1165). Recept vyžaduje typ nástroje a minimální kvalitu; bez toho se výroba neprovede. **Některé činnosti jdou dělat `rukou`**, ale výsledek je **hodně mizerný**: `ruka` je nejnižší stupeň nářadí s velmi nízkým stropem a jen u receptů, které ji povolí (t1168). **Nástroj výsledek zastropuje:** vysoká dovednost a podprůměrný nástroj dají **nejvýš průměrnou** kvalitu. Nestačí umět, je potřeba i odpovídající nářadí.
 
-**Jedna postava se nemůže naučit všechny dovednosti** — musí si vybrat. Limit jsou **body přiřazované do dovedností**. Fond se počítá z [atributů](Postava/Atributy_PARAMETRY.md) a úrovně postavy: na 1. úrovni **5 × atribut**, na každé sudé úrovni **+ atribut** (Jan t1162). Který atribut do vzorce vstupuje a další detaily **doplnit později**. Zapomínání a přerozdělení bodů (respec) zůstávají otevřené. **Učení** (t1173 / t1174): žák nejvýš na úroveň o **5 níž** než učitel. Vesničané se dovzdělávají — učí je hráč sám, nebo je pošle k jinému hráči / NPC za úplatu či směnu ([Učení](Postava/Dovednosti_PARAMETRY.md#učení), [Obchod](Obchod/_PARAMETRY.md)).
+**Jedna postava se nemůže naučit všechny dovednosti** — musí si vybrat. Limit jsou **body přiřazované do dovedností**. **Dočasné pravidlo (3. 12. 2026):** každý [atribut](Postava/Atributy_PARAMETRY.md) má **vlastní fond** (na 1. úrovni **5 × hodnota atributu**, na každé sudé úrovni postavy **+ táž hodnota**); body jdou jen do dovedností pod tím atributem. Zapomínání a přerozdělení bodů (respec) zůstávají otevřené.
+
+[Úroveň postavy](Postava/_PARAMETRY.md) dovoluje učit se některá [povolání](Postava/Povolani_PARAMETRY.md) (willageovská, ne kopie z DrD). [Dovednosti](Postava/Dovednosti_PARAMETRY.md) se učí **doplňkově** nad jejich rámec. Stejný princip platí u [NPC](NPC/_PARAMETRY.md). Souhrn: [Principy postavy](Principy/Postava_PRINCIPY.md).
+
+**Učení** (t1173 / t1174): žák nejvýš na úroveň o **5 níž** než učitel. Vesničané se dovzdělávají — učí je hráč sám, nebo je pošle k jinému hráči / NPC za úplatu či směnu ([Učení](Postava/Dovednosti_PARAMETRY.md#učení), [Obchod](Obchod/_PARAMETRY.md)).
 
 Úroveň dovednosti obecně řídí **výtěžnost (%)**, **identifikaci částí** a **přístup k navazujícím receptům**.
 
@@ -97,7 +101,7 @@ Hospodářská zvířata používají [Spolecne/Chov_PARAMETRY.md](Spolecne/Chov
 
 **Kvalita** je důležitý parametr skoro u všeho. Schéma, vznik, šíření a účinky jsou v [Spolecne/Kvalita_PARAMETRY.md](Spolecne/Kvalita_PARAMETRY.md). Skupiny ho dědí.
 
-Dovednosti (předběžný náhled): [Postava/Dovednosti_PARAMETRY.md](Postava/Dovednosti_PARAMETRY.md). Platí i pro NPC. Atributy: [Postava/Atributy_PARAMETRY.md](Postava/Atributy_PARAMETRY.md) (inspirace Dračí doupě). Fond bodů: 5 × atribut na 1. úrovni, + atribut na každé sudé úrovni.
+Dovednosti (předběžný náhled): [Postava/Dovednosti_PARAMETRY.md](Postava/Dovednosti_PARAMETRY.md). Platí i pro NPC. Atributy: [Postava/Atributy_PARAMETRY.md](Postava/Atributy_PARAMETRY.md) (inspirace Dračí doupě). Dočasně má každý atribut vlastní fond (5 × hodnota na 1. úrovni, + hodnota na každé sudé úrovni). Povolání: [Postava/Povolani_PARAMETRY.md](Postava/Povolani_PARAMETRY.md). Principy: [Principy/Postava_PRINCIPY.md](Principy/Postava_PRINCIPY.md).
 
 Části organismu, které odhalí specializace: [Spolecne/Casti_PARAMETRY.md](Spolecne/Casti_PARAMETRY.md). Zpracované recepty: [Vyrobky](Vyrobky/_PARAMETRY.md) (lektvary, nápoje).
 
@@ -119,7 +123,8 @@ Vazba je odkaz `Skupina.Id` nebo cesta taxonu (čeleď / rod / druh). Typické s
 
 | Od | K | Přes / pravidlo |
 |---|---|---|
-| [Dovednosti](Postava/Dovednosti_PARAMETRY.md) | výtěžnost %, identifikace [částí](Spolecne/Casti_PARAMETRY.md), odemčené [recepty](Vyrobky/_PARAMETRY.md), kvalita | úroveň z přidělených bodů; bez dovednosti nízká šance a neurčitý kus |
+| [Povolání](Postava/Povolani_PARAMETRY.md) | učení povolání, přístup k oboru | úroveň postavy otevírá některá povolání; dovednosti se učí navíc |
+| [Dovednosti](Postava/Dovednosti_PARAMETRY.md) | výtěžnost %, identifikace [částí](Spolecne/Casti_PARAMETRY.md), odemčené [recepty](Vyrobky/_PARAMETRY.md), kvalita | úroveň z bodů fondu **příslušného atributu**; bez dovednosti nízká šance a neurčitý kus |
 | [Učení](Postava/Dovednosti_PARAMETRY.md#učení) | [Postava](Postava/_PARAMETRY.md), [NPC](NPC/_PARAMETRY.md) (vesničan i [speciální](NPC/SpecialniNPC_PARAMETRY.md)); [Obchod](Obchod/_PARAMETRY.md) | strop žáka = učitel − 5; učí hráč sám, nebo pošle vesničana k jinému hráči / NPC za úplatu či směnu |
 | [Nářadí](Naradi/_PARAMETRY.md) typ + `KvalitaMin` | podmínka receptu | bez požadovaného nástroje výroba neproběhne; některé recepty povolují `ruku` s velmi nízkým stropem |
 | [Nářadí](Naradi/_PARAMETRY.md) `.Kvalita` | strop výsledku | `KvalitaVysledek = min(potencial, stropNastroje)` |
@@ -150,7 +155,7 @@ Jednotlivé `_PARAMETRY.md` vazby rozvádějí.
 | [Rostliny](Rostliny/_PARAMETRY.md) | říše rostlin: taxonomie + produkty (dřevo, plody, zrno, vlákna) | podrobné, taxonomie |
 | [Zivocichove](Zivocichove/_PARAMETRY.md) | říše živočichů: taxonomie + chov / lov; zjednodušené potřeby zvěře (hlad, žízeň, únava, strach); NPC a nestvůry se sem vážou | taxonomie, příklady druhů |
 | [Prostredi](Prostredi/_PARAMETRY.md) | terén, kamera, světlo, později den a noc, voda ve světě, počasí | kostra |
-| [Postava](Postava/_PARAMETRY.md) | pohyb, inventář, nosnost | kostra |
+| [Postava](Postava/_PARAMETRY.md) | pohyb, inventář, nosnost; úroveň, [atributy](Postava/Atributy_PARAMETRY.md), [povolání](Postava/Povolani_PARAMETRY.md), [dovednosti](Postava/Dovednosti_PARAMETRY.md) | kostra |
 | [Naradi](Naradi/_PARAMETRY.md) | nástroje; povinná součást výroby (typ + min. kvalita, strop výsledku) | návrh |
 | [Vybaveni](Vybaveni/_PARAMETRY.md) | oblečení, batoh, nošené předměty mimo zbraně a nářadí | kostra |
 | [Budovy](Budovy/_PARAMETRY.md) | stavby (účel, části a materiál, kapacita, kvalita, obyvatelé, …) | návrh |
@@ -190,6 +195,6 @@ Katalog hornin, výnosy buněk a výrobní jednotky studie těžby zůstávají 
 6. Cesty: podskupina budov, nebo vrstva prostředí (v `docs/sjednoceni` jsou stavby a cesty oddělené)?
 7. Mají mít řády vlastní složky, nebo stačí údaj u čeledi?
 8. Mají nerostné suroviny analogickou hierarchii (třída → skupina → minerál/hornina)? Návrh je v [Suroviny/_PARAMETRY.md](Suroviny/_PARAMETRY.md).
-9. **Rozhodnuto:** body do dovedností (t1161); fond = 5 × atribut na 1. úrovni a + atribut na každé sudé (t1162). **Doplnit později:** který atribut, jeden fond nebo víc, zisk úrovně, růst atributů. Otevřené: **zapomínání** a **přerozdělení** (respec).
+9. **Rozhodnuto (t1161 / t1162, upřesněno 3. 12. 2026):** body do dovedností; **každý atribut má vlastní fond** (5 × hodnota atributu na 1. úrovni, + táž hodnota na každé sudé). Pravidlo je **dočasné**. Úroveň postavy otevírá učení některých [povolání](Postava/Povolani_PARAMETRY.md); dovednosti se učí navíc. Otevřené: mapování dovedností na atributy, zisk úrovně, růst atributů, **zapomínání** a **přerozdělení** (respec). Viz [Principy postavy](Principy/Postava_PRINCIPY.md).
 10. **Rozhodnuto (t1161):** herní skóre je volitelná minihra; bez ní platí default z dovednost × nářadí, úspěch může výsledek zvednout nad default. Otevřené: tvar bonusu, strop nástroje vs. minihra, riziko neúspěchu, rozsah, NPC — viz [Kvalita](Spolecne/Kvalita_PARAMETRY.md).
 11. Vidí specialista části organismu už v terénu, nebo až při zpracování? Jsou lektvary a nápoje dvě skupiny?
