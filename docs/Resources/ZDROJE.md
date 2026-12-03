@@ -71,3 +71,5 @@ Stejná konvence jako u rostlin: USDA SR Legacy, 1. 4. 2019, **kJ na 100 g** jed
 ## Herní inspirace (NPC, potřeby)
 
 39. FB příspěvek Daniela Vávry, 27. 11. 2026, screenshoty od Jana, bez URL — veřejný příspěvek o RPG simulaci vesnice. Převzato: stupnice základních stavů a povahových rysů **0–100** a **pořadí priorit** potřeb NPC (akutní přežití, bezpečí a spánek, práce a obživa, sociální a psychické potřeby). Paměť, drby, vztahy, kronika a trávicí smyčka nejsou v jádru schématu; jsou jen jako **možné rozšíření / hlubší simulace** (malý počet NPC ve vesnici).
+
+40. Altar. *Dračí doupě – Pravidla pro experty – Svět*, verze 1.6, 2002. Inspirace pro obecné principy tvorby světa, osídlení a hospodářství. Shrnutí vlastními slovy: [Principy/DrD_Svet_PRINCIPY.md](Principy/DrD_Svet_PRINCIPY.md). Herní text, tabulky ani čísla pravidel sem nepřebíráme.
