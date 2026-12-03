@@ -12,6 +12,8 @@ Hra stojí na **budování a craftingu** (proto seznamy zvířat, rostlin a suro
 
 Inspirace podle Jana (lehce, bez citace zdroje): Daniel Vávra (Kingdom Come) — NPC řeší potřeby (třeba hlad) i podle toho, kolik mají peněz: když nemají, šetří a jdou si spíš něco nasbírat, než aby kupovali drahé jídlo. Tady z toho bereme jen tenhle smysl, ne hloubku simulátoru.
 
+NPC **nejsou trvalou součástí vesnice**: za určitých podmínek mohou odejít. Platí pro vesničany i [speciální NPC](SpecialniNPC_PARAMETRY.md) (t1175). Protějškem odchodu je příchod nových.
+
 Dva okruhy:
 
 - **Běžní vesničané** — tento soubor: rodiny, potřeby, práce, trh.
@@ -64,14 +66,45 @@ Vesničané se pohybují a žijí **v rodinách kolem určitých NPC** (hlava do
 
 **Povolání = dovednosti.** Vesničan má (typicky úzkou) specializaci stejně jako postava: řemeslo, sběr, chov, stavba, … Výsledek práce řídí stejný vzorec dovednost × nářadí, strop nástroje platí. Tím vzniká smysl trhu: kdo něco neumí, koupí výrobek nebo službu.
 
-**Vzdělávání vesničanů** (t1174): základní NPC se musí dovzdělávat, nestačí jednou nastavené povolání. Hráč je může **učit sám**, nebo je **poslat do učení** k jinému hráči (multiplayer, pokud bude) či k NPC — za **úplatu nebo směnu** ([Obchod](../Obchod/_PARAMETRY.md)). Strop učitele − 5 platí. Po dobu učení jinde je vesničan typicky **nepřítomný** (nedělá práci doma, nespí ve svém `Domov`). Detaily nepřítomnosti a návratu jsou otevřené.
+**Vzdělávání vesničanů** (t1174): základní NPC se musí dovzdělávat, nestačí jednou nastavené povolání. Hráč je může **učit sám**, nebo je **poslat do učení** k jinému hráči (multiplayer, pokud bude) či k NPC — za **úplatu nebo směnu** ([Obchod](../Obchod/_PARAMETRY.md)). Strop učitele − 5 platí. Po dobu učení jinde je vesničan typicky **nepřítomný** (nedělá práci doma, nespí ve svém `Domov`). To není totéž co odchod z vesnice — viz níže. Detaily nepřítomnosti při učení jsou otevřené.
 
 Na trhu může prodávat přebytky, kupovat, co mu chybí, nebo nabízet práci. Vazba na [Obchod](../Obchod/_PARAMETRY.md).
 
+
+## Příchod a odchod (t1175)
+
+NPC může vesnici **opustit**. Není součástí osady natrvalo. Čísla (prah, doby, šance) sem nedávám, jen obecné parametry.
+
+| Parametr | Typ | Jednotka | Rozsah / výchozí | Význam |
+|---|---|---|---|---|
+| `Spokojenost` | stupeň? | — | — | Jak se mu ve vesnici žije. Stupnice doplnit později. |
+| `Vernost` | stupeň? | — | — | Nakolik drží s vesnicí / hráčem. U speciálních viz i [SpecialniNPC](SpecialniNPC_PARAMETRY.md). |
+| `PodminkyOdchodu` | seznam | — | příklady níže | Co ho tlačí k odchodu. Může se skládat víc důvodů. |
+| `PrahOdchodu` | práh | — | bez čísla | Kdy už podmínky stačí k tomu, aby odešel. Konkrétní hodnotu doplnit později. |
+| `VarovaniPredOdchodem` | ano / signál | — | — | Hráč má šanci poznat, že se odchod blíží (nespokojenost, řeči, sbalené věci, …). Forma je otevřená. |
+| `CoSiOdnasi` | seznam | — | majetek, dovednosti, … | Co odejde s ním a co ve vesnici zůstane. |
+| `RodinaOdchazi` | pravidlo | — | s ním / zůstane / podle situace | Jestli odchází celá rodina, nebo jen on. |
+| `Navrat` | ano / ne / podmíněně | — | — | Zda se může později vrátit, a za jakých okolností. |
+| `PrichodNovych` | pravidlo / zdroj | — | protějšek odchodu | Jak do vesnice přicházejí noví NPC (návštěva, přistěhování, najmutí, …). |
+
+Příklady podmínek odchodu (ne úplný seznam, bez prahů):
+
+- dlouho **neuspokojené potřeby** ([živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): hlad a další; může hrát i povaha);
+- **chudoba** (málo peněz, prázdné zásoby);
+- **špatné bydlení** (kvalita, kapacita, stav [budovy](../Budovy/_PARAMETRY.md), kde je obyvatel);
+- **nedostatek práce**;
+- **vztahy** (v rodině, k hráči, k ostatním);
+- **nebezpečí** (hrozba, strach, statečnost);
+- **lepší nabídka jinde** (jiná vesnice, jiný hráč, práce venku).
+
+Po odchodu přestane být v `Obyvatele` svého `Domov`. Dovednosti si typicky odnáší s sebou (jsou jeho). Co z majetku a zda s ním jde rodina, je otevřené. Odchod není totéž co dočasná nepřítomnost v učení.
+
+Protějšek: vesnice může **přijímat nové** NPC. Jak přesně přicházejí, je otevřené — jen místo v schématu, aby odchod nezůstal bez protiváhy.
+
 ## Vazby
 
-- ← [Živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): hlad a další potřeby, povaha, vlohy, zručnost, statečnost, vlastnosti.
-- → [Budovy](../Budovy/_PARAMETRY.md): `Domov` a pracoviště (obyvatelé).
+- ← [Živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): hlad a další potřeby, povaha, vlohy, zručnost, statečnost, vlastnosti; dlouho neuspokojené potřeby a povaha vstupují do odchodu.
+- → [Budovy](../Budovy/_PARAMETRY.md): `Domov` a pracoviště (obyvatelé); při odchodu z `Obyvatele` zmizí.
 - → [Rodina](#domov-rodina-a-denní-rozvrh): skupina vesničanů kolem určitých NPC.
 - ← [Rostliny](../Rostliny/_PARAMETRY.md) / [produkty](../Rostliny/Produkty/_PARAMETRY.md), [Zivocichove](../Zivocichove/_PARAMETRY.md): sběr, lov, jídlo a suroviny — jen z těchto seznamů.
 - ← [Suroviny](../Suroviny/_PARAMETRY.md): voda a nerosty, které zpracovává.
@@ -94,3 +127,7 @@ Dřevorubec bydlí s rodinou v malém domě, má sekeru průměrné kvality a do
 6. Učení vesničanů: doba, cena a body z fondu — viz otevřené u [Učení](../Postava/Dovednosti_PARAMETRY.md#učení).
 7. Co vesničan během učení **jinde** dělá (jen mizí, nebo u učitele i žije / pracuje)? Je **záruka návratu** (zejména u jiného hráče)?
 8. Je hra **multiplayer**, aby šlo vesničany posílat k jiným hráčům, nebo je to jen výhled?
+9. **Odchod (t1175):** jak složit práh z víc podmínek a jak hráče včas varovat? (čísla později)
+10. Odchází s ním vždycky **rodina**, nebo jen někdy? Co přesně z majetku si odnese a co zůstane v domě?
+11. Za jakých podmínek se může **vrátit**? Jak přicházejí **noví** NPC (sami, po nabídce, do prázdného domu, …)?
+12. Jak rozeznat dočasnou nepřítomnost (učení jinde) od trvalého odchodu?

@@ -54,7 +54,7 @@ Způsob stavby **není rozhodnutý** (Jan t1168). Obě varianty zůstávají ve 
 - ← [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Nářadí](../Naradi/_PARAMETRY.md): stavba i provoz dílny (typ + min. kvalita, strop).
 - ← [Kvalita](../Spolecne/Kvalita_PARAMETRY.md): stavba i části.
 - ↔ [Vybaveni](../Vybaveni/_PARAMETRY.md): seznam vybavení v budově; výroba vybavení.
-- ↔ [Postava](../Postava/_PARAMETRY.md) / [NPC](../NPC/_PARAMETRY.md): obyvatelé, stavba, práce.
+- ↔ [Postava](../Postava/_PARAMETRY.md) / [NPC](../NPC/_PARAMETRY.md): obyvatelé, stavba, práce. NPC může [odejít](../NPC/_PARAMETRY.md#příchod-a-odchod-t1175) a z `Obyvatele` zmizet (dům může zůstat prázdný).
 - → [Výrobky](../Vyrobky/_PARAMETRY.md): dílna jako místo receptu.
 - → [Zivocichove](../Zivocichove/_PARAMETRY.md) / [Chov](../Spolecne/Chov_PARAMETRY.md): chlév / kurník jako ustájení.
 - → [Prostredi](../Prostredi/_PARAMETRY.md): kotva na terénu.

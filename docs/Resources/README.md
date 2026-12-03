@@ -136,6 +136,7 @@ Vazba je odkaz `Skupina.Id` nebo cesta taxonu (čeleď / rod / druh). Typické s
 | [NPC](NPC/_PARAMETRY.md) povolání | [Dovednosti](Postava/Dovednosti_PARAMETRY.md) × [Nářadí](Naradi/_PARAMETRY.md) | stejný vzorec kvality jako u postavy |
 | [NPC](NPC/_PARAMETRY.md) role na trhu | [Obchod](Obchod/_PARAMETRY.md) | nákup, prodej přebytků, služby |
 | [Speciální NPC](NPC/SpecialniNPC_PARAMETRY.md) | služby za hráče, sortiment, později delegace chodu vesnice | dovednost × nářadí; správa budov a vesničanů |
+| [NPC](NPC/_PARAMETRY.md) příchod a odchod | [Budovy](Budovy/_PARAMETRY.md) `.Obyvatele`; [Živá bytost](Spolecne/ZivaBytost_PARAMETRY.md) (potřeby, povaha) | nejsou trvalou součástí vesnice; práh a varování, co si odnáší, návrat, příchod nových |
 
 Jednotlivé `_PARAMETRY.md` vazby rozvádějí.
 
@@ -151,7 +152,7 @@ Jednotlivé `_PARAMETRY.md` vazby rozvádějí.
 | [Naradi](Naradi/_PARAMETRY.md) | nástroje; povinná součást výroby (typ + min. kvalita, strop výsledku) | návrh |
 | [Vybaveni](Vybaveni/_PARAMETRY.md) | oblečení, batoh, nošené předměty mimo zbraně a nářadí | kostra |
 | [Budovy](Budovy/_PARAMETRY.md) | stavby (účel, části a materiál, kapacita, kvalita, obyvatelé, …) | návrh |
-| [NPC](NPC/_PARAMETRY.md) | vesničané (potřeby, rodina, práce, trh) a [speciální NPC](NPC/SpecialniNPC_PARAMETRY.md) (služby, obchod, delegace); ne taxonomie | návrh |
+| [NPC](NPC/_PARAMETRY.md) | vesničané (potřeby, rodina, práce, trh, odchod/příchod) a [speciální NPC](NPC/SpecialniNPC_PARAMETRY.md) (služby, obchod, delegace); ne taxonomie | návrh |
 | [Nestvury](Nestvury/_PARAMETRY.md) | herní role hrozby / lovu, ne taxonomie | kostra |
 | [Zbrane](Zbrane/_PARAMETRY.md) | zbraně a vztah k nestvůrám | kostra |
 | [Vyrobky](Vyrobky/_PARAMETRY.md) | zpracované recepty (lektvary, nápoje, …); odemčení dovedností | kostra |
@@ -165,7 +166,7 @@ Jednotlivé `_PARAMETRY.md` vazby rozvádějí.
 - **Nářadí** je potřebné k těžbě, sklizni i **výrobě / kraftění**. Recept chce typ a minimální kvalitu; kvalita kusu zastropuje výsledek.
 - **Budovy** mají účel, části s materiálem (suroviny a produkty rostlin), kapacitu osob, kvalitu ze stavitele × nářadí × materiálu, vybavení a obyvatele. Některé dál vyrábějí nebo skladují. Výstavba chce dovednost a nářadí.
 - **Živočichové** jsou taxonomie (stejné dědění jako rostliny) plus herní parametry druhu (typ masa, ochočení, výskyt, zdroje, …), blok [živé bytosti](Spolecne/ZivaBytost_PARAMETRY.md) (povaha dříve jako temperament) a u hospodářských [Chov](Spolecne/Chov_PARAMETRY.md). **NPC** a **nestvůry** jsou role (`Role`) na druhu a blok živé bytosti dědí.
-- **NPC** jsou běžní vesničané (lehký život: potřeby, rodina u budovy, rozvrh, povolání = dovednosti, role na trhu — ne simulátor vesnice) a [speciální NPC](NPC/SpecialniNPC_PARAMETRY.md), které hráč nalézá nebo získává: ze začátku suplují dovednosti a trochu obchodují, později na ně lze delegovat část chodu vesnice.
+- **NPC** jsou běžní vesničané (lehký život: potřeby, rodina u budovy, rozvrh, povolání = dovednosti, role na trhu — ne simulátor vesnice) a [speciální NPC](NPC/SpecialniNPC_PARAMETRY.md), které hráč nalézá nebo získává: ze začátku suplují dovednosti a trochu obchodují, později na ně lze delegovat část chodu vesnice. **Nejsou trvalou součástí vesnice** — za určitých podmínek mohou odejít; protějškem je příchod nových ([příchod a odchod](NPC/_PARAMETRY.md#příchod-a-odchod-t1175)).
 - **Postava** nese inventář a dědí tutéž živou bytost (hlad, povaha, vlohy, …).
 - **Vybavení** se navléká nebo nese v slotech postavy (a později NPC).
 - **Zbraně** se vážou na druhy se značkou `hrozba` / skupinu Nestvůry (poškození, dosah). Dokud není rozhodnutý rozsah boje, je to jen místo v tabulce.

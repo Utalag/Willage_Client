@@ -15,8 +15,8 @@ Později (Jan t1172) mohou **zabezpečovat určitý chod vesnice**: hráč nemus
 | `ZpusobZiskani` | enum / text | — | `nalez`, `ukol`, `najmuti`, … | Jak se k hráči dostane. Konkrétní cesty jsou otevřené. |
 | `Podminky` | text / seznam | — | úkol, reputace, místo, … | Co musí platit, aby šel získat nebo najmout. |
 | `Cena` / `Odmena` | číslo / barter / text | měna? | — | Co stojí služba, najmutí, nebo jednorázová odměna. Měna je otázka u [Obchodu](../Obchod/_PARAMETRY.md). |
-| `Vztah` / `Vernost` | stupeň? | — | — | Nakolik drží s hráčem. Stupnice doplnit později. |
-| `Zustane` | enum / pravidlo | — | zůstane, odejde, podmíněně | Jestli se usadí u hráče, nebo zase zmizí. |
+| `Vztah` / `Vernost` | stupeň? | — | — | Nakolik drží s hráčem / vesnicí. Stejný smysl jako u [odchodu](_PARAMETRY.md#příchod-a-odchod-t1175); stupnice doplnit později. |
+| `Zustane` | enum / pravidlo | — | zůstane, odejde, podmíněně | Jestli se usadí. **Není trvalou součástí vesnice** — může odejít za stejných podmínek jako vesničan (t1175). |
 
 ## Služby a obchod
 
@@ -47,13 +47,19 @@ Hráč může speciálnímu NPC **svěřit oblast** správy, aby nemusel řídit
 
 Delegace je **volitelná**: hráč může dál řídit sám. Kolik oblastí unese jeden speciální NPC a jak se to střetne s jeho vlastními potřebami, doplnit později.
 
+## Odchod z vesnice
+
+Platí obecné schéma [příchodu a odchodu](_PARAMETRY.md#příchod-a-odchod-t1175): spokojenost a věrnost, podmínky (neuspokojené potřeby, chudoba, bydlení, práce, vztahy, nebezpečí, lepší nabídka jinde), práh, varování, co si odnáší, návrat. Speciální NPC **také může vesnici opustit**.
+
+Navíc: když odejde ten, komu je **delegovaný** chod (správa budov, vesničanů), svěřená oblast zůstane bez správce, dokud hráč nesvěří jiného nebo ji neřídí sám. Co se stane s rozdělanou prací, je otevřené.
+
 ## Vazby
 
-- ← [NPC](_PARAMETRY.md): typ, potřeby, dovednosti, peníze; není to oddělená skupina.
+- ← [NPC](_PARAMETRY.md): typ, potřeby, dovednosti, peníze, [odchod a příchod](_PARAMETRY.md#příchod-a-odchod-t1175); není to oddělená skupina.
 - → [Dovednosti](../Postava/Dovednosti_PARAMETRY.md) ([učení](../Postava/Dovednosti_PARAMETRY.md#učení)), [Nářadí](../Naradi/_PARAMETRY.md), [Kvalita](../Spolecne/Kvalita_PARAMETRY.md): služba za hráče, učení jako služba / součást delegace, efektivita správy.
 - → [Obchod](../Obchod/_PARAMETRY.md): sortiment, cena služby, mzda.
 - → [Postava](../Postava/_PARAMETRY.md): získání, zakázka, delegace.
-- → běžní [vesničané](_PARAMETRY.md) a [Budovy](../Budovy/_PARAMETRY.md): svěřený chod vesnice.
+- → běžní [vesničané](_PARAMETRY.md) a [Budovy](../Budovy/_PARAMETRY.md): svěřený chod vesnice; při odchodu správce i jako obyvatel budovy.
 - → [Zivocichove](../Zivocichove/_PARAMETRY.md) / [Chov](../Spolecne/Chov_PARAMETRY.md), [Rostliny](../Rostliny/_PARAMETRY.md): typické oblasti (chlév, pole), ne povinný výčet.
 
 ## Příklad (návrh, ne rozhodnutí)
@@ -63,9 +69,10 @@ Hráč na mapě narazí na člověka, který umí chov a řeznictví. Za poplate
 ## Otevřené otázky
 
 1. Jak přesně se speciální NPC získávají (čistě náhodný nález, úkol, najmutí, kombinace)?
-2. Lze je najmout **trvale**, nebo jen na čas / na zakázku? Co je přiměje odejít?
+2. **Částečně (t1175):** ani speciální NPC není trvalou součástí vesnice, může odejít (podmínky a práh v [odchodu](_PARAMETRY.md#příchod-a-odchod-t1175)). Otevřené: lze je vůbec najmout „natrvalo“, nebo jen na čas / zakázku? Co převažuje — věrnost k hráči, nebo stejné podmínky jako u vesničanů?
 3. Slábne jejich význam, jak hráč roste ve vlastních dovednostech, nebo zůstanou užiteční správou vesnice?
 4. Co všechno smí delegace pokrýt a co musí zůstat hráči? Potřebuje NPC na rozhodnutí souhlas?
 5. Unese jeden speciální NPC víc oblastí, nebo je správa vždy jeden člověk — jedna oblast?
 6. Jak se delegace snáší s potřebami a rozvrhem jeho samotného i svěřených vesničanů (když má hlad on nebo oni)?
 7. Učení jako služba a učení svěřených: stejné otevřené body jako u [Učení](../Postava/Dovednosti_PARAMETRY.md#učení) (doba, cena, fond, dovednost učitele, učení hráče od NPC).
+8. Když odejde správce s delegací: spadne správa hráči hned, nebo můžou svěření vesničané chvíli pokračovat? Odchází s ním i někdo ze svěřených?
