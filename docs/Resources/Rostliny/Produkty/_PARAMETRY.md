@@ -1,6 +1,6 @@
 # Produkty rostlin
 
-Stav: **návrh**. Produkty vznikají sklizní nebo kácením **druhu** rostliny. **Nejsou** položkami skupiny [Suroviny](../../Suroviny/_PARAMETRY.md) a nejsou taxony.
+Stav: **návrh**. Produkty vznikají sklizní nebo kácením **druhu** rostliny (druh je [zdroj](../../Spolecne/Zdroje_PARAMETRY.md), sklizeň / kácení je postup). **Nejsou** položkami skupiny [Suroviny](../../Suroviny/_PARAMETRY.md) a nejsou taxony. Tahle složka je **prvotní členění**: položky časem spadnou do [jednotného katalogu materiálů](../../Spolecne/Materialy_PARAMETRY.md), soubory se zatím nestěhují (t1202).
 
 Výchozí produkt může nastavit čeleď nebo rod; druh ho dědí, nebo přepíše. Zdroj je vždy taxonomický druh, ne užitková značka (značka jen napovídá, co čekat: `strom` → typicky `drevo`).
 
@@ -18,8 +18,9 @@ Výchozí produkt může nastavit čeleď nebo rod; druh ho dědí, nebo přepí
 
 ## Vazby (společné)
 
-- ← taxonomický druh (výnos, fáze); čeleď/rod může dát výchozí hodnotu.
-- ← [Nářadí](../../Naradi/_PARAMETRY.md): nástroj sklizně / kácení.
+- ← taxonomický druh (výnos, fáze) jako zdroj; čeleď/rod může dát výchozí hodnotu.
+- ← [Nářadí](../../Naradi/_PARAMETRY.md) a dovednost: podmínky postupu sklizně / kácení; viz [Zdroje](../../Spolecne/Zdroje_PARAMETRY.md).
+- → [Materiály](../../Spolecne/Materialy_PARAMETRY.md): definice v cílovém katalogu; šarže zatím množství + kvalita.
 - → [Budovy](../../Budovy/_PARAMETRY.md): recept stavby nebo zpracování.
 - → [Postava](../../Postava/_PARAMETRY.md) / [NPC](../../NPC/_PARAMETRY.md): inventář, jídlo, práce.
 - → [Vybaveni](../../Vybaveni/_PARAMETRY.md) / [Naradi](../../Naradi/_PARAMETRY.md): vstupy (násada, tkanina).

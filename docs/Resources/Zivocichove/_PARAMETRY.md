@@ -2,7 +2,7 @@
 
 Úroveň: **říše**. Stejné dědění jako u [Rostlin](../Rostliny/_PARAMETRY.md) (pravidlo v [../README.md](../README.md)): nižší taxon uvádí jen identitu, nové parametry a výslovné přepisy. Víc parametrů, než se nakonec použije, je záměr.
 
-Jedlé části používají [Výživu](../Spolecne/Vyziva_PARAMETRY.md), kvalita [Kvalitu](../Spolecne/Kvalita_PARAMETRY.md), podčásti [Části](../Spolecne/Casti_PARAMETRY.md) (řezník, alchymista). Druh i jedinec dědí blok [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md) (stavy 0–100, povaha, vlohy, zručnost, statečnost, vlastnosti). Simulace potřeb u zvěře je **zjednodušená** (t1180, viz níže). Hospodářská zvířata navíc [Chov](../Spolecne/Chov_PARAMETRY.md) (jako pěstování u rostlin).
+Jedlé části používají [Výživu](../Spolecne/Vyziva_PARAMETRY.md), kvalita [Kvalitu](../Spolecne/Kvalita_PARAMETRY.md), podčásti [Části](../Spolecne/Casti_PARAMETRY.md) (řezník, alchymista). Druh je typický [zdroj](../Spolecne/Zdroje_PARAMETRY.md): bourání a sběr částí jsou postupy, výstupy jdou do [katalogu materiálů](../Spolecne/Materialy_PARAMETRY.md). Druh i jedinec dědí blok [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md) (stavy 0–100, povaha, vlohy, zručnost, statečnost, vlastnosti). Simulace potřeb u zvěře je **zjednodušená** (t1180, viz níže). Hospodářská zvířata navíc [Chov](../Spolecne/Chov_PARAMETRY.md) (jako pěstování u rostlin).
 
 ## Identifikace
 

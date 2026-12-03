@@ -2,13 +2,15 @@
 
 Stav: **podrobný návrh první sady**, čeká na Jana.
 
-Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výchozí výsledek je z poměru dovedností a nářadí; volitelná minihra ho může zvednout nad default, nástroj zastropuje.
+Tato složka je **prvotní členění**: nerostné a anorganické položky časem spadnou do [jednotného katalogu materiálů](../Spolecne/Materialy_PARAMETRY.md). Soubory zde zatím zůstávají, nestěhujeme je (t1202). Získávání je [postup](../Spolecne/Zdroje_PARAMETRY.md) (dovednost, nářadí, případně prostředí). **Rudy a ložiska** jen obecně, **dořešit po geologii**.
 
-Tato skupina obsahuje **jen nerostné a anorganické** suroviny: kámen, hlínu, jíl, písek, rudy, vodu a později další položky z katalogu těžby. **Dřevo, plody, zrno a vlákna sem nepatří** — jsou to [produkty rostlin](../Rostliny/Produkty/_PARAMETRY.md).
+Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výchozí výsledek je z poměru dovedností a nářadí; volitelná minihra ho může zvednout nad default, nástroj zastropuje. Žádný druhý vzorec.
+
+Tato skupina obsahuje **jen nerostné a anorganické** suroviny: kámen, hlínu, jíl, písek, rudy, vodu a později další položky z katalogu těžby. **Dřevo, plody, zrno a vlákna sem nepatří** — jsou to [produkty rostlin](../Rostliny/Produkty/_PARAMETRY.md) (také směřují do téhož katalogu materiálů, zatím ve vlastní složce).
 
 Identifikátory, které už existují ve `tezba-studie/data/horniny_tezba_navrh.json`, se přebírají beze změny. Katalog hornin a výnosy buněk zůstávají ve studii těžby; tady jde o herní předmět (co hráč nese, skládá a dává do receptu).
 
-V aktuálním konceptu hry (rovina, bez kopání) ještě není zdroj nerostů ve světě. Vazby „odkud se bere“ jsou proto návrh na později (povrchové výchozy, objekty jako kameny, nebo návrat kopání). Vodu ve světě koncept taky ještě nemá.
+V aktuálním konceptu hry (rovina, bez kopání) ještě není zdroj nerostů ve světě. Výskyt (výchoz, ložisko, vodní těleso) je typ [zdroje](../Spolecne/Zdroje_PARAMETRY.md); konkrétní výskyty a postupy těžby **dořešit po geologii**. Vodu ve světě koncept taky ještě nemá.
 
 ## Parametry definice
 
@@ -76,8 +78,8 @@ Dokud to Jan neschválí, položky první sady zůstávají naplocho v této slo
 ## Otevřené otázky
 
 1. Má první verze jeden `kamen`, nebo hned rozdělení na `blok_horniny` a `sterk` podle katalogu?
-2. Odkud se nerosty berou, dokud je kopání odložené — povrchové kameny / výchozy jako objekty nad terénem, nebo suroviny až po návratu vrstev?
+2. Odkud se nerosty berou, dokud je kopání odložené — povrchové kameny / výchozy jako objekty nad terénem, nebo suroviny až po návratu vrstev? (Rudy a ložiska jen obecně, dořešit po geologii — t1202.)
 3. Jednotka množství: sjednotit na kg, na m³, nebo nechat vodu v litrech a sypké v kg / m³?
 4. Mají se do první sady přidat `uhli` nebo `vapno`, nebo stačí kámen, hlína, jíl, písek, dvě rudy a voda?
 5. Musí hráč rudu nejdřív určit dovedností Mineralogie (studie těžby), nebo v první verzi padne už jako `ruda_med` / `ruda_zelezo`?
-6. Zavést u surovin strom třída → skupina → minerál/hornina, nebo nechat plochý seznam s `TypSuroviny`?
+6. Zavést u surovin strom třída → skupina → minerál/hornina, nebo nechat plochý seznam s `TypSuroviny`? Při přechodu do katalogu materiálů spíš jako značka u definice — **doplnit při slučování složek**.
