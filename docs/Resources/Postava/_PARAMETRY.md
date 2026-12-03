@@ -16,16 +16,19 @@ Dědí také blok [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): hlad (a 
 | `DosahM` | float | m | ? | Dosah sběru a práce. |
 | Inventář | seznam | — | ? | Nesené předměty (suroviny, produkty rostlin, nářadí, vybavení, zbraně). |
 | `Nosnost` | ? | kg / sloty / m³ | ? | Limit inventáře. Model není rozhodnutý. |
-| `UrovenPostavy` | int | — | od 1 | Úroveň postavy (ne dovednosti). Vstup do fondu bodů. Jak se získává, doplnit později. |
-| Atributy | viz [Atributy](Atributy_PARAMETRY.md) | — | síla, obratnost, odolnost, inteligence, charisma | Inspirace Dračí doupě. Z nich a úrovně se počítá fond dovedností. |
+| `UrovenPostavy` | int | — | od 1 | Úroveň postavy (ne dovednosti). Dovoluje učit se některá [povolání](Povolani_PARAMETRY.md) a vstupuje do fondů bodů. Jak se získává, doplnit později. |
+| Atributy | viz [Atributy](Atributy_PARAMETRY.md) | — | síla, obratnost, odolnost, inteligence, charisma | Inspirace Dračí doupě. Každý má **vlastní fond** dovedností (dočasné pravidlo, 3. 12. 2026). |
+| Povolání | viz [Povolání](Povolani_PARAMETRY.md) | — | willageovská, seznam později | Úroveň postavy otevírá učení některých povolání. Dovednosti se učí navíc. Povolání z DrD se nepřebírají. |
 
 ## Vazby
 
 - → [Prostredi](../Prostredi/_PARAMETRY.md): pohyb po terénu, později kamera.
 - → [Naradi](../Naradi/_PARAMETRY.md), [Vybaveni](../Vybaveni/_PARAMETRY.md), [Zbrane](../Zbrane/_PARAMETRY.md): vybavené sloty.
 - → [Suroviny](../Suroviny/_PARAMETRY.md) a [produkty rostlin](../Rostliny/Produkty/_PARAMETRY.md): obsah inventáře.
-- → [Atributy](Atributy_PARAMETRY.md): vlastnosti postavy; s `UrovenPostavy` dávají fond bodů.
-- → [Dovednosti](Dovednosti_PARAMETRY.md): specializace, recepty, výtěžnost; body z fondu.
+- → [Atributy](Atributy_PARAMETRY.md): vlastnosti postavy; s `UrovenPostavy` dávají **fondy** bodů po atributech.
+- → [Povolání](Povolani_PARAMETRY.md): která povolání smí postava na své úrovni začít učit.
+- → [Dovednosti](Dovednosti_PARAMETRY.md): doplňková specializace, recepty, výtěžnost; body z fondu příslušného atributu.
+- → [Principy postavy](../Principy/Postava_PRINCIPY.md): souhrn rozhodnutí.
 - → [Obchod](../Obchod/_PARAMETRY.md): prodej výrobků, nástrojů a služeb.
 - → [Budovy](../Budovy/_PARAMETRY.md): stavba, výroba, sklad.
 - ← [Živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): hlad, povaha, vlohy, zručnost, statečnost, vlastnosti.
