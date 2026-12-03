@@ -1,68 +1,164 @@
 # Společný blok: Popis tvora
 
-Stav: **kostra**. Rozhodnutí Jana z 3. 12. 2026 (po fotkách z bestiáře). Není to katalog čísel, typů poškození ani konkrétních tvorů. Souhrn: [Principy postavy](../Principy/Postava_PRINCIPY.md) (P12, P13).
+Stav: **kostra**. Rozhodnutí Jana z 3. 12. 2026 (po fotkách z bestiáře a upřesnění o modulech). Není to katalog čísel, typů poškození ani konkrétních tvorů. Souhrn: [Principy postavy](../Principy/Postava_PRINCIPY.md) (P12–P14).
 
-Nestvůra, NPC i hratelná postava se popisují **stejným katalogem parametrů**. Hratelná postava je totéž schéma, jen **podrobněji** a má **povolání**.
+**Organizační princip:** nejdřív **univerzální jádro**, které má **každý** tvor; vedle něj je **katalog modulů**; konkrétní druh tvora (zvěř, humanoid, nestvůra, hratelná postava, …) je **specifikace** — k jádru přidá potřebné moduly (povinné, nebo volitelné).
 
-**Ne každý tvor má každé pole.** Katalog je sdílený; u konkrétního druhu (a u instance) je parametr buď **použitelný**, nebo se vůbec nepřipojuje. Tvor je složený z **komponent**: má jen ty, které se na něj vztahují — ne jeden objekt se všemi poli vyplněnými nulou.
+Jediný katalog je v [Modulech živé bytosti](Moduly_PARAMETRY.md) — tenhle soubor ho **neopakuje**, jen jádro, přehled a specifikace skládá. Datový základ stavů a povahy zůstává v [Živá bytost](ZivaBytost_PARAMETRY.md); anatomie v [Částech](Casti_PARAMETRY.md). Čísla, tabulky a hesla z inspirace ([43](../ZDROJE.md), [42](../ZDROJE.md)) sem nepatří.
 
-Pravidla použitelnosti jsou obecná (například ochočení jen u tvorů pod prahem inteligence; práh doplnit později, **bez čísel**). Inspirace toho, že některé části definice mohou chybět, je ve [42](../ZDROJE.md); směr „má jen to, co platí“ bereme, ne jejich model ani čísla. Výklad polí z bestiáře je jen obecný, zdrojem [43](../ZDROJE.md) — tabulky, hesla a čísla sem nepatří.
+## 1. Univerzální jádro (má každý tvor)
 
-Část hodnot patří **definici** rasy / druhu ([Rasy](../Postava/Rasy_PARAMETRY.md)), část **instanci** (konkrétní stupeň atributu, výbava, aktuální životy). Sdílené stavy a povaha zůstávají v [Živá bytost](ZivaBytost_PARAMETRY.md); tento blok je popis schopností a odvozených hodnot tvora.
+Jádro je **povinné**. Liší se jen **konfigurace a hloubka** (u zvěře třeba užší sada potřeb), ne tím, že by modul chyběl.
 
-## Katalog parametrů (návrh)
+| Modul | `Id` | Minimální obsah (návrh) |
+|---|---|---|
+| Identita | `identita` | Kdo to je: jméno, odkaz na definici rasy / druhu, role. |
+| Anatomie | `anatomie` | Plán těla, velikost, [části](Casti_PARAMETRY.md) (i krátký seznam). |
+| Životaschopnost / úroveň | `uroven_vitalita` | Obdoba úrovně (u postavy `UrovenPostavy`, u nestvůry / zvěře životaschopnost) a odvozené životy. Viz [níže](#životaschopnost-a-úroveň). |
+| Potřeby | `potreby` | Stavy z [živé bytosti](ZivaBytost_PARAMETRY.md) (0–100). U zvěře typicky podmnožina. |
+| Povaha a rysy | `povaha_rysy` | Temperament a rysy; hloubka podle druhu. |
+| Rozhodování | `rozhodovani` | Z potřeb a situace vybere záměr. |
+| Činnosti | `cinnosti` | Záměr vykoná. |
+| Pohyb | `pohyb` | Přesun a útěk. Skupina pohybu (humanoid, zvěř, letec, vodní, …), pohyblivost, vytrvalost a manévrování jsou **konfigurace** tohoto modulu. |
 
-| Parametr | Typ | Odvození / vazba | Použitelnost (návrh pravidla) | Význam |
-|---|---|---|---|---|
-| `Id` / `Nazev` | string | — | vždy | Totožnost definice nebo instance. |
-| `Rasa` | vazba | [Rasy](../Postava/Rasy_PARAMETRY.md) | vždy | Definice, od které instance bere anatomii, rozsahy a sadu použitelných komponent. |
-| Atributy | pět základních | [Atributy](../Postava/Atributy_PARAMETRY.md): stupeň + bonus | základní sada je společná; konkrétní atribut se jako komponenta připojí, jen když u druhu dává smysl (typicky **charisma** jen u inteligentních bytostí) | Vstup do odvozených hodnot a fondů. |
-| `Uroven` | int? | u postavy / NPC = `UrovenPostavy` | typicky u postavy a NPC; u nestvůry obdobná **úrovňová hodnota** druhu, pokud se životy z ní počítají | Vstup do vitality a fondů. |
-| `Zivoty` / vitalita | odvozené | z úrovňové hodnoty a **odolnosti** (+ naše tabulka později, bez čísel) | typicky u všech živých; každý tvor má nějaké zdraví | Kolik zranění tvor snese. |
-| `Utok` | odvozené | atributy (zblízka typicky **síla**, na dálku typicky **obratnost** — otevřené) + **zbraň** nebo **přirozená zbraň** (část těla, [Části](Casti_PARAMETRY.md)) | u toho, kdo může útočit; přirozená zbraň jen když anatomie takovou část má | Síla a způsob útoku. |
-| `Obrana` | odvozené | atributy (typicky **obratnost**) + **zbroj** nebo přirozená ochrana (anatomie) | u toho, kdo se může bránit | Odolávání zásahu. Zbroj a přirozená kůže se typicky nesčítají, když tvor zbroj nosí (otevřené). |
-| `Velikost` | kategorie | definice rasy; **naše** tabulka později | typicky u všech | Velikostní stupnice, stejný princip pro postavu i nestvůru. Značky a čísla cizích tabulek nepřebíráme. |
-| `Bojovnost` / morálka | rys nebo odvozené | souvisí s `Agresivita`, `Statecnost` a povahou v [Živá bytost](ZivaBytost_PARAMETRY.md) | spíš u tvorů, kteří se neřídí plně rozmyslem; od prahu **inteligence** výš stačí inteligentní chování (práh později, bez čísel) | Sklon zaútočit, zkratkovitě jednat, nebo ustoupit. |
-| `Zranitelnost` | seznam typů | naše typy poškození později; vazba na [Zbraně](../Zbrane/_PARAMETRY.md) | jen když má druh výjimky; jinak implicitně běžná zranitelnost | Čím tvoru lze ubírat životy, čemu odolává, čím je nezranitelný. |
-| `SkupinaPohybu` | enum | humanoid, zvěř, letec, vodní, další později | typicky u všech, kdo se hýbou | Určuje, které pohybové komponenty dávají smysl a jak tvor utíká / pronásleduje. Seznam skupin není uzavřený. |
-| `Pohyblivost` | číslo / odvozené | může souviset s **obratností** (otevřené) | podle skupiny pohybu | Rychlost a pohyb v boji i mimo něj. |
-| `Vytrvalost` | odvozené | kandidát: z **odolnosti** | zejména útěk a pronásledování; zda u všech, nebo jen u některých skupin pohybu, je otevřené | Výdrž při zátěži, útěku a pronásledování. |
-| `Manevrovani` | ? | — | **jen** letec nebo vodní (pohyb ve vzduchu / ve vodě) | Doplněk pohybu v jiném živlu než po zemi. |
-| `Korist` | seznam | [Nestvůry](../Nestvury/_PARAMETRY.md) | typicky u hrozby / lovu; u postavy je inventář, ne kořist | Co po tvoru zbude. |
-| `HodnotaZkusenosti` / výuková hodnota | ? | otevřené | ne u každého stejně | Míra užitečnosti při učení, nebo hodnota za porážku. Jak postava získává úroveň, zůstává otevřené; učení má už strop učitel − 5. |
-| `Ochoceni` | stupeň / komponenta | [Chov](Chov_PARAMETRY.md) | **jen pod prahem inteligence**; inteligentní bytosti se neochočují. Práh doplnit později, bez čísel. Komponenta se nepřipojuje, není to pole s nulou. | Jak snadno (nebo zda vůbec) lze tvora zdomácnět. |
-| `Povolani` | vazba | [Povolání](../Postava/Povolani_PARAMETRY.md) | **jen** hratelná postava a NPC | Willageovské povolání; u nestvůry typicky není. |
-| `Dovednosti` a fondy | seznam | [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Atributy](../Postava/Atributy_PARAMETRY.md) | typicky postava a NPC, u hráče podrobněji | Doplňková specializace; u jednoduché nestvůry často chybí. |
+To je stejné simulační jádro jako ve [fázi 1 katalogu](Moduly_PARAMETRY.md#fáze-1--jádro), doplněné o anatomii a životaschopnost / úroveň, aby je měl každý tvor. Zúžení nebo rozšíření této povinné sady je otevřené jen jako drobná korekce, ne jako jiný princip.
 
-Inteligence je jeden z pěti atributů a **řídí chování** (taktika, smečka, morálka, zda tvor používá výbavu) i použitelnost některých komponent výše. Není to zvlášť třetí „inteligence druhu“ vedle atributu — typická hodnota může být na definici jako rozsah stupně.
+## 2. Katalog modulů
 
-## Komponenty (skládání)
+Úplný katalog (simulace ve fázích, pak moduly popisu a schopností, použitelnost, datové vazby) je v [Spolecne/Moduly_PARAMETRY.md](Moduly_PARAMETRY.md). Tady je jen **rejstřík** toho, co specifikace může k jádru přidat:
 
-Instance tvora **má jen komponenty, které se na ni vztahují**. Definice rasy / druhu říká, které komponenty druh nabízí, a výchozí rozsahy.
+| Modul | `Id` | Jednou větou |
+|---|---|---|
+| Atributy | `atributy` | Pět základů (stupeň + bonus); inteligence řídí chování i použitelnost jiných modulů. |
+| Boj | `boj` | Útok, obrana, zranitelnost; životy čte z `uroven_vitalita`. |
+| Přesvědčení | `presvedceni` | V základu **dobrý, nebo zlý**; vedle povahy, ne místo ní. |
+| Ochočení | `ochoceni` | Zdomácnění; jen pod prahem inteligence; opírá se o [Chov](Chov_PARAMETRY.md). |
+| Kořist | `korist` | Co po tvoru zbude (hrozba / lov). |
+| Povolání | `povolani` | Willageovské povolání. |
+| Dovednosti | `dovednosti` | Dovednosti a fondy po atributech. |
+| Vnímání | `vnimani` | Co tvor v okolí zjistí. |
+| Výživa | `vyziva` | Výběr a konzumace potravy / vody z herních zdrojů. |
+| Rozvrh | `rozvrh` | Denní nebo sezónní rytmus. |
+| Sociální vazby | `socialni_vazby` | Rodina, stádo, smečka. |
+| Rozmnožování, populace, úroveň detailu, časování, paměť | viz katalog | Fáze 3 a rozšíření; zapojují se podle specifikace a fáze hry. |
 
-Návrh povinného jádra (otevřené k zúžení): odkaz na definici, totožnost, použitelné základní atributy, vitalita, velikost, skupina pohybu. Vše ostatní je podle druhu a role (útok a obrana, zranitelnosti, vytrvalost, manévrování, kořist, ochočení, povolání, dovednosti, charisma, bojovnost, …).
+Bojovnost / morálka není samostatný modul: je to konfigurace `povaha_rysy` a `rozhodovani`.
 
-To je stejný směr jako už rozhodnuté oddělení definice a instance (P8): ne jeden velký objekt se vším najednou.
+## 3. Specifikace (profily)
+
+Specifikace = **jádro + přidané moduly**. U každého přidaného modulu je, zda je u tohoto druhu **povinný**, nebo **volitelný**. Nestvůra není třetí biologie: nejdřív se zvolí specifikace **zvěře, nebo humanoida**, a k ní se přidají moduly hrozby.
+
+Značky: **povinný** = typicky vždy u tohoto druhu; **volitelný** = podle konkrétního druhu nebo jedince; **—** = typicky se nepřipojuje.
+
+### Zvěř
+
+Vychází z už navržených profilů v [Modulech](Moduly_PARAMETRY.md#profily-entit--moduly) a z [Živočichů](../Zivocichove/_PARAMETRY.md) (býložravec, dravec, chované zvíře). Druhý seznam potřeb se nezavádí.
+
+| Modul | Býložravec | Dravec | Chované zvíře |
+|---|---|---|---|
+| `vyziva` | povinný | povinný | povinný (přes [Chov](Chov_PARAMETRY.md)) |
+| `vnimani` | typicky povinný | typicky povinný | volitelný / zjednodušený |
+| `socialni_vazby` | volitelný (stádo) | volitelný (smečka) | volitelný |
+| `rozvrh` | volitelný (`Aktivita`) | volitelný | volitelný |
+| `boj` | volitelný | typicky povinný | volitelný (spíš útěk) |
+| `ochoceni` | volitelný (pod prahem inteligence) | volitelný (pod prahem inteligence) | typicky povinný |
+| `korist` | volitelný (lov) | volitelný (lov) | — / podle porážky |
+| `atributy`, `presvedceni`, `povolani`, `dovednosti` | — / jen kde dávají smysl | — / jen kde dávají smysl | typicky — |
+
+### Humanoid (základ)
+
+Společný základ pro vesničana, speciální NPC, hratelnou postavu a humanoidní nestvůru.
+
+| Modul | Povinný / volitelný |
+|---|---|
+| `atributy` | povinný |
+| `presvedceni` | typicky povinný (dobrý / zlý) |
+| `vyziva`, `vnimani` | typicky povinný |
+| `socialni_vazby` | typicky povinný u vesničana; u jiné role podle druhu |
+| `rozvrh` | typicky povinný u vesničana; jinde volitelný |
+| `boj` | volitelný (ne každý humanoid je bojovník) |
+| `ochoceni` | typicky — (inteligentní bytosti se neochočují) |
+
+### NPC
+
+Specifikace **humanoida**, navíc:
+
+| Modul | Povinný / volitelný |
+|---|---|
+| `povolani` | typicky povinný (willageovské povolání, úroveň otevírá učení) |
+| `dovednosti` | typicky povinný (doplňkově, z fondů) |
+
+Speciální NPC používá stejnou specifikaci; liší se konfigurací (služby, delegace).
+
+### Hratelná postava
+
+Specifikace **humanoida**, jen **podrobněji**, a má povolání:
+
+| Modul | Povinný / volitelný |
+|---|---|
+| `povolani` | povinný |
+| `dovednosti` | povinný (podrobněji než u běžného NPC) |
+| `boj` | volitelný podle rozsahu hry |
+
+### Nestvůra
+
+1. Zvolit specifikaci **zvěře**, nebo **humanoida** (bestie může být obojí).
+2. K ní přidat moduly hrozby / lovu:
+
+| Modul | Povinný / volitelný |
+|---|---|
+| `boj` | typicky povinný |
+| `korist` | typicky povinný u lovu / hrozby |
+| `presvedceni` | typicky u humanoidní nestvůry; u zvěře často — (stačí povaha a potřeby) |
+
+Teritorium a hlad k vesnici jsou **konfigurace** `rozhodovani` (a potřeb), ne nutně nové moduly. Role `hrozba` / `lovne` zůstává značkou u [Živočichů](../Zivocichove/_PARAMETRY.md) a skupiny [Nestvůry](../Nestvury/_PARAMETRY.md).
+
+Použitelnost dál platí (prahy bez čísel, doplnit později): ochočení jen pod prahem inteligence; charisma typicky jen u inteligentních; manévrování jen u letce / vodního tvora (konfigurace `pohyb`).
+
+Definice rasy / druhu ([Rasy](../Postava/Rasy_PARAMETRY.md), případně taxon v [Živočichové](../Zivocichove/_PARAMETRY.md)) určí specifikaci a výchozí rozsahy. Instance nese jádro, přidané moduly a aktuální data.
+
+## Životaschopnost a úroveň
+
+Modul `uroven_vitalita` patří do **jádra**. **Životaschopnost je obdoba úrovně** tvora.
+
+- U hratelné postavy a NPC je kanonická hodnota **úroveň postavy** (`UrovenPostavy`).
+- U nestvůry a typicky u zvěře je kanonická hodnota **životaschopnost**.
+- Mezi nimi platí **převod** na naši tabulku / pravidlo. Tvar převodu **doplnit později**, bez cizích čísel.
+
+Z tohoto modulu se odvozuje **zdraví / počet životů** (spolu s odolností, pokud je zapojený modul `atributy`, a s naší tabulkou, taky později). Na tutéž hodnotu se váže **hodnota zkušenosti / výuky** (zda je to postup úrovně postavy, výuka, nebo obojí, zůstává otevřené; učení má už strop učitel − 5).
+
+Vztah k otevřenému modulu `zdravi` v katalogu simulace je otevřený — životy se odvozují zde; samostatné zdraví jako stav nebo modul není rozhodnuté.
+
+## Odvozené hodnoty (návrh)
+
+Vzorce jsou naše, později, bez čísel.
+
+| Hodnota | Modul | Odvození (návrh) |
+|---|---|---|
+| Životy / vitalita | `uroven_vitalita` (jádro; + odolnost z `atributy`, je-li zapojen) | z životaschopnosti / úrovně a případně odolnosti |
+| Útok | `boj` (podle specifikace) | atributy (zblízka typicky síla, na dálku typicky obratnost — otevřené) + zbraň nebo přirozená zbraň z `anatomie` |
+| Obrana | `boj` (podle specifikace) | atributy (typicky obratnost) + zbroj nebo přirozená ochrana z `anatomie` (zbroj a kůže typicky nesčítat, otevřené) |
+| Pohyblivost, vytrvalost, manévrování | konfigurace `pohyb` (jádro) | pohyblivost může souviset s obratností; vytrvalost s odolností; manévrování jen letec / vodní |
+| Hodnota zkušenosti / výuky | vazba na `uroven_vitalita` (jádro) | otevřené, k čemu přesně slouží |
 
 ## Vazby
 
-- → [Rasy](../Postava/Rasy_PARAMETRY.md): definice určuje sadu komponent, anatomii a rozsahy.
-- → [Atributy](../Postava/Atributy_PARAMETRY.md): pět základů; odvozené hodnoty (životy, útok, obrana, pohyblivost, vytrvalost) z atributů a tabulek.
-- → [Části](Casti_PARAMETRY.md): přirozené zbraně a přirozená ochrana z anatomie.
-- → [Postava](../Postava/_PARAMETRY.md), [NPC](../NPC/_PARAMETRY.md), [Nestvůry](../Nestvury/_PARAMETRY.md): instance téhož schématu, různá hloubka a sada komponent.
-- → [Živá bytost](ZivaBytost_PARAMETRY.md): potřeby, povaha, statečnost; bojovnost / morálka na ně navazuje, ne je zdvojuje.
-- → [Chov](Chov_PARAMETRY.md): komponenta ochočení, jen kde platí.
-- → [Principy postavy](../Principy/Postava_PRINCIPY.md): P12, P13.
+- → [Moduly](Moduly_PARAMETRY.md): jediný katalog; tento soubor definuje jádro a specifikace.
+- → [Živá bytost](ZivaBytost_PARAMETRY.md), [Části](Casti_PARAMETRY.md), [Chov](Chov_PARAMETRY.md), [Živočichové](../Zivocichove/_PARAMETRY.md): už navržené bloky zvířat, bez zdvojování.
+- → [Rasy](../Postava/Rasy_PARAMETRY.md): definice určuje specifikaci, sadu modulů a rozsahy.
+- → [Atributy](../Postava/Atributy_PARAMETRY.md), [Povolání](../Postava/Povolani_PARAMETRY.md), [Dovednosti](../Postava/Dovednosti_PARAMETRY.md).
+- → [Postava](../Postava/_PARAMETRY.md), [NPC](../NPC/_PARAMETRY.md), [Nestvůry](../Nestvury/_PARAMETRY.md): instance specifikací.
+- → [Principy postavy](../Principy/Postava_PRINCIPY.md): P12–P14.
 
 ## Otevřené otázky
 
-1. Které pole je opravdu **jádro** (vždy), a které jen typické?
-2. Přesné **vzorce** vitality, útoku, obrany, pohyblivosti a vytrvalosti — naše tabulky později, bez cizích čísel.
+1. Má se povinné jádro ještě zúžit, nebo rozšířit (např. zda `rozhodovani`, `cinnosti` a `pohyb` musí mít úplně každý tvor)? Princip „jádro + specifikace“ platí.
+2. Tvar **převodu** životaschopnost ↔ úroveň postavy a přesné vzorce životů a hodnoty zkušenosti / výuky (naše tabulky později).
 3. Který atribut vstupuje do kterého útoku (síla zblízka, obratnost na dálku)?
-4. Seznam **skupin pohybu** (humanoid, zvěř, letec, vodní, …) — má být kratší, nebo jemnější?
-5. Platí **vytrvalost** u všech, nebo jen u některých skupin?
-6. Kde přesně je **práh inteligence** pro ochočení, pro bojovnost a pro charisma? (doplnit později, teď bez čísel)
-7. Stačí u směřování chování **povaha** z živé bytosti, nebo chceme zvlášť něco jako přesvědčení?
-8. Je `HodnotaZkusenosti` způsob, jak postava **získává úroveň**, výuková hodnota při učení, nebo obojí?
-9. Jaké **typy zranitelnosti** Willage zavede (vlastní seznam, ne kódy z cizích pravidel)?
-10. Počítá se u zbroje a přirozené ochrany jen jeden strop, jak je navrženo?
+4. Seznam **skupin pohybu** — má být kratší, nebo jemnější? Platí vytrvalost u všech?
+5. Kde přesně je **práh inteligence** pro ochočení, bojovnost a charisma? (později, bez čísel)
+6. Má přesvědčení jen osu dobro / zlo, nebo i jemnější odstíny? U kterých typů zvěře se zapojuje?
+7. Je hodnota zkušenosti / výuky způsob, jak postava **získává úroveň**, výuka, nebo obojí?
+8. Jaké **typy zranitelnosti** Willage zavede (vlastní seznam)?
+9. Počítá se u zbroje a přirozené ochrany jen jeden strop?
+10. Jak se otevřené `zdravi` slučuje s životy z `uroven_vitalita`?
