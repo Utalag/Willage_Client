@@ -32,9 +32,10 @@ Dva okruhy:
 | `PrioritaPotreb` | pořadí skupin | — | viz níže (t1178) | Čemu dá přednost, když se potřeby bijí. |
 | `ZpusobyUspokojeni` | seznam | — | zásoby, sběr/lov, nákup, práce | Jak potřebu řeší — viz níže. |
 | `Povolani` | vazba / seznam | — | [Povolání](../Postava/Povolani_PARAMETRY.md) | Willageovské povolání (ne kopie z DrD). Úroveň NPC otevírá učení některých povolání, stejně jako u postavy. |
+| `Presvedceni` | int / pásmo | — | **−100 … +100** | Modul přesvědčení (osa dobro / zlo, pět pásem). Viz [Popis tvora](../Spolecne/Tvor_PARAMETRY.md#přesvědčení). |
 | Atributy | viz [Atributy](../Postava/Atributy_PARAMETRY.md) | — | právě pět; stupeň + bonus | Stejné složení jako u postavy. Ostatní hodnoty se dopočítávají z atributů a tabulek. |
 | `Dovednosti` | seznam | — | úroveň z bodů příslušného atributu | Doplňkově nad rámec povolání. Stejný princip fondů jako u [postavy](../Postava/Atributy_PARAMETRY.md) (dočasné pravidlo, 3. 12. 2026). |
-| `Uroven` | int? | — | od 1 | Úroveň NPC (obdoba `UrovenPostavy`). Vstup do fondů a k povoláním. Jak se získává, doplnit později. |
+| `Uroven` | int? | — | od 1 | Úroveň NPC (obdoba `UrovenPostavy`). **Zatím 1 : 1** s životaschopností. Získává se **zkušenostmi**; při vzestupu se přepočítají body do dovedností (P15). Vstup do fondů a k povoláním. |
 | `Naradi` | vazba | — | typ + kvalita | Čím pracuje; stropuje výsledek. |
 | `Penize` | číslo? | měna? | — | Hotovost. Jednotka měny je otázka u [Obchodu](../Obchod/_PARAMETRY.md). |
 | `Majetek` / `Zasoby` | seznam / vazba | — | jídlo, suroviny, nástroje | Vlastní zásoby a věci, případně podíl rodiny. |
@@ -147,7 +148,7 @@ Dřevorubec bydlí s rodinou v malém domě, má sekeru průměrné kvality a do
 1. **Částečně rozhodnuto (t1170 / t1178 / t1179):** vesničané mají vlastní život (potřeby se stupnicí a pořadím priorit, rodina, rozvrh, trh). Počet NPC je malý, hlubší simulace je možná (paměť, drby, vztahy, kronika, … — zatím jen jako rozšíření). Otevřené: které rozšíření přijde a jak hluboko.
 2. Jak se přidělují práce — ručně hráčem, automaticky podle budov, nebo delegací na [speciální NPC](SpecialniNPC_PARAMETRY.md)?
 3. Sdílí rodina jednu pokladnu a zásoby, nebo má každý svoje?
-4. **Rozhodnuto (3. 12. 2026):** NPC mají **podobný princip** jako postava (rasa / druh, úroveň, povolání, dovednosti z fondů po atributech, stupeň a bonus). Otevřené: mají **stejné číselné fondy**, nebo jen stejný princip v lehčí podobě?
+4. **Rozhodnuto (3. 12. 2026 / t1213):** NPC mají **podobný princip** jako postava (rasa / druh, úroveň ze **zkušeností**, povolání, dovednosti z fondů po atributech, stupeň a bonus; při vzestupu se fond přepočítá). Otevřené: mají **stejné číselné fondy**, nebo jen stejný princip v lehčí podobě? Stejné otevřené jako u postavy: zdroje zkušeností a kdo body přiděluje.
 5. Je `Rozvrh` vázaný na herní den / počasí, nebo stačí hrubé stavy (pracuje / jí / spí)?
 6. Učení vesničanů: doba, cena a body z fondu — viz otevřené u [Učení](../Postava/Dovednosti_PARAMETRY.md#učení).
 7. Co vesničan během učení **jinde** dělá (jen mizí, nebo u učitele i žije / pracuje)? Je **záruka návratu** (zejména u jiného hráče)?

@@ -19,8 +19,9 @@ Popisuje se **stejnými moduly** jako NPC (humanoidní skladba, [Popis tvora](..
 | `DosahM` | float | m | ? | Dosah sběru a práce. |
 | Inventář | seznam | — | ? | Nesené předměty (suroviny, produkty rostlin, nářadí, vybavení, zbraně). |
 | `Nosnost` | ? | kg / sloty / m³ | ? | Limit inventáře. Model není rozhodnutý. |
-| `UrovenPostavy` | int | — | od 1 | Úroveň postavy (ne dovednosti). V modulu `uroven_vitalita` je obdoba životaschopnosti tvora; převod doplnit později. Dovoluje učit se některá [povolání](Povolani_PARAMETRY.md) a vstupuje do fondů bodů. Jak se získává, doplnit později. |
+| `UrovenPostavy` | int | — | od 1 | Úroveň postavy (ne dovednosti). V modulu `uroven_vitalita` zatím **1 : 1** s životaschopností tvora. Získává se **zkušenostmi**; při vzestupu se přepočítají body do dovedností (P15). Dovoluje učit se některá [povolání](Povolani_PARAMETRY.md) a vstupuje do fondů bodů. |
 | `Rasa` | vazba | — | viz [Rasy](Rasy_PARAMETRY.md) | Definice rasy / druhu (anatomie, rozsahy atributů). Instance je oddělená, složená z komponent. Hratelné jsou i **jiné rasy než člověk**. |
+| `Presvedceni` | int / pásmo | — | **−100 … +100** | Modul přesvědčení (osa dobro / zlo, pět pásem). Viz [Popis tvora](../Spolecne/Tvor_PARAMETRY.md#přesvědčení). |
 | Atributy | viz [Atributy](Atributy_PARAMETRY.md) | — | právě pět: síla, obratnost, odolnost, inteligence, charisma | Každý je **stupeň + bonus** (bonus z tabulky podle stupně; tabulka později, bez čísel). Každý má **vlastní fond** dovedností (dočasné pravidlo, 3. 12. 2026). Ostatní hodnoty se z těchto pěti dopočítávají. |
 | Povolání | viz [Povolání](Povolani_PARAMETRY.md) | — | willageovská, seznam později | Úroveň postavy otevírá učení některých povolání. Dovednosti se učí navíc. Povolání z DrD se nepřebírají. |
 
@@ -29,7 +30,7 @@ Popisuje se **stejnými moduly** jako NPC (humanoidní skladba, [Popis tvora](..
 - → [Prostredi](../Prostredi/_PARAMETRY.md): pohyb po terénu, později kamera.
 - → [Naradi](../Naradi/_PARAMETRY.md), [Vybaveni](../Vybaveni/_PARAMETRY.md), [Zbrane](../Zbrane/_PARAMETRY.md): vybavené sloty.
 - → [Suroviny](../Suroviny/_PARAMETRY.md) a [produkty rostlin](../Rostliny/Produkty/_PARAMETRY.md): obsah inventáře.
-- → [Popis tvora](../Spolecne/Tvor_PARAMETRY.md), [Moduly](../Spolecne/Moduly_PARAMETRY.md): humanoidní skladba; postava = totéž podrobněji + povolání (P12–P14).
+- → [Popis tvora](../Spolecne/Tvor_PARAMETRY.md), [Moduly](../Spolecne/Moduly_PARAMETRY.md): humanoidní skladba; postava = totéž podrobněji + povolání (P12–P15).
 - → [Rasy](Rasy_PARAMETRY.md): definice rasy (sdílená s nestvůrami); postava je instance, ne ta definice.
 - → [Atributy](Atributy_PARAMETRY.md): stupeň a bonus; s `UrovenPostavy` dávají **fondy** bodů po atributech. Ostatní hodnoty se dopočítávají z pěti atributů a tabulek.
 - → [Povolání](Povolani_PARAMETRY.md): která povolání smí postava na své úrovni začít učit.

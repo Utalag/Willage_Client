@@ -39,8 +39,8 @@ Postava, NPC a konkrétní nestvůra nesou **odkaz na tuto definici** a své vla
 - → [Postava](_PARAMETRY.md), [NPC](../NPC/_PARAMETRY.md): instance hratelné (nebo jiné) rasy.
 - → [Nestvůry](../Nestvury/_PARAMETRY.md): stejná definice druhu; zde zůstává herní role hrozby / lovu.
 - → [Živočichové](../Zivocichove/_PARAMETRY.md): volitelný odkaz na taxon.
-- → [Moduly](../Spolecne/Moduly_PARAMETRY.md), [Popis tvora](../Spolecne/Tvor_PARAMETRY.md): katalog a skládání (P12–P14).
-- → [Principy postavy](../Principy/Postava_PRINCIPY.md): souhrn rozhodnutí (P8, P9, P12–P14).
+- → [Moduly](../Spolecne/Moduly_PARAMETRY.md), [Popis tvora](../Spolecne/Tvor_PARAMETRY.md): katalog a skládání (P12–P15).
+- → [Principy postavy](../Principy/Postava_PRINCIPY.md): souhrn rozhodnutí (P8, P9, P12–P15).
 
 ## Otevřené otázky
 
