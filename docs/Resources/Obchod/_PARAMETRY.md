@@ -34,4 +34,4 @@ Jiný hráč (návrh) přijme vesničana do učení kovářství za úplatu nebo
 2. **Částečně (t1170 / t1171):** NPC se trhu účastní (nákup, prodej, služby, sortiment speciálních). Otevřené: vývěska, obchod jen s hráčem, nebo i mezi NPC?
 3. Jak se do ceny promítne vzácnost oproti kvalitě?
 4. Lze prodat slib služby dopředu (zakázka), nebo jen hotový výrobek?
-5. **Učení mezi hráči (t1174):** je hra multiplayer? Jaká je **záruka / návrat** vesničana poslaného do učení (povinnost vrátit, záloha, riziko že zůstane)? Co žák u cizího učitele mezitím dělá?
+5. **Učení mezi hráči (t1174):** jaká je **záruka / návrat** vesničana poslaného do učení k jinému hráči (povinnost vrátit, záloha, riziko že zůstane)? Co žák u cizího učitele mezitím dělá?

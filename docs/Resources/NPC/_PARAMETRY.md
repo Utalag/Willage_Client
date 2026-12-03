@@ -66,7 +66,7 @@ Vesničané se pohybují a žijí **v rodinách kolem určitých NPC** (hlava do
 
 **Povolání = dovednosti.** Vesničan má (typicky úzkou) specializaci stejně jako postava: řemeslo, sběr, chov, stavba, … Výsledek práce řídí stejný vzorec dovednost × nářadí, strop nástroje platí. Tím vzniká smysl trhu: kdo něco neumí, koupí výrobek nebo službu.
 
-**Vzdělávání vesničanů** (t1174): základní NPC se musí dovzdělávat, nestačí jednou nastavené povolání. Hráč je může **učit sám**, nebo je **poslat do učení** k jinému hráči (multiplayer, pokud bude) či k NPC — za **úplatu nebo směnu** ([Obchod](../Obchod/_PARAMETRY.md)). Strop učitele − 5 platí. Po dobu učení jinde je vesničan typicky **nepřítomný** (nedělá práci doma, nespí ve svém `Domov`). To není totéž co odchod z vesnice — viz níže. Detaily nepřítomnosti při učení jsou otevřené.
+**Vzdělávání vesničanů** (t1174): základní NPC se musí dovzdělávat, nestačí jednou nastavené povolání. Hráč je může **učit sám**, nebo je **poslat do učení** k jinému hráči či k NPC — za **úplatu nebo směnu** ([Obchod](../Obchod/_PARAMETRY.md)). Strop učitele − 5 platí. Po dobu učení jinde je vesničan typicky **nepřítomný** (nedělá práci doma, nespí ve svém `Domov`). To není totéž co odchod z vesnice — viz níže. Detaily nepřítomnosti při učení jsou otevřené.
 
 Na trhu může prodávat přebytky, kupovat, co mu chybí, nebo nabízet práci. Vazba na [Obchod](../Obchod/_PARAMETRY.md).
 
@@ -126,8 +126,7 @@ Dřevorubec bydlí s rodinou v malém domě, má sekeru průměrné kvality a do
 5. Je `Rozvrh` vázaný na herní den / počasí, nebo stačí hrubé stavy (pracuje / jí / spí)?
 6. Učení vesničanů: doba, cena a body z fondu — viz otevřené u [Učení](../Postava/Dovednosti_PARAMETRY.md#učení).
 7. Co vesničan během učení **jinde** dělá (jen mizí, nebo u učitele i žije / pracuje)? Je **záruka návratu** (zejména u jiného hráče)?
-8. Je hra **multiplayer**, aby šlo vesničany posílat k jiným hráčům, nebo je to jen výhled?
-9. **Odchod (t1175):** jak složit práh z víc podmínek a jak hráče včas varovat? (čísla později)
-10. Odchází s ním vždycky **rodina**, nebo jen někdy? Co přesně z majetku si odnese a co zůstane v domě?
-11. Za jakých podmínek se může **vrátit**? Jak přicházejí **noví** NPC (sami, po nabídce, do prázdného domu, …)?
-12. Jak rozeznat dočasnou nepřítomnost (učení jinde) od trvalého odchodu?
+8. **Odchod (t1175):** jak složit práh z víc podmínek a jak hráče včas varovat? (čísla později)
+9. Odchází s ním vždycky **rodina**, nebo jen někdy? Co přesně z majetku si odnese a co zůstane v domě?
+10. Za jakých podmínek se může **vrátit**? Jak přicházejí **noví** NPC (sami, po nabídce, do prázdného domu, …)?
+11. Jak rozeznat dočasnou nepřítomnost (učení jinde) od trvalého odchodu?

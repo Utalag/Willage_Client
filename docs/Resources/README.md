@@ -8,6 +8,8 @@ Rostliny a živočichové se člení **podobně jako v biologii** (druhy, čeled
 
 ## Základní pravidlo: specializace × nástroj
 
+**Hra je multiplayer od začátku** (Jan t1176).
+
 Hráči se mají **specializovat**. Vyšší specializace odemyká **lepší recepty** a vyšší **výtěžnost**.
 
 Výchozí výsledek (kvalita i výtěžnost) je u **všeho** z **poměru** použitých [dovedností](Postava/Dovednosti_PARAMETRY.md) (může jich být víc) a [kvality nářadí](Naradi/_PARAMETRY.md). Volitelně vstupuje i kvalita materiálu. **Herní skóre** je **volitelná minihra**: bez ní platí ten default; úspěch v ní může výsledek **nad default zvednout**. Návrh: bonus nad potenciál, nástroj pořád zastropuje (jak přesně, je otevřené). Vzorec je v [Spolecne/Kvalita_PARAMETRY.md](Spolecne/Kvalita_PARAMETRY.md).
