@@ -58,7 +58,7 @@ Kontrola proti `main` (`53cd3b6`): README, `Spolecne/ZivaBytost_PARAMETRY.md`, `
 
 ## Otázky na Jana
 
-1. Má se přijmout **jednotná modulární architektura** (společné jádro + profily různé hloubky) jako cílový princip, nebo mají NPC a zvěř zůstat v dokumentaci spíš oddělené, jen se sdíleným blokem `ZivaBytost`?
+1. **Rozhodnuto (t1195 / t1196):** přijata jednotná modulární architektura (kompozice, entita = sada modulů + konfigurace). Viz níže.
 2. Které z navržených modulů patří do **prvního schématu** a které zůstanou jen možným rozšířením? (Zvlášť paměť, populace, LOD.)
 3. Jakou **vzdálenou simulaci** chtít v první hratelné verzi (agregovaná populace, zjednodušené skupiny jedinců, nebo zatím žádnou)?
 4. Jak má vesnice **pokračovat, když vlastník není přítomen**, zvlášť v multiplayeru?
@@ -66,10 +66,24 @@ Kontrola proti `main` (`53cd3b6`): README, `Spolecne/ZivaBytost_PARAMETRY.md`, `
 
 (Další užitečné, ale druhořadé: zdraví ve společném bloku, nebo samostatně; spouštěče přechodu LOD; hygiena a zábava jako stav, nebo jen činnost.)
 
+## Rozhodnutí Jana
+
+2026-12-03 (t1195, t1196):
+
+- Přijímá **jednotnou modulární architekturu** živých bytostí.
+- Entita (vesničan, speciální NPC, zvíře, nestvůra) = sada zapojených modulů + jejich konfigurace (kompozice, styl entita–komponenta).
+- Stejný modul je pro všechny stejný, liší se jen konfigurací / hloubkou.
+- Důvod: škálovatelnost a datová úspornost (entita ukládá jen moduly, které má).
+- Plánuje se dopředu **celkový obraz** (kompletní katalog), každý modul má **fázi zapojení**. Na začátku málo modulů; jádro: potřeby a stavy, rozhodování podle priorit, pohyb / útěk.
+
 ## Co zapracováno kam
 
-Zatím nic. Čeká se na souhlas Jana.
+Zapracováno na větvi `architektura-moduly` (z `origin/main` `53cd3b6`). **Ne do `main`.**
 
 | Co | Kam v `docs/Resources` | Commit |
 |---|---|---|
-| — | — | — |
+| Princip, katalog modulů (české názvy, fáze, profily entit; zdraví/hygiena otevřené; bez lišky) | [Spolecne/Moduly_PARAMETRY.md](https://github.com/Utalag/Willage_Client/blob/architektura-moduly/docs/Resources/Spolecne/Moduly_PARAMETRY.md) | `05f748e` (`architektura-moduly`) |
+| Odkazy z živé bytosti, NPC, zvěře, nestvůr | `ZivaBytost`, `NPC/_PARAMETRY.md`, `Zivocichove`, `Nestvury` | `47d77de` |
+| Jádro pravidel a tabulka vazeb | `README.md` | `e588335` (HEAD větve) |
+
+Další zapracování (detaily konfigurace, zdraví, …) až podle zbývajících otevřených otázek.
