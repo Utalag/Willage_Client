@@ -76,10 +76,18 @@ Implementační kód v návrhu není.
 5. Rudy a ložiska řešit už teď jako typ zdroje, nebo počkat na návrat kopání / geologie?
 6. Jak postupy napojit na **fond dovedností po atributech** a na to, že **úroveň postavy otevírá povolání** (dovednosti nad rámec) — i u NPC?
 
+Otázky 1–5 zodpovězené 2026-12-03 (t1202), viz níže. Otázka 6 zůstává otevřená (fond je zapsaný a při zapracování se na něj odkáže; vztah k povoláním z úrovně postavy Jan ještě neurčil).
+
+## Rozhodnutí Jana
+
+2026-12-03 (t1202):
+
+1. § 11 „skoro každý zdroj je rozložitelný, až na výjimky“ je **oficiální rozhodnutí**.
+2. Dnešní skupiny v `docs/Resources` (Suroviny, produkty rostlin, části, výrobky, …) byly jen **prvotní členění**. Počítá se se změnou: **jednotný katalog materiálů** (definice materiálu) stojí nad nimi / je časem nahradí.
+3. Postupy získávání se sjednotí s existujícími `Casti` (řezník, alchymista) a recepty ve Výrobcích **hned do jednoho modelu**.
+4. Šarže zatím jen **jednoduchý základ** (např. množství + kvalita), později rozšiřitelné s dovednostmi.
+5. Rudy a ložiska **jen obecně**, dořešit po geologii.
+
 ## Co zapracováno kam
 
-Zatím nic. Čeká se na souhlas Jana.
-
-| Co | Kam v `docs/Resources` | Commit |
-|---|---|---|
-| — | — | — |
+Zapracování je na větvi `zdroje-crafting` (z `origin/main` `53cd3b6`). **Ne do `main`.** Konkrétní commity se doplní po zápisu.
