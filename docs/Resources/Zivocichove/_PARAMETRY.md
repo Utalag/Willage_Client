@@ -2,7 +2,7 @@
 
 Úroveň: **říše**. Stejné dědění jako u [Rostlin](../Rostliny/_PARAMETRY.md) (pravidlo v [../README.md](../README.md)): nižší taxon uvádí jen identitu, nové parametry a výslovné přepisy. Víc parametrů, než se nakonec použije, je záměr.
 
-Jedlé části používají [Výživu](../Spolecne/Vyziva_PARAMETRY.md), kvalita [Kvalitu](../Spolecne/Kvalita_PARAMETRY.md), podčásti [Části](../Spolecne/Casti_PARAMETRY.md) (řezník, alchymista). Druh i jedinec dědí blok [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md) (stavy 0–100, povaha, vlohy, zručnost, statečnost, vlastnosti). Simulace potřeb u zvěře je **zjednodušená** (t1180, viz níže). Hospodářská zvířata navíc [Chov](../Spolecne/Chov_PARAMETRY.md) (jako pěstování u rostlin).
+Jedlé části používají [Výživu](../Spolecne/Vyziva_PARAMETRY.md), kvalita [Kvalitu](../Spolecne/Kvalita_PARAMETRY.md), podčásti [Části](../Spolecne/Casti_PARAMETRY.md) (řezník, alchymista). Druh i jedinec dědí blok [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md) (stavy 0–100, povaha, vlohy, zručnost, statečnost, vlastnosti). Simulace potřeb u zvěře je **zjednodušená** (t1180, viz níže): stejné [moduly](../Spolecne/Moduly_PARAMETRY.md) jako u ostatních živých bytostí, jiná konfigurace a hloubka (Jan 2026-12-03). Hospodářská zvířata navíc [Chov](../Spolecne/Chov_PARAMETRY.md) (jako pěstování u rostlin).
 
 ## Identifikace
 
@@ -95,6 +95,7 @@ Druhy se značkou `hrozba` můžou totéž chování rozvést u [Nestvůr](../Ne
 - [Části](../Spolecne/Casti_PARAMETRY.md), [Výrobky](../Vyrobky/_PARAMETRY.md), [Nářadí](../Naradi/_PARAMETRY.md) (`nuz`), [Prostredi](../Prostredi/_PARAMETRY.md), [Obchod](../Obchod/_PARAMETRY.md).
 - [Živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): stavy 0–100 (zjednodušená sada), povaha; typ druhu může nastavit výchozí, jedinec doplní vlastnosti.
 - [Chov](../Spolecne/Chov_PARAMETRY.md): hospodářské druhy (krmivo, ustájení, produkce).
+- [Moduly](../Spolecne/Moduly_PARAMETRY.md): profily zvěře (býložravec, dravec) a chovaného zvířete.
 
 ## Otevřené otázky
 
