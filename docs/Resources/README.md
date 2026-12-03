@@ -101,7 +101,7 @@ Dovednosti (předběžný náhled): [Postava/Dovednosti_PARAMETRY.md](Postava/Do
 
 Části organismu, které odhalí specializace: [Spolecne/Casti_PARAMETRY.md](Spolecne/Casti_PARAMETRY.md). Zpracované recepty: [Vyrobky](Vyrobky/_PARAMETRY.md) (lektvary, nápoje).
 
-**Živá bytost** (postava, NPC, živočich, nestvůra): [Spolecne/ZivaBytost_PARAMETRY.md](Spolecne/ZivaBytost_PARAMETRY.md) — hlad a další potřeby, povaha, vlohy, zručnost, statečnost, kladné a záporné vlastnosti. Rostliny blok nemají.
+**Živá bytost** (postava, NPC, živočich, nestvůra): [Spolecne/ZivaBytost_PARAMETRY.md](Spolecne/ZivaBytost_PARAMETRY.md) — základní stavy a rysy povahy na stupnici **0–100** (hlad, žízeň, únava, stres, štěstí, …), povaha, vlohy, zručnost, statečnost, vlastnosti. Rostliny blok nemají.
 
 Zdroje čísel: [ZDROJE.md](ZDROJE.md).
 
@@ -130,10 +130,10 @@ Vazba je odkaz `Skupina.Id` nebo cesta taxonu (čeleď / rod / druh). Typické s
 | Recept výrobku | `Dovednost.Uroven` + typ vstupu | odemčení od prahu; navazující vaření / alchymie podle identifikace |
 | [Kvalita](Spolecne/Kvalita_PARAMETRY.md) / vzácnost | [Obchod](Obchod/_PARAMETRY.md) | cena zboží a služeb |
 | [Atributy](Postava/Atributy_PARAMETRY.md) a úroveň postavy | fond bodů dovedností | 1. úroveň: 5 × atribut; každá sudá: + atribut |
-| [Živá bytost](Spolecne/ZivaBytost_PARAMETRY.md) | [Postava](Postava/_PARAMETRY.md), [NPC](NPC/_PARAMETRY.md), [Živočichové](Zivocichove/_PARAMETRY.md), [Nestvůry](Nestvury/_PARAMETRY.md) | hlad, povaha, vlohy, zručnost, statečnost, vlastnosti |
+| [Živá bytost](Spolecne/ZivaBytost_PARAMETRY.md) | [Postava](Postava/_PARAMETRY.md), [NPC](NPC/_PARAMETRY.md), [Živočichové](Zivocichove/_PARAMETRY.md), [Nestvůry](Nestvury/_PARAMETRY.md) | stavy a rysy 0–100, povaha, vlohy, zručnost, statečnost, vlastnosti |
 | [Chov](Spolecne/Chov_PARAMETRY.md) | hospodářští [Živočichové](Zivocichove/_PARAMETRY.md); ustájení → [Budovy](Budovy/_PARAMETRY.md) | krmivo, prostor, rozmnožování, produkce, péče |
 | Fond bodů dovedností | trh | nikdo neobsáhne všechno → směna výrobků, nástrojů a služeb |
-| [NPC](NPC/_PARAMETRY.md) potřeby | [Živá bytost](Spolecne/ZivaBytost_PARAMETRY.md); uspokojení ze zásob, sběru/lovu, nákupu, práce | priorita podle situace a peněz; bez peněz spíš sběr než drahý nákup |
+| [NPC](NPC/_PARAMETRY.md) potřeby | [Živá bytost](Spolecne/ZivaBytost_PARAMETRY.md) (0–100) | pořadí: přežití (voda zdarma, levné jídlo) → bezpečí a spánek → práce a obživa → sociální; malý počet NPC |
 | [NPC](NPC/_PARAMETRY.md) `Domov` / `Rodina` | [Budovy](Budovy/_PARAMETRY.md) `.Obyvatele` | žijí v rodinách kolem určitých NPC |
 | [NPC](NPC/_PARAMETRY.md) povolání | [Dovednosti](Postava/Dovednosti_PARAMETRY.md) × [Nářadí](Naradi/_PARAMETRY.md) | stejný vzorec kvality jako u postavy |
 | [NPC](NPC/_PARAMETRY.md) role na trhu | [Obchod](Obchod/_PARAMETRY.md) | nákup, prodej přebytků, služby |
@@ -148,14 +148,14 @@ Jednotlivé `_PARAMETRY.md` vazby rozvádějí.
 |---|---|---|
 | [Suroviny](Suroviny/_PARAMETRY.md) | jen nerostné a anorganické suroviny (kámen, hlína, jíl, písek, rudy, voda, …) | podrobné, první na řadě |
 | [Rostliny](Rostliny/_PARAMETRY.md) | říše rostlin: taxonomie + produkty (dřevo, plody, zrno, vlákna) | podrobné, taxonomie |
-| [Zivocichove](Zivocichove/_PARAMETRY.md) | říše živočichů: taxonomie + chov / lov (ochočení, zdroje, výskyt, …); NPC a nestvůry se sem vážou | taxonomie, příklady druhů |
+| [Zivocichove](Zivocichove/_PARAMETRY.md) | říše živočichů: taxonomie + chov / lov; zjednodušené potřeby zvěře (hlad, žízeň, únava, strach); NPC a nestvůry se sem vážou | taxonomie, příklady druhů |
 | [Prostredi](Prostredi/_PARAMETRY.md) | terén, kamera, světlo, později den a noc, voda ve světě, počasí | kostra |
 | [Postava](Postava/_PARAMETRY.md) | pohyb, inventář, nosnost | kostra |
 | [Naradi](Naradi/_PARAMETRY.md) | nástroje; povinná součást výroby (typ + min. kvalita, strop výsledku) | návrh |
 | [Vybaveni](Vybaveni/_PARAMETRY.md) | oblečení, batoh, nošené předměty mimo zbraně a nářadí | kostra |
 | [Budovy](Budovy/_PARAMETRY.md) | stavby (účel, části a materiál, kapacita, kvalita, obyvatelé, …) | návrh |
 | [NPC](NPC/_PARAMETRY.md) | vesničané (potřeby, rodina, práce, trh, odchod/příchod) a [speciální NPC](NPC/SpecialniNPC_PARAMETRY.md) (služby, obchod, delegace); ne taxonomie | návrh |
-| [Nestvury](Nestvury/_PARAMETRY.md) | herní role hrozby / lovu, ne taxonomie | kostra |
+| [Nestvury](Nestvury/_PARAMETRY.md) | herní role hrozby / lovu (agresivita, teritorium, hlad k vesnici, strach z ohně/světla), ne taxonomie | návrh |
 | [Zbrane](Zbrane/_PARAMETRY.md) | zbraně a vztah k nestvůrám | kostra |
 | [Vyrobky](Vyrobky/_PARAMETRY.md) | zpracované recepty (lektvary, nápoje, …); odemčení dovedností | kostra |
 | [Obchod](Obchod/_PARAMETRY.md) | směna výrobků, nástrojů a služeb; cena z kvality a vzácnosti | kostra |
@@ -167,7 +167,7 @@ Jednotlivé `_PARAMETRY.md` vazby rozvádějí.
 - **Suroviny** se berou z terénu nebo vodního tělesa (později i z povrchových objektů). Nesměšovat s dřevem a vlákny. Analogická nerostná hierarchie je jen návrh, viz Suroviny.
 - **Nářadí** je potřebné k těžbě, sklizni i **výrobě / kraftění**. Recept chce typ a minimální kvalitu; kvalita kusu zastropuje výsledek.
 - **Budovy** mají účel, části s materiálem (suroviny a produkty rostlin), kapacitu osob, kvalitu ze stavitele × nářadí × materiálu, vybavení a obyvatele. Některé dál vyrábějí nebo skladují. Výstavba chce dovednost a nářadí.
-- **Živočichové** jsou taxonomie (stejné dědění jako rostliny) plus herní parametry druhu (typ masa, ochočení, výskyt, zdroje, …), blok [živé bytosti](Spolecne/ZivaBytost_PARAMETRY.md) (povaha dříve jako temperament) a u hospodářských [Chov](Spolecne/Chov_PARAMETRY.md). **NPC** a **nestvůry** jsou role (`Role`) na druhu a blok živé bytosti dědí.
+- **Živočichové** jsou taxonomie (stejné dědění jako rostliny) plus herní parametry druhu (typ masa, ochočení, výskyt, zdroje, …), blok [živé bytosti](Spolecne/ZivaBytost_PARAMETRY.md) (stavy 0–100, povaha dříve jako temperament) a u hospodářských [Chov](Spolecne/Chov_PARAMETRY.md). Zvěř má **zjednodušenou** simulaci potřeb (hledání potravy a vody, útěk, odpočinek, migrace). **NPC** a **nestvůry** jsou role (`Role`) na druhu a blok živé bytosti dědí. Nestvůry navíc: agresivita, teritorium, lov, hlad může hnát k vesnici, strach z ohně / světla.
 - **NPC** jsou běžní vesničané (lehký život: potřeby, rodina u budovy, rozvrh, povolání = dovednosti, role na trhu — ne simulátor vesnice) a [speciální NPC](NPC/SpecialniNPC_PARAMETRY.md), které hráč nalézá nebo získává: ze začátku suplují dovednosti a trochu obchodují, později na ně lze delegovat část chodu vesnice. **Nejsou trvalou součástí vesnice** — za určitých podmínek mohou odejít; protějškem je příchod nových ([příchod a odchod](NPC/_PARAMETRY.md#příchod-a-odchod-t1175)).
 - **Postava** nese inventář a dědí tutéž živou bytost (hlad, povaha, vlohy, …).
 - **Vybavení** se navléká nebo nese v slotech postavy (a později NPC).
