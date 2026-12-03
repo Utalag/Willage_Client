@@ -21,15 +21,13 @@ Zdroj pravdy **pro čtení** je větev **`main`**. Před každou prací:
 2. Ověř, že máš k dispozici aktuální obsah z `main`.
 3. Větev `gpt-navrhy` podle potřeby **rebase nebo merge z `main`**, ať nezaostává. Konflikty mimo tuto složku nesahej (nejsou tvoje).
 
-**Výjimka, dokud to platí:** `docs/Resources` v `main` ještě není (žije na větvi `docs-resources`, čeká na Janovo schválení). Do té doby čti `docs/Resources` z `docs-resources`, jak je uvedeno v konkrétním zadání. Až bude složka v `main`, platí jen `main`.
-
 ### Zápis = `gpt-navrhy`
 
 Všechny commity jdou na `gpt-navrhy`. Žádné GitHub Actions. Malé commity s popisnou zprávou a prefixem **`gpt:`** (např. `gpt: návrh architektury simulace — první verze`).
 
 ## Před každou prací
 
-1. Načti aktuální `main` (a výjimku výše, pokud platí).
+1. Načti aktuální `main`.
 2. Přečti v `docs/Resources` alespoň [README.md](../../Resources/README.md), relevantní `_PARAMETRY.md` a [ZDROJE.md](../../Resources/ZDROJE.md).
 3. Ověř, že oblast **už není vyřešená** nebo rozpracovaná. Nevytvářej **konkurenční dokumentaci** — navazuj na existující soubory, identifikátory a vazby.
 4. Pokud téma už má podsložku, **uprav existující** `NAVRH.md`. Nezakládej druhý souběžný návrh stejného tématu.

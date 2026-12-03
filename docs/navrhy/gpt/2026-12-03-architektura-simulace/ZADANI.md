@@ -7,9 +7,7 @@
 
 ## Kde číst podklady
 
-Zdroj pravdy pro čtení je větev **`main`**. Před prací ji načti a `gpt-navrhy` podle potřeby rebase/merge z `main`.
-
-**Dočasná výjimka:** `docs/Resources` v `main` ještě není. Žije na větvi **`docs-resources`** (stav, ze kterého vznikla i `gpt-navrhy`, typicky commit popisující potřeby zvěře a nestvůr) a čeká na Janovo schválení, než půjde do `main`. **Do té doby čti `docs/Resources` z `docs-resources`**, ne z `main` — v `main` ho neuvidíš. Až bude složka v `main`, výjimka padá a platí jen `main`.
+Zdroj pravdy pro čtení je větev **`main`**. Před prací ji načti a `gpt-navrhy` podle potřeby rebase/merge z `main`. `docs/Resources` čti **jen z `main`**.
 
 Přečti nejméně:
 
