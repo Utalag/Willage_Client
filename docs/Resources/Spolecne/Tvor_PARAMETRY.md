@@ -36,13 +36,15 @@ To je stejné simulační jádro jako ve [fázi 1 katalogu](Moduly_PARAMETRY.md#
 | Kořist | `korist` | Co po tvoru zbude (hrozba / lov). |
 | Povolání | `povolani` | Willageovské povolání. |
 | Dovednosti | `dovednosti` | Dovednosti a fondy po atributech. |
-| Vnímání | `vnimani` | Co tvor v okolí zjistí. |
+| Vnímání | `vnimani` | Vstupy a výstupy, ověření překrytím, podezření. Stejné jádro u všech bytostí, parametry podle druhu. Viz [Všímavost](Vsimavost_PARAMETRY.md). |
 | Výživa | `vyziva` | Výběr a konzumace potravy / vody z herních zdrojů. |
 | Rozvrh | `rozvrh` | Denní nebo sezónní rytmus. |
 | Sociální vazby | `socialni_vazby` | Rodina, stádo, smečka. |
 | Rozmnožování, populace, úroveň detailu, časování, paměť | viz katalog | Fáze 3 a rozšíření; zapojují se podle specifikace a fáze hry. |
 
 Bojovnost / morálka není samostatný modul: je to konfigurace `povaha_rysy` a `rozhodovani`.
+
+**Všímavost (t1248 / t1249):** modul `vnimani` má stejné jádro u zvěře, NPC, lidí i hráče; liší se parametry podle druhu. Rozpis je ve [Všímavosti](Vsimavost_PARAMETRY.md), ne v tomto souboru. Do povinného univerzálního jádra (fáze 1) se tím nepřesouvá — fáze zapojení zůstává 2.
 
 ## 3. Specifikace (profily)
 
@@ -57,7 +59,7 @@ Vychází z už navržených profilů v [Modulech](Moduly_PARAMETRY.md#profily-e
 | Modul | Býložravec | Dravec | Chované zvíře |
 |---|---|---|---|
 | `vyziva` | povinný | povinný | povinný (přes [Chov](Chov_PARAMETRY.md)) |
-| `vnimani` | typicky povinný | typicky povinný | volitelný / zjednodušený |
+| `vnimani` | typicky povinný | typicky povinný | typicky povinný (hrubší parametry) |
 | `socialni_vazby` | volitelný (stádo) | volitelný (smečka) | volitelný |
 | `rozvrh` | volitelný (`Aktivita`) | volitelný | volitelný |
 | `boj` | volitelný | typicky povinný | volitelný (spíš útěk) |
@@ -166,6 +168,7 @@ Vzorce jsou naše, později, bez čísel.
 - → [Rasy](../Postava/Rasy_PARAMETRY.md): definice určuje specifikaci, sadu modulů a rozsahy.
 - → [Atributy](../Postava/Atributy_PARAMETRY.md), [Povolání](../Postava/Povolani_PARAMETRY.md), [Dovednosti](../Postava/Dovednosti_PARAMETRY.md).
 - → [Postava](../Postava/_PARAMETRY.md), [NPC](../NPC/_PARAMETRY.md), [Nestvůry](../Nestvury/_PARAMETRY.md): instance specifikací.
+- → [Všímavost](Vsimavost_PARAMETRY.md): rozpis `vnimani` (vstupy a výstupy, ověření, podezření).
 - → [Principy postavy](../Principy/Postava_PRINCIPY.md): P12–P15.
 
 ## Otevřené otázky
@@ -180,3 +183,4 @@ Vzorce jsou naše, později, bez čísel.
 8. Jaké **typy zranitelnosti** Willage zavede (vlastní seznam)?
 9. Počítá se u zbroje a přirozené ochrany jen jeden strop?
 10. Jak se otevřené `zdravi` slučuje s životy z `uroven_vitalita`?
+11. **Rozhodnuto (t1248 / t1249):** všímavost platí pro všechny bytosti se stejným jádrem. Otevřené: čísla, síla podnětu podle hloubky překrytí (návrh k potvrzení) a zda už v prvním prototypu — viz [Všímavost](Vsimavost_PARAMETRY.md).

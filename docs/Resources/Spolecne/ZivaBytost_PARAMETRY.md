@@ -52,6 +52,7 @@ Pořadí, v jakém bytost potřeby řeší, je u [NPC](../NPC/_PARAMETRY.md) roz
 - → [Výživa](Vyziva_PARAMETRY.md): jídlo mění `Hlad`; voda `Zizen`.
 - → [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Atributy](../Postava/Atributy_PARAMETRY.md): `Vlohy`; `Zrucnost` návrhově z obratnosti.
 - → [Moduly](Moduly_PARAMETRY.md): stavy a rysy čtou a mění zapojené moduly (potřeby, rozhodování, …).
+- → [Všímavost](Vsimavost_PARAMETRY.md): rozpis `vnimani`; stavy a povaha můžou postřeh později ovlivnit.
 - → [Zivocichove](../Zivocichove/_PARAMETRY.md): výchozí povaha a potřeby druhu; ochočení může brát povahu a vlastnosti.
 - → [Postava](../Postava/_PARAMETRY.md), [NPC](../NPC/_PARAMETRY.md), [Nestvury](../Nestvury/_PARAMETRY.md): instance bytosti. U NPC vstupují dlouho neuspokojené potřeby a povaha do [odchodu z vesnice](../NPC/_PARAMETRY.md#příchod-a-odchod-t1175).
 

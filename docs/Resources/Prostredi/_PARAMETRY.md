@@ -38,6 +38,7 @@ Rozhraní `ITeren` má `VyskaV(x, z)` a `JeNaPlose(x, z)`, aby šla rovina pozd�
 | `VykreslovaciVzdalenostM` | float | m | ? | Vzdálenost, po kterou se kreslí objekty. Zmíněná jako další krok po vegetaci. |
 | Den a noc | — | herní čas | ? | Cyklus světla. Počasí je dříve odložené. |
 | Vodní těleso | odkaz | — | — | Zdroj suroviny `voda`; leží ve světě, ne v inventáři. |
+| Vítr | směr a síla | — | — | Korekce rádiusu pachu ve [všímavosti](../Spolecne/Vsimavost_PARAMETRY.md): po směru rádius natahuje, proti větru ho zkracuje. Čísla později. |
 
 ## Vazby
 
@@ -45,6 +46,7 @@ Rozhraní `ITeren` má `VyskaV(x, z)` a `JeNaPlose(x, z)`, aby šla rovina pozd�
 - → [Suroviny](../Suroviny/_PARAMETRY.md): povrch a později buňky terénu jako zdroj kamene, hlíny, jílu, písku, rud; vodní těleso → `voda`.
 - → [Budovy](../Budovy/_PARAMETRY.md): stavba jen na položeném terénu.
 - → [Postava](../Postava/_PARAMETRY.md): pohyb po ploše, později sledování kamerou.
+- → [Všímavost](../Spolecne/Vsimavost_PARAMETRY.md): vítr jako korekce pachu; světlo souvisí s viditelností.
 
 ## Příklad (návrh, ne rozhodnutí)
 
@@ -54,4 +56,4 @@ Rovina 256 × 256 m, `VyskaM = 0`, barva `#569c40`, kamera zoom 200 na střed (1
 
 1. Má vykreslovací vzdálenost záviset na postavě, na kameře, nebo na obojím (viz i otevřené E90 u ostrovního prototypu)?
 2. Má se voda ve světě (potok, studna, hladina) popisovat tady, nebo stačí surovina `voda` a odkaz na studii vody?
-3. Vrátí se počasí do první verze, nebo zůstane odložené?
+3. Vrátí se počasí do první verze, nebo zůstane odložené? Pro [všímavost](../Spolecne/Vsimavost_PARAMETRY.md) stačí zatím jednoduchý vítr (směr a síla), nebo až spolu s širším počasím?
