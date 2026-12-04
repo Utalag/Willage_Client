@@ -1,6 +1,6 @@
 # Společný blok: Všímavost
 
-Stav: **návrh schématu**. Rozhodnutí Jana t1248 / t1249 / t1250 / t1251 / t1252 / t1253 (2026-12-04). Rozpracovává modul `vnimani` z [katalogu modulů](Moduly_PARAMETRY.md); tenhle soubor ho v katalogu neopakuje jako druhý systém. Konkrétní čísla (rádiusy, úhly, procenta, prahy) **doplnit později**.
+Stav: **návrh schématu**. Rozhodnutí Jana t1248–t1257 (2026-12-04). Rozpracovává modul `vnimani` z [katalogu modulů](Moduly_PARAMETRY.md); tenhle soubor ho v katalogu neopakuje jako druhý systém. Konkrétní čísla (rádiusy, úhly, procenta, prahy) **doplnit později**.
 
 Platí pro **všechny živé bytosti** — zvěř, NPC, lidi i hráče — se **stejným jádrem**. Liší se jen **parametry podle druhu** (a hloubka u jedince), ne tím, že by jedna bytost měla jiný mechanismus.
 
@@ -45,7 +45,7 @@ Ověření nastane, když se **výstup jedné bytosti protne s odpovídajícím 
 
 Dokud se příslušné rádiusy (nebo výseč zraku) neprotnou, podnět z toho smyslu nevznikne. Bytost tedy není vševědoucí: záleží na vzdálenosti, směru, činnosti a větru.
 
-**Návrh, čeká na potvrzení:** síla podnětu roste s **hloubkou překrytí** rádiusů — na okraji je slabá, blízko silná. Tímhle zápisem to není schválené pravidlo, jen návrh k potvrzení. Číselný převod překrytí na sílu sem nepatří.
+**Rozhodnuto (t1256):** síla podnětu roste s **hloubkou překrytí** rádiusů — na okraji je slabá, blízko silná. Číselný převod překrytí na sílu se doplní později.
 
 ## Pasivní a aktivní všímavost
 
@@ -90,7 +90,7 @@ Když se vesničan z nějakého důvodu chce **určité osobě vyhnout**, spust�
 
 **Whitelist a blacklist jsou stabilní.** Mění se hlavně **aktivní zájem podle potřeb** (viz níže), ne tyto dva seznamy.
 
-**Návrh, čeká na potvrzení** (tři body, tímhle zápisem nejsou schválené pravidlo):
+**Rozhodnuto (t1256)** (tři body ke seznamům):
 
 1. **Vnímání běží dál u všech.** Seznam určuje jen reakci, ne to, jestli se překrytí vstupů a výstupů vůbec počítá. Whitelist **neplní** ukazatel podezření, nezařazený ho plní **normálně**, blacklist **zrychleně**.
 2. **Dvě vrstvy seznamů.** Výchozí pravidla podle **druhu nebo skupiny** (srna má na whitelistu srny, vesničan vesnici, laň má na blacklistu vlka) a **výjimky pro konkrétní jedince**.
@@ -106,15 +106,15 @@ Když se vesničan z nějakého důvodu chce **určité osobě vyhnout**, spust�
 
 Cíle v seznamu mají **priority**. U lovce v něm může být zároveň laň, prodejce i manželka. Primárně jde na lov, ale když cestou potká manželku nebo prodejce, zastaví se, vyřídí, co potřeboval, a pokračuje dál, **nebo se priority přehodnotí**.
 
-**Návrh, čeká na potvrzení** (tímhle zápisem není schválené pravidlo):
+**Rozhodnuto (t1256):**
 
-1. Priorita cíle se počítá ze **síly potřeby**, **hodnoty cíle** a **vzdálenosti**. Přesný vzorec a váhy až později.
+1. Priorita cíle se počítá ze **síly potřeby**, **hodnoty cíle** a **vzdálenosti**. Přesný vzorec a váhy až později, teď bez čísel.
 2. **Příležitost cestou:** krátká věc se vyřídí, pokud hlavní cíl nespěchá. Rozdělaný hlavní cíl si entita **pamatuje** a vrátí se k němu. Při změně priorit se hlavní cíl **odloží**, nebo **zahodí**.
-3. Co je „krátká věc“ (**časový limit**) zůstává otevřené.
+3. Délka „krátké věci“ je **parametr**; číslo se doplní později.
 
-**Rozhodnuto (t1254 / t1255), mimo první scénu:** stádo nebo smečka je **dočasný stav podle rádiusu** a v určitých případech se bere jako **jedna entita se svou nebezpečností**, která vychází z **lokálních bonusů členů**. Predátor podle ní zvažuje, jestli je skupina bezpečná kořist, nebo riziko, které ho odradí. Rozpis vzniku, zániku a bonusů je u [stádovosti](../Zivocichove/_PARAMETRY.md#stádovost-a-nebezpečnost-skupiny).
+**Rozhodnuto (t1254 / t1255 / t1256):** stádo nebo smečka je **dočasný stav podle rádiusu** a v určitých případech se bere jako **jedna entita se svou nebezpečností**, která vychází z **lokálních bonusů členů**. Predátor podle ní zvažuje, jestli je skupina bezpečná kořist, nebo riziko, které ho odradí. V [první scéně](../Simulace/PROP_SIMULACE_VESNICE.md) je skupinka **3–4 laní**, takže stádovost **patří do prototypu**. Rozpis je u [stádovosti](../Zivocichove/_PARAMETRY.md#stádovost-a-nebezpečnost-skupiny).
 
-**Návrh, čeká na potvrzení:** dva kusy na vzájemném whitelistu jsou v rádiusu soudržnosti **propojené**, skupina je řetěz propojených; predátor porovnává nebezpečnost skupiny se **svou silou** a **ochota riskovat roste s hladem**; to vstupuje do **priority v seznamu zájmu**. Když si jeden člen všimne nebezpečí, **upozorní ostatní ve skupině** (sdílený poplach).
+**Rozhodnuto (t1256):** dva kusy na vzájemném whitelistu jsou v rádiusu soudržnosti **propojené**, skupina je řetěz propojených (souvislá komponenta). Predátor porovnává nebezpečnost skupiny se **svou silou** a **ochota riskovat roste s hladem**; to vstupuje do **priority v seznamu zájmu**. Když si jeden člen všimne nebezpečí, **upozorní ostatní ve skupině** (sdílený poplach). Čísla práhů a dosahu až později.
 
 
 ## Hráčova postava
@@ -133,16 +133,16 @@ Rozsah a začlenění do prototypu jsou v [PROP simulace vesnice](../Simulace/PR
 - → [Činnosti](Moduly_PARAMETRY.md) a [pohyb](Moduly_PARAMETRY.md): plížení, běh a zastavení jako korekce a reakce.
 - → [Prostředí](../Prostredi/_PARAMETRY.md): vítr (směr a síla) jako korekce pachu; světlo souvisí s viditelností.
 - → [PROP simulace vesnice](../Simulace/PROP_SIMULACE_VESNICE.md): všímavost je v prvním prototypu (t1250); tři seznamy (t1250–t1252) a návrhy k potvrzení; [hráčova postava](#hráčova-postava) (t1253).
-- → [Stádovost a nebezpečnost skupiny](../Zivocichove/_PARAMETRY.md#stádovost-a-nebezpečnost-skupiny): dočasná skupina podle rádiusu a nebezpečnost z lokálních bonusů (t1254 / t1255); návrhy k propojení přes whitelist, prioritám zájmu a sdílenému poplachu.
-- → modul `pamet` (katalog, tenká verze v prototypu): **návrh** — vztahové hodnoty můžou posouvat jedince mezi seznamy.
+- → [Stádovost a nebezpečnost skupiny](../Zivocichove/_PARAMETRY.md#stádovost-a-nebezpečnost-skupiny): dočasná skupina podle rádiusu a nebezpečnost z lokálních bonusů; propojení přes whitelist, priority zájmu a sdílený poplach (t1254–t1256, v prototypu u skupinky laní).
+- → modul `pamet` (katalog, tenká verze v prototypu): vztahové hodnoty posouvají jedince mezi seznamy (t1256).
 
 ## Otevřené otázky
 
-1. **Návrh, čeká na potvrzení:** síla podnětu podle hloubky překrytí rádiusů (viz výše).
+1. **Rozhodnuto (t1256):** síla podnětu podle hloubky překrytí rádiusů (viz výše). Číselný převod až později.
 2. Výchozí rádiusy, úhel a dosah zraku, základní procento, bonus aktivního vnímání a prahy podezření — až později, bez čísel teď.
 3. **Rozhodnuto (t1250):** všímavost patří už do [prvního prototypu vesnice](../Simulace/PROP_SIMULACE_VESNICE.md).
 4. Stačí u větru jednoduchý stav prostředí (směr a síla), nebo až spolu s širším počasím?
-5. **Návrh, čeká na potvrzení:** vnímání běží u všech a seznam mění jen reakci a plnění podezření (whitelist neplní, nezařazený normálně, blacklist zrychleně); dvě vrstvy seznamů (druh / skupina a výjimky jedinců); paměť a vztahy posouvají jedince mezi seznamy.
-6. **Návrh, čeká na potvrzení:** priorita v seznamu zájmu ze síly potřeby, hodnoty cíle a vzdálenosti; příležitost cestou a paměť rozdělaného hlavního cíle; časový limit „krátké věci“ je otevřený.
+5. **Rozhodnuto (t1256):** vnímání běží u všech a seznam mění jen reakci a plnění podezření (whitelist neplní, nezařazený normálně, blacklist zrychleně); dvě vrstvy seznamů (druh / skupina a výjimky jedinců); paměť a vztahy posouvají jedince mezi seznamy.
+6. **Rozhodnuto (t1256):** priorita v seznamu zájmu ze síly potřeby, hodnoty cíle a vzdálenosti; příležitost cestou a paměť rozdělaného hlavního cíle; délka „krátké věci“ je parametr bez čísla.
 7. **Rozhodnuto (t1253):** hráčova postava sdílí principy vnímání, ale ne rozhodování; herně nevnímaná entita se hráči nezobrazí (viz [výše](#hráčova-postava)).
-8. **Rozhodnuto (t1254 / t1255), mimo první scénu:** dočasná skupina podle rádiusu; nebezpečnost skupiny vychází z lokálních bonusů členů; predátor podle ní zvažuje kořist proti riziku. **Návrh, čeká na potvrzení:** propojení přes vzájemný whitelist; porovnání se silou a hlad v prioritách seznamu zájmu; sdílený poplach ve skupině. Viz [stádovost](../Zivocichove/_PARAMETRY.md#stádovost-a-nebezpečnost-skupiny).
+8. **Rozhodnuto (t1254 / t1255 / t1256):** dočasná skupina podle rádiusu patří do prototypu (skupinka 3–4 laní); nebezpečnost skupiny vychází z lokálních bonusů členů; predátor podle ní zvažuje kořist proti riziku. Propojení přes vzájemný whitelist (řetěz / souvislá komponenta); porovnání se silou a hlad v prioritách seznamu zájmu; sdílený poplach ve skupině. Viz [stádovost](../Zivocichove/_PARAMETRY.md#stádovost-a-nebezpečnost-skupiny).
