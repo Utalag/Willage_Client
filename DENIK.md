@@ -858,6 +858,13 @@ Godot .NET (nebo GDExtension) a stavba chunků ve vlákně, napojení bloků na 
 - **Komplikace:** jako návrh k potvrzení zůstává propojení přes vzájemný whitelist a rádius soudržnosti (souvislá komponenta), dva rádiusy proti blikání a možnost rozdělení, přepočet zhruba jednou za vteřinu přes mřížku, typ bonusů (odvaha, vnímání, útok nebo obrana) a dřívější návrhy k výpočtu nebezpečnosti, hladu a sdílenému poplachu.
 - **Další krok:** Jan potvrdí nebo upraví návrhy ke vzniku skupiny, rádiusům a přepočtu. Testy zatím neděláme (t1240).
 
+### 🧪 PROP připravený ke schválení: potvrzené návrhy, 10 Hz, lov a skupinka laní (2026-12-04 20:40 · `docs/Resources/Simulace/PROP_SIMULACE_VESNICE.md`, větev `simulace-vesnice`)
+- **Směr:** Jan t1256 potvrdil dosavadní návrhy u všímavosti a stádovosti (síla podnětu podle hloubky překrytí, dvě vrstvy seznamů a posun jedinců pamětí, vnímání u všech, priorita cíle a příležitost cestou, výpočet nebezpečnosti skupiny, hlad, sdílený poplach, řetězové propojení, dva rádiusy a přepočet zhruba jednou za vteřinu). Délka „krátké věci“ zůstává parametrem bez čísla. Potvrdil také pět bodů obecného chování zvěře (potřeby, stavy chování, parametry druhu, archetypy, vztah k lidem). Otázka 1: tik 10 Hz s možností nastavení. Otázka 3 / t1257: zjednodušený lov (plížení, honička, ulovení, nebo útěk); když predátor kořist dostihne, vyhodnotí se jen smrt, nebo útěk živá — podrobný boj až později. První scéna má skupinku 3–4 laní, takže stádovost patří do prototypu.
+- **Zlepšení:** značky „návrh, čeká na potvrzení“ u těchto bodů přepsané na schválené; obecný rámec zvěře zapsaný u živočichů; v PROP uzavřené otázky, upravený rozsah, kritéria, rizika a krok `sim-stadovost`. PROP je připravený ke schválení před kódem.
+- **Komplikace:** čísla (rádiusy, koeficienty, prahy, délka krátké věci) se doplní až při implementaci. U živočichů zůstávají starší otevřené otázky (skupina Role, taxon postavy, dovednost chovu, slovní vs. číselné stupnice, forma prasete, hloubka potřeb podle druhu, výkon velkých stád). U všímavosti je otevřené, zda vítr stačí jako jednoduchý stav prostředí.
+- **Další krok:** Jan schválí PROP, pak první implementační větev `sim-hodiny`. Testy zatím neděláme (t1240).
+
+
 
 
 
