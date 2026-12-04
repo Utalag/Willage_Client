@@ -10,6 +10,8 @@ Rostliny a živočichové se člení **podobně jako v biologii** (druhy, čeled
 
 **Hra je multiplayer od začátku** (Jan t1176).
 
+**Živé bytosti jsou modulární** (Jan 2026-12-03): entita je sada zapojených [modulů](Spolecne/Moduly_PARAMETRY.md) a jejich konfigurace. Stejný modul je pro všechny stejný, liší se hloubkou; entita ukládá jen to, co má. Plánuje se celkový katalog, na začátku málo modulů (jádro: potřeby a stavy, rozhodování podle priorit, pohyb / útěk).
+
 Hráči se mají **specializovat**. Vyšší specializace odemyká **lepší recepty** a vyšší **výtěžnost**.
 
 Výchozí výsledek (kvalita i výtěžnost) je u **všeho** z **poměru** použitých [dovedností](Postava/Dovednosti_PARAMETRY.md) (může jich být víc) a [kvality nářadí](Naradi/_PARAMETRY.md). Volitelně vstupuje i kvalita materiálu. **Herní skóre** je **volitelná minihra**: bez ní platí ten default; úspěch v ní může výsledek **nad default zvednout**. Návrh: bonus nad potenciál, nástroj pořád zastropuje (jak přesně, je otevřené). Vzorec je v [Spolecne/Kvalita_PARAMETRY.md](Spolecne/Kvalita_PARAMETRY.md).
@@ -87,7 +89,7 @@ Parametry rozmístění z `ParametryVegetace` (`MinVzdalenostStromM`, `Keru`, �
 
 U živočichů je analogická značka `Role` (`npc`, `hospodarske`, `lovne`, `hrozba`). Skupiny [NPC](NPC/_PARAMETRY.md) a [Nestvůry](Nestvury/_PARAMETRY.md) popisují herní chování a vážou se na druh v [Živočichové](Zivocichove/_PARAMETRY.md).
 
-### Výživa, pěstování, chov, kvalita, části, živá bytost (sdílené bloky)
+### Výživa, pěstování, chov, kvalita, části, živá bytost, moduly (sdílené bloky)
 
 Jedlé položky používají [Spolecne/Vyziva_PARAMETRY.md](Spolecne/Vyziva_PARAMETRY.md). Kanonická energie je **kJ na 100 g jedlé části**.
 
@@ -101,7 +103,7 @@ Dovednosti (předběžný náhled): [Postava/Dovednosti_PARAMETRY.md](Postava/Do
 
 Části organismu, které odhalí specializace: [Spolecne/Casti_PARAMETRY.md](Spolecne/Casti_PARAMETRY.md). Zpracované recepty: [Vyrobky](Vyrobky/_PARAMETRY.md) (lektvary, nápoje).
 
-**Živá bytost** (postava, NPC, živočich, nestvůra): [Spolecne/ZivaBytost_PARAMETRY.md](Spolecne/ZivaBytost_PARAMETRY.md) — základní stavy a rysy povahy na stupnici **0–100** (hlad, žízeň, únava, stres, štěstí, …), povaha, vlohy, zručnost, statečnost, vlastnosti. Rostliny blok nemají.
+**Živá bytost** (postava, NPC, živočich, nestvůra): [Spolecne/ZivaBytost_PARAMETRY.md](Spolecne/ZivaBytost_PARAMETRY.md) — základní stavy a rysy povahy na stupnici **0–100** (hlad, žízeň, únava, stres, štěstí, …), povaha, vlohy, zručnost, statečnost, vlastnosti. Rostliny blok nemají. Skládání simulace: [Moduly](Spolecne/Moduly_PARAMETRY.md).
 
 Zdroje čísel: [ZDROJE.md](ZDROJE.md).
 
@@ -131,6 +133,7 @@ Vazba je odkaz `Skupina.Id` nebo cesta taxonu (čeleď / rod / druh). Typické s
 | [Kvalita](Spolecne/Kvalita_PARAMETRY.md) / vzácnost | [Obchod](Obchod/_PARAMETRY.md) | cena zboží a služeb |
 | [Atributy](Postava/Atributy_PARAMETRY.md) a úroveň postavy | fond bodů dovedností | 1. úroveň: 5 × atribut; každá sudá: + atribut |
 | [Živá bytost](Spolecne/ZivaBytost_PARAMETRY.md) | [Postava](Postava/_PARAMETRY.md), [NPC](NPC/_PARAMETRY.md), [Živočichové](Zivocichove/_PARAMETRY.md), [Nestvůry](Nestvury/_PARAMETRY.md) | stavy a rysy 0–100, povaha, vlohy, zručnost, statečnost, vlastnosti |
+| [Moduly](Spolecne/Moduly_PARAMETRY.md) | živé entity (kompozice + konfigurace) | jednotná architektura; fáze zapojení; stejný modul, různá hloubka (Jan 2026-12-03) |
 | [Chov](Spolecne/Chov_PARAMETRY.md) | hospodářští [Živočichové](Zivocichove/_PARAMETRY.md); ustájení → [Budovy](Budovy/_PARAMETRY.md) | krmivo, prostor, rozmnožování, produkce, péče |
 | Fond bodů dovedností | trh | nikdo neobsáhne všechno → směna výrobků, nástrojů a služeb |
 | [NPC](NPC/_PARAMETRY.md) potřeby | [Živá bytost](Spolecne/ZivaBytost_PARAMETRY.md) (0–100) | pořadí: přežití (voda zdarma, levné jídlo) → bezpečí a spánek → práce a obživa → sociální; malý počet NPC |

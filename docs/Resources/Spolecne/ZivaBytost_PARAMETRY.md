@@ -6,6 +6,8 @@ Druh může nastavit výchozí hodnoty (typická povaha vlka). Konkrétní bytos
 
 Základní stavy a povahové rysy mají stupnici **0–100** (t1178, [39](../ZDROJE.md)). Platí jako **sdílený základ pro všechny živé bytosti** (postava, NPC, živočich, nestvůra; t1180). Role a druh můžou používat jen podmnožinu (u zvěře typicky hlad, žízeň, únava, strach/stres). Význam krajů (co je 0 a co 100) a prahy „kritický“ **doplnit později** — sem čísla nedávám. Účinky a úplný seznam vlastností taky později.
 
+Jak se z těchto dat skládá simulace, popisují [Moduly živé bytosti](Moduly_PARAMETRY.md): entita je sada zapojených modulů a jejich konfigurace (Jan 2026-12-03). Tento blok je datový základ, ne druhý katalog modulů.
+
 ## Parametry (návrh)
 
 | Parametr | Typ | Jednotka | Rozsah / výchozí | Význam |
@@ -51,6 +53,7 @@ Pořadí, v jakém bytost potřeby řeší, je u [NPC](../NPC/_PARAMETRY.md) roz
 - → [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Atributy](../Postava/Atributy_PARAMETRY.md): `Vlohy`; `Zrucnost` návrhově z obratnosti.
 - → [Zivocichove](../Zivocichove/_PARAMETRY.md): výchozí povaha a potřeby druhu; ochočení může brát povahu a vlastnosti.
 - → [Postava](../Postava/_PARAMETRY.md), [NPC](../NPC/_PARAMETRY.md), [Nestvury](../Nestvury/_PARAMETRY.md): instance bytosti. U NPC vstupují dlouho neuspokojené potřeby a povaha do [odchodu z vesnice](../NPC/_PARAMETRY.md#příchod-a-odchod-t1175).
+- → [Moduly](Moduly_PARAMETRY.md): stavy a rysy čtou a mění zapojené moduly (potřeby, rozhodování, …).
 
 ## Otevřené otázky
 

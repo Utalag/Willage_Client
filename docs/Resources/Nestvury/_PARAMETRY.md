@@ -4,7 +4,7 @@ Stav: **kostra**. V kódu nejsou. Tahle skupina je **herní role** hrozby nebo l
 
 Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výchozí výsledek je z poměru dovedností a nářadí; volitelná minihra ho může zvednout nad default, nástroj zastropuje.
 
-Dědí také blok [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md) (stavy 0–100, zjednodušeně jako u zvěře). Výchozí povahu a potřeby typicky bere z druhu v [Živočichové](../Zivocichove/_PARAMETRY.md); instance (hrozba) je může přepsat (statečnost, vlastnosti, agresivita).
+Dědí také blok [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md) (stavy 0–100, zjednodušeně jako u zvěře). Skládání simulace: stejné [moduly](../Spolecne/Moduly_PARAMETRY.md), konfigurace hrozby (Jan 2026-12-03). Výchozí povahu a potřeby typicky bere z druhu v [Živočichové](../Zivocichove/_PARAMETRY.md); instance (hrozba) je může přepsat (statečnost, vlastnosti, agresivita).
 
 Druh (vlk, …) patří do [Živočichové](../Zivocichove/_PARAMETRY.md) se značkou `Role` = `hrozba` a/nebo `lovne`. Zde zůstávají bojové parametry (životy, kořist), které do čeledi nepatří. Boj je v navrhovaném pořadí obsahu až na konci.
 
@@ -33,6 +33,7 @@ Simulace potřeb u nestvůr je **zjednodušená** a navazuje na zvěř (t1180): 
 - → [Zivocichove](../Zivocichove/_PARAMETRY.md): taxonomický druh; zjednodušené [chování zvěře](../Zivocichove/_PARAMETRY.md#potřeby-a-chování-zjednodušeně-t1180) jako základ.
 - → [Budovy](../Budovy/_PARAMETRY.md): obrana vesnice; hlad může hnát k útoku na osadu.
 - ← [Živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): stavy 0–100 (hlad žene k útoku, strach z ohně / světla), povaha, agresivita, statečnost, vlastnosti.
+- ← [Moduly](../Spolecne/Moduly_PARAMETRY.md): profil nestvůry (jádro + teritorium, lov, hlad k vesnici).
 
 ## Příklad (návrh, ne rozhodnutí)
 
