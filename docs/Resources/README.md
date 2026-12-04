@@ -214,7 +214,7 @@ AI má být jen **volitelná textová vrstva** (replika NPC, později třeba kro
 
 ## Simulace života ve vesnici
 
-Jan t1245: první prototyp jako **headless C# knihovna** bez Godotu (asi 20 vesničanů s potřebami a cílem, dobytek a predátoři). Navazuje na [moduly](Spolecne/Moduly_PARAMETRY.md) a [popis tvora](Spolecne/Tvor_PARAMETRY.md). Návrh rozsahu, hodin, rozhodování z potřeb, paměti a kroků implementace: [Simulace/PROP_SIMULACE_VESNICE.md](Simulace/PROP_SIMULACE_VESNICE.md). Všímavost (včetně whitelistu, blacklistu a seznamu zájmu) patří už do prvního prototypu (t1250–t1252, [Všímavost](Spolecne/Vsimavost_PARAMETRY.md#seznamy)). Stav PROP: **návrh**. Kód zatím není.
+Jan t1245 / t1253: první prototyp jako **headless C# knihovna** bez Godotu. Scéna na **našem terénu** (výstup `Willage.Gen` přes tenké rozhraní nebo adaptér): **2–3 NPC**, **laň**, **zajíc polní** a **vlk**. Dobytek, kur a stádo do prototypu nepatří. Herní den je zrychlený, poměr půjde nastavit. Hráčova postava sdílí vnímání, ale ne rozhodování; herně nevnímaná entita se hráči nezobrazí. Navazuje na [moduly](Spolecne/Moduly_PARAMETRY.md) a [popis tvora](Spolecne/Tvor_PARAMETRY.md). Návrh rozsahu, hodin, rozhodování z potřeb, paměti a kroků implementace: [Simulace/PROP_SIMULACE_VESNICE.md](Simulace/PROP_SIMULACE_VESNICE.md). Všímavost (včetně whitelistu, blacklistu, seznamu zájmu a pravidla pro hráče) patří už do prvního prototypu (t1250–t1253, [Všímavost](Spolecne/Vsimavost_PARAMETRY.md#seznamy), [hráčova postava](Spolecne/Vsimavost_PARAMETRY.md#hráčova-postava)). Stav PROP: **návrh**. Kód zatím není. Otevřené zůstávají otázky 1 (10, nebo 20 Hz) a 3 (zjednodušený lov, nebo jen souběh).
 
 ## Co sem nepatří
 

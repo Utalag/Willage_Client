@@ -6,25 +6,25 @@ Citace `[n]` odkazují na [ZDROJE.md](../ZDROJE.md).
 
 ## Účel
 
-Ověřit, že jde v C# bez Godotu rozběhnout malou vesnici jako **simulační jádro**: vesničané s potřebami a cílem, dobytek a predátoři, rozhodování z potřeb, pevný tik a měřitelný rozpočet. Hra z toho má později číst stav a události; vykreslení sem nepatří.
+Ověřit, že jde v C# bez Godotu rozběhnout malou scénu jako **simulační jádro**: 2–3 NPC s potřebami a cílem, zvěř (laň, zajíc) a vlk, rozhodování z potřeb, pevný tik a měřitelný rozpočet **na našem terénu**. Hra z toho má později číst stav a události; vykreslení sem nepatří.
 
 Navazuje na už zapsaný model tvora (jádro + katalog modulů + specifikace). Nezavádí druhý systém entit.
 
 ## Rozsah prvního prototypu
 
-- **Headless C# knihovna**, oddělená od generování světa (`Willage.Gen`). Návrh umístění: `cs/Willage.Sim` (a později testy vedle). Godot, grafika ani síť v prvním prototypu nejsou.
-- **Scéna:** jedna vesnice, přibližně **20 vesničanů**. Každý má potřeby a **cíl** (např. práce, pecovat o potřebu, jít spát). K tomu **dobytek** a **predátoři**.
-- Druhy jen z už zapsaných příkladů (vesničan; hospodářská zvířata jako tur, ovce, kur; predátor jako vlk; volitelně jelen jako volná zvěř). Nové druhy (třeba liška) se nezavádějí — viz [hodnocení](https://github.com/Utalag/Willage_Client/blob/gpt-navrhy/docs/navrhy/gpt/2026-12-03-architektura-simulace/HODNOCENI.md).
-- **Rozhodování z potřeb** skórováním užitku, rozhodnutí **rozložená v čase**.
-- **Pevný simulační tik 10–20 Hz** a orientační rozpočet **asi 2–4 ms** na tik v průměru.
-- **Prostorová mřížka**; interakce jdou jako **události**.
+- **Headless C# knihovna** `cs/Willage.Sim` (název je návrh; později testy vedle). Godot, grafika ani síť v prvním prototypu nejsou. Na typy `Willage.Gen` **nenavazuje přímo**: terén čte přes **tenké rozhraní nebo adaptér** z výstupu generátoru (t1253), ne jako rozšíření geologie.
+- **Scéna:** uzavřený výřez **na našem terénu**, **2–3 NPC**. Každý má potřeby a **cíl** (např. práce, pečovat o potřebu, jít spát). K tomu **laň**, **zajíc polní** a **vlk**. Dobytek, kur a stádo do prototypu **nepatří** (t1253).
+- Druhy: NPC z existující specifikace humanoida; laň je samice už zapsaného [jelena evropského](../Zivocichove/Strunatci/Savci/Jelenoviti/Jelen/JelenEvropsky/_PARAMETRY.md), ne nový druh; vlk z existujícího profilu; **zajíc polní** je nový stručný profil (t1253). Liška se nezavádí — viz dřívější [hodnocení](https://github.com/Utalag/Willage_Client/blob/gpt-navrhy/docs/navrhy/gpt/2026-12-03-architektura-simulace/HODNOCENI.md).
+- **Rozhodování z potřeb** skórováním užitku, rozhodnutí **rozložená v čase**. U **hráčovy postavy** se rozhodovací část **nepoužije** (t1253): postava se rozhoduje sama, vnímání ale sdílí.
+- **Pevný simulační tik 10–20 Hz** (otázka 1 otevřená; doporučení 10 Hz s možností nastavení) a orientační rozpočet **asi 2–4 ms** na tik v průměru. **Herní den je zrychlený**, poměr půjde nastavit (t1253).
+- **Terén z výstupu generátoru**; mřížka smí zůstat jako index. Interakce jdou jako **události**.
 - **Tenká paměť entit:** důležité interakce a vztahové hodnoty (náklonnost, hněv). Drby a kronika až později.
-- **Všímavost** je v prvním prototypu (**rozhodnuto t1250**): vstupy a výstupy, ověření překrytím, pasivní a aktivní postřeh, ukazatel podezření a **tři seznamy** — whitelist, blacklist a seznam zájmu (t1250 / t1251 / t1252). Viz [Všímavost](../Spolecne/Vsimavost_PARAMETRY.md#seznamy).
-- První scéna je **uzavřený výřez** (mřížka + značky zdrojů, budov, výběhu). Napojení na ostrovní terén a geologii se odkládá; simulace má vůči prostředí jen obecné rozhraní (průchodnost, zdroj, budova), jak už navrhuje [51]. Vítr je korekce pachu ve všímavosti, ne samostatný systém počasí.
+- **Všímavost** je v prvním prototypu (**rozhodnuto t1250**): vstupy a výstupy, ověření překrytím, pasivní a aktivní postřeh, ukazatel podezření a **tři seznamy** — whitelist, blacklist a seznam zájmu (t1250 / t1251 / t1252). Hráč dostává stejné informace, i jen vizuálně: herně nevnímaná entita se mu nezobrazí (t1253). Viz [Všímavost](../Spolecne/Vsimavost_PARAMETRY.md#seznamy) a [hráčova postava](../Spolecne/Vsimavost_PARAMETRY.md#hráčova-postava).
+- První scéna je **uzavřený výřez na terénu z `Willage.Gen`**. Geologické vnitřnosti se do simulace netahají; adaptér poskytne průchodnost, výšku, značky zdrojů a budov, v duchu obecného rozhraní [51]. Vítr je korekce pachu ve všímavosti, ne samostatný systém počasí.
 
-Do prvního prototypu **nepatří:** stopování, hledání a ukrývání, plný boj, úroveň detailu vzdálených populací, textová AI vrstva, příchod a odchod NPC, obchod a ekonomika vesnice, rozmnožování. Místo pro ně se nechá v rozhraní, ale nestaví se. Vnímání, vítr jako korekce pachu a tři seznamy (reakce i zájem) **do prototypu patří** (t1250 / t1251 / t1252).
+Do prvního prototypu **nepatří:** stopování, hledání a ukrývání, plný boj, úroveň detailu vzdálených populací, textová AI vrstva, příchod a odchod NPC, obchod a ekonomika vesnice, rozmnožování, dobytek, kur a stádo. Místo pro pozdější rozšíření se nechá v rozhraní, ale nestaví se. Vnímání, vítr jako korekce pachu a tři seznamy (reakce i zájem) **do prototypu patří** (t1250 / t1251 / t1252).
 
-Počet kolem 20 vesničanů sedí s už zapsaným pravidlem **málo NPC** (t1179): u nich může jít simulace hlouběji, pathfinding je snesitelnější. Cíl 100–200 entit (včetně zvířat) je **orientační strop k měření**, ne rozsah první scény.
+Počet **2–3 NPC** sedí s už zapsaným pravidlem **málo NPC** (t1179): u nich může jít simulace hlouběji, pathfinding je snesitelnější. Cíl 100–200 entit (včetně zvířat) zůstává **orientační strop k měření**, ne rozsah první scény.
 
 ## Co už existuje (rešerše)
 
@@ -40,7 +40,7 @@ Počet kolem 20 vesničanů sedí s už zapsaným pravidlem **málo NPC** (t1179
 
 ### Kód a testy
 
-V `cs/` je dnes **generování světa** (geologie, klima, voda, náhledy), ne život entit. `PrusakSimulace` je scénář průsaku vody, `UdalostiJson` jsou geologické události. V C# ani v prototypu Godotu není entita s potřebami, tik vesnice, utility rozhodování, paměť vztahů ani fronta cest pro tvory. Simulace vesnice se staví **jako nová knihovna**, ne jako rozšíření `Willage.Gen`.
+V `cs/` je dnes **generování světa** (geologie, klima, voda, náhledy), ne život entit. `PrusakSimulace` je scénář průsaku vody, `UdalostiJson` jsou geologické události. V C# ani v prototypu Godotu není entita s potřebami, tik vesnice, utility rozhodování, paměť vztahů ani fronta cest pro tvory. Simulace vesnice se staví **jako nová knihovna**, ne jako rozšíření generátoru. Terén z výstupu `Willage.Gen` čte přes tenké rozhraní nebo adaptér, bez přímé závislosti na typech generátoru (t1253).
 
 ## Návrh
 
@@ -51,34 +51,40 @@ Prototyp **skládá entity z už zapsaných modulů**, jen v první vlně bere �
 | Modul | V prototypu |
 |---|---|
 | `identita`, `potreby`, `povaha_rysy` | ano, datový základ z živé bytosti |
-| `rozhodovani`, `cinnosti`, `pohyb` | ano, jádro chování |
-| `vyziva` | zjednodušeně: jídlo a voda jako značky zdrojů na mřížce, ne plný katalog postupů |
-| `rozvrh`, `socialni_vazby` | zlehka (denní rámec, rodina / stádo); ne minutová simulace |
+| `rozhodovani`, `cinnosti`, `pohyb` | ano, jádro chování; `rozhodovani` se u hráčovy postavy nespouští (t1253) |
+| `vyziva` | zjednodušeně: jídlo a voda jako značky zdrojů na terénu, ne plný katalog postupů |
+| `rozvrh`, `socialni_vazby` | zlehka (denní rámec, rodina / soukmenovci); ne minutová simulace |
 | `pamet` | tenká verze (viz níže), dřív než v katalogové „fázi rozšíření“, protože to Jan požádal (t1228) |
 | `casovani` | jako **infrastruktura knihovny**, ne jako data jedné entity (otázka v katalogu tím zůstává otevřená) |
 | `vnimani` | ano, v prvním prototypu (t1250), včetně tří seznamů (t1250–t1252); viz [Všímavost](../Spolecne/Vsimavost_PARAMETRY.md#seznamy) |
 | `boj`, `uroven_detailu`, `populace`, `rozmnozovani` | rozhraní případně připravit, chování až v pozdějších krocích |
 | `atributy`, `uroven_vitalita`, `presvedceni`, `povolani`, `dovednosti` | u vesničana můžou viset jako data specifikace, ale první prototyp z nich ještě nepočítá kvalitu práce ani vzestup úrovně |
 
-Specifikace se nemění: vesničan je humanoid + povolání / dovednosti; dobytek je profil chovaného zvířete; predátor je zvěř (dravec) s konfigurací teritoria a hladu k vesnici. Hráčova postava se stejným jádrem je otevřená otázka.
+Specifikace se nemění: NPC je humanoid + povolání / dovednosti; laň a zajíc jsou profily zvěře (ne chov); vlk je zvěř (dravec) s konfigurací teritoria a hladu ke kořisti. Hráčova postava sdílí vnímání, ale ne rozhodování (t1253).
 
 ### Hodiny a rozpočet
 
-Simulační čas je oddělený od vykreslování. Knihovna běží v **pevném tiku 10–20 Hz** (přesnou hodnotu zvolí Jan). V jednom tiku se aktualizují stavy, zpracují události, posune pohyb a provede jen **část** rozhodnutí.
+Simulační čas je oddělený od vykreslování. Knihovna běží v **pevném tiku 10–20 Hz** (otázka 1 je otevřená; doporučení, čeká na potvrzení: **10 Hz** s možností nastavení). V jednom tiku se aktualizují stavy, zpracují události, posune pohyb a provede jen **část** rozhodnutí.
 
 Orientační rozpočet je **asi 2–4 ms na tik v průměru** (pravidlo palce z poznámek k AI, ne změřené číslo). Špička jednoho tiku smí občas přelézt, ale nesmí se to stát pravidlem. Cesty se nepočítají všem najednou: jdou **frontou** a opakují se z **mezipaměti**, dokud se cíl nebo překážka nezmění ([51]).
 
-Rozhodování se **střídá**: v jednom tiku se přepočítá jen podmnožina entit (např. kruhovým střídáním nebo podle naléhavosti). Zbytek drží platný záměr. Tím se 20 i později 100–200 entit vejde do rozpočtu, aniž by všechny „myslely“ 10–20krát za sekundu.
+Reálný čas tiku a herní čas dne jsou oddělené. **Rozhodnuto (t1253):** herní den poběží **zrychleně** a **poměr půjde nastavit**.
+
+Rozhodování se **střídá**: v jednom tiku se přepočítá jen podmnožina entit (např. kruhovým střídáním nebo podle naléhavosti). Zbytek drží platný záměr. První scéna je malá (2–3 NPC a zvěř); střídání má nechat prostor i pro pozdější větší počet entit, aniž by všechny „myslely“ v každém tiku.
 
 Úroveň detailu (detailní / běžná / vzdálená) v prvním prototypu **není**. Hodiny a střídání mají nechat prostor, aby šla později přidat.
 
-### Prostorová mřížka a události
+### Terén, prostor a události
 
-Entity, zdroje, budovy a výběh leží na **2D mřížce** (velikost buňky a rozloha scény se zvolí při implementaci, bez předčasných čísel v tomto PROP). Mřížka slouží k sousedství, hledání cíle v okolí a k limitu, koho se týká událost. Není to herní geologie ani ostrovní terén.
+**Rozhodnuto (t1253):** scéna poběží na **našem terénu**, ne na abstraktní mřížce jako na světě. Prototyp se napojí na **výstup generátoru** (`Willage.Gen`).
 
-Interakce se nepíšou jako přímé volání „A změní B“. Vzniká **událost** (někdo se najedl, došel ke zdroji, predátor zahrozil stádu, došlo ke krádeži nebo hádce). Odběratelé (potřeby, paměť, činnosti) na ni reagují v tiku. Událost je zároveň vstup do paměti.
+Čtení terénu jde přes **tenké rozhraní nebo adaptér**, ne přímou závislostí knihovny `Willage.Sim` na typech generátoru. Adaptér (žije vedle simulace) z výstupu generátoru poskytne, co simulace k pohybu a situacím potřebuje: výšku v bodě, průchodnost, případně typ povrchu a značky zdrojů. Vnitřnosti geologie a ostrovního generování se do simulace netahají. Rozhraní se může opřít o myšlenku `ITeren` z [Prostředí](../Prostredi/_PARAMETRY.md), ale `Willage.Sim` na konkrétní třídy `Willage.Gen` neodkazuje.
 
-Pohyb v prototypu stačí jednoduchý: krok k cíli po mřížce, fronta a mezipaměť cest, ustoupení při blokaci. Algoritmus hledání cesty se v tomto zápisu nerozhoduje.
+Mřížka může zůstat jako **index** (sousedství, hledání cíle v okolí, limit, koho se týká událost), položená přes terén. Není to samostatný abstraktní svět.
+
+Interakce se nepíšou jako přímé volání „A změní B“. Vzniká **událost** (někdo se najedl, došel ke zdroji, predátor zahrozil, došlo ke krádeži nebo hádce). Odběratelé (potřeby, paměť, činnosti) na ni reagují v tiku. Událost je zároveň vstup do paměti.
+
+Pohyb v prototypu stačí jednoduchý: krok k cíli po terénu (s oporou indexu), fronta a mezipaměť cest, ustoupení při blokaci. Algoritmus hledání cesty se v tomto zápisu nerozhoduje.
 
 ### Rozhodování z potřeb
 
@@ -88,7 +94,7 @@ Každý kandidát činnosti (jít k vodě, jíst ze spíže, pracovat, spát, ut
 
 Proč tahle volba:
 
-- Stejný modul `rozhodovani` obslouží vesničana, dobytek i predátora; liší se konfigurace a sada kandidátů, ne kód.
+- Stejný modul `rozhodovani` obslouží NPC, zvěř i predátora; liší se konfigurace a sada kandidátů, ne kód. U **hráčovy postavy** se rozhodovací část **nepoužije** (t1253): postava se rozhoduje sama.
 - Potřeby běží vedle sebe (hlad i únava, hlad i přítomnost vlka). Strom podmínek by to brzy rozvětvil.
 - Střídání v čase je přirozené: skóre se nemusí počítat každému v každém tiku.
 - Oddělení `rozhodovani` (záměr) a `cinnosti` (vykonání) už je v katalogu a v hodnocení [51] přijaté jako princip.
@@ -106,23 +112,23 @@ Tenký modul `pamet`, v souladu s t1228 a poznámkami k AI, ne celý balík drb�
 
 Událost založí vzpomínku a posune vztah. Pravidla podle vztahů upraví rozhodování (vyhnout se někomu, přijít na pomoc). Textová vrstva, až přijde, dostane jen výtah: vztah slovy a dvě až tři nejsilnější vzpomínky. Způsob mluvy se zvlášť neukládá.
 
-U zvěře stačí hrubší vztahy (stádo, strach z predátora), ne stejně hluboká paměť jako u vesničana.
+U zvěře stačí hrubší vztahy (soukmenovci, strach z predátora), ne stejně hluboká paměť jako u NPC.
 
 **Návrh, čeká na potvrzení:** náklonnost, hněv a strach můžou posouvat konkrétního jedince mezi [seznamy reakcí](../Spolecne/Vsimavost_PARAMETRY.md#seznamy) (náklonnost na whitelist, hněv nebo strach na blacklist). Výchozí zařazení podle druhu nebo skupiny tím zůstává; mění se jen výjimky.
 
 ### Scéna prototypu
 
-Uzavřený výřez: pár **domů** (domov), značka **zdroje vody**, značka **zásob / práce**, **výběh** dobytka, okolní prostor pro predátora.
+Uzavřený výřez **na terénu z generátoru**: pár **domů** (domov), značka **zdroje vody**, značka **zásob / práce**, okolní prostor pro zvěř a predátora. Výběh a hospodářská zvířata v prototypu **nejsou**.
 
-- Vesničané uspokojují potřeby podle priorit a mají cíl (práce nebo péče o potřebu podle denního rámce).
-- Dobytek se pase / pije / odpočívá ve výběhu, při hrozbě prchá (profil chovu).
-- Predátor se drží okolí, při vysokém hladu se přibližuje ke stádu. Hloubka střetu je otevřená otázka: zjednodušené zahánění a útěk, nebo zatím jen souběh bez útoku. Plný modul `boj` až později.
+- **2–3 NPC** uspokojují potřeby podle priorit a mají cíl (práce nebo péče o potřebu podle denního rámce).
+- **Laň** (jelen evropský) a **zajíc polní** se pasou / pijí / odpočívají, při hrozbě prchají (profil zvěře, ne chov).
+- **Vlk** se drží okolí, při vysokém hladu se přibližuje ke kořisti. Hloubka střetu je otevřená otázka 3. **Doporučení, čeká na potvrzení:** zjednodušený **lov** (plížení, honička, ulovení, nebo útěk), bez plného boje. Plný modul `boj` až později.
 
-Hráč do scény v prvním prototypu nemusí vstupovat. Výstup je deník tiku, počty událostí a měření času.
+**Rozhodnuto (t1253) k hráčově postavě:** má **stejné principy vnímání**, ale **rozhoduje se sama**, takže modul `rozhodovani` se u ní nepoužije. Dostává stejné informace jako bytost ve všímavosti, i kdyby jen vizuálně: entita, kterou postava herně nevnímá (třeba plížící se vlk, kterého si nevšimla), se hráči **nezobrazí**. Rozpis je ve [Všímavosti](../Spolecne/Vsimavost_PARAMETRY.md#hráčova-postava). Hráč do scény v prvním prototypu nemusí vstupovat; pravidlo platí, jakmile v ní postava je (i v headless záznamu jako „neviděné“). Výstup je deník tiku, počty událostí a měření času.
 
 ### Všímavost (vnímání)
 
-Model je **schválený** a **patří do prvního prototypu** (t1248 / t1249 / t1250 / t1251 / t1252). Celý rozpis je ve [Všímavosti](../Spolecne/Vsimavost_PARAMETRY.md), tady jen začlenění do prototypu.
+Model je **schválený** a **patří do prvního prototypu** (t1248 / t1249 / t1250 / t1251 / t1252 / t1253). Celý rozpis je ve [Všímavosti](../Spolecne/Vsimavost_PARAMETRY.md), tady jen začlenění do prototypu.
 
 Každá bytost má výstupy (rádius pachu, rádius zvuku, viditelnost z velikosti, pohybu, světla a krytí) a vstupy (rádius čichu, rádius sluchu, zrak jako výseč — za zády nevidí). Ověření nastane, když se výstup jedné protne s odpovídajícím vstupem druhé. Činnost a vítr výstupy korigují (plížení ztiší a zpomalí, běh zvýší hluk; vítr natahuje pach po směru a zkracuje ho proti větru). Detekce nejde hodem kostkou v tiku, ale **ukazatelem podezření**, který podněty plní a časem klesá (klid → podezření → zjištěno). Pasivní všímavost je základní procento s korekcemi; aktivní dává bonus, ale bytost mezitím nedělá jinou činnost.
 
@@ -142,7 +148,7 @@ Po ověření jádra, každé na vlastní větvi, v tomto duchu:
 - **Volitelná AI textová vrstva** — asynchronně, pravidla rozhodují, model jen mluví; hra bez modelu zůstane hratelná.
 - Rodina a zásoby do hloubky, obchod, příchod a odchod, kvalita práce, plán rozvoje, populace.
 
-Geologie a ostrovní terén se nepřipojují, dokud k tomu nebude důvod. Rozhraní prostředí má zůstat úzké.
+Geologické vnitřnosti a ostrovní generování se do simulace netahají. Terén z výstupu generátoru se čte jen přes tenké rozhraní (t1253). Rozhraní prostředí má zůstat úzké.
 
 ## Měření a kritéria úspěchu
 
@@ -153,7 +159,7 @@ Měří se v headless běhu, bez Godotu. Testy teď nespouštíme; měřicí pro
 - čas tiku: průměr, medián, maximum, podíl tiků nad 4 ms;
 - počet rozhodnutí za tik a spravedlnost střídání (nikdo nesmí dlouho čekat, když má kritickou potřebu);
 - délka fronty cest a využití mezipaměti;
-- průběh potřeb přes herní den (hlad, žízeň, únava) u vzorku vesničanů a zvířat;
+- průběh potřeb přes herní den (hlad, žízeň, únava) u vzorku NPC a zvěře;
 - počet a typ událostí (uspokojení potřeby, hrozba, střet, zápis do paměti);
 - růst paměti (počty vztahů a vzpomínek);
 - všímavost: počty ověření, stav podezření, typ reakce podle seznamu (klid / obezřetnost / ohrožení) a aktivní cíle v seznamu zájmu;
@@ -161,21 +167,22 @@ Měří se v headless běhu, bez Godotu. Testy teď nespouštíme; měřicí pro
 
 **Kritéria úspěchu prvního prototypu** (návrh, potvrdí Jan)
 
-1. Scéna ~20 vesničanů + dobytek + několik predátorů běží headless po celý herní den v průměru **do 2–4 ms** na tik.
-2. Potřeby opravdu řídí chování: při dostupném zdroji se kritický hlad nebo žízeň řeší dřív než zbylá práce.
+1. Scéna **2–3 NPC + laň + zajíc + vlk** na terénu z generátoru běží headless po celý (zrychlený) herní den v průměru **do 2–4 ms** na tik.
+2. Potřeby opravdu řídí chování: při dostupném zdroji se kritický hlad nebo žízeň řeší dřív než zbylá práce. U hráčovy postavy se rozhodovací modul nespouští.
 3. Interakce jdou jako události; důležité z nich zůstanou ve vzpomínkách a posunou vztahy.
-4. Knihovna nemá závislost na Godotu ani na `Willage.Gen`.
+4. Knihovna nemá závislost na Godotu. Na `Willage.Gen` se váže jen přes tenké rozhraní nebo adaptér, ne přímou závislostí na typech generátoru.
 5. Entity odpovídají specifikacím tvora, ne souběžnému modelu.
-6. Seznamy drží klid ve stádu a ve vesnici a zapínají zájem podle potřeb: typičtí soukmenovci se navzájem neplaší, vesničané se neberou jako ohrožení, hladový lovec jde za aktivní kořistí.
+6. Seznamy drží klid u soukmenovců a u NPC a zapínají zájem podle potřeb: typičtí soukmenovci se navzájem neplaší, NPC ve vsi se neberou jako ohrožení, hladový lovec jde za aktivní kořistí. Entita, kterou hráčova postava herně nevnímá, se hráči nezobrazí.
 
 ## Rizika
 
-- **Hledání cest** je známé riziko i při malém počtu NPC, jakmile přibude dobytek a predátoři. Fronta a mezipaměť jsou nutná součást prvního pohybu, ne pozdější optimalizace.
-- **Špičky rozhodnutí**, když se střídání neuhlídá nebo všichni najednou změní cíl (poplach).
-- **Rozsah.** Katalog modulů je širší než první vlna; hrozí dostavět boj nebo ekonomiku dřív, než umí 20 vesničanů žít z potřeb. Všímavost je v prototypu (t1250); počítání překrytí rádiusů může přidat zátěž, je potřeba ho měřit.
+- **Hledání cest na terénu** je náročnější než na prázdné mřížce (sklon, průchodnost z generátoru). Fronta a mezipaměť jsou nutná součást prvního pohybu, ne pozdější optimalizace. Malý počet entit (2–3 NPC a zvěř) riziko snižuje, terén ho zase zvedá.
+- **Vazba na generátor.** Přímá závislost `Willage.Sim` na typech `Willage.Gen` by svázala simulaci s vnitřnostmi generování. Řešení je tenké rozhraní a adaptér; hrozí, že adaptér časem ztoustne, pokud se do něj potáhnou geologické detaily.
+- **Špičky rozhodnutí**, když se střídání neuhlídá nebo všichni najednou změní cíl (poplach, honička).
+- **Rozsah.** Katalog modulů je širší než první vlna; hrozí dostavět boj nebo ekonomiku dřív, než umí malá scéna žít z potřeb. Všímavost je v prototypu (t1250); počítání překrytí rádiusů může přidat zátěž, je potřeba ho měřit.
 - **Váhy užitku** se můžou stát nepřehledným laděním. Začít úzkou sadou činností a zapsanými prioritami NPC.
 - **Dvě pravdy o entitě**, kdyby se stav v knihovně odchýlil od dokumentace tvora. Prototyp má číst stejná jména modulů a stavů.
-- **Časový poměr dne.** Při běhu 1:1 je herní den dlouhý na zkoušky; při velkém zrychlení se tik a „lidské“ činnosti snadno rozjedou. Poměr je otevřená otázka.
+- **Zrychlený den.** Poměr jde nastavit (t1253), ale při velkém zrychlení se tik a „lidské“ činnosti snadno rozjedou; poměr se má ladit podle měření, ne odhadem.
 
 ## Kroky implementace
 
@@ -183,28 +190,28 @@ Každý krok má **vlastní větev** z předchozí (malé commity, do `main` až
 
 | Krok | Návrh větve | Co vznikne |
 |---|---|---|
-| 0 | `simulace-vesnice` | Tento PROP, odkazy, záznam v deníku. **Hotovo v tomto kroku.** |
-| 1 | `sim-hodiny` | Pevný tik, hodiny, měření času tiku. Ještě bez chování. |
+| 0 | `simulace-vesnice` | Tento PROP, odkazy, záznam v deníku. **V dokumentaci probíhá** (rozhodnutí t1248–t1253); kód až po schválení PROP. |
+| 1 | `sim-hodiny` | Pevný tik (frekvence podle otázky 1; doporučení 10 Hz s možností nastavení), hodiny, **zrychlený den s nastavitelným poměrem**, měření času tiku. Ještě bez chování. |
 | 2 | `sim-entity` | Entita jako sada modulů; identita, potřeby 0–100, povaha. |
-| 3 | `sim-prostor` | Mřížka, umístění, jednoduchý pohyb, fronta a mezipaměť cest, sběrnice událostí. |
-| 4 | `sim-rozhodovani` | Skórování užitku, střídání rozhodnutí, oddělení záměru a vykonání. |
-| 5 | `sim-cinnosti` | Základní činnosti: pít, jíst, spát, procházet, zástupná práce. |
-| 6 | `sim-vesnicani` | Scéna ~20 vesničanů s potřebami, cílem a lehkým rozvrhem. |
-| 7 | `sim-dobytek` | Profil chovaného zvířete (existující druhy). |
-| 8 | `sim-predatori` | Predátor a vztah ke stádu; hloubka střetu podle rozhodnutí Jana. |
+| 3 | `sim-teren` | Tenké rozhraní / adaptér na výstup `Willage.Gen` (výška, průchodnost, značky zdrojů). `Willage.Sim` na typy generátoru přímo nenavazuje. |
+| 4 | `sim-prostor` | Umístění a pohyb na terénu, mřížka jako index, fronta a mezipaměť cest, sběrnice událostí. |
+| 5 | `sim-rozhodovani` | Skórování užitku, střídání rozhodnutí, oddělení záměru a vykonání. U hráčovy postavy se modul nespouští. |
+| 6 | `sim-cinnosti` | Základní činnosti: pít, jíst, spát, procházet, zástupná práce; podle otázky 3 případně zjednodušený lov (plížení, honička, ulovení, nebo útěk). |
+| 7 | `sim-npc` | Scéna **2–3 NPC** s potřebami, cílem a lehkým rozvrhem. |
+| 8 | `sim-zver` | Laň (jelen evropský), zajíc polní a vlk; vztah predátora ke kořisti, hloubka podle otázky 3. Dobytek, kur a stádo se nepřidávají. |
 | 9 | `sim-pamet` | Tenká paměť a vztahové hodnoty napojené na události. |
-| 10 | `sim-vsimavost` | Všímavost v prototypu (t1250–t1252): vstupy a výstupy, vítr, podezření, whitelist, blacklist a seznam zájmu s prioritami. Výchozí pravidla druhu / skupiny; vazba paměti a výpočet priority podle toho, zda Jan potvrdí návrhy. |
+| 10 | `sim-vsimavost` | Všímavost v prototypu (t1250–t1253): vstupy a výstupy, vítr, podezření, whitelist, blacklist a seznam zájmu s prioritami; u hráčovy postavy stejné vnímání bez rozhodování a skrytí herně nevnímaných entit. Výchozí pravidla druhu / skupiny; vazba paměti a výpočet priority podle toho, zda Jan potvrdí návrhy. |
 
 Pozdější větve (stopy, ukrývání, hledání, boj, LOD, textová vrstva) až po ověření této řady.
 
 ## Otevřené otázky
 
-1. Má první prototyp běžet na **10, nebo 20 Hz**?
-2. Jaký má být **časový poměr herního dne** (zrychleně, nebo zatím 1:1 s reálným časem)?
-3. Má prototyp obsahovat **zjednodušený střet** predátora se stádem (útěk, zahánění), nebo zatím jen souběh potřeb a pohybu bez útoku?
-4. Má stejné simulační jádro běžet i u **hráčovy postavy**, nebo zatím jen u NPC a zvířat?
-5. Má první scéna zůstat na **samostatné abstraktní mřížce**, nebo se už napojit na stávající terén?
-6. Potvrzuješ sadu druhů z existujících příkladů (**vesničan; tur / ovce / kur; vlk;** případně jelen), bez zavádění nových druhů?
+1. Má první prototyp běžet na **10, nebo 20 Hz**? (*Otevřené. Doporučení, čeká na potvrzení: 10 Hz s možností nastavení.*)
+2. **Rozhodnuto (t1253):** herní den poběží **zrychleně** a **poměr půjde nastavit**.
+3. Má prototyp obsahovat **zjednodušený lov** predátora (plížení, honička, ulovení, nebo útěk), nebo zatím jen souběh potřeb a pohybu bez útoku? (*Otevřené. Doporučení, čeká na potvrzení: zjednodušený lov, bez plného boje. Stádo v prototypu není.*)
+4. **Rozhodnuto (t1253):** hráčova postava má **stejné principy vnímání**, ale **rozhoduje se sama**, takže rozhodovací část se u ní nepoužije. Dostává stejné informace, i kdyby jen vizuálně: entita, kterou postava herně nevnímá, se hráči nezobrazí. Viz [Všímavost](../Spolecne/Vsimavost_PARAMETRY.md#hráčova-postava).
+5. **Rozhodnuto (t1253):** scéna poběží na **našem terénu**, ne na abstraktní mřížce. Prototyp se napojí na výstup `Willage.Gen` přes **tenké rozhraní nebo adaptér**, ne přímou závislostí.
+6. **Rozhodnuto (t1253):** druhy v prototypu jsou **laň** (jelen evropský), **zajíc polní** (nový stručný profil), **vlk** a **2–3 NPC**. Dobytek, kur a stádo do prototypu nepatří.
 7. **Rozhodnuto (t1250 / t1251 / t1252):** všímavost (včetně whitelistu, blacklistu a seznamu zájmu) patří už do prvního prototypu.
 
 ## Výsledky
@@ -214,8 +221,9 @@ Pozdější větve (stopy, ukrývání, hledání, boj, LOD, textová vrstva) a�
 ## Vazby
 
 - → [Moduly](../Spolecne/Moduly_PARAMETRY.md), [Popis tvora](../Spolecne/Tvor_PARAMETRY.md), [Živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md)
-- → [Všímavost](../Spolecne/Vsimavost_PARAMETRY.md#seznamy): vnímání a tři seznamy v prvním prototypu (t1248–t1252)
+- → [Všímavost](../Spolecne/Vsimavost_PARAMETRY.md#seznamy): vnímání a tři seznamy v prvním prototypu (t1248–t1252); [hráčova postava](../Spolecne/Vsimavost_PARAMETRY.md#hráčova-postava) (t1253)
 - → [NPC](../NPC/_PARAMETRY.md), [Nestvůry](../Nestvury/_PARAMETRY.md), [Živočichové](../Zivocichove/_PARAMETRY.md), [Chov](../Spolecne/Chov_PARAMETRY.md)
 - → [Poznámky k AI](../AI/AI_NPC_POZNAMKY.md) (paměť, rozpočet, textová vrstva až později)
-- → [Prostředí](../Prostredi/_PARAMETRY.md), [Budovy](../Budovy/_PARAMETRY.md): v prototypu značky na mřížce; vítr jako korekce pachu
+- → [Prostředí](../Prostredi/_PARAMETRY.md), [Budovy](../Budovy/_PARAMETRY.md): terén z výstupu generátoru přes adaptér; značky zdrojů; vítr jako korekce pachu
+- → [Zajíc polní](../Zivocichove/Strunatci/Savci/Zajicoviti/Zajic/ZajicPolni/_PARAMETRY.md), [Jelen evropský](../Zivocichove/Strunatci/Savci/Jelenoviti/Jelen/JelenEvropsky/_PARAMETRY.md), [Vlk obecný](../Zivocichove/Strunatci/Savci/Psoviti/Vlk/VlkObecny/_PARAMETRY.md)
 - → návrh a hodnocení architektury simulace na větvi `gpt-navrhy` [51]
