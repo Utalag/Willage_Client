@@ -846,6 +846,13 @@ Godot .NET (nebo GDExtension) a stavba chunků ve vlákně, napojení bloků na 
 - **Komplikace:** otevřené zůstávají frekvence tiku a hloubka lovu. Přímá vazba na typy generátoru je riziko, proto jen adaptér.
 - **Další krok:** Jan potvrdí nebo upraví doporučení k otázkám 1 a 3 a zbývající návrhy u všímavosti. Testy zatím neděláme (t1240).
 
+### 🧪 Nebezpečnost skupiny u stádovosti (2026-12-04 20:29 · `docs/Resources/Zivocichove/_PARAMETRY.md`, větev `simulace-vesnice`)
+- **Směr:** Jan t1254: stádo nebo smečka se v určitých případech chová jako jedna entita se svou nebezpečností. Predátor podle ní zvažuje, jestli je skupina bezpečná kořist, nebo už riziko, které ho odradí. Patří to jako parametr ke stádovosti: u vlků a dravců ve smečce nebezpečnost výrazně roste, u ovcí se skoro nemění.
+- **Zlepšení:** zápis u živočichů, poznámka u vlka a ovce, odkazy z všímavosti (seznam zájmu), z modulů, z živé bytosti a z PROP. V PROP je to pozdější rozšíření mimo první scénu (ta má jen jednu laň).
+- **Komplikace:** jako návrh k potvrzení zůstává vzorec (součet nebezpečnosti členů krát koeficient skupiny podle druhu), porovnání se silou predátora a ochota riskovat s hladem napojená na priority seznamu zájmu, a sdílený poplach ve skupině.
+- **Další krok:** Jan potvrdí nebo upraví návrhy ke vzorci, hladu a poplachu. Testy zatím neděláme (t1240).
+
+
 
 ---
 
