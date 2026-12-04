@@ -1,6 +1,6 @@
 # PROP: simulace života ve vesnici
 
-Stav: **připraveno ke schválení před kódem** (otázky a dosavadní návrhy rozhodnuté t1253–t1257). Větev `simulace-vesnice` (z `origin/main` `e5d0d61`). Datum: 2026-12-04. Rozhodnutí začít: Jan t1245. Kód až po schválení tohoto PROP. Testy zatím neděláme (t1240).
+Stav: **schváleno** (Jan t1258). Otázky a návrhy rozhodnuté t1253–t1257. Větev `simulace-vesnice` (z `origin/main` `e5d0d61`). Datum: 2026-12-04. Rozhodnutí začít: Jan t1245. Kód až po schválení tohoto PROP. Testy zatím neděláme (t1240).
 
 Citace `[n]` odkazují na [ZDROJE.md](../ZDROJE.md).
 
@@ -191,7 +191,7 @@ Měří se v headless běhu, bez Godotu. Testy teď nespouštíme; měřicí pro
 
 ## Kroky implementace
 
-Každý krok má **vlastní větev** z předchozí (malé commity, do `main` až po schválení, sloučení přes Willage-backend). Kód začíná až po schválení tohoto PROP.
+Každý krok má **vlastní větev** z předchozí (malé commity, do `main` až po schválení, sloučení přes Willage-backend). Programové jádro, projekty, rozhraní a testy jednotlivých kroků rozepisuje [plán implementace jádra](PLAN_IMPLEMENTACE_JADRA.md).
 
 | Krok | Návrh větve | Co vznikne |
 |---|---|---|
@@ -228,6 +228,7 @@ Všechny otázky tohoto PROP jsou rozhodnuté. PROP je **připravený ke schvál
 
 ## Vazby
 
+- → [Plán implementace jádra](PLAN_IMPLEMENTACE_JADRA.md) (projekty, systémy, kroky a testy; větev `sim-plan`)
 - → [Moduly](../Spolecne/Moduly_PARAMETRY.md), [Popis tvora](../Spolecne/Tvor_PARAMETRY.md), [Živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md)
 - → [Všímavost](../Spolecne/Vsimavost_PARAMETRY.md#seznamy): vnímání a tři seznamy v prvním prototypu (t1248–t1256); [hráčova postava](../Spolecne/Vsimavost_PARAMETRY.md#hráčova-postava) (t1253)
 - → [NPC](../NPC/_PARAMETRY.md), [Nestvůry](../Nestvury/_PARAMETRY.md), [Živočichové](../Zivocichove/_PARAMETRY.md) (obecný rámec chování t1256), [stádovost a nebezpečnost skupiny](../Zivocichove/_PARAMETRY.md#stádovost-a-nebezpečnost-skupiny) (t1254–t1256, v prototypu u skupinky laní), [Chov](../Spolecne/Chov_PARAMETRY.md)
