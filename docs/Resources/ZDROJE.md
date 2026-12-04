@@ -96,3 +96,9 @@ Stejná konvence jako u rostlin: USDA SR Legacy, 1. 4. 2019, **kJ na 100 g** jed
 49. Liquid AI. *LFM2* (kolekce). Hugging Face. https://huggingface.co/collections/LiquidAI/lfm2 — přehled řady LFM2 včetně variant GGUF pro llama.cpp a nasazení ve vLLM.
 50. Liquid AI. *LFM2.5-2.6B*. Hugging Face. https://huggingface.co/LiquidAI/LFM2.5-2.6B — novější řada LFM2.5, model 2.6B pro nasazení na zařízení (llama.cpp, vLLM, ONNX/NPU). Čeština v seznamu jazyků chybí. Licence řady je LFM Open License — u konkrétního checkpointu ověřit před vydáním.
 
+
+## Architektura simulace (návrh a rozhodování)
+
+51. Návrh ChatGPT *architektura simulace živých bytostí*, 2026-12-03, předal Jan (GPT nemůže zapisovat na GitHub). Uloženo beze změny textu: https://github.com/Utalag/Willage_Client/blob/gpt-navrhy/docs/navrhy/gpt/2026-12-03-architektura-simulace/NAVRH.md — podklad pro společný princip profilů, oddělení rozhodování a vykonání, časování, rozhraní vůči prostředí a úrovně detailu. Zúženě zapracováno do [Spolecne/Moduly_PARAMETRY.md](Spolecne/Moduly_PARAMETRY.md). Kompletní balík modulů ani nový ověřovací druh (liška) se nepřevzaly. Hodnocení: https://github.com/Utalag/Willage_Client/blob/gpt-navrhy/docs/navrhy/gpt/2026-12-03-architektura-simulace/HODNOCENI.md
+52. Mark, D. *Behavioral Mathematics for Game AI*. Course Technology, 2009. Inspirace pro rozhodování podle užitku: činnosti se ohodnotí ze stavů a situace, nevybírají se pevným stromem podmínek. Herní text ani vzorce sem nepřebíráme. Užití: [Simulace/PROP_SIMULACE_VESNICE.md](Simulace/PROP_SIMULACE_VESNICE.md).
+53. Dill, K., Mark, D. *Improving AI Decision Modeling Through Utility Theory*. GDC AI Summit, 2010. https://www.gdcvault.com/play/1012747/Improving-AI-Decision-Modeling-Through — stejný směr: skóre užitku místo ostrého ano / ne. Užití: [Simulace/PROP_SIMULACE_VESNICE.md](Simulace/PROP_SIMULACE_VESNICE.md).

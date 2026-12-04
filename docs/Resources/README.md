@@ -198,7 +198,7 @@ Obecné principy tvorby světa, osídlení a hospodářství, inspirované svazk
 - **Nářadí** je potřebné k těžbě, sklizni i **výrobě / kraftění**. Recept chce typ a minimální kvalitu; kvalita kusu zastropuje výsledek.
 - **Budovy** mají účel, části s materiálem (suroviny a produkty rostlin), kapacitu osob, kvalitu ze stavitele × nářadí × materiálu, vybavení a obyvatele. Některé dál vyrábějí nebo skladují. Výstavba chce dovednost a nářadí.
 - **Živočichové** jsou taxonomie (stejné dědění jako rostliny) plus herní parametry druhu (typ masa, ochočení, výskyt, zdroje, …), blok [živé bytosti](Spolecne/ZivaBytost_PARAMETRY.md) (stavy 0–100, povaha dříve jako temperament) a u hospodářských [Chov](Spolecne/Chov_PARAMETRY.md). Zvěř má **zjednodušenou** simulaci potřeb (hledání potravy a vody, útěk, odpočinek, migrace). **NPC** a **nestvůry** jsou role (`Role`) na druhu a blok živé bytosti dědí. Definice rasy / druhu (anatomie, rozsahy atributů) je společná a oddělená od instance — [Rasy](Postava/Rasy_PARAMETRY.md). Nestvůry navíc: agresivita, teritorium, lov, hlad může hnát k vesnici, strach z ohně / světla.
-- **NPC** jsou běžní vesničané (lehký život: potřeby, rodina u budovy, rozvrh, povolání a dovednosti navíc, role na trhu — ne simulátor vesnice) a [speciální NPC](NPC/SpecialniNPC_PARAMETRY.md), které hráč nalézá nebo získává: ze začátku suplují dovednosti a trochu obchodují, později na ně lze delegovat část chodu vesnice. Mohou být i **jiné rasy než člověk**. **Nejsou trvalou součástí vesnice** — za určitých podmínek mohou odejít; protějškem je příchod nových ([příchod a odchod](NPC/_PARAMETRY.md#příchod-a-odchod-t1175)).
+- **NPC** jsou běžní vesničané (potřeby, rodina u budovy, rozvrh, povolání a dovednosti navíc, role na trhu; první prototyp simulace viz [PROP](Simulace/PROP_SIMULACE_VESNICE.md)) a [speciální NPC](NPC/SpecialniNPC_PARAMETRY.md), které hráč nalézá nebo získává: ze začátku suplují dovednosti a trochu obchodují, později na ně lze delegovat část chodu vesnice. Mohou být i **jiné rasy než člověk**. **Nejsou trvalou součástí vesnice** — za určitých podmínek mohou odejít; protějškem je příchod nových ([příchod a odchod](NPC/_PARAMETRY.md#příchod-a-odchod-t1175)).
 - **Postava** nese inventář, odkaz na [rasu](Postava/Rasy_PARAMETRY.md) a dědí tutéž živou bytost (hlad, povaha, vlohy, …). Hratelné jsou i jiné rasy než člověk.
 - **Vybavení** se navléká nebo nese v slotech postavy (a později NPC).
 - **Zbraně** se vážou na druhy se značkou `hrozba` / skupinu Nestvůry (poškození, dosah). Dokud není rozhodnutý rozsah boje, je to jen místo v tabulce.
@@ -209,6 +209,10 @@ Obecné principy tvorby světa, osídlení a hospodářství, inspirované svazk
 ## Dialogy NPC a malé jazykové modely
 
 AI má být jen **volitelná textová vrstva** (replika NPC, později třeba kronika a drby) nad rozhodnutím pravidel v C#. Hra musí fungovat i bez modelu. Poznámky k zásadám a výsledky zkoušky malých modelů na Janově telefonu (2026-12-04) jsou v [AI/AI_NPC_POZNAMKY.md](AI/AI_NPC_POZNAMKY.md).
+
+## Simulace života ve vesnici
+
+Jan t1245: první prototyp jako **headless C# knihovna** bez Godotu (asi 20 vesničanů s potřebami a cílem, dobytek a predátoři). Navazuje na [moduly](Spolecne/Moduly_PARAMETRY.md) a [popis tvora](Spolecne/Tvor_PARAMETRY.md). Návrh rozsahu, hodin, rozhodování z potřeb, paměti a kroků implementace: [Simulace/PROP_SIMULACE_VESNICE.md](Simulace/PROP_SIMULACE_VESNICE.md). Stav: **návrh**, schvaluje Jan. Kód zatím není.
 
 ## Co sem nepatří
 
