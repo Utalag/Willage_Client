@@ -176,6 +176,10 @@ Jednotlivé `_PARAMETRY.md` vazby rozvádějí.
 - **Výrobky** vznikají z receptu (lektvary, nápoje, jídlo, …). Recept odemyká úroveň dovednosti; určená část odemyká lepší navazující recept než neurčitý kus.
 - **Obchod** je směna výrobků, nástrojů, částí i **služeb**. Cena se odvíjí od kvality a vzácnosti. Drží pohromadě specializaci: body do dovedností nestačí na všechno, proto vzniká trh. Účastní se ho i NPC (nákup podle peněz, prodej, služby); speciální NPC mají i vlastní sortiment.
 
+## Dialogy NPC a malé jazykové modely
+
+AI má být jen **volitelná textová vrstva** (replika NPC, později třeba kronika a drby) nad rozhodnutím pravidel v C#. Hra musí fungovat i bez modelu. Poznámky k zásadám a výsledky zkoušky malých modelů na Janově telefonu (2026-12-04) jsou v [AI/AI_NPC_POZNAMKY.md](AI/AI_NPC_POZNAMKY.md).
+
 ## Co sem nepatří
 
 Katalog hornin, výnosy buněk a výrobní jednotky studie těžby zůstávají ve `tezba-studie/` a v `docs/sjednoceni/materialy.csv`. Sem se z nich přebírají jen **identifikátory a názvy** surovin, které mají být herním předmětem. Geologie je teď odložená; kopání v aktuálním konceptu hry není.

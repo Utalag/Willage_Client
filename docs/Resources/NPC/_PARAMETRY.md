@@ -75,6 +75,8 @@ Návrh, může jich použít víc, podle situace, priority a peněz:
 
 Není to povinná součást prvního schématu.
 
+K dialogům, paměti a vztahům jako textové vrstvě viz [poznámky k AI](../AI/AI_NPC_POZNAMKY.md) (zkouška 2026-12-04, t1229–t1240).
+
 ## Domov, rodina a denní rozvrh
 
 Vesničané se pohybují a žijí **v rodinách kolem určitých NPC** (hlava domácnosti je jen pracovní označení, ne rozhodnutí o hierarchii). `Domov` je budova, v níž figurují jako [obyvatelé](../Budovy/_PARAMETRY.md). Rodina může sdílet zásoby a střechu; zda i pokladnu, je otázka.
