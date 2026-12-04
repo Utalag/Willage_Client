@@ -814,6 +814,16 @@ Godot .NET (nebo GDExtension) a stavba chunků ve vlákně, napojení bloků na 
 
 ---
 
+## 8 NPC a dialogy
+
+### 🧪 PROP simulace života ve vesnici (2026-12-04 18:40 · `docs/Resources/Simulace/PROP_SIMULACE_VESNICE.md`, větev `simulace-vesnice`)
+- **Směr:** Jan t1245: vytvořit simulaci života ve vesnici. První prototyp jako headless C# knihovna bez Godotu: asi 20 vesničanů s potřebami a cílem, dobytek a predátoři. Navazuje na existující jádro tvora a katalog modulů; rozhodování z potřeb skórováním užitku, pevný tik 10–20 Hz, prostorová mřížka, interakce jako události, tenká paměť a vztahy.
+- **Zlepšení:** zápis rozsahu, měření, rizik a kroků implementace (každý krok na vlastní větvi). Kód se zatím nepíše.
+- **Komplikace:** v C# zatím není herní simulace entit (jen generování světa). Katalog bere paměť jako rozšíření; v prototypu je navržená tenká verze podle t1228. Několik rozhodnutí je otevřených (frekvence tiku, poměr času, hloubka střetu, jádro u hráče, podoba scény).
+- **Další krok:** Jan schválí PROP a otevřené otázky; pak první implementační větev (hodiny a měření). Testy zatím neděláme (t1240).
+
+---
+
 # B. Zamítnuté směry
 
 ## 1 Prototyp a buildy
@@ -866,6 +876,8 @@ Godot .NET (nebo GDExtension) a stavba chunků ve vlákně, napojení bloků na 
   sousedů. Plný sestup ušetří 85 výběrů z 207 410 a čas se nezlepší. Odhad Gemini (10⁵ → 10⁴) na našich datech neplatí.
 - **E64 prořezání podstromu při opravě I:** ponechat potomka s jinou bezpečnou oporou. Kmenový výkop zmenší jen
   47 393 → 44 822 pásem, protože hodnoty se tam opravdu mění. Kód nechávám (je dokázaně správný), přínos je malý.
+
+## 8 NPC a dialogy
 
 ---
 
@@ -947,3 +959,5 @@ Nevyzkoušené nápady na zrychlení. Stav: 💡 návrh · 🔬 ověřuje se · 
 - 💡 **GEO2 U2: větší paměť sloupců `ZasobnikVrstvySloupce.N` 4 → 32 (2026-11-28, Jan t1051u: odloženo na později · `geo2-profil-prop.md`):** bitově stejné (součet otisků stejný ve zkoušce, ta byla vrácena, necommitnuta). Změřeno: blok (3904, 1344) sloupce 8,15–8,47 → 7,05–7,15 s (−14 %); (1664, 1728) v šumu (−3 až −8 %). Zisk jen tam, kde kontaktní pásmo volá `Hranice` i v q′ (K4: 3,4 volání na sloupec proti 1,0 u GEO1). Pracnost 5 min; paměť +28 sloupců na vlákno.
 - 💡 **GEO2 U3: `Hranice` sloupce q′ bez přesného povrchu (2026-11-28, **nedoporučeno** · `geo2-profil-prop.md`):** stejný princip jako zkrat v `geo2-kontakt-rychle` (`z` pod dolní mezí povrchu). Odhad ~5–8 % času GEO2, pracnost 3–5 h, střední riziko u povrchu. Jan t1051u U1/U2 odložil; U3 se nebere.
 - 💡 **GEO2 U4: limit ×1,5 na blocích se šikmým kontaktem (2026-11-28, Jan t1079u: zatím nechat, místo k optimalizaci · `docs/sjednoceni/reporty/geo2-pomer-prop.md`, větev `geo2-pomer`):** po zrychlení `geo2-pomaly-blok` a `geo2-zbytek` drží ×1,5 na 29 z 33 standardních bloků (medián ×0,67), ale na blocích vybraných podle změřeného kontaktu je nad limitem 9 z 15 (×1,4–2,6), sopka seed 7 (2048, 1920) ~×4; standardní nad limitem seed 7 (2048,1024) ×1,74–1,97, (1856,1024) ×1,55–1,82, (1664,1728) ×1,54–2,02, seed 49 (1664,1728) ×1,63–1,66 (kontakt jen 4 %, příčina neznámá). Příčina: na šikmém kontaktu padá q′ do sousedního sloupce, každé `Pred(q′)` potřebuje nové `GeoVrstvy.Hranice` (~500 tis. volání na blok po 1 m, 45–56 % času); bloky se 100% pokrytím mají 1 volání na sloupec a jsou rychlé (×0,62–0,96). Kandidáti: (a) jednohloubkový dotaz na materiál – změna kontraktu, rozhodne Jan; (b) méně volání `Pred` (sdílet `Hranice` mezi sousedními q′, větší paměť sloupců viz U2). Neimplementováno.
+
+## 8 NPC a dialogy
