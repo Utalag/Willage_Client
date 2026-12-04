@@ -119,7 +119,7 @@ Dovednosti (předběžný náhled): [Postava/Dovednosti_PARAMETRY.md](Postava/Do
 
 **Popis tvora:** [Spolecne/Tvor_PARAMETRY.md](Spolecne/Tvor_PARAMETRY.md) — **univerzální jádro** (má každý tvor), katalog modulů a **specifikace** (zvěř, humanoid, NPC, postava, nestvůra). Postava je humanoid podrobněji a má povolání. Nestvůra = specifikace zvěře nebo humanoida + moduly hrozby. Životaschopnost je obdoba úrovně (**zatím 1 : 1**). Přesvědčení: osa dobro / zlo, **−100 … +100**, pět pojmenovaných pásem; u zvěře výchozí **0**.
 
-**Všímavost** (modul `vnimani`): [Spolecne/Vsimavost_PARAMETRY.md](Spolecne/Vsimavost_PARAMETRY.md) — stejné jádro u všech živých bytostí (zvěř, NPC, lidé i hráč), parametry podle druhu. Vstupy a výstupy, ověření překrytím, pasivní a aktivní postřeh, ukazatel podezření (t1248 / t1249).
+**Všímavost** (modul `vnimani`): [Spolecne/Vsimavost_PARAMETRY.md](Spolecne/Vsimavost_PARAMETRY.md) — stejné jádro u všech živých bytostí (zvěř, NPC, lidé i hráč), parametry podle druhu. Vstupy a výstupy, ověření překrytím, pasivní a aktivní postřeh, ukazatel podezření, seznamy reakcí (t1248 / t1249 / t1250). Patří už do prvního prototypu vesnice.
 
 
 
@@ -214,7 +214,7 @@ AI má být jen **volitelná textová vrstva** (replika NPC, později třeba kro
 
 ## Simulace života ve vesnici
 
-Jan t1245: první prototyp jako **headless C# knihovna** bez Godotu (asi 20 vesničanů s potřebami a cílem, dobytek a predátoři). Navazuje na [moduly](Spolecne/Moduly_PARAMETRY.md) a [popis tvora](Spolecne/Tvor_PARAMETRY.md). Návrh rozsahu, hodin, rozhodování z potřeb, paměti a kroků implementace: [Simulace/PROP_SIMULACE_VESNICE.md](Simulace/PROP_SIMULACE_VESNICE.md). Všímavost je **schválený návrh** (t1248 / t1249, [Všímavost](Spolecne/Vsimavost_PARAMETRY.md)); zda už v prvním prototypu, je otevřené. Stav PROP: **návrh**. Kód zatím není.
+Jan t1245: první prototyp jako **headless C# knihovna** bez Godotu (asi 20 vesničanů s potřebami a cílem, dobytek a predátoři). Navazuje na [moduly](Spolecne/Moduly_PARAMETRY.md) a [popis tvora](Spolecne/Tvor_PARAMETRY.md). Návrh rozsahu, hodin, rozhodování z potřeb, paměti a kroků implementace: [Simulace/PROP_SIMULACE_VESNICE.md](Simulace/PROP_SIMULACE_VESNICE.md). Všímavost (včetně seznamů reakcí) patří už do prvního prototypu (t1250, [Všímavost](Spolecne/Vsimavost_PARAMETRY.md)). Stav PROP: **návrh**. Kód zatím není.
 
 ## Co sem nepatří
 

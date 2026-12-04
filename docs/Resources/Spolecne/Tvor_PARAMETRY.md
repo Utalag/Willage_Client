@@ -44,7 +44,7 @@ To je stejné simulační jádro jako ve [fázi 1 katalogu](Moduly_PARAMETRY.md#
 
 Bojovnost / morálka není samostatný modul: je to konfigurace `povaha_rysy` a `rozhodovani`.
 
-**Všímavost (t1248 / t1249):** modul `vnimani` má stejné jádro u zvěře, NPC, lidí i hráče; liší se parametry podle druhu. Rozpis je ve [Všímavosti](Vsimavost_PARAMETRY.md), ne v tomto souboru. Do povinného univerzálního jádra (fáze 1) se tím nepřesouvá — fáze zapojení zůstává 2.
+**Všímavost (t1248 / t1249 / t1250):** modul `vnimani` má stejné jádro u zvěře, NPC, lidí i hráče; liší se parametry podle druhu. Patří už do prvního prototypu vesnice; entity mají whitelist a blacklist. Rozpis je ve [Všímavosti](Vsimavost_PARAMETRY.md), ne v tomto souboru. Do povinného univerzálního jádra (fáze 1) se tím nepřesouvá — fáze zapojení zůstává 2.
 
 ## 3. Specifikace (profily)
 
@@ -183,4 +183,4 @@ Vzorce jsou naše, později, bez čísel.
 8. Jaké **typy zranitelnosti** Willage zavede (vlastní seznam)?
 9. Počítá se u zbroje a přirozené ochrany jen jeden strop?
 10. Jak se otevřené `zdravi` slučuje s životy z `uroven_vitalita`?
-11. **Rozhodnuto (t1248 / t1249):** všímavost platí pro všechny bytosti se stejným jádrem. Otevřené: čísla, síla podnětu podle hloubky překrytí (návrh k potvrzení) a zda už v prvním prototypu — viz [Všímavost](Vsimavost_PARAMETRY.md).
+11. **Rozhodnuto (t1248 / t1249 / t1250):** všímavost platí pro všechny bytosti se stejným jádrem a patří už do prvního prototypu vesnice; entity mají seznamy reakcí. Otevřené: čísla, síla podnětu podle hloubky překrytí a návrhy k seznamům — viz [Všímavost](Vsimavost_PARAMETRY.md).
