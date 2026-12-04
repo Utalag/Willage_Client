@@ -19,10 +19,10 @@ Navazuje na už zapsaný model tvora (jádro + katalog modulů + specifikace). N
 - **Pevný simulační tik 10–20 Hz** a orientační rozpočet **asi 2–4 ms** na tik v průměru.
 - **Prostorová mřížka**; interakce jdou jako **události**.
 - **Tenká paměť entit:** důležité interakce a vztahové hodnoty (náklonnost, hněv). Drby a kronika až později.
-- **Všímavost** je v prvním prototypu (**rozhodnuto t1250**): vstupy a výstupy, ověření překrytím, pasivní a aktivní postřeh, ukazatel podezření a **seznamy reakcí** (whitelist, blacklist, nezařazený). Viz [Všímavost](../Spolecne/Vsimavost_PARAMETRY.md).
+- **Všímavost** je v prvním prototypu (**rozhodnuto t1250**): vstupy a výstupy, ověření překrytím, pasivní a aktivní postřeh, ukazatel podezření a **tři seznamy** — whitelist, blacklist a seznam zájmu (t1250 / t1251 / t1252). Viz [Všímavost](../Spolecne/Vsimavost_PARAMETRY.md#seznamy).
 - První scéna je **uzavřený výřez** (mřížka + značky zdrojů, budov, výběhu). Napojení na ostrovní terén a geologii se odkládá; simulace má vůči prostředí jen obecné rozhraní (průchodnost, zdroj, budova), jak už navrhuje [51]. Vítr je korekce pachu ve všímavosti, ne samostatný systém počasí.
 
-Do prvního prototypu **nepatří:** stopování, hledání a ukrývání, plný boj, úroveň detailu vzdálených populací, textová AI vrstva, příchod a odchod NPC, obchod a ekonomika vesnice, rozmnožování. Místo pro ně se nechá v rozhraní, ale nestaví se. Vnímání, vítr jako korekce pachu a seznamy reakcí **do prototypu patří** (t1250).
+Do prvního prototypu **nepatří:** stopování, hledání a ukrývání, plný boj, úroveň detailu vzdálených populací, textová AI vrstva, příchod a odchod NPC, obchod a ekonomika vesnice, rozmnožování. Místo pro ně se nechá v rozhraní, ale nestaví se. Vnímání, vítr jako korekce pachu a tři seznamy (reakce i zájem) **do prototypu patří** (t1250 / t1251 / t1252).
 
 Počet kolem 20 vesničanů sedí s už zapsaným pravidlem **málo NPC** (t1179): u nich může jít simulace hlouběji, pathfinding je snesitelnější. Cíl 100–200 entit (včetně zvířat) je **orientační strop k měření**, ne rozsah první scény.
 
@@ -36,7 +36,7 @@ Počet kolem 20 vesničanů sedí s už zapsaným pravidlem **málo NPC** (t1179
 - **Zvěř a nestvůry.** Zjednodušené potřeby podle druhu (t1180). Chovaná zvířata berou uspokojení z [Chovu](../Spolecne/Chov_PARAMETRY.md). Nestvůra není třetí biologie: specifikace zvěře nebo humanoida plus hrozba; hlad může hnát k vesnici, strach z ohně / světla. Zda první verze vůbec má boj, je u nestvůr pořád otevřené.
 - **Návrh GPT k architektuře simulace [51]** a jeho [hodnocení](https://github.com/Utalag/Willage_Client/blob/gpt-navrhy/docs/navrhy/gpt/2026-12-03-architektura-simulace/HODNOCENI.md). Převzato zúženě (společný princip profilů, oddělení rozhodování a vykonání, LOD jako směr, paměť jako rozšíření). Zamítnuto jako jedna věc k zapracování: celý balík ~16 modulů a nový ověřovací druh. Do Resources se z toho už dostal katalog a fáze; tenhle PROP z toho bere hodiny, rozhraní vůči prostředí a pořadí „nejdřív jádro, pak hloubka“, ne kompletní katalog znovu.
 - **Paměť a výkon (poznámky k AI).** Entity si mají pamatovat důležité interakce a pomocné hodnoty vztahů (t1228). Návrh stupnice vztahů −100 … +100; vzpomínky jako krátké záznamy „kdo, co, kdy, jak silně“. Rozložení rozhodnutí, prostorová mřížka a fronta cest; orientační rozpočet 2–4 ms. AI zůstává **volitelná asynchronní textová vrstva**: pravidla rozhodují, model jen mluví. Viz [poznámky k AI](../AI/AI_NPC_POZNAMKY.md).
-- **Všímavost (t1248 / t1249 / t1250).** Schválený model vnímání pro všechny živé bytosti, zapsaný ve [Všímavosti](../Spolecne/Vsimavost_PARAMETRY.md), včetně seznamů reakcí. Patří už do prvního prototypu. Dřív bylo vnímání jen v pozdějších rozšířeních.
+- **Všímavost (t1248 / t1249 / t1250 / t1251 / t1252).** Schválený model vnímání pro všechny živé bytosti, zapsaný ve [Všímavosti](../Spolecne/Vsimavost_PARAMETRY.md), včetně whitelistu, blacklistu a seznamu zájmu. Patří už do prvního prototypu. Dřív bylo vnímání jen v pozdějších rozšířeních.
 
 ### Kód a testy
 
@@ -56,7 +56,7 @@ Prototyp **skládá entity z už zapsaných modulů**, jen v první vlně bere �
 | `rozvrh`, `socialni_vazby` | zlehka (denní rámec, rodina / stádo); ne minutová simulace |
 | `pamet` | tenká verze (viz níže), dřív než v katalogové „fázi rozšíření“, protože to Jan požádal (t1228) |
 | `casovani` | jako **infrastruktura knihovny**, ne jako data jedné entity (otázka v katalogu tím zůstává otevřená) |
-| `vnimani` | ano, v prvním prototypu (t1250), včetně seznamů reakcí; viz [Všímavost](../Spolecne/Vsimavost_PARAMETRY.md) |
+| `vnimani` | ano, v prvním prototypu (t1250), včetně tří seznamů (t1250–t1252); viz [Všímavost](../Spolecne/Vsimavost_PARAMETRY.md#seznamy) |
 | `boj`, `uroven_detailu`, `populace`, `rozmnozovani` | rozhraní případně připravit, chování až v pozdějších krocích |
 | `atributy`, `uroven_vitalita`, `presvedceni`, `povolani`, `dovednosti` | u vesničana můžou viset jako data specifikace, ale první prototyp z nich ještě nepočítá kvalitu práce ani vzestup úrovně |
 
@@ -108,7 +108,7 @@ Událost založí vzpomínku a posune vztah. Pravidla podle vztahů upraví rozh
 
 U zvěře stačí hrubší vztahy (stádo, strach z predátora), ne stejně hluboká paměť jako u vesničana.
 
-**Návrh, čeká na potvrzení:** náklonnost, hněv a strach můžou posouvat konkrétního jedince mezi [seznamy reakcí](../Spolecne/Vsimavost_PARAMETRY.md#seznamy-reakcí) (náklonnost na whitelist, hněv nebo strach na blacklist). Výchozí zařazení podle druhu nebo skupiny tím zůstává; mění se jen výjimky.
+**Návrh, čeká na potvrzení:** náklonnost, hněv a strach můžou posouvat konkrétního jedince mezi [seznamy reakcí](../Spolecne/Vsimavost_PARAMETRY.md#seznamy) (náklonnost na whitelist, hněv nebo strach na blacklist). Výchozí zařazení podle druhu nebo skupiny tím zůstává; mění se jen výjimky.
 
 ### Scéna prototypu
 
@@ -122,13 +122,13 @@ Hráč do scény v prvním prototypu nemusí vstupovat. Výstup je deník tiku, 
 
 ### Všímavost (vnímání)
 
-Model je **schválený** a **patří do prvního prototypu** (t1248 / t1249 / t1250). Celý rozpis je ve [Všímavosti](../Spolecne/Vsimavost_PARAMETRY.md), tady jen začlenění do prototypu.
+Model je **schválený** a **patří do prvního prototypu** (t1248 / t1249 / t1250 / t1251 / t1252). Celý rozpis je ve [Všímavosti](../Spolecne/Vsimavost_PARAMETRY.md), tady jen začlenění do prototypu.
 
 Každá bytost má výstupy (rádius pachu, rádius zvuku, viditelnost z velikosti, pohybu, světla a krytí) a vstupy (rádius čichu, rádius sluchu, zrak jako výseč — za zády nevidí). Ověření nastane, když se výstup jedné protne s odpovídajícím vstupem druhé. Činnost a vítr výstupy korigují (plížení ztiší a zpomalí, běh zvýší hluk; vítr natahuje pach po směru a zkracuje ho proti větru). Detekce nejde hodem kostkou v tiku, ale **ukazatelem podezření**, který podněty plní a časem klesá (klid → podezření → zjištěno). Pasivní všímavost je základní procento s korekcemi; aktivní dává bonus, ale bytost mezitím nedělá jinou činnost.
 
-Každá entita má **whitelist** a **blacklist** (t1250). Na protějšek na whitelistu reaguje klidem a pohodou, na blacklistu ohrožením, na nezařazeného obezřetností. Srny se navzájem neplaší, vesničané se ve vesnici volně pohybují a neberou se jako hrozba ani se zbytečně nevyhledávají. Když se vesničan chce určité osobě vyhnout, spustí se strach, vyhýbání a obezřetnost.
+Každá entita má **tři seznamy** (t1250 / t1251 / t1252). Na protějšek na **whitelistu** reaguje klidem a pohodou, na **blacklistu** ohrožením, na nezařazeného obezřetností. **Seznam zájmu** jsou cíle, které se zapínají podle potřeb: hladový vlk má aktivní kořist a loví, najedený má kořist neaktivní a bere ji jako nezařazeného; whitelist vlka tvoří družka a smečka. Cíle mají **priority** (u lovce třeba laň, prodejce i manželka): primárně jde na lov, cestou může zastavit a vyřídit potkaný cíl, nebo se priority přehodnotí. Whitelist a blacklist jsou **stabilní**; mění se hlavně aktivní zájem podle potřeb. Srny se navzájem neplaší, vesničané se ve vesnici volně pohybují a neberou se jako hrozba ani se zbytečně nevyhledávají. Když se vesničan chce určité osobě vyhnout, spustí se strach, vyhýbání a obezřetnost.
 
-**Návrh, čeká na potvrzení:** síla podnětu roste s hloubkou překrytí rádiusů. Dál (viz [Všímavost](../Spolecne/Vsimavost_PARAMETRY.md#seznamy-reakcí)): vnímání běží u všech a seznam určuje jen reakci (whitelist neplní podezření, nezařazený ho plní normálně, blacklist zrychleně); seznamy mají výchozí pravidla podle druhu nebo skupiny a výjimky pro jedince; paměť a vztahové hodnoty posouvají jedince mezi seznamy (náklonnost na whitelist, hněv nebo strach na blacklist).
+**Návrh, čeká na potvrzení:** síla podnětu roste s hloubkou překrytí rádiusů. Dál (viz [Všímavost](../Spolecne/Vsimavost_PARAMETRY.md#seznamy)): vnímání běží u všech a seznam určuje jen reakci (whitelist neplní podezření, nezařazený ho plní normálně, blacklist zrychleně); seznamy mají výchozí pravidla podle druhu nebo skupiny a výjimky pro jedince; paměť a vztahové hodnoty posouvají jedince mezi seznamy (náklonnost na whitelist, hněv nebo strach na blacklist). Priorita cíle ze síly potřeby, hodnoty cíle a vzdálenosti; příležitost cestou se vyřídí, pokud hlavní cíl nespěchá, rozdělaný hlavní cíl se pamatuje, při změně priorit se odloží nebo zahodí. Časový limit „krátké věci“ je otevřený.
 
 Stopování, hledání a ukrývání na všímavost navážou později; nejsou součástí tohoto schválení.
 
@@ -156,7 +156,7 @@ Měří se v headless běhu, bez Godotu. Testy teď nespouštíme; měřicí pro
 - průběh potřeb přes herní den (hlad, žízeň, únava) u vzorku vesničanů a zvířat;
 - počet a typ událostí (uspokojení potřeby, hrozba, střet, zápis do paměti);
 - růst paměti (počty vztahů a vzpomínek);
-- všímavost: počty ověření, stav podezření a typ reakce podle seznamu (klid / obezřetnost / ohrožení);
+- všímavost: počty ověření, stav podezření, typ reakce podle seznamu (klid / obezřetnost / ohrožení) a aktivní cíle v seznamu zájmu;
 - při stejném semínku stejný průběh (připravenost na pozdější testy, teď se sada nespouští).
 
 **Kritéria úspěchu prvního prototypu** (návrh, potvrdí Jan)
@@ -166,7 +166,7 @@ Měří se v headless běhu, bez Godotu. Testy teď nespouštíme; měřicí pro
 3. Interakce jdou jako události; důležité z nich zůstanou ve vzpomínkách a posunou vztahy.
 4. Knihovna nemá závislost na Godotu ani na `Willage.Gen`.
 5. Entity odpovídají specifikacím tvora, ne souběžnému modelu.
-6. Seznamy reakcí drží klid ve stádu a ve vesnici: typičtí soukmenovci se navzájem neplaší a vesničané se neberou jako ohrožení.
+6. Seznamy drží klid ve stádu a ve vesnici a zapínají zájem podle potřeb: typičtí soukmenovci se navzájem neplaší, vesničané se neberou jako ohrožení, hladový lovec jde za aktivní kořistí.
 
 ## Rizika
 
@@ -193,7 +193,7 @@ Každý krok má **vlastní větev** z předchozí (malé commity, do `main` až
 | 7 | `sim-dobytek` | Profil chovaného zvířete (existující druhy). |
 | 8 | `sim-predatori` | Predátor a vztah ke stádu; hloubka střetu podle rozhodnutí Jana. |
 | 9 | `sim-pamet` | Tenká paměť a vztahové hodnoty napojené na události. |
-| 10 | `sim-vsimavost` | Všímavost v prototypu (t1250): vstupy a výstupy, vítr, podezření, seznamy reakcí. Výchozí pravidla druhu / skupiny; vazba paměti na výjimky jedinců podle toho, zda Jan potvrdí návrh. |
+| 10 | `sim-vsimavost` | Všímavost v prototypu (t1250–t1252): vstupy a výstupy, vítr, podezření, whitelist, blacklist a seznam zájmu s prioritami. Výchozí pravidla druhu / skupiny; vazba paměti a výpočet priority podle toho, zda Jan potvrdí návrhy. |
 
 Pozdější větve (stopy, ukrývání, hledání, boj, LOD, textová vrstva) až po ověření této řady.
 
@@ -205,7 +205,7 @@ Pozdější větve (stopy, ukrývání, hledání, boj, LOD, textová vrstva) a�
 4. Má stejné simulační jádro běžet i u **hráčovy postavy**, nebo zatím jen u NPC a zvířat?
 5. Má první scéna zůstat na **samostatné abstraktní mřížce**, nebo se už napojit na stávající terén?
 6. Potvrzuješ sadu druhů z existujících příkladů (**vesničan; tur / ovce / kur; vlk;** případně jelen), bez zavádění nových druhů?
-7. **Rozhodnuto (t1250):** všímavost (včetně seznamů reakcí) patří už do prvního prototypu.
+7. **Rozhodnuto (t1250 / t1251 / t1252):** všímavost (včetně whitelistu, blacklistu a seznamu zájmu) patří už do prvního prototypu.
 
 ## Výsledky
 
@@ -214,7 +214,7 @@ Pozdější větve (stopy, ukrývání, hledání, boj, LOD, textová vrstva) a�
 ## Vazby
 
 - → [Moduly](../Spolecne/Moduly_PARAMETRY.md), [Popis tvora](../Spolecne/Tvor_PARAMETRY.md), [Živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md)
-- → [Všímavost](../Spolecne/Vsimavost_PARAMETRY.md): vnímání a seznamy reakcí v prvním prototypu (t1248 / t1249 / t1250)
+- → [Všímavost](../Spolecne/Vsimavost_PARAMETRY.md#seznamy): vnímání a tři seznamy v prvním prototypu (t1248–t1252)
 - → [NPC](../NPC/_PARAMETRY.md), [Nestvůry](../Nestvury/_PARAMETRY.md), [Živočichové](../Zivocichove/_PARAMETRY.md), [Chov](../Spolecne/Chov_PARAMETRY.md)
 - → [Poznámky k AI](../AI/AI_NPC_POZNAMKY.md) (paměť, rozpočet, textová vrstva až později)
 - → [Prostředí](../Prostredi/_PARAMETRY.md), [Budovy](../Budovy/_PARAMETRY.md): v prototypu značky na mřížce; vítr jako korekce pachu
