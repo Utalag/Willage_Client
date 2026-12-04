@@ -57,7 +57,7 @@ Fáze říká, **kdy se modul zapojí do hry**, ne že pozdější položky nejs
 | Vnímání | `vnimani` | Co entita v okolí zjistí: sady výstupů (pach, zvuk, viditelnost) a vstupů (čich, sluch, zrak jako výseč); ověření překrytím, ukazatel podezření, whitelist, blacklist a seznam zájmu. Stejné jádro u všech živých bytostí, parametry podle druhu (t1248–t1252). | [Všímavost](Vsimavost_PARAMETRY.md), [Prostredi](../Prostredi/_PARAMETRY.md) (vítr), rostliny, živočichové, budovy | všechny živé bytosti |
 | Výživa | `vyziva` | Výběr a konzumace potravy / vody podle stravy; ne abstraktní jídlo mimo herní zdroje. | [Výživa](Vyziva_PARAMETRY.md), [Chov](Chov_PARAMETRY.md), produkty rostlin, [Suroviny](../Suroviny/_PARAMETRY.md) (`voda`) | všechny s potřebou jídla a pití |
 | Rozvrh | `rozvrh` | Denní (a případně sezónní) rytmus. Není to **plán rozvoje** dovedností (ten patří k `dovednosti` / NPC, P15). | [NPC](../NPC/_PARAMETRY.md) `Rozvrh`; u zvěře `Aktivita` (den/noc) | hlavně NPC; zvěř jen hrubě |
-| Sociální vazby | `socialni_vazby` | Rodina, stádo, smečka, vztahy mezi jedinci. | [NPC](../NPC/_PARAMETRY.md) (`Rodina`, `Domov`), [Zivocichove](../Zivocichove/_PARAMETRY.md) `StadniChovani`, [Budovy](../Budovy/_PARAMETRY.md) `.Obyvatele` | NPC, stádní / smečková zvěř, podle druhu |
+| Sociální vazby | `socialni_vazby` | Rodina, stádo, smečka, vztahy mezi jedinci; u zvěře i [nebezpečnost skupiny](../Zivocichove/_PARAMETRY.md#stádovost-a-nebezpečnost-skupiny) (t1254). | [NPC](../NPC/_PARAMETRY.md) (`Rodina`, `Domov`), [Zivocichove](../Zivocichove/_PARAMETRY.md) `StadniChovani`, [Budovy](../Budovy/_PARAMETRY.md) `.Obyvatele` | NPC, stádní / smečková zvěř, podle druhu |
 
 ### Fáze 3
 

@@ -45,7 +45,7 @@ Pořadí, v jakém bytost potřeby řeší, je u [NPC](../NPC/_PARAMETRY.md) roz
 
 - `Povaha` je totéž, co u druhů dříve stálo jako `Temperament`. U příkladů druhů se sloupec čte jako `Povaha`.
 - `Inteligence` druhu (hrubost `nizsi` / `stredni` / `vysoka`) zůstává u [Živočichů](../Zivocichove/_PARAMETRY.md) jako typická vlastnost **druhu**, ne jako atribut postavy. Atribut `inteligence` u postavy / NPC je jiná věc ([Atributy](../Postava/Atributy_PARAMETRY.md)).
-- `Nebezpecnost` a `StadniChovani` zůstávají u druhu (užití, stádo), nejsou tímto blokem.
+- `Nebezpecnost` a `StadniChovani` zůstávají u druhu (užití, stádo), nejsou tímto blokem. Stádovost nese i [nebezpečnost skupiny](../Zivocichove/_PARAMETRY.md#stádovost-a-nebezpečnost-skupiny) (t1254).
 
 ## Vazby
 

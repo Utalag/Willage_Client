@@ -26,7 +26,7 @@ Parametry rodu a čeledi (`TypMasa` = `skopove`, `DruhStravy` = `bylozravec`).
 | `Temperament` | plašší než tur, drží se stáda (herní návrh) |
 | `Nebezpecnost` | `nizka` (beran v říji opatrněji) |
 | `Inteligence` | `stredni` (herní návrh) |
-| `StadniChovani` | `stadni` (silné stádní chování) |
+| `StadniChovani` | `stadni` (silné stádní chování); nebezpečnost skupiny se **skoro nemění** (t1254, [stádovost](../../../../../_PARAMETRY.md#stádovost-a-nebezpečnost-skupiny)) |
 | `DruhStravy` | `bylozravec`, přežvýkavec (tráva, seno) |
 | `HmotnostKg` | výchozí hodnota EFSA pro ovci **60 kg** (ne plemeno) [33] |
 | `BrezostDny` | řádově 5 měsíců (asi 150 dní) — běžný chovatelský údaj |

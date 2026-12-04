@@ -26,7 +26,7 @@
 | `Temperament` | plachý k člověku, teritoriální, k hospodářským zvířatům hrozba [32] |
 | `Nebezpecnost` | `vysoka` (pro stádo a při střetu; útok na člověka je vzácný — herní hrubost) |
 | `Inteligence` | `vysoka` (smečka, lov; herní návrh) |
-| `StadniChovani` | `smečka` (rodina, v Evropě typicky okolo 5 zvířat) [32] |
+| `StadniChovani` | `smečka` (rodina, v Evropě typicky okolo 5 zvířat) [32]; ve smečce nebezpečnost skupiny **výrazně roste** (t1254, [stádovost](../../../../../_PARAMETRY.md#stádovost-a-nebezpečnost-skupiny)) |
 | `DruhStravy` | `masozravec`, specialista na kopytníky (jelen, srnec, divočák, …), příležitostně jiná kořist [32] |
 | `HmotnostKg` | střední Evropa řádově okolo 30 kg, rozsah široký; v Německu dospělí samci cca 33–43 kg, samice 25–35 kg [32] |
 | `VyskaKohoutkuM` | střední Evropa cca 0,65–0,80 m [32] |
