@@ -1,6 +1,6 @@
 # Společný blok: Všímavost
 
-Stav: **návrh schématu**. Rozhodnutí Jana t1248 / t1249 / t1250 / t1251 / t1252 (2026-12-04). Rozpracovává modul `vnimani` z [katalogu modulů](Moduly_PARAMETRY.md); tenhle soubor ho v katalogu neopakuje jako druhý systém. Konkrétní čísla (rádiusy, úhly, procenta, prahy) **doplnit později**.
+Stav: **návrh schématu**. Rozhodnutí Jana t1248 / t1249 / t1250 / t1251 / t1252 / t1253 (2026-12-04). Rozpracovává modul `vnimani` z [katalogu modulů](Moduly_PARAMETRY.md); tenhle soubor ho v katalogu neopakuje jako druhý systém. Konkrétní čísla (rádiusy, úhly, procenta, prahy) **doplnit později**.
 
 Platí pro **všechny živé bytosti** — zvěř, NPC, lidi i hráče — se **stejným jádrem**. Liší se jen **parametry podle druhu** (a hloubka u jedince), ne tím, že by jedna bytost měla jiný mechanismus.
 
@@ -112,6 +112,15 @@ Cíle v seznamu mají **priority**. U lovce v něm může být zároveň laň, p
 2. **Příležitost cestou:** krátká věc se vyřídí, pokud hlavní cíl nespěchá. Rozdělaný hlavní cíl si entita **pamatuje** a vrátí se k němu. Při změně priorit se hlavní cíl **odloží**, nebo **zahodí**.
 3. Co je „krátká věc“ (**časový limit**) zůstává otevřené.
 
+
+## Hráčova postava
+
+**Rozhodnuto (t1253).** Hráčova postava má **stejné principy vnímání** jako ostatní živé bytosti (stejné jádro, parametry podle druhu a jedince). **Rozhoduje se sama**, takže modul `rozhodovani` se u ní **nepoužije**.
+
+Dostává **stejné informace** jako bytost ve všímavosti, i kdyby jen vizuálně. Entita, kterou postava herně **nevnímá** (třeba plížící se vlk, kterého si nevšimla), se hráči **nezobrazí**. Nejde o úplný přehled scény; obraz hráče drží to, co postava skutečně zjistila.
+
+Rozsah a začlenění do prototypu jsou v [PROP simulace vesnice](../Simulace/PROP_SIMULACE_VESNICE.md).
+
 ## Vazby
 
 - → [Moduly](Moduly_PARAMETRY.md): tento blok je rozpis modulu `vnimani`.
@@ -119,7 +128,7 @@ Cíle v seznamu mají **priority**. U lovce v něm může být zároveň laň, p
 - → [Živá bytost](ZivaBytost_PARAMETRY.md): stavy a povaha můžou všímavost později ovlivnit; není to druhý seznam potřeb.
 - → [Činnosti](Moduly_PARAMETRY.md) a [pohyb](Moduly_PARAMETRY.md): plížení, běh a zastavení jako korekce a reakce.
 - → [Prostředí](../Prostredi/_PARAMETRY.md): vítr (směr a síla) jako korekce pachu; světlo souvisí s viditelností.
-- → [PROP simulace vesnice](../Simulace/PROP_SIMULACE_VESNICE.md): všímavost je v prvním prototypu (t1250); tři seznamy (t1250–t1252) a návrhy k potvrzení.
+- → [PROP simulace vesnice](../Simulace/PROP_SIMULACE_VESNICE.md): všímavost je v prvním prototypu (t1250); tři seznamy (t1250–t1252) a návrhy k potvrzení; [hráčova postava](#hráčova-postava) (t1253).
 - → modul `pamet` (katalog, tenká verze v prototypu): **návrh** — vztahové hodnoty můžou posouvat jedince mezi seznamy.
 
 ## Otevřené otázky
@@ -130,3 +139,4 @@ Cíle v seznamu mají **priority**. U lovce v něm může být zároveň laň, p
 4. Stačí u větru jednoduchý stav prostředí (směr a síla), nebo až spolu s širším počasím?
 5. **Návrh, čeká na potvrzení:** vnímání běží u všech a seznam mění jen reakci a plnění podezření (whitelist neplní, nezařazený normálně, blacklist zrychleně); dvě vrstvy seznamů (druh / skupina a výjimky jedinců); paměť a vztahy posouvají jedince mezi seznamy.
 6. **Návrh, čeká na potvrzení:** priorita v seznamu zájmu ze síly potřeby, hodnoty cíle a vzdálenosti; příležitost cestou a paměť rozdělaného hlavního cíle; časový limit „krátké věci“ je otevřený.
+7. **Rozhodnuto (t1253):** hráčova postava sdílí principy vnímání, ale ne rozhodování; herně nevnímaná entita se hráči nezobrazí (viz [výše](#hráčova-postava)).
