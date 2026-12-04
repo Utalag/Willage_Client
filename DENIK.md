@@ -828,6 +828,12 @@ Godot .NET (nebo GDExtension) a stavba chunků ve vlákně, napojení bloků na 
 - **Komplikace:** síla podnětu podle hloubky překrytí je označená jako návrh čekající na potvrzení. Čísla (rádiusy, úhly, procenta, prahy) nejsou schválená.
 - **Další krok:** Jan potvrdí nebo upraví pravidlo o hloubce překrytí a řekne, zda všímavost patří už do prvního prototypu. Testy zatím neděláme (t1240).
 
+### 🧪 Všímavost v prvním prototypu a seznamy reakcí (2026-12-04 20:08 · `docs/Resources/Spolecne/Vsimavost_PARAMETRY.md`, větev `simulace-vesnice`)
+- **Směr:** Jan t1250: všímavost patří už do prvního prototypu. Každá entita má whitelist a blacklist: na whitelistu klid a pohoda, na blacklistu ohrožení, u nezařazeného obezřetnost. Srny se navzájem neplaší, vesničané se ve vesnici neberou jako hrozba; vyhýbání konkrétní osobě spustí strach, vyhýbání a obezřetnost.
+- **Zlepšení:** otázka 7 v PROP uzavřená; rozsah prototypu a krok `sim-vsimavost` upravené. Seznamy zapsané u všímavosti, s odkazem z paměti.
+- **Komplikace:** jako návrh k potvrzení zůstává síla podnětu podle hloubky překrytí a tři body k seznamům (vnímání běží u všech, dvě vrstvy, posun jedince pamětí a vztahy).
+- **Další krok:** Jan potvrdí nebo upraví návrhy u seznamů a zbývající otevřené otázky PROP. Testy zatím neděláme (t1240).
+
 ---
 
 # B. Zamítnuté směry
