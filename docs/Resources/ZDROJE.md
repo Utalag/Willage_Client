@@ -71,3 +71,13 @@ Stejná konvence jako u rostlin: USDA SR Legacy, 1. 4. 2019, **kJ na 100 g** jed
 ## Herní inspirace (NPC, potřeby)
 
 39. FB příspěvek Daniela Vávry, 27. 11. 2026, screenshoty od Jana, bez URL — veřejný příspěvek o RPG simulaci vesnice. Převzato: stupnice základních stavů a povahových rysů **0–100** a **pořadí priorit** potřeb NPC (akutní přežití, bezpečí a spánek, práce a obživa, sociální a psychické potřeby). Paměť, drby, vztahy, kronika a trávicí smyčka nejsou v jádru schématu; jsou jen jako **možné rozšíření / hlubší simulace** (malý počet NPC ve vesnici).
+
+
+## Malé jazykové modely (dialogy NPC)
+
+40. Prism ML. *Bonsai-1.7B-GGUF-1bit*. Hugging Face. https://huggingface.co/prism-ml/Bonsai-1.7B-gguf — 1bitový model Bonsai 1.7B ve formátu GGUF Q1_0 (v paměti kolem 0,24 GB). Licence Apache 2.0. Formát Q1_0 potřebuje fork llama.cpp od PrismML; podpora v C# přes LLamaSharp není ověřená.
+41. Prism ML. *Announcing 1-bit Bonsai: The First Commercially Viable 1-bit LLMs*. 31. 3. 2026. https://prismml.com/news/bonsai-8b — rodina 1bitových modelů Bonsai (1.7B, 4B, 8B) pod Apache 2.0, určená pro běh na zařízení.
+42. Liquid AI. *LFM2-1.2B-GGUF*. Hugging Face. https://huggingface.co/LiquidAI/LFM2-1.2B-GGUF — GGUF váhy hybridního modelu LFM2 1.2B pro llama.cpp a nasazení na zařízení.
+43. Liquid AI. *LFM2-350M*. Hugging Face. https://huggingface.co/LiquidAI/LFM2-350M — menší model řady LFM2 (350M až 2.6B). Licence LFM Open License v1.0; před komerčním vydáním je nutné podmínky přečíst. Výrobce u řady uvádí zhruba dvojnásobnou rychlost zpracování promptu i generování na CPU proti Qwen3. Čeština mezi uvedenými jazyky není.
+44. Liquid AI. *LFM2* (kolekce). Hugging Face. https://huggingface.co/collections/LiquidAI/lfm2 — přehled řady LFM2 včetně variant GGUF pro llama.cpp a nasazení ve vLLM.
+45. Liquid AI. *LFM2.5-2.6B*. Hugging Face. https://huggingface.co/LiquidAI/LFM2.5-2.6B — novější řada LFM2.5, model 2.6B pro nasazení na zařízení (llama.cpp, vLLM, ONNX/NPU). Čeština v seznamu jazyků chybí. Licence řady je LFM Open License — u konkrétního checkpointu ověřit před vydáním.
