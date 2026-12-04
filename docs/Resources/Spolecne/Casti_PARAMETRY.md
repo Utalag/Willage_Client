@@ -25,11 +25,13 @@ Bez příslušné dovednosti část ve světě „fyzicky je“, ale neotevře s
 | `Kvalita` | viz [Kvalita](Kvalita_PARAMETRY.md) | — | vzorec | Kvalita získané části: default z dovednost × nářadí (a organismu); volitelná minihra může zvednout nad default, nástroj zastropuje. |
 | `Vyziva` | odkaz | — | volitelné | Pokud je část jedlá, stejný blok výživy (kJ / 100 g). |
 
-`Casti` patří **druhu** (dědí se po taxonomii, druh může seznam doplnit). Konkrétní látky u příkladů zatím nevyplňujeme, jen schéma.
+`Casti` patří **druhu** (dědí se po taxonomii, druh může seznam doplnit). U hratelných ras a nestvůr je seznam částí (a počty, například nohou) součástí **definice** rasy / druhu — viz [Rasy](../Postava/Rasy_PARAMETRY.md). Pravidla odhalení, výtěžnosti a receptů zůstávají tady. Konkrétní látky u příkladů zatím nevyplňujeme, jen schéma.
 
 ## Vazby
 
 - ← [Rostliny](../Rostliny/_PARAMETRY.md), [Živočichové](../Zivocichove/_PARAMETRY.md): seznam na druhu.
+- ← [Rasy](../Postava/Rasy_PARAMETRY.md): anatomie definice rasy / druhu (které části, kolik jich je).
+- ← [Moduly](Moduly_PARAMETRY.md) (`anatomie`), [Popis tvora](Tvor_PARAMETRY.md): části jsou data anatomického modulu.
 - ← [Dovednosti](../Postava/Dovednosti_PARAMETRY.md): odhalení a zisk (např. `alchymie`).
 - → [Vyrobky](../Vyrobky/_PARAMETRY.md): ingredience receptů (lektvary, nápoje, …).
 - → [Kvalita](Kvalita_PARAMETRY.md), [Výživa](Vyziva_PARAMETRY.md): vlastnosti části.

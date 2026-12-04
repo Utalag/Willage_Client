@@ -2,7 +2,7 @@
 
 Stav: **návrh schématu**. Obecné, detaily doplnit později. **Víc parametrů, než se nakonec ve hře použije, je záměr.** V kódu vesničané ještě nejsou.
 
-NPC **není taxon**. Taxonomický druh (člověk) patří do [Živočichové](../Zivocichove/_PARAMETRY.md); zde je herní role (`Role = npc`), život, práce a vztah k hráči.
+NPC **není taxon**. Taxonomický druh patří do [Živočichové](../Zivocichove/_PARAMETRY.md); herní **definice rasy / druhu** je v [Rasy](../Postava/Rasy_PARAMETRY.md). Popisuje se **stejnými moduly** jako postava (humanoidní skladba, [Popis tvora](../Spolecne/Tvor_PARAMETRY.md), [Moduly](../Spolecne/Moduly_PARAMETRY.md)), typicky s víc moduly než jednoduchá hrozba, včetně povolání a obvykle přesvědčení; neochočuje se. Zde je herní role (`Role = npc`), život, práce a vztah k hráči. Vesničan může být i **jiné rasy než člověk**.
 
 Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výchozí výsledek práce je z poměru dovedností a nářadí; volitelná minihra ho může zvednout nad default, nástroj zastropuje.
 
@@ -26,12 +26,17 @@ Dva okruhy:
 | `Id` | string | — | snake_case | Konkrétní vesničan nebo typ. |
 | `Nazev` | string | — | — | Jméno nebo typ. |
 | `TypNpc` | enum | — | `vesnican`, `specialni` | Běžný obyvatel, nebo [speciální NPC](SpecialniNPC_PARAMETRY.md). |
-| `Druh` | vazba | — | člověk v [Živočichové](../Zivocichove/_PARAMETRY.md) | Taxon, ke kterému se role váže. |
+| `Rasa` | vazba | — | viz [Rasy](../Postava/Rasy_PARAMETRY.md) | Definice rasy / druhu (ne jen člověk). Instance je tenhle vesničan, ne ta definice. |
+| `Druh` | vazba? | — | volitelně taxon v [Živočichové](../Zivocichove/_PARAMETRY.md) | Taxon, pokud dává smysl; typicky přes definici rasy. |
 | Potřeby | viz [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md) | 0–100 | hlad, žízeň, únava, stres, štěstí (volitelně frustrace, stud) | Základní stavy; stupnice ve sdíleném bloku [39](../ZDROJE.md). |
 | `PrioritaPotreb` | pořadí skupin | — | viz níže (t1178) | Čemu dá přednost, když se potřeby bijí. |
 | `ZpusobyUspokojeni` | seznam | — | zásoby, sběr/lov, nákup, práce | Jak potřebu řeší — viz níže. |
-| `Povolani` | vazba / text | — | — | Povolání = [dovednosti](../Postava/Dovednosti_PARAMETRY.md), které ovládá (specializace). |
-| `Dovednosti` | seznam | — | úroveň z bodů / typ povolání | Stejný model jako u postavy; detaily fondu u NPC doplnit později. |
+| `Povolani` | vazba / seznam | — | [Povolání](../Postava/Povolani_PARAMETRY.md) | Willageovské povolání (ne kopie z DrD). Úroveň NPC otevírá učení některých povolání, stejně jako u postavy. |
+| `Presvedceni` | int / pásmo | — | **−100 … +100** | Modul přesvědčení (osa dobro / zlo, pět pásem). Hranice **prozatím schválené** (t1216). Viz [Popis tvora](../Spolecne/Tvor_PARAMETRY.md#přesvědčení). |
+| Atributy | viz [Atributy](../Postava/Atributy_PARAMETRY.md) | — | právě pět; stupeň + bonus | Stejné složení jako u postavy. Ostatní hodnoty se dopočítávají z atributů a tabulek. |
+| `Dovednosti` | seznam | — | úroveň z bodů příslušného atributu | Doplňkově nad rámec povolání. Stejný princip fondů jako u [postavy](../Postava/Atributy_PARAMETRY.md) (dočasné pravidlo, 3. 12. 2026). |
+| `Uroven` | int? | — | od 1 | Úroveň NPC (obdoba `UrovenPostavy`). **Zatím 1 : 1** s životaschopností. Získává se **zkušenostmi za všemožné činnosti** (nejen boj). Při vzestupu se fond přepočítá **stejným pravidlem** jako u postavy a body se rozdělují podle `PlanRozvoje` (P15). Vstup do fondů a k povoláním. |
+| `PlanRozvoje` | profil / plán | — | definovaný plán + **zaměření** | Při vzestupu se body z **téhož fondu** (stejné pravidlo jako u postavy) rozdělují podle tohoto plánu, ne denním `Rozvrh`. Hráč plán ovlivní jen volbou **zaměření**, ne konkrétními body; plán pak body podle zaměření rozdělí. Seznam zaměření a přesné pravidlo rozdělení později. |
 | `Naradi` | vazba | — | typ + kvalita | Čím pracuje; stropuje výsledek. |
 | `Penize` | číslo? | měna? | — | Hotovost. Jednotka měny je otázka u [Obchodu](../Obchod/_PARAMETRY.md). |
 | `Majetek` / `Zasoby` | seznam / vazba | — | jídlo, suroviny, nástroje | Vlastní zásoby a věci, případně podíl rodiny. |
@@ -81,11 +86,11 @@ Vesničané se pohybují a žijí **v rodinách kolem určitých NPC** (hlava do
 
 `Rozvrh` je lehký denní rámec (ráno práce nebo pecovat o potřebu, jídlo, trh, spánek) — ne minutová simulace. Má svět udělat čitelným, ne ho mikromanageovat.
 
-## Povolání a role na trhu
+## Povolání, dovednosti a role na trhu
 
-**Povolání = dovednosti.** Vesničan má (typicky úzkou) specializaci stejně jako postava: řemeslo, sběr, chov, stavba, … Výsledek práce řídí stejný vzorec dovednost × nářadí, strop nástroje platí. Tím vzniká smysl trhu: kdo něco neumí, koupí výrobek nebo službu.
+NPC stojí na **podobném principu** jako [postava](../Postava/_PARAMETRY.md) (Jan, 3. 12. 2026; [principy](../Principy/Postava_PRINCIPY.md#p5--npc-stojí-na-stejném-principu)). Odkazuje na [definici rasy](../Postava/Rasy_PARAMETRY.md) (i jinou než člověk), má pět atributů (stupeň + bonus), úroveň, smí se učit některá [povolání](../Postava/Povolani_PARAMETRY.md) (willageovská, ne kopie z DrD) a **dovednosti navíc**, z fondů po atributech. Specializace je typicky úzká. Výsledek práce řídí stejný vzorec dovednost × nářadí, strop nástroje platí. Bez dovednosti činnost jde hůř, ne je nemožná. Tím vzniká smysl trhu: kdo něco neumí, koupí výrobek nebo službu.
 
-**Vzdělávání vesničanů** (t1174): základní NPC se musí dovzdělávat, nestačí jednou nastavené povolání. Hráč je může **učit sám**, nebo je **poslat do učení** k jinému hráči či k NPC — za **úplatu nebo směnu** ([Obchod](../Obchod/_PARAMETRY.md)). Strop učitele − 5 platí. Po dobu učení jinde je vesničan typicky **nepřítomný** (nedělá práci doma, nespí ve svém `Domov`). To není totéž co odchod z vesnice — viz níže. Detaily nepřítomnosti při učení jsou otevřené.
+**Vzdělávání vesničanů** (t1174): základní NPC se musí dovzdělávat, nestačí jednou nastavené povolání. Pravidlo učení se nemění — viz [Učení](../Postava/Dovednosti_PARAMETRY.md#učení): hráč je může **učit sám**, nebo je **poslat do učení** k jinému hráči či NPC za **úplatu nebo směnu**. Strop učitele − 5 platí. Po dobu učení jinde je vesničan typicky **nepřítomný** (nedělá práci doma, nespí ve svém `Domov`). To není totéž co odchod z vesnice — viz níže. Detaily nepřítomnosti při učení jsou otevřené.
 
 Na trhu může prodávat přebytky, kupovat, co mu chybí, nebo nabízet práci. Vazba na [Obchod](../Obchod/_PARAMETRY.md).
 
@@ -122,13 +127,16 @@ Protějšek: vesnice může **přijímat nové** NPC. Jak přesně přicházejí
 
 ## Vazby
 
+- ← [Moduly](../Spolecne/Moduly_PARAMETRY.md): profil vesničana / speciálního NPC (humanoidní skladba).
+- ← [Popis tvora](../Spolecne/Tvor_PARAMETRY.md): stejné schéma jako postava, typicky včetně povolání a přesvědčení; modul ochočení se nepřipojuje.
+- ← [Rasy](../Postava/Rasy_PARAMETRY.md): definice rasy / druhu (anatomie, rozsahy, sada komponent); NPC je instance, může být i jiné rasy než člověk.
 - ← [Živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): stavy 0–100, rysy povahy, vlohy, zručnost, statečnost, vlastnosti; dlouho neuspokojené potřeby a povaha vstupují do odchodu.
 - ← [Moduly](../Spolecne/Moduly_PARAMETRY.md): profil vesničana / speciálního NPC (jádro + hlubší konfigurace, paměť jako rozšíření).
 - → [Budovy](../Budovy/_PARAMETRY.md): `Domov` a pracoviště (obyvatelé); při odchodu z `Obyvatele` zmizí.
 - → [Rodina](#domov-rodina-a-denní-rozvrh): skupina vesničanů kolem určitých NPC.
 - ← [Rostliny](../Rostliny/_PARAMETRY.md) / [produkty](../Rostliny/Produkty/_PARAMETRY.md), [Zivocichove](../Zivocichove/_PARAMETRY.md): sběr, lov, jídlo a suroviny — jen z těchto seznamů.
 - ← [Suroviny](../Suroviny/_PARAMETRY.md): voda a nerosty, které zpracovává.
-- → [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Nářadí](../Naradi/_PARAMETRY.md): povolání a kvalita práce; [učení](../Postava/Dovednosti_PARAMETRY.md#učení) (strop = učitel − 5; způsoby t1174).
+- → [Povolání](../Postava/Povolani_PARAMETRY.md), [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Atributy](../Postava/Atributy_PARAMETRY.md), [Nářadí](../Naradi/_PARAMETRY.md): stejný princip jako u postavy (povolání + dovednosti z fondů po atributech, kvalita práce); při vzestupu **stejné fondy** jako u postavy, body podle `PlanRozvoje` (zaměření, P15); [učení](../Postava/Dovednosti_PARAMETRY.md#učení) (strop = učitel − 5; způsoby t1174).
 - → [Obchod](../Obchod/_PARAMETRY.md): nákup, prodej, služby; učení jako obchodovatelná služba (úplata nebo směna, i mezi hráči).
 - → [Postava](../Postava/_PARAMETRY.md): zadávání práce, obchod, později delegace přes [speciální NPC](SpecialniNPC_PARAMETRY.md).
 - → [Zivocichove](../Zivocichove/_PARAMETRY.md): druh, ke kterému se role váže.
@@ -142,7 +150,7 @@ Dřevorubec bydlí s rodinou v malém domě, má sekeru průměrné kvality a do
 1. **Částečně rozhodnuto (t1170 / t1178 / t1179):** vesničané mají vlastní život (potřeby se stupnicí a pořadím priorit, rodina, rozvrh, trh). Počet NPC je malý, hlubší simulace je možná (paměť, drby, vztahy, kronika, … — zatím jen jako rozšíření). Otevřené: které rozšíření přijde a jak hluboko.
 2. Jak se přidělují práce — ručně hráčem, automaticky podle budov, nebo delegací na [speciální NPC](SpecialniNPC_PARAMETRY.md)?
 3. Sdílí rodina jednu pokladnu a zásoby, nebo má každý svoje?
-4. Mají běžní vesničané stejný fond bodů dovedností jako postava, nebo jen typ povolání s úrovní?
+4. **Rozhodnuto (3. 12. 2026 / t1213, t1216, t1217):** NPC mají **podobný princip** jako postava (rasa / druh, úroveň ze **zkušeností za všemožné činnosti**, povolání, dovednosti z fondů po atributech, stupeň a bonus). Při vzestupu platí **stejné fondy** jako u hráčovy postavy. Body se rozdělují podle **plánu rozvoje**; hráč plán ovlivní jen volbou **zaměření**, ne konkrétními body. Otevřené: seznam zaměření a přesné pravidlo rozdělení v rámci zaměření.
 5. Je `Rozvrh` vázaný na herní den / počasí, nebo stačí hrubé stavy (pracuje / jí / spí)?
 6. Učení vesničanů: doba, cena a body z fondu — viz otevřené u [Učení](../Postava/Dovednosti_PARAMETRY.md#učení).
 7. Co vesničan během učení **jinde** dělá (jen mizí, nebo u učitele i žije / pracuje)? Je **záruka návratu** (zejména u jiného hráče)?
@@ -152,3 +160,4 @@ Dřevorubec bydlí s rodinou v malém domě, má sekeru průměrné kvality a do
 11. Jak rozeznat dočasnou nepřítomnost (učení jinde) od trvalého odchodu?
 12. **Výkon:** pathfinding mnoha NPC po mapě (sběr, učení, obchod) může být problém. Malý počet vesničanů to zmírňuje — stačí to, nebo je potřeba zjednodušit pohyb (teleport mezi činnostmi, hrubší cesty, …)?
 13. Význam krajů stupnice 0–100 a číselné prahy (kritická žízeň / hlad, práh peněz a zásob) — viz [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md).
+14. Které rasy budou u vesničanů běžné a které spíš u [speciálních NPC](SpecialniNPC_PARAMETRY.md)? Viz [Rasy](../Postava/Rasy_PARAMETRY.md).

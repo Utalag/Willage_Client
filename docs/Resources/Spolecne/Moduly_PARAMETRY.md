@@ -21,6 +21,8 @@ Blok [živá bytost](ZivaBytost_PARAMETRY.md) zůstává datovým základem stav
 
 Rostliny tyto moduly nemají.
 
+Katalog simulace (fáze 1–3 a rozšíření) je rozhodnutí z dopoledne 3. 12. 2026 (větev `architektura-moduly`). Večer téhož dne se doplňuje o **moduly složení tvora** (anatomie, atributy, životaschopnost / úroveň, boj, přesvědčení, …). Organizační princip je v [Popisu tvora](Tvor_PARAMETRY.md): **univerzální jádro** + tento katalog + **specifikace** (zvěř, humanoid, nestvůra, postava, …).
+
 ## Fáze zapojení
 
 | Fáze | Význam |
@@ -54,7 +56,7 @@ Fáze říká, **kdy se modul zapojí do hry**, ne že pozdější položky nejs
 |---|---|---|---|---|
 | Vnímání | `vnimani` | Co entita v okolí zjistí (zdroj, hrozba, cesta, teritorium). | [Prostredi](../Prostredi/_PARAMETRY.md), rostliny, živočichové, budovy | entity v detailnější simulaci |
 | Výživa | `vyziva` | Výběr a konzumace potravy / vody podle stravy; ne abstraktní jídlo mimo herní zdroje. | [Výživa](Vyziva_PARAMETRY.md), [Chov](Chov_PARAMETRY.md), produkty rostlin, [Suroviny](../Suroviny/_PARAMETRY.md) (`voda`) | všechny s potřebou jídla a pití |
-| Rozvrh | `rozvrh` | Denní (a případně sezónní) rytmus. | [NPC](../NPC/_PARAMETRY.md) `Rozvrh`; u zvěře `Aktivita` (den/noc) | hlavně NPC; zvěř jen hrubě |
+| Rozvrh | `rozvrh` | Denní (a případně sezónní) rytmus. Není to **plán rozvoje** dovedností (ten patří k `dovednosti` / NPC, P15). | [NPC](../NPC/_PARAMETRY.md) `Rozvrh`; u zvěře `Aktivita` (den/noc) | hlavně NPC; zvěř jen hrubě |
 | Sociální vazby | `socialni_vazby` | Rodina, stádo, smečka, vztahy mezi jedinci. | [NPC](../NPC/_PARAMETRY.md) (`Rodina`, `Domov`), [Zivocichove](../Zivocichove/_PARAMETRY.md) `StadniChovani`, [Budovy](../Budovy/_PARAMETRY.md) `.Obyvatele` | NPC, stádní / smečková zvěř, podle druhu |
 
 ### Fáze 3
@@ -82,6 +84,32 @@ Tyto položky **nejsou schválené jako moduly ani jako stavy 0–100**. Jsou tu
 | Hygiena | `hygiena` | Stav, činnost v sociálních potřebách NPC, nebo nic v první verzi? |
 | Zábava | `zabava` | Totéž: činnost po pokrytí přežití, nebo stav? |
 
+## Moduly složení tvora (popis a schopnosti)
+
+Rozhodnutí Jana z 3. 12. 2026 (večer, po bestiáři): tvor se skládá **ze stejné modulární architektury**. Níže katalog doplňujeme o moduly popisu a schopností. Není to druhý systém — entita má pořád jen zapojené moduly a jejich konfiguraci.
+
+Zvěř už má profily v tabulce níž (býložravec, dravec, chované zvíře). **Nestvůra není třetí biologie:** skládá se z modulů **zvěře** (lovná zvěř, dravec, …) **nebo humanoida** (jako postava / NPC) a k tomu z modulů typických pro hrozbu nebo lov. Hratelná postava je humanoidní skladba, jen podrobněji, s povoláním.
+
+### Doplněný katalog
+
+| Modul | `Id` | Účel | Využívá z `docs/Resources` | Použitelnost (návrh) |
+|---|---|---|---|---|
+| Anatomie | `anatomie` | Plán těla, velikost, části organismu, počet končetin. | [Části](Casti_PARAMETRY.md), [Rasy](../Postava/Rasy_PARAMETRY.md) | typicky u všech; hloubka podle druhu |
+| Atributy | `atributy` | Pět základních (stupeň + bonus) a vstup do odvozených hodnot. Inteligence v tomto modulu řídí chování i to, které jiné moduly dávají smysl. | [Atributy](../Postava/Atributy_PARAMETRY.md) | typicky humanoid a podrobnější tvor; u zvěře podle potřeby; charisma typicky jen u inteligentních |
+| Životaschopnost / úroveň | `uroven_vitalita` | **Životaschopnost je obdoba úrovně tvora.** U postavy a NPC je to `UrovenPostavy`; u nestvůry a zvěře životaschopnost. **Zatím platí převod 1 : 1** (prozatímní pravidlo). Z tohoto modulu se odvozují **životy** (vzorec později). **Zkušenosti** z všemožných činností (práce, výroba, učení, průzkum, boj, …) zvyšují hlavní úroveň. | [Postava](../Postava/_PARAMETRY.md), [Atributy](../Postava/Atributy_PARAMETRY.md) (odolnost u životů), [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Popis tvora](Tvor_PARAMETRY.md) | typicky u všech, kdo mají úroveň nebo životaschopnost |
+| Boj | `boj` | Útok, obrana, zranitelnost; životy čte z `uroven_vitalita` (a odolnosti). | [Atributy](../Postava/Atributy_PARAMETRY.md), [Části](Casti_PARAMETRY.md), [Zbraně](../Zbrane/_PARAMETRY.md) | u toho, kdo může bojovat |
+| Přesvědčení | `presvedceni` | Osa v **základu** je **dobrý, nebo zlý**. Hodnota je celé číslo **−100 … +100**. Pět pojmenovaných stupňů jsou **pásma** (zákonně zlý, zmateně zlý, neutrální, zmateně dobrý, zákonně dobrý). Hranice **prozatím schválené** (t1216): [Popis tvora](Tvor_PARAMETRY.md#přesvědčení). Není náhradou povahy. | [Živá bytost](ZivaBytost_PARAMETRY.md) (povaha, ne zdvojení) | typicky u inteligentních / humanoidů; u zvěře výchozí hodnota **0**, zda modul zapojit vždy, je otevřené |
+| Ochočení | `ochoceni` | Zdomácnění a krocení. | [Chov](Chov_PARAMETRY.md), [Živočichové](../Zivocichove/_PARAMETRY.md) (`NarocnostOchoceni`) | jen pod prahem inteligence; inteligentní bytosti modul nemají |
+| Kořist | `korist` | Co po tvoru zbude. | [Nestvůry](../Nestvury/_PARAMETRY.md) | typicky hrozba / lov; u postavy je inventář, ne kořist |
+| Povolání | `povolani` | Willageovské povolání. | [Povolání](../Postava/Povolani_PARAMETRY.md) | jen postava a NPC |
+| Dovednosti | `dovednosti` | Dovednosti a fondy po atributech. Při vzestupu se fond přepočítá **stejným pravidlem** u postavy i NPC: u hráče body rozděluje **hráč**, u NPC **plán rozvoje** podle **zaměření** (hráč volí jen zaměření, ne body). Plán rozvoje není denní `rozvrh`. | [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Atributy](../Postava/Atributy_PARAMETRY.md), [NPC](../NPC/_PARAMETRY.md), `uroven_vitalita` | typicky postava a NPC, u hráče podrobněji |
+
+Skupina pohybu, pohyblivost, vytrvalost a manévrování jsou **konfigurace** už existujícího modulu `pohyb`, ne nové položky katalogu. Bojovnost / morálka je konfigurace `povaha_rysy` a `rozhodovani`.
+
+Vztah `uroven_vitalita` k otevřenému `zdravi` (výše) je otevřený: životy se z životaschopnosti / úrovně odvozují; zda bude ještě samostatný modul zdraví, zůstává otázkou katalogu simulace.
+
+Co je **univerzální jádro** (povinné u každého tvora) a co která **specifikace** (zvěř, humanoid, NPC, postava, nestvůra) k jádru přidává, je v [Popisu tvora](Tvor_PARAMETRY.md) — ten katalog neopakuje, je to místo, kde se jádro a profily skládají.
+
 ## Profily entit × moduly
 
 Značky: **jádro** = typicky ve fázi 1; **ano** = typicky zapojen (hloubka podle konfigurace); **zjedn.** = zapojen zjednodušeně / podmnožina; **volit.** = možné rozšíření; **—** = typicky nezapojen; **?** = otevřené, ne rozhodnutí.
@@ -107,7 +135,11 @@ Značky: **jádro** = typicky ve fázi 1; **ano** = typicky zapojen (hloubka pod
 
 Býložravec a dravec jsou **profily zvěře** (např. jelen vs. vlk z existujících příkladů), ne nové druhy. Chované zvíře bere uspokojení potřeb z [Chovu](Chov_PARAMETRY.md), dokud neuteče. Speciální NPC používá stejné moduly jako vesničan; liší se konfigurací (služby, delegace — to není samostatný modul).
 
-[Postava](../Postava/_PARAMETRY.md) hráče dědí živou bytost; které moduly u ní poběží stejně, doplnit později.
+[Postava](../Postava/_PARAMETRY.md) hráče dědí živou bytost a skládá se z humanoidních modulů (jádro simulace + atributy, životaschopnost / úroveň, typicky přesvědčení, povolání, dovednosti, anatomie, boj podle rozsahu). Které simulační moduly u ní poběží stejně jako u vesničana, doplnit později.
+
+Sloupec **Nestvůra** v tabulce výše je výchozí profil hrozby. Konkrétní nestvůra ale **nejdřív** bere sadu **zvěře** (býložravec / dravec / jiné zvíře) **nebo humanoida** a teprve k tomu přidá typické moduly hrozby (`boj`, `korist`, teritorium a hlad k vesnici v konfiguraci rozhodování, případně `presvedceni` u inteligentního humanoida).
+
+Doplněné moduly složení typicky: anatomie u všech profilů; `uroven_vitalita` u postavy / NPC / nestvůry (a podle potřeby u zvěře); `atributy` a `presvedceni` hlavně u humanoida; `ochoceni` u zvěře pod prahem inteligence; `povolani` a `dovednosti` u vesničana, speciálního NPC a postavy; `korist` a `boj` u hrozby a lovu.
 
 ## Vazby
 
@@ -116,6 +148,8 @@ Býložravec a dravec jsou **profily zvěře** (např. jelen vs. vlk z existují
 - → [Zivocichove](../Zivocichove/_PARAMETRY.md), [Chov](Chov_PARAMETRY.md), [Nestvury](../Nestvury/_PARAMETRY.md): zjednodušené profily, druhové výchozí hodnoty.
 - → [Prostredi](../Prostredi/_PARAMETRY.md), [Budovy](../Budovy/_PARAMETRY.md): pohyb, vnímání, domov.
 - → [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Nářadí](../Naradi/_PARAMETRY.md), [Kvalita](Kvalita_PARAMETRY.md), [Obchod](../Obchod/_PARAMETRY.md): činnosti a práce; pevná pravidla (dovednost × nářadí, strop nástroje) se nemění.
+- → [Popis tvora](Tvor_PARAMETRY.md): skládání modulů do zvěře, humanoida, nestvůry a postavy; životaschopnost / úroveň, přesvědčení, boj.
+- → [Části](Casti_PARAMETRY.md), [Atributy](../Postava/Atributy_PARAMETRY.md), [Rasy](../Postava/Rasy_PARAMETRY.md): anatomie a atributy jako zapojené moduly.
 
 ## Otevřené otázky
 
@@ -125,3 +159,7 @@ Býložravec a dravec jsou **profily zvěře** (např. jelen vs. vlk z existují
 4. Spouštěče **úrovně detailu** (vzdálenost, aktivní oblast, význam události) a co se musí počítat ve vzdálené simulaci.
 5. Má být **časování** samostatný modul, nebo jen pravidlo infrastruktury mimo katalog entity?
 6. Kdy přesně zapojit fázi 2 a 3 — po ověření jádra na několika existujících příkladech (vesničan, jelen, vlk, chované zvíře), bez zavádění nových druhů.
+7. **Rozhodnuto prozatím (t1213):** životaschopnost a úroveň jsou **1 : 1**. Otevřené: vzorec **životů**.
+8. **Rozhodnuto (t1213 / t1215 / t1216):** přesvědčení má rozsah −100 … +100 a pět pojmenovaných pásem s **prozatím schválenými** hranicemi; u zvěře výchozí **0**. Otevřené: zda zvěř modul zapojuje vždy.
+9. Jak se otevřené `zdravi` slučuje s životy odvozenými z `uroven_vitalita`?
+10. **Rozhodnuto (t1213 / t1216 / t1217):** zkušenosti z všemožných činností zvyšují hlavní úroveň; při vzestupu body u hráče rozděluje hráč, u NPC plán rozvoje podle **zaměření** (ne konkrétní body). Fondy u NPC jsou **stejné pravidlo**. Otevřené: váhy činností, seznam zaměření a pravidlo rozdělení v rámci zaměření.

@@ -71,3 +71,10 @@ Stejná konvence jako u rostlin: USDA SR Legacy, 1. 4. 2019, **kJ na 100 g** jed
 ## Herní inspirace (NPC, potřeby)
 
 39. FB příspěvek Daniela Vávry, 27. 11. 2026, screenshoty od Jana, bez URL — veřejný příspěvek o RPG simulaci vesnice. Převzato: stupnice základních stavů a povahových rysů **0–100** a **pořadí priorit** potřeb NPC (akutní přežití, bezpečí a spánek, práce a obživa, sociální a psychické potřeby). Paměť, drby, vztahy, kronika a trávicí smyčka nejsou v jádru schématu; jsou jen jako **možné rozšíření / hlubší simulace** (malý počet NPC ve vesnici).
+
+
+## Herní inspirace (postava)
+
+41. Výtahy pravidel *Dračího doupěte* pro hráče a postavy (povolání řady Edice E a sbírka dovedností), poskytl Jan, bez URL. Inspirace pro obecné principy postavy, povolání a dovedností. Shrnutí vlastními slovy: [Principy/Postava_PRINCIPY.md](Principy/Postava_PRINCIPY.md). Herní text, tabulky ani čísla pravidel sem nepřebíráme.
+42. *HeroesOfLegends_V2* (veřejný repozitář Jana). https://github.com/Utalag/HeroesOfLegends_V2 — starší pokus o model ras a vlastností. Inspirace pro oddělení **definice** rasy / druhu od **instance** a pro anatomii u definice (části těla, počet nohou). Shrnutí vlastními slovy: [Principy/Postava_PRINCIPY.md](Principy/Postava_PRINCIPY.md), [Postava/Rasy_PARAMETRY.md](Postava/Rasy_PARAMETRY.md). Model, architekturu ani čísla (tabulky bonusů, rozsahy) nepřebíráme.
+43. Fotky stran bestiáře *Dračího doupěte* (parametry popisu nestvůry a ukázková hesla), poskytl Jan, 3. 12. 2026, bez URL. Inspirace pro společné schéma popisu tvora (postava, NPC, nestvůra) a pro to, že ne každé pole platí u každého tvora. Shrnutí vlastními slovy: [Principy/Postava_PRINCIPY.md](Principy/Postava_PRINCIPY.md), [Spolecne/Tvor_PARAMETRY.md](Spolecne/Tvor_PARAMETRY.md). Herní text, tabulky, hesla ani čísla pravidel sem nepřebíráme.

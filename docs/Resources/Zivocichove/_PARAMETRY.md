@@ -94,8 +94,8 @@ Druhy se značkou `hrozba` můžou totéž chování rozvést u [Nestvůr](../Ne
 - Hospodářská zvířata nemají vlastní kořenovou skupinu: jsou druhy zde se značkou `hospodarske`.
 - [Části](../Spolecne/Casti_PARAMETRY.md), [Výrobky](../Vyrobky/_PARAMETRY.md), [Nářadí](../Naradi/_PARAMETRY.md) (`nuz`), [Prostredi](../Prostredi/_PARAMETRY.md), [Obchod](../Obchod/_PARAMETRY.md).
 - [Živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): stavy 0–100 (zjednodušená sada), povaha; typ druhu může nastavit výchozí, jedinec doplní vlastnosti.
-- [Moduly](../Spolecne/Moduly_PARAMETRY.md): profily zvěře (býložravec, dravec) a chovaného zvířete.
 - [Chov](../Spolecne/Chov_PARAMETRY.md): hospodářské druhy (krmivo, ustájení, produkce).
+- [Moduly](../Spolecne/Moduly_PARAMETRY.md), [Popis tvora](../Spolecne/Tvor_PARAMETRY.md): profily zvěře (býložravec, dravec) a chovaného zvířete. Přesvědčení, pokud je zapojené, má výchozí hodnotu **0** (zda ho zvěř má vždy, je otevřené).
 
 ## Otevřené otázky
 

@@ -21,7 +21,7 @@ Jak se z těchto dat skládá simulace, popisují [Moduly živé bytosti](Moduly
 | `Povaha` | enum / text | — | klidná, plašší, agresivní, … | Základní temperament bytosti. |
 | `RysyPovahy` | seznam stupňů | 0–100 | svědomitost, pracovitost, agresivita, … | Jemnější kresba povahy. Hlavně u postavy / NPC; u zvířat stačí často `Povaha` a `Nebezpecnost`. Seznam rysů je otevřený. |
 | `Vlohy` | seznam | — | — | Nadání k činnostem nebo atributům. Vazba na [Dovednosti](../Postava/Dovednosti_PARAMETRY.md) a [Atributy](../Postava/Atributy_PARAMETRY.md) (např. snazší růst dovednosti, sklon k atributu). |
-| `Zrucnost` | stupeň / číslo? | — | návrh: odvozeno z [Obratnosti](../Postava/Atributy_PARAMETRY.md) | Šikovnost při práci rukama a jemných úkonech. **Návrh (t1169):** odvozuje se z atributu obratnost; není to rozhodnutí, otázka zůstává otevřená. |
+| `Zrucnost` | stupeň / číslo? | — | návrh: odvozeno z [Obratnosti](../Postava/Atributy_PARAMETRY.md) | Šikovnost při práci rukama a jemných úkonech. **Návrh (t1169):** odvozuje se z atributu obratnost; zapadá mezi **odvozené hodnoty** z pěti atributů a tabulek ([Atributy](../Postava/Atributy_PARAMETRY.md)). Není to rozhodnutí, otázka zůstává otevřená. |
 | `Statecnost` | stupeň / číslo? | — | — | Jak bytost snáší strach, boj a hrozbu. |
 | `Vlastnosti` | seznam znaků | — | kladné i záporné | Pojmenované rysy s herním účinkem, viz níže. |
 
@@ -51,14 +51,14 @@ Pořadí, v jakém bytost potřeby řeší, je u [NPC](../NPC/_PARAMETRY.md) roz
 
 - → [Výživa](Vyziva_PARAMETRY.md): jídlo mění `Hlad`; voda `Zizen`.
 - → [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Atributy](../Postava/Atributy_PARAMETRY.md): `Vlohy`; `Zrucnost` návrhově z obratnosti.
+- → [Moduly](Moduly_PARAMETRY.md): stavy a rysy čtou a mění zapojené moduly (potřeby, rozhodování, …).
 - → [Zivocichove](../Zivocichove/_PARAMETRY.md): výchozí povaha a potřeby druhu; ochočení může brát povahu a vlastnosti.
 - → [Postava](../Postava/_PARAMETRY.md), [NPC](../NPC/_PARAMETRY.md), [Nestvury](../Nestvury/_PARAMETRY.md): instance bytosti. U NPC vstupují dlouho neuspokojené potřeby a povaha do [odchodu z vesnice](../NPC/_PARAMETRY.md#příchod-a-odchod-t1175).
-- → [Moduly](Moduly_PARAMETRY.md): stavy a rysy čtou a mění zapojené moduly (potřeby, rozhodování, …).
 
 ## Otevřené otázky
 
 1. **Částečně (t1178):** základní stavy a `RysyPovahy` mají stupnici **0–100**. Otevřené: význam krajů (0 vs. 100), prahy „kritický“, stupnice zručnosti a statečnosti, zda mají zvířata všechny stavy, nebo jen podmnožinu.
-2. `Zrucnost`: **návrh (t1169) — odvozeno z Obratnosti**, ale zůstává otevřené (přesný převod, zda jde přepsat vlohou / vlastností).
+2. `Zrucnost`: **návrh (t1169) — odvozeno z Obratnosti**, ale zůstává otevřené (přesný převod, zda jde přepsat vlohou / vlastností). Obecně se ostatní hodnoty počítají z pěti atributů a tabulek ([Atributy](../Postava/Atributy_PARAMETRY.md)); tabulky a seznam veličin později.
 3. **Částečně (t1178 / t1180):** základní sada je hlad, žízeň, únava, stres (strach), štěstí; volitelně frustrace a stud. Otevřené: zdraví jako samostatný stav, hygiena / zábava jako stav, nebo jen činnost v prioritách NPC.
 4. Mají zvířata vlohy jen jako typ druhu, nebo i jedinec?
 5. Jak se `RysyPovahy` slučují s `Povaha` a s `Vlastnostmi` (je povaha souhrn rysů, nebo samostatný štítek)?
