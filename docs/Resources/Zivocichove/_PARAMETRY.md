@@ -52,7 +52,7 @@ Jedlé části používají [Výživu](../Spolecne/Vyziva_PARAMETRY.md), kvalita
 | `Povaha` | viz [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md) | — | klidná, plašší, agresivní, … | Dříve tu jako `Temperament` — stejný význam; u příkladů druhů se starší sloupec čte jako povaha. |
 | `Nebezpecnost` | enum | — | `velmi_nizka` … `vysoka` | Riziko pro postavu / stádo. Zůstává u druhu, není v bloku živé bytosti. |
 | `Inteligence` | enum | — | `nizsi`, `stredni`, `vysoka` | Typická hrubost **druhu**, ne atribut postavy. |
-| `StadniChovani` | enum + parametr skupiny | — | `stadni`, `smečka`, `hejno`, `tlupa`, `samotar`, … | Sociální uspořádání. Nese i [nebezpečnost skupiny](#stádovost-a-nebezpečnost-skupiny) (t1254). |
+| `StadniChovani` | enum + parametr skupiny | — | `stadni`, `smečka`, `hejno`, `tlupa`, `samotar`, … | Sociální uspořádání. Nese i [nebezpečnost skupiny](#stádovost-a-nebezpečnost-skupiny) a dočasný stav skupiny podle rádiusu (t1254 / t1255). |
 | `DruhStravy` | enum + text | — | `bylozravec`, `vsezravec`, `masozravec` | Typ potravy / krmiva. |
 | `HmotnostKg` | rozsah | kg | dospělý, případně pohlaví | Přibližně, se zdrojem u druhu. |
 | `VyskaKohoutkuM` / `DelkaTelaM` | rozsah | m | volitelné | — |
@@ -92,17 +92,29 @@ Druhy se značkou `hrozba` můžou totéž chování rozvést u [Nestvůr](../Ne
 
 ## Stádovost a nebezpečnost skupiny
 
-**Rozhodnuto (t1254).** `StadniChovani` popisuje nejen typ uspořádání (stádo, smečka, hejno, tlupa, samotář), ale i to, jak se skupina chová jako celek.
+**Rozhodnuto (t1254 / t1255).** `StadniChovani` popisuje nejen typ uspořádání (stádo, smečka, hejno, tlupa, samotář), ale i to, jak se skupina chová jako celek.
 
-V určitých případech se **stádo nebo smečka chová jako jedna entita** se svou **nebezpečností**. Predátor podle ní zvažuje, jestli je skupina **bezpečná kořist**, nebo už **riziko, které ho odradí**.
+### Vznik a zánik
 
-Jak skupina nebezpečnost skládá, patří jako **parametr ke stádovosti** (podle druhu). U **vlků a dravců ve smečce** nebezpečnost **výrazně roste**, u **ovcí** se **skoro nemění**. `Nebezpecnost` jedince u druhu tím zůstává; skupina z ní vychází, ale výsledek závisí na druhu. Čísla sem nepatří.
+**Rozhodnuto (t1255).** Skupina (stádo, smečka) je jen **dočasný stav**. Závisí na **rádiusu**, v němž se kusy pohybují. Když se kusy **příliš vzdálí** nebo **rozutečou**, skupina se **ruší**.
+
+Stádovost **dočasně upravuje parametry** jednotlivých entit. **Bonus člena** závisí na tom, **kolik dalších členů má ve svém rádiusu**. Vlk **uprostřed smečky** má **největší bonusy**, protože ho podporuje víc sousedů; **nejvzdálenější** člen čerpá bonus třeba **jen od jednoho**, když ostatní nemá v rádiusu. Čísla rádiusu a bonusů sem nepatří.
+
+### Nebezpečnost skupiny
+
+**Rozhodnuto (t1254).** V určitých případech se **stádo nebo smečka chová jako jedna entita** se svou **nebezpečností**. Predátor podle ní zvažuje, jestli je skupina **bezpečná kořist**, nebo už **riziko, které ho odradí**.
+
+Jak skupina nebezpečnost skládá, patří jako **parametr ke stádovosti** (podle druhu). U **vlků a dravců ve smečce** nebezpečnost **výrazně roste**, u **ovcí** se **skoro nemění**. `Nebezpecnost` jedince u druhu tím zůstává. Skupinová hodnota **vychází z lokálních bonusů členů** (t1255): v danou chvíli se bere, jak jsou kusy posílené tím, koho mají ve svém rádiusu, ne jen stálý údaj druhu. Čísla sem nepatří.
 
 **Návrh, čeká na potvrzení** (tímhle zápisem není schválené pravidlo):
 
-1. Nebezpečnost skupiny je **součet nebezpečnosti členů** krát **koeficient skupiny podle druhu**. Koeficienty až po potvrzení, teď bez čísel.
-2. Predátor tuto hodnotu **porovnává se svou silou**. **Ochota riskovat roste s hladem.** Napojení je na [seznam zájmu](../Spolecne/Vsimavost_PARAMETRY.md#seznam-zájmu) a jeho **priority**.
-3. **Sdílený poplach:** když si jeden člen všimne nebezpečí, **upozorní ostatní ve skupině**. Vazba na [všímavost](../Spolecne/Vsimavost_PARAMETRY.md); dosah a zpoždění až později.
+1. **Propojení.** Dva kusy, které se mají navzájem na [whitelistu](../Spolecne/Vsimavost_PARAMETRY.md#seznamy), jsou propojené, když jsou v **rádiusu soudržnosti**. Skupina je **řetěz propojených** (souvislá komponenta).
+2. **Dva rádiusy:** menší pro **spojení**, větší pro **rozpad**, aby skupina neblikala. Skupina se může **rozdělit na menší**.
+3. **Přepočet skupin** zhruba **jednou za vteřinu** přes **prostorovou mřížku**, ne každý tik. Přesný interval až později.
+4. Bonus upravuje třeba **odvahu**, **vnímání** a **útok nebo obranu**. Míra se liší podle druhu přes stádovost.
+5. Nebezpečnost skupiny je **součet nebezpečnosti členů po započtení jejich lokálního bonusu** krát **koeficient skupiny podle druhu**. Koeficienty a převod bonusu až po potvrzení, teď bez čísel.
+6. Predátor tuto hodnotu **porovnává se svou silou**. **Ochota riskovat roste s hladem.** Napojení je na [seznam zájmu](../Spolecne/Vsimavost_PARAMETRY.md#seznam-zájmu) a jeho **priority**.
+7. **Sdílený poplach:** když si jeden člen všimne nebezpečí, **upozorní ostatní ve skupině**. Vazba na [všímavost](../Spolecne/Vsimavost_PARAMETRY.md); dosah a zpoždění až později.
 
 Do [první scény simulace vesnice](../Simulace/PROP_SIMULACE_VESNICE.md) to **nepatří** (je v ní jen jedna laň, ne stádo), pokud Jan neřekne jinak.
 
@@ -125,4 +137,4 @@ Do [první scény simulace vesnice](../Simulace/PROP_SIMULACE_VESNICE.md) to **n
 5. *Sus scrofa*: jeden druh s domácí a divokou formou (jak je to tu), nebo dva záznamy?
 6. **Potřeby zvěře (t1180):** jak hluboká má simulace být podle druhu (jelen vs. kur vs. vlk)? Stačí u všech stejná zjednodušená sada?
 7. **Výkon:** kolik zvířat ve světě unese pathfinding a stavy (divoká stáda můžou být početnější než vesničané)?
-8. **Rozhodnuto (t1254):** stádo nebo smečka se v určitých případech chová jako jedna entita se svou nebezpečností (parametr stádovosti; u smečky dravců výrazně roste, u ovcí skoro ne). **Návrh, čeká na potvrzení:** součet nebezpečnosti členů krát koeficient druhu; predátor porovnává se svou silou, ochota riskovat roste s hladem a napojuje se na seznam zájmu; sdílený poplach ve skupině. Mimo první scénu simulace, pokud Jan neřekne jinak. Viz [výše](#stádovost-a-nebezpečnost-skupiny).
+8. **Rozhodnuto (t1254 / t1255):** stádo nebo smečka je dočasný stav podle rádiusu (při vzdálení nebo rozutekání se ruší); stádovost dočasně upravuje parametry entit, bonus člena podle počtu sousedů v rádiusu. V určitých případech se skupina chová jako jedna entita se svou nebezpečností (vychází z lokálních bonusů členů; u smečky dravců výrazně roste, u ovcí skoro ne). **Návrh, čeká na potvrzení:** propojení přes whitelist a rádius soudržnosti (souvislá komponenta); dva rádiusy proti blikání, skupina se může rozdělit; přepočet zhruba jednou za vteřinu přes mřížku; bonus k odvaze, vnímání a útoku nebo obraně; součet nebezpečnosti po lokálním bonusu krát koeficient druhu; predátor porovnává se svou silou, ochota riskovat roste s hladem a napojuje se na seznam zájmu; sdílený poplach ve skupině. Mimo první scénu simulace, pokud Jan neřekne jinak. Viz [výše](#stádovost-a-nebezpečnost-skupiny).

@@ -112,9 +112,9 @@ Cíle v seznamu mají **priority**. U lovce v něm může být zároveň laň, p
 2. **Příležitost cestou:** krátká věc se vyřídí, pokud hlavní cíl nespěchá. Rozdělaný hlavní cíl si entita **pamatuje** a vrátí se k němu. Při změně priorit se hlavní cíl **odloží**, nebo **zahodí**.
 3. Co je „krátká věc“ (**časový limit**) zůstává otevřené.
 
-**Rozhodnuto (t1254), mimo první scénu:** stádo nebo smečka se v určitých případech bere jako **jedna entita se svou nebezpečností**. Predátor podle ní zvažuje, jestli je skupina bezpečná kořist, nebo riziko, které ho odradí. Rozpis je u [stádovosti](../Zivocichove/_PARAMETRY.md#stádovost-a-nebezpečnost-skupiny).
+**Rozhodnuto (t1254 / t1255), mimo první scénu:** stádo nebo smečka je **dočasný stav podle rádiusu** a v určitých případech se bere jako **jedna entita se svou nebezpečností**, která vychází z **lokálních bonusů členů**. Predátor podle ní zvažuje, jestli je skupina bezpečná kořist, nebo riziko, které ho odradí. Rozpis vzniku, zániku a bonusů je u [stádovosti](../Zivocichove/_PARAMETRY.md#stádovost-a-nebezpečnost-skupiny).
 
-**Návrh, čeká na potvrzení:** predátor porovnává nebezpečnost skupiny se **svou silou** a **ochota riskovat roste s hladem**; to vstupuje do **priority v seznamu zájmu**. Když si jeden člen všimne nebezpečí, **upozorní ostatní ve skupině** (sdílený poplach).
+**Návrh, čeká na potvrzení:** dva kusy na vzájemném whitelistu jsou v rádiusu soudržnosti **propojené**, skupina je řetěz propojených; predátor porovnává nebezpečnost skupiny se **svou silou** a **ochota riskovat roste s hladem**; to vstupuje do **priority v seznamu zájmu**. Když si jeden člen všimne nebezpečí, **upozorní ostatní ve skupině** (sdílený poplach).
 
 
 ## Hráčova postava
@@ -133,7 +133,7 @@ Rozsah a začlenění do prototypu jsou v [PROP simulace vesnice](../Simulace/PR
 - → [Činnosti](Moduly_PARAMETRY.md) a [pohyb](Moduly_PARAMETRY.md): plížení, běh a zastavení jako korekce a reakce.
 - → [Prostředí](../Prostredi/_PARAMETRY.md): vítr (směr a síla) jako korekce pachu; světlo souvisí s viditelností.
 - → [PROP simulace vesnice](../Simulace/PROP_SIMULACE_VESNICE.md): všímavost je v prvním prototypu (t1250); tři seznamy (t1250–t1252) a návrhy k potvrzení; [hráčova postava](#hráčova-postava) (t1253).
-- → [Stádovost a nebezpečnost skupiny](../Zivocichove/_PARAMETRY.md#stádovost-a-nebezpečnost-skupiny): skupina jako entita (t1254); návrhy k prioritám zájmu a sdílenému poplachu.
+- → [Stádovost a nebezpečnost skupiny](../Zivocichove/_PARAMETRY.md#stádovost-a-nebezpečnost-skupiny): dočasná skupina podle rádiusu a nebezpečnost z lokálních bonusů (t1254 / t1255); návrhy k propojení přes whitelist, prioritám zájmu a sdílenému poplachu.
 - → modul `pamet` (katalog, tenká verze v prototypu): **návrh** — vztahové hodnoty můžou posouvat jedince mezi seznamy.
 
 ## Otevřené otázky
@@ -145,4 +145,4 @@ Rozsah a začlenění do prototypu jsou v [PROP simulace vesnice](../Simulace/PR
 5. **Návrh, čeká na potvrzení:** vnímání běží u všech a seznam mění jen reakci a plnění podezření (whitelist neplní, nezařazený normálně, blacklist zrychleně); dvě vrstvy seznamů (druh / skupina a výjimky jedinců); paměť a vztahy posouvají jedince mezi seznamy.
 6. **Návrh, čeká na potvrzení:** priorita v seznamu zájmu ze síly potřeby, hodnoty cíle a vzdálenosti; příležitost cestou a paměť rozdělaného hlavního cíle; časový limit „krátké věci“ je otevřený.
 7. **Rozhodnuto (t1253):** hráčova postava sdílí principy vnímání, ale ne rozhodování; herně nevnímaná entita se hráči nezobrazí (viz [výše](#hráčova-postava)).
-8. **Rozhodnuto (t1254), mimo první scénu:** nebezpečnost skupiny u stádovosti; predátor podle ní zvažuje kořist proti riziku. **Návrh, čeká na potvrzení:** porovnání se silou a hlad v prioritách seznamu zájmu; sdílený poplach ve skupině. Viz [stádovost](../Zivocichove/_PARAMETRY.md#stádovost-a-nebezpečnost-skupiny).
+8. **Rozhodnuto (t1254 / t1255), mimo první scénu:** dočasná skupina podle rádiusu; nebezpečnost skupiny vychází z lokálních bonusů členů; predátor podle ní zvažuje kořist proti riziku. **Návrh, čeká na potvrzení:** propojení přes vzájemný whitelist; porovnání se silou a hlad v prioritách seznamu zájmu; sdílený poplach ve skupině. Viz [stádovost](../Zivocichove/_PARAMETRY.md#stádovost-a-nebezpečnost-skupiny).
