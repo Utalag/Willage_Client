@@ -41,7 +41,7 @@ Pět atributů zůstává: síla, obratnost, odolnost, inteligence, charisma. Ke
 - na **1. úrovni**: fond atributu = **5 × hodnota atributu**
 - na každé **sudé** úrovni postavy (2, 4, 6, …): k fondu toho atributu **+ hodnota téhož atributu**
 
-Body z fondu jednoho atributu jdou **jen do dovedností, které pod ten atribut patří**. Přesunout je do jiného atributu nelze (zapomínání a volné přerozdělení mimo vzestup úrovně zůstávají otevřené). Při vzestupu úrovně se fond přepočítá a body se rozdělují do dovedností: u hráče je rozděluje hráč, u NPC plán rozvoje (P15).
+Body z fondu jednoho atributu jdou **jen do dovedností, které pod ten atribut patří**. Přesunout je do jiného atributu nelze (zapomínání a volné přerozdělení mimo vzestup úrovně zůstávají otevřené). Při vzestupu úrovně se fond přepočítá (u NPC **stejným pravidlem** jako u postavy) a body se rozdělují do dovedností: u hráče je rozděluje hráč, u NPC plán rozvoje podle **zaměření** (P15).
 
 Toto pravidlo je **dočasné**, dokud ho nenahradíme lepším. Vzorec a příslušnost dovedností k atributům jsou v [Atributy](../Postava/Atributy_PARAMETRY.md) a [Dovednosti](../Postava/Dovednosti_PARAMETRY.md). Co ve vzorci znamená „hodnota“ po rozhodnutí o stupni a bonusu (typicky stupeň, nebo něco jiného), je otevřené.
 
@@ -67,11 +67,11 @@ Všechny **ostatní** (odvozené) hodnoty se počítají z **pěti základních 
 
 ### P5 — NPC stojí na stejném principu
 
-Běžní vesničané i speciální NPC používají **podobný** model: úroveň ze zkušeností za činnosti, willageovská povolání, dovednosti navíc a fondy po atributech. Body při vzestupu se u nich rozdělují podle **plánu rozvoje**, který hráč může částečně ovlivnit (P15). Nemají být jinou sadou pravidel než postava. Zjednodušení (užší výběr, nižší stropy) je možné, ale princip je stejný. Stejně jako postava odkazují na **definici rasy / druhu** (ne jen člověk).
+Běžní vesničané i speciální NPC používají **podobný** model: úroveň ze zkušeností za činnosti, willageovská povolání, dovednosti navíc a fondy po atributech. **Fondy při vzestupu jsou stejné pravidlo** jako u hráčovy postavy (P4). Body se u nich rozdělují podle **plánu rozvoje**; hráč plán ovlivní jen volbou **zaměření**, ne konkrétními body (P15). Nemají být jinou sadou pravidel než postava. Stejně jako postava odkazují na **definici rasy / druhu** (ne jen člověk).
 
-**Vazba:** [NPC](../NPC/_PARAMETRY.md), [Speciální NPC](../NPC/SpecialniNPC_PARAMETRY.md), [Rasy](../Postava/Rasy_PARAMETRY.md).
+**Vazba:** [NPC](../NPC/_PARAMETRY.md), [Speciální NPC](../NPC/SpecialniNPC_PARAMETRY.md), [Rasy](../Postava/Rasy_PARAMETRY.md), [Dovednosti](../Postava/Dovednosti_PARAMETRY.md).
 
-**Stav:** rozhodnuto (princip); míra zjednodušení u NPC je otevřená.
+**Stav:** rozhodnuto (princip, upřesněno 4. 12. 2026 / t1217); seznam zaměření později.
 
 ### P6 — Učení má strop učitel minus 5
 
@@ -152,23 +152,23 @@ Stojí vedle povahy, ne místo ní. Cizí stupnice a tabulky nepřebíráme. U z
 Při zvýšení úrovně se **přepočítá fond** bodů podle dočasného pravidla po atributech (P4) a body se **rozdělují do dovedností**:
 
 - u **hráčovy postavy** body rozděluje **hráč**;
-- u **NPC** podle **definovaného plánu rozvoje** (profil plánu); hráč ho může **částečně ovlivnit** (například vedením nebo výcvikem vlastních vesničanů).
+- u **NPC** podle **definovaného plánu rozvoje**. Hráč plán ovlivní jen volbou **zaměření**, ne konkrétními body; plán pak body podle toho zaměření rozdělí. Fondy při vzestupu jsou u NPC **stejné pravidlo** jako u hráčovy postavy (P4).
 
-Otevřené: přesná podoba plánu a míra / způsob hráčova vlivu; zapomínání a volný respec mimo vzestup úrovně. Učení dovednosti od učitele (strop −5) tím není zrušené.
+Otevřené: seznam zaměření a přesné pravidlo rozdělení v rámci zaměření (později, bez čísel teď); zapomínání a volný respec mimo vzestup úrovně; váhy činností u zkušeností. Učení dovednosti od učitele (strop −5) tím není zrušené.
 
 **Vazba:** [Postava](../Postava/_PARAMETRY.md), [NPC](../NPC/_PARAMETRY.md), [Atributy](../Postava/Atributy_PARAMETRY.md), [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Popis tvora](../Spolecne/Tvor_PARAMETRY.md), [Moduly](../Spolecne/Moduly_PARAMETRY.md).
 
-**Stav:** rozhodnuto (3.–4. 12. 2026 / t1213, t1216).
+**Stav:** rozhodnuto (3.–4. 12. 2026 / t1213, t1216, t1217).
 
 ## Otevřené otázky
 
-1. **Rozhodnuto (t1213 / t1216):** úroveň se získává **zkušenostmi za všemožné činnosti** (nejen boj). Při vzestupu body u hráčovy postavy rozděluje **hráč**, u NPC **plán rozvoje** (hráč ho může částečně ovlivnit) — P15. Otevřené: podoba plánu a způsob vlivu, a **rostou s úrovní i atributy** (stupně)?
+1. **Rozhodnuto (t1213 / t1216 / t1217):** úroveň se získává **zkušenostmi za všemožné činnosti** (nejen boj). Při vzestupu body u hráčovy postavy rozděluje **hráč**; u NPC **plán rozvoje** podle **zaměření**, které hráč zvolí (ne konkrétní body). Fondy u NPC jsou **stejné pravidlo**. Otevřené: **rostou s úrovní i atributy** (stupně)? Seznam zaměření později.
 2. **Která povolání** Willage bude mít a od jaké úrovně postavy se které smí začít učit? Kolik povolání smí jedna postava držet najednou?
 3. Co povolání **konkrétně dává** (přístup k receptům, výchozí dovednosti, jen oprávnění učit se obor, …), a jak se to liší od volně přiřazených dovedností?
 4. **Mapování dovedností na atributy** — která činnost patří pod který fond? (Skupiny činností v [Dovednostech](../Postava/Dovednosti_PARAMETRY.md) zatím atribut nemají.)
 5. Musí žák při učení **utratit body z fondu**, nebo stačí čas u učitele? Platí strop −5 i když se hráč učí od NPC?
 6. Čím se dočasný model pěti fondů **nahradí**, až přestane stačit? (jen poznamenej, že je dočasný; nástupce teď nevymýšlíme.)
-7. Mají NPC **stejné číselné fondy** jako hráčova postava, nebo jen stejný princip v lehčí podobě?
+7. **Rozhodnuto (t1217):** NPC mají při vzestupu **stejné fondy** (stejné pravidlo) jako hráčova postava.
 8. **Zapomínání** a volné **přerozdělení** bodů (respec) **mimo vzestup úrovně** zůstávají otevřené. Při vzestupu platí P15 (hráč / plán rozvoje).
 9. Rozsahy **stupňů** atributů, podoba **tabulky bonusů** a seznam **odvozených hodnot** — viz [Atributy](../Postava/Atributy_PARAMETRY.md) (doplnit později, bez čísel teď).
 10. Co ve vzorci fondu (P4) je **hodnota** atributu — stupeň, nebo něco jiného?
@@ -179,7 +179,7 @@ Otevřené: přesná podoba plánu a míra / způsob hráčova vlivu; zapomíná
 15. Má se povinné **jádro** v [Popisu tvora](../Spolecne/Tvor_PARAMETRY.md) ještě zúžit, nebo rozšířit? Princip jádro + specifikace platí.
 16. **Rozhodnuto prozatím (t1213):** životaschopnost a úroveň platí **1 : 1**. Otevřené: přesné vzorce **životů**, útoku, obrany a pohybu — naše tabulky později.
 17. Kde jsou **prahy inteligence** pro ochočení, bojovnost a charisma? (doplnit později, teď bez čísel)
-18. **Rozhodnuto (t1213 / t1216):** zkušenosti z **všemožných činností** slouží k získání **hlavní úrovně**. Při vzestupu body u hráče rozděluje hráč, u NPC plán rozvoje (částečný vliv hráče). Učení od učitele (strop −5) zůstává. Otevřené: podoba plánu, způsob vlivu a váhy činností (bez čísel teď).
+18. **Rozhodnuto (t1213 / t1216 / t1217):** zkušenosti z **všemožných činností** slouží k získání **hlavní úrovně**. Při vzestupu body u hráče rozděluje hráč; u NPC plán rozvoje podle **zaměření** (hráč volí jen zaměření, ne body). Fondy u NPC jsou stejné pravidlo. Učení od učitele (strop −5) zůstává. Otevřené: seznam zaměření, pravidlo rozdělení v rámci zaměření a váhy činností (bez čísel teď).
 19. **Rozhodnuto (t1213 / t1215 / t1216):** přesvědčení je modul, osa dobro / zlo, rozsah **−100 … +100**, pět pojmenovaných **pásem**. Hranice jsou **prozatím schválené** (viz [Popis tvora](../Spolecne/Tvor_PARAMETRY.md#přesvědčení)). U zvěře výchozí hodnota **0**. Otevřené: zda zvěř modul zapojuje vždy, nebo jen někdy.
 20. Jaký bude první seznam **skupin pohybu** a **typů zranitelnosti** (vlastní, ne cizí kódy)?
 

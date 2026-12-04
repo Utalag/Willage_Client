@@ -127,7 +127,7 @@ Modul `uroven_vitalita` patří do **jádra**. **Životaschopnost je obdoba úro
 
 Z tohoto modulu se odvozuje **zdraví / počet životů** (spolu s odolností, pokud je zapojený modul `atributy`, a s naší tabulkou — vzorec životů **doplnit později**).
 
-**Zkušenosti** se získávají **za všemožné činnosti** (práce, výroba, učení, průzkum, boj a podobně, nejen boj) a slouží k získání **hlavní úrovně**. Při zvýšení úrovně se **přepočítá fond** bodů po atributech a body se rozdělují do dovedností: u hráčovy postavy je rozděluje **hráč**, u NPC **plán rozvoje** (hráč ho může částečně ovlivnit) — P15. Učení od učitele (strop −5) tím není zrušené. Váhy činností, podoba plánu a způsob vlivu jsou otevřené (bez čísel teď).
+**Zkušenosti** se získávají **za všemožné činnosti** (práce, výroba, učení, průzkum, boj a podobně, nejen boj) a slouží k získání **hlavní úrovně**. Při zvýšení úrovně se **přepočítá fond** bodů po atributech (**stejné pravidlo** u postavy i NPC) a body se rozdělují do dovedností: u hráčovy postavy je rozděluje **hráč**, u NPC **plán rozvoje** podle **zaměření**, které hráč zvolí (ne konkrétní body) — P15. Učení od učitele (strop −5) tím není zrušené. Váhy činností, seznam zaměření a pravidlo rozdělení v rámci zaměření jsou otevřené (bez čísel teď).
 
 Vztah k otevřenému modulu `zdravi` v katalogu simulace je otevřený — životy se odvozují zde; samostatné zdraví jako stav nebo modul není rozhodnuté.
 
@@ -157,7 +157,7 @@ Vzorce jsou naše, později, bez čísel.
 | Útok | `boj` (podle specifikace) | atributy (zblízka typicky síla, na dálku typicky obratnost — otevřené) + zbraň nebo přirozená zbraň z `anatomie` |
 | Obrana | `boj` (podle specifikace) | atributy (typicky obratnost) + zbroj nebo přirozená ochrana z `anatomie` (zbroj a kůže typicky nesčítat, otevřené) |
 | Pohyblivost, vytrvalost, manévrování | konfigurace `pohyb` (jádro) | pohyblivost může souviset s obratností; vytrvalost s odolností; manévrování jen letec / vodní |
-| Zkušenosti | vazba na `uroven_vitalita` (jádro) | z všemožných činností (nejen boj) zvyšují hlavní úroveň; při vzestupu body u hráče rozděluje hráč, u NPC plán rozvoje (P15). Váhy a podoba plánu otevřené. |
+| Zkušenosti | vazba na `uroven_vitalita` (jádro) | z všemožných činností (nejen boj) zvyšují hlavní úroveň; při vzestupu stejné fondy, u hráče body rozděluje hráč, u NPC plán podle zaměření (P15). Váhy činností a seznam zaměření otevřené. |
 
 ## Vazby
 
@@ -176,7 +176,7 @@ Vzorce jsou naše, později, bez čísel.
 4. Seznam **skupin pohybu** — má být kratší, nebo jemnější? Platí vytrvalost u všech?
 5. Kde přesně je **práh inteligence** pro ochočení, bojovnost a charisma? (později, bez čísel)
 6. **Rozhodnuto (t1213 / t1215 / t1216):** přesvědčení má rozsah −100 … +100 a pět pojmenovaných pásem s **prozatím schválenými** hranicemi (tabulka výše); u zvěře výchozí **0**. Otevřené: zda zvěř modul zapojuje vždy.
-7. **Rozhodnuto (t1213 / t1216):** zkušenosti z všemožných činností (nejen boj) zvyšují hlavní úroveň; při vzestupu body u hráče rozděluje hráč, u NPC plán rozvoje (částečný vliv hráče). Otevřené: váhy činností, podoba plánu a způsob vlivu.
+7. **Rozhodnuto (t1213 / t1216 / t1217):** zkušenosti z všemožných činností (nejen boj) zvyšují hlavní úroveň; při vzestupu stejné fondy u postavy i NPC, u hráče body rozděluje hráč, u NPC plán podle **zaměření** (ne konkrétní body). Otevřené: váhy činností, seznam zaměření a pravidlo rozdělení v rámci zaměření.
 8. Jaké **typy zranitelnosti** Willage zavede (vlastní seznam)?
 9. Počítá se u zbroje a přirozené ochrany jen jeden strop?
 10. Jak se otevřené `zdravi` slučuje s životy z `uroven_vitalita`?

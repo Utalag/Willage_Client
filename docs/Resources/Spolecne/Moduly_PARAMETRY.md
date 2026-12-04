@@ -102,7 +102,7 @@ Zvěř už má profily v tabulce níž (býložravec, dravec, chované zvíře).
 | Ochočení | `ochoceni` | Zdomácnění a krocení. | [Chov](Chov_PARAMETRY.md), [Živočichové](../Zivocichove/_PARAMETRY.md) (`NarocnostOchoceni`) | jen pod prahem inteligence; inteligentní bytosti modul nemají |
 | Kořist | `korist` | Co po tvoru zbude. | [Nestvůry](../Nestvury/_PARAMETRY.md) | typicky hrozba / lov; u postavy je inventář, ne kořist |
 | Povolání | `povolani` | Willageovské povolání. | [Povolání](../Postava/Povolani_PARAMETRY.md) | jen postava a NPC |
-| Dovednosti | `dovednosti` | Dovednosti a fondy po atributech. Při vzestupu hlavní úrovně se fond přepočítá: u hráčovy postavy body rozděluje **hráč**, u NPC **plán rozvoje** (profil; hráč ho může částečně ovlivnit). Plán rozvoje není denní `rozvrh`. | [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Atributy](../Postava/Atributy_PARAMETRY.md), [NPC](../NPC/_PARAMETRY.md), `uroven_vitalita` | typicky postava a NPC, u hráče podrobněji |
+| Dovednosti | `dovednosti` | Dovednosti a fondy po atributech. Při vzestupu se fond přepočítá **stejným pravidlem** u postavy i NPC: u hráče body rozděluje **hráč**, u NPC **plán rozvoje** podle **zaměření** (hráč volí jen zaměření, ne body). Plán rozvoje není denní `rozvrh`. | [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Atributy](../Postava/Atributy_PARAMETRY.md), [NPC](../NPC/_PARAMETRY.md), `uroven_vitalita` | typicky postava a NPC, u hráče podrobněji |
 
 Skupina pohybu, pohyblivost, vytrvalost a manévrování jsou **konfigurace** už existujícího modulu `pohyb`, ne nové položky katalogu. Bojovnost / morálka je konfigurace `povaha_rysy` a `rozhodovani`.
 
@@ -162,4 +162,4 @@ Doplněné moduly složení typicky: anatomie u všech profilů; `uroven_vitalit
 7. **Rozhodnuto prozatím (t1213):** životaschopnost a úroveň jsou **1 : 1**. Otevřené: vzorec **životů**.
 8. **Rozhodnuto (t1213 / t1215 / t1216):** přesvědčení má rozsah −100 … +100 a pět pojmenovaných pásem s **prozatím schválenými** hranicemi; u zvěře výchozí **0**. Otevřené: zda zvěř modul zapojuje vždy.
 9. Jak se otevřené `zdravi` slučuje s životy odvozenými z `uroven_vitalita`?
-10. **Rozhodnuto (t1213 / t1216):** zkušenosti z všemožných činností zvyšují hlavní úroveň; při vzestupu body u hráče rozděluje hráč, u NPC plán rozvoje (částečný vliv hráče). Otevřené: váhy činností, **podoba plánu rozvoje** a způsob hráčova vlivu.
+10. **Rozhodnuto (t1213 / t1216 / t1217):** zkušenosti z všemožných činností zvyšují hlavní úroveň; při vzestupu body u hráče rozděluje hráč, u NPC plán rozvoje podle **zaměření** (ne konkrétní body). Fondy u NPC jsou **stejné pravidlo**. Otevřené: váhy činností, seznam zaměření a pravidlo rozdělení v rámci zaměření.
