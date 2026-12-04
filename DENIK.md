@@ -822,6 +822,12 @@ Godot .NET (nebo GDExtension) a stavba chunků ve vlákně, napojení bloků na 
 - **Komplikace:** v C# zatím není herní simulace entit (jen generování světa). Katalog bere paměť jako rozšíření; v prototypu je navržená tenká verze podle t1228. Několik rozhodnutí je otevřených (frekvence tiku, poměr času, hloubka střetu, jádro u hráče, podoba scény).
 - **Další krok:** Jan schválí PROP a otevřené otázky; pak první implementační větev (hodiny a měření). Testy zatím neděláme (t1240).
 
+### 🧪 Všímavost: vstupy a výstupy, ověření překrytím, ukazatel podezření (2026-12-04 19:58 · `docs/Resources/Spolecne/Vsimavost_PARAMETRY.md`, větev `simulace-vesnice`)
+- **Směr:** Jan t1248 / t1249: stejné jádro všímavosti pro zvěř, NPC, lidi i hráče, parametry podle druhu. Každá bytost má výstupy (pach, zvuk, viditelnost) a vstupy (čich, sluch, zrak jako výseč). Ověření při protnutí odpovídajících rádiusů; korekce činností a větrem. Detekce přes ukazatel podezření (klid → podezření → zjištěno), ne hodem kostkou v tiku. Příklad zůstává vlk a laň.
+- **Zlepšení:** zápis jako společný blok k modulu `vnimani`; odkazy z popisu tvora, katalogu, README a PROP. V PROP se vnímání posouvá ze „až později“ na schválený návrh; zapojení do prvního prototypu je otevřené.
+- **Komplikace:** síla podnětu podle hloubky překrytí je označená jako návrh čekající na potvrzení. Čísla (rádiusy, úhly, procenta, prahy) nejsou schválená.
+- **Další krok:** Jan potvrdí nebo upraví pravidlo o hloubce překrytí a řekne, zda všímavost patří už do prvního prototypu. Testy zatím neděláme (t1240).
+
 ---
 
 # B. Zamítnuté směry
