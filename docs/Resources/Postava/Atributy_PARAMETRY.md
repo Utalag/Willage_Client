@@ -42,7 +42,7 @@ Každý z pěti atributů má **vlastní fond** bodů. Body z fondu jdou **jen d
 fond(A) = hodnota(A) × (5 + floor(UrovenPostavy / 2))
 ```
 
-Příklad (síla ve stupni 3): fond síly na 1. úrovni → 15 bodů; na 2. → 18; na 4. → 21. Tyto body nelze dát do dovednosti pod jiný atribut. Zda je ve vzorci „hodnota“ právě **stupeň**, nebo něco jiného, je otevřené. Úroveň se získává **zkušenostmi za všemožné činnosti**; při vzestupu se fond **přepočítá** a u hráčovy postavy body do dovedností rozděluje **hráč** (u NPC plán rozvoje, P15).
+Příklad (síla ve stupni 3): fond síly na 1. úrovni → 15 bodů; na 2. → 18; na 4. → 21. Tyto body nelze dát do dovednosti pod jiný atribut. Zda je ve vzorci „hodnota“ právě **stupeň**, nebo něco jiného, je otevřené. Úroveň se získává **zkušenostmi za všemožné činnosti**; při vzestupu se fond **přepočítá** (u NPC **stejným pravidlem**) a u hráčovy postavy body do dovedností rozděluje **hráč**, u NPC plán rozvoje podle **zaměření** (P15).
 
 Stejný princip platí i pro [NPC](../NPC/_PARAMETRY.md).
 
@@ -60,6 +60,6 @@ Stejný princip platí i pro [NPC](../NPC/_PARAMETRY.md).
 
 1. Přesné významy atributů a **seznam odvozených hodnot** (nosnost, životy, …) — bez čísel, dokud nebudou naše tabulky.
 2. Rozsahy **stupňů** a **tabulka bonusů** (naše, později).
-3. **Rozhodnuto (t1213 / t1216):** úroveň se získává zkušenostmi za všemožné činnosti; při vzestupu se fond přepočítá, u hráče body rozděluje hráč, u NPC plán rozvoje. Otevřené: váhy činností, podoba plánu a jak **rostou atributy** (stupně).
+3. **Rozhodnuto (t1213 / t1216 / t1217):** úroveň se získává zkušenostmi za všemožné činnosti; při vzestupu se fond přepočítá **stejným pravidlem** u postavy i NPC, u hráče body rozděluje hráč, u NPC plán podle **zaměření**. Otevřené: váhy činností, seznam zaměření a jak **rostou atributy** (stupně).
 4. **Částečně rozhodnuto (3. 12. 2026):** fondy jsou **oddělené po atributech** (dočasné pravidlo). Otevřené: **mapování** konkrétních dovedností na atributy; co ve vzorci fondu je **hodnota** (stupeň, nebo něco jiného); zda rasa fond ještě nějak upravuje.
 5. Přesný převod obratnost → `Zrucnost` (návrh: odvozeno, není rozhodnutí).

@@ -32,7 +32,7 @@ Popisuje se **stejnými moduly** jako NPC (humanoidní skladba, [Popis tvora](..
 - → [Suroviny](../Suroviny/_PARAMETRY.md) a [produkty rostlin](../Rostliny/Produkty/_PARAMETRY.md): obsah inventáře.
 - → [Popis tvora](../Spolecne/Tvor_PARAMETRY.md), [Moduly](../Spolecne/Moduly_PARAMETRY.md): humanoidní skladba; postava = totéž podrobněji + povolání (P12–P15).
 - → [Rasy](Rasy_PARAMETRY.md): definice rasy (sdílená s nestvůrami); postava je instance, ne ta definice.
-- → [Atributy](Atributy_PARAMETRY.md): stupeň a bonus; s `UrovenPostavy` dávají **fondy** bodů po atributech. Ostatní hodnoty se dopočítávají z pěti atributů a tabulek.
+- → [Atributy](Atributy_PARAMETRY.md): stupeň a bonus; s `UrovenPostavy` dávají **fondy** bodů po atributech (u NPC stejné pravidlo, P5 / P15). Ostatní hodnoty se dopočítávají z pěti atributů a tabulek.
 - → [Povolání](Povolani_PARAMETRY.md): která povolání smí postava na své úrovni začít učit.
 - → [Dovednosti](Dovednosti_PARAMETRY.md): doplňková specializace, recepty, výtěžnost; body z fondu příslušného atributu.
 - → [Principy postavy](../Principy/Postava_PRINCIPY.md): souhrn rozhodnutí.

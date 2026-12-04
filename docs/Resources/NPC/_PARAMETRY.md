@@ -35,8 +35,8 @@ Dva okruhy:
 | `Presvedceni` | int / pásmo | — | **−100 … +100** | Modul přesvědčení (osa dobro / zlo, pět pásem). Hranice **prozatím schválené** (t1216). Viz [Popis tvora](../Spolecne/Tvor_PARAMETRY.md#přesvědčení). |
 | Atributy | viz [Atributy](../Postava/Atributy_PARAMETRY.md) | — | právě pět; stupeň + bonus | Stejné složení jako u postavy. Ostatní hodnoty se dopočítávají z atributů a tabulek. |
 | `Dovednosti` | seznam | — | úroveň z bodů příslušného atributu | Doplňkově nad rámec povolání. Stejný princip fondů jako u [postavy](../Postava/Atributy_PARAMETRY.md) (dočasné pravidlo, 3. 12. 2026). |
-| `Uroven` | int? | — | od 1 | Úroveň NPC (obdoba `UrovenPostavy`). **Zatím 1 : 1** s životaschopností. Získává se **zkušenostmi za všemožné činnosti** (nejen boj). Při vzestupu se fond přepočítá a body se rozdělují podle `PlanRozvoje` (P15). Vstup do fondů a k povoláním. |
-| `PlanRozvoje` | profil / plán | — | definovaný plán | Při vzestupu úrovně se body do dovedností rozdělují podle tohoto plánu, ne denním `Rozvrh`. Hráč ho může **částečně ovlivnit** (vedení, výcvik vlastních NPC). Přesná podoba plánu a způsob vlivu jsou otevřené. |
+| `Uroven` | int? | — | od 1 | Úroveň NPC (obdoba `UrovenPostavy`). **Zatím 1 : 1** s životaschopností. Získává se **zkušenostmi za všemožné činnosti** (nejen boj). Při vzestupu se fond přepočítá **stejným pravidlem** jako u postavy a body se rozdělují podle `PlanRozvoje` (P15). Vstup do fondů a k povoláním. |
+| `PlanRozvoje` | profil / plán | — | definovaný plán + **zaměření** | Při vzestupu se body z **téhož fondu** (stejné pravidlo jako u postavy) rozdělují podle tohoto plánu, ne denním `Rozvrh`. Hráč plán ovlivní jen volbou **zaměření**, ne konkrétními body; plán pak body podle zaměření rozdělí. Seznam zaměření a přesné pravidlo rozdělení později. |
 | `Naradi` | vazba | — | typ + kvalita | Čím pracuje; stropuje výsledek. |
 | `Penize` | číslo? | měna? | — | Hotovost. Jednotka měny je otázka u [Obchodu](../Obchod/_PARAMETRY.md). |
 | `Majetek` / `Zasoby` | seznam / vazba | — | jídlo, suroviny, nástroje | Vlastní zásoby a věci, případně podíl rodiny. |
@@ -135,7 +135,7 @@ Protějšek: vesnice může **přijímat nové** NPC. Jak přesně přicházejí
 - → [Rodina](#domov-rodina-a-denní-rozvrh): skupina vesničanů kolem určitých NPC.
 - ← [Rostliny](../Rostliny/_PARAMETRY.md) / [produkty](../Rostliny/Produkty/_PARAMETRY.md), [Zivocichove](../Zivocichove/_PARAMETRY.md): sběr, lov, jídlo a suroviny — jen z těchto seznamů.
 - ← [Suroviny](../Suroviny/_PARAMETRY.md): voda a nerosty, které zpracovává.
-- → [Povolání](../Postava/Povolani_PARAMETRY.md), [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Atributy](../Postava/Atributy_PARAMETRY.md), [Nářadí](../Naradi/_PARAMETRY.md): stejný princip jako u postavy (povolání + dovednosti z fondů po atributech, kvalita práce); při vzestupu body podle `PlanRozvoje` (P15); [učení](../Postava/Dovednosti_PARAMETRY.md#učení) (strop = učitel − 5; způsoby t1174).
+- → [Povolání](../Postava/Povolani_PARAMETRY.md), [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Atributy](../Postava/Atributy_PARAMETRY.md), [Nářadí](../Naradi/_PARAMETRY.md): stejný princip jako u postavy (povolání + dovednosti z fondů po atributech, kvalita práce); při vzestupu **stejné fondy** jako u postavy, body podle `PlanRozvoje` (zaměření, P15); [učení](../Postava/Dovednosti_PARAMETRY.md#učení) (strop = učitel − 5; způsoby t1174).
 - → [Obchod](../Obchod/_PARAMETRY.md): nákup, prodej, služby; učení jako obchodovatelná služba (úplata nebo směna, i mezi hráči).
 - → [Postava](../Postava/_PARAMETRY.md): zadávání práce, obchod, později delegace přes [speciální NPC](SpecialniNPC_PARAMETRY.md).
 - → [Zivocichove](../Zivocichove/_PARAMETRY.md): druh, ke kterému se role váže.
@@ -149,7 +149,7 @@ Dřevorubec bydlí s rodinou v malém domě, má sekeru průměrné kvality a do
 1. **Částečně rozhodnuto (t1170 / t1178 / t1179):** vesničané mají vlastní život (potřeby se stupnicí a pořadím priorit, rodina, rozvrh, trh). Počet NPC je malý, hlubší simulace je možná (paměť, drby, vztahy, kronika, … — zatím jen jako rozšíření). Otevřené: které rozšíření přijde a jak hluboko.
 2. Jak se přidělují práce — ručně hráčem, automaticky podle budov, nebo delegací na [speciální NPC](SpecialniNPC_PARAMETRY.md)?
 3. Sdílí rodina jednu pokladnu a zásoby, nebo má každý svoje?
-4. **Rozhodnuto (3. 12. 2026 / t1213, t1216):** NPC mají **podobný princip** jako postava (rasa / druh, úroveň ze **zkušeností za všemožné činnosti**, povolání, dovednosti z fondů po atributech, stupeň a bonus). Při vzestupu se fond přepočítá a body se rozdělují podle **plánu rozvoje**; hráč ho může **částečně ovlivnit**. Otevřené: mají **stejné číselné fondy**, nebo jen stejný princip v lehčí podobě? Přesná **podoba plánu** a způsob hráčova vlivu.
+4. **Rozhodnuto (3. 12. 2026 / t1213, t1216, t1217):** NPC mají **podobný princip** jako postava (rasa / druh, úroveň ze **zkušeností za všemožné činnosti**, povolání, dovednosti z fondů po atributech, stupeň a bonus). Při vzestupu platí **stejné fondy** jako u hráčovy postavy. Body se rozdělují podle **plánu rozvoje**; hráč plán ovlivní jen volbou **zaměření**, ne konkrétními body. Otevřené: seznam zaměření a přesné pravidlo rozdělení v rámci zaměření.
 5. Je `Rozvrh` vázaný na herní den / počasí, nebo stačí hrubé stavy (pracuje / jí / spí)?
 6. Učení vesničanů: doba, cena a body z fondu — viz otevřené u [Učení](../Postava/Dovednosti_PARAMETRY.md#učení).
 7. Co vesničan během učení **jinde** dělá (jen mizí, nebo u učitele i žije / pracuje)? Je **záruka návratu** (zejména u jiného hráče)?
