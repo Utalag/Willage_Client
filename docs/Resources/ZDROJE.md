@@ -96,3 +96,14 @@ Stejná konvence jako u rostlin: USDA SR Legacy, 1. 4. 2019, **kJ na 100 g** jed
 49. Liquid AI. *LFM2* (kolekce). Hugging Face. https://huggingface.co/collections/LiquidAI/lfm2 — přehled řady LFM2 včetně variant GGUF pro llama.cpp a nasazení ve vLLM.
 50. Liquid AI. *LFM2.5-2.6B*. Hugging Face. https://huggingface.co/LiquidAI/LFM2.5-2.6B — novější řada LFM2.5, model 2.6B pro nasazení na zařízení (llama.cpp, vLLM, ONNX/NPU). Čeština v seznamu jazyků chybí. Licence řady je LFM Open License — u konkrétního checkpointu ověřit před vydáním.
 
+
+## Architektura simulace (návrh a rozhodování)
+
+51. Návrh ChatGPT *architektura simulace živých bytostí*, 2026-12-03, předal Jan (GPT nemůže zapisovat na GitHub). Uloženo beze změny textu: https://github.com/Utalag/Willage_Client/blob/gpt-navrhy/docs/navrhy/gpt/2026-12-03-architektura-simulace/NAVRH.md — podklad pro společný princip profilů, oddělení rozhodování a vykonání, časování, rozhraní vůči prostředí a úrovně detailu. Zúženě zapracováno do [Spolecne/Moduly_PARAMETRY.md](Spolecne/Moduly_PARAMETRY.md). Kompletní balík modulů ani nový ověřovací druh (liška) se nepřevzaly. Hodnocení: https://github.com/Utalag/Willage_Client/blob/gpt-navrhy/docs/navrhy/gpt/2026-12-03-architektura-simulace/HODNOCENI.md
+52. Mark, D. *Behavioral Mathematics for Game AI*. Course Technology, 2009. Inspirace pro rozhodování podle užitku: činnosti se ohodnotí ze stavů a situace, nevybírají se pevným stromem podmínek. Herní text ani vzorce sem nepřebíráme. Užití: [Simulace/PROP_SIMULACE_VESNICE.md](Simulace/PROP_SIMULACE_VESNICE.md).
+53. Dill, K., Mark, D. *Improving AI Decision Modeling Through Utility Theory*. GDC AI Summit, 2010. https://www.gdcvault.com/play/1012747/Improving-AI-Decision-Modeling-Through — stejný směr: skóre užitku místo ostrého ano / ne. Užití: [Simulace/PROP_SIMULACE_VESNICE.md](Simulace/PROP_SIMULACE_VESNICE.md).
+
+## Ekologie a výživa (zajíc)
+
+54. Vorstman, průvodce savci Evropy: *Brown hare (Lepus europaeus)*. https://vorstman.com/zoogdiergids_eur/en/species/brown-hare.html — otevřená krajina (pole, louky, meze), hmotnost typicky 3–5 kg, hlava a tělo 55–75 cm, potrava tráva, byliny a v zimě kůra a větvičky, březost 30–42 dní, aktivita soumrak a noc, lože ve dne, typicky samotář.
+55. U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, SR Legacy, FDC ID 174347: *Game meat, rabbit, wild, raw*. https://fdc.nal.usda.gov/ — zvěřina (divoký králík jako hrubý zástup zajícovitých, ne *Lepus europaeus*): 477 kJ (114 kcal), bílkoviny 21,8 g, tuky 2,32 g, sacharidy 0 g na 100 g.

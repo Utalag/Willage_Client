@@ -814,6 +814,62 @@ Godot .NET (nebo GDExtension) a stavba chunků ve vlákně, napojení bloků na 
 
 ---
 
+## 8 NPC a dialogy
+
+### 🧪 PROP simulace života ve vesnici (2026-12-04 18:40 · `docs/Resources/Simulace/PROP_SIMULACE_VESNICE.md`, větev `simulace-vesnice`)
+- **Směr:** Jan t1245: vytvořit simulaci života ve vesnici. První prototyp jako headless C# knihovna bez Godotu: asi 20 vesničanů s potřebami a cílem, dobytek a predátoři. Navazuje na existující jádro tvora a katalog modulů; rozhodování z potřeb skórováním užitku, pevný tik 10–20 Hz, prostorová mřížka, interakce jako události, tenká paměť a vztahy.
+- **Zlepšení:** zápis rozsahu, měření, rizik a kroků implementace (každý krok na vlastní větvi). Kód se zatím nepíše.
+- **Komplikace:** v C# zatím není herní simulace entit (jen generování světa). Katalog bere paměť jako rozšíření; v prototypu je navržená tenká verze podle t1228. Několik rozhodnutí je otevřených (frekvence tiku, poměr času, hloubka střetu, jádro u hráče, podoba scény).
+- **Další krok:** Jan schválí PROP a otevřené otázky; pak první implementační větev (hodiny a měření). Testy zatím neděláme (t1240).
+
+### 🧪 Všímavost: vstupy a výstupy, ověření překrytím, ukazatel podezření (2026-12-04 19:58 · `docs/Resources/Spolecne/Vsimavost_PARAMETRY.md`, větev `simulace-vesnice`)
+- **Směr:** Jan t1248 / t1249: stejné jádro všímavosti pro zvěř, NPC, lidi i hráče, parametry podle druhu. Každá bytost má výstupy (pach, zvuk, viditelnost) a vstupy (čich, sluch, zrak jako výseč). Ověření při protnutí odpovídajících rádiusů; korekce činností a větrem. Detekce přes ukazatel podezření (klid → podezření → zjištěno), ne hodem kostkou v tiku. Příklad zůstává vlk a laň.
+- **Zlepšení:** zápis jako společný blok k modulu `vnimani`; odkazy z popisu tvora, katalogu, README a PROP. V PROP se vnímání posouvá ze „až později“ na schválený návrh; zapojení do prvního prototypu je otevřené.
+- **Komplikace:** síla podnětu podle hloubky překrytí je označená jako návrh čekající na potvrzení. Čísla (rádiusy, úhly, procenta, prahy) nejsou schválená.
+- **Další krok:** Jan potvrdí nebo upraví pravidlo o hloubce překrytí a řekne, zda všímavost patří už do prvního prototypu. Testy zatím neděláme (t1240).
+
+### 🧪 Všímavost v prvním prototypu a seznamy reakcí (2026-12-04 20:08 · `docs/Resources/Spolecne/Vsimavost_PARAMETRY.md`, větev `simulace-vesnice`)
+- **Směr:** Jan t1250: všímavost patří už do prvního prototypu. Každá entita má whitelist a blacklist: na whitelistu klid a pohoda, na blacklistu ohrožení, u nezařazeného obezřetnost. Srny se navzájem neplaší, vesničané se ve vesnici neberou jako hrozba; vyhýbání konkrétní osobě spustí strach, vyhýbání a obezřetnost.
+- **Zlepšení:** otázka 7 v PROP uzavřená; rozsah prototypu a krok `sim-vsimavost` upravené. Seznamy zapsané u všímavosti, s odkazem z paměti.
+- **Komplikace:** jako návrh k potvrzení zůstává síla podnětu podle hloubky překrytí a tři body k seznamům (vnímání běží u všech, dvě vrstvy, posun jedince pamětí a vztahy).
+- **Další krok:** Jan potvrdí nebo upraví návrhy u seznamů a zbývající otevřené otázky PROP. Testy zatím neděláme (t1240).
+
+### 🧪 Seznam zájmu (cíle) u všímavosti (2026-12-04 20:15 · `docs/Resources/Spolecne/Vsimavost_PARAMETRY.md`, větev `simulace-vesnice`)
+- **Směr:** Jan t1251 / t1252: třetí seznam je seznam zájmu (cíle), zapíná se podle potřeb. Hladový vlk má aktivní kořist a loví, najedený ji bere jako nezařazeného; whitelist vlka tvoří družka a smečka. Cíle mají priority (laň, prodejce, manželka): primárně lov, cestou lze zastavit a vyřídit potkaný cíl, nebo se priority přehodnotí. Whitelist a blacklist jsou stabilní, mění se hlavně aktivní zájem.
+- **Zlepšení:** zápis u seznamů ve všímavosti, odkaz v PROP.
+- **Komplikace:** jako návrh k potvrzení zůstává výpočet priority (síla potřeby, hodnota cíle, vzdálenost), pravidlo příležitosti cestou a paměť rozdělaného hlavního cíle. Časový limit „krátké věci“ je otevřený.
+- **Další krok:** Jan potvrdí nebo upraví návrhy k prioritám a příležitosti. Testy zatím neděláme (t1240).
+
+### 🧪 Rozsah prototypu po odpovědích t1253 (2026-12-04 20:26 · `docs/Resources/Simulace/PROP_SIMULACE_VESNICE.md`, větev `simulace-vesnice`)
+- **Směr:** Jan t1253 uzavřel otázky 2, 4, 5 a 6. Herní den poběží zrychleně, poměr půjde nastavit. Hráčova postava má stejné principy vnímání, ale rozhoduje se sama, takže rozhodovací část se u ní nepoužije; dostává stejné informace, i jen vizuálně, a entita, kterou herně nevnímá, se mu nezobrazí. Scéna poběží na našem terénu: prototyp čte výstup `Willage.Gen` přes tenké rozhraní nebo adaptér, ne přímou závislostí. Druhy v prototypu jsou laň (jelen evropský), zajíc polní, vlk a 2–3 NPC; dobytek, kur a stádo sem nepatří. Zajíc má nový stručný profil. Otázky 1 (10, nebo 20 Hz) a 3 (střet / lov) zůstávají otevřené; zapsané doporučení čeká na potvrzení: 10 Hz s možností nastavení a zjednodušený lov (plížení, honička, ulovení, nebo útěk) bez plného boje.
+- **Zlepšení:** aktualizovaný rozsah, rizika a kroky implementace v PROP (včetně kroku `sim-teren`); odkaz z všímavosti; typové zařazení zajíce polního.
+- **Komplikace:** otevřené zůstávají frekvence tiku a hloubka lovu. Přímá vazba na typy generátoru je riziko, proto jen adaptér.
+- **Další krok:** Jan potvrdí nebo upraví doporučení k otázkám 1 a 3 a zbývající návrhy u všímavosti. Testy zatím neděláme (t1240).
+
+### 🧪 Nebezpečnost skupiny u stádovosti (2026-12-04 20:29 · `docs/Resources/Zivocichove/_PARAMETRY.md`, větev `simulace-vesnice`)
+- **Směr:** Jan t1254: stádo nebo smečka se v určitých případech chová jako jedna entita se svou nebezpečností. Predátor podle ní zvažuje, jestli je skupina bezpečná kořist, nebo už riziko, které ho odradí. Patří to jako parametr ke stádovosti: u vlků a dravců ve smečce nebezpečnost výrazně roste, u ovcí se skoro nemění.
+- **Zlepšení:** zápis u živočichů, poznámka u vlka a ovce, odkazy z všímavosti (seznam zájmu), z modulů, z živé bytosti a z PROP. V PROP je to pozdější rozšíření mimo první scénu (ta má jen jednu laň).
+- **Komplikace:** jako návrh k potvrzení zůstává vzorec (součet nebezpečnosti členů krát koeficient skupiny podle druhu), porovnání se silou predátora a ochota riskovat s hladem napojená na priority seznamu zájmu, a sdílený poplach ve skupině.
+- **Další krok:** Jan potvrdí nebo upraví návrhy ke vzorci, hladu a poplachu. Testy zatím neděláme (t1240).
+
+### 🧪 Vznik a zánik skupiny u stádovosti (2026-12-04 20:33 · `docs/Resources/Zivocichove/_PARAMETRY.md`, větev `simulace-vesnice`)
+- **Směr:** Jan t1255: skupina (stádo, smečka) je jen dočasný stav podle rádiusu, v němž se kusy pohybují. Když se příliš vzdálí nebo rozutečou, skupina se ruší. Stádovost dočasně upravuje parametry entit; bonus člena závisí na tom, kolik dalších členů má ve svém rádiusu (vlk uprostřed smečky má největší bonusy, nejvzdálenější třeba jen od jednoho souseda). Nebezpečnost skupiny z t1254 z toho vychází z lokálních bonusů členů.
+- **Zlepšení:** doplněný rozpis vzniku a zániku u živočichů; krátká zmínka v PROP u pozdějšího rozšíření a odkaz z všímavosti.
+- **Komplikace:** jako návrh k potvrzení zůstává propojení přes vzájemný whitelist a rádius soudržnosti (souvislá komponenta), dva rádiusy proti blikání a možnost rozdělení, přepočet zhruba jednou za vteřinu přes mřížku, typ bonusů (odvaha, vnímání, útok nebo obrana) a dřívější návrhy k výpočtu nebezpečnosti, hladu a sdílenému poplachu.
+- **Další krok:** Jan potvrdí nebo upraví návrhy ke vzniku skupiny, rádiusům a přepočtu. Testy zatím neděláme (t1240).
+
+### 🧪 PROP připravený ke schválení: potvrzené návrhy, 10 Hz, lov a skupinka laní (2026-12-04 20:40 · `docs/Resources/Simulace/PROP_SIMULACE_VESNICE.md`, větev `simulace-vesnice`)
+- **Směr:** Jan t1256 potvrdil dosavadní návrhy u všímavosti a stádovosti (síla podnětu podle hloubky překrytí, dvě vrstvy seznamů a posun jedinců pamětí, vnímání u všech, priorita cíle a příležitost cestou, výpočet nebezpečnosti skupiny, hlad, sdílený poplach, řetězové propojení, dva rádiusy a přepočet zhruba jednou za vteřinu). Délka „krátké věci“ zůstává parametrem bez čísla. Potvrdil také pět bodů obecného chování zvěře (potřeby, stavy chování, parametry druhu, archetypy, vztah k lidem). Otázka 1: tik 10 Hz s možností nastavení. Otázka 3 / t1257: zjednodušený lov (plížení, honička, ulovení, nebo útěk); když predátor kořist dostihne, vyhodnotí se jen smrt, nebo útěk živá — podrobný boj až později. První scéna má skupinku 3–4 laní, takže stádovost patří do prototypu.
+- **Zlepšení:** značky „návrh, čeká na potvrzení“ u těchto bodů přepsané na schválené; obecný rámec zvěře zapsaný u živočichů; v PROP uzavřené otázky, upravený rozsah, kritéria, rizika a krok `sim-stadovost`. PROP je připravený ke schválení před kódem.
+- **Komplikace:** čísla (rádiusy, koeficienty, prahy, délka krátké věci) se doplní až při implementaci. U živočichů zůstávají starší otevřené otázky (skupina Role, taxon postavy, dovednost chovu, slovní vs. číselné stupnice, forma prasete, hloubka potřeb podle druhu, výkon velkých stád). U všímavosti je otevřené, zda vítr stačí jako jednoduchý stav prostředí.
+- **Další krok:** Jan schválí PROP, pak první implementační větev `sim-hodiny`. Testy zatím neděláme (t1240).
+
+
+
+
+
+---
+
 # B. Zamítnuté směry
 
 ## 1 Prototyp a buildy
@@ -866,6 +922,8 @@ Godot .NET (nebo GDExtension) a stavba chunků ve vlákně, napojení bloků na 
   sousedů. Plný sestup ušetří 85 výběrů z 207 410 a čas se nezlepší. Odhad Gemini (10⁵ → 10⁴) na našich datech neplatí.
 - **E64 prořezání podstromu při opravě I:** ponechat potomka s jinou bezpečnou oporou. Kmenový výkop zmenší jen
   47 393 → 44 822 pásem, protože hodnoty se tam opravdu mění. Kód nechávám (je dokázaně správný), přínos je malý.
+
+## 8 NPC a dialogy
 
 ---
 
@@ -947,3 +1005,5 @@ Nevyzkoušené nápady na zrychlení. Stav: 💡 návrh · 🔬 ověřuje se · 
 - 💡 **GEO2 U2: větší paměť sloupců `ZasobnikVrstvySloupce.N` 4 → 32 (2026-11-28, Jan t1051u: odloženo na později · `geo2-profil-prop.md`):** bitově stejné (součet otisků stejný ve zkoušce, ta byla vrácena, necommitnuta). Změřeno: blok (3904, 1344) sloupce 8,15–8,47 → 7,05–7,15 s (−14 %); (1664, 1728) v šumu (−3 až −8 %). Zisk jen tam, kde kontaktní pásmo volá `Hranice` i v q′ (K4: 3,4 volání na sloupec proti 1,0 u GEO1). Pracnost 5 min; paměť +28 sloupců na vlákno.
 - 💡 **GEO2 U3: `Hranice` sloupce q′ bez přesného povrchu (2026-11-28, **nedoporučeno** · `geo2-profil-prop.md`):** stejný princip jako zkrat v `geo2-kontakt-rychle` (`z` pod dolní mezí povrchu). Odhad ~5–8 % času GEO2, pracnost 3–5 h, střední riziko u povrchu. Jan t1051u U1/U2 odložil; U3 se nebere.
 - 💡 **GEO2 U4: limit ×1,5 na blocích se šikmým kontaktem (2026-11-28, Jan t1079u: zatím nechat, místo k optimalizaci · `docs/sjednoceni/reporty/geo2-pomer-prop.md`, větev `geo2-pomer`):** po zrychlení `geo2-pomaly-blok` a `geo2-zbytek` drží ×1,5 na 29 z 33 standardních bloků (medián ×0,67), ale na blocích vybraných podle změřeného kontaktu je nad limitem 9 z 15 (×1,4–2,6), sopka seed 7 (2048, 1920) ~×4; standardní nad limitem seed 7 (2048,1024) ×1,74–1,97, (1856,1024) ×1,55–1,82, (1664,1728) ×1,54–2,02, seed 49 (1664,1728) ×1,63–1,66 (kontakt jen 4 %, příčina neznámá). Příčina: na šikmém kontaktu padá q′ do sousedního sloupce, každé `Pred(q′)` potřebuje nové `GeoVrstvy.Hranice` (~500 tis. volání na blok po 1 m, 45–56 % času); bloky se 100% pokrytím mají 1 volání na sloupec a jsou rychlé (×0,62–0,96). Kandidáti: (a) jednohloubkový dotaz na materiál – změna kontraktu, rozhodne Jan; (b) méně volání `Pred` (sdílet `Hranice` mezi sousedními q′, větší paměť sloupců viz U2). Neimplementováno.
+
+## 8 NPC a dialogy

@@ -46,7 +46,7 @@ Fáze říká, **kdy se modul zapojí do hry**, ne že pozdější položky nejs
 | Identita | `identita` | Kdo to je: druh, role, jméno, odkazy na definici. | [Zivocichove](../Zivocichove/_PARAMETRY.md) (`Role`, druh), [NPC](../NPC/_PARAMETRY.md), [Postava](../Postava/_PARAMETRY.md), [Nestvury](../Nestvury/_PARAMETRY.md) | všechny živé entity |
 | Potřeby | `potreby` | Stavy a jejich naléhavost (hlad, žízeň, únava, stres, …; stupnice 0–100). | [ZivaBytost](ZivaBytost_PARAMETRY.md), u NPC [pořadí priorit](../NPC/_PARAMETRY.md#potřeby-a-způsoby-uspokojení), [Výživa](Vyziva_PARAMETRY.md) | všechny; zvěř typicky podmnožinu |
 | Povaha a rysy | `povaha_rysy` | Temperament, rysy 0–100, vlohy, vlastnosti, statečnost, zručnost. | [ZivaBytost](ZivaBytost_PARAMETRY.md); u druhu `Povaha`, `Nebezpecnost` | všechny podle rozsahu |
-| Rozhodování | `rozhodovani` | Z aktivních potřeb a situace vybere **záměr** podle priorit (u NPC zapsané pořadí; u zvěře podle druhu). | [NPC](../NPC/_PARAMETRY.md), [Zivocichove](../Zivocichove/_PARAMETRY.md#potřeby-a-chování-zjednodušeně-t1180), [Nestvury](../Nestvury/_PARAMETRY.md) | všechny simulované entity |
+| Rozhodování | `rozhodovani` | Z aktivních potřeb a situace vybere **záměr** podle priorit (u NPC zapsané pořadí; u zvěře podle druhu). | [NPC](../NPC/_PARAMETRY.md), [Zivocichove](../Zivocichove/_PARAMETRY.md#potřeby-a-chování-zjednodušeně-t1180--t1256), [Nestvury](../Nestvury/_PARAMETRY.md) | všechny simulované entity |
 | Činnosti | `cinnosti` | **Vykoná** zvolený záměr (sběr, pití, práce, útěk jako akce) a vrátí výsledek. Oddělené od rozhodování. | [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Nářadí](../Naradi/_PARAMETRY.md), [Kvalita](Kvalita_PARAMETRY.md), [Rostliny](../Rostliny/_PARAMETRY.md), [Obchod](../Obchod/_PARAMETRY.md) | všechny, které něco dělají |
 | Pohyb | `pohyb` | Přesun, útěk, případně později migrace. Pathfinding je známé riziko (málo NPC to zmírňuje). | [Prostredi](../Prostredi/_PARAMETRY.md), [Budovy](../Budovy/_PARAMETRY.md) | všechny, které se hýbou |
 
@@ -54,10 +54,10 @@ Fáze říká, **kdy se modul zapojí do hry**, ne že pozdější položky nejs
 
 | Modul | `Id` | Účel | Využívá z `docs/Resources` | Typické entity |
 |---|---|---|---|---|
-| Vnímání | `vnimani` | Co entita v okolí zjistí (zdroj, hrozba, cesta, teritorium). | [Prostredi](../Prostredi/_PARAMETRY.md), rostliny, živočichové, budovy | entity v detailnější simulaci |
+| Vnímání | `vnimani` | Co entita v okolí zjistí: sady výstupů (pach, zvuk, viditelnost) a vstupů (čich, sluch, zrak jako výseč); ověření překrytím, ukazatel podezření, whitelist, blacklist a seznam zájmu. Stejné jádro u všech živých bytostí, parametry podle druhu (t1248–t1252). | [Všímavost](Vsimavost_PARAMETRY.md), [Prostredi](../Prostredi/_PARAMETRY.md) (vítr), rostliny, živočichové, budovy | všechny živé bytosti |
 | Výživa | `vyziva` | Výběr a konzumace potravy / vody podle stravy; ne abstraktní jídlo mimo herní zdroje. | [Výživa](Vyziva_PARAMETRY.md), [Chov](Chov_PARAMETRY.md), produkty rostlin, [Suroviny](../Suroviny/_PARAMETRY.md) (`voda`) | všechny s potřebou jídla a pití |
 | Rozvrh | `rozvrh` | Denní (a případně sezónní) rytmus. Není to **plán rozvoje** dovedností (ten patří k `dovednosti` / NPC, P15). | [NPC](../NPC/_PARAMETRY.md) `Rozvrh`; u zvěře `Aktivita` (den/noc) | hlavně NPC; zvěř jen hrubě |
-| Sociální vazby | `socialni_vazby` | Rodina, stádo, smečka, vztahy mezi jedinci. | [NPC](../NPC/_PARAMETRY.md) (`Rodina`, `Domov`), [Zivocichove](../Zivocichove/_PARAMETRY.md) `StadniChovani`, [Budovy](../Budovy/_PARAMETRY.md) `.Obyvatele` | NPC, stádní / smečková zvěř, podle druhu |
+| Sociální vazby | `socialni_vazby` | Rodina, stádo, smečka, vztahy mezi jedinci; u zvěře i [nebezpečnost skupiny](../Zivocichove/_PARAMETRY.md#stádovost-a-nebezpečnost-skupiny) (t1254). | [NPC](../NPC/_PARAMETRY.md) (`Rodina`, `Domov`), [Zivocichove](../Zivocichove/_PARAMETRY.md) `StadniChovani`, [Budovy](../Budovy/_PARAMETRY.md) `.Obyvatele` | NPC, stádní / smečková zvěř, podle druhu |
 
 ### Fáze 3
 
@@ -122,7 +122,7 @@ Značky: **jádro** = typicky ve fázi 1; **ano** = typicky zapojen (hloubka pod
 | Rozhodování | jádro (priority NPC) | jádro | jádro (podle druhu) | jádro (podle druhu) | jádro (režim chovu) | jádro (teritorium, hlad k vesnici) |
 | Činnosti | jádro | jádro (i služby) | jádro | jádro (lov) | jádro | jádro |
 | Pohyb | jádro | jádro | jádro (i útěk) | jádro (i útěk) | zjedn. (výběh / útěk) | jádro |
-| Vnímání | ano | ano | ano | ano | zjedn. | ano |
+| Vnímání | ano | ano | ano | ano | ano (hrubší) | ano |
 | Výživa | ano | ano | ano (pastva) | ano (kořist) | ano (krmivo) | ano |
 | Rozvrh | ano | ano | zjedn. (`Aktivita`) | zjedn. | zjedn. | zjedn. |
 | Sociální vazby | ano (rodina) | ano | ano (stádo, pokud druh) | ano (smečka, pokud druh) | zjedn. | podle druhu |
@@ -146,7 +146,8 @@ Doplněné moduly složení typicky: anatomie u všech profilů; `uroven_vitalit
 - → [ZivaBytost](ZivaBytost_PARAMETRY.md): data stavů a povahy, které moduly čtou a mění.
 - → [NPC](../NPC/_PARAMETRY.md), [SpecialniNPC](../NPC/SpecialniNPC_PARAMETRY.md): profil hlubší simulace, priority, rodina, odchod.
 - → [Zivocichove](../Zivocichove/_PARAMETRY.md), [Chov](Chov_PARAMETRY.md), [Nestvury](../Nestvury/_PARAMETRY.md): zjednodušené profily, druhové výchozí hodnoty.
-- → [Prostredi](../Prostredi/_PARAMETRY.md), [Budovy](../Budovy/_PARAMETRY.md): pohyb, vnímání, domov.
+- → [Všímavost](Vsimavost_PARAMETRY.md): rozpis modulu `vnimani` (vstupy a výstupy, ověření, podezření).
+- → [Prostredi](../Prostredi/_PARAMETRY.md), [Budovy](../Budovy/_PARAMETRY.md): pohyb, vnímání, domov; vítr jako korekce pachu.
 - → [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Nářadí](../Naradi/_PARAMETRY.md), [Kvalita](Kvalita_PARAMETRY.md), [Obchod](../Obchod/_PARAMETRY.md): činnosti a práce; pevná pravidla (dovednost × nářadí, strop nástroje) se nemění.
 - → [Popis tvora](Tvor_PARAMETRY.md): skládání modulů do zvěře, humanoida, nestvůry a postavy; životaschopnost / úroveň, přesvědčení, boj.
 - → [Části](Casti_PARAMETRY.md), [Atributy](../Postava/Atributy_PARAMETRY.md), [Rasy](../Postava/Rasy_PARAMETRY.md): anatomie a atributy jako zapojené moduly.
@@ -163,3 +164,4 @@ Doplněné moduly složení typicky: anatomie u všech profilů; `uroven_vitalit
 8. **Rozhodnuto (t1213 / t1215 / t1216):** přesvědčení má rozsah −100 … +100 a pět pojmenovaných pásem s **prozatím schválenými** hranicemi; u zvěře výchozí **0**. Otevřené: zda zvěř modul zapojuje vždy.
 9. Jak se otevřené `zdravi` slučuje s životy odvozenými z `uroven_vitalita`?
 10. **Rozhodnuto (t1213 / t1216 / t1217):** zkušenosti z všemožných činností zvyšují hlavní úroveň; při vzestupu body u hráče rozděluje hráč, u NPC plán rozvoje podle **zaměření** (ne konkrétní body). Fondy u NPC jsou **stejné pravidlo**. Otevřené: váhy činností, seznam zaměření a pravidlo rozdělení v rámci zaměření.
+11. **Rozhodnuto (t1248–t1252):** všímavost má stejné jádro u všech živých bytostí (vstupy a výstupy, ověření překrytím, pasivní / aktivní, ukazatel podezření, whitelist, blacklist a seznam zájmu) a patří už do prvního prototypu vesnice. Otevřené: čísla a návrhy k seznamům (plnění podezření, vrstvy, vazba na paměť, výpočet priority, příležitost cestou) — viz [Všímavost](Vsimavost_PARAMETRY.md#seznamy).

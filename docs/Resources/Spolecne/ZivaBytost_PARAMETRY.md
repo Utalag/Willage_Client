@@ -45,13 +45,14 @@ Pořadí, v jakém bytost potřeby řeší, je u [NPC](../NPC/_PARAMETRY.md) roz
 
 - `Povaha` je totéž, co u druhů dříve stálo jako `Temperament`. U příkladů druhů se sloupec čte jako `Povaha`.
 - `Inteligence` druhu (hrubost `nizsi` / `stredni` / `vysoka`) zůstává u [Živočichů](../Zivocichove/_PARAMETRY.md) jako typická vlastnost **druhu**, ne jako atribut postavy. Atribut `inteligence` u postavy / NPC je jiná věc ([Atributy](../Postava/Atributy_PARAMETRY.md)).
-- `Nebezpecnost` a `StadniChovani` zůstávají u druhu (užití, stádo), nejsou tímto blokem.
+- `Nebezpecnost` a `StadniChovani` zůstávají u druhu (užití, stádo), nejsou tímto blokem. Stádovost nese i [nebezpečnost skupiny](../Zivocichove/_PARAMETRY.md#stádovost-a-nebezpečnost-skupiny) (t1254).
 
 ## Vazby
 
 - → [Výživa](Vyziva_PARAMETRY.md): jídlo mění `Hlad`; voda `Zizen`.
 - → [Dovednosti](../Postava/Dovednosti_PARAMETRY.md), [Atributy](../Postava/Atributy_PARAMETRY.md): `Vlohy`; `Zrucnost` návrhově z obratnosti.
 - → [Moduly](Moduly_PARAMETRY.md): stavy a rysy čtou a mění zapojené moduly (potřeby, rozhodování, …).
+- → [Všímavost](Vsimavost_PARAMETRY.md): rozpis `vnimani`; stavy a povaha můžou postřeh později ovlivnit.
 - → [Zivocichove](../Zivocichove/_PARAMETRY.md): výchozí povaha a potřeby druhu; ochočení může brát povahu a vlastnosti.
 - → [Postava](../Postava/_PARAMETRY.md), [NPC](../NPC/_PARAMETRY.md), [Nestvury](../Nestvury/_PARAMETRY.md): instance bytosti. U NPC vstupují dlouho neuspokojené potřeby a povaha do [odchodu z vesnice](../NPC/_PARAMETRY.md#příchod-a-odchod-t1175).
 

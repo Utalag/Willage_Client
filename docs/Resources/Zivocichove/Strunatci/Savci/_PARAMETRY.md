@@ -20,3 +20,4 @@ Parametry strunatců a říše.
 - [Prasatovití](Prasatoviti/_PARAMETRY.md) — prase / divočák
 - [Jelenovití](Jelenoviti/_PARAMETRY.md) — jelen
 - [Psovití](Psoviti/_PARAMETRY.md) — vlk
+- [Zajícovití](Zajicoviti/_PARAMETRY.md) — zajíc polní

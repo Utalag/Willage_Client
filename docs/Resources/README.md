@@ -119,6 +119,8 @@ Dovednosti (předběžný náhled): [Postava/Dovednosti_PARAMETRY.md](Postava/Do
 
 **Popis tvora:** [Spolecne/Tvor_PARAMETRY.md](Spolecne/Tvor_PARAMETRY.md) — **univerzální jádro** (má každý tvor), katalog modulů a **specifikace** (zvěř, humanoid, NPC, postava, nestvůra). Postava je humanoid podrobněji a má povolání. Nestvůra = specifikace zvěře nebo humanoida + moduly hrozby. Životaschopnost je obdoba úrovně (**zatím 1 : 1**). Přesvědčení: osa dobro / zlo, **−100 … +100**, pět pojmenovaných pásem; u zvěře výchozí **0**.
 
+**Všímavost** (modul `vnimani`): [Spolecne/Vsimavost_PARAMETRY.md](Spolecne/Vsimavost_PARAMETRY.md) — stejné jádro u všech živých bytostí (zvěř, NPC, lidé i hráč), parametry podle druhu. Vstupy a výstupy, ověření překrytím, pasivní a aktivní postřeh, ukazatel podezření, whitelist, blacklist a seznam zájmu (t1248–t1252). Patří už do prvního prototypu vesnice.
+
 
 
 
@@ -198,7 +200,7 @@ Obecné principy tvorby světa, osídlení a hospodářství, inspirované svazk
 - **Nářadí** je potřebné k těžbě, sklizni i **výrobě / kraftění**. Recept chce typ a minimální kvalitu; kvalita kusu zastropuje výsledek.
 - **Budovy** mají účel, části s materiálem (suroviny a produkty rostlin), kapacitu osob, kvalitu ze stavitele × nářadí × materiálu, vybavení a obyvatele. Některé dál vyrábějí nebo skladují. Výstavba chce dovednost a nářadí.
 - **Živočichové** jsou taxonomie (stejné dědění jako rostliny) plus herní parametry druhu (typ masa, ochočení, výskyt, zdroje, …), blok [živé bytosti](Spolecne/ZivaBytost_PARAMETRY.md) (stavy 0–100, povaha dříve jako temperament) a u hospodářských [Chov](Spolecne/Chov_PARAMETRY.md). Zvěř má **zjednodušenou** simulaci potřeb (hledání potravy a vody, útěk, odpočinek, migrace). **NPC** a **nestvůry** jsou role (`Role`) na druhu a blok živé bytosti dědí. Definice rasy / druhu (anatomie, rozsahy atributů) je společná a oddělená od instance — [Rasy](Postava/Rasy_PARAMETRY.md). Nestvůry navíc: agresivita, teritorium, lov, hlad může hnát k vesnici, strach z ohně / světla.
-- **NPC** jsou běžní vesničané (lehký život: potřeby, rodina u budovy, rozvrh, povolání a dovednosti navíc, role na trhu — ne simulátor vesnice) a [speciální NPC](NPC/SpecialniNPC_PARAMETRY.md), které hráč nalézá nebo získává: ze začátku suplují dovednosti a trochu obchodují, později na ně lze delegovat část chodu vesnice. Mohou být i **jiné rasy než člověk**. **Nejsou trvalou součástí vesnice** — za určitých podmínek mohou odejít; protějškem je příchod nových ([příchod a odchod](NPC/_PARAMETRY.md#příchod-a-odchod-t1175)).
+- **NPC** jsou běžní vesničané (potřeby, rodina u budovy, rozvrh, povolání a dovednosti navíc, role na trhu; první prototyp simulace viz [PROP](Simulace/PROP_SIMULACE_VESNICE.md)) a [speciální NPC](NPC/SpecialniNPC_PARAMETRY.md), které hráč nalézá nebo získává: ze začátku suplují dovednosti a trochu obchodují, později na ně lze delegovat část chodu vesnice. Mohou být i **jiné rasy než člověk**. **Nejsou trvalou součástí vesnice** — za určitých podmínek mohou odejít; protějškem je příchod nových ([příchod a odchod](NPC/_PARAMETRY.md#příchod-a-odchod-t1175)).
 - **Postava** nese inventář, odkaz na [rasu](Postava/Rasy_PARAMETRY.md) a dědí tutéž živou bytost (hlad, povaha, vlohy, …). Hratelné jsou i jiné rasy než člověk.
 - **Vybavení** se navléká nebo nese v slotech postavy (a později NPC).
 - **Zbraně** se vážou na druhy se značkou `hrozba` / skupinu Nestvůry (poškození, dosah). Dokud není rozhodnutý rozsah boje, je to jen místo v tabulce.
@@ -209,6 +211,10 @@ Obecné principy tvorby světa, osídlení a hospodářství, inspirované svazk
 ## Dialogy NPC a malé jazykové modely
 
 AI má být jen **volitelná textová vrstva** (replika NPC, později třeba kronika a drby) nad rozhodnutím pravidel v C#. Hra musí fungovat i bez modelu. Poznámky k zásadám a výsledky zkoušky malých modelů na Janově telefonu (2026-12-04) jsou v [AI/AI_NPC_POZNAMKY.md](AI/AI_NPC_POZNAMKY.md).
+
+## Simulace života ve vesnici
+
+Jan t1245 / t1253–t1257: první prototyp jako **headless C# knihovna** bez Godotu. Scéna na **našem terénu** (výstup `Willage.Gen` přes tenké rozhraní nebo adaptér): **2–3 NPC**, skupinka **3–4 laní**, **zajíc polní** a **vlk**. Dobytek, kur a hospodářské stádo do prototypu nepatří; stádovost laní patří. Tik **10 Hz** s možností nastavení, herní den je zrychlený, poměr půjde nastavit. Zjednodušený lov (plížení, honička, ulovení, nebo útěk); při dostižení jen smrt, nebo útěk živá. Hráčova postava sdílí vnímání, ale ne rozhodování; herně nevnímaná entita se hráči nezobrazí. Navazuje na [moduly](Spolecne/Moduly_PARAMETRY.md) a [popis tvora](Spolecne/Tvor_PARAMETRY.md). Rozsah, kroky a rozhodnutí: [Simulace/PROP_SIMULACE_VESNICE.md](Simulace/PROP_SIMULACE_VESNICE.md). Všímavost (včetně seznamů a pravidla pro hráče) a [stádovost](Zivocichove/_PARAMETRY.md#stádovost-a-nebezpečnost-skupiny) patří do prvního prototypu. Stav PROP: **připraveno ke schválení před kódem**. Kód zatím není.
 
 ## Co sem nepatří
 

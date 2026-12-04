@@ -36,7 +36,7 @@ Simulace potřeb u nestvůr je **zjednodušená** a navazuje na zvěř (t1180): 
 - ← [Moduly](../Spolecne/Moduly_PARAMETRY.md): skladba z profilu zvěře nebo humanoida + moduly hrozby.
 - ← [Popis tvora](../Spolecne/Tvor_PARAMETRY.md): stejné schéma jako postava / NPC, jen zapojené moduly.
 - ← [Rasy](../Postava/Rasy_PARAMETRY.md): společná definice druhu (anatomie, rozsahy, sada komponent); zde role a instance.
-- → [Zivocichove](../Zivocichove/_PARAMETRY.md): taxonomický druh; zjednodušené [chování zvěře](../Zivocichove/_PARAMETRY.md#potřeby-a-chování-zjednodušeně-t1180) jako základ.
+- → [Zivocichove](../Zivocichove/_PARAMETRY.md): taxonomický druh; zjednodušené [chování zvěře](../Zivocichove/_PARAMETRY.md#potřeby-a-chování-zjednodušeně-t1180--t1256) jako základ.
 - → [Budovy](../Budovy/_PARAMETRY.md): obrana vesnice; hlad může hnát k útoku na osadu.
 - ← [Živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): stavy 0–100 (hlad žene k útoku, strach z ohně / světla), povaha, agresivita, statečnost, vlastnosti.
 - ← [Moduly](../Spolecne/Moduly_PARAMETRY.md): profil nestvůry (jádro + teritorium, lov, hlad k vesnici).
