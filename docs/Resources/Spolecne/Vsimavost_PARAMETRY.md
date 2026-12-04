@@ -1,12 +1,12 @@
 # Společný blok: Všímavost
 
-Stav: **návrh schématu**. Rozhodnutí Jana t1248 / t1249 (2026-12-04). Rozpracovává modul `vnimani` z [katalogu modulů](Moduly_PARAMETRY.md); tenhle soubor ho v katalogu neopakuje jako druhý systém. Konkrétní čísla (rádiusy, úhly, procenta, prahy) **doplnit později**.
+Stav: **návrh schématu**. Rozhodnutí Jana t1248 / t1249 / t1250 (2026-12-04). Rozpracovává modul `vnimani` z [katalogu modulů](Moduly_PARAMETRY.md); tenhle soubor ho v katalogu neopakuje jako druhý systém. Konkrétní čísla (rádiusy, úhly, procenta, prahy) **doplnit později**.
 
 Platí pro **všechny živé bytosti** — zvěř, NPC, lidi i hráče — se **stejným jádrem**. Liší se jen **parametry podle druhu** (a hloubka u jedince), ne tím, že by jedna bytost měla jiný mechanismus.
 
 Rostliny tento blok nemají.
 
-Fáze zapojení v katalogu zůstává **fáze 2**. To říká, kdy se modul zapojí do hry, ne že by platil jen pro některé tvory. Zda už vstoupí do [prvního prototypu vesnice](../Simulace/PROP_SIMULACE_VESNICE.md), je otevřená otázka.
+Fáze zapojení v katalogu zůstává **fáze 2**. To říká, kdy se modul zapojí do hry, ne že by platil jen pro některé tvory. **Rozhodnuto (t1250):** všímavost patří už do [prvního prototypu vesnice](../Simulace/PROP_SIMULACE_VESNICE.md).
 
 ## Výstupy a vstupy
 
@@ -58,19 +58,37 @@ Hodnota základního procenta a výše bonusu se doplní později.
 
 Detekce **neprobíhá hodem kostkou v každém tiku**. Místo toho má bytost **ukazatel podezření**: podněty ho plní, časem klesá.
 
-Při překročení prahů následují reakce (prahy bez čísel, doplnit později):
+Při překročení prahů následují stupně pozornosti (prahy bez čísel, doplnit později):
 
 1. **Klid** — pasivní všímavost, bytost se věnuje své činnosti.
 2. **Podezření** — zastaví se, zvedne hlavu, otočí se, přejde do aktivního vnímání.
-3. **Zjištěno** — útěk, nebo obrana.
+3. **Zjištěno** — pak záleží na [seznamu reakcí](#seznamy-reakcí): u hrozby typicky útěk nebo obrana, u obezřetnosti opatrnost, u známého klid.
 
-Přechod není automaticky odhalení: i v aktivním vnímání může podnět zůstat pod prahem „zjištěno“.
+Přechod není automaticky odhalení: i v aktivním vnímání může podnět zůstat pod prahem „zjištěno“. Jaký tón reakce nastane, určují seznamy níže, ne samy prahy.
 
 ## Příklad (vlk a laň)
 
 Příklad, ne nový druh. Laň tu zastupuje jelena evropského, který v [Živočiších](../Zivocichove/_PARAMETRY.md) už je.
 
-Vlk jde tak, aby vítr foukal **od laně k němu**, a plíží se (tišší zvuk, nižší viditelnost, pomalejší pohyb). Laň v klidu používá jen **pasivní** postřeh. Když něco zachytí (protnutí vstupů a výstupů naplní podezření), přejde do **aktivního** vnímání a otočí se. I tak je šance, že si vlka nevšimne — překrytí může být jen okrajové, nebo podezření nestoupne až k prahu „zjištěno“.
+Vlk jde tak, aby vítr foukal **od laně k němu**, a plíží se (tišší zvuk, nižší viditelnost, pomalejší pohyb). Laň v klidu používá jen **pasivní** postřeh. Když něco zachytí (protnutí vstupů a výstupů naplní podezření), přejde do **aktivního** vnímání a otočí se. I tak je šance, že si vlka nevšimne — překrytí může být jen okrajové, nebo podezření nestoupne až k prahu „zjištěno“. Když ho zjistí a vlk je na jejím blacklistu, reakce je ohrožení (útěk).
+
+## Seznamy reakcí
+
+**Rozhodnuto (t1250).** Každá entita má **whitelist** a **blacklist**. Seznam neříká, zda bytost toho druhého vnímá, ale **jak na něj zareaguje**, když ho zachytí:
+
+- na protějšek na **whitelistu** reaguje **klidem a pohodou**;
+- na protějšek na **blacklistu** reaguje **ohrožením**;
+- na **nezařazeného** reaguje **obezřetností**.
+
+Tím se má vyloučit zbytečné plašení a zbytečné vyhledávání. Srny (příklad stádní zvěře; v katalogu je jelen) se navzájem neplaší. Vesničané se ve vesnici pohybují volně, nevšímají si jeden druhého jako ohrožení a nevyhledávají se jen proto, že se potkali.
+
+Když se vesničan z nějakého důvodu chce **určité osobě vyhnout**, spustí se **strach, vyhýbání a obezřetnost**. To je reakce k tomu jedinci, ne ke všem vesničanům.
+
+**Návrh, čeká na potvrzení** (tři body, tímhle zápisem nejsou schválené pravidlo):
+
+1. **Vnímání běží dál u všech.** Seznam určuje jen reakci, ne to, jestli se překrytí vstupů a výstupů vůbec počítá. Whitelist **neplní** ukazatel podezření, nezařazený ho plní **normálně**, blacklist **zrychleně**.
+2. **Dvě vrstvy seznamů.** Výchozí pravidla podle **druhu nebo skupiny** (srna má na whitelistu srny, vesničan vesnici, laň má na blacklistu vlka) a **výjimky pro konkrétní jedince**.
+3. **Paměť a vztahové hodnoty** posouvají jedince mezi seznamy: **náklonnost** na whitelist, **hněv** nebo **strach** na blacklist. Vazba na tenkou paměť z [PROP](../Simulace/PROP_SIMULACE_VESNICE.md) a z poznámek k AI; čísla prahů sem nepatří.
 
 ## Vazby
 
@@ -79,11 +97,13 @@ Vlk jde tak, aby vítr foukal **od laně k němu**, a plíží se (tišší zvuk
 - → [Živá bytost](ZivaBytost_PARAMETRY.md): stavy a povaha můžou všímavost později ovlivnit; není to druhý seznam potřeb.
 - → [Činnosti](Moduly_PARAMETRY.md) a [pohyb](Moduly_PARAMETRY.md): plížení, běh a zastavení jako korekce a reakce.
 - → [Prostředí](../Prostredi/_PARAMETRY.md): vítr (směr a síla) jako korekce pachu; světlo souvisí s viditelností.
-- → [PROP simulace vesnice](../Simulace/PROP_SIMULACE_VESNICE.md): schválený návrh vnímání; zapojení do prvního prototypu je otevřené.
+- → [PROP simulace vesnice](../Simulace/PROP_SIMULACE_VESNICE.md): všímavost je v prvním prototypu (t1250); seznamy reakcí a návrh vazby na paměť.
+- → modul `pamet` (katalog, tenká verze v prototypu): **návrh** — vztahové hodnoty můžou posouvat jedince mezi seznamy.
 
 ## Otevřené otázky
 
 1. **Návrh, čeká na potvrzení:** síla podnětu podle hloubky překrytí rádiusů (viz výše).
 2. Výchozí rádiusy, úhel a dosah zraku, základní procento, bonus aktivního vnímání a prahy podezření — až později, bez čísel teď.
-3. Má se všímavost zapojit už v [prvním prototypu vesnice](../Simulace/PROP_SIMULACE_VESNICE.md), nebo až po ověření potřeb a pohybu?
+3. **Rozhodnuto (t1250):** všímavost patří už do [prvního prototypu vesnice](../Simulace/PROP_SIMULACE_VESNICE.md).
 4. Stačí u větru jednoduchý stav prostředí (směr a síla), nebo až spolu s širším počasím?
+5. **Návrh, čeká na potvrzení:** vnímání běží u všech a seznam mění jen reakci a plnění podezření (whitelist neplní, nezařazený normálně, blacklist zrychleně); dvě vrstvy seznamů (druh / skupina a výjimky jedinců); paměť a vztahy posouvají jedince mezi seznamy.
