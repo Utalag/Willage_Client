@@ -22,7 +22,7 @@ Navazuje na už zapsaný model tvora (jádro + katalog modulů + specifikace). N
 - **Všímavost** je v prvním prototypu (**rozhodnuto t1250**): vstupy a výstupy, ověření překrytím, pasivní a aktivní postřeh, ukazatel podezření a **tři seznamy** — whitelist, blacklist a seznam zájmu (t1250 / t1251 / t1252). Hráč dostává stejné informace, i jen vizuálně: herně nevnímaná entita se mu nezobrazí (t1253). Viz [Všímavost](../Spolecne/Vsimavost_PARAMETRY.md#seznamy) a [hráčova postava](../Spolecne/Vsimavost_PARAMETRY.md#hráčova-postava).
 - První scéna je **uzavřený výřez na terénu z `Willage.Gen`**. Geologické vnitřnosti se do simulace netahají; adaptér poskytne průchodnost, výšku, značky zdrojů a budov, v duchu obecného rozhraní [51]. Vítr je korekce pachu ve všímavosti, ne samostatný systém počasí.
 
-Do prvního prototypu **nepatří:** stopování, hledání a ukrývání, plný boj, úroveň detailu vzdálených populací, textová AI vrstva, příchod a odchod NPC, obchod a ekonomika vesnice, rozmnožování, dobytek, kur a stádo. Místo pro pozdější rozšíření se nechá v rozhraní, ale nestaví se. Vnímání, vítr jako korekce pachu a tři seznamy (reakce i zájem) **do prototypu patří** (t1250 / t1251 / t1252).
+Do prvního prototypu **nepatří:** stopování, hledání a ukrývání, plný boj, úroveň detailu vzdálených populací, textová AI vrstva, příchod a odchod NPC, obchod a ekonomika vesnice, rozmnožování, dobytek, kur a stádo, **nebezpečnost skupiny** (stádo nebo smečka jako entita, t1254; první scéna má jen jednu laň). Místo pro pozdější rozšíření se nechá v rozhraní, ale nestaví se. Vnímání, vítr jako korekce pachu a tři seznamy (reakce i zájem) **do prototypu patří** (t1250 / t1251 / t1252).
 
 Počet **2–3 NPC** sedí s už zapsaným pravidlem **málo NPC** (t1179): u nich může jít simulace hlouběji, pathfinding je snesitelnější. Cíl 100–200 entit (včetně zvířat) zůstává **orientační strop k měření**, ne rozsah první scény.
 
@@ -143,6 +143,7 @@ Stopování, hledání a ukrývání na všímavost navážou později; nejsou s
 Po ověření jádra, každé na vlastní větvi, v tomto duchu:
 
 - **Stopování, hledání, ukrývání** — navazují na schválenou všímavost; hodí se k lovu a predátorům.
+- **Nebezpečnost skupiny** (t1254) — stádo nebo smečka se v určitých případech chová jako jedna entita se svou nebezpečností; predátor podle ní zvažuje, jestli je skupina bezpečná kořist, nebo riziko, které ho odradí. Patří ke [stádovosti](../Zivocichove/_PARAMETRY.md#stádovost-a-nebezpečnost-skupiny): u vlků a dravců ve smečce výrazně roste, u ovcí se skoro nemění. **Mimo první scénu** (ta má jen jednu laň), pokud Jan neřekne jinak. Návrhy k potvrzení (součet krát koeficient druhu; porovnání se silou a hlad v [seznamu zájmu](../Spolecne/Vsimavost_PARAMETRY.md#seznam-zájmu); sdílený poplach) jsou u živočichů.
 - **Boj** — až bude rozhodnutý rozsah; životy čte z `uroven_vitalita`.
 - **Úroveň detailu** — vzdálené entity zjednodušeně, bez zahození stavu při přechodu [51].
 - **Volitelná AI textová vrstva** — asynchronně, pravidla rozhodují, model jen mluví; hra bez modelu zůstane hratelná.
@@ -202,7 +203,7 @@ Každý krok má **vlastní větev** z předchozí (malé commity, do `main` až
 | 9 | `sim-pamet` | Tenká paměť a vztahové hodnoty napojené na události. |
 | 10 | `sim-vsimavost` | Všímavost v prototypu (t1250–t1253): vstupy a výstupy, vítr, podezření, whitelist, blacklist a seznam zájmu s prioritami; u hráčovy postavy stejné vnímání bez rozhodování a skrytí herně nevnímaných entit. Výchozí pravidla druhu / skupiny; vazba paměti a výpočet priority podle toho, zda Jan potvrdí návrhy. |
 
-Pozdější větve (stopy, ukrývání, hledání, boj, LOD, textová vrstva) až po ověření této řady.
+Pozdější větve (stopy, ukrývání, hledání, nebezpečnost skupiny, boj, LOD, textová vrstva) až po ověření této řady.
 
 ## Otevřené otázky
 
@@ -222,7 +223,7 @@ Pozdější větve (stopy, ukrývání, hledání, boj, LOD, textová vrstva) a�
 
 - → [Moduly](../Spolecne/Moduly_PARAMETRY.md), [Popis tvora](../Spolecne/Tvor_PARAMETRY.md), [Živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md)
 - → [Všímavost](../Spolecne/Vsimavost_PARAMETRY.md#seznamy): vnímání a tři seznamy v prvním prototypu (t1248–t1252); [hráčova postava](../Spolecne/Vsimavost_PARAMETRY.md#hráčova-postava) (t1253)
-- → [NPC](../NPC/_PARAMETRY.md), [Nestvůry](../Nestvury/_PARAMETRY.md), [Živočichové](../Zivocichove/_PARAMETRY.md), [Chov](../Spolecne/Chov_PARAMETRY.md)
+- → [NPC](../NPC/_PARAMETRY.md), [Nestvůry](../Nestvury/_PARAMETRY.md), [Živočichové](../Zivocichove/_PARAMETRY.md), [stádovost a nebezpečnost skupiny](../Zivocichove/_PARAMETRY.md#stádovost-a-nebezpečnost-skupiny) (t1254, mimo první scénu), [Chov](../Spolecne/Chov_PARAMETRY.md)
 - → [Poznámky k AI](../AI/AI_NPC_POZNAMKY.md) (paměť, rozpočet, textová vrstva až později)
 - → [Prostředí](../Prostredi/_PARAMETRY.md), [Budovy](../Budovy/_PARAMETRY.md): terén z výstupu generátoru přes adaptér; značky zdrojů; vítr jako korekce pachu
 - → [Zajíc polní](../Zivocichove/Strunatci/Savci/Zajicoviti/Zajic/ZajicPolni/_PARAMETRY.md), [Jelen evropský](../Zivocichove/Strunatci/Savci/Jelenoviti/Jelen/JelenEvropsky/_PARAMETRY.md), [Vlk obecný](../Zivocichove/Strunatci/Savci/Psoviti/Vlk/VlkObecny/_PARAMETRY.md)
