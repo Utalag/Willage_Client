@@ -852,6 +852,13 @@ Godot .NET (nebo GDExtension) a stavba chunků ve vlákně, napojení bloků na 
 - **Komplikace:** jako návrh k potvrzení zůstává vzorec (součet nebezpečnosti členů krát koeficient skupiny podle druhu), porovnání se silou predátora a ochota riskovat s hladem napojená na priority seznamu zájmu, a sdílený poplach ve skupině.
 - **Další krok:** Jan potvrdí nebo upraví návrhy ke vzorci, hladu a poplachu. Testy zatím neděláme (t1240).
 
+### 🧪 Vznik a zánik skupiny u stádovosti (2026-12-04 20:33 · `docs/Resources/Zivocichove/_PARAMETRY.md`, větev `simulace-vesnice`)
+- **Směr:** Jan t1255: skupina (stádo, smečka) je jen dočasný stav podle rádiusu, v němž se kusy pohybují. Když se příliš vzdálí nebo rozutečou, skupina se ruší. Stádovost dočasně upravuje parametry entit; bonus člena závisí na tom, kolik dalších členů má ve svém rádiusu (vlk uprostřed smečky má největší bonusy, nejvzdálenější třeba jen od jednoho souseda). Nebezpečnost skupiny z t1254 z toho vychází z lokálních bonusů členů.
+- **Zlepšení:** doplněný rozpis vzniku a zániku u živočichů; krátká zmínka v PROP u pozdějšího rozšíření a odkaz z všímavosti.
+- **Komplikace:** jako návrh k potvrzení zůstává propojení přes vzájemný whitelist a rádius soudržnosti (souvislá komponenta), dva rádiusy proti blikání a možnost rozdělení, přepočet zhruba jednou za vteřinu přes mřížku, typ bonusů (odvaha, vnímání, útok nebo obrana) a dřívější návrhy k výpočtu nebezpečnosti, hladu a sdílenému poplachu.
+- **Další krok:** Jan potvrdí nebo upraví návrhy ke vzniku skupiny, rádiusům a přepočtu. Testy zatím neděláme (t1240).
+
+
 
 
 ---
