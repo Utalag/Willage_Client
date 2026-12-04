@@ -834,6 +834,12 @@ Godot .NET (nebo GDExtension) a stavba chunků ve vlákně, napojení bloků na 
 - **Komplikace:** jako návrh k potvrzení zůstává síla podnětu podle hloubky překrytí a tři body k seznamům (vnímání běží u všech, dvě vrstvy, posun jedince pamětí a vztahy).
 - **Další krok:** Jan potvrdí nebo upraví návrhy u seznamů a zbývající otevřené otázky PROP. Testy zatím neděláme (t1240).
 
+### 🧪 Seznam zájmu (cíle) u všímavosti (2026-12-04 20:15 · `docs/Resources/Spolecne/Vsimavost_PARAMETRY.md`, větev `simulace-vesnice`)
+- **Směr:** Jan t1251 / t1252: třetí seznam je seznam zájmu (cíle), zapíná se podle potřeb. Hladový vlk má aktivní kořist a loví, najedený ji bere jako nezařazeného; whitelist vlka tvoří družka a smečka. Cíle mají priority (laň, prodejce, manželka): primárně lov, cestou lze zastavit a vyřídit potkaný cíl, nebo se priority přehodnotí. Whitelist a blacklist jsou stabilní, mění se hlavně aktivní zájem.
+- **Zlepšení:** zápis u seznamů ve všímavosti, odkaz v PROP.
+- **Komplikace:** jako návrh k potvrzení zůstává výpočet priority (síla potřeby, hodnota cíle, vzdálenost), pravidlo příležitosti cestou a paměť rozdělaného hlavního cíle. Časový limit „krátké věci“ je otevřený.
+- **Další krok:** Jan potvrdí nebo upraví návrhy k prioritám a příležitosti. Testy zatím neděláme (t1240).
+
 ---
 
 # B. Zamítnuté směry
