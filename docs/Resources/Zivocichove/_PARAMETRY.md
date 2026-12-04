@@ -33,6 +33,7 @@ Jedlé části používají [Výživu](../Spolecne/Vyziva_PARAMETRY.md), kvalita
 | [Kur domácí](Strunatci/Ptaci/Bazantoviti/Kur/KurDomaci/_PARAMETRY.md) | *Gallus gallus* | Bažantovití | `hospodarske` | maso, vejce, peří |
 | [Jelen evropský](Strunatci/Savci/Jelenoviti/Jelen/JelenEvropsky/_PARAMETRY.md) | *Cervus elaphus* | Jelenovití | `lovne` | maso, kůže, parohy, kosti |
 | [Vlk obecný](Strunatci/Savci/Psoviti/Vlk/VlkObecny/_PARAMETRY.md) | *Canis lupus* | Psovití | `hrozba`, `lovne` | kůže, kosti (maso zřídka) |
+| [Zajíc polní](Strunatci/Savci/Zajicoviti/Zajic/ZajicPolni/_PARAMETRY.md) | *Lepus europaeus* | Zajícovití | `lovne` | maso, kůže, kosti |
 
 Člověk moudrý se sem jako druh zatím nedává (otázka, zda je hráčova postava taxon).
 
