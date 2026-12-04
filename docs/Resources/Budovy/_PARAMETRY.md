@@ -19,7 +19,7 @@ Stav: **návrh**, pořád obecný. V konceptu rovné plochy stavby ještě nejso
 | `Kvalita` | viz kvalita | — | vzorec | Kvalita dokončené stavby (a typicky i částí). |
 | `Zatepleni` | stupeň / číslo? | — | návrh | Jak stavba drží teplo; souvisí s materiálem stěn a střechy. Mechanika později. |
 | `Vytapeni` | vazba / typ | — | otevřený oheň, pec, žádné, … | Čím se topí; palivo typicky `drevo` (později uhlí). |
-| `SkladKapacita` | ? | kg / ks / m³ | ? | Kolik lze uskladnit, pokud `Ucel` zahrnuje sklad. Model jako u inventáře je otázka. |
+| `SkladKapacita` | ? | kg / ks / m³ | ? | Kolik lze uskladnit, pokud `Ucel` zahrnuje sklad. Počítá se s [šaržemi materiálů](../Spolecne/Materialy_PARAMETRY.md) (zatím množství + kvalita). Model jako u inventáře je otázka. |
 | `Odolnost` / opotřebení | ? | — | — | Životnost; bez údržby kvalita a odolnost klesají. |
 | `Udrzba` | ? | — | periodická práce | Co je potřeba k udržení kvality. |
 | `VybaveniSeznam` | seznam vazeb | — | [Vybaveni](../Vybaveni/_PARAMETRY.md) | Vestavěné nebo umístěné vybavení (truhla, lůžko, stůl, …). |

@@ -11,7 +11,7 @@ Stav: **návrh taxonomie**, čeká na Jana. Společné parametry instance, fáz�
 
 `DruhVegetace` v C# (`Listnac`, `Jehlicnan`, `Ker`, `Kvetiny`) je **hrubý herní typ**, ne taxonomický druh. Mapování na příklady taxonů je níže.
 
-**Produkty rostlin** (dřevo, plody, zrno, vlákna) nejsou suroviny. Žijí v [Produkty/](Produkty/_PARAMETRY.md).
+**Produkty rostlin** (dřevo, plody, zrno, vlákna) nejsou položkami skupiny Suroviny. Žijí v [Produkty/](Produkty/_PARAMETRY.md) jako **prvotní členění**; cílově jsou to [materiály](../Spolecne/Materialy_PARAMETRY.md). Druh rostliny je typický [zdroj](../Spolecne/Zdroje_PARAMETRY.md) se sklizní, kácením a oddělením [částí](../Spolecne/Casti_PARAMETRY.md).
 
 ## Oddělení v této dokumentaci
 

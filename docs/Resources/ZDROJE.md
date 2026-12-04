@@ -73,6 +73,10 @@ Stejná konvence jako u rostlin: USDA SR Legacy, 1. 4. 2019, **kJ na 100 g** jed
 39. FB příspěvek Daniela Vávry, 27. 11. 2026, screenshoty od Jana, bez URL — veřejný příspěvek o RPG simulaci vesnice. Převzato: stupnice základních stavů a povahových rysů **0–100** a **pořadí priorit** potřeb NPC (akutní přežití, bezpečí a spánek, práce a obživa, sociální a psychické potřeby). Paměť, drby, vztahy, kronika a trávicí smyčka nejsou v jádru schématu; jsou jen jako **možné rozšíření / hlubší simulace** (malý počet NPC ve vesnici).
 
 
+## Herní návrh (zdroje a crafting)
+
+40. Návrh ChatGPT *Willage – návrh zdrojového managementu, zpracování a craftingu*, 2026-12-03, předal Jan (GPT nemůže zapisovat na GitHub). Uloženo beze změny textu: https://github.com/Utalag/Willage_Client/blob/gpt-navrhy/docs/navrhy/gpt/2026-12-03-zdroje-crafting/NAVRH.md — podklad pro model zdroj → postup → materiál. Rozhodnutí k zapracování: Jan t1202 (rozložitelnost skoro všech zdrojů, jednotný katalog materiálů místo prvotního členění skupin, jeden model postupů s částmi a recepty, jednoduchá šarže množství + kvalita, rudy a ložiska obecně po geologii). Hodnocení: https://github.com/Utalag/Willage_Client/blob/gpt-navrhy/docs/navrhy/gpt/2026-12-03-zdroje-crafting/HODNOCENI.md
+
 ## Herní inspirace (postava)
 
 41. Výtahy pravidel *Dračího doupěte* pro hráče a postavy (povolání řady Edice E a sbírka dovedností), poskytl Jan, bez URL. Inspirace pro obecné principy postavy, povolání a dovedností. Shrnutí vlastními slovy: [Principy/Postava_PRINCIPY.md](Principy/Postava_PRINCIPY.md). Herní text, tabulky ani čísla pravidel sem nepřebíráme.

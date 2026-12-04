@@ -24,11 +24,17 @@ Výchozí výsledek (kvalita i výtěžnost) je u **všeho** z **poměru** použ
 
 **Učení** (t1173 / t1174): žák nejvýš na úroveň o **5 níž** než učitel. Vesničané se dovzdělávají — učí je hráč sám, nebo je pošle k jinému hráči / NPC za úplatu či směnu ([Učení](Postava/Dovednosti_PARAMETRY.md#učení), [Obchod](Obchod/_PARAMETRY.md)).
 
-Úroveň dovednosti obecně řídí **výtěžnost (%)**, **identifikaci částí** a **přístup k navazujícím receptům**.
+Úroveň dovednosti obecně řídí **výtěžnost (%)**, **identifikaci částí**, **odemčení postupů** a **přístup k navazujícím receptům**.
 
 To otevírá **trh**: výrobky, nástroje a **služby** specialistů. Viz [Obchod](Obchod/_PARAMETRY.md). Je to zjednodušený realismus — nikdo ve skutečnosti taky neumí všechno stejně dobře.
 
 Specializace umí organismus **rozdělit dál**. Příklad: **alchymista** vidí kořen, list, květ, semeno, kůru, žlázu, krev, kosti, …. **Řezník** bez dovednosti dostane jen neurčitý kus `maso_neurcite` a omezené množství; mistr vytěží celé tělo a porce identifikuje (kyčle, plec, žebra, vnitřnosti, kůže, kosti, tuk). Z určené porce jde ve [vaření](Vyrobky/_PARAMETRY.md) udělat lepší recept než z neurčitého masa. Model: seznam `Casti` u druhu; vlastnosti části jsou viditelné a získatelné jen s příslušnou dovedností. Viz [Spolecne/Casti_PARAMETRY.md](Spolecne/Casti_PARAMETRY.md).
+
+## Zdroje, materiály a postupy
+
+**Rozhodnuto (t1202).** [Zdroj](Spolecne/Zdroje_PARAMETRY.md) ve světě nabízí **postupy**. Postup má podmínky (dovednost, nářadí, případně prostředí); výstupy jsou **materiály** z [jednotného katalogu](Spolecne/Materialy_PARAMETRY.md). Dovednost **odemyká postupy**, nejen kvalitu; výsledek pořád počítá **dovednost × nářadí** (žádný druhý vzorec). Crafting je **nezávislý na původu** materiálu v zásobě. Šarže je zatím jednoduchá (**množství + kvalita**), později rozšiřitelná. Skoro každý zdroj je **rozložitelný**, až na výslovné výjimky. Rudy a ložiska jen obecně, **dořešit po geologii**.
+
+Dnešní skupiny položek ([Suroviny](Suroviny/_PARAMETRY.md), [produkty rostlin](Rostliny/Produkty/_PARAMETRY.md), výstupy částí, [Výrobky](Vyrobky/_PARAMETRY.md)) jsou **prvotní členění** — počítá se s přechodem do katalogu materiálů; soubory se v tomto kroku nestěhují. [Části](Spolecne/Casti_PARAMETRY.md) a recepty ve Výrobcích jsou zápisy **téhož modelu** postupů, ne oddělené systémy. Fond dovedností (5 × atribut na 1. úrovni, + atribut na sudé; u NPC obdobně) se nemění. Postupy u živé bytosti patří k modulu činnosti (`cinnosti`) na větvi `architektura-moduly` (v `main` zatím není). Podklad: [ZDROJE.md](ZDROJE.md) [40].
 
 ## Konvence
 
@@ -105,7 +111,7 @@ Hospodářská zvířata používají [Spolecne/Chov_PARAMETRY.md](Spolecne/Chov
 
 Dovednosti (předběžný náhled): [Postava/Dovednosti_PARAMETRY.md](Postava/Dovednosti_PARAMETRY.md). Platí i pro NPC. Atributy: [Postava/Atributy_PARAMETRY.md](Postava/Atributy_PARAMETRY.md) — právě pět základních, každý je **stupeň + bonus** (bonus z tabulky podle stupně; tabulka později, bez čísel). Ostatní hodnoty se z nich **dopočítávají** + tabulky. Dočasně má každý atribut vlastní fond (5 × hodnota na 1. úrovni, + hodnota na každé sudé úrovni). Povolání: [Postava/Povolani_PARAMETRY.md](Postava/Povolani_PARAMETRY.md). Rasy / druhy (definice): [Postava/Rasy_PARAMETRY.md](Postava/Rasy_PARAMETRY.md). Společný popis tvora (volitelné komponenty): [Spolecne/Tvor_PARAMETRY.md](Spolecne/Tvor_PARAMETRY.md). Principy: [Principy/Postava_PRINCIPY.md](Principy/Postava_PRINCIPY.md).
 
-Části organismu, které odhalí specializace: [Spolecne/Casti_PARAMETRY.md](Spolecne/Casti_PARAMETRY.md). Zpracované recepty: [Vyrobky](Vyrobky/_PARAMETRY.md) (lektvary, nápoje).
+Části organismu, které odhalí specializace: [Spolecne/Casti_PARAMETRY.md](Spolecne/Casti_PARAMETRY.md). Zpracované recepty: [Vyrobky](Vyrobky/_PARAMETRY.md) (lektvary, nápoje). Obojí je zápis [postupů](Spolecne/Zdroje_PARAMETRY.md); položky cílí do [katalogu materiálů](Spolecne/Materialy_PARAMETRY.md).
 
 **Živá bytost** (postava, NPC, živočich, nestvůra): [Spolecne/ZivaBytost_PARAMETRY.md](Spolecne/ZivaBytost_PARAMETRY.md) — základní stavy a rysy povahy na stupnici **0–100** (hlad, žízeň, únava, stres, štěstí, …), povaha, vlohy, zručnost, statečnost, vlastnosti. Rostliny blok nemají. Skládání simulace: [Moduly](Spolecne/Moduly_PARAMETRY.md).
 
@@ -133,15 +139,16 @@ Vazba je odkaz `Skupina.Id` nebo cesta taxonu (čeleď / rod / druh). Typické s
 | Od | K | Přes / pravidlo |
 |---|---|---|
 | [Povolání](Postava/Povolani_PARAMETRY.md) | učení povolání, přístup k oboru | úroveň postavy otevírá některá povolání; dovednosti se učí navíc |
-| [Dovednosti](Postava/Dovednosti_PARAMETRY.md) | výtěžnost %, identifikace [částí](Spolecne/Casti_PARAMETRY.md), odemčené [recepty](Vyrobky/_PARAMETRY.md), kvalita | úroveň z bodů fondu **příslušného atributu**; bez dovednosti nízká šance a neurčitý kus |
+| [Dovednosti](Postava/Dovednosti_PARAMETRY.md) | výtěžnost %, identifikace [částí](Spolecne/Casti_PARAMETRY.md), odemčené [postupy](Spolecne/Zdroje_PARAMETRY.md) a [recepty](Vyrobky/_PARAMETRY.md), kvalita | úroveň z bodů fondu **příslušného atributu**; bez dovednosti nízká šance a neurčitý kus |
 | [Učení](Postava/Dovednosti_PARAMETRY.md#učení) | [Postava](Postava/_PARAMETRY.md), [NPC](NPC/_PARAMETRY.md) (vesničan i [speciální](NPC/SpecialniNPC_PARAMETRY.md)); [Obchod](Obchod/_PARAMETRY.md) | strop žáka = učitel − 5; učí hráč sám, nebo pošle vesničana k jinému hráči / NPC za úplatu či směnu |
 | [Nářadí](Naradi/_PARAMETRY.md) typ + `KvalitaMin` | podmínka receptu | bez požadovaného nástroje výroba neproběhne; některé recepty povolují `ruku` s velmi nízkým stropem |
 | [Nářadí](Naradi/_PARAMETRY.md) `.Kvalita` | strop výsledku | `KvalitaVysledek = min(potencial, stropNastroje)` |
 | Herní skóre (volitelná minihra) | bonus nad default dovednost × nářadí | bez minihry platí default; návrh: nástroj strop drží |
 | Kvalita vstupu (volitelně) | default / potenciál | materiál / organismus / ingredience (např. kyčle vs. `maso_neurcite`) |
 | Druh rostliny / živočicha | `Casti` | vlastnosti části (účinky, toxicita, kvalita); identita podle dovednosti |
-| `Casti` | [Výrobky](Vyrobky/_PARAMETRY.md) | ingredience; určená část odemyká lepší recept než neurčitý kus |
+| `Casti` | [Výrobky](Vyrobky/_PARAMETRY.md) | ingredience; určená část odemyká lepší recept než neurčitý kus; obojí je tentýž [model postupů](Spolecne/Zdroje_PARAMETRY.md) |
 | Recept výrobku | `Dovednost.Uroven` + typ vstupu | odemčení od prahu; navazující vaření / alchymie podle identifikace |
+| [Zdroj](Spolecne/Zdroje_PARAMETRY.md) | postup (dovednost, nářadí, prostředí) → [materiál](Spolecne/Materialy_PARAMETRY.md) | sklizeň, bourání, těžba, recept i rozložení; šarže zatím množství + kvalita |
 | [Kvalita](Spolecne/Kvalita_PARAMETRY.md) / vzácnost | [Obchod](Obchod/_PARAMETRY.md) | cena zboží a služeb |
 | [Atributy](Postava/Atributy_PARAMETRY.md) | stupeň + bonus; odvozené hodnoty | bonus je tabulková hodnota ze stupně; ostatní veličiny z pěti atributů + tabulek (tabulky později, bez čísel) |
 | [Atributy](Postava/Atributy_PARAMETRY.md) a úroveň postavy | fond bodů dovedností | 1. úroveň: 5 × atribut; každá sudá: + atribut |
@@ -165,8 +172,8 @@ Jednotlivé `_PARAMETRY.md` vazby rozvádějí.
 
 | Složka | Obsah | Stav |
 |---|---|---|
-| [Suroviny](Suroviny/_PARAMETRY.md) | jen nerostné a anorganické suroviny (kámen, hlína, jíl, písek, rudy, voda, …) | podrobné, první na řadě |
-| [Rostliny](Rostliny/_PARAMETRY.md) | říše rostlin: taxonomie + produkty (dřevo, plody, zrno, vlákna) | podrobné, taxonomie |
+| [Suroviny](Suroviny/_PARAMETRY.md) | jen nerostné a anorganické suroviny (kámen, hlína, jíl, písek, rudy, voda, …); **prvotní členění** vůči [katalogu materiálů](Spolecne/Materialy_PARAMETRY.md); rudy obecně, po geologii | podrobné, první na řadě |
+| [Rostliny](Rostliny/_PARAMETRY.md) | říše rostlin: taxonomie + produkty (dřevo, plody, zrno, vlákna; prvotní členění katalogu materiálů) | podrobné, taxonomie |
 | [Zivocichove](Zivocichove/_PARAMETRY.md) | říše živočichů: taxonomie + chov / lov; zjednodušené potřeby zvěře (hlad, žízeň, únava, strach); NPC a nestvůry se sem vážou | taxonomie, příklady druhů |
 | [Prostredi](Prostredi/_PARAMETRY.md) | terén, kamera, světlo, později den a noc, voda ve světě, počasí | kostra |
 | [Postava](Postava/_PARAMETRY.md) | pohyb, inventář, nosnost; úroveň, [atributy](Postava/Atributy_PARAMETRY.md), [povolání](Postava/Povolani_PARAMETRY.md), [dovednosti](Postava/Dovednosti_PARAMETRY.md), [rasy / druhy](Postava/Rasy_PARAMETRY.md) | kostra |
@@ -176,14 +183,14 @@ Jednotlivé `_PARAMETRY.md` vazby rozvádějí.
 | [NPC](NPC/_PARAMETRY.md) | vesničané (potřeby, rodina, práce, trh, odchod/příchod) a [speciální NPC](NPC/SpecialniNPC_PARAMETRY.md) (služby, obchod, delegace); ne taxonomie | návrh |
 | [Nestvury](Nestvury/_PARAMETRY.md) | herní role hrozby / lovu (agresivita, teritorium, hlad k vesnici, strach z ohně/světla); definice druhu sdílená s rasami, ne taxonomie | návrh |
 | [Zbrane](Zbrane/_PARAMETRY.md) | zbraně a vztah k nestvůrám | kostra |
-| [Vyrobky](Vyrobky/_PARAMETRY.md) | zpracované recepty (lektvary, nápoje, …); odemčení dovedností | kostra |
+| [Vyrobky](Vyrobky/_PARAMETRY.md) | zpracované recepty (lektvary, nápoje, …) jako postupy téhož modelu; odemčení dovedností; prvotní členění katalogu | kostra |
 | [Obchod](Obchod/_PARAMETRY.md) | směna výrobků, nástrojů a služeb; cena z kvality a vzácnosti | kostra |
 
 ## Jak se skupiny vážou
 
 - **Prostředí** nese terén, na který se staví rostliny a budovy. Voda ve světě (tok, studna, hladina) je zdroj suroviny `voda`.
-- **Rostliny** rostou na terénu jako druhy v taxonomii. Sklizeň dává **produkty rostlin** (dřevo, plody, zrno, vlákna), ne položky skupiny Suroviny.
-- **Suroviny** se berou z terénu nebo vodního tělesa (později i z povrchových objektů). Nesměšovat s dřevem a vlákny. Analogická nerostná hierarchie je jen návrh, viz Suroviny.
+- **Rostliny** rostou na terénu jako druhy v taxonomii a jsou typickým [zdrojem](Spolecne/Zdroje_PARAMETRY.md). Sklizeň dává **produkty rostlin** (dřevo, plody, zrno, vlákna). Ve složkách je zatím neřadíme mezi Suroviny; cílově jde o položky [katalogu materiálů](Spolecne/Materialy_PARAMETRY.md).
+- **Suroviny** se berou z terénu nebo vodního tělesa (později i z povrchových objektů). Nesměšovat s dřevem a vlákny ve stávajících složkách; cílově stejný katalog. Rudy a ložiska jen obecně, **dořešit po geologii**. Analogická nerostná hierarchie je jen návrh, viz Suroviny.
 - **Nářadí** je potřebné k těžbě, sklizni i **výrobě / kraftění**. Recept chce typ a minimální kvalitu; kvalita kusu zastropuje výsledek.
 - **Budovy** mají účel, části s materiálem (suroviny a produkty rostlin), kapacitu osob, kvalitu ze stavitele × nářadí × materiálu, vybavení a obyvatele. Některé dál vyrábějí nebo skladují. Výstavba chce dovednost a nářadí.
 - **Živočichové** jsou taxonomie (stejné dědění jako rostliny) plus herní parametry druhu (typ masa, ochočení, výskyt, zdroje, …), blok [živé bytosti](Spolecne/ZivaBytost_PARAMETRY.md) (stavy 0–100, povaha dříve jako temperament) a u hospodářských [Chov](Spolecne/Chov_PARAMETRY.md). Zvěř má **zjednodušenou** simulaci potřeb (hledání potravy a vody, útěk, odpočinek, migrace). **NPC** a **nestvůry** jsou role (`Role`) na druhu a blok živé bytosti dědí. Definice rasy / druhu (anatomie, rozsahy atributů) je společná a oddělená od instance — [Rasy](Postava/Rasy_PARAMETRY.md). Nestvůry navíc: agresivita, teritorium, lov, hlad může hnát k vesnici, strach z ohně / světla.
@@ -191,9 +198,9 @@ Jednotlivé `_PARAMETRY.md` vazby rozvádějí.
 - **Postava** nese inventář, odkaz na [rasu](Postava/Rasy_PARAMETRY.md) a dědí tutéž živou bytost (hlad, povaha, vlohy, …). Hratelné jsou i jiné rasy než člověk.
 - **Vybavení** se navléká nebo nese v slotech postavy (a později NPC).
 - **Zbraně** se vážou na druhy se značkou `hrozba` / skupinu Nestvůry (poškození, dosah). Dokud není rozhodnutý rozsah boje, je to jen místo v tabulce.
-- **Části** (`Casti`) jsou podčásti druhu rostliny nebo živočicha. Úroveň dovednosti určuje výtěžnost a jak jemně je část identifikovaná (řezník: `maso_neurcite` vs. kyčle / plec / …; alchymista: kůra, žláza, …). Bez dovednosti není určená část samostatnou ingrediencí.
-- **Výrobky** vznikají z receptu (lektvary, nápoje, jídlo, …). Recept odemyká úroveň dovednosti; určená část odemyká lepší navazující recept než neurčitý kus.
-- **Obchod** je směna výrobků, nástrojů, částí i **služeb**. Cena se odvíjí od kvality a vzácnosti. Drží pohromadě specializaci: body do dovedností nestačí na všechno, proto vzniká trh. Účastní se ho i NPC (nákup podle peněz, prodej, služby); speciální NPC mají i vlastní sortiment.
+- **Části** (`Casti`) jsou podčásti druhu rostliny nebo živočicha a zároveň výstupy [postupu](Spolecne/Zdroje_PARAMETRY.md). Úroveň dovednosti určuje výtěžnost a jak jemně je část identifikovaná (řezník: `maso_neurcite` vs. kyčle / plec / …; alchymista: kůra, žláza, …). Bez dovednosti není určená část samostatnou ingrediencí.
+- **Výrobky** vznikají z receptu (lektvary, nápoje, jídlo, …) — recept je tentýž model postupu. Recept odemyká úroveň dovednosti; určená část odemyká lepší navazující recept než neurčitý kus. Crafting neřeší, kudy vstup do zásob přišel. Výrobky cílí do katalogu materiálů (soubory zatím zde).
+- **Obchod** je směna výrobků, nástrojů, částí i **služeb**. Cena se odvíjí od kvality a vzácnosti. Drží pohromadě specializaci: body do dovedností nestačí na všechno, proto vzniká trh (kdo postup neumí, koupí výsledek). Účastní se ho i NPC (nákup podle peněz, prodej, služby); speciální NPC mají i vlastní sortiment.
 
 ## Co sem nepatří
 
@@ -202,13 +209,14 @@ Katalog hornin, výnosy buněk a výrobní jednotky studie těžby zůstávají 
 ## Otevřené otázky (společné)
 
 1. Sjednotit později identifikátory na jeden styl (`snake_case` u dat, PascalCase u C# enumů), nebo nechat obojí a držet převodní tabulku? U taxonů používat české, nebo latinské `Id`?
-2. Jak přesně se herní suroviny napojí na `Material.Id` / `materialy.csv`, až se vrátí kopání a vrstvy terénu?
+2. Jak přesně se herní suroviny / katalog materiálů napojí na `Material.Id` / `materialy.csv`, až se vrátí kopání a vrstvy terénu? Rudy a ložiska zatím jen obecně (t1202).
 3. Mají se stavby a postava počítat v metrech, nebo v `hj` (0,25 m)?
 4. Jaký je první rozsah hry (spíš stavba vesnice, přežití, nebo i boj)? Od toho se odvíjí hloubka NPC, nestvůr a zbraní.
 5. Inventář: sloty, hmotnost, objem, nebo kombinace?
 6. Cesty: podskupina budov, nebo vrstva prostředí (v `docs/sjednoceni` jsou stavby a cesty oddělené)?
 7. Mají mít řády vlastní složky, nebo stačí údaj u čeledi?
-8. Mají nerostné suroviny analogickou hierarchii (třída → skupina → minerál/hornina)? Návrh je v [Suroviny/_PARAMETRY.md](Suroviny/_PARAMETRY.md).
+8. Mají nerostné suroviny analogickou hierarchii (třída → skupina → minerál/hornina)? Návrh je v [Suroviny/_PARAMETRY.md](Suroviny/_PARAMETRY.md). Při přechodu do katalogu materiálů spíš jako značka — sloučení složek je další krok.
 9. **Rozhodnuto (t1161 / t1162, upřesněno 3. 12. 2026 / t1213, t1215, t1216, t1217):** body do dovedností; **každý atribut má vlastní fond** (5 × hodnota atributu na 1. úrovni, + táž hodnota na každé sudé). Pravidlo je **dočasné**. Úroveň postavy otevírá učení některých [povolání](Postava/Povolani_PARAMETRY.md); dovednosti se učí navíc. Atribut je **stupeň + bonus**; ostatní hodnoty z pěti atributů a tabulek (tabulky později). Rasy a nestvůry sdílejí definici druhu oddělenou od instance; hratelné i jiné rasy než člověk. Nestvůra, NPC i postava se skládají z modulů; nestvůra je zvěř nebo humanoid plus hrozba. Životaschopnost je obdoba úrovně (**zatím 1 : 1**). Přesvědčení: osa dobro / zlo, **−100 … +100**, pět pojmenovaných pásem s **prozatím schválenými** hranicemi (t1216); u zvěře výchozí **0**. Zkušenosti z všemožných činností zvyšují hlavní úroveň; při vzestupu stejné fondy u postavy i NPC, u hráče body rozděluje hráč, u NPC plán podle **zaměření**. Otevřené: mapování dovedností na atributy, seznam zaměření a pravidlo rozdělení v rámci zaměření, váhy činností, růst atributů, **zapomínání** a volný **respec**, zda zvěř vždy zapojuje přesvědčení, seznam ras a odvozených hodnot, prahy použitelnosti, vzorec životů. Viz [Principy postavy](Principy/Postava_PRINCIPY.md).
 10. **Rozhodnuto (t1161):** herní skóre je volitelná minihra; bez ní platí default z dovednost × nářadí, úspěch může výsledek zvednout nad default. Otevřené: tvar bonusu, strop nástroje vs. minihra, riziko neúspěchu, rozsah, NPC — viz [Kvalita](Spolecne/Kvalita_PARAMETRY.md).
 11. Vidí specialista části organismu už v terénu, nebo až při zpracování? Jsou lektvary a nápoje dvě skupiny?
+12. **Rozhodnuto (t1202):** jednotný katalog materiálů, jeden model postupů, jednoduchá šarže, rozložitelnost, rudy obecně. Otevřené: které zdroje jsou **výjimkou** z rozložitelnosti; kdy sloučit složky položek; jak postupy souvisí s tím, že **úroveň postavy otevírá povolání** (dovednosti nad rámec).

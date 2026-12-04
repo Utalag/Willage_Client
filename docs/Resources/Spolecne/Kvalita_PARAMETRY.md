@@ -1,10 +1,10 @@
 # Společný blok: Kvalita
 
-Stav: **návrh schématu**. Kvalita je důležitý parametr **skoro u všeho**: suroviny, produkty rostlin, úroda, nářadí, vybavení, stavby, jídlo, živočichové (kořist, hospodářská zvířata), případně i práce NPC. Herní skupiny tenhle blok **dědí**; u položky se vyplní jen to, co dává smysl.
+Stav: **návrh schématu**. Kvalita je důležitý parametr **skoro u všeho**: šarže [materiálů](Materialy_PARAMETRY.md) (dnes suroviny, produkty rostlin, části, výrobky), úroda, nářadí, vybavení, stavby, jídlo, živočichové (kořist, hospodářská zvířata), případně i práce NPC. Herní skupiny tenhle blok **dědí**; u položky se vyplní jen to, co dává smysl.
 
 Stupnice ještě není rozhodnutá (viz otázky). V návrzích vzorců níže bereme kvalitu jako číslo (např. 0–100), aby šel zapsat strop; navenek můžou být stupně.
 
-Jádro pravidla (specializace × nástroj) je v [../README.md](../README.md). Bez dobrého nástroje vysoká dovednost **neprotlačí** výsledek nad průměr. To platí u všeho, co má výsledek kvality nebo výtěžnosti.
+Jádro pravidla (specializace × nástroj) je v [../README.md](../README.md). Bez dobrého nástroje vysoká dovednost **neprotlačí** výsledek nad průměr. To platí u všeho, co má výsledek kvality nebo výtěžnosti, včetně [postupů získávání a craftingu](Zdroje_PARAMETRY.md) — **žádný druhý vzorec**. U šarže materiálu je kvalita zatím jeden ze dvou údajů (vedle množství), viz [Materiály](Materialy_PARAMETRY.md).
 
 ## Parametry
 
