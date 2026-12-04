@@ -840,6 +840,13 @@ Godot .NET (nebo GDExtension) a stavba chunků ve vlákně, napojení bloků na 
 - **Komplikace:** jako návrh k potvrzení zůstává výpočet priority (síla potřeby, hodnota cíle, vzdálenost), pravidlo příležitosti cestou a paměť rozdělaného hlavního cíle. Časový limit „krátké věci“ je otevřený.
 - **Další krok:** Jan potvrdí nebo upraví návrhy k prioritám a příležitosti. Testy zatím neděláme (t1240).
 
+### 🧪 Rozsah prototypu po odpovědích t1253 (2026-12-04 20:26 · `docs/Resources/Simulace/PROP_SIMULACE_VESNICE.md`, větev `simulace-vesnice`)
+- **Směr:** Jan t1253 uzavřel otázky 2, 4, 5 a 6. Herní den poběží zrychleně, poměr půjde nastavit. Hráčova postava má stejné principy vnímání, ale rozhoduje se sama, takže rozhodovací část se u ní nepoužije; dostává stejné informace, i jen vizuálně, a entita, kterou herně nevnímá, se mu nezobrazí. Scéna poběží na našem terénu: prototyp čte výstup `Willage.Gen` přes tenké rozhraní nebo adaptér, ne přímou závislostí. Druhy v prototypu jsou laň (jelen evropský), zajíc polní, vlk a 2–3 NPC; dobytek, kur a stádo sem nepatří. Zajíc má nový stručný profil. Otázky 1 (10, nebo 20 Hz) a 3 (střet / lov) zůstávají otevřené; zapsané doporučení čeká na potvrzení: 10 Hz s možností nastavení a zjednodušený lov (plížení, honička, ulovení, nebo útěk) bez plného boje.
+- **Zlepšení:** aktualizovaný rozsah, rizika a kroky implementace v PROP (včetně kroku `sim-teren`); odkaz z všímavosti; typové zařazení zajíce polního.
+- **Komplikace:** otevřené zůstávají frekvence tiku a hloubka lovu. Přímá vazba na typy generátoru je riziko, proto jen adaptér.
+- **Další krok:** Jan potvrdí nebo upraví doporučení k otázkám 1 a 3 a zbývající návrhy u všímavosti. Testy zatím neděláme (t1240).
+
+
 ---
 
 # B. Zamítnuté směry
