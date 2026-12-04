@@ -864,6 +864,13 @@ Godot .NET (nebo GDExtension) a stavba chunků ve vlákně, napojení bloků na 
 - **Komplikace:** čísla (rádiusy, koeficienty, prahy, délka krátké věci) se doplní až při implementaci. U živočichů zůstávají starší otevřené otázky (skupina Role, taxon postavy, dovednost chovu, slovní vs. číselné stupnice, forma prasete, hloubka potřeb podle druhu, výkon velkých stád). U všímavosti je otevřené, zda vítr stačí jako jednoduchý stav prostředí.
 - **Další krok:** Jan schválí PROP, pak první implementační větev `sim-hodiny`. Testy zatím neděláme (t1240).
 
+### 🧪 Plán implementace programového jádra simulace (2026-12-04 20:58 · `docs/Resources/Simulace/PLAN_IMPLEMENTACE_JADRA.md`, větev `sim-plan`)
+- **Směr:** Jan t1258 schválil PROP. Willage-backend slučuje `simulace-vesnice` (`cb3c4a6`) do main; ta větev se dál nemění. Na větvi `sim-plan` je návrh jádra s moduly: projekty `Willage.Sim` / `Willage.Sim.Testy` / adaptér `Willage.Sim.Gen`, komponenty a systémy bez ECS frameworku, první vlna modulů, JSON profily druhů jako návrh a pořadí větví `sim-hodiny` až `sim-stadovost` s konzolovými testy ve stylu `Willage.Gen.Testy`.
+- **Zlepšení:** plán navazuje na existující `cs/` (net9.0, bez Godotu, fasáda a adaptéry, běžec `T`). Godot až později přes fasádu. Měření času tiku od prvního kroku.
+- **Komplikace:** k rozhodnutí s Janem zůstává formát profilů, samostatný projekt adaptéru, výchozí poměr zrychlení dne, velikost buňky mřížky a zda headless scéna hned obsahuje hráčovu postavu.
+- **Další krok:** Jan potvrdí nebo upraví plán a otevřené otázky; pak větev `sim-hodiny`. Actions ani produkční kód v tomto kroku nejsou.
+
+
 
 
 
