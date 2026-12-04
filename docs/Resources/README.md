@@ -186,6 +186,10 @@ Jednotlivé `_PARAMETRY.md` vazby rozvádějí.
 | [Vyrobky](Vyrobky/_PARAMETRY.md) | zpracované recepty (lektvary, nápoje, …) jako postupy téhož modelu; odemčení dovedností; prvotní členění katalogu | kostra |
 | [Obchod](Obchod/_PARAMETRY.md) | směna výrobků, nástrojů a služeb; cena z kvality a vzácnosti | kostra |
 
+## Principy světa a hospodářství (návrh)
+
+Obecné principy tvorby světa, osídlení a hospodářství, inspirované svazkem *Dračí doupě – Pravidla pro experty – Svět* (v1.6, [44](ZDROJE.md)): [Principy/DrD_Svet_PRINCIPY.md](Principy/DrD_Svet_PRINCIPY.md). Text je vlastními slovy, bez přepisu pravidel a tabulek. Stav: **návrh**, schvaluje Jan. Zatím jen svět, vesnice / město a hospodářství (hrady, armády a výcvik jsou vynechané).
+
 ## Jak se skupiny vážou
 
 - **Prostředí** nese terén, na který se staví rostliny a budovy. Voda ve světě (tok, studna, hladina) je zdroj suroviny `voda`.
