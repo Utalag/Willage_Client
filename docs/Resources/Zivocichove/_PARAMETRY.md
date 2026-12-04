@@ -72,20 +72,44 @@ Výživa jedlých částí (maso, mléko, vejce) je kJ / 100 g + makra, citace v
 
 Kvalita sklizně / chovu / bourání: default z dovednost × nářadí (nůž, …), volitelná minihra, nástroj zastropuje.
 
-## Potřeby a chování (zjednodušeně, t1180)
+## Potřeby a chování (zjednodušeně, t1180 / t1256)
 
-Simulaci potřeb je potřeba do určité míry rozšířit i na **zvěř**. Základ stavů je stejný jako u [živé bytosti](../Spolecne/ZivaBytost_PARAMETRY.md) (0–100), ale u zvířat platí **zjednodušená verze**, bez hloubky vesničana. Čísla a prahy sem nedávám.
+**Rozhodnuto (t1256).** Obecný rámec chování zvěře má pět bodů. Zapojují se do už zapsaného modelu tvora ([moduly](../Spolecne/Moduly_PARAMETRY.md), [živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md), zjednodušené potřeby t1180), ne jako druhý systém. Čísla a prahy sem nepatří.
+
+### Potřeby
+
+Simulaci potřeb je potřeba do určité míry rozšířit i na **zvěř**. Základ stavů je stejný jako u [živé bytosti](../Spolecne/ZivaBytost_PARAMETRY.md) (0–100), ale u zvířat platí **zjednodušená verze**, bez hloubky vesničana.
 
 Typicky použité stavy: `Hlad`, `Zizen`, `Unava`, strach / `Stres`. Štěstí a volitelné stavy (frustrace, stud) u zvěře spíš ne.
 
-**Pořadí priorit** závisí na **druhu** (ne stejném žebříčku jako u NPC). Chování vyplývá z `Povaha` (temperament), `Nebezpecnost`, `StadniChovani` a `DruhStravy`. Příklady činností (ne úplný seznam):
+**Pořadí priorit** závisí na **druhu** (ne stejném žebříčku jako u NPC). Rozhodování je stejné skórování užitku jako u ostatních bytostí; liší se konfigurace a sada činností.
+
+### Stavy chování
+
+Aktuální stav chování je **záměr / činnost**, kterou entita právě vykonává (pastva nebo hledání potravy, odpočinek, přesun, útěk, lov, …). Vybere ho modul `rozhodovani` z potřeb, vnímání a parametrů druhu. Není to souběžný automat, který by nahradil skórování užitku.
+
+Příklady činností (ne úplný seznam):
 
 - hledání potravy a vody (podle stravy — pastva, lov, zbytky; voda ve světě);
 - útěk (při strachu, hrozbě, podle povahy a stádovosti);
 - odpočinek (vysoká únava, aktivita den/noc);
-- migrace / přesun stáda (kde to druh dělá).
+- migrace / přesun skupiny (kde to druh dělá).
 
-**Ochočená a chovaná** zvířata (`Role` obsahuje `hospodarske`, případně po ochočení) se vážou na blok [Chov](../Spolecne/Chov_PARAMETRY.md): krmivo, voda, ustájení, péče. Potřeby berou z téhož základu, ale uspokojení jde přes chov (žlab, výběh), ne volné hledání v krajině — pokud zvíře neuteče.
+Ukazatel podezření ve [všímavosti](../Spolecne/Vsimavost_PARAMETRY.md) (klid → podezření → zjištěno) je vstup do volby stavu, ne samostatný životní cyklus.
+
+### Parametry druhu
+
+Chování vyplývá z parametrů druhu v tabulce výše — typicky `Povaha`, `Nebezpecnost`, `StadniChovani`, `DruhStravy`, `Aktivita` a `Role`. Druh nastaví výchozí, jedinec může jít do hloubky. Stádovost a nebezpečnost skupiny jsou rozepsané [níže](#stádovost-a-nebezpečnost-skupiny).
+
+### Archetypy
+
+Archetypy jsou **profily zvěře** z [katalogu modulů](../Spolecne/Moduly_PARAMETRY.md) a [popisu tvora](../Spolecne/Tvor_PARAMETRY.md): **býložravec**, **dravec** a **chované zvíře**. Liší se sadou činností a konfigurací, ne jiným jádrem. Laň a zajíc jdou jako býložravec (lovná zvěř), vlk jako dravec. Nejsou to nové taxony.
+
+### Vztah k lidem
+
+Vztah zvěře k lidem vyplývá ze stejného jádra jako k jiné zvěři: z `Role`, `NarocnostOchoceni`, `Nebezpecnost`, povahy a [seznamů všímavosti](../Spolecne/Vsimavost_PARAMETRY.md#seznamy). Lovná zvěř typicky prchá nebo je obezřetná, predátor může být hrozbou (vlk k člověku spíš plachý, k hospodářským zvířatům hrozba). Hospodářská zvířata se vážou na [Chov](../Spolecne/Chov_PARAMETRY.md). Lidé nejsou výjimka z vnímání; konkrétní vztahy ukládá tenká paměť, až jedince potká.
+
+**Ochočená a chovaná** zvířata (`Role` obsahuje `hospodarske`, případně po ochočení) berou uspokojení potřeb z chovu (žlab, výběh), ne volným hledáním v krajině — pokud zvíře neuteče.
 
 Druhy se značkou `hrozba` můžou totéž chování rozvést u [Nestvůr](../Nestvury/_PARAMETRY.md) (teritorium, hlad žene k vesnici, …).
 
@@ -106,17 +130,17 @@ Stádovost **dočasně upravuje parametry** jednotlivých entit. **Bonus člena*
 
 Jak skupina nebezpečnost skládá, patří jako **parametr ke stádovosti** (podle druhu). U **vlků a dravců ve smečce** nebezpečnost **výrazně roste**, u **ovcí** se **skoro nemění**. `Nebezpecnost` jedince u druhu tím zůstává. Skupinová hodnota **vychází z lokálních bonusů členů** (t1255): v danou chvíli se bere, jak jsou kusy posílené tím, koho mají ve svém rádiusu, ne jen stálý údaj druhu. Čísla sem nepatří.
 
-**Návrh, čeká na potvrzení** (tímhle zápisem není schválené pravidlo):
+**Rozhodnuto (t1256):**
 
 1. **Propojení.** Dva kusy, které se mají navzájem na [whitelistu](../Spolecne/Vsimavost_PARAMETRY.md#seznamy), jsou propojené, když jsou v **rádiusu soudržnosti**. Skupina je **řetěz propojených** (souvislá komponenta).
 2. **Dva rádiusy:** menší pro **spojení**, větší pro **rozpad**, aby skupina neblikala. Skupina se může **rozdělit na menší**.
 3. **Přepočet skupin** zhruba **jednou za vteřinu** přes **prostorovou mřížku**, ne každý tik. Přesný interval až později.
 4. Bonus upravuje třeba **odvahu**, **vnímání** a **útok nebo obranu**. Míra se liší podle druhu přes stádovost.
-5. Nebezpečnost skupiny je **součet nebezpečnosti členů po započtení jejich lokálního bonusu** krát **koeficient skupiny podle druhu**. Koeficienty a převod bonusu až po potvrzení, teď bez čísel.
+5. Nebezpečnost skupiny je **součet nebezpečnosti členů po započtení jejich lokálního bonusu** krát **koeficient skupiny podle druhu**. Koeficienty a převod bonusu až později, teď bez čísel.
 6. Predátor tuto hodnotu **porovnává se svou silou**. **Ochota riskovat roste s hladem.** Napojení je na [seznam zájmu](../Spolecne/Vsimavost_PARAMETRY.md#seznam-zájmu) a jeho **priority**.
 7. **Sdílený poplach:** když si jeden člen všimne nebezpečí, **upozorní ostatní ve skupině**. Vazba na [všímavost](../Spolecne/Vsimavost_PARAMETRY.md); dosah a zpoždění až později.
 
-Do [první scény simulace vesnice](../Simulace/PROP_SIMULACE_VESNICE.md) to **nepatří** (je v ní jen jedna laň, ne stádo), pokud Jan neřekne jinak.
+Do [první scény simulace vesnice](../Simulace/PROP_SIMULACE_VESNICE.md) to **patří** (t1256): scéna má skupinku **3–4 laní**. Hospodářské stádo, dobytek a kur v prototypu stále nejsou.
 
 ## Vazba na herní skupiny
 
@@ -126,7 +150,8 @@ Do [první scény simulace vesnice](../Simulace/PROP_SIMULACE_VESNICE.md) to **n
 - [Živá bytost](../Spolecne/ZivaBytost_PARAMETRY.md): stavy 0–100 (zjednodušená sada), povaha; typ druhu může nastavit výchozí, jedinec doplní vlastnosti.
 - [Chov](../Spolecne/Chov_PARAMETRY.md): hospodářské druhy (krmivo, ustájení, produkce).
 - [Moduly](../Spolecne/Moduly_PARAMETRY.md), [Popis tvora](../Spolecne/Tvor_PARAMETRY.md): profily zvěře (býložravec, dravec) a chovaného zvířete. Přesvědčení, pokud je zapojené, má výchozí hodnotu **0** (zda ho zvěř má vždy, je otevřené).
-- [Všímavost](../Spolecne/Vsimavost_PARAMETRY.md#seznam-zájmu): predátor zvažuje nebezpečnost skupiny u kořisti (t1254); návrhy k prioritám a sdílenému poplachu.
+- [Všímavost](../Spolecne/Vsimavost_PARAMETRY.md#seznam-zájmu): predátor zvažuje nebezpečnost skupiny u kořisti; priority, hlad a sdílený poplach (t1254–t1256).
+- [PROP simulace vesnice](../Simulace/PROP_SIMULACE_VESNICE.md): stádovost a skupinka 3–4 laní v prvním prototypu (t1256).
 
 ## Otevřené otázky
 
@@ -137,4 +162,5 @@ Do [první scény simulace vesnice](../Simulace/PROP_SIMULACE_VESNICE.md) to **n
 5. *Sus scrofa*: jeden druh s domácí a divokou formou (jak je to tu), nebo dva záznamy?
 6. **Potřeby zvěře (t1180):** jak hluboká má simulace být podle druhu (jelen vs. kur vs. vlk)? Stačí u všech stejná zjednodušená sada?
 7. **Výkon:** kolik zvířat ve světě unese pathfinding a stavy (divoká stáda můžou být početnější než vesničané)?
-8. **Rozhodnuto (t1254 / t1255):** stádo nebo smečka je dočasný stav podle rádiusu (při vzdálení nebo rozutekání se ruší); stádovost dočasně upravuje parametry entit, bonus člena podle počtu sousedů v rádiusu. V určitých případech se skupina chová jako jedna entita se svou nebezpečností (vychází z lokálních bonusů členů; u smečky dravců výrazně roste, u ovcí skoro ne). **Návrh, čeká na potvrzení:** propojení přes whitelist a rádius soudržnosti (souvislá komponenta); dva rádiusy proti blikání, skupina se může rozdělit; přepočet zhruba jednou za vteřinu přes mřížku; bonus k odvaze, vnímání a útoku nebo obraně; součet nebezpečnosti po lokálním bonusu krát koeficient druhu; predátor porovnává se svou silou, ochota riskovat roste s hladem a napojuje se na seznam zájmu; sdílený poplach ve skupině. Mimo první scénu simulace, pokud Jan neřekne jinak. Viz [výše](#stádovost-a-nebezpečnost-skupiny).
+8. **Rozhodnuto (t1254 / t1255 / t1256):** stádo nebo smečka je dočasný stav podle rádiusu (při vzdálení nebo rozutekání se ruší); stádovost dočasně upravuje parametry entit, bonus člena podle počtu sousedů v rádiusu. Propojení přes whitelist a rádius soudržnosti (souvislá komponenta); dva rádiusy proti blikání, skupina se může rozdělit; přepočet zhruba jednou za vteřinu přes mřížku; bonus k odvaze, vnímání a útoku nebo obraně. Skupina se chová jako jedna entita se svou nebezpečností (součet po lokálním bonusu krát koeficient druhu; u smečky dravců výrazně roste, u ovcí skoro ne). Predátor porovnává se svou silou, ochota riskovat roste s hladem a napojuje se na seznam zájmu; sdílený poplach ve skupině. Patří do první scény (skupinka 3–4 laní). Čísla až později. Viz [výše](#stádovost-a-nebezpečnost-skupiny).
+9. **Rozhodnuto (t1256):** obecný rámec chování zvěře — potřeby, stavy chování, parametry druhu, archetypy a vztah k lidem — viz [výše](#potřeby-a-chování-zjednodušeně-t1180--t1256).
