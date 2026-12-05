@@ -58,14 +58,15 @@ Stav oblastí: **1 odsouhlasení polí čeká**. **2–8 kostra.** Spolecne zmap
 - [x] Útok, obrana i iniciativa: základ + hod **k6**, vyšší iniciativa začíná nebo volí akci
 - [x] Shoda iniciativy: vyšší Obratnost, pak vyšší Síla
 - [ ] Z čeho je základ `Initiative` před hodem k6
-- [ ] Vztah tahového boje (kolo, k6, iniciativa) k reálnočasové simulaci (lov: smrt nebo útěk): kdy režim začíná, zda bojuje i zvěř (doplněno Willage-ideas)
-  Doporučení (návrh): tahový boj je součást datového modelu (půjčená základní logika); u zvěře v první verzi zůstává jednoduchý výsledek lovu, dokud nebude samostatný blok souboje.
+- [x] Cílový bojový systém — **odsouhlaseno 2026-12-05 (Jan, t1293u):** viz [M11](Moduly/M11_boj.md) (boj v kolech ~1–2 s herního času, která běží sama v reálném čase; iniciativa, útok, obrana, zranění podle logiky DrD; zvěř bojuje stejnými pravidly, lov = boj; mimo dohled hráče zjednodušené statistické vyhodnocení; tahový režim s pauzou později jako volba hráče se stejnými pravidly). Související odškrtnuté položky výše: vzorec útočného čísla, útočnosti, obrany a zranění; útok, obrana i iniciativa = základ + hod k6; shoda iniciativy: vyšší Obratnost, pak vyšší Síla.
+- [ ] Postupné zapojení boje do simulace (kdy režim začíná, jak se kola zapojí do jádra): (doplněno Willage-ideas)
+  Doporučení (návrh): u zvěře zatím jednoduchý výsledek lovu (dostižení = smrt nebo útěk), dokud nebude samostatný blok souboje.
 - [ ] Čísla pohyblivosti / vytrvalosti; preset zranitelnosti „zvíře“
 - [ ] Co určuje hod v pásmu životů **1–6** za úroveň (vs životaschopnost)
 - [ ] Násobiče zranitelnosti pro stupně 33–40; násobič útoku vs bonus atributu nesplést
-- [ ] Únava: uložená (`ZivaBytost`) vs **dopočítaná** — sjednotit oficiálně
-- [ ] Které z veličin Sleep / Energy / Nutrition / MaxEnergy / Fatigue jsou v první verzi entity povinné vedle Únavy (doplněno Willage-ideas)
-  Doporučení (návrh): v první verzi uložená Únava 0–100 a Sleep jako deficit 0–100; Energy / Nutrition / MaxEnergy / dopočítaná Fatigue až když bude dlouhodobá výživa a hladovění.
+- [x] Únava: uložená (`ZivaBytost`) vs **dopočítaná** — sjednotit oficiálně — **odsouhlaseno 2026-12-05 (Jan, t1288u, t1292u, t1306u, t1307u):** ukládají se **body únavy**; stupeň a postihy atributů se z nich dopočítávají (5 stupňů, každý má tolik bodů, kolik je stupeň Odolnosti / vytrvalost; výdrž při sprintu je samostatný krátký zásobník; simulace čte jen stupeň a body; tvorové s inteligencí 2 a méně nedostávají snížení inteligence). Škála 0–100 je stav ověřené (staré) simulace, ne cílový model. Detail: [M03](Moduly/M03_potreby_vyziva.md).
+- [ ] Které z veličin Sleep / Energy / Nutrition / MaxEnergy jsou v první verzi entity povinné vedle únavy (doplněno Willage-ideas)
+  Doporučení (návrh): únava je už rozhodnutá (uložené body, dopočítaný stupeň — viz položka výše). Sleep jako deficit 0–100 v první verzi; Energy / Nutrition / MaxEnergy až když bude dlouhodobá výživa a hladovění. Dopočítaná `Fatigue = MaxEnergy − Energy` je tímto rozhodnutím o únavě nahrazená a do první verze nepatří.
 - [x] `AnatomyPart` pole z Casti — v Biologii
 - [x] Vazba Kvalita / Zdroje / šarže materiálu při získání části
 - [ ] Termoregulace, dýchání, vylučování, bolest

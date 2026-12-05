@@ -54,7 +54,7 @@ Z tabulky „Kde je Organismus širší“ (stav jádra simulace):
 
 **Návrh, čeká na potvrzení:**
 
-- Doporučení (návrh): tahový boj je součást datového modelu (půjčená základní logika); u zvěře v první verzi zůstává jednoduchý výsledek lovu, dokud nebude samostatný blok souboje.  _(k položce: Vztah tahového boje (kolo, k6, iniciativa) k reálnočasové simulaci (lov: smrt ne…)_
+- Doporučení (návrh): u zvěře zatím jednoduchý výsledek lovu (dostižení = smrt nebo útěk), dokud nebude samostatný blok souboje.  _(k položce: Postupné zapojení boje do simulace)_
 
 ## Chybějící parametry
 
@@ -70,10 +70,11 @@ Z tabulky „Kde je Organismus širší“ (stav jádra simulace):
 
 ## Otevřené otázky
 
-- tahový boj vs reálný čas; základ iniciativy; tabulka zbraní.
+- základ iniciativy; tabulka zbraní; postupné zapojení boje do simulace. (Cílový bojový systém je odsouhlasený — t1293u, viz „Odsouhlasená rozhodnutí“.)
+- [x] Cílový bojový systém — **odsouhlaseno 2026-12-05 (Jan, t1293u):** boj v kolech (~1–2 s herního času), která běží sama v reálném čase (iniciativa, útok, obrana, zranění podle logiky DrD); zvěř bojuje stejnými pravidly (lov = boj, laň se může bránit / utéct, hranice útěku); mimo dohled hráče zjednodušené statistické vyhodnocení; tahový režim s pauzou později jako volba hráče se stejnými pravidly. Viz „Odsouhlasená rozhodnutí“ výše.
+- [ ] Postupné zapojení boje do simulace (kdy režim začíná, jak se kola zapojí do jádra): (doplněno Willage-ideas)
 - [ ] Tabulka zbraní (útočné číslo, útočnost, obranné číslo) — dodá se zvlášť; zvíře použije stejná pole u tesáků / drápů / kopyt
 - [ ] Z čeho je základ `Initiative` před hodem k6
-- [ ] Vztah tahového boje (kolo, k6, iniciativa) k reálnočasové simulaci (lov: smrt nebo útěk): kdy režim začíná, zda bojuje i zvěř (doplněno Willage-ideas)
 - [ ] Čísla pohyblivosti / vytrvalosti; preset zranitelnosti „zvíře“
 - [ ] Násobiče zranitelnosti pro stupně 33–40; násobič útoku vs bonus atributu nesplést
 
