@@ -16,13 +16,14 @@ Body 1–3 z recenze (rozpory v dokumentaci vůči už odsouhlaseným rozhodnut�
 
 Bod **A** (hierarchie oblast → modul v `ModuleSet` → datový blok → rozhraní) Jan odsouhlasil 2026-12-05 (t1316u). Zapsáno v [Organismus.md](../../Resources/Organismus/Organismus.md) a stručně v [Spolecne.md](../../Resources/Organismus/Moduly/Spolecne.md).
 
-Body **B–F** čekají na rozhodnutí Jana (**návrh, čeká na potvrzení**):
+Body **B–F** Jan odsouhlasil 2026-12-05. Zapsáno v `Organismus.md`, `Spolecne.md` a příslušných modulech:
 
-- **B** povinné a volitelné závislosti modulů (chybí-li povinný, entita se nesestaví; chybí-li volitelný, modul pracuje s menším kontextem).
-- **C** jeden vlastník hodnoty (stres M10, únava M03; ostatní čtou nebo mění jen přes definovanou operaci).
-- **D** rozklad a výtěžnost do samostatné oblasti Resources; M14 si nechá stav těla po smrti a potenciál částí.
-- **E** modulární časování (tik 10 Hz zůstane, ne každý modul každý tik).
-- **F** M09 typ vazby / skóre / konflikt; `Bond` jako hrana M09, M19 si nechá postup a hranici ochočení.
+- **B** (t1317u) povinné a volitelné závislosti modulů; chyba chybějícího povinného už při načtení druhu; uložená entita obsahuje jen své moduly a jejich data.
+- **Úložiště** (t1318u) zatím JSON a in-memory paměť, později databáze na serveru. **Návrh, čeká na potvrzení:** rozhraní `IEntityStore`.
+- **C** (t1319u) jeden vlastník hodnoty (stres M10, únava a `Bezpeci` M03, atributy M02 čtou postihy a dopočítávají výslednou hodnotu; strach vůči jedinci M09).
+- **D** (t1320u) rozklad a výtěžnost do samostatné oblasti [Resources](../../Resources/Resources/README.md); M14 si nechá stav těla po smrti a potenciál částí.
+- **E** (t1321u) modulární časování: pevný tik 10 Hz, různé frekvence modulů; intervaly jsou pracovní čísla k ladění.
+- **F** (t1322u) M09 typ vazby / tři skóre / konflikt; `Bond` je hrana M09 typu „pán“; M19 má jen `TamingProgress`, `TamingThreshold`, `TamenessDecay`.
 
 ## Souhrn hodnocení GPT
 
