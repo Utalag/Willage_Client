@@ -241,7 +241,7 @@ Pozn.: slova typu termoregulace, bolest, dýchání jsou v Organismu jen jako **
   - `LitterSurvivalRate` — nový; vazba na populaci.
   - `Pregnancy` stav (stádium, zátěž, úbytek výkonu) — nový; březost mění pohyb, hlad a boj.
 
-### M14 Ochočení, chov, kořist — `ochoceni`, `korist`
+### M14 Kořist — `korist` (+ M19 `ochoceni`, M20 `chov`)
 - **Účel:** zdomácnění, hospodářský provoz, co po tvoru zbude.
 - **Z Organismu:** *TamingProfile*, *LootProfile*, *Chov — HusbandryProfile*, *Harvesting & Butchery*, `AnatomyPart` (část těla = zdroj).
 - **D:** `TamingDifficulty`, `HusbandryProfile`, `LootProfile`. **G:** — (nebo kvalita kořisti). **I:** `TamingProgress`, stav chovu, stav těla po smrti.
@@ -253,6 +253,11 @@ Pozn.: slova typu termoregulace, bolest, dýchání jsou v Organismu jen jako **
   - `ProductionByCondition` (mléko / vlna podle výživy a zdraví) — nový; chov bez vazby na stav je statický.
   - `CarcassFreshness` / `SpoilageRate` těla — nový; kořist se kazí, pach láká další.
   - `ButcheryYieldByCondition` (zdraví, tuk, věk) — nový; výtěžnost z instance, Harvesting má jen princip.
+
+- **Odsouhlaseno 2026-12-05 (Jan, t1296u–t1297u):** M14 se dělí na tři moduly:
+  - **M14 `korist`** — co z tvora zbude po smrti (suroviny z částí těla, kvalita podle genetiky a stavu těla). Má každý organismus.
+  - **M19 `ochoceni`** — mají **všechny** organismy (i lidé, viz stockholmský syndrom), liší se jen hranicí ochočení (pes nízká, vlk a člověk velmi vysoká, bez mozku nedosažitelná). Je to osobní vztah jedince: hranice, postup `TamingProgress`, připoutání `Bond` k osobě, `TamenessDecay` bez péče. Divoký vlk se může výjimečně přidat k hráči. Vazba na M9 vztahy.
+  - **M20 `chov`** — jen zdomácnělé druhy: produkty zaživa (mléko, vlna, vejce), rozmnožování v zajetí, péče. Hospodářská vlastnost druhu (ochočený vlk není chovný, ovce ano).
 
 ### M15 Lidské schopnosti — `povolani`, `dovednosti`, `znalosti_dialog` (nový)
 - **Účel:** povolání, dovednosti a fondy, znalosti a kontext pro dialog.
