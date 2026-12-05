@@ -92,4 +92,26 @@ Měří se v Release po zahřátí, nejlepší ze 3 × 1 000 tiků. **Neuvolňov
 
 ## Výsledky
 
-(doplní se po implementaci a měření)
+Hotovo na větvi `sim-npc` (2026-12-05). Kód napsal cursor-agent (composer-2.5) na PC Utalag, revidoval a opravil Grok Bot.
+
+**Testy:** `Willage.Sim.Testy` **92 154 kontrol, 0 chyb** (box dva běhy, PC jeden běh), `Willage.Sim.Gen.Testy` **525 kontrol, 0 chyb** (box i PC). Build `-warnaserror`, 0 varování. Prahy neuvolněny.
+
+| měření (Release) | rozpočet | box | PC Utalag |
+|---|---|---|---|
+| celý tik N = 200 (s činnostmi, 300 entit) | < 0,8 ms | 0,09 ms | 0,09 ms |
+| celý tik N = 1 000 (1 500 entit) | < 2,5 ms | 0,57 ms | 0,52 ms |
+| scéna 3 vesničanů, herní den | < 0,5 ms | 0,002 ms | 0,0015 ms |
+| alokace při chůzi (rozhodování i činnosti) | 0 B | 0 B | 0 B |
+| alokace jedné události | – | ~84 B | ~84 B |
+
+**Nálezy revize (opraveno):**
+- Agent přidal zástupné profily zdrojů a vlka: odstraněny (vlk patří do `sim-zver`, zdroje profil nepotřebují).
+- `doHodina` 24 (konec dne) se odmítala: povoleno, s testem.
+- Slabé testy (triviální fragment chybové zprávy, `Pocet >= 1`, den ověřený jen přes `Any`, odečet základny u alokací) zpřísněny. Test dne teď vzorkuje stav každou sekundu: v noci spí aspoň polovinu času, ve dne nespí a pracuje aspoň polovinu, ≥ 2 jídla, ≥ 3 napití, ≥ 3 dokončené práce.
+- **Kmitání záměru:** agent zakryl kmitání (pít/jíst/spát se přepínaly v po sobě jdoucích tikách) zvýšením `hotovoKdyzPod` na 22 a rychlým spánkem. Příčina: rozdělaná činnost, která sama snižuje svou potřebu, ztrácí skóre a přebije ji jiný kandidát dřív, než se dokončí. Oprava v kódu: `ZamerKomponenta.SkoreZvoleni`, přepnutí se porovnává s větším z aktuálního a zvoleného skóre (závazek), dokud záměr nestojí za zahození. Regresní test: změn záměru za herní den ≤ 45 (bez opravy 58–62, s opravou 31–34) a žádné přepnutí do 3 tiků po předchozím. Mutace „bez závazku“ test shodí.
+- Mutace `Bonus` = 0 a rozbitý úsek přes půlnoc shodí 5 testů každá.
+- Zkoušená a **neponechaná** oprava: vracení odloženého záměru jen když je konkurenceschopný. V konečném ladění se neprojevila, proto nezůstala. Hrozí-li dvojice událostí po každém `Hotovo`, vrátit se k ní.
+
+**Odchylky čísel profilu od PROP (provizorní, čekají na Jana):** `hotovoKdyzPod` zpět na 3 / 3 / 8 (agent měl 22 / 22 / 15); `spat` váha 0,2 (agent 0,85) a obnova 12 za hodinu (agent 45), aby noc trvala hodiny a večerní zdřímnutí nepřebíjelo práci; sazby růstu potřeb ve scéně hlad 5, žízeň 7, únava 4 za herní hodinu (agent 18 / 24 / 14).
+
+**Omezení:** potřeby rostou i během spánku (`RustPotreb` je globální), spánek proto musí obnovovat víc, než únava roste; spánek se přerušuje žízní kolem druhé až třetí hodiny ráno. NPC nemá domov ani pracoviště. Rozvrh je vázán na herní čas dne, ne na počasí (návrh, čeká na Jana).

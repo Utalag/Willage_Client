@@ -1060,3 +1060,10 @@ Nevyzkoušené nápady na zrychlení. Stav: 💡 návrh · 🔬 ověřuje se · 
 - **Rozhodnutí Jana (t1273u):** pohyb v metrech za reálnou sekundu i nevyčerpatelné zdroje schváleny pro základní simulaci; šance ulovit z hashe čeká na potvrzení.
 - **Další krok:** `sim-npc` (2–3 NPC z profilu humanoida, potřeby, cíl, lehký rozvrh).
 
+### 🧪 sim-npc: vesničan z profilu, rozvrh podle herního času, seznamy (2026-12-05 · `docs/Resources/Simulace/PROP_SIM_NPC.md`, větev `sim-npc`)
+- **Směr:** krok 7 plánu jádra. Profil `clovek` (JSON, role `vesnican`), `ZalozNpc`, denní rozvrh jako bonus ke skóre existující činnosti (jídlo ráno, v poledne a navečer, spánek v noci, práce přes den), seznamy (vesničané se respektují, predátor se obchází). Kód napsal cursor-agent (composer-2.5) na PC Utalag, revidoval a opravil Grok Bot.
+- **Zlepšení:** testy **92 154 + 525 kontrol, 0 chyb** na boxu (dva běhy) i na PC Utalag (jeden běh), prahy neuvolněny. Celý tik N = 200 / 1 000: 0,09 / 0,57 ms (box), 0,09 / 0,52 ms (PC), strop 0,8 / 2,5 ms. Herní den se 3 NPC 0,002 ms na tik, chůze 0 B.
+- **Komplikace:** agent zakryl kmitání záměru (pít/jíst/spát každý tik) zvýšením prahů a rychlým spánkem a přidal zástupné profily zdrojů a vlka. Příčina kmitání: činnost, která sama snižuje potřebu, ztratí skóre a přebije ji jiný kandidát. Opraveno závazkem (`SkoreZvoleni`), regresní test (změn záměru ≤ 45 za den, bez opravy 58–62) a mutace ho shodí; zástupné profily odstraněny, hodnoty profilu zpět k PROP.
+- **Čeká na Jana:** čísla profilu a sazby růstu potřeb jsou provizorní; rozvrh vázaný na herní čas dne (ne na počasí). Omezení: potřeby rostou i ve spánku, NPC nemá domov ani pracoviště.
+- **Další krok:** `sim-zver` (laně, zajíc, vlk z profilů, stádo a útěk).
+
