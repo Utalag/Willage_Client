@@ -47,6 +47,7 @@ Pozn.: slova typu termoregulace, bolest, dýchání jsou v Organismu jen jako **
 - **Z Organismu:** *Identita a herní skupiny*, *SpeciesDefinition — identita druhu*, *AnimalIdentity — jedinec*, *Číselníky* (`AnimalSex`, `LifeStage`, `ActivityPeriod` zůstane v M7).
 - **D:** `SpeciesId`, `AnimalGroups`, `Nebezpecnost`, `InteligenceDruhu`, `UrovenDruhu`, `Magicke`. **G:** — (identita se nekoriguje). **I:** `Name`, `Sex`, `AgeDays`, `Generation`.
 - **Závislosti:** žádné (základ). **První:** ano.
+- **Odsouhlaseno 2026-12-05 (Jan, t1300u):** skupiny jsou **štítky** (druh jich má víc: zvěř, býložravec, šelma, humanoid, monstrum, magický…), slouží pravidlům a vyhledávání; schopnosti určují moduly, ne štítek (`humanoid` je jen štítek). Role v M1 nejsou: povolání → M15, role ve stádu / smečce → postavení v M9 + fáze života. Druh v M1: název, štítky, nebezpečnost, délka života, vzácnost výskytu, potravní hladina. Jedinec v M1: jméno, pohlaví (včetně „bez pohlaví“), věk; `Generation` se přesouvá do M18 `historie`.
 - **Otázky:** startovní `AnimalGroupCatalog` a mapování `Role`; zda `humanoid` je skupina, nebo jen modulový profil.
 - **Chybějící parametry (návrh):** všechny **nový** (v Organismu ani ve `Spolecne` nejsou).
   - `MaxLifespanDays` / `LifespanBand` (délka života druhu) — nový; bez ní nejdou prahy `LifeStage` ani stárnutí.
