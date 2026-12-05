@@ -76,6 +76,7 @@ Pozn.: slova typu termoregulace, bolest, dýchání jsou v Organismu jen jako **
   - `Stimulace` / `Zvedavost` (průzkum, hra; u lidí zábava) — mláďata, inteligentní druhy.
   - `Pohodli` / `KlidMysli` (odpočinek mysli, odlišný od spánku).
   - Jen lidé (a inteligentní tvorové): `Soukromi` / prostor, `Uznani`, `Smysl` / ambice, `Vira`.
+- **Odsouhlaseno 2026-12-05 (Jan, t1287u):** sazby potřeb = základ druhu × modifikátory (aktivita, později hmotnost); zásobník trávení až s mrtvolou / kořistí (do té doby jídlo snižuje hlad okamžitě); mentální potřeby stejnou mechanikou, zvěř zatím `Bezpeci` (+ `SocialniKontakt` u stádových a vlka); **preference = samostatný modul M7** (data/váhy, rozhodování je jen čte). **Únava: zatím otevřené — Jan se k ní chce vrátit** (návrh: jedna uložená hodnota 0–100, rozlišení energie/výživa/únava z námahy později).
   - Otevřené: které mentální potřeby mají druhy zvěře; vztah mentálních potřeb k náladě (`emoce_nalada`, M10) — potřeba = hnací hodnota, nálada = výsledný stav.
 - **Z Organismu:** *Fyziologie — čas, hlad, žízeň, trávení*, *Needs — datový model*, *Needs System* (katalog), *FoodNutrition* z *Mapování Spolecne*, *FoodPreferences* jde do M7.
 - **D:** `PhysiologyProfile` (sazby základ × modifikátor), `NeedProfile`, `DietType`, `StomachCapacityKJ`. **G:** násobiče sazeb (např. rychlejší metabolismus). **I:** `HungerState`, `ThirstState`, únava, `DigestionState` (až se zavede), `Stres` (viz M10).
