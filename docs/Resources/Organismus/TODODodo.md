@@ -1,23 +1,43 @@
 ﻿# TODODodo — checklist datového modelu
 
-Co doplnit a dospecifikovat. Model a katalog: [Organismus.md](Organismus.md).
+Co doplnit a dospecifikovat. Rozcestník modelu: [Organismus.md](Organismus.md); moduly (jeden soubor na modul): [Moduly/](Moduly/); společné: [Moduly/Spolecne.md](Moduly/Spolecne.md).
 
-Stav oblastí: **1 odsouhlasení polí čeká**. **2–8 kostra.** Spolecne zmapované do modelu (viz Organismus → Mapování Spolecne).
+Stav oblastí: **1 odsouhlasení polí čeká**. **2–8 kostra.** Spolecne zmapované do modelu (viz [Moduly/Spolecne.md](Moduly/Spolecne.md) → Mapování Spolecne).
 
 ## 0. Architektura
 
-- [ ] Odsouhlasit `SpeciesDefinition` / `AnimalGenetics` / `AnimalInstance`
-- [ ] Odsouhlasit schéma parametru (`Owner`, `Storage`)
+- [x] Odsouhlasit `SpeciesDefinition` / `AnimalGenetics` / `AnimalInstance` — **odsouhlaseno 2026-12-05 (Jan)**
+  Tři skupiny dat: **druh** = definice entity (sdílená, neměnná, JSON profil); **genetika** = individuální korekce vůči druhu (vrozené, po celý život stejné; zatím prázdný slot); **jedinec** = herní data (měnící se stav, v simulaci komponenty).
+- [x] Odsouhlasit schéma parametru (`Owner`, `Storage`) — **odsouhlaseno 2026-12-05 (Jan)** — zatím jen jako dokumentace, ne runtime struktura
 - [x] Napojení na Spolecne Moduly/Tvor (`ModuleSet`, jádro zvěře) — návrh v Organismus.md
-- [ ] Vzorec dědičnosti (`AnimalGenetics`) — není
-- [ ] Později zobecnit na lidi a nestvůry (teď mimo rozsah)
+- [ ] Vzorec dědičnosti (`OrganismGenetics`) — není; **odloženo** (2026-12-05, Jan)
+- [x] Odsouhlasit seznam modulů (M1–M16) a konvenci definice/genetika/instance — **odsouhlaseno 2026-12-05 (Jan)**, M3 doplněn o mentální potřeby; rozložení parametrů se dál ladí (návrh Willage-ideas) — viz [Moduly_navrh.md](Moduly_navrh.md); `Animal*` v `Organismus.md` se přejmenují až potom — **provedeno 2026-12-05** (viz níže)
+- [x] Zobecnit na lidi a nestvůry — **rozhodnuto 2026-12-05 (Jan, t1282u / t1283u)**: model je **obecný organismus**, skládaný z **modulů**, a bude se v čase ladit. Lidé a nestvůry jsou v rozsahu už teď (dřív: „teď mimo rozsah“, odloženo).
+  **Záznam rozhodnutí (obecný organismus a moduly):**
+  - Obecné objekty `OrganismDefinition` (definice), `OrganismGenetics` (genetika) a `OrganismInstance` (jedinec) **místo** `Animal*`. Přejmenování textu v `Organismus.md` až po odsouhlasení seznamu modulů.
+  - Parametry se dělí do **modulů**. Každý modul nese **všechny tři skupiny dat**: část definice (druh), genetickou korekci a část jedince.
+  - Entita = **sada modulů** (`ModuleSet`), navazuje na [Moduly](../Spolecne/Moduly_PARAMETRY.md) a [Tvor](../Spolecne/Tvor_PARAMETRY.md); katalog modulů se nekopíruje.
+  - Simulace (`Willage.Sim`) je **důkaz funkčnosti** a zdroj poznatků, neomezuje model. Seznam modulů a rozložení parametrů se **mohou měnit** (moduly přibývat, parametry se přesouvat).
+
+- [x] Kanonická jména typů a polí: anglické objekty modelu (`AnimalInstance`, `HungerState`) vs česká pole ve `Spolecne` a v jádru simulace (doplněno Willage-ideas) — **odsouhlaseno 2026-12-05 (Jan)** (podle doporučení)
+  Doporučení (návrh): typy v Organismu nechat; držet mapovací tabulku na Spolecne a na komponenty; nová pole pojmenovat jednou a nepřekládat celý sešit najednou.
+- [x] Zdroj pravdy vůči `Spolecne/*`: model jen odkazuje, nebo drží kopii polí (doplněno Willage-ideas) — **odsouhlaseno 2026-12-05 (Jan)** (podle doporučení)
+  Doporučení (návrh): `Spolecne/*` zůstává autoritou společných bloků; Organismus odkazuje a přidává jen pole organismu, tabulky nekopíruje.
+- [x] Minimální podmnožina vrstev pro první entity (laň, zajíc, vlk, vesničan) (doplněno Willage-ideas) — **odsouhlaseno 2026-12-05 (Jan)** (podle doporučení)
+  Doporučení (návrh): identita a skupiny, BodyMetrics, fyziologie (hlad / žízeň / spánek a sazby), NeedProfile, vnímání (rádiusy), pohyb, startovní činnosti, DietType, ActivityPeriod; psychologie / sociální vztahy / boj / chov / genetika jen jako prázdné sloty nebo mimo první listy.
+- [x] Rozdělit `Organismus.md` na menší soubory a sloučit duplicitní vrstvu Datový model / Katalog parametrů (doplněno Willage-ideas) — **odsouhlaseno: až po odsouhlasení tvaru a jmen** (2026-12-05, Jan)
+  Doporučení (návrh): ano, až po odsouhlasení tvaru a jmen; jedna kopie fyziologie a Needs.
+- [x] Přejmenovat `Animal*` → `Organism*` a rozdělit `Organismus.md` na soubory podle modulů (otázka 11) — **odsouhlaseno 2026-12-05 (Jan, t1301u), provedeno 2026-12-05**
+  `Organismus.md` je teď jen rozcestník; každý modul má vlastní soubor v [Moduly/](Moduly/), společné části jsou v [Moduly/Spolecne.md](Moduly/Spolecne.md) (tam je i tabulka přejmenování). [Moduly_navrh.md](Moduly_navrh.md) zůstává jako záznam diskuse.
+- [x] Princip implementace — **odsouhlaseno 2026-12-05 (Jan, t1303u)**
+  Každý modul má v C# vlastní rozhraní (definice, genetika, instance a výpočet výsledných hodnot). Ostatní systémy (simulace, boj, UI) pracují s organismem jen přes tato rozhraní a přes fasádu entity, nikdy přímo s daty modulu. Navazuje na `ModuleSet` ve [Spolecne/Moduly](../Spolecne/Moduly_PARAMETRY.md).
 
 ## 1. Identita a herní skupiny
 
 - [x] Biologickou taxonomii (čeleď, kmen…) **neukládat** — jen druh + `AnimalGroups`
-- [ ] Odsouhlasit startovní `AnimalGroupCatalog` (`prace`, `dravec`, `humanoid`, `lovna_zver`, `hrozba`, …)
-- [ ] Mapování Resources `Role` ↔ `AnimalGroups` (1:1 nebo více značek)
-- [ ] Odsouhlasit enumy (`AnimalSex`, `LifeStage`, …)
+- [ ] Odsouhlasit startovní `OrganismTagCatalog` (`prace`, `dravec`, `humanoid`, `lovna_zver`, `hrozba`, …)
+- [ ] Mapování Resources `Role` ↔ `OrganismTags` (1:1 nebo více značek)
+- [ ] Odsouhlasit enumy (`Sex`, `LifeStage`, …)
 - [ ] Prahy `LifeStage` z `AgeDays` podle druhu
 - [ ] `tlupa` → `SocialStructure` (Family vs Herd)
 - [ ] DietType navíc vs jen tři hodnoty
@@ -38,10 +58,14 @@ Stav oblastí: **1 odsouhlasení polí čeká**. **2–8 kostra.** Spolecne zmap
 - [x] Útok, obrana i iniciativa: základ + hod **k6**, vyšší iniciativa začíná nebo volí akci
 - [x] Shoda iniciativy: vyšší Obratnost, pak vyšší Síla
 - [ ] Z čeho je základ `Initiative` před hodem k6
+- [ ] Vztah tahového boje (kolo, k6, iniciativa) k reálnočasové simulaci (lov: smrt nebo útěk): kdy režim začíná, zda bojuje i zvěř (doplněno Willage-ideas)
+  Doporučení (návrh): tahový boj je součást datového modelu (půjčená základní logika); u zvěře v první verzi zůstává jednoduchý výsledek lovu, dokud nebude samostatný blok souboje.
 - [ ] Čísla pohyblivosti / vytrvalosti; preset zranitelnosti „zvíře“
 - [ ] Co určuje hod v pásmu životů **1–6** za úroveň (vs životaschopnost)
 - [ ] Násobiče zranitelnosti pro stupně 33–40; násobič útoku vs bonus atributu nesplést
 - [ ] Únava: uložená (`ZivaBytost`) vs **dopočítaná** — sjednotit oficiálně
+- [ ] Které z veličin Sleep / Energy / Nutrition / MaxEnergy / Fatigue jsou v první verzi entity povinné vedle Únavy (doplněno Willage-ideas)
+  Doporučení (návrh): v první verzi uložená Únava 0–100 a Sleep jako deficit 0–100; Energy / Nutrition / MaxEnergy / dopočítaná Fatigue až když bude dlouhodobá výživa a hladovění.
 - [x] `AnatomyPart` pole z Casti — v Biologii
 - [x] Vazba Kvalita / Zdroje / šarže materiálu při získání části
 - [ ] Termoregulace, dýchání, vylučování, bolest
@@ -51,7 +75,7 @@ Stav oblastí: **1 odsouhlasení polí čeká**. **2–8 kostra.** Spolecne zmap
 
 ### 2b. Fyziologie — čas, hlad, žízeň, trávení
 
-Detail: [Organismus.md — Fyziologie](Organismus.md#fyziologie--čas-hlad-žízeň-trávení).
+Detail: [M03 — Fyziologie](Moduly/M03_potreby_vyziva.md#fyziologie--čas-hlad-žízeň-trávení).
 
 - [x] Oddělit Hunger / Thirst / Digestion / Metabolism
 - [x] Časová škála: 1 herní den = 24 reálných minut (`TimeScale = 60`)
@@ -76,7 +100,7 @@ Detail: [Organismus.md — Fyziologie](Organismus.md#fyziologie--čas-hlad-žíz
 ## 4. Psychologie
 
 - [x] Mapování ZivaBytost (`Povaha`, `RysyPovahy`, `Vlastnosti`, `Vlohy`, `Statecnost`, `Stres`, `Stesti`, …) — pole v Psychologie
-- [ ] Vzorec `Effective = clamp(Innate + Acquired)`
+- [x] Vzorec `Effective = clamp(Innate + Acquired)` — odsouhlaseno 2026-12-05 (Jan, t1299u): vrozená + získaná část, omezeno na rozsah rysu
 - [ ] Profil emocí / stavů druhu (podmnožina u zvěře)
 - [ ] Sjednotit škálu `Stesti` (0–100) vs Happiness (−100…100)
 - [ ] Pole `MentalHealthState`
@@ -87,6 +111,8 @@ Detail: [Organismus.md — Fyziologie](Organismus.md#fyziologie--čas-hlad-žíz
 
 - [ ] Rozdělit `RelationshipType` (typ vazby zvlášť, rivalita / nepřátelství zvlášť)
 - [ ] Friendship a Love: skóre, typ, nebo obojí
+- [x] Kolik vztahových skóre na hranu v první verzi (katalog má 10 os; tenká paměť typicky 2–3) (doplněno Willage-ideas) — odsouhlaseno 2026-12-05 (Jan, t1299u): tři skóre náklonnost, důvěra, strach; postavení ve skupině je samostatná osa
+  Doporučení (návrh): pro první entity 2–3 hodnoty (náklonnost, strach, hněv); ostatní osy nechat v katalogu až později.
 - [ ] Které osy hierarchie platí u samotáře
 - [ ] Signály komunikace (`CommunicationSignalCatalog`) — prázdné
 - [x] `HerdCohesion` / `GroupDanger` / `SharedAlarm` — objekty v Social (čísla práhů chybí)
@@ -113,13 +139,15 @@ Detail: [Organismus.md — Fyziologie](Organismus.md#fyziologie--čas-hlad-žíz
 
 - [ ] Decay vzpomínek
 - [ ] Kapacita
+- [ ] Tvar úložiště paměti: kruhový buffer pevné kapacity vs volný seznam (doplněno Willage-ideas)
+  Doporučení (návrh): kruhový buffer s pevnou kapacitou (návrh 8 záznamů na jedince).
 - [ ] `MemoryKindCatalog` — nechat otevřený
 - [ ] Učení dovedností hráče (učitel − 5) sem nepatří
 - [ ] Posun whitelist/blacklist přes paměť a vztahy
 
 ## 9. Vnímání (Spolecne Všímavost)
 
-Detail: [Organismus.md — Vnímání](Organismus.md#vnímání--všímavost).
+Detail: [M04 — Vnímání](Moduly/M04_vnimani.md#vnímání--všímavost).
 
 - [x] `PerceptionProfile` / `PerceptionState` + seznamy — návrh polí
 - [ ] Čísla rádiusů / úhlů / % pro vlk, jelen, kur
@@ -139,7 +167,7 @@ Detail: [Organismus.md — Vnímání](Organismus.md#vnímání--všímavost).
 
 ## 10. Preference
 
-Detail: [Organismus.md — Preference](Organismus.md#preference-a-návyky).
+Detail: [M07 — Preference](Moduly/M07_preference_rozvrh.md#preference-a-návyky).
 
 - [x] Společná `PreferenceEntry` a vrstvy druh / genetika / zkušenost
 - [x] Potrava, úkryt (`Habitat` / `Shelter` / `HomeSite`), spánek, vyměšování
@@ -203,6 +231,8 @@ Mimo simulaci zvířete. Hranice pro pozdější NPC.
 - [ ] Scheduler: co se počítá jak často
 - [ ] LOD: detail / zjednodušení / populace
 - [ ] Offline Δt navázat na fyziologický čas
+- [ ] Pevný tik všech entit vs `LastSimulationTime` na instanci — kdy která varianta (doplněno Willage-ideas)
+  Doporučení (návrh): základní běh přepočítá všechny v každém tiku; `LastSimulationTime` až u LOD a offline Δt.
 
 ## Scénáře hotovosti
 
