@@ -40,7 +40,7 @@ Dotazy na terén už má fasáda generátoru (`IDotazySveta.Bod`, `Sloupec`). V 
 | rozhraní fasády | `IDotazySveta.Bod(SouradniceQ16)` → `BodDto` (výška v m, materiál povrchu, **moře**, klima), `Sloupec`, `Rez`, `Mapa`; vodorovně **Q16** (2⁻¹⁶ m), metry jen na hranici fasády |
 | vláknovost | fasáda **není** vláknově bezpečná (volající řadí volání do fronty) |
 
-### Doporučení k rozhraní terénu (**návrh, čeká na potvrzení**)
+### Rozhraní terénu (**schváleno Janem, t1262u, 2026-12-05**)
 
 **Neslučovat se stávajícím GEO rozhraním, ale zabalit ho.** `ITerenniPovrch` zůstane v `Willage.Sim` jako úzké vlastní rozhraní, tvarem blízké `BodDto`, a adaptér `Willage.Sim.Gen` ho implementuje nad `IDotazySveta.Bod`.
 
@@ -53,7 +53,7 @@ Důvody:
 
 Důsledek: v kroku `sim-teren` se z `BodDto` vezme `PovrchM` a `More`; `JePruchodne` je zpočátku `!More` (sklon později). Volání adaptéru nesmí běžet souběžně s generátorem (fronta jako u `WillageJadro`).
 
-### Doporučení k velikosti buňky mřížky (**dohodnutý princip, hodnota je návrh, čeká na potvrzení**)
+### Velikost buňky mřížky (**schváleno Janem, t1262u, 2026-12-05**)
 
 Mřížka vychází ze **segmentu GEO: 8 m** (násobek segmentu, nastavitelné: 8, 16, 32 m; vždy dělí blok 128 m beze zbytku). Důvody: je to už existující jednotka výpočtu a ukládání terénu, sedí do bloku 128 m (16 buněk na stranu), je to mocnina 2 v buňkách a pozdější načítání terénu po segmentech půjde zarovnat s indexem entit. Menší než segment (např. po buňkách 0,25 m) by byl zbytečně jemný pro dotazy v rádiusu; větší násobky jsou záložní volba, pokud měření ukáže, že dotazy v rádiusu zpomalují tik. Konstanta se v `Willage.Sim` **zrcadlí jako parametr** (výchozí 8 m), ne referencí na `GeologyGridConstants`.
 
@@ -183,6 +183,63 @@ Každý modul z katalogu má **komponentu** (data) a typicky **systém** (chová
 | `pamet` | vztahy −100…+100 u potkaných, krátké vzpomínky | zápis z událostí, posun mezi seznamy |
 | `socialni_vazby` / stádovost | dočasné `SkupinaId`, lokální bonus, členové v rádiusu | vznik a rozpad, nebezpečnost skupiny, poplach |
 | lov (činnost, ne plný `boj`) | fáze (plížení, honička, dostižení), cíl kořisti | po dostižení jen **smrt, nebo útěk živá** |
+
+Čísla rádiusů, prahů a vah do plánu nepatří; doplní se jako parametry profilu až v implementačních krocích, bez vymýšlení hodnot v tomto dokumentu.
+
+## 5. Data druhů a archetypů
+
+Zdroj pravdy pro význam parametrů zůstává v `docs/Resources` (živočichové, NPC, stádovost, všímavost). Kód nemá ty texty přepisovat do souběžného modelu.
+
+**Rozhodnuto (t1260u): JSON.** Profily ve složce dat simulace (např. `cs/Willage.Sim/Data/profily/`, kopírované do výstupu testů jako u katalogu materiálů), čtené do C# záznamů. Id druhu se shodují s dokumentací (`jelen_evropsky` jako laň, `zajic_polni`, `vlk_obecny`, profil humanoida / NPC). Archetyp (`bylozravec`, `dravec`, `npc`) odkazuje na sadu modulů z katalogu; druh doplní výchozí stavy, seznamy a stádovost.
+
+Proč JSON, ne jen konstanty v C#: katalog materiálů už takhle funguje, profily půjde ladit bez překladu celé knihovny a půjde je později porovnat s dokumentací. Čistě C# profily se nepoužijí.
+
+V první vlně stačí čtyři profily scény (skupinka laní z `jelen_evropsky`, zajíc, vlk, 2–3 NPC). Dobytek a kur se nepřidávají. Hodnoty, které dokumentace ještě nemá jako číslo, v JSON zůstanou prázdné nebo jako slovní enum, dokud je Jan nedoplní.
+
+## 6. Pořadí kroků
+
+Každý krok má **vlastní větev** z předchozí (malé commity, do `main` až po schválení, sloučení přes Willage-backend). Testy jsou konzolový běžec `Willage.Sim.Testy` (`T.Je`, …), spuštění `dotnet run -c Release --project cs/Willage.Sim.Testy` (případně `--jen=…`). Měření času tiku je povinné už od kroku 1.
+
+| Větev | Dodá se | Testy | Hotovo, když |
+|---|---|---|---|
+| `sim-hodiny` | Projekty `Willage.Sim` a `Willage.Sim.Testy`, hodiny 10 Hz s nastavením, zrychlený den (výchozí 24 min = poměr 60, nastavitelný), `SvetSimulace.Tik`, měření (průměr, medián, max, podíl nad 4 ms). Bez chování. | Tik posune herní čas podle frekvence a poměru; stejný počet tiků dá stejný herní čas; prázdný svět se změří. | Prázdný tik je hluboko pod 4 ms; hodiny jdou nastavit; měření se vypíše. |
+| `sim-entity` | `EntitaId`, sklady komponent, založení entity z profilu (zatím i ručně), identita, potřeby 0–100, povaha. | Přidání a odebrání komponenty; potřeby se drží v rozsahu; dvě entity se nepletou. | Entita je sada modulů, ne souběžný objektový model. |
+| `sim-teren` | `ITerenniPovrch`, falešný terén v testech, projekt `Willage.Sim.Gen` (adaptér na `IDotazySveta`). `Willage.Sim` pořád bez reference na Gen. | Falešný povrch vrací výšku a průchodnost; adaptér se zkouší jen jako volitelná sekce / nástroj, ne jako nutná závislost testů jádra. | Simulace čte terén jen přes rozhraní. |
+| `sim-prostor` | Poloha na terénu, mřížka jako index, jednoduchý krok, fronta a mezipaměť cest, sběrnice událostí. | Entita dojde k cíli po průchodném terénu; při blokaci ustoupí nebo čeká; událost se doručí odběrateli; měření tiku s několika pohybujícími se entitami. | Pohyb a události běží na terénu; čas tiku je změřený. |
+| `sim-rozhodovani` | Utility skóre, střídání rozhodnutí, oddělení záměru a vykonání. U entity označené jako hráčova postava se systém nespouští. | Při vysoké žízni a dostupném zdroji vyhraje pití nad zástupnou prací; hráčova postava záměr sama od sebe nezmění; střídání neobslouží všechny v jednom tiku. | Rozhodování je konfigurace profilu, ne strom v jádru. |
+| `sim-cinnosti` | Činnosti pít, jíst, spát, procházet, zástupná práce; zjednodušený lov (plížení, honička, dostižení). Při dostižení jen smrt, nebo útěk živá. | Činnost zanechá událost (napil se, ulovil, unikl); po dostižení je právě jeden z výsledků smrt / útěk; plný souboj se nepočítá. | Lov má efekt bez bloku `boj`. |
+| `sim-npc` | 2–3 NPC z profilu humanoida, potřeby, cíl, lehký rozvrh. | NPC přes herní den řeší hlad/žízeň, když je zdroj; měření tiku scény s NPC. | Malá vesnická část scény žije z potřeb. |
+| `sim-zver` | Profily laně, zajíce a vlka; pastva, útěk, přiblížení hladového vlka. Bez dobytka. | Tři druhy se založí z profilů; hladový vlk jde za kořistí podle zájmu; měření. | Zvěř používá stejné jádro jako NPC. |
+| `sim-pamet` | Vztahy a krátké vzpomínky z událostí; posun jedince mezi seznamy. | Událost založí vzpomínku a posune vztah; náklonnost / strach změní zařazení v seznamech. | Paměť je tenká a napojená na sběrnici. |
+| `sim-vsimavost` | Vstupy a výstupy, překrytí, síla podle hloubky, vítr, podezření, tři seznamy, priority a příležitost cestou. Filtr viditelnosti hráče. | Bez překrytí není podnět; hlubší překrytí plní podezření víc; whitelist neplní podezření; neviděná entita není ve výstupu pro hráče. | Všímavost řídí reakce, ne druhý svět. |
+| `sim-stadovost` | Skupinka 3–4 laní: řetěz přes whitelist a rádius, dva rádiusy, přepočet zhruba jednou za vteřinu, bonusy, nebezpečnost skupiny, sdílený poplach. | Kusy v rádiusu tvoří jednu skupinu; po vzdálení se skupina zruší nebo rozdělí; vlk zohlední nebezpečnost; poplach se přenese; přepočet není každý tik. | Stádovost v prototypu splňuje kritérium 7 z PROP. |
+
+Kritérium výkonu celé scény (2–3 NPC + 3–4 laně + zajíc + vlk, zrychlený den, průměr do 2–4 ms / tik při 10 Hz) se ověřuje průběžně od chvíle, kdy scéna existuje (`sim-npc` dál), a uzavře se po `sim-stadovost`.
+
+## 7. Integrace do Godotu později
+
+Teď se Godot **nepřipojuje**. Až po ověření headless jádra vznikne fasáda ve stejném duchu jako `WillageJadro`:
+
+- tenká vrstva v `godot-prototyp/scripts/cs/` (ne logika v uzlech scény),
+- čtení stavu a událostí z `Willage.Sim` přes rozhraní / DTO,
+- adaptéry na vykreslení (poloha, animace, indikace),
+- **filtr viditelnosti** hráče už je pravidlo jádra; Godot jen nezobrazí to, co jádro neuvolní,
+- volání tiku na hlavním vlákně nebo přes frontu, pokud se tik bude počítat na pozadí (jádro samo vláknově bezpečné nebude).
+
+Žádný projekt `Willage.Sim` ani `Willage.Sim.Testy` nesmí získat referenci na Godot.
+
+## 8. Rizika a otevřené body k rozhodnutí s Janem
+
+**Rizika** (stručně, navazují na PROP): hledání cest na terénu; přepočet skupin a všímavost jako zátěž; roztažení jednoduchého smrt/život do podrobného boje; tlustý adaptér na generátor; rozjezd tiku a činností při velkém zrychlení dne.
+
+**Otázky z t1258 jsou rozhodnuté** (t1260u, viz Rozhodnutí na začátku): JSON profily, samostatný `Willage.Sim.Gen`, výchozí den 24 min (poměr 60), mřížka ze segmentu GEO, hráč jen rozhraní.
+
+**Dvě volby odvozené z GEO schválil Jan (t1262u, 2026-12-05, „souhlas“):**
+
+1. `ITerenniPovrch` zůstává vlastní úzké rozhraní tvarem blízké `BodDto`; adaptér v `Willage.Sim.Gen` ho zabalí nad `IDotazySveta.Bod`; `IGeologie` se nepoužije přímo.
+2. Velikost buňky mřížky je 8 m = segment GEO, nastavitelná 8, 16 nebo 32 m.
+
+Z plánu tedy nezůstává žádná otevřená otázka.
 
 Čísla rádiusů, prahů a vah do plánu nepatří; doplní se jako parametry profilu až v implementačních krocích, bez vymýšlení hodnot v tomto dokumentu.
 
