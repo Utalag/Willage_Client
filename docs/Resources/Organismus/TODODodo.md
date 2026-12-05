@@ -2,12 +2,13 @@
 
 Co doplnit a dospecifikovat. Model a katalog: [Organismus.md](Organismus.md).
 
-Stav oblastí: **1 odsouhlasení polí čeká** (identita je rozepsaná, ne potvrzená). **2–8 jsou kostra.**
+Stav oblastí: **1 odsouhlasení polí čeká**. **2–8 kostra.** Spolecne zmapované do modelu (viz Organismus → Mapování Spolecne).
 
 ## 0. Architektura
 
 - [ ] Odsouhlasit `SpeciesDefinition` / `AnimalGenetics` / `AnimalInstance`
 - [ ] Odsouhlasit schéma parametru (`Owner`, `Storage`)
+- [x] Napojení na Spolecne Moduly/Tvor (`ModuleSet`, jádro zvěře) — návrh v Organismus.md
 - [ ] Vzorec dědičnosti (`AnimalGenetics`) — není
 - [ ] Později zobecnit na lidi a nestvůry (teď mimo rozsah)
 
@@ -30,13 +31,18 @@ Stav oblastí: **1 odsouhlasení polí čeká** (identita je rozepsaná, ne potv
 - [ ] Bestiář DD je podmnožina modelu — doplnit u koně potřeby, social, části; nerozšiřovat model na 12 polí bestiáře
 - [x] `SizeClass` A0–E + rozměry/hmotnost (`BodyMetrics`) — 1 sáh = 1 m, 1 coul = 1 cm
 - [ ] Pravidlo dopočtu `SizeClass` z výšky/délky; nosnost ↔ Síla
-- [ ] Pohyblivost, vytrvalost, bojovnost, útočné/obranné číslo, preset zranitelnosti „zvíře“
-- [ ] Co určuje hod v pásmu životů **1–6** za úroveň
-- [ ] Násobiče zranitelnosti pro stupně 33–40 (bonus atributů); násobič útoku vs bonus atributu nesplést
-- [ ] Únava: uložená (`ZivaBytost`) vs **dopočítaná** — sjednotit
+- [x] `MovementConfig` + `CombatSnapshot` + `VitalityLevel` 1:1 (ze Spolecne Tvor) — pole navržena
+- [x] `TamingProfile` / `LootProfile` (moduly `ochoceni` / `korist`) — pole navržena
+- [ ] Čísla pohyblivosti / vytrvalosti / útoku / obrany; preset zranitelnosti „zvíře“
+- [ ] Co určuje hod v pásmu životů **1–6** za úroveň (vs životaschopnost)
+- [ ] Násobiče zranitelnosti pro stupně 33–40; násobič útoku vs bonus atributu nesplést
+- [ ] Únava: uložená (`ZivaBytost`) vs **dopočítaná** — sjednotit oficiálně
+- [x] `AnatomyPart` pole z Casti — v Biologii
+- [x] Vazba Kvalita / Zdroje / šarže materiálu při získání části
 - [ ] Termoregulace, dýchání, vylučování, bolest
 - [ ] Mana u živočichů (default 0)
 - [ ] Sémantika atributů (síla → nosnost) — mimo tabulku bonusů
+- [ ] Převod DD Ochočenost 7 → `TamingDifficulty`; křivka `TamingProgress`
 
 ### 2b. Fyziologie — čas, hlad, žízeň, trávení
 
@@ -47,6 +53,7 @@ Detail: [Organismus.md — Fyziologie](Organismus.md#fyziologie--čas-hlad-žíz
 - [x] Trávení: jednoduchý zásobník
 - [x] Druhové sazby: **společný základ + druhové modifikátory**
 - [ ] Odsouhlasit pole ve Fyziologii + enumy `HungerLevel` / `ThirstLevel` / `DigestionStatus`
+- [x] `FoodNutrition` ze Spolecne Vyziva (vč. Jed*, Efekty, kazivost) → Digestion intake
 - [ ] Čísla BaseDefaults (šablony diet / velikost)
 - [ ] Modifikátory pro kůň / jelen / vlk
 - [ ] Důsledky prahů žízně
@@ -63,11 +70,13 @@ Detail: [Organismus.md — Fyziologie](Organismus.md#fyziologie--čas-hlad-žíz
 
 ## 4. Psychologie
 
+- [x] Mapování ZivaBytost (`Povaha`, `RysyPovahy`, `Vlastnosti`, `Vlohy`, `Statecnost`, `Stres`, `Stesti`, …) — pole v Psychologie
 - [ ] Vzorec `Effective = clamp(Innate + Acquired)`
-- [ ] Profil emocí druhu (co se u vlka / jelena nepoužívá)
-- [ ] `Stres` / `Stesti` → Mood nebo Mental health
+- [ ] Profil emocí / stavů druhu (podmnožina u zvěře)
+- [ ] Sjednotit škálu `Stesti` (0–100) vs Happiness (−100…100)
 - [ ] Pole `MentalHealthState`
-- [ ] Mood faktory jako data (`MoodFactorCatalog`), ne pevné property
+- [ ] Mood faktory jako data (`MoodFactorCatalog`)
+- [ ] Zda zvěř vždy zapojuje `Conviction`
 
 ## 5. Social
 
@@ -75,13 +84,17 @@ Detail: [Organismus.md — Fyziologie](Organismus.md#fyziologie--čas-hlad-žíz
 - [ ] Friendship a Love: skóre, typ, nebo obojí
 - [ ] Které osy hierarchie platí u samotáře
 - [ ] Signály komunikace (`CommunicationSignalCatalog`) — prázdné
+- [x] `HerdCohesion` / `GroupDanger` / `SharedAlarm` — objekty v Social (čísla práhů chybí)
+- [ ] Čísla rádiusu soudržnosti a vzorec nebezpečnosti skupiny
 
-## 6. Reprodukce
+## 6. Reprodukce a chov
 
 - [ ] Kdo smí být partner (pohlaví, druh, příbuznost)
 - [ ] Říje / sezóna
 - [ ] Rodičovská péče: Need vs stav vs aktivita
 - [ ] Sladit `BrezostDny` / `PocetMladat` s `Zivocichove`
+- [x] `HusbandryProfile` ze Spolecne Chov — pole navržena
+- [ ] Vyplnit Husbandry u referenčních `prace` druhů (kůň, ovce, kur…)
 
 ## 7. Behavior
 
@@ -96,7 +109,28 @@ Detail: [Organismus.md — Fyziologie](Organismus.md#fyziologie--čas-hlad-žíz
 - [ ] Kapacita
 - [ ] `MemoryKindCatalog` — nechat otevřený
 - [ ] Učení dovedností hráče (učitel − 5) sem nepatří
+- [ ] Posun whitelist/blacklist přes paměť a vztahy
+
+## 9. Vnímání (Spolecne Všímavost)
+
+Detail: [Organismus.md — Vnímání](Organismus.md#vnímání--všímavost).
+
+- [x] `PerceptionProfile` / `PerceptionState` + seznamy — návrh polí
+- [ ] Čísla rádiusů / úhlů / % pro vlk, jelen, kur
+- [ ] Prahy `AwarenessPhase` a vzorec síly podnětu
+- [ ] Vzorec priority `InterestList`
+
+## Spolecne — stav průchodu
+
+- [x] ZivaBytost → Fyziologie + Psychologie
+- [x] Moduly / Tvor → ModuleSet, vitalita, přesvědčení, pohyb, boj
+- [x] Všímavost → Vnímání
+- [x] Výživa → FoodNutrition
+- [x] Části → AnatomyPart
+- [x] Chov → HusbandryProfile
+- [x] Kvalita / Zdroje / Materiály → hranice (Harvesting), ne stav organismu
+- [x] Pěstování → **mimo** model živočicha
 
 ## Mimo tento model
 
-Budovy, obchod, suroviny, rostliny, nářadí, recepty a inventář zůstávají v katalogu v [Organismus.md](Organismus.md) a v Resources. Sem do datového modelu živočichů se nepřenášejí.
+Budovy, obchod, suroviny, rostliny (Pěstování), nářadí, recepty a inventář zůstávají v katalogu / Resources. Sem do datového modelu živočichů se nepřenášejí.

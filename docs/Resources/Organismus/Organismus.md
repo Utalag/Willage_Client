@@ -17,12 +17,15 @@ Dopočítané parametry jsou označené **dopočítané** včetně logiky.
 8. [Reprodukce — datový model](#reprodukce--datový-model)
 9. [Behavior — datový model](#behavior--datový-model)
 10. [Memory a Learning — datový model](#memory-a-learning--datový-model)
-11. [Číselníky](#číselníky)
-12. Checklist: [TODODodo.md](TODODodo.md)
+11. [Vnímání — všímavost](#vnímání--všímavost)
+12. [Chov — HusbandryProfile](#chov--husbandryprofile)
+13. [Mapování Spolecne](#mapování-spolecne)
+14. [Číselníky](#číselníky)
+15. Checklist: [TODODodo.md](TODODodo.md)
 
 ### Katalog parametrů
-13. [Cílová architektura](#cílová-architektura) … [Harvesting](#harvesting--butchery-získávání-a-zpracování-kořisti)
-14. [Co ještě neřešíme](#co-ještě-neřešíme-vs-resources)
+16. [Cílová architektura](#cílová-architektura) … [Harvesting](#harvesting--butchery-získávání-a-zpracování-kořisti)
+17. [Co ještě neřešíme](#co-ještě-neřešíme-vs-resources)
 
 ---
 
@@ -34,6 +37,8 @@ Stav: **návrh k odsouhlasení**. Model je pro **živočichy**. Lidi a nestvůry
 
 Pracovní katalog je v tomto souboru níže. Oficiální `_PARAMETRY.md` se odtud nemění.
 Číselníky jsou sekce téhož sešitu. Checklist: [TODODodo.md](TODODodo.md).
+
+**Skladba entity** (Resources): živá bytost = **jádro + zapojené moduly** ([Moduly](../Spolecne/Moduly_PARAMETRY.md), [Tvor](../Spolecne/Tvor_PARAMETRY.md)). Tento sešit drží **datová pole** druhu/jedince; katalog modulů v Spolecne se nekopíruje — mapování je v [Mapování Spolecne](#mapování-spolecne).
 
 ## Tři objekty
 
@@ -76,8 +81,12 @@ Složený stav jedince:
 | `Psychology` | Object | [Psychologie](#psychologie--datový-model) |
 | `Social` | Object | [Social](#social--datový-model) |
 | `Reproduction` | Object | [Reprodukce](#reprodukce--datový-model) |
+| `Husbandry` | Object? | jen `AnimalGroups` obsahuje `prace` — [Chov](#chov--husbandryprofile) |
 | `Behavior` | Object | [Behavior](#behavior--datový-model) |
+| `Perception` | Object | [Vnímání](#vnímání--všímavost) |
 | `Memory` | Object | [Memory](#memory-a-learning--datový-model) |
+| `ModuleSet` | List | zapojené `ModuleId` + konfigurace (odkaz na Spolecne katalog) |
+| `Conviction` | Integer? | −100…+100; u zvěře default **0**, modul volitelný |
 
 ## Vlastnictví hodnoty
 
@@ -153,6 +162,8 @@ Ne každé pole se vyplňuje. Enum nemá `MinValue` / `MaxValue`. Číslo bez ka
 | 6 | [Reprodukce](#reprodukce--datový-model) | kostra |
 | 7 | [Behavior](#behavior--datový-model) | kostra |
 | 8 | [Memory](#memory-a-learning--datový-model) | kostra |
+| 9 | [Vnímání](#vnímání--všímavost) | návrh ze Spolecne |
+| — | [Mapování Spolecne](#mapování-spolecne) | ZivaBytost, Moduly, Tvor, … |
 
 ---
 
@@ -273,9 +284,79 @@ Katalog: [katalog níže](#katalog-parametrů) — Atributy, Fyziologie, Životy
 | `PhysiologyProfile` | Species | BaseDefaults × SpeciesModifiers |
 | `HealthState` | Instance | životy, zranění (katalog), později nemoci |
 | `VulnerabilityProfile` | Species | seznam kódů A–P + násobič |
-| `AnatomyPart` | Species | odkaz do `AnatomyCatalog` (strom částí, ne loot tabulka) |
+| `AnatomyPart` | Species | položka `Casti` — viz níže + `AnatomyCatalog` |
+| `MovementConfig` | Species | konfigurace modulu `pohyb`: skupina, pohyblivost, vytrvalost, manévrování |
+| `CombatSnapshot` | Species / Instance | modul `boj` (volitelný) — útok, obrana, zranitelnost |
+| `TamingProfile` | Species (+ Instance progress) | modul `ochoceni` — pod prahem inteligence |
+| `LootProfile` | Species | modul `korist` — co zbude po smrti / porážce |
+| `VitalityLevel` | Species / Instance | `uroven_vitalita` — životaschopnost = úroveň **1 : 1** (Spolecne Tvor) |
 
 `Unava` = **computed** z `MaxEnergie − Energie` (nesoulad s uloženou únavou v `ZivaBytost` → [TODODodo.md](TODODodo.md)).
+
+### AnatomyPart — pole z `Casti_PARAMETRY`
+
+| Id | DataType | Description |
+| --- | --- | --- |
+| `Id` | String | snake_case (`maso`, `kuze`, `kosti`, …) |
+| `Nazev` | String | zobrazovaný název |
+| `TypCasti` | String / katalog | hrubé třídění |
+| `DovednostOdhaleni` | List | kdo část vidí jako samostatnou položku |
+| `UrovenMin` | Integer | min. úroveň identifikace; 0 → neurčitý kus |
+| `DovednostZiskani` | List | kdo umí oddělit / sklidit |
+| `VytaznostPct` | Float? | podíl hmoty; křivka podle úrovně |
+| `UcinneLatky` | List | zástupný |
+| `Efekty` | List | jako Výživa (`leceni` / `otrava` / `posileni`) |
+| `Jed*` | Object? | toxicita části |
+| `Kvalita` | — | při získání: vzorec Spolecne Kvalita |
+| `Vyziva` | Reference? | jedlá část → schéma `FoodNutrition` |
+
+### MovementConfig (modul `pohyb`)
+
+| Id | Description |
+| --- | --- |
+| `MovementGroup` | humanoid / zvěř / letec / vodní / … |
+| `Mobility` | pohyblivost (DD „Pohyblivost“) |
+| `Endurance` | vytrvalost pohybu ≠ fyziologická Energie |
+| `Maneuvering` | jen letec / vodní |
+
+### CombatSnapshot (modul `boj`, volitelný)
+
+Útok / obrana / zranitelnost; životy z `VitalityLevel` (+ Odolnost, je-li `atributy`). Odvozené hodnoty ze Spolecne Tvor — vzorce **doplnit**.
+
+| Id | Owner | Storage | Description |
+| --- | --- | --- | --- |
+| `AttackRating` | Species / Instance | stored / computed | útočné číslo; zblízka typicky Síla + přirozená zbraň z anatomie |
+| `DefenseRating` | Species / Instance | stored / computed | obranné číslo; typicky Obratnost + přirozená ochrana |
+| `NaturalWeaponPartId` | Species | stored | část těla jako zbraň (`kopyta`, `tesaky`…) |
+| `VulnerabilityCodes` | Species | stored | seznam A–P (+ Plus příznaky); preset „zvíře“ = bez A |
+| `CombatInclination` | Species | stored | bojovnost / sklon k boji (≠ Personality.Aggression, ale souvisí) |
+| `HitPoints` | Instance | stored / max computed | životy z `VitalityLevel` × (1–6) + Odolnost |
+
+### TamingProfile (modul `ochoceni`)
+
+Jen pod prahem inteligence druhu. Data z `Zivocichove` + Spolecne Chov / Tvor.
+
+| Id | Owner | Description |
+| --- | --- | --- |
+| `TamingDifficulty` | Species | = `NarocnostOchoceni` |
+| `TamingConditions` | Species | `PodminkyOchoceni` (text) |
+| `IntelligenceGate` | Species | práh — nad ním modul není (humanoidi typicky —) |
+| `TamingProgress` | Instance | 0–100 postup ochočení (**doplnit** křivku) |
+| `IsTamed` | Instance | boolean |
+
+Po ochočení může druh dostat podmnožinu `HusbandryProfile`.
+
+### LootProfile (modul `korist`)
+
+Co po tvoru zbude — ne inventář postavy. Váže na `AnatomyPart` + postupy Spolecne Zdroje.
+
+| Id | Owner | Description |
+| --- | --- | --- |
+| `PartIds` | Species | seznam `AnatomyPart.Id` dostupných z těla |
+| `DefaultProcedureIds` | Species | postupy bourání / sběru (odkaz do Spolecne Zdroje, ne kopie) |
+| `YieldMassFraction` | Species? | orientační využitelná hmota (řezník ~30 %…100 %) |
+
+Výsledek postupu: **šarže** materiálu (`množství` + `Kvalita`) — viz [Kvalita při sklizni](#kvalita-při-získání-části).
 
 ## BodyMetrics — rozměry a hmotnost
 
@@ -577,7 +658,8 @@ Neabsorbovaný zbytek v 1. verzi = odpad (bez simulace výkalů).
 \]
 
 Dlouhý hlad → klesá `Nutrition` → nižší `MaxEnergy` a horší regenerace (katalog).  
-**Příjem jídla neplní Energy/Nutrition okamžitě** — jen přes Digestion → Absorption.
+**Příjem jídla neplní Energy/Nutrition okamžitě** — jen přes Digestion → Absorption.  
+Složení sousta: schéma `FoodNutrition` ze [Spolecne Vyziva](#mapování-spolecne) (kJ/100 g → `RemainingEnergyKJ`).
 
 ## 6. Propojení (tok)
 
@@ -665,33 +747,44 @@ Vrstvy se nesmí slít: Personality (dlouhodobá) ≠ Emotion (událost) ≠ Moo
 
 | Objekt | Owner | Obsah |
 | --- | --- | --- |
-| `PersonalityGenes` | Genetics | `Innate` skóre rysů 0–100 |
+| `PersonalityGenes` | Genetics | `Innate` skóre rysů 0–100 (`RysyPovahy`) |
 | `PersonalityState` | Instance | `Acquired` + **computed** `Effective = clamp(Innate + Acquired)` |
+| `TemperamentLabel` | Species / Instance | `Povaha` — hrubý štítek (klidná, plašší, agresivní…); u zvěře často stačí |
+| `TraitFlags` | Instance / Species | `Vlastnosti` — pojmenované znaky se znaménkem (`pile`, `bojacnost`…) z `TraitFlagCatalog` |
+| `Aptitudes` | Genetics / Species | `Vlohy` — sklon k činnostem/atributům (u zvěře typicky jen druh) |
+| `Courage` | Instance | `Statecnost` 0–100 — snášení strachu / hrozby |
+| `DexterityDerived` | Instance | `Zrucnost` — **návrh:** computed z Obratnosti; u zvěře často nepoužito |
 | `EmotionalState` | Instance | `Type` nebo `CatalogId`, `Intensity` 0–100, `Duration`, `Trigger`, `SourceEntityId?` |
-| `MoodState` | Instance | parametry (Happiness −100…100, Stress, …); blíží se k `M_target` |
+| `MoodState` | Instance | `Happiness` (`Stesti`, −100…100 nebo 0–100 — **sjednotit**), `Stress` (`Stres`, u zvěře i strach) |
 | `MoodFactorInstance` | Instance | `FactorId`, `Value` −100…100, `Weight`, `Sensitivity`, `Duration`, `Trend` |
+| `OptionalAffects` | Instance | `Frustrace`, `Stud` — volitelné 0–100; u zvěře default vypnuto |
 | `MentalHealthState` | Instance | slot (chronický stres, odolnost) — pole doplnit |
+| `Conviction` | Instance | −100…+100; pásmo **computed** (`ConvictionBand`); zvěř default 0 |
 
 `MoodType` je **computed** štítek z prahů, ne volba hráče a ne uložený enum jako zdroj pravdy.
 
 `M_target = Σ(F·W·S) / Σ(W·S)`. Dynamika: exponenciální přiblížení (katalog).
+
+Mapování Spolecne `ZivaBytost`: `Hlad`/`Zizen` → Fyziologie; `Unava` → computed; `Stres`/`Stesti` → Mood; `Povaha`/`RysyPovahy`/`Vlastnosti`/`Vlohy`/`Statecnost`/`Zrucnost` → tato sekce.
 
 ## Enum vs katalog
 
 | | |
 | --- | --- |
 | Enum | `EmotionCategory` — 8 kategorií (Joy, Sadness, Fear, Anger, Surprise, Disgust, Affection, Calmness) |
-| Katalog | `EmotionCatalog` (Grief, Jealousy, Curiosity, …), `PersonalityTraitCatalog`, `MoodFactorCatalog` |
-| Computed enum | `MoodType` (Neutral, Happy, Excited, Calm, Tense, Stressed, Sad, Depressed, Apathetic) |
+| Enum | `ConvictionBand` — 5 pásem přesvědčení (viz Číselníky) |
+| Katalog | `EmotionCatalog`, `PersonalityTraitCatalog` (= `RysyPovahy`), `TraitFlagCatalog` (= `Vlastnosti`), `MoodFactorCatalog`, `AptitudeCatalog` |
+| Computed enum | `MoodType` |
 
 Osobnostní skóre nejsou enum (Sociability 0–100 je číslo; název rysu je katalog).
 
 ## Doplnit
 
 - Vzorec `Effective`
-- Které emoce má který druh (`—` = v abstrakci nepoužívat)
-- MoodFactor definice (8 kategorií) jako data, ne vlastnosti třídy natvrdo
-- Mapování `Stres` / `Stesti` z ZivaBytost → Mood / Mental health
+- Které emoce / stavy má který druh (`—` = nepoužívat)
+- MoodFactor definice jako data
+- Škála `Stesti`: 0–100 (ZivaBytost) vs Happiness −100…100 (Mood) — **sjednotit**
+- Zda zvěř vždy zapojuje `Conviction`
 
 ---
 
@@ -709,6 +802,9 @@ Tři oddělené věci: vztah ke konkrétnímu jedinci ≠ postavení ve skupině
 | `Group` | svět (ne uvnitř jedince) | identita skupiny, typ |
 | `GroupMembership` | Instance | `GroupId`, role |
 | `HierarchyScores` | Instance × Group | Authority, Dominance, Prestige, Power, Experience, Wealth |
+| `HerdCohesion` | svět / computed | dočasná skupina v rádiusu (Všímavost t1254–t1256); řetěz přes vzájemný whitelist |
+| `GroupDanger` | computed | nebezpečnost skupiny z lokálních bonusů členů; predátor vs hlad |
+| `SharedAlarm` | Group | sdílený poplach — jeden člen detekoval hrozbu |
 | `Conflict` | svět | typ, příčina, fáze, účastníci, intenzita |
 
 Vztah je evidovaný oběma směry; hodnoty **nemusí** být symetrické (A→B ≠ B→A).
@@ -741,14 +837,15 @@ Sociální potřeby (Companionship, …) jsou `NeedCatalog`, ne kopie Relationsh
 
 Stav: **kostra**. Biologické stavy sem. Sociální párování je vztah `Mate` v [Social](#social--datový-model). Potřeba reprodukce je Need v [Needs](#needs--datový-model).
 
-Hospodářský [Chov](../Spolecne/Chov_PARAMETRY.md) (krmivo, ustájení, mléko, vlna) **sem nepatří** — jen odkaz. Sem patří páření, březost / inkubace, porod, rodičovství.
+Biologická reprodukce (páření, březost, porod) je zde. Hospodářský provoz (`HusbandryProfile`) je **oddělený objekt** na druhu se značkou `prace` — data z [Chov](../Spolecne/Chov_PARAMETRY.md).
 
 ## Objekty
 
 | Objekt | Owner | Obsah |
 | --- | --- | --- |
-| `ReproductionRules` | Species | `ReproductionType`, `ReproductionMode`, délka březosti / inkubace, počet mláďat (rozsah), věk dospělosti |
-| `ReproductionState` | Instance | `IsPregnant` nebo sezení, den cyklu, `PartnerId?`, péče o potomky (odkazy na `AnimalInstance.Id`) |
+| `ReproductionRules` | Species | `ReproductionType`, `ReproductionMode`, `BrezostDny` / `InkubaceDny`, `PocetMladat` min/max, věk dospělosti |
+| `ReproductionState` | Instance | `IsPregnant` nebo sezení, den cyklu, `PartnerId?`, péče o potomky |
+| `HusbandryProfile` | Species (`prace`) | krmivo, spotřeba, ustájení, produkce — viz [Chov](#chov--husbandryprofile) |
 
 ## Enum vs katalog
 
@@ -782,7 +879,7 @@ Hunting uspokojuje Hunger; Play uspokojuje Stimulation.
 | --- | --- | --- |
 | `InstinctProfile` | Species | váhy položek `InstinctCatalog` (lov, úkryt, migrace, hnízdění, …) |
 | `BehaviorState` | Instance | aktuální aktivita (`BehaviorCatalog` id), cíl (`TargetId` / místo), zbývající čas |
-| `DecisionInput` | computed | Needs + Emotions + Mood + Relationships + Memory → výběr aktivity |
+| `DecisionInput` | computed | Needs + Emotions + Mood + Relationships + Perception + Memory → výběr aktivity |
 
 Algoritmus rozhodování se **nepíše**. Rozhraní: vstupy výše, výstup = id aktivity + cíl.
 
@@ -837,6 +934,172 @@ Sem patří paměť zvířete a rysy získané zkušeností.
 - Zapomínání (decay síly)
 - Zda mládě dědí `LearnedResponse` (ne — default jen genetika)
 - Kapacita paměti
+- Posun jedince mezi whitelist / blacklist přes paměť a náklonnost (Spolecne Všímavost)
+
+---
+
+## Vnímání — všímavost
+
+Stav: **návrh polí** ze [Vsimavost_PARAMETRY](../Spolecne/Vsimavost_PARAMETRY.md). Modul `vnimani` (fáze 2), **stejné jádro** u všech živých bytostí; u zvěře jiné parametry.
+
+### Species — `PerceptionProfile`
+
+| Id | Typ | Význam |
+| --- | --- | --- |
+| `SmellOutputRadius` | Float | výstup pachu |
+| `SoundOutputRadius` | Float | výstup zvuku |
+| `VisibilityBase` | Float | výstup viditelnosti (velikost × pohyb × světlo × krytí — vzorec později) |
+| `SmellInputRadius` | Float | vstup čichu |
+| `HearingInputRadius` | Float | vstup sluchu |
+| `VisionAngleDeg` | Float | zrak — úhel výseče; **za zády nevidí** |
+| `VisionRange` | Float | zrak — dosah |
+| `PassiveAwareness` | Float | pasivní % (číslo později) |
+| `ActiveAwarenessBonus` | Float | bonus aktivního soustředění; blokuje jinou činnost |
+| `DefaultWhitelistRules` | List | druh/skupina → klid |
+| `DefaultBlacklistRules` | List | druh/skupina → ohrožení |
+
+Čísla rádiusů / úhlů / % **doplnit později** (Spolecne bez čísel).
+
+### Instance — `PerceptionState`
+
+| Id | Typ | Význam |
+| --- | --- | --- |
+| `Suspicion` | Float | ukazatel podezření (plní podněty, časem klesá) |
+| `AwarenessPhase` | Enum | `Calm` / `Suspicious` / `Detected` — **computed** z prahů |
+| `IsActiveSensing` | Boolean | aktivní všímavost |
+| `Whitelist` | List | entity/druhy — reakce klid |
+| `Blacklist` | List | entity/druhy — ohrožení |
+| `InterestList` | List | cíle `{TargetId, Priority, IsActive}` podle potřeb |
+| `OutputModifiers` | Object | korekce činností (plížení, běh) + vítr z Prostředí |
+
+**Ověření:** podnět vznikne jen při překrytí výstupu A se vstupem B (pach↔čich, zvuk↔sluch, viditelnost↔zrak). Síla roste s hloubkou překrytí.
+
+**Seznamy:** určují **reakci**, ne to, zda se vnímání počítá. Whitelist neplní podezření; nezařazený normálně; blacklist zrychleně. Dvě vrstvy: výchozí druhové + výjimky jedince. Paměť / vztahy posouvají jedince mezi seznamy.
+
+**InterestList:** priorita ze síly potřeby × hodnoty cíle × vzdálenosti (váhy později). Příležitost cestou + paměť rozdělaného cíle.
+
+**Stádovost:** skupina v rádiusu soudržnosti jako dočasná entita s nebezpečností (Zivocichove); poplach sdílený — vazba na Social.Groups.
+
+### Doplnit
+
+- Konkrétní čísla profilů (vlk, jelen, kur…)
+- Vzorec visibility a síly podnětu
+- Prahy `AwarenessPhase`
+- Vzorec priority InterestList
+
+---
+
+## Chov — HusbandryProfile
+
+Jen druhy se značkou `prace` (nebo po ochočení podmnožina). Zdroj: [Chov_PARAMETRY](../Spolecne/Chov_PARAMETRY.md).
+
+| Id | Typ | Jednotka | Význam |
+| --- | --- | --- | --- |
+| `FeedRefs` | List | — | `Krmivo` — odkazy na produkty / pastvu / vodu |
+| `FeedConsumption` | Float / text | kg/den | `SpotrebaKrmiva` |
+| `WaterNeedNote` | String? | — | `PotrebaVody` (litry až se sjednotí s Thirst) |
+| `SpacePerHeadM2` | Float | m²/ks | `ProstorNaKusM2` |
+| `HousingBuildingRef` | Reference? | — | `Ustajeni` → Budovy |
+| `DaysToAdulthood` | Float | d | `DnyDoDospelosti` |
+| `MilkYield` | Float? | | `ProdukceMleka` |
+| `EggYield` | Float? | | `ProdukceVajec` |
+| `WoolYield` | Float? | | `ProdukceVlny` |
+| `MeatNote` | String? | — | `ProdukceMasa` (spíš porážka / Casti) |
+| `ClimateNote` | String? | — | `Podnebi` / `Teplota` |
+| `CareTasks` | List | — | `Pece` |
+| `DiseaseHints` | List | — | `ZdraviNemoci` — bez mechaniky |
+
+`BrezostDny` / `PocetMladat` žijí v `ReproductionRules` (nesdílet duplicitně, jen odkaz).
+
+---
+
+## Mapování Spolecne
+
+Oficiální bloky v `Spolecne/` → kam v tomto modelu. Soubory se nemění.
+
+| Soubor | Do modelu živočicha? | Kam |
+| --- | --- | --- |
+| [ZivaBytost](../Spolecne/ZivaBytost_PARAMETRY.md) | **ano** | Fyziologie + Psychologie (stavy 0–100, povaha, vlastnosti) |
+| [Moduly](../Spolecne/Moduly_PARAMETRY.md) | **ano (odkaz)** | `ModuleSet` + fáze; katalog se nekopíruje |
+| [Tvor](../Spolecne/Tvor_PARAMETRY.md) | **ano** | jádro specifikace zvěře; `VitalityLevel` 1:1; `Conviction`; Movement/Combat |
+| [Vsimavost](../Spolecne/Vsimavost_PARAMETRY.md) | **ano** | [Vnímání](#vnímání--všímavost) |
+| [Vyziva](../Spolecne/Vyziva_PARAMETRY.md) | **ano (potrava)** | `FoodNutrition` na materiálu / části → Digestion intake |
+| [Casti](../Spolecne/Casti_PARAMETRY.md) | **ano** | `AnatomyPart` + Harvesting |
+| [Chov](../Spolecne/Chov_PARAMETRY.md) | **ano u `prace`** | [HusbandryProfile](#chov--husbandryprofile) |
+| [Kvalita](../Spolecne/Kvalita_PARAMETRY.md) | vazba | [Kvalita při získání](#kvalita-při-získání-části); vzorec ve Spolecne |
+| [Zdroje](../Spolecne/Zdroje_PARAMETRY.md) | vazba | organismus = zdroj; `LootProfile` + `cinnosti` |
+| [Materialy](../Spolecne/Materialy_PARAMETRY.md) | odkaz | šarže výstupů Casti; ne stav organismu |
+| [Pestovani](../Spolecne/Pestovani_PARAMETRY.md) | **ne** | rostliny — mimo model živočicha |
+
+### ZivaBytost → pole
+
+| Spolecne | Model | Poznámka |
+| --- | --- | --- |
+| `Hlad` | `Hunger.Value` | vyšší = deficit |
+| `Zizen` | `Thirst.Value` | |
+| `Unava` | **computed** `MaxEnergy − Energy` | neukládat podruhé |
+| `Stres` | `MoodState.Stress` | u zvěře i strach |
+| `Stesti` | `MoodState.Happiness` | škála sjednotit |
+| `Frustrace`, `Stud` | `OptionalAffects` | u zvěře default off |
+| `Povaha` | `TemperamentLabel` | = dřívější Temperament druhu |
+| `RysyPovahy` | `Personality*` 0–100 | |
+| `Vlastnosti` | `TraitFlags` | katalog se znaménkem |
+| `Vlohy` | `Aptitudes` | u zvěře spíš Species |
+| `Zrucnost` | `DexterityDerived` | návrh z Obratnosti |
+| `Statecnost` | `Courage` | |
+
+### Moduly → `ModuleSet` (profil zvěře)
+
+Jádro (fáze 1): `identita`, `anatomie`, `uroven_vitalita`, `potreby`, `povaha_rysy`, `rozhodovani`, `cinnosti`, `pohyb`.
+
+Typicky fáze 2 u zvěře: `vnimani`, `vyziva`, `socialni_vazby` (volitelně), `rozvrh` (hrubě = `ActivityPeriod`).
+
+Podle skupiny: `boj` → `CombatSnapshot`; `ochoceni` → `TamingProfile`; `korist` → `LootProfile`; `atributy` jen kde dává smysl; `presvedceni` / `Conviction` default 0.  
+`rozvrh` u zvěře = hrubě `ActivityPeriod` (ne denní rozvrh NPC).
+
+### FoodNutrition (z Vyziva_PARAMETRY)
+
+Definice jedlé položky / části — vstup do Digestion při příjmu. Žije na materiálu / `AnatomyPart`, ne jako stav organismu.
+
+| Id | Jednotka | Význam |
+| --- | --- | --- |
+| `EnergieKJ_100g` | kJ/100 g | **kanonická** energie |
+| `EnergieKcal_100g` | kcal/100 g? | informativní (1 kcal = 4,184 kJ) |
+| `BilkovinyG_100g` | g/100 g | |
+| `TukyG_100g` | g/100 g | |
+| `SacharidyG_100g` | g/100 g | by difference (+ vláknina dle zdroje) |
+| `VlakninaG_100g` | g/100 g | |
+| `StavUpravy` | enum | `syrove` / `varene` / `susene` / `vyluhovane` / `mlete` |
+| `JedlaCast` | string | co se jí (dužina, maso, mléko…) |
+| `JedPritomen` | bool | toxická látka? |
+| `JedLatka` | string? | název / skupina |
+| `JedDavka` | string? | jen ze zdroje, nevymýšlet LD |
+| `JedZpusob` | text | jak se jed uvolní / sníží úpravou |
+| `JedCast` | string? | kde (jádra vs dužina) |
+| `Efekty[]` | `{Typ, Trvani, Podminka, Popis}` | herní; `Typ`: `leceni` / `otrava` / `posileni` — **≠** tabulka živin |
+| `TrvanlivostDni` | float? | skladování |
+| `Kazivost` | enum | `nizka` / `stredni` / `vysoka` |
+| `Skladovani` | string? | podmínka skladu |
+
+Při jídle: hmotnost × kJ/100 g → `RemainingEnergyKJ` (+ živiny; voda z potravy zvlášť, pokud známa).
+
+### Kvalita při získání části
+
+Vzorec zůstává ve [Spolecne Kvalita](../Spolecne/Kvalita_PARAMETRY.md) — sem jen vazba výsledku:
+
+| Id | Kde | Význam |
+| --- | --- | --- |
+| `Kvalita` | šarže výstupu | aktuální kvalita instance |
+| `KvalitaZaklad` | definice části / druhu | výchozí před vzorcem |
+| `SkoreCinnosti` | jedna akce | volitelná minihra 0–100; bez ní default dovednost × nářadí |
+| `KvalitaVysledek` | computed | `min(default + bonus(minihra), stropNastroje)` |
+
+### Zdroje / Materiály (hranice)
+
+Organismus je **zdroj** postupů (bourání, sběr částí) dle [Zdroje_PARAMETRY](../Spolecne/Zdroje_PARAMETRY.md).  
+Výstup = **šarže** z [Materialy_PARAMETRY](../Spolecne/Materialy_PARAMETRY.md): zatím `množství` + `Kvalita`.  
+Postup = podmínky (dovednost, nářadí, místo) → výstupy; provádí modul `cinnosti`.  
+[Pěstování](../Spolecne/Pestovani_PARAMETRY.md) do modelu živočicha **nepatří**.
 
 ---
 
@@ -977,6 +1240,32 @@ Stejná pásma jako HungerLevel: `Hydrated`, `SlightlyThirsty`, `Thirsty`, `Very
 
 Dopočítané: `Empty`, `Digesting`, `Full` — z `DigestiveLoad` / kapacity zásobníku.
 
+### AwarenessPhase
+
+Dopočítané z `Suspicion`: `Calm`, `Suspicious`, `Detected`.
+
+### ConvictionBand
+
+Pásma z `Conviction` (−100…+100), hranice Spolecne Tvor (t1216):
+
+| Enum | Rozsah |
+| --- | --- |
+| `LawfulEvil` (`zakonne_zly`) | −100 … −61 |
+| `ChaoticEvil` (`zmatene_zly`) | −60 … −21 |
+| `Neutral` (`neutralni`) | −20 … +20 |
+| `ChaoticGood` (`zmatene_dobry`) | +21 … +60 |
+| `LawfulGood` (`zakonne_dobry`) | +61 … +100 |
+
+U zvěře výchozí Conviction **0**.
+
+### FoodPrepState
+
+`Raw` (`syrove`), `Cooked` (`varene`), `Dried` (`susene`), `Leached` (`vyluhovane`), `Milled` (`mlete`).
+
+### SpoilRate
+
+`Low` / `Medium` / `High` ↔ `nizka` / `stredni` / `vysoka` (Vyziva `Kazivost`).
+
 ### SizeClass (třída velikosti)
 
 Přepočet DD: **1 sáh = 1 m**, **1 coul = 1 cm**.
@@ -1015,10 +1304,14 @@ Nové položky se přidávají v datech.
 | `EnvironmentPreferenceCatalog` | Forest, Grassland, Mountain, Wetland, Village | výskyt; biomy nejsou enum |
 | `MoodFactorCatalog` | Physiological, Occupational, Social, … | faktory nálady |
 | `MemoryKindCatalog` | Attack, Food, Ally | neuzavřeno |
+| `TraitFlagCatalog` | `pile`, `klid`, `lenost`, `bojacnost`, `tvrdohlavost` | ZivaBytost `Vlastnosti` |
+| `AptitudeCatalog` | vlohy k činnostem / atributům | ZivaBytost `Vlohy` |
+| `ModuleCatalog` | `identita`, `potreby`, `vnimani`, … | = Spolecne Moduly (ne kopírovat sem) |
+| `MovementGroupCatalog` | zvěř, humanoid, letec, vodní | konfigurace `pohyb` |
 
 ## Co zůstává číslo
 
-Hlad a další potřeby 0–100, atributy, životy, intenzita emoce, skóre vztahu, Happiness −100…100, násobič zranitelnosti.
+Hlad a další potřeby 0–100, atributy, životy, intenzita emoce, skóre vztahu, Happiness / Stesti, Conviction −100…100, Suspicion, násobič zranitelnosti, rádiusy vnímání.
 
 ---
 
