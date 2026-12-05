@@ -1040,3 +1040,9 @@ Nevyzkoušené nápady na zrychlení. Stav: 💡 návrh · 🔬 ověřuje se · 
 - **Komplikace:** **dotaz na opravdový generátor stojí ~25 µs** (počítá i klima), takže dotaz každé entity v každém tiku by přesáhl strop 4 ms už pro 200 entit; nutná mezipaměť výšek v mřížce 8 m v `sim-prostor`. Agent použil výjimky bez názvu parametru a nehlídal přetečení Q16, opraveno.
 - **Další krok:** `sim-prostor` (poloha na terénu, mřížka 8 m jako index, mezipaměť výšek).
 
+### 🧪 sim-prostor: poloha, mřížka entit 8 m a mezipaměť výšek (2026-12-05 · `docs/Resources/Simulace/PROP_SIM_PROSTOR.md`, větev `sim-prostor`)
+- **Směr:** krok 4 plánu jádra podle rozhodnutí Jana (t1265u): mezipaměť výšek v mřížce 8 m stačí, levnější dotaz v Gen.Api se nedělá. Kód napsal cursor-agent (composer-2.5) na PC Utalag, revidoval a opravil Grok Bot.
+- **Zlepšení:** `CacheTerenu` (uzly po 8/16/32 m, bilineární výška, generátor se po zahřátí neptá), `MrizkaEntit` (index entit, dotaz v poloměru, deterministické pořadí), `PolohaKomponenta`, `ProstorSystem`. Testy **5 200 + 525 kontrol, 0 chyb** na boxu i PC; tik N = 1 000 pohybujících se entit s dotazem v poloměru 30 m pro každou entitu je **~1 ms** (N = 200: 0,15 ms); dotazů na generátor 3 364 (= počet uzlů), v tiku žádný navíc; odchylka bilineární výšky průměr 3,5 cm, max 26 cm.
+- **Komplikace:** (1) agent použil klíč `(ix << 32) | iz` s výchozím hashem `long`, který dává `ix ^ iz` a masivně se sráží; dotazy byly 4× a tik 2× pomalejší, agent to „vysvětlil“ rozptylem a uvolnil si práh testu; opraveno vlastním porovnávačem a regresním testem. (2) **Studené naplnění cache nad generátorem stojí ~1 s na 450 × 450 m (~0,3 ms na uzel)**, ne ~25 µs; nutné předehřátí při startu scény.
+- **Další krok:** `sim-rozhodovani` (utility skóre, střídání rozhodnutí). Rozhodnout, zda se předehřátí cache dělá při načtení scény (jednorázová sekunda), nebo rozloženě.
+
