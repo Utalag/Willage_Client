@@ -70,17 +70,17 @@ Původní řádky `Organismus.md` @ `faaac03`: 227–230, 240–241, 293–296, 
 
 | Objekt | Owner | Obsah |
 | --- | --- | --- |
-| `TamingProfile` | Species (+ Instance progress) | modul `ochoceni` — pod prahem inteligence |
+| `TamingProfile` | Species (+ Instance progress) | modul `ochoceni` — všechny organismy; liší se hranicí ochočení |
 
 #### TamingProfile (modul `ochoceni`)
 
-Jen pod prahem inteligence druhu. Data z `Zivocichove` + Spolecne Chov / Tvor.
+Mají ho všechny organismy (i lidé). Práh je hranice ochočení (`TamingThreshold`), ne nepřítomnost modulu: pes nízká, vlk a člověk velmi vysoká, bez mozku nedosažitelná. Divoký vlk se může výjimečně přidat. Data z `Zivocichove` + Spolecne Chov / Tvor.
 
 | Id | Owner | Description |
 | --- | --- | --- |
 | `TamingDifficulty` | Species | = `NarocnostOchoceni` |
 | `TamingConditions` | Species | `PodminkyOchoceni` (text) |
-| `IntelligenceGate` | Species | práh — nad ním modul není (humanoidi typicky —) |
+| `TamingThreshold` | Species | hranice ochočení — práh úspěchu, ne nepřítomnost modulu (pes nízká, vlk a člověk velmi vysoká, bez mozku nedosažitelná). Souvisí s `TamingDifficulty` |
 | `TamingProgress` | Instance | 0–100 postup ochočení (**doplnit** křivku) |
 | `IsTamed` | Instance | boolean |
 
