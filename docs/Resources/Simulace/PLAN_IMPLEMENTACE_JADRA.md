@@ -1,6 +1,6 @@
 # PLAN: implementace programového jádra simulace
 
-Stav: **návrh plánu** (t1258, po schválení [PROP](PROP_SIMULACE_VESNICE.md)). Větev `sim-plan` z `simulace-vesnice` `cb3c4a6`. V tomto kroku se **nepíše produkční kód** — jen tento dokument a návrh signatur. Testy ani Actions se teď nespouštějí.
+Stav: **plán s odpověďmi Jana na pět otázek** (t1258, t1260u; po schválení [PROP](PROP_SIMULACE_VESNICE.md)). Větev `sim-plan` z `simulace-vesnice` `cb3c4a6`. V tomto kroku se **nepíše produkční kód** — jen tento dokument a návrh signatur. Testy ani Actions se teď nespouštějí.
 
 Citace `[n]` odkazují na [ZDROJE.md](../ZDROJE.md). Id modulů odpovídají [katalogu](../Spolecne/Moduly_PARAMETRY.md) a [popisu tvora](../Spolecne/Tvor_PARAMETRY.md).
 
@@ -19,6 +19,44 @@ Godot se napojuje **až nad fasádou**: `godot-prototyp/scripts/cs/Jadro/Willage
 
 Dotazy na terén už má fasáda generátoru (`IDotazySveta.Bod`, `Sloupec`). V dokumentaci prostředí je myšlenka `ITeren` (`VyskaV`, `JeNaPlose`). Simulace z toho bere jen úzké čtení povrchu, ne typy `Willage.Gen`.
 
+## Rozhodnutí Jana (t1260u, 2026-12-05)
+
+1. **Profily druhů jsou JSON** čtené do C# záznamů (stejný vzor jako katalog materiálů).
+2. **Samostatný projekt `Willage.Sim.Gen`** pro adaptér terénu. Do prototypu stačí **jednoduchý jednodruhový terén** (jeden materiál); GEO rozhraní se zvažuje (viz níže).
+3. **Herní den trvá 24 minut** reálného času (1 reálná minuta = 1 herní hodina), tedy poměr **60 herních sekund na reálnou**. Je to výchozí hodnota, poměr zůstává **nastavitelný**.
+4. **Velikost buňky prostorové mřížky** nemá být nezávislé číslo, ale vycházet z GEO (viz níže).
+5. **Hráčova postava:** teď jen **rozhraní**; filtr viditelnosti se doplní později spolu s Godotem (doporučení plánu přijato).
+
+### Zjištění v GEO (`Willage.Gen`, `Willage.Gen.Api`)
+
+| Co | Hodnota a místo |
+|---|---|
+| buňka | 0,25 m (`GeologyGridConstants.CellEdgeMillimetres` = 250) |
+| segment | 32 × 32 buněk = **8 m** (`CellsPerSegmentEdge`, `SegmentEdgeMillimetres`); jednotka výpočtu a ukládání |
+| blok / sloupec | **128 m** = 512 buněk (`BlockM`, `ColumnM`); 16 × 16 segmentů |
+| hrubé mapy eroze a klimatu | **32 m** (`ParametryEroze.KrokM`, `MapaDto.KrokM`), ne buňky |
+| pravidlo velikostí | velikosti jsou v buňkách mocniny 2; blok se dělí na segmenty beze zbytku ([sjednocení 1.1](../../sjednoceni/01-principy-a-vstupy.md)) |
+| rozhraní povrchu v jádru | `IGeologie.Povrch(x, y)`, `MaterialPovrchu(x, y)`, sloupec materiálů, mince E82, nitro sopky (široké, geologické) |
+| rozhraní fasády | `IDotazySveta.Bod(SouradniceQ16)` → `BodDto` (výška v m, materiál povrchu, **moře**, klima), `Sloupec`, `Rez`, `Mapa`; vodorovně **Q16** (2⁻¹⁶ m), metry jen na hranici fasády |
+| vláknovost | fasáda **není** vláknově bezpečná (volající řadí volání do fronty) |
+
+### Doporučení k rozhraní terénu (**návrh, čeká na potvrzení**)
+
+**Neslučovat se stávajícím GEO rozhraním, ale zabalit ho.** `ITerenniPovrch` zůstane v `Willage.Sim` jako úzké vlastní rozhraní, tvarem blízké `BodDto`, a adaptér `Willage.Sim.Gen` ho implementuje nad `IDotazySveta.Bod`.
+
+Důvody:
+
+- `IGeologie` je široké a geologické (sloupce po buňkách, mince, sopky) a leží v `Willage.Gen`. Zdědit ho by znamenalo referenci na jádro generátoru, což PROP (t1253) výslovně nechtěl.
+- `IDotazySveta` už je správná hranice: bez Godotu, s DTO, a **Q16 se převádí jen tam**. Adaptér to dělá za nás; `Willage.Sim` počítá v metrech (`double`).
+- Simulaci stačí povrch: **výška, průchodnost a moře** (pro pohyb a vodu). Materiál povrchu (`MaterialPovrchu`) zatím nepotřebuje; jednodruhový terén se řeší testovacím a jednoduchým provedením rozhraní.
+- Tvar kopíruje GEO (výška v metrech, příznak moře), takže pozdější napojení je triviální a rozhraní nevznikne „znovu vymyšlené“.
+
+Důsledek: v kroku `sim-teren` se z `BodDto` vezme `PovrchM` a `More`; `JePruchodne` je zpočátku `!More` (sklon později). Volání adaptéru nesmí běžet souběžně s generátorem (fronta jako u `WillageJadro`).
+
+### Doporučení k velikosti buňky mřížky (**dohodnutý princip, hodnota je návrh, čeká na potvrzení**)
+
+Mřížka vychází ze **segmentu GEO: 8 m** (násobek segmentu, nastavitelné: 8, 16, 32 m; vždy dělí blok 128 m beze zbytku). Důvody: je to už existující jednotka výpočtu a ukládání terénu, sedí do bloku 128 m (16 buněk na stranu), je to mocnina 2 v buňkách a pozdější načítání terénu po segmentech půjde zarovnat s indexem entit. Menší než segment (např. po buňkách 0,25 m) by byl zbytečně jemný pro dotazy v rádiusu; větší násobky jsou záložní volba, pokud měření ukáže, že dotazy v rádiusu zpomalují tik. Konstanta se v `Willage.Sim` **zrcadlí jako parametr** (výchozí 8 m), ne referencí na `GeologyGridConstants`.
+
 ## 1. Struktura projektů
 
 Nové projekty vedle stávajících, stejné `net9.0` a stejné zvyklosti:
@@ -27,7 +65,7 @@ Nové projekty vedle stávajících, stejné `net9.0` a stejné zvyklosti:
 |---|---|---|
 | `cs/Willage.Sim` | Simulační jádro (hodiny, svět, entity, systémy, události). | žádné (ani Godot, ani `Willage.Gen`) |
 | `cs/Willage.Sim.Testy` | Konzolový běžec ve stylu `Willage.Gen.Testy` (`T`, `dotnet run -c Release --project cs/Willage.Sim.Testy`). | `Willage.Sim`; falešný terén, ne generátor |
-| `cs/Willage.Sim.Gen` | **Tenký adaptér** terénu: implementuje `ITerenniPovrch` čtením výstupu generátoru přes `Willage.Gen.Api` (`IDotazySveta`). | `Willage.Sim` + `Willage.Gen.Api` |
+| `cs/Willage.Sim.Gen` | **Tenký adaptér** terénu (potvrzeno t1260u): implementuje `ITerenniPovrch` nad `IDotazySveta.Bod` z `Willage.Gen.Api`, převod metry ↔ Q16 jen tady. | `Willage.Sim` + `Willage.Gen.Api` |
 
 `Willage.Sim` na typy `Willage.Gen` **nenavazuje**. Testy jádra adaptér nepotřebují. Nástroje nebo pozdější scéna na ostrově ho zapojí až v kroku `sim-teren`.
 
@@ -37,11 +75,11 @@ Složky v `Willage.Sim` (návrh, zrcadlí jádro / pipeline u Gen): `Jadro`, `En
 
 Jádro je infrastruktura tiku, ne chování zvěře.
 
-- **Hodiny.** Pevný simulační tik **10 Hz** s možností nastavení. Reálný čas tiku a **zrychlený herní den** (nastavitelný poměr) jsou oddělené. Jedno volání `SvetSimulace.Tik()` posune herní čas o `1 / frekvence` sekund krát poměr dne, vždy o jeden logický tik.
+- **Hodiny.** Pevný simulační tik **10 Hz** s možností nastavení. Reálný čas tiku a **zrychlený herní den** jsou oddělené. Výchozí den trvá **24 min** reálného času (1 reálná minuta = 1 herní hodina, poměr 60), poměr je nastavitelný. Jedno volání `SvetSimulace.Tik()` posune herní čas o `1 / frekvence` sekund krát poměr dne, vždy o jeden logický tik.
 - **Svět simulace.** Drží hodiny, registr entit, sklady komponent, sběrnici, prostorovou mřížku, frontu systémů a měření. Jedna instance = jedna scéna. Není vláknově bezpečná (jako `GeneratorSveta`); volající řadí tiky za sebou.
 - **Registr entit.** `EntitaId` je stabilní identifikátor. Entita je **sada zapojených modulů** (které komponenty má) a odkaz na profil druhu / archetypu. Žádný „fat object“ se vším chováním.
 - **Sběrnice událostí.** Systémy v tiku nevynucují změny u cizích entit přímo. Vydají `Udalost`; odběratelé (potřeby, paměť, činnosti, stádovost) je zpracují ve stejném nebo následujícím tiku podle pravidla kroku. Událost je vstup do paměti.
-- **Prostorová mřížka.** Index nad terénem (sousedství, dotazy v rádiusu, limit události, přepočet skupin). Není to abstraktní svět. Velikost buňky je otevřená (viz § 8).
+- **Prostorová mřížka.** Index nad terénem (sousedství, dotazy v rádiusu, limit události, přepočet skupin). Není to abstraktní svět. Velikost buňky vychází ze segmentu GEO (8 m, násobek nastavitelný; viz Rozhodnutí výše).
 - **Plánovač rozhodnutí.** V jednom tiku se přepočítá jen podmnožina entit (kruhově nebo podle naléhavosti). Ostatní drží platný záměr.
 - **Rozpočet a měření.** Každý tik zapíše průměr, medián, maximum a podíl tiků nad 4 ms (cíl z PROP: **2–4 ms** v průměru). Měření je v jádru od kroku `sim-hodiny`, ne až u plné scény.
 
@@ -64,7 +102,7 @@ public sealed class SvetSimulace
 public sealed class Hodiny
 {
     public double FrekvenceHz { get; init; } // výchozí 10
-    public double PomerDne { get; set; }     // zrychlení herního času
+    public double PomerDne { get; set; }     // herní sekundy na reálnou sekundu; výchozí 60 (den = 24 min)
     public Tick Dalsi();
 }
 
@@ -152,9 +190,9 @@ Každý modul z katalogu má **komponentu** (data) a typicky **systém** (chová
 
 Zdroj pravdy pro význam parametrů zůstává v `docs/Resources` (živočichové, NPC, stádovost, všímavost). Kód nemá ty texty přepisovat do souběžného modelu.
 
-**Návrh formátu:** JSON profily ve složce dat simulace (např. `cs/Willage.Sim/Data/profily/`, kopírované do výstupu testů jako u katalogu materiálů), čtené do C# záznamů. Id druhu se shodují s dokumentací (`jelen_evropsky` jako laň, `zajic_polni`, `vlk_obecny`, profil humanoida / NPC). Archetyp (`bylozravec`, `dravec`, `npc`) odkazuje na sadu modulů z katalogu; druh doplní výchozí stavy, seznamy a stádovost.
+**Rozhodnuto (t1260u): JSON.** Profily ve složce dat simulace (např. `cs/Willage.Sim/Data/profily/`, kopírované do výstupu testů jako u katalogu materiálů), čtené do C# záznamů. Id druhu se shodují s dokumentací (`jelen_evropsky` jako laň, `zajic_polni`, `vlk_obecny`, profil humanoida / NPC). Archetyp (`bylozravec`, `dravec`, `npc`) odkazuje na sadu modulů z katalogu; druh doplní výchozí stavy, seznamy a stádovost.
 
-Proč JSON, ne jen konstanty v C#: katalog materiálů už takhle funguje, profily půjde ladit bez překladu celé knihovny a půjde je později porovnat s dokumentací. Čistě C# profily jsou záložní varianta, pokud Jan JSON nechce (viz § 8).
+Proč JSON, ne jen konstanty v C#: katalog materiálů už takhle funguje, profily půjde ladit bez překladu celé knihovny a půjde je později porovnat s dokumentací. Čistě C# profily se nepoužijí.
 
 V první vlně stačí čtyři profily scény (skupinka laní z `jelen_evropsky`, zajíc, vlk, 2–3 NPC). Dobytek a kur se nepřidávají. Hodnoty, které dokumentace ještě nemá jako číslo, v JSON zůstanou prázdné nebo jako slovní enum, dokud je Jan nedoplní.
 
@@ -164,7 +202,7 @@ Každý krok má **vlastní větev** z předchozí (malé commity, do `main` až
 
 | Větev | Dodá se | Testy | Hotovo, když |
 |---|---|---|---|
-| `sim-hodiny` | Projekty `Willage.Sim` a `Willage.Sim.Testy`, hodiny 10 Hz s nastavením, zrychlený den, `SvetSimulace.Tik`, měření (průměr, medián, max, podíl nad 4 ms). Bez chování. | Tik posune herní čas podle frekvence a poměru; stejný počet tiků dá stejný herní čas; prázdný svět se změří. | Prázdný tik je hluboko pod 4 ms; hodiny jdou nastavit; měření se vypíše. |
+| `sim-hodiny` | Projekty `Willage.Sim` a `Willage.Sim.Testy`, hodiny 10 Hz s nastavením, zrychlený den (výchozí 24 min = poměr 60, nastavitelný), `SvetSimulace.Tik`, měření (průměr, medián, max, podíl nad 4 ms). Bez chování. | Tik posune herní čas podle frekvence a poměru; stejný počet tiků dá stejný herní čas; prázdný svět se změří. | Prázdný tik je hluboko pod 4 ms; hodiny jdou nastavit; měření se vypíše. |
 | `sim-entity` | `EntitaId`, sklady komponent, založení entity z profilu (zatím i ručně), identita, potřeby 0–100, povaha. | Přidání a odebrání komponenty; potřeby se drží v rozsahu; dvě entity se nepletou. | Entita je sada modulů, ne souběžný objektový model. |
 | `sim-teren` | `ITerenniPovrch`, falešný terén v testech, projekt `Willage.Sim.Gen` (adaptér na `IDotazySveta`). `Willage.Sim` pořád bez reference na Gen. | Falešný povrch vrací výšku a průchodnost; adaptér se zkouší jen jako volitelná sekce / nástroj, ne jako nutná závislost testů jádra. | Simulace čte terén jen přes rozhraní. |
 | `sim-prostor` | Poloha na terénu, mřížka jako index, jednoduchý krok, fronta a mezipaměť cest, sběrnice událostí. | Entita dojde k cíli po průchodném terénu; při blokaci ustoupí nebo čeká; událost se doručí odběrateli; měření tiku s několika pohybujícími se entitami. | Pohyb a události běží na terénu; čas tiku je změřený. |
@@ -194,15 +232,14 @@ Teď se Godot **nepřipojuje**. Až po ověření headless jádra vznikne fasád
 
 **Rizika** (stručně, navazují na PROP): hledání cest na terénu; přepočet skupin a všímavost jako zátěž; roztažení jednoduchého smrt/život do podrobného boje; tlustý adaptér na generátor; rozjezd tiku a činností při velkém zrychlení dne.
 
-**Otevřené otázky (k rozhodnutí před nebo na začátku kódu):**
+**Otázky z t1258 jsou rozhodnuté** (t1260u, viz Rozhodnutí na začátku): JSON profily, samostatný `Willage.Sim.Gen`, výchozí den 24 min (poměr 60), mřížka ze segmentu GEO, hráč jen rozhraní.
 
-1. Mají být profily druhů **JSON soubory** čtené do C# záznamů (doporučení, stejný vzor jako katalog materiálů), nebo jen konstanty v C#?
-2. Potvrzuješ samostatný projekt **`Willage.Sim.Gen`** pro adaptér terénu, aby `Willage.Sim` neměl referenci na `Willage.Gen`?
-3. Jaký má být **výchozí poměr zrychlení** herního dne v prvních měřeních? (Poměr je nastavitelný; konkrétní výchozí číslo v PROP není.)
-4. Jaká má být **velikost buňky** prostorové mřížky (index, ne svět)? PROP číslo záměrně nemá.
-5. Má headless prototyp hned založit **hráčovu postavu** kvůli filtru viditelnosti, nebo stačí připravit rozhraní a filtr zkoušet až s Godot fasádou?
+**K potvrzení Janem (odvozeno z GEO, mimo to, co výslovně řekl):**
 
-Čísla rádiusů, prahů, vah užitku a délky „krátké věci“ se v těchto pěti otázkách neotevírají znovu: doplní se jako parametry při implementaci, bez vymýšlení hodnot předem.
+1. `ITerenniPovrch` zůstává vlastní úzké rozhraní tvarem blízké `BodDto`, adaptér ho zabalí nad `IDotazySveta.Bod`; `IGeologie` se nepoužije přímo.
+2. Výchozí velikost buňky mřížky 8 m = segment GEO (násobky 16 a 32 m jako záložní nastavení).
+
+Čísla rádiusů, prahů, vah užitku a délky „krátké věci“ se neotevírají: doplní se jako parametry při implementaci.
 
 ## Vazby
 
