@@ -870,6 +870,13 @@ Godot .NET (nebo GDExtension) a stavba chunků ve vlákně, napojení bloků na 
 - **Komplikace:** k rozhodnutí s Janem zůstává formát profilů, samostatný projekt adaptéru, výchozí poměr zrychlení dne, velikost buňky mřížky a zda headless scéna hned obsahuje hráčovu postavu.
 - **Další krok:** Jan potvrdí nebo upraví plán a otevřené otázky; pak větev `sim-hodiny`. Actions ani produkční kód v tomto kroku nejsou.
 
+### 🧪 Plán jádra: odpovědi Jana a zjištění v GEO (2026-12-05 01:42 · `docs/Resources/Simulace/PLAN_IMPLEMENTACE_JADRA.md`, větev `sim-plan`)
+- **Směr:** Jan t1260u: profily druhů v JSON; samostatný projekt `Willage.Sim.Gen`; do prototypu jednoduchý jednodruhový terén; herní den 24 minut (1 reálná minuta = 1 herní hodina, poměr 60, nastavitelný); velikost buňky mřížky vycházet z GEO; hráč jen rozhraní, filtr viditelnosti později s Godotem. GEO: buňka 0,25 m, segment 8 m (32 buněk), blok a sloupec 128 m, hrubé mapy 32 m; terén nabízí `IGeologie` (jádro) a `IDotazySveta.Bod` (fasáda, Q16).
+- **Zlepšení:** plán obsahuje sekci Rozhodnutí a zjištění v GEO; mřížka 8 m = segment (násobky nastavitelné), `ITerenniPovrch` jako úzké vlastní rozhraní tvarem blízké `BodDto`, adaptér nad `IDotazySveta.Bod`.
+- **Komplikace:** dvě odvozené volby (obalit GEO rozhraní místo přímého použití; výchozí buňka 8 m) jsou označené „návrh, čeká na potvrzení“.
+- **Další krok:** větev `sim-hodiny`. Testy jádra zatím nespuštěny.
+
+
 
 
 
