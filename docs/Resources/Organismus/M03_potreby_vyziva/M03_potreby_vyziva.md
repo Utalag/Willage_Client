@@ -80,29 +80,53 @@ Odsouhlaseno (Jan, t1288u, t1292u, t1306u, t1307u; podrobný text v „Odsouhlas
 | více než 3 – 4 | úplně vyčerpaná (`FullyExhausted`) | síla a obratnost −3; inteligence −2; charisma −2; jen se plazí (chůze s postihem −1) |
 | více než 4 | vysílená (`Collapsed`) | omdlévá; bez cizí pomoci umírá během 1k6 hodin |
 
-Anglická id stupňů jsou **návrh, čeká na potvrzení**; hranice a důsledky jsou odsouhlasené (t1306u). Omezení pohybu čte M05 `pohyb`, kouzla M16 `magie` (zatím odložena), mimosmyslové schopnosti M15.
+Anglická id stupňů jsou **návrh, čeká na potvrzení**; hranice a důsledky jsou odsouhlasené (t1306u). Omezení pohybu čte M05 `pohyb`, kouzla M16 `magie` (zatím odložena), mimosmyslové schopnosti M15. **Poklus a plazení** nemají ve výchozí sadě vlastní animaci; pokud ve hře zůstane stupeň „úplně vyčerpaná, jen se plazí“ (t1306u), plazení je herní mechanika. **Návrh Game Art Directora, čeká na potvrzení:** vesničan a skřet dostanou animaci plazení, zvířata (laň, zajíc, vlk) použijí pomalou chůzi se sníženým tělem. Poklus zůstává logický způsob namapovaný na chůzi. Viz [M05](../M05_pohyb/M05_pohyb.md).
 
-**Inspirace z Dračího doupěte 1.6 (návrh, čeká na potvrzení; Jan 2026-12-06 schválil DrD 1.6 jako inspiraci, mechaniky a části tabulek smí být převzaty, ne jako rozhodnutí).** Příručka Pána jeskyně pro pokročilé [D1, s. 124–125] uvádí, kolik bodů únavy dávají činnosti; pro Willage jsou to vzory sazeb `FatigueRates`, ne čísla k převzetí bez ladění:
+**Inspirace z Dračího doupěte 1.6 (návrh, čeká na potvrzení; Jan 2026-12-06 schválil DrD 1.6 jako inspiraci, mechaniky a části tabulek smí být převzaty, ne jako rozhodnutí).** Willage-source našla hlavní tabulky únavy v Průvodci hrou pro pokročilé [D3, s. 77–78] (tištěné strany, ověřeno proti obrázkům stránek). Mezera „tabulky únavy v podkladech chybí“ tím odpadá. Jednotky délky podle Jana: sáh = 1 m, coul = 1 cm, míle = 1 km. Časové jednotky z [D3, s. 77]: **směna = 10 minut**, **kolo = 10 s** (60 kol = jedna směna). Čísla jsou vzor sazeb, ne k převzetí bez ladění.
 
-| Činnost podle DrD [D1] | Body únavy v DrD | Poznámka pro M03 (návrh) |
+**Sazby bodů únavy [D3, s. 77]** (návrh):
+
+| Činnost | Body únavy | Poznámka |
 | --- | --- | --- |
-| boj | 1 bod za směnu, nezávisle na počtu kol | směna ≈ 10 minut, odpovídá pomalé kadenci; zdroj: M11 přes `AddFatigue` |
-| lehká fyzická práce (stopování, hledání) | 1 bod za hodinu | úroveň činnosti „lehká“ |
-| výroba (podle délky) | 1 bod za směnu, u dlouhé výroby 1 až 2 body za hodinu | úroveň „lehká až střední“, patří M06 / M15 |
-| soustředění na trvání kouzla | 1 bod za směnu | M16, odloženo |
-| kouzlo nebo lektvar rychlosti | zdvojnásobí výkon i únavu | modifikátor sazby |
-| jízda na zvířeti | jezdec získá asi třetinu únavy zvířete | M19 / M20, později |
+| 2 hodiny procházky | 1 | — |
+| 1 hodina chůze | 1 | — |
+| ½ hodiny spěchu | 1 | — |
+| 20 kol poklusu | 1 | stínová únava |
+| 1 směna poklusu | 3 | stínová únava |
+| 6 kol běhu | 1 | stínová únava |
+| 1 směna běhu | 10 | stínová únava |
+| 1 kolo sprintu | 1 | stínová únava |
+| ¼ hodiny šplhu | 1 | — |
+| 1 směna boje | 1 | včetně přestávek, PJ může upravit |
+| 1 hodina fyzické práce | 1 až 3 | totéž |
+| 1 hodina psychické práce | 1 až 3 | stínová únava |
+| 1 hodina průzkumu | 2 | totéž |
+| 2 hodiny hlídky | 1 až 2 | — |
+| cestování na jízdním zvířeti | zpravidla třetina únavy zvířete | M19 / M20, později |
 
-Spánek: postava má spát jednou denně a odpočinek trvá zhruba 8 hodin minus polovina bonusu Odolnosti [D1, s. 124; D2, s. 85]. Hlad a žízeň přidávají únavu (den bez pití +10 bodů a spánek únavu neubírá; hlad v prvním týdnu poloviční úbytek, ve druhém žádný, dál +2 body denně) [D1, s. 126]; viz otevřená otázka 14.
+Poklus, běh a sprint (a psychická práce) zanechávají **stínovou únavu**: po směně, v níž činnost nepokračuje, zmizí a zůstane jen čtvrtina bodů [D3, s. 77]. Doplňující sazby z příručky PJ [D1, s. 124–125] (výroba, soustředění na kouzlo, kouzlo nebo lektvar rychlosti zdvojnásobí výkon i únavu) zůstávají vedlejším vzorem; boj, práce a jízda jsou teď v [D3].
 
-**Mezera:** hlavní tabulky únavy z DrD (kolik bodů dává těžká práce a běh, kolik únavy odstraní spánek a odpočinek, jejich stupně) jsou v hráčských příručkách pro pokročilé a experty, které v podkladech **chybí** [D1 na ně odkazuje]. Nevymýšlejí se; čísla sazeb tedy zůstávají „chybí“ (otevřená otázka 3 a 6). Stupně únavy v t1306u jsou odsouhlasené a nezávisí na tom.
+**Soulad se stupni t1306u [D3, s. 78].** Hranice stupňů a důsledek posledního stupně v t1306u mají teď zdroj: nad 1× vytrvalost unavená (nesmí sprintovat), nad 2× vyčerpaná (nesmí běžet ani sprintovat, poklus smí), nad 3× úplně vyčerpaná (jen plazení), nad 4× vysílená (omdlévá a bez pomoci umírá během 1k6 hodin). Postihy unavené a vyčerpané (síla a obratnost −1 / −2, inteligence −2 u vyčerpané, zákaz kouzel) se s t1306u shodují. **Odchylky, t1306u zůstává rozhodnutím:** u úplně vyčerpané má [D3] inteligenci −4, t1306u −2; plazení je v [D3] „procházka s postihem −1“ (nejpomalejší stupeň chůze), v t1306u „chůze s postihem −1“.
+
+**Sprintový zásobník a sazba sprintu (návrh, čeká na potvrzení).** Odsouhlasený model (t1292u) má samostatný krátký zásobník; při vyčerpání ubere bod únavy. [D3, s. 77] místo zásobníku účtuje 1 bod únavy za každé kolo sprintu a po směně bez sprintu nechá jen čtvrtinu (stínová únava). Návrh: zásobník zůstává (odsouhlaseno). Sazba z [D3] je vzor, jak dimenzovat zásobník nebo jak rychle při dlouhém sprintu nabíjet body únavy; stínová únava je návrh, co se stane po krátkém výpadu. Sazby chůze, práce a spánku se počítají v **herním čase** (jako ostatní potřeby); krátký zásobník obsluhuje honičku v reálném čase (t1273u). Viz otevřená otázka 7.
+
+**Spánek a odpočinek [D3, s. 78]** (návrh; nahrazuje kratší údaj z [D1, s. 124] a [D2, s. 85]):
+
+- plný spánek trvá 8 hodin minus polovina bonusu Odolnosti (při postihu se polovina přičte, zaokrouhluje se nahoru); příklad z textu: odolnost 21, bonus +5, spánek 8 − 3 = 5 hodin;
+- po plném spánku zmizí tolik bodů únavy, kolik je Odolnost (šířka jednoho stupně), a přibydou 2 životy (životy patří M12);
+- poloviční spánek má poloviční účinek (polovina bodů, 1 život; bez meditace a zaostření vůle);
+- odpočinek bez spánku se počítá napůl (10 hodin odpočinku = 5 hodin spánku);
+- spát smí postava jednou denně, je-li aspoň unavená, dvakrát;
+- po 24 hodinách bez spánku se nicnedělání počítá jako procházka.
+
+Hlad a žízeň přidávají únavu a brání odpočinku beze změny: den bez pití +10 bodů a spánek únavu neubírá; v prvním týdnu bez jídla spánek ubere jen polovinu únavy, ve druhém nic, dál +2 body denně [D1, s. 126]; viz otevřená otázka 14.
 
 **Co zůstává otevřené (návrh, čeká na potvrzení):**
 
-- Jak se z bodů a vytrvalosti určí stupeň na hranicích a kolik bodů za herní hodinu ubírají jednotlivé činnosti (čísla chybí; otevřené otázky 4 a 6).
+- Jak se z bodů a vytrvalosti určí stupeň na hranicích je teď podložené [D3, s. 78] a sedí s t1306u; zbývá naléhavost pro rozhodování (otevřená otázka 4). Sazby činností mají návrh v tabulce [D3, s. 77] (otevřená otázka 3); jednotka (herní, nebo reálný čas) a převod na `FatigueRates` čekají na potvrzení.
 - Normovaná naléhavost únavy pro rozhodování (otevřená otázka 4).
 - Kdo provede omdlení a smrt ve stupni `Collapsed` (otevřená otázka 5).
-- Velikost sprintového zásobníku (otevřená otázka 7).
+- Velikost sprintového zásobníku a vztah k sazbě 1 bod za kolo a ke stínové únavě [D3, s. 77] (otevřená otázka 7).
 - Vytrvalost zvířat vychází z Odolnosti zvířat, jejíž rozsah v M02 není rozhodnutý (M02, otevřená otázka 2): bez něj nejdou dopočítat body stupně u laně, zajíce a vlka.
 - Pravidlo „inteligence nikdy pod 2“ a jeho výjimka (t1306u, t1307u) patří do výsledné hodnoty atributu; kam přesně, je M02, otevřená otázka 5. Tento modul dodá jen postihy z tabulky.
 
@@ -363,18 +387,18 @@ Podrobné znění, varianty a doporučení: `organismus-build/m03_otevrene_body.
 
 - [ ] 1. Rozsah první verze `potreby` a `vyziva` (hlad, žízeň, body únavy + sprint, `Safety`; bez `Sleep` jako hodnoty, bez `Energy` / `Nutrition` / `MaxEnergy` / `Hydration`, bez zásobníku trávení, bez tepla a hygieny)
 - [ ] 2. Jak jídlo a pití snižují hlad a žízeň bez zásobníku (kJ a ml → body) a co s `Jed*` a `Efekty`
-- [ ] 3. Sazby hladu, žízně a únavy: kdo je určí (herní ladění + reálná reference), jednotka (za herní hodinu), dočasná společná sada
-- [ ] 4. Únava: výpočet stupně z bodů, naléhavost únavy pro `rozhodovani`
+- [ ] 3. Sazby hladu, žízně a únavy: hlad a žízeň stále bez čísel; únava má návrh sazeb z [D3, s. 77] (včetně poklusu, běhu, sprintu a stínové únavy)
+- [ ] 4. Únava: naléhavost pro `rozhodovani` (hranice stupňů mají zdroj v [D3, s. 78] a sedí s t1306u)
 - [ ] 5. Stupeň `Collapsed`: kdo uplatní omdlení a smrt do 1k6 hodin
-- [ ] 6. Úroveň činnosti `A`, přibývání únavy a „bdění v noci“ u nočních druhů, spánek jako činnost
-- [ ] 7. Sprintový zásobník: velikost, obnova, líný výpočet, co znamená „ubere bod únavy“
+- [ ] 6. Úroveň činnosti `A`, kdo hlásí činnost, „bdění v noci“ u nočních druhů; sazby spánku a činností viz bod 3 a [D3, s. 77–78]
+- [ ] 7. Sprintový zásobník: velikost a vztah k sazbě 1 bod za kolo a ke stínové únavě [D3, s. 77]
 - [ ] 8. Kadence `potreby` (dvě frekvence v jednom `Id`), časový krok a offline dopočet
 - [ ] 9. `Safety` (`Bezpeci`): růst a pokles, kdo ji krmí bez M10, zlom cyklu hlad ↔ stres
 - [ ] 10. `SocialContact` a další mentální potřeby: vlastník a rozsah první verze
 - [ ] 11. Kam patří `DietType` a cyklus s M07
 - [ ] 12. Štítky `HungerLevel` / `ThirstLevel` a důsledky prahů (zejména žízně)
 - [ ] 13. Identifikátory potřeb (katalog, ne enum) a kdo drží váhy `Importance`
-- [ ] 14. Hlad a žízeň přidávají únavu a brání odpočinku (podle DrD 1.6)
+- [ ] 14. Hlad a žízeň přidávají únavu [D1, s. 126]; spánek a odpočinek podle [D3, s. 78]
 - [ ] 15. Nemoc z prochladnutí (řetěz podle DrD 1.6): kam patří a kdy
 
 Starší otevřené položky z [TODODodo.md](../TODODodo.md) mimo první verzi: termoregulace, dýchání, vylučování, bolest; teplotní modifikátor ztrát vody; spánek `r, k`; modifikátory pro kůň / jelen / vlk; priorita potřeb zvířete vs váhy `NeedProfile` (t1180); které potřeby jsou jen drive bez uložené veličiny. Vyřešené nebo přesunuté: které z `Sleep` / `Energy` / `Nutrition` / `MaxEnergy` jsou v první verzi (otázka 1); `DietType` navíc vs jen tři hodnoty (otázka 11); mapování `NeedId` → `Hunger.Value` / `Thirst.Value` bez druhé kopie (otázka 13).
@@ -393,9 +417,9 @@ Starší otevřené položky z [TODODodo.md](../TODODodo.md) mimo první verzi: 
 
 - délky animací jedení, pití, spánku a odpočinku (herní sekundy) a zda vznikne póza ležícího / omdlelého tvora a jakou stopu v buňkách zabere (navazuje na M02, stopa);
 - potvrdit, že porce a sazby se ve hře neřídí chibi zkrácením těla (hmotnost zůstává skutečná, M02 bod 3), nebo dodat herní hmotnost;
-- sada pohybových animací pro pět tvorů: chůze, poklus, běh, sprint, plazení (t1306u dává únavě poklus a plazení); chybějící se musí nahradit.
+- sada pohybových animací: poklus ve výchozí sadě není; pokud ve hře zůstane plazení (stupeň úplně vyčerpaná, t1306u), vesničan a skřet dostanou animaci plazení a zvířata pomalou chůzi se sníženým tělem (**návrh Game Art Directora, čeká na potvrzení**, viz M05).
 
-**Jan** (herní čísla, ne zdroje): sazby růstu hladu, žízně a únavy; velikost sprintového zásobníku; postihy a čísla z otevřených otázek 3 až 7. Pokud mají sazby únavy vycházet z DrD 1.6, je potřeba hráčská příručka pro pokročilé nebo experty (**mezera**: v podkladech Willage-source chybí; tabulky se nevymýšlejí).
+**Jan** (herní čísla, ne zdroje): sazby růstu hladu a žízně; zda převzít sazby únavy, spánek a stínovou únavu z [D3, s. 77–78] (návrh v otevřených otázkách 3, 4, 7 a 14); velikost sprintového zásobníku.
 
 ## Chybějící parametry (historické, mimo první verzi)
 
@@ -413,13 +437,14 @@ Starší otevřené položky z [TODODodo.md](../TODODodo.md) mimo první verzi: 
 
 ## Zdroje
 
-Číslování `[R31]`, `[R32]`, `[R54]` odpovídá [ZDROJE.md](../../ZDROJE.md) ve složce Resources (jiné číslování než v M02). `[D1]`, `[D2]` jsou Dračí doupě 1.6 (inspirace, bez doslovného textu). Použito jen to, co M03 uvádí.
+Číslování `[R31]`, `[R32]`, `[R54]` odpovídá [ZDROJE.md](../../ZDROJE.md) ve složce Resources (jiné číslování než v M02). `[D1]`, `[D2]`, `[D3]` jsou Dračí doupě 1.6 (inspirace, bez doslovného textu). Použito jen to, co M03 uvádí.
 
 - [R31] Vorstman, průvodce savci Evropy: *Red deer (Cervus elaphus)*, <https://vorstman.com/zoogdiergids_eur/en/species/red-deer.html> (stádní chování, potrava, aktivita)
 - [R32] KORA, *Wolf (Canis lupus) — profile*, <https://www.kora.ch/en/species/wolf/profile> (smečka, potrava kopytníci)
 - [R54] Vorstman, průvodce savci Evropy: *Brown hare (Lepus europaeus)*, <https://vorstman.com/zoogdiergids_eur/en/species/brown-hare.html> (samotář, potrava, aktivita)
 - [D1] Dračí doupě 1.6, Pravidla pro pokročilé, Příručka Pána jeskyně, ALTAR 2006 (tištěné s. 124–127: únava za činnosti, spánek, hlad a žízeň, nachlazení, chřipka, zápal plic). Podklady Willage-source: `pravidla-inspirace/skupiny/05-zivoty-zraneni-leceni-unava.md` a `15-prostredi-pocasi-nemoci-svetlo.md`. Inspirace schválená Janem 2026-12-06; text se nepřebírá doslova, shrnuto vlastními slovy.
 - [D2] Dračí doupě 1.6, Pravidla pro začátečníky, Průvodce hrou, ALTAR 2006 (s. 83 nosnost, s. 85 odpočinek).
+- [D3] Dračí doupě 1.6, Pravidla pro pokročilé, Průvodce hrou (HP), ALTAR 2006, ISBN 80-85979-36-5 (tištěné s. 77–78: sazby únavy za činnosti, stínová únava, tabulka stupňů, spánek a odpočinek; strany ověřeny Willage-source proti obrázkům stránek). Podklady: `pravidla-inspirace/skupiny/05-zivoty-zraneni-leceni-unava.md` a zdroj `DrD16_PravidlaPokrocile_PruvodceHrou_2006.*`.
 
 **Značky `[S1]` až `[S40]`** odpovídají číslování v podkladu Willage-source `mechaniky/organismus-m03-potreby-vyziva-realne.md` (čteno 2026-12-06). Zde jsou jen zdroje, které se v tabulkách M03 opravdu použily; plná citace a poznámky o kvalitě jsou v podkladu. Zdroje, které autorka podkladu ověřila jen sekundárně nebo neotevřela celé, jsou v podkladu označeny a hodnoty z nich jsou vždy jen návrh.
 
