@@ -1052,3 +1052,11 @@ Nevyzkoušené nápady na zrychlení. Stav: 💡 návrh · 🔬 ověřuje se · 
 - **Komplikace:** agent počítal vztah k sousedovi pro každé pravidlo zvlášť (15 → 10 µs po opravě), přepočítal entitu dvakrát v jednom tiku, příležitost přepsala odložený hlavní záměr, část testů byla prázdná (`T.Je(true, …)`); opraveno, dvě opravy ověřené mutací. Práh výkonu agent neuvolnil.
 - **Čeká na Jana:** čísla profilů a vzorec priority (zatím návrh, lineární síla potřeby × hyperbolický faktor vzdálenosti); kandidáti zatím bez vnímání (celý poloměr hledání).
 - **Další krok:** `sim-cinnosti` (pít, jíst, spát, procházet, zástupná práce, zjednodušený lov se smrtí nebo útěkem).
+
+### 🧪 sim-cinnosti: vykonání činností, pohyb po terénu, zjednodušený lov (2026-12-05 · `docs/Resources/Simulace/PROP_SIM_CINNOSTI.md`, větev `sim-cinnosti`)
+- **Směr:** krok 6 plánu jádra (Jan t1271u: „pokračuj“). `CinnostiSystem` vykonává záměr: pít, jíst, spát, procházet, zástupná práce, utíkat a zjednodušený lov (plížení, honička, dostižení = smrt nebo útěk živá). Potřeby se obnovují událostmi, pohyb jde přes mezipaměť terénu, názvy činností v profilu se kontrolují při registraci systému. Kód napsal cursor-agent (composer-2.5) na PC Utalag, revidoval a dokončil Grok Bot.
+- **Zlepšení:** testy na boxu **5 670 + 525 kontrol, 0 chyb** (dva běhy Release); prahy neuvolněny. `CinnostiSystem` N = 200 / 1 000: 0,009 / 0,046 ms na tik, celý tik 0,090 / 0,55 ms (strop 4 ms). Chůze bez událostí 0 B, jedna událost obnovy ~80–84 B. Lov: právě jeden výsledek na dostižení, šance 0,5 v pásmu 0,45–0,55, stejný seed = stejný výsledek.
+- **Komplikace:** agent neresetoval čas záměru po `Hotovo` (práce se hotovila každý tik) a nechal procházce starý cíl; náhoda brala spodní bity hashe. Opraveno dříve na větvi, ověřeno testem. Při dokončení: poslední krok procházky dojde na cíl, test dne porovnává posloupnost událostí (ne jen počet), měření alokace na událost už nebere prázdný tik chůze. Testy na PC Utalag přeskočeny (PC bylo offline).
+- **Čeká na Jana:** pohyb v metrech za reálnou sekundu a nevyčerpatelné zdroje (návrh v PROP).
+- **Další krok:** `sim-npc` (2–3 NPC z profilu humanoida, potřeby, cíl, lehký rozvrh).
+

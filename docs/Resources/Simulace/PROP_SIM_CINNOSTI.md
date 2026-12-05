@@ -7,7 +7,7 @@ Lov: [PROP simulace vesnice](PROP_SIMULACE_VESNICE.md) (t1256 / t1257): plížen
 ## Cíl
 
 1. **`CinnostiSystem`** vykonává záměr z `ZamerKomponenta`: pohybuje entitu po terénu, obnovuje potřeby, ukončuje činnost a nastavuje **`Hotovo`**, aby rozhodování zvolilo další.
-2. **Katalog činností** (`KatalogCinnosti`): osm činností s pevnými id: `pit`, `jist`, `spat`, `prochazet`, `zastupna_prace`, `utikat` (reakce na hrozbu), `lovit` (plížení → honička → dostižení) a hlavně **kontrola**, že každá činnost pojmenovaná v profilu **existuje** a má potřebné parametry (`provedeni`).
+2. **Katalog činností** (`KatalogCinnosti`): sedm činností s pevnými id: `pit`, `jist`, `spat`, `prochazet`, `zastupna_prace`, `utikat` (reakce na hrozbu), `lovit` (plížení → honička → dostižení) a hlavně **kontrola**, že každá činnost pojmenovaná v profilu **existuje** a má potřebné parametry (`provedeni`).
 3. **Pohyb po terénu přes mezipaměť:** přímý krok k cíli rychlostí z profilu; průchodnost z `ITerenniPovrch.JePruchodne` (moře se nepřejde), v praxi nad `CacheTerenu`. Bez hledání cest.
 4. **Potřeby přes události:** činnost nemění `PotrebyKomponenta` přímo, vydává `UdalostPotrebaUspokojena` (existuje od `sim-entity`), kterou zpracuje `PotrebySystem` v dalším tiku.
 5. **Události výsledku:** činnost zanechá `UdalostCinnostDokoncena` (napil se, najedl se, vyspal se, …) a lov `UdalostLov` (dostižení: `Smrt` / `Unik`).
@@ -66,7 +66,7 @@ public interface ICinnost
 
 public sealed class KatalogCinnosti
 {
-    public static KatalogCinnosti Vychozi();                         // osm činností výše
+    public static KatalogCinnosti Vychozi();                         // sedm činností výše
     public ICinnost? Najdi(string id);
     public void Pridej(ICinnost cinnost);                            // duplicitní id → ArgumentException
     /// <summary>Každá činnost v cinnosti[], zajmy[] a reakceOhrozeni musí existovat a projít ChybiVProvedeni;
@@ -161,9 +161,41 @@ Měří se v Release po zahřátí, nejlepší ze 3 × 1 000 tiků. **Neuvolňov
 - **Jedna entita = jeden záměr = jedna činnost** (žádné souběžné činnosti, např. chůze s pitím); stačí pro prototyp.
 - **Události obnovy alokují** (třída `record`); proto dávky (`DavkaBodu`). Bezalokační kanál událostí by byl zásah do `SberniceUdalosti`; zatím jen měříme.
 - **Smrt kořisti** jen zruší entitu; skupina, vztahy, paměť a kronika (kdo koho ulovil) čekají na `sim-pamet`, `sim-stadovost`.
-- **Činnosti jsou pevný katalog osmi** v C#; nové činnosti znamenají novou třídu `ICinnost` (cíl: pravidla v JSON, chování v kódu).
+- **Činnosti jsou pevný katalog sedmi** v C#; nové činnosti znamenají novou třídu `ICinnost` (cíl: pravidla v JSON, chování v kódu).
 - **Přímá cesta** bez hledání: u velké zátoky entita uvízne a po `Blokovano` hledá jinou činnost; hledání cest je samostatný krok.
 
 ## Výsledky
 
-(doplní se po implementaci a měření)
+Kód napsal `cursor-agent` (model `composer-2.5`) na PC Utalag, revidoval a dokončil Grok Bot. Testy na boxu (Release, dva běhy po sobě): **5 670 + 525 kontrol, 0 chyb**. Prahy výkonu neuvolněny. Na PC Utalag se v tomto kroku netestovalo (Janovo PC bylo offline). Profily laně, vlka a zajíce záměrně nejsou (čísla od Jana, krok `sim-zver`); testy používají vymyšlené druhy `test_*`.
+
+| Měření (Release, nejlepší z 3 × 1 000 tiků; dva běhy sady) | Odhad | Box | PC (Utalag) | Práh v testu |
+|---|---|---|---|---|
+| `CinnostiSystem` N = 200 (reprezentativní vesnice) | ~0,08 ms | 0,009 ms | — | < 0,25 ms |
+| `CinnostiSystem` N = 1 000 | ~0,4 ms | 0,046 ms | — | < 1 ms |
+| celý tik N = 200 (potřeby + rozhodování [perioda 10] + činnosti + prostor) | ~0,3 ms | 0,090 ms | — | < 0,8 ms |
+| celý tik N = 1 000 | ~1,6 ms | 0,55 ms | — | < 2,5 ms |
+| alokace v tiku bez událostí (chůze 500 entit, bez dokončení) | 0 B | 0 B (činnosti + potřeby) | — | ≤ 0 B |
+| alokace na jednu vydanou událost | ~100 B | ~80–84 B | — | vypsat |
+
+Odhad N = 1 000 byl pesimistický: `CinnostiSystem` je ~0,05 ms (osmina odhadu) a celý tik ~0,55 ms, stále hluboko pod stropem 4 ms. Ve vesnici se N obyvatel střídá v pití, jídle, spánku a práci a část se hýbe (u N = 1 000 se během měření pohnulo 745 z 1 500 entit včetně zdrojů). Chůze bez dokončení alokuje 0 B; alokace padá jen na události obnovy a dokončení (~84 B/událost v tiku vesnice, ~80 B v cíleném měření u zdroje).
+
+**Revize kódu agenta (opraveno v dřívějších commitech větve, ověřeno testem):**
+- **Čas záměru se po `Hotovo` neresetoval:** když rozhodování znovu zvolilo tutéž činnost (`zastupna_prace`), zůstal starý `ZacatekHerniS` a činnost se hotovila každý další tik. Nový běh teď počítá čas od nuly (`HodnoceniZameru`); test `RestartZameruPoHotovo` (18–22 dokončení za 220 tiků místo záplavy událostí).
+- **Procházka po dokončení držela starý bod** (`MaBodProchazky` zůstalo true). `Dokonci` stav vynuluje a další běh vybere nový bod; test `ProchazkaMeziBody`.
+- **Náhoda brala spodní bity hashe**, rozložení úhlu a šance nebylo rovnoměrné. Teď `(h >> 11) / 2^53`; test rozsahů a střední hodnoty (`NahodaRozsahy`).
+- **V tiku se činnost a pravidlo hledaly textovým porovnáním.** Nově se rozpoznají jen při změně záměru a uloží do `CinnostKomponenta` (`Provedeni`, `Pravidlo`, `Profil`).
+- **Katalog místo switche** v systému; výchozí katalog je po naplnění uzavřený, vlastní činnost jde přidat do otevřeného katalogu (test `VlastniCinnost`).
+
+**Doplnění při dokončení kroku (tento commit):**
+- **Poslední krok procházky** dřív činnost ukončil, aniž by entita došla na cíl (zůstala až o jeden krok zpátky). Teď se na průchodný cíl dosáhne a teprve pak je `Hotovo`.
+- **Test integrace porovnával jen počet událostí**, ne posloupnost. Teď `SequenceEqual` (stejný seed = stejný záznam).
+- **Zrušený zdroj a zrušená hrozba** kontrolují i událost `NeplatnyCil`, nejen `Hotovo`.
+- **Dostižení:** u 2 000 pokusů je právě jedna `UdalostLov` (smrt, nebo únik), frekvence 0,5 zůstává v 0,45–0,55.
+- **Měření alokace na událost** dřív bralo první tik chůze ke zdroji (žádná událost) a hlásilo nesmyslných ~24 B. Teď se měří u zdroje po zahřátí, když události opravdu vycházejí (~80 B).
+- Kontrolní test špatného typu v `provedeni` (`obnovaZaHodinu` jako text).
+- `TestyCinnosti.cs` (338 řádků) rozdělen na pomoc, profily, integraci a chování (soubory ≤ 182 řádků). V PROP byla překlepem „osm činností“ — v katalogu jich je sedm.
+
+**Zbývá / poznámky:**
+- Pohyb v **reálném čase** a nevyčerpatelné zdroje jsou návrh a čekají na potvrzení Jana (viz rozhodnutí výše).
+- U velké zátoky může entita na přímé cestě uvíznout: `Blokovano` se dnes nastaví, když procházka nenajde průchodný bod (4 pokusy). Uvíznutí uprostřed cesty k už vybranému bodu, ke zdroji nebo ke kořisti zatím činnost jen zastaví na místě; hledání cest je samostatný krok.
+- Čísla laně, vlka a zajíce přijdou v `sim-zver`.
