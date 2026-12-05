@@ -351,7 +351,9 @@ Pořadí podle toho, co blokuje sestavení prvních entit.
 6. **M11:** tahový boj vs reálný čas; co zůstane u zvěře jako výsledek lovu.
 7. **M15:** kam patří inventář a dialog; **M16:** `magie` modul vs konfigurace.
 8. **M14:** zda je chov samostatný modul.
+    - **Odsouhlaseno 2026-12-05 (Jan, t1296u–t1297u):** viz M14 — tři moduly `korist`, `ochoceni` (M19, všichni), `chov` (M20).
 9. **M9 / M10 / M8:** počet vztahových skóre, kapacita paměti, `Effective` u psychiky (po prvních entitách).
+    - **Odsouhlaseno 2026-12-05 (Jan, t1299u):** M9 — vztah k jedinci má tři skóre: náklonnost, důvěra, strach; postavení ve skupině je samostatná jedna osa. M8 — krátkodobá a dlouhodobá paměť, kapacita z druhu upravená inteligencí, silné zážitky (strach, zranění) mizí pomalu; jako první paměť míst (voda, potrava, nebezpečí, úkryt). M10 — rys = vrozená část (genetika) + získaná část (zážitky), omezeno na rozsah rysu.
 10. **Chybějící parametry:** které z oddílu 5 zavést první a v jakém modulu; zda `termoregulace`, `bolest` a `hygiena` mají být samostatné moduly.
     - **Odsouhlaseno 2026-12-05 (Jan, t1298u):** žádný samostatný modul. Teplo a chlad = potřeba v M3 (stejný mechanismus jako hlad; druh má rozsah snesitelných teplot, srst / oděv ho posouvá). Bolest = součást `zdravi` v M12 (zranění → bolest → postihy jako u únavy). Hygiena = potřeba v M3 (lidé silná, zvířata slabá). První entity nepotřebují nic z toho; jako první přijde teplo a chlad spolu s počasím a ročními obdobími.
 11. **Po schválení:** přejmenovat `Animal*` v `Organismus.md`, rozdělit sešit na soubory podle modulů ([TODODodo → 0](TODODodo.md)).
