@@ -33,6 +33,19 @@ M1, M2 (hmotnost → sazby později), M5 (aktivita `A` zvyšuje sazby). **První
 Z `Moduly_navrh.md`:
 
 - **Odsouhlaseno 2026-12-05 (Jan, t1287u):** sazby potřeb = základ druhu × modifikátory (aktivita, později hmotnost); zásobník trávení až s mrtvolou / kořistí (do té doby jídlo snižuje hlad okamžitě); mentální potřeby stejnou mechanikou, zvěř zatím `Bezpeci` (+ `SocialniKontakt` u stádových a vlka); **preference = samostatný modul M7** (data/váhy, rozhodování je jen čte). **Únava / výdrž (Jan, t1288u):** únava má **4–5 stupňů** (odpočatý, unavený, vyčerpaný, …); **každý stupeň má tolik bodů, kolik je stupeň Odolnosti** (atribut, M2); s každým nižším stupněm **rostou postihy k základním atributům**. **Odsouhlaseno (Jan, t1292u):** 5 stupňů (odpočatý, unavený, velmi unavený, vyčerpaný, zhroucený = bezvládný / usne); body ubírá běžná činnost pomalu, těžká práce a běh rychleji, bdění v noci; vrací spánek rychle, odpočinek pomalu; **výdrž při sprintu = samostatný krátký zásobník** (doplní se po chvíli klidu, při vyčerpání ubere bod únavy); simulace čte jen stupeň a body. **Přesné postihy dodá Jan** (pracovně 0 / −1 / −2 / −3 / bezvládnost).
+- **Odsouhlaseno 2026-12-05 (Jan, t1306u) — tabulka únavy (logika převzata z DrD):** vytrvalost = stupeň Odolnosti (M2); jeden stupeň únavy = tolik bodů, kolik je vytrvalost. Stupně podle nasbírané únavy (v násobcích vytrvalosti):
+
+  | Únava (× vytrvalost) | Stupeň | Důsledek |
+  |---|---|---|
+  | 0 – 1 | odpočatá | bez postihu |
+  | více než 1 – 2 | unavená | síla a obratnost −1*; nesmí sprintovat |
+  | více než 2 – 3 | vyčerpaná | síla a obratnost −2*; inteligence −2†; nesmí běžet ani sprintovat (poklus smí); nesesílá kouzla (ani z předmětů); nesoustředí vůli, nemeditují, nepoužívá mimosmyslové schopnosti |
+  | více než 3 – 4 | úplně vyčerpaná | síla a obratnost −3*; inteligence −2†; charisma −2; jen se plazí (chůze s postihem −1) |
+  | více než 4 | vysílená | omdlévá; bez cizí pomoci umírá během 1k6 hodin |
+
+  \* Postih se odečítá od **bonusu** atributu a může být horší než −5 (např. úplně vyčerpaná postava se silou 4 má bonus −6). † Inteligence nikdy nesmí klesnout pod 2.
+  Stupně nahrazují pracovní názvy z t1292u (velmi unavený → vyčerpaná, vyčerpaný → úplně vyčerpaná, zhroucený → vysílená). Omezení pohybu čte M5 `pohyb`, kouzla M16 `magie` (zatím odložena), mimosmyslové schopnosti M15.
+- **Odsouhlaseno 2026-12-05 (Jan, t1307u):** pravidlo „inteligence nikdy pod 2“ u tvorů, kteří mají inteligenci 2 a méně (zvěř 1, sliz 0): únava jim inteligenci nesnižuje vůbec.
   - Otevřené: které mentální potřeby mají druhy zvěře; vztah mentálních potřeb k náladě (`emoce_nalada`, M10) — potřeba = hnací hodnota, nálada = výsledný stav.
 - **Odsouhlaseno 2026-12-05 (Jan, t1298u):** žádný samostatný modul. Teplo a chlad = potřeba v M3 (stejný mechanismus jako hlad; druh má rozsah snesitelných teplot, srst / oděv ho posouvá). Bolest = součást `zdravi` v M12 (zranění → bolest → postihy jako u únavy). Hygiena = potřeba v M3 (lidé silná, zvířata slabá). První entity nepotřebují nic z toho; jako první přijde teplo a chlad spolu s počasím a ročními obdobími.
 
