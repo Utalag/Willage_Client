@@ -4,7 +4,7 @@
 
 ## Účel
 
-Co z tvora zbude po smrti (suroviny z částí těla, kvalita podle genetiky a stavu těla). Má ho každý organismus (Jan, t1296u–t1297u).
+Stav těla po smrti (čerstvost, poškození) a potenciál částí druhu. Má ho každý organismus. Katalog materiálů, postupy získávání a výtěžnost patří do oblasti [Resources](../../Resources/README.md) (t1320u).
 
 ## Definice (druh) — `korist.definice`
 
@@ -22,7 +22,7 @@ stav těla po smrti.
 
 Princip (odsouhlaseno 2026-12-05, Jan, t1303u; viz [Organismus.md](../Organismus.md)): modul má v C# vlastní rozhraní pro definici, genetiku, instanci a výpočet výsledných hodnot. Ostatní systémy s modulem pracují jen přes něj a přes fasádu entity, nikdy přímo s jeho daty.
 
-Co modul nabízí ostatním (jen popis, bez kódu; **návrh, čeká na potvrzení**): co po tvoru zbude: dostupné části těla, suroviny a jejich kvalita.
+Co modul nabízí ostatním (jen popis, bez kódu; **návrh, čeká na potvrzení**): stav těla po smrti a potenciál částí druhu.
 
 ## Závislosti
 
@@ -34,6 +34,7 @@ Z `Moduly_navrh.md`:
 
 - **Odsouhlaseno 2026-12-05 (Jan, t1296u–t1297u):** M14 se dělí na tři moduly:
   - **M14 `korist`** — co z tvora zbude po smrti (suroviny z částí těla, kvalita podle genetiky a stavu těla). Má každý organismus.
+- **Odsouhlaseno 2026-12-05 (Jan, t1320u):** M14 si nechá jen **stav těla po smrti** (čerstvost, poškození) a **potenciál částí druhu**. Katalog materiálů, postupy získávání (Extraction, Decomposition, Processing), výtěžnost a zachování hmoty patří do samostatné oblasti [Resources](../../Resources/README.md). Dovednosti a nářadí jsou společné systémy (dovednosti postavy: M15). Výsledná šarže patří do skladu / inventáře. Crafting je samostatný systém. Strom i ruda jdou stejným postupem; potenciál dodá jejich definice.
 
 Z `TODODodo.md` (odškrtnuté položky):
 
@@ -57,8 +58,8 @@ Zatím žádné samostatné návrhy (viz „Chybějící parametry“ — také 
 
 **Návrh, čeká na potvrzení.** Parametry, které skutečný organismus potřebuje a které nejsou ani v Organismu, ani ve `Spolecne` (inspirace: biologie, etologie, DrD, RimWorld, Dwarf Fortress, Crusader Kings; názvy pracovní).
 
-- `CarcassFreshness` / `SpoilageRate` těla — nový; kořist se kazí, pach láká další.
-- `ButcheryYieldByCondition` (zdraví, tuk, věk) — nový; výtěžnost z instance, Harvesting má jen princip.
+- Stav těla po smrti (čerstvost, poškození) je v M14 odsouhlasený (t1320u). Konkrétní pole (`CarcassFreshness` / `SpoilageRate`, pach) — **návrh, čeká na potvrzení**.
+- `ButcheryYieldByCondition` (zdraví, tuk, věk) — výtěžnost **patří do oblasti Resources** (t1320u); konkrétní pole zůstává návrh.
 
 ## Otevřené otázky
 
@@ -80,13 +81,15 @@ Co po tvoru zbude — ne inventář postavy. Váže na `AnatomyPart` + postupy S
 
 | Id | Owner | Description |
 | --- | --- | --- |
-| `PartIds` | Species | seznam `AnatomyPart.Id` dostupných z těla |
-| `DefaultProcedureIds` | Species | postupy bourání / sběru (odkaz do Spolecne Zdroje, ne kopie) |
-| `YieldMassFraction` | Species? | orientační využitelná hmota (řezník ~30 %…100 %) |
+| `PartIds` | Species | seznam `AnatomyPart.Id` dostupných z těla — **potenciál částí druhu, zůstává v M14** (t1320u) |
+| `DefaultProcedureIds` | Species | postupy bourání / sběru (odkaz do Spolecne Zdroje, ne kopie) — **patří do oblasti Resources** (t1320u) |
+| `YieldMassFraction` | Species? | orientační využitelná hmota (řezník ~30 %…100 %) — **patří do oblasti Resources** (t1320u) |
 
-Výsledek postupu: **šarže** materiálu (`množství` + `Kvalita`) — viz [Kvalita při sklizni](#kvalita-při-získání-části).
+Výsledek postupu: **šarže** materiálu (`množství` + `Kvalita`) — viz [Kvalita při sklizni](#kvalita-při-získání-části). Šarže a kvalita při získání **patří do oblasti Resources** (t1320u); sem se text zatím nepřesouvá.
 
 #### Kvalita při získání části
+
+**Patří do oblasti Resources** (t1320u), ne do M14. Text zatím zůstává zde, nepřesouvá se.
 
 Vzorec zůstává ve [Spolecne Kvalita](../../Spolecne/Kvalita_PARAMETRY.md) — sem jen vazba výsledku:
 
@@ -99,12 +102,16 @@ Vzorec zůstává ve [Spolecne Kvalita](../../Spolecne/Kvalita_PARAMETRY.md) —
 
 #### Zdroje / Materiály (hranice)
 
+**Patří do oblasti Resources** (t1320u), ne do M14 (kromě potenciálu částí a stavu těla). Text zatím zůstává zde, nepřesouvá se.
+
 Organismus je **zdroj** postupů (bourání, sběr částí) dle [Zdroje_PARAMETRY](../../Spolecne/Zdroje_PARAMETRY.md).  
 Výstup = **šarže** z [Materialy_PARAMETRY](../../Spolecne/Materialy_PARAMETRY.md): zatím `množství` + `Kvalita`.  
 Postup = podmínky (dovednost, nářadí, místo) → výstupy; provádí modul `cinnosti`.  
 [Pěstování](../../Spolecne/Pestovani_PARAMETRY.md) do modelu živočicha **nepatří**.
 
 #### Harvesting & Butchery (Získávání a zpracování kořisti)
+
+**Patří do oblasti Resources** (t1320u), ne do M14. Text zatím zůstává zde, nepřesouvá se. Hranice a další návrh: [Resources/README.md](../../Resources/README.md).
 
 Součást `Resources & Crafting`. Platí obecně (zvíře, rostlina, strom, nerost, nestvůra, i rozebíraná výbava) — **Decomposition je obecný systém pravidel**, ne jen řeznictví.
 
