@@ -25,6 +25,18 @@ public sealed class SkladKomponent<T> : ISklad where T : struct, IKomponenta
         return ref _data[i];
     }
 
+    /// <summary>Odkaz na data entity jedním vyhledáním; když komponenta chybí, <paramref name="nalezeno"/> je <c>false</c> a odkaz se nesmí číst.</summary>
+    public ref T ZkusVezmi(EntitaId id, out bool nalezeno)
+    {
+        if (_index.TryGetValue(id.Hodnota, out int i))
+        {
+            nalezeno = true;
+            return ref _data[i];
+        }
+        nalezeno = false;
+        return ref System.Runtime.CompilerServices.Unsafe.NullRef<T>();
+    }
+
     public bool Zkus(EntitaId id, out T data)
     {
         if (_index.TryGetValue(id.Hodnota, out int i)) { data = _data[i]; return true; }

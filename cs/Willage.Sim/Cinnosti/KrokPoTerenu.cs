@@ -92,7 +92,5 @@ public static class KrokPoTerenu
         return Math.Sqrt(dx * dx + dz * dz);
     }
 
-    static bool JePruchodne(ITerenniPovrch teren, double x, double z) =>
-        teren is JednoduchyTeren && !((JednoduchyTeren)teren).ObsahujeMore
-            || teren.JePruchodne(x, z);
+    static bool JePruchodne(ITerenniPovrch teren, double x, double z) => teren.JePruchodne(x, z);
 }

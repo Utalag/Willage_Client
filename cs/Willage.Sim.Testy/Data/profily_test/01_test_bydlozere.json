@@ -23,8 +23,8 @@
     { "cinnost": "jist", "potreba": "hlad", "cil": "test_rostlina", "hodnota": 1.5, "kratka": false }
   ],
   "provedeni": [
-    { "cinnost": "pit", "potreba": "zizen", "obnovaZaHodinu": 120, "davkaBodu": 6, "dosahM": 2.5, "hotovoKdyzPod": 12 },
-    { "cinnost": "jist", "potreba": "hlad", "obnovaZaHodinu": 100, "davkaBodu": 5, "dosahM": 2, "hotovoKdyzPod": 15 },
+    { "cinnost": "pit", "potreba": "zizen", "obnovaZaHodinu": 120, "davkaBodu": 6, "dosahM": 2.5, "hotovoKdyzPod": 3 },
+    { "cinnost": "jist", "potreba": "hlad", "obnovaZaHodinu": 100, "davkaBodu": 5, "dosahM": 2, "hotovoKdyzPod": 3 },
     { "cinnost": "spat", "potreba": "unava", "obnovaZaHodinu": 90, "davkaBodu": 4, "hotovoKdyzPod": 8 },
     { "cinnost": "zastupna_prace", "trvaniS": 60 },
     { "cinnost": "prochazet", "polomerM": 14 },

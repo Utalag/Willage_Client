@@ -11,8 +11,6 @@ public sealed class KatalogCinnosti
 
     public int Pocet => _vse.Count;
 
-    public ICinnost VezmiIndex(byte index) => _vse[index];
-
     public static KatalogCinnosti Vychozi()
     {
         var k = new KatalogCinnosti();
@@ -29,8 +27,6 @@ public sealed class KatalogCinnosti
 
     public ICinnost? Najdi(string id) =>
         _index.TryGetValue(id, out byte i) ? _vse[i] : null;
-
-    public bool ZkusIndex(string id, out byte index) => _index.TryGetValue(id, out index);
 
     public void Pridej(ICinnost cinnost)
     {

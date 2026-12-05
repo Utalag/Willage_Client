@@ -36,42 +36,52 @@ public sealed class CinnostiSystem : ISystem
         var potrebySklad = svet.Entity.Sklad<PotrebyKomponenta>();
         var identity = svet.Entity.Sklad<IdentitaKomponenta>();
         var entity = zamerSklad.Entity;
+        var zamery = zamerSklad.Data;   // stejné pořadí jako entity: záměr se bere bez vyhledávání
 
         for (int i = 0; i < entity.Length; i++)
         {
+            ref var zamer = ref zamery[i];
+            if (zamer.Hotovo || string.IsNullOrEmpty(zamer.Cinnost)) continue;
+
             var id = entity[i];
-            if (!cinnostSklad.Ma(id) || !polohaSklad.Ma(id)) continue;
+            ref var cinnost = ref cinnostSklad.ZkusVezmi(id, out bool maCinnost);
+            if (!maCinnost) continue;
+            ref var poloha = ref polohaSklad.ZkusVezmi(id, out bool maPolohu);
+            if (!maPolohu) continue;
             if (!identity.Zkus(id, out var ident) || ident.JeHracovaPostava) continue;
-            if (svet.Profily.Najdi(ident.Druh) is not { } profil) continue;
+            cinnost.Profil ??= svet.Profily.Najdi(ident.Druh);
+            if (cinnost.Profil is null) continue;
 
-            ref var zamer = ref zamerSklad.Vezmi(id);
-            if (string.IsNullOrEmpty(zamer.Cinnost) || zamer.Hotovo) continue;
+            // Činnost i její pravidlo se hledají jen při změně záměru, ne v každém tiku.
+            if (zamer.Cinnost != cinnost.RozpoznanaCinnost) ZmenaZameru(svet, tick, id, zamer.Cinnost, ref cinnost);
+            var profil = cinnost.Profil;
+            var pravidlo = cinnost.Pravidlo;
+            var provedeni = cinnost.Provedeni;
+            if (profil is null || pravidlo is null || provedeni is null) continue;
 
-            ref var poloha = ref polohaSklad.Vezmi(id);
-            ref var cinnost = ref cinnostSklad.Vezmi(id);
             bool maPotreby = potrebySklad.Zkus(id, out var potreby);
-
-            SyncZamer(svet, tick, id, profil, ref zamer, ref cinnost, maPotreby, ref potreby);
-
-            if (zamer.Cil.JePlatne && !svet.Entity.Existuje(zamer.Cil))
-            {
-                UkonciNeplatnyCil(svet, tick, id, ref zamer, ref cinnost, profil);
-                continue;
-            }
-
-            if (!_katalog.ZkusIndex(zamer.Cinnost, out byte idx)) continue;
-            var pravidlo = NajdiPravidlo(profil, zamer.Cinnost);
-            if (pravidlo is null) continue;
-
-            cinnost.IndexCinnosti = idx;
             var kontext = new KontextCinnosti(
                 svet, tick, id, _seed, profil, pravidlo,
                 ref zamer, ref poloha, ref cinnost, ref potreby, maPotreby, _keZruseni);
-            ProvedCinnosti.Tik(idx, ref kontext);
+            provedeni.Proved(ref kontext);
         }
 
         for (int i = 0; i < _keZruseni.Count; i++)
             svet.Entity.Zrus(_keZruseni[i]);
+    }
+
+    void ZmenaZameru(SvetSimulace svet, Tick tick, EntitaId id, string nova, ref CinnostKomponenta cinnost)
+    {
+        // Dosud nevydaná obnova staré činnosti se vydá jako poslední dávka, pracovní stav se vynuluje.
+        if (cinnost.Pravidlo?.Potreba is { } druh && cinnost.NahromadenaObnova > 0)
+            svet.Udalosti.Vydej(new UdalostPotrebaUspokojena(tick, id, druh, (float)cinnost.NahromadenaObnova));
+        cinnost.MaBodProchazky = false;
+        cinnost.Faze = FazeLovu.Zadna;
+        cinnost.NahromadenaObnova = 0;
+
+        cinnost.RozpoznanaCinnost = nova;
+        cinnost.Provedeni = _katalog.Najdi(nova);
+        cinnost.Pravidlo = NajdiPravidlo(cinnost.Profil!, nova);
     }
 
     static PravidloProvedeni? NajdiPravidlo(ProfilDruhu profil, string cinnost)
@@ -80,36 +90,5 @@ public sealed class CinnostiSystem : ISystem
             if (profil.Provedeni[i].Cinnost == cinnost)
                 return profil.Provedeni[i];
         return null;
-    }
-
-    static void SyncZamer(SvetSimulace svet, Tick tick, EntitaId id, ProfilDruhu profil,
-        ref ZamerKomponenta zamer, ref CinnostKomponenta cinnost, bool maPotreby, ref PotrebyKomponenta potreby)
-    {
-        if (zamer.Cinnost == cinnost.RozpoznanaCinnost) return;
-        VycistiStav(svet, tick, id, profil, ref cinnost);
-        cinnost.RozpoznanaCinnost = zamer.Cinnost;
-    }
-
-    static void VycistiStav(SvetSimulace svet, Tick tick, EntitaId id, ProfilDruhu profil,
-        ref CinnostKomponenta cinnost)
-    {
-        if (!string.IsNullOrEmpty(cinnost.RozpoznanaCinnost))
-        {
-            var stare = NajdiPravidlo(profil, cinnost.RozpoznanaCinnost);
-            if (stare?.Potreba is { } druh && cinnost.NahromadenaObnova > 0)
-                svet.Udalosti.Vydej(new UdalostPotrebaUspokojena(tick, id, druh, (float)cinnost.NahromadenaObnova));
-        }
-        cinnost.MaBodProchazky = false;
-        cinnost.Faze = FazeLovu.Zadna;
-        cinnost.NahromadenaObnova = 0;
-        cinnost.IndexCinnosti = byte.MaxValue;
-    }
-
-    static void UkonciNeplatnyCil(SvetSimulace svet, Tick tick, EntitaId id, ref ZamerKomponenta zamer,
-        ref CinnostKomponenta cinnost, ProfilDruhu profil)
-    {
-        VycistiStav(svet, tick, id, profil, ref cinnost);
-        zamer.Hotovo = true;
-        svet.Udalosti.Vydej(new UdalostCinnostDokoncena(tick, id, zamer.Cinnost, zamer.Cil, VysledekCinnosti.NeplatnyCil));
     }
 }
