@@ -199,6 +199,7 @@ Pozn.: slova typu termoregulace, bolest, dýchání jsou v Organismu jen jako **
 - **D:** přirozená zbraň, `VulnerabilityCodes`, `CombatInclination`. **G:** korekce útoku / obrany. **I:** aktuální výbava (zbraň), stav souboje.
 - **Závislosti:** M2 (atributy, části), M12 (životy). **První:** ne (lov zatím smrt / útěk).
 - **Otázky:** tahový boj vs reálný čas; základ iniciativy; tabulka zbraní.
+- **Odsouhlaseno 2026-12-05 (Jan, t1293u):** boj v kolech (~1–2 s herního času), která běží sama v reálném čase (iniciativa, útok, obrana, zranění podle logiky DrD); zvěř bojuje stejnými pravidly (lov = boj, laň se může bránit / utéct, hranice útěku); mimo dohled hráče zjednodušené statistické vyhodnocení; tahový režim s pauzou později jako volba hráče se stejnými pravidly; první entity: lov zatím dostižení = smrt, kola boje v samostatném kroku simulace.
 - **Chybějící parametry (návrh):** všechny **nový** (v Organismu ani ve `Spolecne` nejsou).
   - `AttackSpeed` / `Recovery` (doba mezi útoky) — nový; k6 po kolech nezná rychlost zbraně a těla.
   - `ArmorCoverageByPart` (pancíř po částech těla) a `HitLocationWeights` — nový; zásah do hlavy × končetiny, vazba na `AnatomyPart`.
@@ -270,6 +271,7 @@ Pozn.: slova typu termoregulace, bolest, dýchání jsou v Organismu jen jako **
   - `Inventory` (sloty, nosnost) — nový; Postava má `Nosnost` jako otevřené `?`.
 
 ### M16 Magie — `magie` (nový)
+- **Odloženo 2026-12-05 (Jan, t1293u):** magie zatím stranou, je příliš komplexní; modul zůstává jen jako rezervované `Id`.
 - **Účel:** magická zásoba, magické vlastnosti.
 - **Z Organismu:** *Katalog → Mana*, `Magicke` (z M1), kódy kouzel v *Zranitelnost*.
 - **D:** `Magicke`, zdroj many. **G:** vrozený talent. **I:** aktuální `Mana`.
