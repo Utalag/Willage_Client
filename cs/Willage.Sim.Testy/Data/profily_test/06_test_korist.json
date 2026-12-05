@@ -1,0 +1,23 @@
+{
+  "druh": "test_korist",
+  "polomerHledaniM": 20,
+  "polovicniVzdalenostM": 8,
+  "hystereze": 0.05,
+  "prahSpechu": 0.85,
+  "prahPrilezitosti": 0.2,
+  "prahZahozeni": 0.1,
+  "kratkaVecMaxS": 2,
+  "reakceOhrozeni": "utikat",
+  "vahaOhrozeni": 4,
+  "rychlostChuzeMS": 1.3,
+  "rychlostBehuMS": 4.8,
+  "rychlostPlizeniMS": 0.7,
+  "cinnosti": [
+    { "cinnost": "zastupna_prace", "zaklad": 0.1, "vaha": 0, "kratka": false }
+  ],
+  "zajmy": [],
+  "provedeni": [
+    { "cinnost": "utikat", "bezpecnaVzdalenostM": 30 },
+    { "cinnost": "zastupna_prace", "trvaniS": 0 }
+  ]
+}

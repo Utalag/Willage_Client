@@ -11,12 +11,23 @@
   "vahaOhrozeni": 5,
   "whitelist": ["test_pritel"],
   "blacklist": ["test_dravec"],
+  "rychlostChuzeMS": 1.4,
+  "rychlostBehuMS": 4.2,
+  "rychlostPlizeniMS": 0.8,
   "cinnosti": [
     { "cinnost": "zastupna_prace", "zaklad": 0.12, "vaha": 0, "kratka": false },
-    { "cinnost": "odpocinek", "potreba": "unava", "zaklad": 0, "vaha": 0.5, "kratka": true }
+    { "cinnost": "spat", "potreba": "unava", "zaklad": 0, "vaha": 0.5, "kratka": true }
   ],
   "zajmy": [
     { "cinnost": "pit", "potreba": "zizen", "cil": "test_zdroj_vody", "hodnota": 2, "kratka": false },
-    { "cinnost": "jest", "potreba": "hlad", "cil": "test_rostlina", "hodnota": 1.5, "kratka": false }
+    { "cinnost": "jist", "potreba": "hlad", "cil": "test_rostlina", "hodnota": 1.5, "kratka": false }
+  ],
+  "provedeni": [
+    { "cinnost": "pit", "potreba": "zizen", "obnovaZaHodinu": 120, "davkaBodu": 6, "dosahM": 2.5, "hotovoKdyzPod": 12 },
+    { "cinnost": "jist", "potreba": "hlad", "obnovaZaHodinu": 100, "davkaBodu": 5, "dosahM": 2, "hotovoKdyzPod": 15 },
+    { "cinnost": "spat", "potreba": "unava", "obnovaZaHodinu": 90, "davkaBodu": 4, "hotovoKdyzPod": 8 },
+    { "cinnost": "zastupna_prace", "trvaniS": 60 },
+    { "cinnost": "prochazet", "polomerM": 14 },
+    { "cinnost": "utikat", "bezpecnaVzdalenostM": 28 }
   ]
 }

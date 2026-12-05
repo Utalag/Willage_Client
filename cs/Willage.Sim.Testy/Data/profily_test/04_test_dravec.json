@@ -7,14 +7,22 @@
   "prahPrilezitosti": 0.2,
   "prahZahozeni": 0.15,
   "kratkaVecMaxS": 2,
-  "reakceOhrozeni": "utocit",
+  "reakceOhrozeni": "zastupna_prace",
   "vahaOhrozeni": 3,
   "blacklist": [],
   "whitelist": [],
+  "rychlostChuzeMS": 1.2,
+  "rychlostBehuMS": 5.5,
+  "rychlostPlizeniMS": 0.6,
   "cinnosti": [
-    { "cinnost": "patrola", "zaklad": 0.2, "vaha": 0, "kratka": false }
+    { "cinnost": "prochazet", "zaklad": 0.2, "vaha": 0, "kratka": false }
   ],
   "zajmy": [
-    { "cinnost": "honit", "potreba": "hlad", "cil": "test_bydlozere", "hodnota": 3, "kratka": false }
+    { "cinnost": "lovit", "potreba": "hlad", "cil": "test_bydlozere", "hodnota": 3, "kratka": false }
+  ],
+  "provedeni": [
+    { "cinnost": "lovit", "potreba": "hlad", "jednorazova": 35, "dosahM": 1.2, "polomerM": 22, "pravdepodobnostUlovu": 0.5, "pauzaPoNeuspechuS": 36, "stresKoristiPoUniku": 20, "davkaBodu": 8 },
+    { "cinnost": "prochazet", "polomerM": 18 },
+    { "cinnost": "zastupna_prace", "trvaniS": 0 }
   ]
 }

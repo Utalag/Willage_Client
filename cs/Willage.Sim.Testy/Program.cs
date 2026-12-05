@@ -14,6 +14,7 @@ if (jen is null or "TEREN") TestyTeren.Spust();
 if (jen is null or "PROSTOR") TestyProstor.Spust();
 if (jen is null or "PROFILY") TestyProfily.Spust();
 if (jen is null or "ROZHODOVANI") TestyRozhodovani.Spust();
+if (jen is null or "CINNOSTI") TestyCinnosti.Spust();
 
 Console.WriteLine($"OK {T.Ok}, chyb {T.Chyb} ({sw.Elapsed.TotalSeconds:0.0} s)");
 return T.Chyb == 0 ? 0 : 1;

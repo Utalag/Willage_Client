@@ -180,7 +180,7 @@ public static class TestyRozhodovani
         var b3 = Pridat(s3, "test_bydlozere", 0, 0, new PotrebyKomponenta { Hlad = 90, Zizen = 40 });
         s3.Tik();
         var zamer = s3.Entity.Vezmi<ZamerKomponenta>(b3);
-        T.Je(zamer.Cinnost == "jest", "hlad vs žízeň při vyšším hladu");
+        T.Je(zamer.Cinnost == "jist", "hlad vs žízeň při vyšším hladu");
     }
 
     static void SeznamyVRozhodnuti()
@@ -222,7 +222,7 @@ public static class TestyRozhodovani
         var rostl = Pridat(s, "test_rostlina", 8, 0);
         var b = Pridat(s, "test_bydlozere", 0, 0, new PotrebyKomponenta { Hlad = 35, Unava = 55 });
         ref var z = ref s.Entity.Vezmi<ZamerKomponenta>(b);
-        z.Cinnost = "jest";
+        z.Cinnost = "jist";
         z.Cil = rostl;
         z.Skore = 0.2;
         z.JePrilezitost = false;
@@ -230,11 +230,11 @@ public static class TestyRozhodovani
         z.Naleha = true;
         s.Tik();
         ref var z2 = ref s.Entity.Vezmi<ZamerKomponenta>(b);
-        T.Je(z2.JePrilezitost && z2.Cinnost == "odpocinek", "krátká věc při nespěchu");
-        T.Je(z2.OdlozenaCinnost == "jest", "hlavní odložen");
+        T.Je(z2.JePrilezitost && z2.Cinnost == "spat", "krátká věc při nespěchu");
+        T.Je(z2.OdlozenaCinnost == "jist", "hlavní odložen");
         z2.Hotovo = true;
         s.Tik();
-        T.Je(s.Entity.Vezmi<ZamerKomponenta>(b).Cinnost == "jest", "návrat po Hotovo");
+        T.Je(s.Entity.Vezmi<ZamerKomponenta>(b).Cinnost == "jist", "návrat po Hotovo");
 
         var sSpech = SvetScena();
         Pridat(sSpech, "test_rostlina", 5, 0);
@@ -250,7 +250,7 @@ public static class TestyRozhodovani
         var rostlC = Pridat(sCas, "test_rostlina", 8, 0);
         var bc = Pridat(sCas, "test_bydlozere", 0, 0, new PotrebyKomponenta { Hlad = 35, Unava = 55 });
         ref var zc = ref sCas.Entity.Vezmi<ZamerKomponenta>(bc);
-        zc.Cinnost = "jest";
+        zc.Cinnost = "jist";
         zc.Cil = rostlC;
         zc.Skore = 0.2;
         zc.Naleha = true;
@@ -268,7 +268,7 @@ public static class TestyRozhodovani
     /// <summary>Hrozba i lepší cíl během příležitosti zahodí příležitost, ale rozdělaný hlavní záměr zůstane; krátká věc bez hlavního záměru není příležitost.</summary>
     static void PrilezitostSemantika()
     {
-        // Společný začátek: hlavní „jest“ (rostlina 8 m), nespěchá, vzniká příležitost „odpocinek“.
+        // Společný začátek: hlavní „jist“ (rostlina 8 m), nespěchá, vzniká příležitost „spat“.
         // Jeden tik = 6 herních sekund, proto je krátká věc v tomto katalogu dlouhá (jinak by příležitost vypršela dřív, než ji test zkontroluje).
         var dlouhy = KatalogProfilu.ZProfilu(new[]
         {
@@ -280,12 +280,12 @@ public static class TestyRozhodovani
             var rostl = Pridat(s, "test_rostlina", 8, 0);
             b = Pridat(s, "test_bydlozere", 0, 0, new PotrebyKomponenta { Hlad = 35, Unava = 55 });
             ref var z = ref s.Entity.Vezmi<ZamerKomponenta>(b);
-            z.Cinnost = "jest";
+            z.Cinnost = "jist";
             z.Cil = rostl;
             z.Naleha = true;
             s.Tik();
             ref var z2 = ref s.Entity.Vezmi<ZamerKomponenta>(b);
-            T.Je(z2.JePrilezitost && z2.Cinnost == "odpocinek" && z2.OdlozenaCinnost == "jest", "základ: příležitost s odloženým hlavním");
+            T.Je(z2.JePrilezitost && z2.Cinnost == "spat" && z2.OdlozenaCinnost == "jist", "základ: příležitost s odloženým hlavním");
             return s;
         }
 
@@ -295,7 +295,7 @@ public static class TestyRozhodovani
         sH.Tik();
         var zh = sH.Entity.Vezmi<ZamerKomponenta>(bh);
         T.Je(zh.Cinnost == "utikat" && !zh.JePrilezitost, "hrozba přebije příležitost");
-        T.Je(zh.OdlozenaCinnost == "jest", "po hrozbě zůstává odložený hlavní, ne příležitost");
+        T.Je(zh.OdlozenaCinnost == "jist", "po hrozbě zůstává odložený hlavní, ne příležitost");
 
         var sC = Zacatek(out var bc);
         Pridat(sC, "test_zdroj_vody", 2, 0);
@@ -304,14 +304,14 @@ public static class TestyRozhodovani
         sC.Tik();
         var zc = sC.Entity.Vezmi<ZamerKomponenta>(bc);
         T.Je(zc.Cinnost == "pit" && !zc.JePrilezitost, "lepší cíl přebije příležitost");
-        T.Je(zc.OdlozenaCinnost == "jest", "příležitost se neukládá, hlavní zůstává odložený");
+        T.Je(zc.OdlozenaCinnost == "jist", "příležitost se neukládá, hlavní zůstává odložený");
 
         var sN = SvetScena(dlouhy);
         var bn = Pridat(sN, "test_bydlozere", 0, 0, new PotrebyKomponenta { Unava = 100 });
         sN.Entity.Vezmi<ZamerKomponenta>(bn).Naleha = true;
         sN.Tik();
         var zn = sN.Entity.Vezmi<ZamerKomponenta>(bn);
-        T.Je(zn.Cinnost == "odpocinek" && !zn.JePrilezitost && string.IsNullOrEmpty(zn.OdlozenaCinnost), "krátká věc bez hlavního záměru je běžná volba, ne příležitost");
+        T.Je(zn.Cinnost == "spat" && !zn.JePrilezitost && string.IsNullOrEmpty(zn.OdlozenaCinnost), "krátká věc bez hlavního záměru je běžná volba, ne příležitost");
     }
 
     static void NaleharaJednouZaTik()
