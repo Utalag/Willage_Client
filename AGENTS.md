@@ -28,3 +28,4 @@ Willage je kawaii 3D hra v Godotu 4.7.2 .NET (mono). Klient je tento repozitář
 - Nový kód v C#, žádný monolit. Offline nástroje na assety smí být v Pythonu.
 - Tokeny nikdy nevypisovat ani neukládat do git configu.
 - Kód (identifikátory, názvy typů a členů) je anglicky; popisy a XML dokumentace (`/// <summary>`) česky. Hlášení výjimek a uživatelské texty smí zůstat česky. Id modulů z dokumentace (`potreby`, `identita`) jsou data, nepřekládají se.
+- Veřejné rozhraní modulu organismu (např. `IIdentity`) musí dědit z `IOrganismModule`; jen tak `OrganismFacade.Compose` pozná, že ho implementují dva moduly (`ComposeError.AmbiguousInterface`), a `Find<T>` nemůže být za běhu nejednoznačné.
