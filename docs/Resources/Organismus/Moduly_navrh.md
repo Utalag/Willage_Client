@@ -287,7 +287,7 @@ Pozn.: slova typu termoregulace, bolest, dýchání jsou v Organismu jen jako **
 - **Odsouhlaseno 2026-12-05 (Jan, t1294u):** samostatný modul pro jakýkoli organismus (vlk nese kořist, veverka zásoby, vesničan batoh); nosnost ze síly (M2). Rozšíření **majetek** (vlastnictví, dluhy) jen pro lidi a inteligentní tvory. **Znalosti a dialog** zůstávají v M15, jen pro tvory s dostatečnou inteligencí.
 
 ### M18 Rodokmen a osobní historie — `historie` (nový)
-- **Návrh, čeká na potvrzení (podnět Jan, t1294u):** jeden modul — **rodokmen** (rodiče, potomci, generace, rod / smečka původu) a **osobní historie** (objektivní záznam klíčových událostí života: narození a místo, zranění, uloveno / přežitý útok, povolání, vztahy, příčina smrti).
+- **Odsouhlaseno 2026-12-05 (Jan, t1295u):** jeden modul — **rodokmen** (rodiče, potomci, generace, rod / smečka původu) a **osobní historie** (objektivní záznam klíčových událostí života: narození a místo, zranění, uloveno / přežitý útok, povolání, vztahy, příčina smrti).
 - Rozdíl od paměti (M8): historie = co se objektivně stalo, nezapomíná se; paměť = co si jedinec pamatuje, může zkreslit a zapomenout a odkazuje na záznamy historie.
 - Vazby: M13 (rodiče → genetika), M9 (příbuzenství jako vazba), M12 (příčina smrti), M15 (povolání).
 
