@@ -14,7 +14,7 @@ Související: [Organismus.md](Organismus.md), [plán jádra](../Simulace/PLAN_I
 - **Kapacity a žádné alokace v ustáleném tiku.** Pracovní seznamy a buffery se znovu používají; text činnosti se bere z profilu, v tiku se neskládá. Chůze bez dokončení alokuje **0 B**. Alokace padá jen na vydanou událost (~80–84 B). **Ověřeno v simulaci (větve `sim-rozhodovani`, `sim-cinnosti`, `sim-npc`).**
 - **Pevný tik 10 Hz**, nastavitelný. **Ověřeno v simulaci (větev `sim-hodiny`, rozhodnutí t1256).** `Jadro/KonfiguraceHodin.cs` (`VychoziFrekvenceHz = 10`).
 - **Herní den 24 reálných minut** (1 reálná minuta = 1 herní hodina, poměr 60), poměr zůstává nastavitelný. **Ověřeno v simulaci (větev `sim-hodiny`, rozhodnutí t1260u).** `KonfiguraceHodin.VychoziDelkaDneMinut`.
-- **Všechny entity se přepočítají v každém tiku** pevným krokem (deterministicky, bez `System.Random`; „náhoda“ je hash ze seedu, tiku a entit). Offline Δt / `LastSimulationTime` na instanci jádro zatím nemá.
+- **Všechny entity se přepočítají v každém tiku** pevným krokem (deterministicky, bez `System.Random`; „náhoda“ je hash ze seedu, tiku a entit). Offline Δt / `LastSimulationTime` na instanci jádro zatím nemá. **To je stav ověřené simulace.** Cílový model (odsouhlaseno 2026-12-05, Jan, t1321u) ponechá pevný deterministický tik 10 Hz, ale každý modul má vlastní frekvenci (událost / každý tik / ~1 s / ~herní minuta / herní hodina–den); intervaly jsou pracovní čísla k ladění, pomalé výpočty se rozkládají mezi tiky. Viz [Organismus.md](Organismus.md#časování-modulů).
 
 ## Potřeby a rozhodování
 
@@ -49,7 +49,7 @@ Tyto věci model popisuje a jádro je ještě nemá. Při sestavování entit po
 |---|---|
 | Druhové sazby potřeb (základ × modifikátor) a růst podle aktivity \(r + k\cdot A\) | Jedna globální `RustPotreb` pro celý svět, bez závislosti na činnosti |
 | Zásobník trávení, vstřebávání, `Energy` / `Nutrition` / `MaxEnergy` (únava v cílovém modelu: uložené body, dopočítaný stupeň — M03) | Jídlo hned snižuje uložený `Hlad`; únava v ověřené (staré) simulaci je uložené 0–100, ne dopočet z energie |
-| `LastSimulationTime`, offline Δt, LOD, scheduler | Všichni v každém tiku 10 Hz |
+| `LastSimulationTime`, offline Δt, LOD; cílové časování modulů (t1321u) | Dnes všichni v každém tiku 10 Hz; cíl: stejný tik, různé frekvence modulů |
 | Plné vnímání (rádiusy smyslů, fáze podezření, vítr) | Jen `polomerHledaniM` |
 | Paměť, vztahy, nálada, emoce, osobnost, konflikty, reprodukce, genetika | Připravují se kroky `sim-pamet`, `sim-vsimavost`, `sim-stadovost`; zbytek později |
 | Preference (vrstvy druh / genetika / zkušenost), cirkadiánní okna | Rozvrh NPC podle herní hodiny; zvěř zatím bez oken bdělosti |
