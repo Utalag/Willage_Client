@@ -11,7 +11,13 @@ Stav oblastí: **1 odsouhlasení polí čeká**. **2–8 kostra.** Spolecne zmap
 - [x] Odsouhlasit schéma parametru (`Owner`, `Storage`) — **odsouhlaseno 2026-12-05 (Jan)** — zatím jen jako dokumentace, ne runtime struktura
 - [x] Napojení na Spolecne Moduly/Tvor (`ModuleSet`, jádro zvěře) — návrh v Organismus.md
 - [ ] Vzorec dědičnosti (`AnimalGenetics`) — není; **odloženo** (2026-12-05, Jan)
-- [ ] Později zobecnit na lidi a nestvůry (teď mimo rozsah) — **odloženo** (2026-12-05, Jan)
+- [ ] Odsouhlasit seznam modulů a rozložení parametrů do nich (návrh Willage-ideas) — viz [Moduly_navrh.md](Moduly_navrh.md); `Animal*` v `Organismus.md` se přejmenují až potom
+- [x] Zobecnit na lidi a nestvůry — **rozhodnuto 2026-12-05 (Jan, t1282u / t1283u)**: model je **obecný organismus**, skládaný z **modulů**, a bude se v čase ladit. Lidé a nestvůry jsou v rozsahu už teď (dřív: „teď mimo rozsah“, odloženo).
+  **Záznam rozhodnutí (obecný organismus a moduly):**
+  - Obecné objekty `OrganismDefinition` (definice), `OrganismGenetics` (genetika) a `OrganismInstance` (jedinec) **místo** `Animal*`. Přejmenování textu v `Organismus.md` až po odsouhlasení seznamu modulů.
+  - Parametry se dělí do **modulů**. Každý modul nese **všechny tři skupiny dat**: část definice (druh), genetickou korekci a část jedince.
+  - Entita = **sada modulů** (`ModuleSet`), navazuje na [Moduly](../Spolecne/Moduly_PARAMETRY.md) a [Tvor](../Spolecne/Tvor_PARAMETRY.md); katalog modulů se nekopíruje.
+  - Simulace (`Willage.Sim`) je **důkaz funkčnosti** a zdroj poznatků, neomezuje model. Seznam modulů a rozložení parametrů se **mohou měnit** (moduly přibývat, parametry se přesouvat).
 
 - [x] Kanonická jména typů a polí: anglické objekty modelu (`AnimalInstance`, `HungerState`) vs česká pole ve `Spolecne` a v jádru simulace (doplněno Willage-ideas) — **odsouhlaseno 2026-12-05 (Jan)** (podle doporučení)
   Doporučení (návrh): typy v Organismu nechat; držet mapovací tabulku na Spolecne a na komponenty; nová pole pojmenovat jednou a nepřekládat celý sešit najednou.
