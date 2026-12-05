@@ -26,13 +26,14 @@ Co modul nabízí ostatním (jen popis, bez kódu; **návrh, čeká na potvrzen�
 
 ## Závislosti
 
-M3 (stres z hladu), M4, M9. **První:** slot (`povaha_rysy` hrubě, `Stres` už z M3).
+M4, M9; volitelně M3 (čte potřeby, např. hlad; stres vlastní tento modul). **První:** slot (`povaha_rysy` hrubě). Pravidlo závislostí: [Organismus.md](../Organismus.md#závislosti-modulů) (t1317u).
 
 ## Odsouhlasená rozhodnutí
 
 Z `Moduly_navrh.md`:
 
 - **Odsouhlaseno 2026-12-05 (Jan, t1299u):** M10 — rys = vrozená část (genetika) + získaná část (zážitky), omezeno na rozsah rysu.
+- **Odsouhlaseno 2026-12-05 (Jan, t1319u):** tento modul vlastní emoce (strach), náladu (stres) a rysy (bázlivost). Jen on je ukládá a mění; ostatní čtou přes rozhraní. Strach z vlka je emoce zde; potřeba `Bezpeci` z ní roste v M03, stres v M03 není.
 
 Z `TODODodo.md` (odškrtnuté položky):
 

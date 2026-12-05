@@ -16,7 +16,7 @@ Zatím prázdný slot (vzorec dědičnosti je odložen). Navržená korekce, če
 
 ## Instance (herní data jedince) — `potreby.instance`
 
-`HungerState`, `ThirstState`, únava, `DigestionState` (až se zavede), `Stres` (viz M10).
+`HungerState`, `ThirstState`, únava (body), potřeba `Bezpeci`, `DigestionState` (až se zavede). **Stres vlastní M10** (t1319u); tento modul ho jen čte přes rozhraní, neukládá.
 
 ## Rozhraní
 
@@ -26,7 +26,7 @@ Co modul nabízí ostatním (jen popis, bez kódu; **návrh, čeká na potvrzen�
 
 ## Závislosti
 
-M1, M2 (hmotnost → sazby později), M5 (aktivita `A` zvyšuje sazby). **První:** ano.
+M1, M2 (hmotnost → sazby později), M5 (aktivita `A` zvyšuje sazby); volitelně M10 (čte emoci strach, z ní roste potřeba `Bezpeci`). **První:** ano. Pravidlo povinných / volitelných závislostí: [Organismus.md](../Organismus.md#závislosti-modulů) (t1317u).
 
 ## Odsouhlasená rozhodnutí
 
@@ -48,6 +48,8 @@ Z `Moduly_navrh.md`:
 - **Odsouhlaseno 2026-12-05 (Jan, t1307u):** pravidlo „inteligence nikdy pod 2“ u tvorů, kteří mají inteligenci 2 a méně (zvěř 1, sliz 0): únava jim inteligenci nesnižuje vůbec.
   - Otevřené: které mentální potřeby mají druhy zvěře; vztah mentálních potřeb k náladě (`emoce_nalada`, M10) — potřeba = hnací hodnota, nálada = výsledný stav.
 - **Odsouhlaseno 2026-12-05 (Jan, t1298u):** žádný samostatný modul. Teplo a chlad = potřeba v M3 (stejný mechanismus jako hlad; druh má rozsah snesitelných teplot, srst / oděv ho posouvá). Bolest = součást `zdravi` v M12 (zranění → bolest → postihy jako u únavy). Hygiena = potřeba v M3 (lidé silná, zvířata slabá). První entity nepotřebují nic z toho; jako první přijde teplo a chlad spolu s počasím a ročními obdobími.
+
+- **Odsouhlaseno 2026-12-05 (Jan, t1319u):** tento modul vlastní hlad, žízeň, body únavy a potřebu `Bezpeci`. Jen on je ukládá a mění; ostatní čtou přes rozhraní, nebo vyvolají definovanou operaci (např. `PridejUnavu(body)`). Stres vlastní M10, sem nepatří. Strach z vlka je emoce v psychice; potřeba bezpečí z ní roste.
 
 Z `TODODodo.md` (odškrtnuté položky):
 

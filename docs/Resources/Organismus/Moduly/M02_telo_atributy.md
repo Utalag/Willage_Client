@@ -34,6 +34,8 @@ Z `Moduly_navrh.md`:
 
 - **Odsouhlaseno 2026-12-05 (Jan, t1289u):** **všechny organismy mají základní atributy** (síla, obratnost, odolnost, inteligence, …), tedy `atributy` jsou povinné pro každou entitu, nejen pro vesničana. **Minimum je 0** = téměř absence / pod rozlišovací hranicí; **stupni 0 odpovídá bonus −10** (příklad: zvěř má inteligenci 1, sliz 0). Odolnost zvířat se tedy neodvozuje z hmotnosti, je to přímo jejich atribut. **Upřesnění (Jan, t1290u–t1291u):** stupeň 0 je povolen **jen u inteligence** (tvorové bez mozku, např. sliz: inteligence 0, odolnost 8); ostatní atributy mají minimum 1. **Námět do budoucna (nerozhodnuto):** jemnější stupnice pro zvířata v nízkých hodnotách, např. 1A, 1B, …
 
+- **Odsouhlaseno 2026-12-05 (Jan, t1319u):** `atributy` vlastní základní hodnoty atributů; jen tento modul je ukládá a mění. Postihy z únavy (M03) jen čte a dopočítá výslednou hodnotu, neukládá je.
+
 Z `TODODodo.md` (odškrtnuté položky):
 
 - [x] `SizeClass` A0–E + rozměry/hmotnost (`BodyMetrics`) — 1 sáh = 1 m, 1 coul = 1 cm
