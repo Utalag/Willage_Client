@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Simulační jádro života ve vesnici (bez Godotu, bez NuGet, bez reference na Willage.Gen). Plán: docs/Resources/Simulace/PLAN_IMPLEMENTACE_JADRA.md -->
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Willage.Sim</RootNamespace>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+</Project>
