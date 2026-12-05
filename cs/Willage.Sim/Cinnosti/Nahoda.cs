@@ -21,7 +21,7 @@ public static class Nahoda
         h = Smich(h, (ulong)(uint)entita.Hodnota);
         h = Smich(h, (ulong)tik);
         h = Smich(h, (ulong)(uint)pokus);
-        return h * (Math.PI * 2.0 / (1UL << 53));
+        return (h >> 11) * (Math.PI * 2.0 / (1UL << 53));
     }
 
     public static double Vzdalenost(ulong seed, EntitaId entita, long tik, int pokus, double max)
@@ -30,7 +30,7 @@ public static class Nahoda
         h = Smich(h, (ulong)(uint)entita.Hodnota);
         h = Smich(h, (ulong)tik);
         h = Smich(h, (ulong)(uint)(pokus + 17));
-        double t = h * (1.0 / (1UL << 53));
+        double t = (h >> 11) * (1.0 / (1UL << 53));
         return t * max;
     }
 

@@ -49,6 +49,7 @@ public static class HodnoceniZameru
                 PouzijNejlepsiho(ref zamer, kandidati, herniS);
                 zduvod = ZduvodZmeny.Hotovo;
             }
+            zamer.ZacatekHerniS = herniS;   // nový běh (i téže činnosti): časy činností (trvaniS, příležitost) se počítají od nuly
         }
         else if (!zamer.JePrilezitost && soucasneSkore > 0 && soucasneSkore < profil.PrahSpechu)   // bez rozdělaného hlavního záměru není co odkládat
         {

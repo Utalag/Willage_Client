@@ -33,6 +33,7 @@ public static partial class TestyCinnosti
         ZavislostiCinnosti();
         VykonCinnosti();
         Lov();
+        Revize();
     }
 
     static void ProfilProvedeni()

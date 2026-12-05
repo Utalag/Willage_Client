@@ -72,8 +72,6 @@ public sealed class LovitCinnost : ICinnost
             if (c.Svet.Entity.Sklad<ZamerKomponenta>().Ma(koristId))
                 c.Svet.Entity.Vezmi<ZamerKomponenta>(koristId).Naleha = true;
         }
-        c.Cinnost.Faze = FazeLovu.Zadna;
-        c.Zamer.Hotovo = true;
-        c.Svet.Udalosti.Vydej(new UdalostCinnostDokoncena(c.Tick, c.Entita, c.Zamer.Cinnost, koristId, VysledekCinnosti.Splneno));
+        c.Dokonci(VysledekCinnosti.Splneno);
     }
 }

@@ -50,6 +50,9 @@ public ref struct KontextCinnosti
     public void Dokonci(VysledekCinnosti vysledek)
     {
         Zamer.Hotovo = true;
+        // Další běh téže činnosti (rozhodování ji může zvolit znovu) musí začít od nuly: nový bod procházky, žádná fáze lovu.
+        Cinnost.MaBodProchazky = false;
+        Cinnost.Faze = FazeLovu.Zadna;
         Svet.Udalosti.Vydej(new UdalostCinnostDokoncena(Tick, Entita, Zamer.Cinnost, Zamer.Cil, vysledek));
     }
 
