@@ -13,7 +13,8 @@ public sealed class MrizkaEntit
 
     readonly double _velikost;
     readonly double _invVelikost;
-    readonly Dictionary<long, BunkaVnitrni> _bunky = new();
+    readonly Dictionary<long, BunkaVnitrni> _bunky = new(PorovnavacKlicu.Instance);
+    readonly Stack<BunkaVnitrni> _volneBunky = new();   // prázdné buňky k opětovnému použití (bez alokace při pohybu entit)
     readonly Dictionary<int, (long bunka, int index)> _umisteni = new();
     int _pocet;
     int _pocetBunek;
@@ -108,10 +109,9 @@ public sealed class MrizkaEntit
         int maxIz = (int)Math.Floor((z + polomerM) * _invVelikost);
         for (int ix = minIx; ix <= maxIx; ix++)
         {
-            long ixCast = (long)ix << 32;
             for (int iz = minIz; iz <= maxIz; iz++)
             {
-                if (!_bunky.TryGetValue(ixCast | (uint)iz, out var bunka)) continue;
+                if (!_bunky.TryGetValue(PorovnavacKlicu.Klic(ix, iz), out var bunka)) continue;
                 int pocet = bunka.Pocet;
                 var entity = bunka.Entity;
                 var bx = bunka.X;
@@ -149,6 +149,7 @@ public sealed class MrizkaEntit
         if (bunka.Pocet == 0)
         {
             _bunky.Remove(k);
+            _volneBunky.Push(bunka);
             _pocetBunek--;
         }
     }
@@ -157,7 +158,7 @@ public sealed class MrizkaEntit
     {
         if (!_bunky.TryGetValue(k, out var b))
         {
-            b = new BunkaVnitrni();
+            b = _volneBunky.Count > 0 ? _volneBunky.Pop() : new BunkaVnitrni();
             _bunky[k] = b;
             _pocetBunek++;
         }
@@ -172,9 +173,9 @@ public sealed class MrizkaEntit
         Array.Resize(ref b.Z, nova);
     }
 
-    static long KlicBunky(BunkaMrizky bunka) => ((long)bunka.Ix << 32) | (uint)bunka.Iz;
+    static long KlicBunky(BunkaMrizky bunka) => PorovnavacKlicu.Klic(bunka.Ix, bunka.Iz);
 
-    static long KlicBunky(int ix, int iz) => ((long)ix << 32) | (uint)iz;
+    static long KlicBunky(int ix, int iz) => PorovnavacKlicu.Klic(ix, iz);
 
     static double VzdalenostCtverec(double x, double z, double px, double pz)
     {

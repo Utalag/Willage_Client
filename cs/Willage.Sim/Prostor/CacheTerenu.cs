@@ -12,7 +12,7 @@ public sealed class CacheTerenu : ITerenniPovrch
 
     readonly ITerenniPovrch _zdroj;
     readonly double _velikost;
-    readonly Dictionary<long, BodPovrchu> _uzly = new();
+    readonly Dictionary<long, BodPovrchu> _uzly = new(PorovnavacKlicu.Instance);
     long _pocetDotazuNaZdroj;
 
     public CacheTerenu(ITerenniPovrch zdroj, double velikostBunkyM = VychoziVelikostM)
@@ -128,7 +128,7 @@ public sealed class CacheTerenu : ITerenniPovrch
         return dx * dx + dz * dz;
     }
 
-    static long Klic(int ix, int iz) => ((long)ix << 32) | (uint)iz;
+    static long Klic(int ix, int iz) => PorovnavacKlicu.Klic(ix, iz);
 
     static void OverVelikost(double velikostBunkyM)
     {
