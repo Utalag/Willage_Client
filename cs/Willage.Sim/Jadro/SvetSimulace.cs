@@ -1,4 +1,5 @@
 using Willage.Sim.Entity;
+using Willage.Sim.Prostor;
 using Willage.Sim.Systemy;
 using Willage.Sim.Udalosti;
 
@@ -12,16 +13,18 @@ public sealed class SvetSimulace
 {
     readonly List<ISystem> _systemy = new();
 
-    public SvetSimulace() : this(new KonfiguraceHodin(), new MericiCasuTiku()) { }
+    public SvetSimulace() : this(new KonfiguraceHodin()) { }
 
-    public SvetSimulace(KonfiguraceHodin konfigurace, MericiCasuTiku? merici = null)
+    public SvetSimulace(KonfiguraceHodin konfigurace, MericiCasuTiku? merici = null, ITerenniPovrch? teren = null)
     {
         Hodiny = new Hodiny(konfigurace);
         Merici = merici ?? new MericiCasuTiku();
+        Teren = teren ?? new JednoduchyTeren();
     }
 
     public Hodiny Hodiny { get; }
     public MericiCasuTiku Merici { get; }
+    public ITerenniPovrch Teren { get; }
     public RegistrEntit Entity { get; } = new();
     public SberniceUdalosti Udalosti { get; } = new();
     public IReadOnlyList<ISystem> Systemy => _systemy;
