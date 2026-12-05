@@ -21,6 +21,9 @@ public sealed class MericiCasuTiku
     public double PrahMs { get; }
     public int Pocet => _vzorky.Count;
 
+    /// <summary>Ukládání vzorků (vypnout při měření alokací v tik u, aby <see cref="Skonci"/> nealokovalo).</summary>
+    public bool UkladaVzorky { get; set; } = true;
+
     /// <summary>Začátek měření (časová značka <see cref="Stopwatch"/>).</summary>
     public static long Zacni() => Stopwatch.GetTimestamp();
 
@@ -28,7 +31,7 @@ public sealed class MericiCasuTiku
     public double Skonci(long zacatek)
     {
         double ms = Stopwatch.GetElapsedTime(zacatek).TotalMilliseconds;
-        _vzorky.Add(ms);
+        if (UkladaVzorky) _vzorky.Add(ms);
         return ms;
     }
 

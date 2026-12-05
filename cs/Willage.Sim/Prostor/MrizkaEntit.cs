@@ -16,6 +16,7 @@ public sealed class MrizkaEntit
     readonly Dictionary<long, BunkaVnitrni> _bunky = new(PorovnavacKlicu.Instance);
     readonly Stack<BunkaVnitrni> _volneBunky = new();   // prázdné buňky k opětovnému použití (bez alokace při pohybu entit)
     readonly Dictionary<int, (long bunka, int index)> _umisteni = new();
+    int[] _odstranKlice = Array.Empty<int>();
     int _pocet;
     int _pocetBunek;
 
@@ -81,13 +82,14 @@ public sealed class MrizkaEntit
     {
         ArgumentNullException.ThrowIfNull(predikat);
         int odebrano = 0;
-        int[] klice = new int[_umisteni.Count];
+        int potreb = _umisteni.Count;
+        if (_odstranKlice.Length < potreb) Array.Resize(ref _odstranKlice, potreb);
         int n = 0;
-        foreach (var kv in _umisteni) klice[n++] = kv.Key;
+        foreach (var kv in _umisteni) _odstranKlice[n++] = kv.Key;
 
         for (int i = 0; i < n; i++)
         {
-            var id = new EntitaId(klice[i]);
+            var id = new EntitaId(_odstranKlice[i]);
             if (!predikat(id)) continue;
             if (Odeber(id)) odebrano++;
         }
