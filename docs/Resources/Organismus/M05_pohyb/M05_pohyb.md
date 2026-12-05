@@ -125,7 +125,7 @@ Jan 2026-12-06 schválil DrD 1.6 jako inspiraci (mechaniky a části tabulek sm�
 | **raněné zvíře** na útěku: pod ½ životů má ⅔ rychlosti, pod ⅓ jen ⅓ (zlomky z OCR, **neověřeno**), pod mezí vyřazení 0 | [D1, s. 128] | vzor modifikátoru rychlosti podle zranění z M12 `zdravi` (volitelná závislost), později |
 | rychlost průzkumu podle světla (žádné 20, špatné 100, dobré 200 sáhů za směnu) | [D2, s. 83] | vzor vlivu osvětlení na rychlost pohybu a hledání (M04 `LightLevelModifier`), později |
 
-**Lineární rychlosti [D4, s. 77–78]** (návrh; jednotky Odsouhlaseno 2026-12-06 (Jan, 1:1 s Willage-source, t10u): sáh = 1 m, coul = 1 cm, míle = 1 km). Chůze se počítá v bodech za hodinu, běh v bodech za kolo (kolo = 10 s). Náročnost cesty je 10 bodů chůze na míli, a stejně 10 bodů běhu na 10 sáhů (= 10 m).
+**Lineární rychlosti [D4, s. 77–78]** (návrh; jednotky Odsouhlaseno 2026-12-06 (Jan, 1:1 s Willage-source, t10u): sáh = 1 m, coul = 1 cm (Jan napsal „copul“, coul je náš výklad), míle = 1 km). Chůze se počítá v bodech za hodinu, běh v bodech za kolo (kolo = 10 s). Náročnost cesty je 10 bodů chůze na míli, a stejně 10 bodů běhu na 10 sáhů (= 10 m).
 
 | Způsob | Vzorec (b = bonus pohyblivosti) | Příklad b = 0 na cestě (přepočet) |
 | --- | --- | --- |
