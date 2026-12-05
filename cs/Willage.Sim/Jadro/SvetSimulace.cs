@@ -15,16 +15,19 @@ public sealed class SvetSimulace
 
     public SvetSimulace() : this(new KonfiguraceHodin()) { }
 
-    public SvetSimulace(KonfiguraceHodin konfigurace, MericiCasuTiku? merici = null, ITerenniPovrch? teren = null)
+    public SvetSimulace(KonfiguraceHodin konfigurace, MericiCasuTiku? merici = null, ITerenniPovrch? teren = null,
+        double velikostBunkyM = MrizkaEntit.VychoziVelikostM)
     {
         Hodiny = new Hodiny(konfigurace);
         Merici = merici ?? new MericiCasuTiku();
         Teren = teren ?? new JednoduchyTeren();
+        Mrizka = new MrizkaEntit(velikostBunkyM);
     }
 
     public Hodiny Hodiny { get; }
     public MericiCasuTiku Merici { get; }
     public ITerenniPovrch Teren { get; }
+    public MrizkaEntit Mrizka { get; }
     public RegistrEntit Entity { get; } = new();
     public SberniceUdalosti Udalosti { get; } = new();
     public IReadOnlyList<ISystem> Systemy => _systemy;
