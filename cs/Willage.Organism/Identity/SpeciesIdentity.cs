@@ -13,7 +13,7 @@ public sealed class SpeciesIdentity
 
     /// <summary>Zobrazované jméno druhu (neprázdné).</summary>
     public string Name { get; }
-    /// <summary>Herní štítky druhu (<c>OrganismTags</c>), bez duplicit, v pořadí zadání; každý ve tvaru Id (snake_case). Katalog štítků zatím není, platí jen tvar.</summary>
+    /// <summary>Herní štítky druhu (<c>OrganismTags</c>), bez duplicit, v pořadí zadání; každý ve tvaru Id (snake_case). Katalog štítků zatím není, platí jen tvar. Kolekce je jen ke čtení (nejde přetypovat na <c>string[]</c> a měnit).</summary>
     public IReadOnlyList<string> OrganismTags { get; }
     /// <summary>Nebezpečnost druhu.</summary>
     public DangerLevel Danger { get; }
@@ -48,7 +48,7 @@ public sealed class SpeciesIdentity
         if (trophicLevel is < MinTrophicLevel or > MaxTrophicLevel) throw new ArgumentOutOfRangeException(nameof(trophicLevel), trophicLevel, $"Potravní hladina musí být {MinTrophicLevel}–{MaxTrophicLevel}.");
 
         Name = name;
-        OrganismTags = tags;
+        OrganismTags = Array.AsReadOnly(tags);
         Danger = danger;
         LifespanDays = lifespanDays;
         Rarity = rarity;

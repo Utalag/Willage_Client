@@ -13,7 +13,7 @@ Hotový je modul M01 `identita` (jen schválená pole, Jan 2026-12-06); ostatní
 | `ModuleDescriptor` | deklarace modulu bez stavu (Id, závislosti, hodnoty, kadence); ověřuje se z ní sada už při načtení druhu |
 | `ModuleSet` | ověřená sada modulů v pořadí výpočtu odvozeném ze závislostí; `Find<T>()` / `Get<T>()` podle veřejného rozhraní modulu, `Get(id)`, `OwnerOf(klíč)`, `CanWrite` / `EnsureCanWrite` |
 | `OrganismFacade.Compose(moduly)` | sestaví a ověří sadu; při chybě hned `ComposeException` (`ComposeError`) |
-| `OrganismDefinition` | definice druhu: `SpeciesId`, `SpeciesIdentity`, deklarace modulů. `Load` ověří sadu při načtení druhu (chybějící povinná závislost, cyklus, duplicity, chybějící `identita`); `Compose` složí jedince a hlídá shodu s druhem |
+| `OrganismDefinition` | definice druhu: `SpeciesId`, `SpeciesIdentity`, deklarace modulů. `Load` ověří sadu při načtení druhu (chybějící povinná závislost, cyklus, duplicity, chybějící `identita`); `Compose` složí jedince a hlídá shodu s druhem (Id, obsah deklarace, `IIdentity.Species` je tentýž objekt) |
 | `IIdentity` / `IdentityModule` | M01: `Species`, `Name`, `Sex`, `AgeDays`, `HasTag(tag)` |
 | `SpeciesIdentity` | M01 druh, šestice polí: `Name`, `OrganismTags`, `Danger` (`DangerLevel`), `LifespanDays`, `Rarity` (`SpeciesRarity`), `TrophicLevel` (1–4); neplatná hodnota hodí výjimku při vytvoření; `HasTag` |
 | `Sex` | **pracovní enum**: `Unknown`, `Male`, `Female`, `Hermaphrodite`, `Asexual` |

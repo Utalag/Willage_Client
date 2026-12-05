@@ -3,6 +3,8 @@ namespace Willage.Organism;
 /// <summary>
 /// Deklarace modulu bez jeho stavu: Id, závislosti, vlastněné hodnoty a kadence. Z ní se ověřuje sada modulů
 /// už při načtení druhu (<see cref="OrganismDefinition.Load"/>), kdy ještě žádný jedinec ani instance modulu neexistuje.
+/// Rovnost záznamu (<c>==</c> / <see cref="Equals"/>) porovnává kolekce závislostí a hodnot podle reference, ne podle obsahu;
+/// na <c>==</c> se proto nespoléhej. Srovnání obsahu dělá <see cref="OrganismDefinition.Compose"/>.
 /// </summary>
 public sealed record ModuleDescriptor
 {

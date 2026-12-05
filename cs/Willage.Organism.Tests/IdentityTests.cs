@@ -108,11 +108,16 @@ public static class IdentityTests
             && new SpeciesIdentity("x", tags, DangerLevel.High, 0.5, SpeciesRarity.Rare, 4).TrophicLevel == 4, "krajní hladiny 1 a 4 projdou");
         T.Is(default(DangerLevel) == DangerLevel.None && default(SpeciesRarity) == SpeciesRarity.None, "default enumů je None (neplatné)");
 
-        // štítky jsou kopie: změna vstupního pole druh nezmění
+        // štítky jsou kopie jen ke čtení: změna vstupního pole druh nezmění, nelze přetypovat na string[]
         var input = new[] { "dravec" };
         var species = new SpeciesIdentity("x", input, DangerLevel.Low, 1, SpeciesRarity.Common, 2);
         input[0] = "zmena";
         T.Is(species.HasTag("dravec") && !species.HasTag("zmena"), "druh drží kopii štítků");
+        T.Is(species.OrganismTags is not string[], "OrganismTags nelze přetypovat na string[]");
+        T.Is(species.OrganismTags is System.Collections.ObjectModel.ReadOnlyCollection<string>, "OrganismTags je ReadOnlyCollection");
+        T.Is(ThrowsNotSupported(() => ((IList<string>)species.OrganismTags)[0] = "x"), "prvek štítků nelze přepsat");
+        T.Is(ThrowsNotSupported(() => ((IList<string>)species.OrganismTags).Add("x")), "štítek nelze přidat");
+        T.Is(ReferenceCreatures.Hare.OrganismTags is not string[] && ReferenceCreatures.Hare.OrganismTags.Count == 2, "štítky referenčních druhů jsou taky jen ke čtení");
     }
 
     static void ModuleContract()
@@ -146,4 +151,5 @@ public static class IdentityTests
     static bool ThrowsArg(Action action) { try { action(); return false; } catch (ArgumentOutOfRangeException) { return false; } catch (ArgumentNullException) { return false; } catch (ArgumentException) { return true; } }
     static bool ThrowsArgNull(Action action) { try { action(); return false; } catch (ArgumentNullException) { return true; } }
     static bool ThrowsRange(Action action) { try { action(); return false; } catch (ArgumentOutOfRangeException) { return true; } }
+    static bool ThrowsNotSupported(Action action) { try { action(); return false; } catch (NotSupportedException) { return true; } }
 }

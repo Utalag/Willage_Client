@@ -57,12 +57,13 @@ public static class DefinitionTests
 
         T.Section("OrganismDefinition.Compose: jedinec podle druhu");
         {
-            var wolf = OrganismDefinition.Load("vlk_obecny", ReferenceCreatures.Wolf, new[] { IdentityModule.Descriptor, D("potreby", required: new[] { "identita" }) });
-            var facade = wolf.Compose(new IOrganismModule[] { new NeedsTest(), ReferenceCreatures.Wolf1() });
-            T.Is(facade.Has("identita") && facade.Has("potreby") && facade.Get<IIdentity>().Species == ReferenceCreatures.Wolf, "jedinec složený podle druhu");
+            var potreby = D("potreby", required: new[] { "identita" }, owned: new[] { "hlad" });
+            var wolf = OrganismDefinition.Load("vlk_obecny", ReferenceCreatures.Wolf, new[] { IdentityModule.Descriptor, potreby });
+            var facade = wolf.Compose(new IOrganismModule[] { Potreby(new[] { "identita" }, new[] { "hlad" }), ReferenceCreatures.Wolf1() });
+            T.Is(facade.Has("identita") && facade.Has("potreby") && ReferenceEquals(facade.Get<IIdentity>().Species, ReferenceCreatures.Wolf), "jedinec složený podle druhu");
             T.Throws(() => wolf.Compose(new IOrganismModule[] { ReferenceCreatures.Wolf1() }), ComposeError.InvalidModule, "jedinci chybí modul z definice druhu");
-            T.Throws(() => wolf.Compose(new IOrganismModule[] { new NeedsTest(), ReferenceCreatures.Wolf1(), new PerceptionTest() }), ComposeError.InvalidModule, "jedinec má modul navíc");
-            T.Throws(() => wolf.Compose(new IOrganismModule[] { new NeedsTest() }), ComposeError.MissingIdentity, "jedinec bez identity selže i při Compose z druhu");
+            T.Throws(() => wolf.Compose(new IOrganismModule[] { Potreby(new[] { "identita" }, new[] { "hlad" }), ReferenceCreatures.Wolf1(), new PerceptionTest() }), ComposeError.InvalidModule, "jedinec má modul navíc");
+            T.Throws(() => wolf.Compose(new IOrganismModule[] { Potreby(new[] { "identita" }, new[] { "hlad" }) }), ComposeError.MissingIdentity, "jedinec bez identity selže i při Compose z druhu");
             var e = T.Throws(() => wolf.Compose(new IOrganismModule[] { ReferenceCreatures.Wolf1() }), ComposeError.InvalidModule, "hlášení nesouladu");
             T.Is(e != null && e.Message.Contains("potreby") && e.Message.Contains("vlk_obecny"), "hlášení jmenuje druh a chybějící modul: " + e?.Message);
         }
@@ -71,7 +72,40 @@ public static class DefinitionTests
             var facade = slime.Compose(new IOrganismModule[] { new IdentityModule(ReferenceCreatures.Goblin, "sliz", Sex.Asexual, 3) });
             T.Is(facade.Get<IIdentity>().Sex == Sex.Asexual, "sliz bez pohlaví složený z druhu jen s identitou");
         }
+
+        T.Section("OrganismDefinition.Compose: IIdentity.Species musí být tentýž objekt jako definice");
+        {
+            var wolf = OrganismDefinition.Load("vlk_obecny", ReferenceCreatures.Wolf, ReferenceCreatures.OnlyIdentity());
+            T.Is(ReferenceEquals(wolf.Compose(new IOrganismModule[] { ReferenceCreatures.Wolf1() }).Get<IIdentity>().Species, wolf.Identity), "vlk složený ze svého druhu");
+            var e = T.Throws(() => wolf.Compose(new IOrganismModule[] { ReferenceCreatures.Hind() }), ComposeError.SpeciesMismatch, "laň v definici vlka");
+            T.Is(e?.ModuleId == ModuleIds.Identity && e.Related.Contains("vlk_obecny") && e.Message.Contains("vlk_obecny"), "SpeciesMismatch jmenuje druh: " + e?.Message);
+            var copy = new SpeciesIdentity("vlk obecný", new[] { "dravec", "hrozba" }, DangerLevel.High, 2008, SpeciesRarity.Rare, 3);
+            T.Throws(() => wolf.Compose(new IOrganismModule[] { new IdentityModule(copy, "", Sex.Female, 1460) }),
+                ComposeError.SpeciesMismatch, "stejná pole druhu, ale jiná instance");
+        }
+
+        T.Section("OrganismDefinition.Compose: deklarace instance se musí shodovat s ModuleDescriptor (obsah, ne reference)");
+        {
+            var descriptor = D("potreby", required: new[] { "identita" }, optional: new[] { "vnimani" }, owned: new[] { "hlad", "zizen" });
+            var wolf = OrganismDefinition.Load("vlk_obecny", ReferenceCreatures.Wolf, new[] { IdentityModule.Descriptor, descriptor });
+            // jiné instance polí, jiné pořadí vlastněných hodnot — obsah je stejný
+            var matching = new TestModule("potreby", required: new[] { "identita" }, optional: new[] { "vnimani" }, owned: new[] { "zizen", "hlad" }, cadence: ModuleCadence.Slow());
+            T.Is(wolf.Compose(new IOrganismModule[] { matching, ReferenceCreatures.Wolf1() }).Has("potreby"), "stejný obsah deklarace, jiná reference i pořadí, projde");
+            T.Throws(() => wolf.Compose(new IOrganismModule[] { new TestModule("potreby", required: Array.Empty<string>(), optional: new[] { "vnimani" }, owned: new[] { "hlad", "zizen" }, cadence: ModuleCadence.Slow()), ReferenceCreatures.Wolf1() }),
+                ComposeError.ModuleMismatch, "jiné povinné závislosti");
+            T.Throws(() => wolf.Compose(new IOrganismModule[] { new TestModule("potreby", required: new[] { "identita" }, optional: Array.Empty<string>(), owned: new[] { "hlad", "zizen" }, cadence: ModuleCadence.Slow()), ReferenceCreatures.Wolf1() }),
+                ComposeError.ModuleMismatch, "chybějící volitelná závislost v instanci");
+            T.Throws(() => wolf.Compose(new IOrganismModule[] { new TestModule("potreby", required: new[] { "identita" }, optional: new[] { "vnimani" }, owned: new[] { "hlad" }, cadence: ModuleCadence.Slow()), ReferenceCreatures.Wolf1() }),
+                ComposeError.ModuleMismatch, "jiné vlastněné hodnoty");
+            var e = T.Throws(() => wolf.Compose(new IOrganismModule[] { new TestModule("potreby", required: new[] { "identita" }, optional: new[] { "vnimani" }, owned: new[] { "hlad", "zizen" }, cadence: ModuleCadence.EverySeconds(1)), ReferenceCreatures.Wolf1() }),
+                ComposeError.ModuleMismatch, "jiná kadence");
+            T.Is(e?.ModuleId == "potreby" && e.Message.Contains("vlk_obecny"), "ModuleMismatch jmenuje modul a druh: " + e?.Message);
+        }
     }
+
+    /// <summary>Zkušební <c>potreby</c> s kadencí <see cref="ModuleCadence.Slow"/>, aby seděla na deklaraci z <see cref="D"/>.</summary>
+    static TestModule Potreby(string[] required, string[] owned)
+        => new("potreby", required: required, owned: owned, cadence: ModuleCadence.Slow());
 
     static bool ThrowsArgNull(Action action) { try { action(); return false; } catch (ArgumentNullException) { return true; } }
 }

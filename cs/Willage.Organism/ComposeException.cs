@@ -17,6 +17,10 @@ public enum ComposeError
     DependencyCycle,
     /// <summary>Entita nemá povinný modul <c>identita</c> (M01 je povinný pro každou entitu).</summary>
     MissingIdentity,
+    /// <summary>Identita jedince odkazuje na jiný objekt druhu, než který patří definici (<c>IIdentity.Species</c> musí být tentýž objekt jako <c>OrganismDefinition.Identity</c>).</summary>
+    SpeciesMismatch,
+    /// <summary>Deklarace instance modulu (závislosti, vlastněné hodnoty, kadence) se neshoduje s <see cref="ModuleDescriptor"/> v definici druhu.</summary>
+    ModuleMismatch,
 }
 
 /// <summary>Chyba skládání entity z modulů; vzniká hned při <see cref="OrganismFacade.Compose"/> (tj. při načtení druhu), ne za běhu.</summary>

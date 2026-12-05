@@ -37,16 +37,17 @@ public sealed class OrganismDefinition
     }
 
     /// <summary>
-    /// Sestaví entitu z instancí modulů. Moduly musí odpovídat deklaracím druhu (stejná Id, žádný navíc ani chybějící)
+    /// Sestaví entitu z instancí modulů. Moduly musí odpovídat deklaracím druhu (stejná Id, žádný navíc ani chybějící;
+    /// povinné a volitelné závislosti, vlastněné hodnoty a kadence se shodují obsahem, ne referencí)
     /// a projdou stejným ověřením jako <see cref="OrganismFacade.Compose"/>.
+    /// <see cref="IIdentity.Species"/> musí být tentýž objekt jako <see cref="Identity"/> (<see cref="object.ReferenceEquals"/>).
     /// </summary>
     /// <param name="modules">Instance modulů jedince.</param>
-    /// <exception cref="ComposeException">Moduly neodpovídají definici druhu, nebo je sada neplatná.</exception>
+    /// <exception cref="ComposeException">Moduly neodpovídají definici druhu, identita patří jinému druhu, nebo je sada neplatná.</exception>
     public OrganismFacade Compose(IEnumerable<IOrganismModule> modules)
     {
         ArgumentNullException.ThrowIfNull(modules);
-        var list = modules.ToList();
-        var facade = OrganismFacade.Compose(list);
+        var facade = OrganismFacade.Compose(modules);
         var expected = Modules.Select(m => m.Id).ToHashSet(StringComparer.Ordinal);
         var actual = facade.Modules.Select(m => m.Id).ToHashSet(StringComparer.Ordinal);
         var missing = expected.Except(actual).OrderBy(x => x, StringComparer.Ordinal).ToList();
@@ -55,6 +56,30 @@ public sealed class OrganismDefinition
             throw new ComposeException(ComposeError.InvalidModule,
                 $"Moduly jedince neodpovídají druhu „{SpeciesId}“ (chybí: {string.Join(", ", missing)}; navíc: {string.Join(", ", extra)}).",
                 SpeciesId, missing.Concat(extra).ToList());
+
+        var descriptors = Modules.ToDictionary(m => m.Id, StringComparer.Ordinal);
+        foreach (var module in facade.Modules)
+        {
+            var declared = descriptors[module.Id];
+            var fromModule = ModuleDescriptor.From(module);
+            if (fromModule.Cadence != declared.Cadence
+                || !SameItems(fromModule.RequiredDependencies, declared.RequiredDependencies)
+                || !SameItems(fromModule.OptionalDependencies, declared.OptionalDependencies)
+                || !SameItems(fromModule.OwnedValues, declared.OwnedValues))
+                throw new ComposeException(ComposeError.ModuleMismatch,
+                    $"Modul „{module.Id}“ neodpovídá deklaraci druhu „{SpeciesId}“.",
+                    module.Id);
+        }
+
+        if (!ReferenceEquals(facade.Get<IIdentity>().Species, Identity))
+            throw new ComposeException(ComposeError.SpeciesMismatch,
+                $"Identita jedince nepatří k druhu „{SpeciesId}“ (IIdentity.Species musí být tentýž objekt jako definice).",
+                ModuleIds.Identity, new[] { SpeciesId });
         return facade;
     }
+
+    /// <summary>Porovná kolekce Id podle obsahu (pořadí nehraje roli, násobnost ano).</summary>
+    static bool SameItems(IReadOnlyCollection<string> a, IReadOnlyCollection<string> b)
+        => a.Count == b.Count
+        && a.OrderBy(x => x, StringComparer.Ordinal).SequenceEqual(b.OrderBy(x => x, StringComparer.Ordinal), StringComparer.Ordinal);
 }
