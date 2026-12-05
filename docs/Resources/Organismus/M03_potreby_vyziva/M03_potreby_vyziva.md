@@ -142,6 +142,61 @@ Zatím prázdný slot (vzorec dědičnosti je odložen). **Návrh, čeká na pot
 
 Příjem jídla a vody (**návrh, čeká na potvrzení**): operace `Eat(food, massKg)` a `Drink(volumeMl)`. Energie sousta = hmotnost × `EnergieKJ_100g` / 100; `vyziva` ji převede na body hladu podle `DailyEnergyNeedKJ` a zavolá `potreby.SatisfyNeed`. Jedovatost a efekty jídla (`Jed*`, `Efekty`) v první verzi nepoužívá (otevřená otázka 2); patří ke zdraví (M12) a Resources.
 
+## Tabulka dat pěti referenčních tvorů
+
+Plán tabulek pro referenční tvory z M01 a M02 (laň `Female`, zajíc `Male`, vlk `Female`, vesničan Tomáš `Male`, skřet Grak `Male`; id druhů `jelen_evropsky`, `zajic_polni`, `vlk_obecny`, `clovek`, `skret`). Stav: **kostra**. Hodnoty jsou jen tam, kde existuje zdroj nebo existující herní hodnota; jinak stojí „**chybí**“ a doplňuje se (kdo, viz „Co chybí a kdo to dodá“). **Nevymýšlejí se** reálná čísla. U skřeta (fantasy tvor) reálná data neexistují; jeho hodnoty mohou být jen herní návrh.
+
+### Jak číst tabulky
+
+- **Zdroj (reálný):** tvrzení z `Zivocichove/…/_PARAMETRY.md` v repu s odkazem na `ZDROJE.md` ([R31], [R32], [R54] = čísla v [ZDROJE.md](../../ZDROJE.md), jiné číslování než v M02). Nové reálné hodnoty (energie, voda, spánek) dodá Willage-source se zdrojem.
+- **Herní hodnota:** hodnota pro hru. Dodává ji Jan; grafické a měřítkové podklady Game Art Director. Dokud ji nikdo neodsouhlasil, je to „návrh, čeká na potvrzení“.
+- **Stav jádra simulace:** provizorní hodnota ze simulace (větev `sim-zver`, `cs/Willage.Sim/Data/profily/*.json` a testovací scény; viz [Principy ze simulace](../Principy_ze_simulace.md)). Podle `PROP_SIM_NPC` je **provizorní a čeká na Jana**, není to rozhodnutí ani biologický fakt.
+- „**chybí**“ = v podkladech hodnota není a nevymýšlí se.
+
+### Druh stravy, aktivní potřeby a denní rytmus
+
+| Pole | laň (`jelen_evropsky`) | zajíc (`zajic_polni`) | vlk (`vlk_obecny`) | člověk (vesničan) | skřet (`skret`) |
+| --- | --- | --- | --- | --- | --- |
+| `DietType` | `Herbivore`: tráva, byliny, listy, výhonky, v zimě kůra [R31] | `Herbivore`: tráva, byliny, mladé obilí, v zimě kůra a větvičky [R54] | `Carnivore`: specialista na kopytníky, příležitostně jiná kořist [R32] | `Omnivore` (**návrh**; v `Zivocichove` ani Resources hodnota pro člověka není, ověří Willage-source) | `Omnivore` (**návrh, bez zdroje**, herní) |
+| fyzické potřeby (`Hunger`, `Thirst`, `FatiguePoints`) | ano (všichni, t1287u / t1319u) | ano | ano | ano | ano |
+| `Safety` | ano (zvěř zatím `Bezpeci`, t1287u) | ano | ano | ano (**návrh**; zvěř má t1287u, člověk není jmenován) | ano (**návrh**) |
+| `SocialContact` | ano: laně ve skupinách [R31], stádo (t1287u: stádové) | ne: typicky samotář [R54] | ano: smečka okolo 5 zvířat [R32] (t1287u: vlk) | **návrh** (u lidí rozhovor, t1287u neurčuje) | **návrh, bez zdroje** |
+| další mentální potřeby | v první verzi ne | v první verzi ne | v první verzi ne | v první verzi ne (kandidáti viz Mentální potřeby) | v první verzi ne |
+| aktivita podle Resources (pro bdění v noci, M07 `rozvrh`) | spíš soumrak a noc [R31] | soumrak a noc, ve dne v loži [R54] | spíš soumrak a noc [Resources, `VlkObecny`] | denní (**návrh**, vesničan v simulaci jí a spí podle denní doby) | **chybí** |
+
+Denní a noční aktivita je důležitá pro pravidlo „bdění v noci přidává únavu“ (t1292u): u nočních druhů by se nesmělo uplatnit stejně (otevřená otázka 6).
+
+### Čísla sazeb a zásobníků
+
+| Pole (pracovní id) | laň | zajíc | vlk | člověk | skřet |
+| --- | --- | --- | --- | --- | --- |
+| hmotnost jedince pro orientaci (M02, testovací hodnota, **návrh**) | 120 kg | 4,0 kg | 30 kg | 81 kg | 70 kg (bez zdroje) |
+| vytrvalost = Odolnost (`Toughness`, M02) | **chybí** (rozsah atributů zvířat nerozhodnut, M02 bod 2) | **chybí** | **chybí** | **chybí** | **chybí** |
+| `BaseHungerRate`, `ActivityHungerRate` | **chybí** | **chybí** | **chybí** | **chybí** | **chybí** |
+| `BaseThirstRate`, `ActivityThirstRate` | **chybí** | **chybí** | **chybí** | **chybí** | **chybí** |
+| `FatigueRates`, `RestRecoveryRate`, `SleepRecoveryRate` | **chybí** | **chybí** | **chybí** | **chybí** | **chybí** |
+| `SprintStaminaMax`, `SprintRecoveryRate` | **chybí** | **chybí** | **chybí** | **chybí** | **chybí** |
+| `DailyEnergyNeedKJ` (reálný údaj + herní hodnota) | **chybí** (Willage-source) | **chybí** (Willage-source) | **chybí** (Willage-source) | **chybí** (Willage-source) | herní návrh, bez zdroje |
+| `DailyWaterNeedMl` (reálný údaj + herní hodnota) | **chybí** (Willage-source) | **chybí** (Willage-source) | **chybí** (Willage-source) | **chybí** (Willage-source) | herní návrh, bez zdroje |
+| `StomachCapacityKJ` (až se zavede zásobník) | **chybí**, odloženo | **chybí**, odloženo | **chybí**, odloženo | **chybí**, odloženo | **chybí**, odloženo |
+| `SafetyGrowthRate`, `SafetyDecayRate`, `SocialContactGrowthRate` | **chybí** | **chybí** | **chybí** | **chybí** | **chybí** |
+
+Poznámka k sloupci „hmotnost“: čísla jsou z M02 (testovací hodnoty Willage-source, návrh) jen pro orientaci. Sazby z hmotnosti se podle t1287u počítají „později“; do té doby jsou hodnoty ruční, podle druhu.
+
+### Existující herní hodnoty z jádra simulace (provizorní)
+
+Pokud se hodnoty nemají psát nanovo, tady je, co v jádře už běží (zdroj: větev `sim-zver`, `PROP_SIM_NPC`, `Data/profily/*.json`). Všechny jsou **provizorní** a podle `PROP_SIM_NPC` čekají na Jana; části „obnova“ patří spíš do M06 `cinnosti` (provedení činnosti) než do M03 a uvádíme je jen kvůli souladu se sazbami.
+
+| Údaj | laň | zajíc | vlk | vesničan |
+| --- | --- | --- | --- | --- |
+| růst potřeb za herní hodinu (hlad / žízeň / únava) | společné pro všechny druhy ve scéně, **ne podle druhu**: testovací scéna zvěře 5 / 7 / 4 (celý den) nebo 2 / 3 / 2; scéna vesničanů 5 / 7 / 4; jiné testy používají jiná čísla (např. 18 / 24 / 14), nejde tedy o sazbu druhu | totéž | totéž | totéž |
+| obnova hladu při jídle za herní hodinu (`jist`) | 120 | 120 | lov (`lovit`): jednorázová 60, dávka 8 | 240 |
+| obnova žízně při pití za herní hodinu (`pit`) | 360 | 360 | 360 | 360 |
+| obnova únavy při spánku za herní hodinu (`spat`) | 12 | 12 | 12 | 12 |
+| škála | 0–100, vyšší = naléhavější | totéž | totéž | totéž |
+
+Stres je v simulaci čtvrtá potřeba (u zvěře včetně strachu); v cílovém modelu ho vlastní M10 (t1319u), takže se při přepisu simulace přesune a `Bezpeci` převezme jeho roli pro zvěř (otevřená otázka 9). Únava je v simulaci uložená 0–100; cílový model ukládá body (t1306u).
+
 ## Podrobný model (přesunuto z Organismu.md)
 
 Původní řádky `Organismus.md` @ `faaac03`: 227–230, 237, 293–296, 301–303, 313, 453–456, 459–462, 468, 501–502, 510, 515–761, 763–799, 801, 1123–1148, 1402–1413, 1486–1506, 1525–1532, 1549–1554, 1558, 1910–2165, 2474–2544. Vlastnictví polí (`Owner`: Species / Genetics / Instance) je v tabulkách u každého pole.
