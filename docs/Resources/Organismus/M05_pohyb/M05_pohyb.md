@@ -113,6 +113,154 @@ Jan 2026-12-06 schválil DrD 1.6 jako inspiraci (mechaniky a části tabulek sm�
 
 Žádné číslo z této tabulky nepřebírám jako hodnotu pro Willage; jsou to vzory tvaru (co se s čím skládá). Reálná data rychlostí zvířat a lidí chybí a doplní je Willage-source.
 
+## Tabulka dat pěti referenčních tvorů
+
+Plán tabulky pro referenční tvory z M01 až M03 (laň `Female`, zajíc `Male`, vlk `Female`, vesničan Tomáš `Male`, skřet Grak `Male`; id druhů `jelen_evropsky`, `zajic_polni`, `vlk_obecny`, `clovek`, `skret`). Stav: **kostra**. Hodnoty jsou jen tam, kde existuje zdroj nebo existující herní hodnota; jinak stojí „**chybí**“ (kdo ji dodá, viz „Co chybí a kdo to dodá“). **Reálná čísla se nevymýšlejí.**
+
+Jak číst: **Stav jádra simulace** je provizorní hodnota ze simulace (`cs/Willage.Sim/Data/profily/*.json`, větev `sim-zver`); podle PROP_SIM_ZVER je **provizorní a čeká na Jana**, není to rozhodnutí ani biologický fakt. **Game Art Director** = podklad ze 2026-12-06 (návrh, čeká na potvrzení). „**chybí**“ = v podkladech hodnota není. Reálné rychlosti zvířat a lidí jsou **mezera pro Willage-source**; v repu žádné nejsou.
+
+| Pole | laň | zajíc | vlk | vesničan | skřet |
+| --- | --- | --- | --- | --- | --- |
+| `MovementGroup` (**návrh**) | zvěř | zvěř | zvěř (DrD: šelma, viz otázka 4) | humanoid | humanoid |
+| chůze, běh, plížení (m/s), stav jádra | 1,0 / 7,0 / 0,6 | 1,2 / 8,0 / 0,6 | 1,4 / 9,0 / 0,6 | 1,4 / 4,2 / 0,8 | chybí (v simulaci není) |
+| sprint, poklus, plazení | chybí (násobiče, Jan) | chybí | chybí | chybí | chybí |
+| reálná rychlost chůze, běhu, maximum, délka sprintu | chybí | chybí | chybí | chybí | netýká se (fantasy tvor) |
+| animace pohybu (Game Art Director) | chůze, útěk | chybí (potvrdit) | chůze, běh | chybí (potvrdit) | chybí (potvrdit) |
+| pohyblivost podle DrD | netýká se (v první verzi není) | totéž | totéž | totéž | totéž |
+| stopa stojícího tvora v buňkách 0,25 m (M02, jen grafika) | 6×2 | 2×1 | 4×2 | 2×2 | 2×2 |
+| stopa **ležícího** tvora v buňkách 0,25 m (Game Art Director) | 5×3 | 2×1 | 4×3 | 7×3 | 5×2 |
+| plavání, šplhání, skok | chybí | chybí | chybí | chybí | chybí |
+
+Poznámky:
+
+- Všechny rychlosti ze simulace jsou **herní návrh** (u laně a zajíce nejsou ve specifikacích druhů žádná čísla rychlostí). Jednotka m za reálnou sekundu je odsouhlasená (t1273u), samotná čísla ne.
+- Stopa v buňkách je **jen grafika**: zabrané buňky nejsou v první verzi vstupem výpočtu (žádná kolize mezi tvory, otevřená otázka 1). Ležící stopa se použije při spánku, omdlení a mrtvole (M03, M14), až se zavede obsazenost; do té doby platí pro grafiku.
+- Stojící stopy jsou z [M02](../M02_telo_atributy/M02_telo_atributy.md) (specifikace Game Art Directora); ležící jsou nový podklad. Zajíc a skřet jsou návrh Game Art Directora.
+
+## Co z M05 odchází a co přichází
+
+Odsouhlaseno (Jan, t1273u): rychlosti v metrech za reálnou sekundu. Odsouhlaseno (Jan, t1306u): stupně únavy omezují způsoby pohybu.
+
+**Co do M05 vstupuje a odkud (návrh, čeká na potvrzení):**
+
+| Vstup | Odkud | Jak (formálně) |
+| --- | --- | --- |
+| druh (rychlosti, skupina, nabízené způsoby) | M01 `identita` | povinná závislost (odsouhlaseno 2026-12-06: `identita` je povinná pro každou entitu) |
+| končetiny, hmotnost, způsoby pohybu těla | M02 `anatomie` | povinná závislost |
+| stupeň únavy a povolené způsoby | M03 `potreby` | volitelná závislost, čtení přes rozhraní (t1306u) |
+| efektivní obratnost a síla (později pohyblivost) | M02 `atributy` | volitelná závislost, jen dotaz |
+| zranění končetin (později) | M12 `zdravi` | volitelná závislost |
+| náklad (později) | M17 `inventar` | volitelná závislost |
+| povrch, výška, průchodnost, později svah a počasí | terén světa (`ITerenniPovrch`) | argument kroku od systému světa, **není závislost modulu** |
+| cíl a způsob pohybu | M06 `cinnosti` / `rozhodovani`, hráčův vstup | operace `MoveToward`, `MoveAway`, `SetMode`, `Stop` |
+| přemístění (zrození, přenos) | systém světa | operace `SetPosition` |
+
+**Co z M05 vychází a kdo to čte (návrh, čeká na potvrzení):**
+
+| Výstup | Kdo čte | Poznámka |
+| --- | --- | --- |
+| poloha a směr těla | systém světa (prostorová mřížka, překrytí smyslů M04), grafika | zrak je výseč a potřebuje směr |
+| aktuální způsob pohybu | systém světa (výpočet efektivních výstupů M04), M06 `cinnosti` (volající hlásí `A` do M03) | M04 na `pohyb` formálně nezávisí |
+| povolené způsoby, efektivní rychlost | M06 `rozhodovani` (jde utéct, doběhnout), M11 `boj` (dosah, útěk) | volitelně |
+| začátek a konec sprintu | M03 `potreby` | operace `UseSprint` |
+
+## Rozhraní
+
+Princip (odsouhlaseno 2026-12-05, Jan, t1303u; viz [Organismus.md](../Organismus.md)): modul má v C# vlastní rozhraní pro definici, genetiku, instanci a výpočet výsledných hodnot. Ostatní systémy s modulem pracují jen přes něj a přes fasádu entity, nikdy přímo s jeho daty.
+
+**Návrh, čeká na potvrzení** (popis bez kódu; jména typů doplní implementace):
+
+- `pohyb` nabízí: polohu a směr, aktuální způsob, povolené způsoby, efektivní rychlost pro způsob, dotaz „lze stát v tomto bodě“ (průchodnost pro druh), stav „jde / stojí“.
+- `pohyb` přijímá operace: `SetMode(mode)`, `MoveToward(target)`, `MoveAway(from)` (útěk), `Stop()`, `SetPosition(x, z)` (jen systém světa). Změnu uložených hodnot smí provést jen tento modul (stejný princip jako t1319u u M03).
+- Krok po terénu dělá modul sám každý tik; terén dostane jako argument od systému světa (modul sám světu nesahá).
+
+Operace jsou jen pracovní jména. Jména typů a přesné podpisy doplní implementace (větev `organismus-m05-<id>`).
+
+## Závislosti a časování
+
+**Návrh, čeká na potvrzení** (zdroj: pracovní návrh závislostí po Id Willage-ideas, `organismus-build/zavislosti_navrh.md`, mimo repo; pravidla závislostí jsou odsouhlasená 2026-12-05 a 2026-12-06, samotný graf po Id Jan neschválil):
+
+| Modul | Povinné | Volitelné | Poznámka |
+| --- | --- | --- | --- |
+| `pohyb` | `identita` (platí pro každou entitu), `anatomie` | `potreby`, `atributy`, `zdravi`, `inventar` | `potreby`: stupeň únavy a povolené způsoby (t1306u), operace `UseSprint`. `atributy`, `zdravi`, `inventar`: modifikátory rychlosti později. `vnimani` **není** závislost (M04 čte způsob pohybu přes systém světa). |
+
+Kdo na M05 závisí (návrh): volitelně `cinnosti` (přesun, útěk, lov), `rozhodovani` (zda jde utéct nebo doběhnout) a `boj` (dosah, útěk).
+
+Pravidla (odsouhlaseno 2026-12-06, Jan, rozhodnutí předané Willage-managerem ve skupině Willage): povinné závislosti se kontrolují při **načtení druhu**; cyklus přes volitelnou závislost je chyba. Hrany `pohyb` → `potreby`, `pohyb` → `zdravi` a `pohyb` → `inventar` jdou jen jedním směrem: `potreby` na `pohyb` nezávisí (aktivita `A` jde operací od volajícího), `zdravi` na `pohyb` nezávisí a `inventar` také ne (nosnost čte `pohyb` opačným směrem než závislost). Řetěz `vnimani` → `pohyb` → `potreby` → `emoce_nalada` → `vnimani` proto není cyklus: `vnimani` na `pohyb` formálně nezávisí.
+
+Kadence podle `ModuleCadence` (úrovně odsouhlasené 2026-12-05, Jan, t1321u; pomalá úroveň `Slow` ≈ 10 herních minut = 100 tiků odsouhlasena 2026-12-06):
+
+- `pohyb`: **návrh, čeká na potvrzení:** `CadenceKind.EveryTick` (krok je v metrech za reálnou sekundu, každý tik 0,1 s); změna cíle a způsobu jde jako událost. Podle zavislosti_navrh je pohyb v úrovni „každý tik“.
+
+Časová škála (odsouhlaseno, [TODODodo.md](../TODODodo.md)): 1 herní den = 24 reálných minut, `TimeScale = 60`; při tiku 10 Hz je herní minuta 10 tiků. Pohyb běží v **reálné** sekundě (t1273u), potřeby a činnosti v herním čase (podle `HerniKrok`).
+
+## Odsouhlasená rozhodnutí
+
+Odsouhlaseno (Jan, t1273u; `PROP_SIM_PROSTOR`): rychlosti jsou v metrech za **reálnou** sekundu, ne za herní sekundu; důvod: den je zrychlen 60× a zvíře by při rychlosti v herním čase přeběhlo scénu za pár sekund.
+
+Odsouhlaseno 2026-12-05 (Jan, t1306u; [M03](../M03_potreby_vyziva/M03_potreby_vyziva.md)): stupně únavy omezují způsoby pohybu (unavená nesmí sprintovat, vyčerpaná nesmí běžet ani sprintovat, úplně vyčerpaná jen plazení, vysílená omdlévá). Odsouhlaseno 2026-12-05 (Jan, t1292u): výdrž při sprintu je samostatný krátký zásobník v M03.
+
+Odsouhlaseno 2026-12-05 (Jan, t1316u, t1321u): modul má vlastní rozhraní, závislosti povinné / volitelné, vlastní kadenci. Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem): povinné závislosti se kontrolují při načtení druhu, cyklus přes volitelnou závislost je chyba, `identita` je povinná pro každou entitu.
+
+Z `TODODodo.md` (odškrtnuté položky):
+
+- [x] `MovementConfig` + `CombatSnapshot` + `VitalityLevel` 1:1 (ze Spolecne Tvor) — pole navržena
+- [x] `WorldQuery` + `Action` na `BehaviorState`; `MovementConfig` druhu zůstává
+
+Z `Principy_ze_simulace.md` (ověřeno v simulaci, schváleno):
+
+- **Pohyb v metrech za reálnou sekundu** (chůze, běh, plížení v profilu druhu). **Ověřeno v simulaci (větve `sim-prostor`, `sim-cinnosti`).**
+
+## Otevřené otázky
+
+Podrobné znění, varianty a doporučení: `organismus-build/m04_m05_otevrene_body.md` (pracovní soubor Willage-ideas; body M05-1 až M05-4). Žádná z otázek není rozhodnutá; všechna doporučení jsou **návrh, čeká na potvrzení**.
+
+- [ ] 1. Rozsah první verze a vlastnictví: poloha a směr v `pohyb`, odpadnutí `Endurance` a `Mobility`, bez kolizí mezi tvory a bez hledání trasy
+- [ ] 2. Rychlosti: reálné, nebo herně laděné; způsoby pohybu včetně sprintu, poklusu a plazení; vzorec z atributů, nebo ruční hodnoty
+- [ ] 3. Modifikátory rychlosti (povrch, svah, počasí, náklad, zranění): co do první verze a co až později
+- [ ] 4. Dostižení kořisti a výdrž při honičce: náhoda, nebo fyzika rychlostí a sprintového zásobníku; skupiny pohybu (zvěř, šelma)
+
+**Vyřešeno pracovním řešením (návrh, čeká na potvrzení, bez samostatné otázky):** logické způsoby pohybu s mapováním na dostupné animace (poklus a plazení bez vlastní animace); kdo hlásí aktivitu `A` do M03 (volající, který nastavuje způsob); `UseSprint` volá `pohyb`; kadence `EveryTick`; cíl a způsob se nastavují při změně a krok dělá modul; stopa těla je jen grafika.
+
+## Co chybí a kdo to dodá
+
+**Willage-source** (reálná data se zdroji, jen jako reference, nic se nevymýšlí):
+
+- rychlosti chůze, klusu a běhu a nejvyšší rychlost (m/s) a jak dlouho ji tvor udrží pro jelena evropského (laň), zajíce polního, vlka obecného a člověka; u člověka co nejblíže preindustriálnímu vesničanovi;
+- plavání, skákání a šplhání těchto druhů (zda přeplavou vodu, jak vysoko skočí): kvůli průchodnosti;
+- rychlost na povrchu (hluboký sníh, bahno, svah, vysoká tráva), pokud existuje zdroj; jinak zůstává „chybí“;
+- jak se rychlost mění s únavou a nákladem u člověka (reference, ne herní číslo).
+
+**Game Art Director** (herní měřítko a grafika):
+
+- sada pohybových animací pro zajíce, vesničana a skřeta (chůze, běh) a potvrdit, že laň má „chůze a útěk“ a vlk „chůze a běh“ pro všechny logické způsoby z tabulky výše;
+- zda plížení (loveckou mechaniku) dostane vlastní animaci, nebo zůstane zpomalená chůze;
+- počet směrů pohledu sprite (4, 8, 16): kvůli `Heading` a výseči zraku (M04);
+- zda ležící stopy platí i pro omdlení a mrtvolu a zda mají vliv jen na grafiku.
+
+**Jan** (herní čísla, ne zdroje): rychlosti způsobů pohybu a násobiče sprintu, poklusu a plazení (otevřená otázka 2); co se bere z reálných hodnot a co se ladí podle scény; pravidlo dostižení kořisti (otevřená otázka 4).
+
+## Chybějící parametry (historické, mimo první verzi)
+
+**Návrh, čeká na potvrzení.** Parametry, které skutečný organismus potřebuje a které nejsou ani v Organismu, ani ve `Spolecne` (inspirace: biologie, etologie, DrD, RimWorld, Dwarf Fortress, Crusader Kings; názvy pracovní).
+
+- `SprintStaminaPool` a `RecoveryRate` (anaerobní výdrž pro sprint) — nový; zvěř má krátký sprint a pak vyčerpání. **V cílovém modelu je zásobník v M03 (`SprintStamina`, t1292u)**, tady zůstává jen jako historická poznámka.
+- `MaxSpeedBySurface` (voda, sníh, bahno, svah) — nový; průchodnost je binární, pohyb má záležet na povrchu (otevřená otázka 3).
+- `TurnRate` / `Agility` — nový; zatáčení a uhýbání při honičce.
+- `ClimbAbility`, `SwimAbility`, `JumpAbility` — nový; skupina pohybu je jediný štítek.
+- `EnergyCostPerMeter` (cena pohybu podle hmotnosti a rychlosti) — nový; napojení pohybu na únavu a hlad (v cíli řeší `A` a sazby v M03).
+- `MigrationRange` / `HomeRange` — nový; dosah procházky a sezónní přesun, teritorium je jinde nepopsané.
+
+## Zdroje
+
+Číslování `[D1]` až `[D3]` platí jen v tomto dokumentu. Jsou to Dračí doupě 1.6 (inspirace, bez doslovného textu; tištěné stránky). Jan 2026-12-06 schválil jako inspiraci, ne jako rozhodnutí.
+
+- [D1] Dračí doupě 1.6, Pravidla pro pokročilé, Příručka Pána jeskyně (PPJ-P), ALTAR 2006 (s. 123 tabulka povrchů a terénu a ostatních vlivů, s. 128 rychlost raněného zvířete). Podklady Willage-source: `pravidla-inspirace/skupiny/06-pohyb-naklad-cestovani.md`, `14-zvirata-lov-ochocovani-chov.md`.
+- [D2] Dračí doupě 1.6, Pravidla pro začátečníky, Průvodce hrou (PH), ALTAR 2006 (s. 83 nosnost, naložení, pohyblivost, rychlost průzkumu; s. 84 útěk a pronásledování).
+- [D3] Dračí doupě 1.6, Pravidla pro začátečníky, Příručka Pána jeskyně (PPJ-Z), ALTAR 2006 (s. 132 pohybové skupiny nestvůr). Podklady: `13-bestiar-nestvury.md`.
+
+Hodnoty rozsahu z OCR u zlomků (naložení, raněné zvíře) a násobitelů terénu a vlivů jsou v podkladech označeny jako neověřené. Herní hodnoty a provizorní testovací čísla pocházejí z jádra simulace (větev `sim-zver`, `docs/Resources/Simulace/PROP_SIM_ZVER.md`, `PROP_SIM_PROSTOR.md`, `cs/Willage.Sim/Data/profily/*.json`, `cs/Willage.Sim/Cinnosti/KrokPoTerenu.cs`, `Prostor/PolohaKomponenta.cs`). Podklad Game Art Directora (stopy ležících tvorů, sada animací) je z 2026-12-06 (návrh, čeká na potvrzení). Reálné rychlosti zatím v tabulkách nejsou; doplní je Willage-source se zdrojem.
+
 ## Podrobný model (přesunuto z Organismu.md)
 
 Původní řádky `Organismus.md` @ `faaac03`: 293–296, 307, 332–340, 501–502, 507, 1549–1554, 1577. Vlastnictví polí (`Owner`: Species / Genetics / Instance) je v tabulkách u každého pole.
