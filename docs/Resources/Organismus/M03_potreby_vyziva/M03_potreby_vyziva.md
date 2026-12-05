@@ -197,6 +197,73 @@ Pokud se hodnoty nemají psát nanovo, tady je, co v jádře už běží (zdroj:
 
 Stres je v simulaci čtvrtá potřeba (u zvěře včetně strachu); v cílovém modelu ho vlastní M10 (t1319u), takže se při přepisu simulace přesune a `Bezpeci` převezme jeho roli pro zvěř (otevřená otázka 9). Únava je v simulaci uložená 0–100; cílový model ukládá body (t1306u).
 
+## Co z M03 odchází a co přichází
+
+Odsouhlaseno (Jan, t1319u, t1298u, t1287u): stres vlastní M10, bolest je součást `zdravi` (M12), preference jídla (`FoodPreferences`) jsou M07.
+
+**Co do M03 vstupuje a odkud (návrh, čeká na potvrzení):**
+
+| Vstup | Odkud | Jak (formálně) |
+| --- | --- | --- |
+| stupeň Odolnosti = vytrvalost (šířka stupně únavy) | M02 `atributy` | povinná závislost, čtení přes rozhraní (t1306u) |
+| druh a štítky (profil sazeb, stádový druh) | M01 `identita` | povinná závislost |
+| hmotnost (sazby „později“) | M02 `anatomie` | volitelná závislost |
+| emoce strach (zvedá `Safety`) | M10 `emoce_nalada` | volitelná závislost (t1319u) |
+| úroveň činnosti `A` (klid / chůze / běh / těžká práce), sprint, noc | M05 `pohyb`, M06 `cinnosti` | **operace** `ReportActivity`, `UseSprint`, bez zpětné závislosti (zlom cyklu; otevřená otázka 6) |
+| uspokojení potřeby (jídlo, pití, spánek, odpočinek) | `vyziva`, M06 `cinnosti` | operace `SatisfyNeed`, `Rest`, `Sleep` |
+| příjem jídla a vody (energie, ml) | data potraviny v `Spolecne` / Resources přes `vyziva` | operace `Eat`, `Drink` |
+| zvýšení únavy z výkonu (těžká práce, zranění později) | M06, M11, M12 | operace `PridejUnavu(body)` (`AddFatigue`; t1319u) |
+
+**Co z M03 vychází a kdo to čte (návrh, čeká na potvrzení):**
+
+| Výstup | Kdo čte | Poznámka |
+| --- | --- | --- |
+| naléhavost a stav potřeb (hlad, žízeň, únava, `Safety`, `SocialContact`) | M06 `rozhodovani` (vzorec priority), M07 `preference` | naléhavost normovaná 0–1 (otevřená otázka 4) |
+| stupeň únavy a omezení pohybu (sprint, běh, poklus, plazení) | M05 `pohyb` | t1306u |
+| zákaz sesílání a mimosmyslových schopností při stupni `Exhausted` | M16 `magie` (odložena), M15 | t1306u |
+| postihy z únavy k atributům | M02 `atributy` (výsledná hodnota), M11 `boj` | dotaz v okamžiku čtení, neukládá se (t1319u); otevřená otázka M02 5 |
+| stav `Collapsed` (omdlení, smrt do 1k6 hodin bez pomoci) | M12 `zdravi` / `uroven_vitalita` | kdo to provede, je otevřená otázka 5 |
+| hlad a žízeň jako vstup nálady | M10 `emoce_nalada` | z předchozího kroku, viz otevřená otázka 9 |
+
+**Přechází jinam (návrh, čeká na potvrzení):**
+
+- Stres: M10 (odsouhlaseno t1319u); štěstí a nálada: M10 (návrh). V simulaci je stres čtvrtá potřeba; při přepisu se přesune.
+- Katalogy sociálních, psychologických a rozšířených potřeb z historického modelu (Společnost, Uznání, Autonomie, Hra, …): zůstávají jako data v `NeedCatalog`, ne v první verzi. Kdo bude sociální potřeby u lidí řídit (M03, M09 nebo M10), je otevřená otázka 10.
+- `FoodPreferences`: M07.
+- `AnatomyPart` a výtěžnost mrtvoly: M02 / M14 / Resources, ne sem (t1320u).
+
+## Rozhraní
+
+Princip (odsouhlaseno 2026-12-05, Jan, t1303u; viz [Organismus.md](../Organismus.md)): modul má v C# vlastní rozhraní pro definici, genetiku, instanci a výpočet výsledných hodnot. Ostatní systémy s modulem pracují jen přes něj a přes fasádu entity, nikdy přímo s jeho daty. Příklad z t1316u: oblast M03 má dvě rozhraní, `IPotreby` a `IVyziva`.
+
+**Návrh, čeká na potvrzení** (popis bez kódu; jména typů doplní implementace):
+
+- `potreby` nabízí: stav a naléhavost potřeb (hlad, žízeň, únava, `Safety`, `SocialContact`), stupeň únavy, postihy z únavy (dotaz, bez uložení), povolené způsoby pohybu podle stupně, sprintový zásobník (dotaz a spotřeba).
+- `potreby` přijímá operace: `SatisfyNeed(need, body)`, `AddFatigue(body)` (`PridejUnavu`), `Rest()`, `Sleep()`, `ReportActivity(level)`, `UseSprint(...)`, `RaiseSafety(body)`. Změnu uložených hodnot smí provést jen tento modul (t1319u).
+- `vyziva` nabízí: druh stravy, dotaz „může to druh jíst“ (`CanEat`), příjem potravy a vody (`Eat`, `Drink`).
+
+Operace jsou jen pracovní jména. Jména typů a přesné podpisy doplní implementace (větev `organismus-m03-<id>`).
+
+## Závislosti a časování
+
+**Návrh, čeká na potvrzení** (zdroj: pracovní návrh závislostí po Id Willage-ideas, `organismus-build/zavislosti_navrh.md`, mimo repo; pravidla závislostí jsou odsouhlasená 2026-12-05 a 2026-12-06, samotný graf po Id Jan neschválil):
+
+| Modul | Povinné | Volitelné | Poznámka |
+| --- | --- | --- | --- |
+| `potreby` | `identita`, `atributy` | `anatomie`, `emoce_nalada`, `socialni_vazby` (jen pro `SocialContact`, otevřená otázka 10) | `atributy`: vytrvalost je stupeň Odolnosti (t1306u). `emoce_nalada`: strach zvedá `Safety` (t1319u). Aktivita `A` a omezení pohybu **nejsou** závislost, jdou operací (otevřená otázka 6). |
+| `vyziva` | `potreby` | `anatomie` | kapacita a hmotnost; `preference` na `vyziva` závislá být nemá, aby nevznikl cyklus s M07 (otevřená otázka 11) |
+
+Kdo na M03 závisí (návrh): `vyziva` a `rozhodovani` vyžadují `potreby`; volitelně na `potreby` závisí `pohyb`, `cinnosti`, `preference`, `zdravi`, `magie`, `ochoceni` a `chov`; volitelně na `vyziva` závisí `cinnosti`, `ochoceni` a `chov`.
+
+Pravidla (odsouhlaseno 2026-12-06, Jan, rozhodnutí předané Willage-managerem ve skupině Willage): povinné závislosti se kontrolují při **načtení druhu**; cyklus přes volitelnou závislost je chyba. Proto `atributy` nesmí mít formální závislost na `potreby` (M02), `emoce_nalada` nesmí volitelně záviset na `potreby` (hlad do nálady přes předchozí krok, otevřená otázka 9) a `pohyb` / `cinnosti` nejsou závislost `potreby` (aktivita jde operací).
+
+Kadence podle `ModuleCadence` (úrovně odsouhlasené 2026-12-05, Jan, t1321u; pomalá úroveň `Slow` ≈ 10 herních minut = 100 tiků odsouhlasena 2026-12-06; čísla jsou pracovní):
+
+- `potreby`: v t1321u stojí „~1 s“ pro potřeby a „~10 herních minut“ pro fyziologii a únavu; `ModuleCadence` je ale jedna na modul. **Návrh, čeká na potvrzení** (otevřená otázka 8): jedna kadence `CadenceKind.Seconds` (1 s), přepočet podle uplynulého herního času (`LastUpdateTick`); operace běží jako událost. Alternativa: `CadenceKind.Slow` a `Safety` zvedat operací.
+- `vyziva`: **návrh, čeká na potvrzení:** `CadenceKind.Event` (příjem). Bez zásobníku trávení nemá periodický výpočet; se zásobníkem přibude `CadenceKind.Slow` pro trávení.
+
+Časová škála (odsouhlaseno, [TODODodo.md](../TODODodo.md)): 1 herní den = 24 reálných minut, `TimeScale = 60`; při tiku 10 Hz je herní minuta 10 tiků a herní hodina 600 tiků. Simulace běží podle uplynulého **herního času**, ne podle FPS.
+
 ## Podrobný model (přesunuto z Organismu.md)
 
 Původní řádky `Organismus.md` @ `faaac03`: 227–230, 237, 293–296, 301–303, 313, 453–456, 459–462, 468, 501–502, 510, 515–761, 763–799, 801, 1123–1148, 1402–1413, 1486–1506, 1525–1532, 1549–1554, 1558, 1910–2165, 2474–2544. Vlastnictví polí (`Owner`: Species / Genetics / Instance) je v tabulkách u každého pole.
