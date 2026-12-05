@@ -396,7 +396,7 @@ Jádro (fáze 1): `identita`, `anatomie`, `atributy`, `uroven_vitalita`, `potreb
 
 Typicky fáze 2 u zvěře: `vnimani`, `vyziva`, `socialni_vazby` (volitelně), `rozvrh` (hrubě = `ActivityPeriod`).
 
-Podle skupiny: `boj` → `CombatSnapshot`; `ochoceni` → `TamingProfile`; `korist` → `LootProfile`; `atributy` mají všechny organismy (odsouhlaseno 2026-12-05, Jan, t1289u), rozsah hodnot u zvířat je otevřený, viz [M02](M02_telo_atributy/M02_telo_atributy.md)); `presvedceni` / `Conviction` default 0.  
+Podle skupiny: `boj` → `CombatSnapshot`; `ochoceni` → `TamingProfile`; `korist` → `LootProfile`; `atributy` mají všechny organismy (odsouhlaseno 2026-12-05, Jan, t1289u), rozsah hodnot u zvířat je otevřený, viz [M02](M02_telo_atributy/M02_telo_atributy.md); `presvedceni` / `Conviction` default 0.  
 `rozvrh` u zvěře = hrubě `ActivityPeriod` (ne denní rozvrh NPC).
 
 #### Číselníky

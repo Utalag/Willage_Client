@@ -19,7 +19,7 @@ Počet atributů (v původním popisu „pět základů“, v tabulce šest) je 
 
 | Pole | Význam | Pracovní id v kódu |
 | --- | --- | --- |
-| velikostní třída | `SizeClass` A0–E (číselník, odsouhlaseno v TODODodo) | `SizeClass` |
+| velikostní třída | `SizeClass` A0–E (číselník, odsouhlaseno v [`TODODodo.md`](../TODODodo.md)) | `SizeClass` |
 | výška | kohoutek u čtyřnožců, výška postavy u humanoidů | `HeightM` |
 | délka těla | bez ocasu, pokud zdroj říká jinak | `LengthM` |
 | hmotnost dospělce | rozsah dospělce | `MassKgMin`, `MassKgMax` |
@@ -109,7 +109,7 @@ Pravidlo dopočtu `SizeClass` z rozměrů **není rozhodnuté a v podkladech nen
 
 | Tvor | Návrh Willage-source (podle výšky) | Z největšího z herních rozměrů | Z největšího z reálných rozměrů |
 | --- | --- | --- | --- |
-| laň | A | A (1,4 m) | B (délka 1,60–2,10 m; horní konec je na hranici B/C) |
+| laň | A | A (1,4 m) | B až C (délka 1,60–2,10 m; horní mez 2,10 m překračuje hranici B do 2 m) |
 | zajíc | A | A (0,5 m) | A (délka 0,48–0,75 m) |
 | vlk | A | A (1,1 m) | A až B (délka 1,05–1,60 m, hranice A/B je 1,5 m) |
 | člověk | B | B (1,75 m) | B (1,77–1,78 m) |
