@@ -28,6 +28,12 @@ Stav oblastí: **1 odsouhlasení polí čeká**. **2–8 kostra.** Spolecne zmap
 - [x] Rozdělit `Organismus.md` na menší soubory a sloučit duplicitní vrstvu Datový model / Katalog parametrů (doplněno Willage-ideas) — **odsouhlaseno: až po odsouhlasení tvaru a jmen** (2026-12-05, Jan)
   Doporučení (návrh): ano, až po odsouhlasení tvaru a jmen; jedna kopie fyziologie a Needs.
 - [x] Přejmenovat `Animal*` → `Organism*` a rozdělit `Organismus.md` na soubory podle modulů (otázka 11) — **odsouhlaseno 2026-12-05 (Jan, t1301u), provedeno 2026-12-05**
+- [x] Závislosti modulů — **odsouhlaseno 2026-12-05 (Jan, t1317u):** každý modul deklaruje povinné a volitelné závislosti; chybí-li povinný, entita se nesestaví (chyba při načtení druhu, ne za běhu); chybí-li volitelný, modul pracuje s menším kontextem. Pořadí výpočtu ze závislostí. Ukládání má každý modul vlastní; chybějící modul ve starém uložení dostane výchozí hodnoty z definice druhu. Uložená entita obsahuje jen seznam svých modulů a jejich data; při načtení se sestaví jen tyto moduly. Viz [Organismus.md](Organismus.md#závislosti-modulů).
+- [x] Úložiště — **odsouhlaseno 2026-12-05 (Jan, t1318u):** zatím JSON a in-memory paměť, později databáze na serveru.
+  **Návrh, čeká na potvrzení:** přístup k úložišti za rozhraním `IEntityStore`.
+- [x] Jeden vlastník hodnoty — **odsouhlaseno 2026-12-05 (Jan, t1319u):** každou hodnotu vlastní právě jeden modul; jen ten ji ukládá a mění; ostatní čtou přes rozhraní nebo vyvolají definovanou operaci (např. `PridejUnavu(body)`). Viz [Organismus.md](Organismus.md#vlastnictví-hodnot).
+- [x] Hranice M14 vůči oblasti Resources — **odsouhlaseno 2026-12-05 (Jan, t1320u):** M14 si nechá stav těla po smrti a potenciál částí; katalog materiálů, postupy a výtěžnost jdou do [Resources](../Resources/README.md).
+
   `Organismus.md` je teď jen rozcestník; každý modul má vlastní soubor v [Moduly/](Moduly/), společné části jsou v [Moduly/Spolecne.md](Moduly/Spolecne.md) (tam je i tabulka přejmenování). [Moduly_navrh.md](Moduly_navrh.md) zůstává jako záznam diskuse.
 - [x] Princip implementace — **odsouhlaseno 2026-12-05 (Jan, t1303u)**
   Každý modul má v C# vlastní rozhraní (definice, genetika, instance a výpočet výsledných hodnot). Ostatní systémy (simulace, boj, UI) pracují s organismem jen přes tato rozhraní a přes fasádu entity, nikdy přímo s daty modulu. Navazuje na `ModuleSet` ve [Spolecne/Moduly](../Spolecne/Moduly_PARAMETRY.md).
@@ -110,10 +116,9 @@ Detail: [M03 — Fyziologie](Moduly/M03_potreby_vyziva.md#fyziologie--čas-hlad-
 
 ## 5. Social
 
-- [ ] Rozdělit `RelationshipType` (typ vazby zvlášť, rivalita / nepřátelství zvlášť)
 - [ ] Friendship a Love: skóre, typ, nebo obojí
 - [x] Kolik vztahových skóre na hranu v první verzi (katalog má 10 os; tenká paměť typicky 2–3) (doplněno Willage-ideas) — odsouhlaseno 2026-12-05 (Jan, t1299u): tři skóre náklonnost, důvěra, strach; postavení ve skupině je samostatná osa
-  Doporučení (návrh): pro první entity 2–3 hodnoty (náklonnost, strach, hněv); ostatní osy nechat v katalogu až později.
+- [x] Rozdělit `RelationshipType` (typ vazby zvlášť, rivalita / nepřátelství zvlášť) — **odsouhlaseno 2026-12-05 (Jan, t1322u):** vztah = typ vazby (více najednou: rodič, potomek, sourozenec, partner, člen smečky/stáda, známý, pán) + hodnocení (tři skóre; postavení ve skupině samostatná osa) + konflikt (žádný, rivalita, nepřátelství, otevřený konflikt), kombinovatelný s jakoukoli vazbou. `Bond` z M19 = hrana v M09 typu „pán“. Viz [M09](Moduly/M09_socialni_vazby.md).
 - [ ] Které osy hierarchie platí u samotáře
 - [ ] Signály komunikace (`CommunicationSignalCatalog`) — prázdné
 - [x] `HerdCohesion` / `GroupDanger` / `SharedAlarm` — objekty v Social (čísla práhů chybí)
@@ -229,11 +234,11 @@ Mimo simulaci zvířete. Hranice pro pozdější NPC.
 
 ## 20. Runtime
 
-- [ ] Scheduler: co se počítá jak často
+- [x] Scheduler: co se počítá jak často — **odsouhlaseno 2026-12-05 (Jan, t1321u):** pevný deterministický tik 10 Hz zůstává; každý modul má vlastní frekvenci (událost / každý tik / ~1 s / ~herní minuta / herní hodina–den). Intervaly jsou pracovní čísla k ladění; pomalé výpočty se rozkládají mezi tiky. Dnešní simulace počítá vše každý tik — to je stav jádra, ne cílový model. Viz [Organismus.md](Organismus.md#časování-modulů).
 - [ ] LOD: detail / zjednodušení / populace
 - [ ] Offline Δt navázat na fyziologický čas
-- [ ] Pevný tik všech entit vs `LastSimulationTime` na instanci — kdy která varianta (doplněno Willage-ideas)
-  Doporučení (návrh): základní běh přepočítá všechny v každém tiku; `LastSimulationTime` až u LOD a offline Δt.
+- [ ] `LastSimulationTime` na instanci u LOD a offline Δt (doplněno Willage-ideas)
+  Doporučení (návrh): `LastSimulationTime` až u LOD a offline Δt. (Cílové časování je t1321u.)
 
 ## Scénáře hotovosti
 
@@ -249,4 +254,4 @@ Mimo simulaci zvířete. Hranice pro pozdější NPC.
 
 ## Mimo tento model
 
-Budovy, obchod, suroviny, rostliny (Pěstování), nářadí, recepty a inventář zůstávají v katalogu / Resources. Sem do datového modelu živočichů se nepřenášejí.
+Budovy, obchod, suroviny, rostliny (Pěstování), nářadí, recepty, inventář a oblast [Resources](../Resources/README.md) (katalog materiálů, postupy, výtěžnost; t1320u) zůstávají mimo datový model organismu. M14 si nechá jen stav těla po smrti a potenciál částí druhu.

@@ -31,6 +31,28 @@ Každý modul má v C# vlastní rozhraní (definice, genetika, instance a výpo�
 
 Čtyři úrovně: **oblast** M01–M20 (jen dokumentace, v kódu nic nedělá) → **modul** (jeden záznam v `ModuleSet`, vlastní rozhraní, definice / genetika / instance a konfigurace, zapíná se samostatně) → **datový blok** (část dat uvnitř modulu, např. `HungerState`, zvenku nepřístupný) → **rozhraní** (veřejný kontrakt; simulace, boj a UI jen přes něj a fasádu entity). Příklad: M03 má dvě rozhraní `IPotreby` a `IVyziva`; sliz může mít `potreby` bez `vyziva`. Podrobněji v [Organismus.md](../Organismus.md).
 
+## Závislosti a úložiště (odsouhlaseno 2026-12-05, Jan, t1317u, t1318u)
+
+Každý modul deklaruje povinné a volitelné závislosti. Chybí-li povinný, entita se nesestaví — chyba už při načtení druhu, ne za běhu. Chybí-li volitelný, modul pracuje s menším kontextem (`rozhodovani` bez `vnimani` nevidí hrozby; `boj` bez psychiky nemá strach / útěk z morálky). Pořadí výpočtu se odvodí ze závislostí. Ukládání a načítání má každý modul vlastní; modul chybějící ve starém uložení dostane výchozí hodnoty z definice druhu. Uložená entita obsahuje jen seznam svých modulů a jejich data; při načtení se sestaví jen tyto moduly.
+
+Úložiště (t1318u): zatím JSON a in-memory paměť, později databáze na serveru. **Návrh, čeká na potvrzení:** přístup k úložišti za rozhraním `IEntityStore`.
+
+## Vlastnictví hodnot (odsouhlaseno 2026-12-05, Jan, t1319u)
+
+Každou hodnotu vlastní právě jeden modul; jen ten ji ukládá a mění. Ostatní čtou přes rozhraní, nebo vyvolají definovanou operaci (např. `PridejUnavu(body)`). `potreby`: hlad, žízeň, body únavy, potřeba `Bezpeci`. Psychika: emoce (strach), nálada (stres), rysy (bázlivost). `atributy`: základní hodnoty; postihy z únavy jen čte a dopočítá výslednou hodnotu, neukládá. Vztahy: náklonnost, důvěra, strach vůči jedinci. Strach z vlka = emoce v psychice, potřeba bezpečí v `potreby` z ní roste. Podrobněji v [Organismus.md](../Organismus.md#vlastnictví-hodnot).
+
+## Časování (odsouhlaseno 2026-12-05, Jan, t1321u)
+
+Pevný deterministický tik 10 Hz zůstává; každý modul má vlastní frekvenci: událost (vnímání hrozby, zásah v boji, úlek) / každý tik (pohyb, provádění činnosti) / ~1 s (potřeby, rozhodování, emoce) / ~herní minuta (fyziologie, únava, nálada, vztahy, zapomínání) / herní hodina–den (růst, stárnutí, rozmnožování, populace). Intervaly jsou pracovní čísla k ladění; pomalé výpočty se rozkládají mezi tiky. Dnešní simulace počítá všechny entity každý tik — to je stav jádra, ne cílový model.
+
+## Hranice vůči Resources (odsouhlaseno 2026-12-05, Jan, t1320u)
+
+M14 `korist` si nechá jen stav těla po smrti (čerstvost, poškození) a potenciál částí druhu. Katalog materiálů, postupy (Extraction, Decomposition, Processing), výtěžnost a zachování hmoty patří do samostatné oblasti [Resources](../../Resources/README.md). Dovednosti a nářadí jsou společné systémy (M15). Výsledná šarže patří do skladu / inventáře. Crafting je samostatný systém. Strom i ruda jdou stejným postupem.
+
+## Vztahy a ochočení (odsouhlaseno 2026-12-05, Jan, t1322u)
+
+Vztah v M09 = typ vazby (více najednou) + tři skóre (náklonnost, důvěra, strach; postavení ve skupině samostatná osa) + konflikt (žádný, rivalita, nepřátelství, otevřený konflikt). `Bond` z M19 je hrana v M09 typu „pán“. M19 má jen `TamingProgress`, `TamingThreshold`, `TamenessDecay` a při dosažení hranice vytvoří vazbu v M09. Viz [M09](M09_socialni_vazby.md), [M19](M19_ochoceni.md).
+
 ## Odsouhlasená rozhodnutí
 
 Z `Moduly_navrh.md` (úvod):
@@ -95,7 +117,9 @@ Z tabulky „Kde je Organismus širší“ (stav jádra simulace):
 
 ## Návrhy čekající na potvrzení
 
-Zatím žádné společné návrhy mimo moduly. (Poznámka k obsahu: sekce „Architektura“ níže je původní text; její tvrzení „lidi a nestvůry teď nemodelujeme“ je přepsáno rozhodnutím t1282u–t1283u — viz poznámka tamtéž.)
+- Přístup k úložišti za rozhraním `IEntityStore` — **návrh, čeká na potvrzení** (k odsouhlasenému úložišti t1318u: zatím JSON a in-memory, později databáze na serveru).
+
+(Poznámka k obsahu: sekce „Architektura“ níže je původní text; její tvrzení „lidi a nestvůry teď nemodelujeme“ je přepsáno rozhodnutím t1282u–t1283u — viz poznámka tamtéž.)
 
 ## Otevřené otázky
 
@@ -117,11 +141,11 @@ Mimo organismus (z `TODODodo.md`, oddíly Ekologie, Populace, Runtime, Scénář
 
 ## 20. Runtime
 
-- [ ] Scheduler: co se počítá jak často
+- [x] Scheduler: co se počítá jak často — **odsouhlaseno 2026-12-05 (Jan, t1321u):** pevný tik 10 Hz, každý modul má vlastní frekvenci (viz [Časování](#časování-odsouhlaseno-2026-12-05-jan-t1321u)). Intervaly jsou pracovní čísla k ladění; pomalé výpočty se rozkládají mezi tiky. Dnešní simulace počítá vše každý tik.
 - [ ] LOD: detail / zjednodušení / populace
 - [ ] Offline Δt navázat na fyziologický čas
-- [ ] Pevný tik všech entit vs `LastSimulationTime` na instanci — kdy která varianta (doplněno Willage-ideas)
-  Doporučení (návrh): základní běh přepočítá všechny v každém tiku; `LastSimulationTime` až u LOD a offline Δt.
+- [ ] `LastSimulationTime` na instanci u LOD a offline Δt (doplněno Willage-ideas)
+  Doporučení (návrh): `LastSimulationTime` až u LOD a offline Δt. (Cílové časování modulů je t1321u; „všichni každý tik“ je stav ověřené simulace, ne cílový model.)
 
 ## Scénáře hotovosti
 
@@ -137,7 +161,7 @@ Mimo organismus (z `TODODodo.md`, oddíly Ekologie, Populace, Runtime, Scénář
 
 ## Mimo tento model
 
-Budovy, obchod, suroviny, rostliny (Pěstování), nářadí, recepty a inventář zůstávají v katalogu / Resources. Sem do datového modelu živočichů se nepřenášejí.
+Budovy, obchod, suroviny, rostliny (Pěstování), nářadí, recepty, inventář a oblast [Resources](../../Resources/README.md) (katalog materiálů, postupy, výtěžnost; t1320u) zůstávají mimo datový model organismu. Sem do modelu živočichů se nepřenášejí. M14 si nechá jen stav těla po smrti a potenciál částí druhu.
 
 ## Podrobný model (přesunuto z Organismu.md)
 
@@ -407,6 +431,8 @@ Hodnoty/stav často žijí v Physiology / Health / Social / Psychology — Needs
 **Need** ≠ Relationship ≠ Activity. **Conflict** ≠ Combat — konflikt je situace (příčina → fáze → řešení); boj je jedna z Resolution.
 
 ##### Resources & Crafting — materiálový svět
+
+Odsouhlaseno 2026-12-05 (Jan, t1320u): samostatná oblast [Resources](../../Resources/README.md) vedle Organismu (podrobný návrh později). Níže je původní náčrt; platná hranice je v oddílu [Hranice vůči Resources](#hranice-vůči-resources-odsouhlaseno-2026-12-05-jan-t1320u).
 
 Samostatná větev vedle organismu. Princip:
 

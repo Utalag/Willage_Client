@@ -35,6 +35,51 @@ Odsouhlaseno 2026-12-05 (Jan, t1316u). Čtyři úrovně:
 
 Příklad: oblast M03 má dvě rozhraní `IPotreby` a `IVyziva`; sliz může mít `potreby` bez `vyziva`.
 
+## Závislosti modulů
+
+Odsouhlaseno 2026-12-05 (Jan, t1317u). Každý modul deklaruje povinné a volitelné závislosti na jiných modulech. Chybí-li povinný, entita se nesestaví a chyba nastane už při načtení druhu (ne za běhu). Chybí-li volitelný, modul pracuje s menším kontextem (příklad: `rozhodovani` bez `vnimani` nevidí hrozby; `boj` bez psychiky nemá strach / útěk z morálky). Pořadí výpočtu se odvodí ze závislostí.
+
+Ukládání a načítání má každý modul vlastní. Modul chybějící ve starém uložení dostane výchozí hodnoty z definice druhu. Uložená entita obsahuje jen seznam svých modulů a jejich data; při načtení se sestaví jen tyto moduly.
+
+## Úložiště
+
+Odsouhlaseno 2026-12-05 (Jan, t1318u): zatím JSON a in-memory paměť, později databáze na serveru.
+
+**Návrh, čeká na potvrzení:** přístup k úložišti za rozhraním `IEntityStore`.
+
+## Vlastnictví hodnot
+
+Odsouhlaseno 2026-12-05 (Jan, t1319u). Každou hodnotu vlastní právě jeden modul; jen ten ji ukládá a mění. Ostatní ji čtou přes rozhraní, nebo vyvolají definovanou operaci (např. `PridejUnavu(body)`).
+
+| Hodnota | Vlastník |
+| --- | --- |
+| hlad, žízeň, body únavy, potřeba `Bezpeci` | `potreby` (M03) |
+| emoce (strach), nálada (stres), rysy (bázlivost) | psychika (M10) |
+| základní hodnoty atributů | `atributy` (M02); postihy z únavy jen čte a dopočítá výslednou hodnotu, neukládá |
+| náklonnost, důvěra, strach vůči jedinci | `socialni_vazby` (M09) |
+
+Strach z vlka = emoce v psychice; potřeba bezpečí v `potreby` z ní roste.
+
+## Časování modulů
+
+Odsouhlaseno 2026-12-05 (Jan, t1321u). Pevný deterministický tik 10 Hz zůstává. Každý modul má vlastní frekvenci:
+
+- **událost** — vnímání hrozby, zásah v boji, úlek
+- **každý tik** — pohyb, provádění činnosti
+- **~1 s** — potřeby, rozhodování, emoce
+- **~herní minuta** — fyziologie, únava, nálada, vztahy, zapomínání
+- **herní hodina–den** — růst, stárnutí, rozmnožování, populace
+
+Intervaly jsou pracovní čísla k ladění. Pomalé výpočty se rozkládají mezi tiky.
+
+## Hranice vůči oblasti Resources
+
+Odsouhlaseno 2026-12-05 (Jan, t1320u). M14 `korist` si nechá jen stav těla po smrti (čerstvost, poškození) a potenciál částí druhu. Katalog materiálů, postupy získávání (Extraction, Decomposition, Processing), výtěžnost a zachování hmoty patří do samostatné oblasti [Resources](../Resources/README.md) (vedle Organismu). Dovednosti a nářadí jsou společné systémy (dovednosti postavy: M15). Výsledná šarže patří do skladu / inventáře. Crafting je samostatný systém. Strom i ruda jdou stejným postupem; potenciál dodá jejich definice.
+
+## Vztahy a ochočení
+
+Odsouhlaseno 2026-12-05 (Jan, t1322u). Vztah v M09 = typ vazby (více najednou: rodič, potomek, sourozenec, partner, člen smečky/stáda, známý, pán) + hodnocení (tři skóre náklonnost, důvěra, strach; postavení ve skupině samostatná osa) + konflikt (žádný, rivalita, nepřátelství, otevřený konflikt), kombinovatelný s jakoukoli vazbou. `Bond` z M19 je hrana v M09 typu „pán“ (vysoká náklonnost a důvěra). M19 má jen `TamingProgress`, `TamingThreshold`, `TamenessDecay` a při dosažení hranice vytvoří vazbu v M09. Detail: [M09](Moduly/M09_socialni_vazby.md), [M19](Moduly/M19_ochoceni.md).
+
 ## Moduly
 
 Sloupec „#“ je **oblast** dokumentace (M01–M20) — v kódu nic nedělá. Skutečný modul je `Id` v `ModuleSet`. Sloupec „První“ = potřeba pro první entity (laň, zajíc, vlk, vesničan): ano / slot / ne.
@@ -68,5 +113,6 @@ M14 (kořist), M19 (ochočení) a M20 (chov) vznikly rozdělením původního M1
 
 - [Moduly/Spolecne.md](Moduly/Spolecne.md) — to, co nepatří jednomu modulu: schéma polí, vlastnictví hodnoty, mapování na `Spolecne/*`, principy běhu, hranice vůči Resources, přejmenování `Animal*` → `Organism*`.
 - [Principy_ze_simulace.md](Principy_ze_simulace.md) — ověřené principy z jádra `Willage.Sim`.
+- [Resources](../Resources/README.md) — samostatná oblast materiálů a postupů (hranice vůči M14, t1320u); podrobný návrh později.
 - [TODODodo.md](TODODodo.md) — hlavní seznam otevřených otázek.
 - [Moduly_navrh.md](Moduly_navrh.md) — záznam diskuse o modulech (platná rozhodnutí jsou v `Moduly/`); obsahuje i příklady sad modulů pro laň, zajíce, vlka, vesničana a nestvůru.
