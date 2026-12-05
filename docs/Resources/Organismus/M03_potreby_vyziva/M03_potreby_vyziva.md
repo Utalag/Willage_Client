@@ -80,7 +80,7 @@ Odsouhlaseno (Jan, t1288u, t1292u, t1306u, t1307u; podrobný text v „Odsouhlas
 | více než 3 – 4 | úplně vyčerpaná (`FullyExhausted`) | síla a obratnost −3; inteligence −2; charisma −2; jen se plazí (chůze s postihem −1) |
 | více než 4 | vysílená (`Collapsed`) | omdlévá; bez cizí pomoci umírá během 1k6 hodin |
 
-Anglická id stupňů jsou **návrh, čeká na potvrzení**; hranice a důsledky jsou odsouhlasené (t1306u). Omezení pohybu čte M05 `pohyb`, kouzla M16 `magie` (zatím odložena), mimosmyslové schopnosti M15.
+Anglická id stupňů jsou **návrh, čeká na potvrzení**; hranice a důsledky jsou odsouhlasené (t1306u). Omezení pohybu čte M05 `pohyb`, kouzla M16 `magie` (zatím odložena), mimosmyslové schopnosti M15. **Poklus a plazení** nemají podle Game Art Directora vlastní animaci (vlk: chůze a běh; laň: chůze a útěk); v [M05](../M05_pohyb/M05_pohyb.md) jsou to logické způsoby namapované na chůzi (návrh, čeká na potvrzení).
 
 **Inspirace z Dračího doupěte 1.6 (návrh, čeká na potvrzení; Jan 2026-12-06 schválil DrD 1.6 jako inspiraci, mechaniky a části tabulek smí být převzaty, ne jako rozhodnutí).** Příručka Pána jeskyně pro pokročilé [D1, s. 124–125] uvádí, kolik bodů únavy dávají činnosti; pro Willage jsou to vzory sazeb `FatigueRates`, ne čísla k převzetí bez ladění:
 
