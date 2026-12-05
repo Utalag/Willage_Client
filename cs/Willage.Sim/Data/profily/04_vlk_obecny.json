@@ -23,9 +23,9 @@
   ],
   "provedeni": [
     { "cinnost": "pit", "potreba": "zizen", "obnovaZaHodinu": 360, "davkaBodu": 6, "dosahM": 2.5, "hotovoKdyzPod": 3 },
-    { "cinnost": "lovit", "potreba": "hlad", "jednorazova": 60, "dosahM": 1.2, "polomerM": 22, "pravdepodobnostUlovu": 0.5, "pauzaPoNeuspechuS": 36, "stresKoristiPoUniku": 20, "davkaBodu": 8 },
+    { "cinnost": "lovit", "potreba": "hlad", "jednorazova": 60, "dosahM": 1.2, "polomerM": 35, "pravdepodobnostUlovu": 0.5, "pauzaPoNeuspechuS": 600, "stresKoristiPoUniku": 20, "davkaBodu": 8 },
     { "cinnost": "spat", "potreba": "unava", "obnovaZaHodinu": 12, "davkaBodu": 4, "hotovoKdyzPod": 8 },
     { "cinnost": "prochazet", "polomerM": 30 },
-    { "cinnost": "utikat", "bezpecnaVzdalenostM": 40 }
+    { "cinnost": "utikat", "bezpecnaVzdalenostM": 30 }
   ]
 }

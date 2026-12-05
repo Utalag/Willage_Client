@@ -1,6 +1,6 @@
 {
   "druh": "jelen_evropsky",
-  "polomerHledaniM": 30,
+  "polomerHledaniM": 40,
   "polovicniVzdalenostM": 10,
   "hystereze": 0.04,
   "prahSpechu": 0.7,
@@ -27,6 +27,6 @@
     { "cinnost": "jist", "potreba": "hlad", "obnovaZaHodinu": 120, "davkaBodu": 5, "dosahM": 2, "hotovoKdyzPod": 3 },
     { "cinnost": "spat", "potreba": "unava", "obnovaZaHodinu": 12, "davkaBodu": 4, "hotovoKdyzPod": 8 },
     { "cinnost": "prochazet", "polomerM": 20 },
-    { "cinnost": "utikat", "bezpecnaVzdalenostM": 40 }
+    { "cinnost": "utikat", "bezpecnaVzdalenostM": 30 }
   ]
 }
