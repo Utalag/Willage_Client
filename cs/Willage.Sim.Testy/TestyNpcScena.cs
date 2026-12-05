@@ -78,16 +78,16 @@ public static partial class TestyNpc
         NastavUtikat(s2, utec, vlk2);
         double d0 = KrokPoTerenu.Vzdalenost(0, 0, 1.5, 0);
         double d1 = d0;
-        for (int i = 0; i < 500 && d1 < 40; i++)
+        for (int i = 0; i < 500 && d1 < 35; i++)
         {
             s2.Tik();
             ref var pol = ref s2.Entity.Vezmi<PolohaKomponenta>(utec);
             d1 = KrokPoTerenu.Vzdalenost(pol.X, pol.Z, 1.5, 0);
         }
-        T.Je(d1 >= 40, $"bezpečná vzdálenost (d0={d0:0.0} d1={d1:0.0})");
+        T.Je(d1 >= 35, $"bezpečná vzdálenost (d0={d0:0.0} d1={d1:0.0})");
         for (int i = 0; i < 5; i++) s2.Tik();
         d1 = KrokPoTerenu.Vzdalenost(s2.Entity.Vezmi<PolohaKomponenta>(utec).X, s2.Entity.Vezmi<PolohaKomponenta>(utec).Z, 1.5, 0);
-        T.Je(d1 >= 40, "v bezpečí setrvává");
+        T.Je(d1 >= 35, "v bezpečí setrvává");
     }
 
     static void NastavUtikat(SvetSimulace s, EntitaId id, EntitaId hrozba)

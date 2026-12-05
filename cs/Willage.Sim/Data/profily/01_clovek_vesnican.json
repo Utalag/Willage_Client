@@ -1,6 +1,6 @@
 {
   "druh": "clovek",
-  "polomerHledaniM": 35,
+  "polomerHledaniM": 40,
   "polovicniVzdalenostM": 12,
   "hystereze": 0.03,
   "prahSpechu": 0.65,
@@ -36,6 +36,6 @@
     { "cinnost": "spat", "potreba": "unava", "obnovaZaHodinu": 12, "davkaBodu": 4, "hotovoKdyzPod": 8 },
     { "cinnost": "zastupna_prace", "trvaniS": 1800 },
     { "cinnost": "prochazet", "polomerM": 25 },
-    { "cinnost": "utikat", "bezpecnaVzdalenostM": 40 }
+    { "cinnost": "utikat", "bezpecnaVzdalenostM": 35 }
   ]
 }
