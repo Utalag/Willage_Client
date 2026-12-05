@@ -33,7 +33,12 @@ Stav oblastí: **1 odsouhlasení polí čeká**. **2–8 kostra.** Spolecne zmap
 - [ ] Pravidlo dopočtu `SizeClass` z výšky/délky; nosnost ↔ Síla
 - [x] `MovementConfig` + `CombatSnapshot` + `VitalityLevel` 1:1 (ze Spolecne Tvor) — pole navržena
 - [x] `TamingProfile` / `LootProfile` (moduly `ochoceni` / `korist`) — pole navržena
-- [ ] Čísla pohyblivosti / vytrvalosti / útoku / obrany; preset zranitelnosti „zvíře“
+- [x] Vzorec útočného čísla, útočnosti, obrany a zranění (tahový boj)
+- [ ] Tabulka zbraní (útočné číslo, útočnost, obranné číslo) — dodá se zvlášť; zvíře použije stejná pole u tesáků / drápů / kopyt
+- [x] Útok, obrana i iniciativa: základ + hod **k6**, vyšší iniciativa začíná nebo volí akci
+- [x] Shoda iniciativy: vyšší Obratnost, pak vyšší Síla
+- [ ] Z čeho je základ `Initiative` před hodem k6
+- [ ] Čísla pohyblivosti / vytrvalosti; preset zranitelnosti „zvíře“
 - [ ] Co určuje hod v pásmu životů **1–6** za úroveň (vs životaschopnost)
 - [ ] Násobiče zranitelnosti pro stupně 33–40; násobič útoku vs bonus atributu nesplést
 - [ ] Únava: uložená (`ZivaBytost`) vs **dopočítaná** — sjednotit oficiálně
@@ -101,7 +106,8 @@ Detail: [Organismus.md — Fyziologie](Organismus.md#fyziologie--čas-hlad-žíz
 - [ ] Pořadí činností, když se potřeby bijí
 - [ ] Minimální sada aktivit zvěře (potrava, voda, útěk, stádo, odpočinek, migrace)
 - [ ] Typ cíle aktivity (entita, bod, skupina)
-- [ ] Algoritmus DecisionMaking nepsat, dokud nejsou vstupy uzavřené
+- [x] Kontrakt rozhodování: jedna `Action` (pipeline ano)
+- [ ] Číselné váhy až po scénáři „samotný jelen“
 
 ## 8. Memory a Learning
 
@@ -130,6 +136,85 @@ Detail: [Organismus.md — Vnímání](Organismus.md#vnímání--všímavost).
 - [x] Chov → HusbandryProfile
 - [x] Kvalita / Zdroje / Materiály → hranice (Harvesting), ne stav organismu
 - [x] Pěstování → **mimo** model živočicha
+
+## 10. Preference
+
+Detail: [Organismus.md — Preference](Organismus.md#preference-a-návyky).
+
+- [x] Společná `PreferenceEntry` a vrstvy druh / genetika / zkušenost
+- [x] Potrava, úkryt (`Habitat` / `Shelter` / `HomeSite`), spánek, vyměšování
+- [x] Biologie má přednost před chutí (`DietType`, `Jed*`, hlad)
+- [ ] Čísla vah a příklady pro vlka a jelena
+
+## 11. Návyky a rytmus
+
+- [x] `HabitState` oddělený od preference
+- [x] `CircadianProfile` zpřesňuje `ActivityPeriod`; `Sleep` ≠ `Rest`
+- [ ] Okna bdělosti pro denní / noční / soumračný druh
+
+## 12. Události
+
+- [x] `WorldEvent` / `PerceivedEvent` / `KnownEvent` / `InternalEvent`
+- [x] Záznam události a kategorie katalogu
+- [ ] Kdo smí událost převést z World na Perceived (práh vnímání)
+
+## 13. Reakce na události
+
+- [x] `EventReactionProfile` → emoce, `MoodFactorCatalog`, paměť, motivace
+- [x] Nálada nemění akci přímo
+- [ ] Tabulka reakcí pro jelen a vlk (predátor, potrava, narušení spánku)
+
+## 14. Znalosti a AI Context
+
+Mimo simulaci zvířete. Hranice pro pozdější NPC.
+
+- [x] NPC nezná globální stav; do řeči jde výběr, ne surová instance
+- [ ] Objekty `KnowledgeRecord` / `BeliefState` až s dialogem
+
+## 15. Interakce
+
+- [x] `InteractionProfile` a kategorie `InteractionCatalog`
+- [ ] `ThreatSensitivity` nesplést s rysem strachu — ověřit na příkladu
+- [ ] Konkrétní signály (varovný křik) nechat zavřené
+
+## 16. Zdraví a životní cyklus
+
+- [ ] `LifeCycle` řídí `LifeStage` a důsledky (tělo, potřeby, postavení)
+- [ ] Zdraví, bolest, termo, dýchání, vylučování, smrt — jen sloty
+
+## 17. Pohyb a navigace
+
+- [x] `WorldQuery` + `Action` na `BehaviorState`; `MovementConfig` druhu zůstává
+- [ ] Průchodnost z `ITeren`; pathfinding ne
+- [ ] Startovní akce: voda, pití, jídlo, odpočinek, útěk, stádo
+
+## 18. Ekologie
+
+- [ ] `SpeciesInteraction` (predátor–kořist, konkurence, …) mimo instanci
+- [ ] Potravní řetězec a sezóna
+
+## 19. Populace
+
+- [ ] `PopulationState` ≠ `Group`
+- [ ] Migrace a úživnost oblasti
+
+## 20. Runtime
+
+- [ ] Scheduler: co se počítá jak často
+- [ ] LOD: detail / zjednodušení / populace
+- [ ] Offline Δt navázat na fyziologický čas
+
+## Scénáře hotovosti
+
+- [ ] Sám jelen: potrava, voda, odpočinek, nebezpečí
+- [ ] Dva vlci, stejná strava: jiné sousto a jiné místo odpočinku; jedovaté oblíbené jídlo se nebere
+- [ ] Stádo: soudržnost, poplach, mláďata
+- [ ] Vlk a jelen: lov nebo útěk
+- [ ] Hladová smečka: hledání a spolupráce
+- [ ] Zraněné zvíře: omezený pohyb, úkryt, regenerace
+- [ ] Matka s mládětem: blízkost, krmení, ochrana
+- [ ] Sezóna: aktivita, potrava, migrace
+- [ ] Bez hráče: svět pokračuje a po návratu sedí
 
 ## Mimo tento model
 

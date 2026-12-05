@@ -19,13 +19,17 @@ Dopočítané parametry jsou označené **dopočítané** včetně logiky.
 10. [Memory a Learning — datový model](#memory-a-learning--datový-model)
 11. [Vnímání — všímavost](#vnímání--všímavost)
 12. [Chov — HusbandryProfile](#chov--husbandryprofile)
-13. [Mapování Spolecne](#mapování-spolecne)
-14. [Číselníky](#číselníky)
-15. Checklist: [TODODodo.md](TODODodo.md)
+13. [Preference a návyky](#preference-a-návyky)
+14. [Události a reakce](#události-a-reakce)
+15. [Interakce](#interakce)
+16. [Vyhodnocení a akce](#vyhodnocení-a-akce)
+17. [Mapování Spolecne](#mapování-spolecne)
+18. [Číselníky](#číselníky)
+19. Checklist: [TODODodo.md](TODODodo.md)
 
 ### Katalog parametrů
-16. [Cílová architektura](#cílová-architektura) … [Harvesting](#harvesting--butchery-získávání-a-zpracování-kořisti)
-17. [Co ještě neřešíme](#co-ještě-neřešíme-vs-resources)
+20. [Cílová architektura](#cílová-architektura) … [Harvesting](#harvesting--butchery-získávání-a-zpracování-kořisti)
+21. [Co ještě neřešíme](#co-ještě-neřešíme-vs-resources)
 
 ---
 
@@ -39,6 +43,18 @@ Pracovní katalog je v tomto souboru níže. Oficiální `_PARAMETRY.md` se odtu
 Číselníky jsou sekce téhož sešitu. Checklist: [TODODodo.md](TODODodo.md).
 
 **Skladba entity** (Resources): živá bytost = **jádro + zapojené moduly** ([Moduly](../Spolecne/Moduly_PARAMETRY.md), [Tvor](../Spolecne/Tvor_PARAMETRY.md)). Tento sešit drží **datová pole** druhu/jedince; katalog modulů v Spolecne se nekopíruje — mapování je v [Mapování Spolecne](#mapování-spolecne).
+
+### Tři úrovně
+
+| Úroveň | Otázka | Kde žije |
+| --- | --- | --- |
+| Organismus | Jak žije jedinec? | `AnimalInstance` + definice druhu |
+| Společnost | Jak žijí jedinci spolu? | vztahy, skupiny, interakce — skupina je entita světa |
+| Ekosystém | Jak žije svět? | populace, predace, migrace — **ne** uvnitř instance |
+
+`Group` (konkrétní stádo) ≠ `Population` (všichni jedinci druhu v oblasti).
+
+Jedno vyhodnocení pro všechny živé entity: biologické předpoklady, vrozené a získané preference, osobnost, stav, znalost okolí, vztahy, reakce na události. Žádná izolovaná logika na každou preferenci. Detail toku: [Vyhodnocení a akce](#vyhodnocení-a-akce).
 
 ## Tři objekty
 
@@ -85,6 +101,8 @@ Složený stav jedince:
 | `Behavior` | Object | [Behavior](#behavior--datový-model) |
 | `Perception` | Object | [Vnímání](#vnímání--všímavost) |
 | `Memory` | Object | [Memory](#memory-a-learning--datový-model) |
+| `Preferences` | Object | druh + genetika + získané — [Preference](#preference-a-návyky) |
+| `Habits` | Object | denní režim a zvyky — [Preference](#preference-a-návyky) |
 | `ModuleSet` | List | zapojené `ModuleId` + konfigurace (odkaz na Spolecne katalog) |
 | `Conviction` | Integer? | −100…+100; u zvěře default **0**, modul volitelný |
 
@@ -321,13 +339,56 @@ Katalog: [katalog níže](#katalog-parametrů) — Atributy, Fyziologie, Životy
 
 ### CombatSnapshot (modul `boj`, volitelný)
 
-Útok / obrana / zranitelnost; životy z `VitalityLevel` (+ Odolnost, je-li `atributy`). Odvozené hodnoty ze Spolecne Tvor — vzorce **doplnit**.
+Tahový boj. Pět čísel souboje: **útočné číslo**, **útočnost**, **obranné číslo**, **iniciativa**, **kvalita zbroje**. Životy dál z `VitalityLevel`. Zranitelnost A–P je násobič typu útoku, ne tato čísla.
+
+Humanoid má **zbraň** (tabulku dodá Zbraně). Zvíře má místo zbraně **přirozenou zbraň** se stejnými poli: tesáky, drápy, kopyta, …
+
+#### Zbraň nebo přirozená zbraň (uložené)
+
+| Id | Význam |
+| --- | --- |
+| `WeaponAttackNumber` | útočné číslo zbraně |
+| `WeaponOffense` | útočnost zbraně |
+| `WeaponDefenseNumber` | obranné číslo zbraně |
+| `NaturalWeaponPartId` | u zvířete část těla (`tesaky`, `drapy`, `kopyta`) |
+
+#### Čísla bojovníka (dopočítané)
+
+Bonus `B(stupeň)` je [tabulka postihů a bonusů](#tabulka-postihů-a-bonusů-bonus-z-hodnoty).
+
+| Id | Vzorec |
+| --- | --- |
+| `AttackNumber` | `WeaponAttackNumber + B(ceil((Síla + Obratnost) / 2))` |
+| `Offense` | `WeaponOffense + B(Síla)` |
+| `DefenseNumber` | `B(Obratnost) + WeaponDefenseNumber` |
+| `Initiative` | základ pořadí; z čeho se skládá **doplnit**. Do porovnání vstupuje až s hodem |
+| `ArmorQuality` | kvalita zbroje; bez zbroje **0**. Odečítá se od zranění, není bonus atributu |
+
+`ceil` = zaokrouhlení **nahoru**. Průměr síly a obratnosti se do útočného čísla nepřičítá sám: nejdřív se z něj vezme bonus z tabulky a přičte se ten.
+
+#### Hod k6
+
+Útok, obrana i iniciativa se v kole porovnávají až po hodu šestistěnnou kostkou. Čísla výše jsou základ hodu.
+
+| Hod | Vzorec |
+| --- | --- |
+| `AttackRoll` | `AttackNumber + k6` |
+| `DefenseRoll` | `DefenseNumber + k6` |
+| `InitiativeRoll` | `Initiative + k6` |
+
+Vyšší `InitiativeRoll` začíná, nebo si vybírá svou akci. Soupeři se porovnají navzájem. Při shodě rozhoduje vyšší **Obratnost**, a když je i ta stejná, vyšší **Síla**.
+
+#### Zásah
+
+Porovnává se hod, ne holé číslo.
+
+- `AttackRoll` ≤ `DefenseRoll` → úspěšná obrana.
+- `AttackRoll` > `DefenseRoll` → potenciální zranění  
+  `AttackRoll − DefenseRoll + Offense − 2 × ArmorQuality`.
+- Výsledek **> 0** je zranění o tuto hodnotu. Jinak jde stále o úspěšnou obranu.
 
 | Id | Owner | Storage | Description |
 | --- | --- | --- | --- |
-| `AttackRating` | Species / Instance | stored / computed | útočné číslo; zblízka typicky Síla + přirozená zbraň z anatomie |
-| `DefenseRating` | Species / Instance | stored / computed | obranné číslo; typicky Obratnost + přirozená ochrana |
-| `NaturalWeaponPartId` | Species | stored | část těla jako zbraň (`kopyta`, `tesaky`…) |
 | `VulnerabilityCodes` | Species | stored | seznam A–P (+ Plus příznaky); preset „zvíře“ = bez A |
 | `CombatInclination` | Species | stored | bojovnost / sklon k boji (≠ Personality.Aggression, ale souvisí) |
 | `HitPoints` | Instance | stored / max computed | životy z `VitalityLevel` × (1–6) + Odolnost |
@@ -422,7 +483,7 @@ Laň (ani jiný jelenovitý) v tomto výpisu **nemá** bojovou reprezentaci. Jed
 | --- | --- | --- |
 | Životaschopnost | 3 | úroveň / životní fond druhu — vztah k „1–6 životů za úroveň“ **není** uzavřený |
 | Útočné číslo | (0 + 4) = 4, kopyta | přirozená zbraň, zranitelnost **B** (ne zápas A) |
-| Obranné číslo | (−2 + 1) = 3 | bojová obrana; vzorec **doplnit** |
+| Obranné číslo | (−2 + 1) = 3 | v DD jiný rozklad; ve Willage `B(Obratnost) + obranné číslo zbraně` |
 | Odolnost | 10 | atribut `odolnost` (pásmo 10–12 → bonus 0) |
 | Velikost | C | `SizeClass.C` — do 3 m (větší než člověk, ≤ obr) |
 | Bojovnost | 3 | sklon k boji; vedle Personality.Aggression, není totéž |
@@ -785,6 +846,7 @@ Osobnostní skóre nejsou enum (Sociability 0–100 je číslo; název rysu je k
 - MoodFactor definice jako data
 - Škála `Stesti`: 0–100 (ZivaBytost) vs Happiness −100…100 (Mood) — **sjednotit**
 - Zda zvěř vždy zapojuje `Conviction`
+- Vazba `EventReactionProfile` → `MoodFactorCatalog` → Mood — [Události](#události-a-reakce). Nové emoce a rysy se tím nepřidávají.
 
 ---
 
@@ -881,7 +943,7 @@ Hunting uspokojuje Hunger; Play uspokojuje Stimulation.
 | `BehaviorState` | Instance | aktuální aktivita (`BehaviorCatalog` id), cíl (`TargetId` / místo), zbývající čas |
 | `DecisionInput` | computed | Needs + Emotions + Mood + Relationships + Perception + Memory → výběr aktivity |
 
-Algoritmus rozhodování se **nepíše**. Rozhraní: vstupy výše, výstup = id aktivity + cíl.
+Rozhodování má kontrakt v [Vyhodnocení a akce](#vyhodnocení-a-akce): výstup = jedna `Action`. Číselné váhy se nepíší, dokud neprojde scénář „samotný jelen“.
 
 `Pozice` (`Vector3`, metry) patří instanci ve světě, ne druhu. Až bude napojení na Prostředí.
 
@@ -1103,6 +1165,207 @@ Postup = podmínky (dovednost, nářadí, místo) → výstupy; provádí modul 
 
 ---
 
+## Preference a návyky
+
+Stav: **návrh polí**. Preference = co jedinec upřednostňuje. Návyk = co pravidelně dělá. Nejsou totéž: jelen preferuje místo s rozhledem; návyk je návrat na konkrétní místo každý večer.
+
+Vrstvy (sčítají se, získaná může přepsat váhu):
+
+| Objekt | Owner |
+| --- | --- |
+| `SpeciesPreferences` | Species |
+| `GeneticPreferences` | Genetics |
+| `AcquiredPreferences` | Instance |
+
+### Společná položka `PreferenceEntry`
+
+| Id | Typ | Význam |
+| --- | --- | --- |
+| `PreferenceId` | Reference | položka katalogu |
+| `Domain` | Reference | `PreferenceDomainCatalog` |
+| `TargetId` | Reference? | konkrétní položka (jablko, nora) |
+| `FeatureId` | Reference? | vlastnost cíle (čerstvé, kryté) |
+| `PreferenceValue` | Float | −100…+100 |
+| `Weight` | Float | důležitost |
+| `Context` | Object? | kdy platí (denní doba, sezóna, hlad) |
+| `Source` | Enum | `Innate` / `Genetic` / `Acquired` |
+| `Confidence` | Float | síla naučené preference |
+
+**Přednost biologie:** preference jen řadí přípustné možnosti. `DietType`, toxicita `Jed*` a hlad mají přednost. Oblíbené jedovaté jídlo se **nebere**.
+
+### Potrava — `FoodPreferences`
+
+Není nový `DietType`. Druh jídla, konkrétní položka, čerstvost, `StavUpravy`, známá / neznámá / dříve odmítnutá.
+
+Chování při příjmu (ne samostatná AI): výběr preferovaného sousta, odmítnutí neoblíbeného, ukládání, krmení mláděte, sdílení ve skupině, hledání podle denní doby.
+
+### Úkryt
+
+| Pojem | Význam |
+| --- | --- |
+| `HabitatPreference` | prostředí druhu — už `EnvironmentPreferenceCatalog` |
+| `ShelterPreference` | typ místa: nora, jeskyně, hnízdo, stáj, louka; krytí, rozhled, únik, teplota, vlhkost, blízkost vody, sám / ve skupině |
+| `HomeSite` | kde se jedinec nebo skupina skutečně vrací (instance / skupina, ne natvrdo z druhu) |
+
+### Spánek — `SleepPreferences`
+
+`SleepDurationMin` / `SleepDurationMax`, souvislý spánek vs kratší úseky, místo, povrch, sám / v páru / ve skupině, potřeba rozhledu nebo hlídání, citlivost na hluk, světlo a pohyb.
+
+`Sleep` (deficit 0–100) ≠ `Rest` (ležení, přežvykování, pozorování bez spánku).
+
+`CircadianProfile` zpřesňuje hrubý druhový `ActivityPeriod` (okna bdělosti a odpočinku). Čísla oken **doplnit**.
+
+### Vyměšování — `EliminationPreferences`
+
+Fyziologie odpadu je později (Health). Tady jen chování: `PreferredSubstrate`, `PreferredCover`, `PreferredDistanceFromHome`, `AvoidFoodArea`, `AvoidSleepArea`, `PrivacyPreference`, `GroupBehavior`, `ScentMarking`.
+
+Fyzický objekt výkalu se nezavádí, dokud nemá herní význam (značkování teritoria ano jako signál, ne jako loot).
+
+### Návyky — `HabitState`
+
+| Id | Význam |
+| --- | --- |
+| `DailyRoutine` | opakovaný denní sled |
+| `FeedingHabits` | kdy a kde jí |
+| `SleepingHabits` | místo a čas spánku |
+| `EliminationHabits` | místo vyměšování |
+| `SocialHabits` | s kým tráví čas |
+
+Návyk odkazuje na konkrétní `HomeSite` nebo časové okno. Vzniká opakováním (`Acquired`), není vrozená preference.
+
+---
+
+## Události a reakce
+
+Stav: **návrh polí**. Entita nereaguje na to, co nemohla zjistit.
+
+| Druh | Význam |
+| --- | --- |
+| `WorldEvent` | stalo se ve světě |
+| `PerceivedEvent` | jedinec to zaznamenal (vnímání) |
+| `KnownEvent` | dozvěděl se to od jiného |
+| `InternalEvent` | uvnitř organismu (bolest, kritický hlad) |
+
+### Záznam
+
+| Id | Typ | Význam |
+| --- | --- | --- |
+| `EventId` | Reference | `EventCatalog` |
+| `WorldTime` | Integer (long) | herní sekundy |
+| `ActorId` | Reference? | kdo vyvolal |
+| `TargetId` | Reference? | koho se týká |
+| `LocationId` | Reference? | kde |
+| `Intensity` | Float | síla |
+| `Severity` | Float | závažnost |
+| `Context` | Object | doplněk |
+
+Kategorie katalogu (ne enum na každou větu): Biological, Feeding, Environmental, Shelter, Social, Relationship, Group, Reproduction, Threat, Activity, PlayerInteraction, Communication.
+
+### `EventReactionProfile`
+
+Druh má výchozí reakci; jedinec ji mění osobností, pamětí, potřebami a sociálním kontextem.
+
+`PredatorDetected` → vnímání → appraisal (nebezpečí, osobnost, zkušenost, smečka/stádo, hlad) → strach, mood faktor hrozby, vzpomínka místa, `SharedAlarm`, motivace útěk. Dva jeleni smí reagovat jinak (útěk, varování, držení u mláděte, odklad u známého vlka).
+
+`EventReactionProfile` → existující `MoodFactorCatalog` → Mood. Nové emoce se nepřidávají.
+
+Nálada **nenařizuje** útěk. Mění ochotu riskovat, komunikovat a hledat bezpečí. Útěk je `Action`.
+
+Následky jedné události jsou pravidla do oblastí, ne kód uvnitř události: psychologie, sociální skóre, paměť (a tím preference), potřeby, pravděpodobnost akce.
+
+### Příklady (ne uzavřený seznam)
+
+| Událost | Emoce | Nálada | Možné chování |
+| --- | --- | --- | --- |
+| Oblíbená potrava | radost | kladná | příjem |
+| Nevhodná potrava | znechucení | záporná | odmítnutí |
+| Narušení spánku | vztek / strach | záporná | přesun |
+| Bezpečný úkryt | klid | kladná | odpočinek |
+| Důvěryhodný jedinec | radost | kladná | přiblížení |
+| Útok predátora | strach | záporná | útěk |
+| Ztráta člena | smutek | dlouhodobě záporná | hledání, izolace |
+| Pomoc hráče | náklonnost | kladná | další kontakt |
+| Opakované ohrožení | strach | dlouhodobě záporná | vyhýbání místu nebo osobě |
+
+---
+
+## Interakce
+
+Stav: **kostra**. Žádná nová vztahová skóre — interakce mění ta stávající.
+
+### `InteractionProfile`
+
+| Id | Význam |
+| --- | --- |
+| `SocialInitiative` | ochota zahájit kontakt |
+| `ApproachTolerance` | tolerance přiblížení |
+| `PreferredDistance` | sociální vzdálenost |
+| `TouchTolerance` | fyzický kontakt |
+| `RecognitionAbility` | rozpoznání jedinců |
+| `ThreatSensitivity` | citlivost na hrozbu — **není** kopie Fearfulness |
+| `SocialResponsiveness` | odezva na sociální podnět |
+| `CommunicationRange` | dosah |
+| `CommunicationChannels` | zvuk, postoj, pach, dotyk |
+
+Část na druhu, část na jedinci.
+
+### `InteractionCatalog`
+
+Kategorie: sociální, fyzické, skupinové, potravní, reprodukční, komunikační, herní. Záznam: účastníci, podmínky, výsledek, následky jako událost.
+
+Konkrétní volání (varovný křik jelena) se do katalogu signálů **zatím nevypisují** — jen kanály.
+
+---
+
+## Vyhodnocení a akce
+
+Stav: **kontrakt**. Číselné váhy rozhodování **ne**. Pathfinding **ne**.
+
+Tok: svět → `WorldEvent` → vnímání → `PerceivedEvent` / `KnownEvent` → appraisal → paměť, emoce, znalost → motivace (preference + potřeby + vztahy) → jedna `Action` → svět.
+
+`WorldQuery` se ptá světa, neukládá jeho kopii:
+
+| Dotaz | Výsledek |
+| --- | --- |
+| potrava | kandidáti; pořadí = přípustnost (`DietType`, `Jed*`, hlad) pak `FoodPreferences` |
+| voda | nejbližší zdroj |
+| úkryt | kandidáti podle `ShelterPreference`; `HomeSite` má přednost, když je bezpečný |
+| stádo | členové v dosahu soudržnosti |
+| predátor | poslední `PerceivedEvent` hrozby |
+| útěk | směr od hrozby, průchodnost z `ITeren` |
+
+### `Action`
+
+Napojené na `BehaviorState` — druhý stav nevzniká.
+
+| Id | Význam |
+| --- | --- |
+| `ActionId` | `BehaviorCatalog` |
+| `TargetId` | cíl |
+| `TargetType` | entita / místo / skupina |
+| `Preconditions` | kdy smí začít |
+| `Duration` | plánovaná délka |
+| `Progress` | postup |
+| `Interruptible` | lze přerušit |
+| `Outcome` | výsledek |
+| `Effects` | změny stavů a události |
+
+Startovní akce: hledat vodu, pít, jíst, odpočívat, utéct, následovat stádo.
+
+`MovementConfig` druhu (skupina, pohyblivost, vytrvalost, manévrování) zůstává. Instance nese cíl pohybu a přerušení. Průchodnost jen z `ITeren` (`JeNaPlose`, výška). Trasu nepočítáme.
+
+### Kostry (bez čísel)
+
+| Oblast | Co je pojmenované |
+| --- | --- |
+| `LifeCycle` | řídí přechody `LifeStage`; zdraví, bolest, termo, dýchání, vylučování, smrt = odkazy, ne vzorce |
+| Společnost | vznik a rozpad skupiny, vůdce, teritorium vs domov vs home range, spolupráce |
+| Ekosystém | `PopulationState`, `SpeciesInteraction`, potravní řetězec, sezóna — mimo instanci |
+| Runtime | scheduler (co se počítá jak často), LOD detail / zjednodušení / populace, offline Δt |
+| NPC znalost | hranice, ne dialog: `KnowledgeRecord`, `BeliefState`, kontext a záměr rozhovoru. NPC **nezná** globální stav světa. Do řeči jde jen **AI Context** (osobnost, vztah k hráči, emoce, nálada, potřeby, známé události, cíle, znalosti) — ne surový `AnimalInstance` |
+
+---
+
 ## Číselníky
 
 Stav: **návrh k odsouhlasení**, ne hotové definice v kódu.
@@ -1302,8 +1565,11 @@ Nové položky se přidávají v datech.
 | `InjuryCatalog` | Fracture, Wound, Burn, Bite | |
 | `CommunicationSignalCatalog` | WarningCall, MatingCall, ThreatDisplay | |
 | `EnvironmentPreferenceCatalog` | Forest, Grassland, Mountain, Wetland, Village | výskyt; biomy nejsou enum |
-| `MoodFactorCatalog` | Physiological, Occupational, Social, … | faktory nálady |
+| `MoodFactorCatalog` | Physiological, Occupational, Social, … | faktory nálady; plní je `EventReactionProfile` |
 | `MemoryKindCatalog` | Attack, Food, Ally | neuzavřeno |
+| `PreferenceDomainCatalog` | Food, Shelter, Sleep, Elimination, Social, Activity | |
+| `EventCatalog` | PredatorDetected, FoodFound, … | kategorie, ne věta = enum |
+| `InteractionCatalog` | Approach, Groom, AlarmCall, … | kanály ano, konkrétní volání později |
 | `TraitFlagCatalog` | `pile`, `klid`, `lenost`, `bojacnost`, `tvrdohlavost` | ZivaBytost `Vlastnosti` |
 | `AptitudeCatalog` | vlohy k činnostem / atributům | ZivaBytost `Vlohy` |
 | `ModuleCatalog` | `identita`, `potreby`, `vnimani`, … | = Spolecne Moduly (ne kopírovat sem) |
@@ -1520,7 +1786,7 @@ Níže oblasti, které Resources už mají (nebo kostru), a sem ještě nepatř�
 - **Budovy** — účel, části/materiál, obyvatelé, izolace, údržba, stanice, plán vs volná stavba
 - **NPC** — `PrioritaPotreb`, peníze, rozvrh, rodina↔domov, učení, odchod/příchod, SpecialniNPC, trh
 - **Nestvůry** — teritorium, nájezdy, `StrachZ`; Zranitelnost/Ochočení/Manévrování → [Zranitelnost](#zranitelnost) (částečně)
-- **Zbraně** — poškození, dosah, kování; mapování na kódy A–P; rozsah boje otevřený
+- **Zbraně** — tabulka útočného čísla, útočnosti a obranného čísla **dodat**; vzorec souboje je v CombatSnapshot. Kódy A–P a dosah dál otevřené
 - **Výrobky** — recepty, `UrovenMin`, lektvary/nápoje, efekty
 - **Obchod** — směna, cena (kvalita×vzácnost), měna, služby včetně učení
 
