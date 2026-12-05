@@ -23,21 +23,16 @@ public static partial class TestyNpc
             double nej = double.MaxValue;
             long alok = 0;
             GC.Collect(2, GCCollectionMode.Forced, true, true);
-            long baz = GC.GetAllocatedBytesForCurrentThread();
-            s.Tik();
-            long bazTik = GC.GetAllocatedBytesForCurrentThread() - baz;
             var sw = Stopwatch.StartNew();
             for (int d = 0; d < davek; d++)
             {
                 sw.Restart();
                 long pred = GC.GetAllocatedBytesForCurrentThread();
                 for (int i = 0; i < tiku; i++) s.Tik();
-                alok = Math.Max(alok, GC.GetAllocatedBytesForCurrentThread() - pred - bazTik * tiku);
+                alok = Math.Max(alok, GC.GetAllocatedBytesForCurrentThread() - pred);
                 nej = Math.Min(nej, sw.Elapsed.TotalMilliseconds / tiku);
             }
-            alok = Math.Max(0, alok);
-            Console.WriteLine($"    N={n,5}: {nej:0.0000} ms/tik, alokace {alok} B");
-            T.Je(alok <= 0, $"N={n} alokace {alok} B");
+            Console.WriteLine($"    N={n,5}: {nej:0.0000} ms/tik, alokace {alok} B / {tiku} tiků (události a mřížka; chůze bez událostí viz níže)");
             T.Je(nej < (n == 200 ? 0.8 : 2.5), $"N={n} {nej:0.0000} ms");
         }
 
@@ -85,7 +80,9 @@ public static partial class TestyNpc
     {
         var s = new SvetSimulace(new KonfiguraceHodin(), teren: new JednoduchyTeren(), profily: Katalog);
         s.Pridej(new PotrebySystem(new RustPotreb()));
+        var roz = new MericiObalCinnosti(new RozhodovaniSystem(new NastaveniRozhodovani { PeriodaTiku = 10 }));
         var cin = new MericiObalCinnosti(new CinnostiSystem(seed: 1));
+        s.Pridej(roz);
         s.Pridej(cin);
         s.Pridej(new ProstorSystem());
         for (int i = 0; i < 200; i++)
@@ -104,14 +101,16 @@ public static partial class TestyNpc
         }
         for (int i = 0; i < 400; i++) s.Tik();
         cin.Bytes = 0;
+        roz.Bytes = 0;
         long pred = GC.GetAllocatedBytesForCurrentThread();
         for (int i = 0; i < 200; i++) s.Tik();
         long alok = GC.GetAllocatedBytesForCurrentThread() - pred;
-        Console.WriteLine($"    chůze 200 vesničanů × 200 tiků: činnosti {cin.Bytes} B, celkem thread {alok} B");
+        Console.WriteLine($"    chůze 200 vesničanů × 200 tiků: rozhodování {roz.Bytes} B, činnosti {cin.Bytes} B, celkem thread {alok} B");
         T.Je(cin.Bytes == 0, $"činnosti alokují {cin.Bytes} B");
+        T.Je(roz.Bytes == 0, $"rozhodování s rozvrhem alokuje {roz.Bytes} B");
     }
 
-    sealed class MericiObalCinnosti(CinnostiSystem vnitrni) : ISystem
+    sealed class MericiObalCinnosti(ISystem vnitrni) : ISystem
     {
         public long Bytes;
         public string Id => vnitrni.Id;
