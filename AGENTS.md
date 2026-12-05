@@ -4,7 +4,7 @@ Komunikace s Janem česky, stručně. Produktová rozhodnutí dělá Jan. Report
 
 ## Projekt
 Willage je kawaii 3D hra v Godotu 4.7.2 .NET (mono). Klient je tento repozitář; server je `Utalag/Willage_Dev` (.NET 10), klient pinuje VPMG na konkrétní commit Dev.
-- `cs/` – C# projekty net9.0: `Willage.Gen`, `Willage.Gen.Api`, `Willage.Gen.Nastroje`, `Willage.Gen.Testy`, `Willage.Organism` (model organismu), `Willage.Organism.Testy`
+- `cs/` – C# projekty net9.0: `Willage.Gen`, `Willage.Gen.Api`, `Willage.Gen.Nastroje`, `Willage.Gen.Testy`, `Willage.Organism` (model organismu), `Willage.Organism.Tests`
 - `godot-prototyp/` – Godot projekt (scény z uzlů viditelných v editoru, krátké skripty)
 - `sdilene/` – sdílené věci; `*-studie/` – samostatné studie
 - `docs/sjednoceni/` – závazný plán; `reporty/` obsahuje PROP (`*-prop.md`)
@@ -15,7 +15,7 @@ Willage je kawaii 3D hra v Godotu 4.7.2 .NET (mono). Klient je tento repozitář
 - Build: `dotnet build godot-prototyp/WillagePrototyp.csproj`
 - Testy C#: `dotnet run -c Release --project cs/Willage.Gen.Testy` (filtr: `-- --jen=GEO2`)
 - Godot headless: `Godot_mono --headless --path godot-prototyp res://nastroje/testy/JadroTest.tscn` (a `NahledyTest`, `NahledyM4M6Test`)
-- Testy organismu: `dotnet run -c Release --project cs/Willage.Organism.Testy`
+- Testy organismu: `dotnet run -c Release --project cs/Willage.Organism.Tests`
 - Test G-4 `ZrusVse` je občas flaky; při jediném selhání spusť znovu. Podrobnosti: skill `willage-testy`.
 
 ## Pravidla
@@ -27,3 +27,4 @@ Willage je kawaii 3D hra v Godotu 4.7.2 .NET (mono). Klient je tento repozitář
 - Do `docs/sjednoceni/` jen odsouhlasené věci.
 - Nový kód v C#, žádný monolit. Offline nástroje na assety smí být v Pythonu.
 - Tokeny nikdy nevypisovat ani neukládat do git configu.
+- Kód (identifikátory, názvy typů a členů) je anglicky; popisy a XML dokumentace (`/// <summary>`) česky. Hlášení výjimek a uživatelské texty smí zůstat česky. Id modulů z dokumentace (`potreby`, `identita`) jsou data, nepřekládají se.
