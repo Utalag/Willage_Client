@@ -33,6 +33,8 @@ M1, M4, M8, M10. **První:** slot (stádo až později).
 Z `Moduly_navrh.md`:
 
 - **Odsouhlaseno 2026-12-05 (Jan, t1299u):** M9 — vztah k jedinci má tři skóre: náklonnost, důvěra, strach; postavení ve skupině je samostatná jedna osa.
+- **Odsouhlaseno 2026-12-05 (Jan, t1322u):** vztah = **typ vazby** (více najednou: rodič, potomek, sourozenec, partner, člen smečky/stáda, známý, pán) + **hodnocení** (tři skóre náklonnost, důvěra, strach; postavení ve skupině samostatná osa) + **konflikt** (žádný, rivalita, nepřátelství, otevřený konflikt), kombinovatelný s jakoukoli vazbou. `RelationshipType` se tím přepisuje. `Bond` z M19 je hrana v M09 typu „pán“ (vysoká náklonnost a důvěra); M19 při dosažení hranice tuto vazbu vytvoří.
+- **Odsouhlaseno 2026-12-05 (Jan, t1319u):** tento modul vlastní náklonnost, důvěru a strach vůči jedinci. Jen on je ukládá a mění; ostatní čtou přes rozhraní. Strach vůči jedinci zde není totéž co emoce strach v M10.
 
 Z `TODODodo.md` (odškrtnuté položky):
 
@@ -50,9 +52,7 @@ Z tabulky „Kde je Organismus širší“ (stav jádra simulace):
 
 ## Návrhy čekající na potvrzení
 
-**Návrh, čeká na potvrzení:**
-
-- Doporučení (návrh): pro první entity 2–3 hodnoty (náklonnost, strach, hněv); ostatní osy nechat v katalogu až později.  _(k položce: Kolik vztahových skóre na hranu v první verzi (katalog má 10 os; tenká paměť typ…)_
+Zatím žádné samostatné návrhy mimo „Chybějící parametry“ (také návrh, čeká na potvrzení). (Starší doporučení „2–3 hodnoty (náklonnost, strach, hněv)“ je zrušené; platí tři skóre z t1299u / t1322u.)
 
 ## Chybějící parametry
 
@@ -68,11 +68,11 @@ Z tabulky „Kde je Organismus širší“ (stav jádra simulace):
 
 ## Otevřené otázky
 
-- `RelationshipType` rozdělit; počet skóre; kdy zapojit hierarchii a konflikty.
+- kdy zapojit hierarchii; Friendship a Love (zda skóre, typ, nebo obojí). Typ vazby, tři skóre a konflikt jsou odsouhlasené (t1299u, t1322u).
 - [ ] `tlupa` → `SocialStructure` (Family vs Herd)
-- [ ] Rozdělit `RelationshipType` (typ vazby zvlášť, rivalita / nepřátelství zvlášť)
+- [x] Rozdělit `RelationshipType` (typ vazby zvlášť, rivalita / nepřátelství zvlášť) — **odsouhlaseno 2026-12-05 (Jan, t1322u):** typ vazby + hodnocení + konflikt, viz „Odsouhlasená rozhodnutí“.
 - [ ] Friendship a Love: skóre, typ, nebo obojí
-- [ ] Kolik vztahových skóre na hranu v první verzi (katalog má 10 os; tenká paměť typicky 2–3) (doplněno Willage-ideas)
+- [x] Kolik vztahových skóre na hranu v první verzi — odsouhlaseno 2026-12-05 (Jan, t1299u, t1322u): tři skóre náklonnost, důvěra, strach; postavení ve skupině je samostatná osa
 - [ ] Které osy hierarchie platí u samotáře
 - [ ] Signály komunikace (`CommunicationSignalCatalog`) — prázdné
 - [ ] Čísla rádiusu soudržnosti a vzorec nebezpečnosti skupiny
@@ -110,13 +110,15 @@ Tři oddělené věci: vztah ke konkrétnímu jedinci ≠ postavení ve skupině
 
 Vztah je evidovaný oběma směry; hodnoty **nemusí** být symetrické (A→B ≠ B→A).
 
-Skóre vztahu (0–100, návrh): Affection, Friendship, Love, Trust, Respect, Fear, Loyalty, Attachment, Rivalry, Hostility.
+Na hraně jsou odsouhlasená tři skóre (t1299u, t1322u): náklonnost, důvěra, strach. Starší katalog deseti os (Affection, Friendship, Love, Trust, Respect, Fear, Loyalty, Attachment, Rivalry, Hostility) zůstává historickým náčrtem, ne cílovým modelem první verze.
 
 ### Enum vs katalog
 
 | | |
 | --- | --- |
-| Enum (dočasný) | `RelationshipType`: Stranger, Acquaintance, Friend, CloseFriend, Mate, Family, Rival, Enemy — **míchá typ a valenci**, rozdělit ([TODODodo.md](../TODODodo.md)) |
+| Typ vazby (více najednou, t1322u) | rodič, potomek, sourozenec, partner, člen smečky/stáda, známý, pán |
+| Konflikt na hraně (t1322u) | žádný, rivalita, nepřátelství, otevřený konflikt — kombinovatelný s jakoukoli vazbou |
+| Původní enum `RelationshipType` | Stranger, Acquaintance, Friend, CloseFriend, Mate, Family, Rival, Enemy — **nahrazený** rozdělením typ / hodnocení / konflikt (t1322u) |
 | Enum | `ConflictPhase`, `ConflictResolution`, `ConflictCharacter` (Destructive / Constructive / Competitive / Survival) |
 | Katalog | `ConflictCauseCatalog`, `CommunicationSignalCatalog`, typ skupiny může začít jako enum `SocialStructure` a konkrétní skupina je instance |
 | Číslo | skóre vztahu, hierarchie, `Intensity` konfliktu |
@@ -127,8 +129,8 @@ Sociální potřeby (Companionship, …) jsou `NeedCatalog`, ne kopie Relationsh
 
 ### Doplnit
 
-- Rozdělit `RelationshipType` na druh vazby vs. nepřátelství
-- Zda Friendship/Love jsou skóre, typ, nebo obojí
+- `RelationshipType` je rozdělený (t1322u): typ vazby, tři skóre, konflikt.
+- Zda Friendship/Love jsou skóre, typ, nebo obojí — stále otevřené
 - Hierarchie: které osy platí pro samotářský druh
 - Communication zatím bez signálového modelu
 
@@ -175,8 +177,13 @@ Konkrétní volání (varovný křik jelena) se do katalogu signálů **zatím n
 
 #### RelationshipType
 
-Dočasný enum: `Stranger`, `Acquaintance`, `Friend`, `CloseFriend`, `Mate`, `Family`, `Rival`, `Enemy`.
-Míchá druh vazby a nepřátelství — rozdělit, viz [TODODodo.md](../TODODodo.md).
+Odsouhlaseno 2026-12-05 (Jan, t1322u). Původní dočasný enum (Stranger, Acquaintance, Friend, CloseFriend, Mate, Family, Rival, Enemy) míchal typ vazby a valenci a je **nahrazený**. Vztah má tři složky, které se kombinují:
+
+1. **Typ vazby** — jedinec může mít vůči druhému více typů najednou: rodič, potomek, sourozenec, partner, člen smečky/stáda, známý, pán.
+2. **Hodnocení** — tři skóre: náklonnost, důvěra, strach. Postavení ve skupině je samostatná osa (t1299u).
+3. **Konflikt** — žádný, rivalita, nepřátelství, otevřený konflikt; kombinovatelný s jakoukoli vazbou.
+
+`Bond` z ochočení je hrana typu „pán“ s vysokou náklonností a důvěrou (vytváří ji M19 při dosažení hranice).
 
 #### ConflictPhase
 

@@ -4,11 +4,11 @@
 
 ## Účel
 
-Osobní vztah jedince k někomu: hranice ochočení, postup, připoutání k osobě, postupné mizení bez péče. Mají ho všechny organismy.
+Hranice ochočení, postup a postupné mizení bez péče. Mají ho všechny organismy. Připoutání k osobě (`Bond`) je hrana v M09 typu „pán“; tento modul ji při dosažení hranice vytvoří (t1322u).
 
 ## Definice (druh) — `ochoceni.definice`
 
-`TamingDifficulty` (hranice ochočení druhu).
+`TamingDifficulty`, `TamingThreshold` (hranice ochočení druhu).
 
 ## Genetika (individuální korekce) — `ochoceni.genetika`
 
@@ -16,17 +16,17 @@ Zatím prázdný slot — nic se nekoriguje.
 
 ## Instance (herní data jedince) — `ochoceni.instance`
 
-`TamingProgress`, `Bond` (připoutání k osobě), `IsTamed`.
+`TamingProgress`, `TamenessDecay`. (`Bond` není data tohoto modulu — je to hrana v M09 typu „pán“, t1322u.)
 
 ## Rozhraní
 
 Princip (odsouhlaseno 2026-12-05, Jan, t1303u; viz [Organismus.md](../Organismus.md)): modul má v C# vlastní rozhraní pro definici, genetiku, instanci a výpočet výsledných hodnot. Ostatní systémy s modulem pracují jen přes něj a přes fasádu entity, nikdy přímo s jeho daty.
 
-Co modul nabízí ostatním (jen popis, bez kódu; **návrh, čeká na potvrzení**): hranice a postup ochočení, připoutání k osobě, dotaz „je ochočený“.
+Co modul nabízí ostatním (jen popis, bez kódu; **návrh, čeká na potvrzení**): hranice a postup ochočení, mizení bez péče; po dosažení hranice vytvoření vazby v M09. Dotaz „je ochočený“ čte vazbu typu „pán“ v M09.
 
 ## Závislosti
 
-M2, M3, M12; vazba na M9 (vztahy). **První:** ne.
+M2, M3, M12; vazba na M9 (vztahy; při dosažení hranice se zde vytváří hrana typu „pán“). **První:** ne. Pravidlo závislostí: [Organismus.md](../Organismus.md#závislosti-modulů) (t1317u).
 
 ## Odsouhlasená rozhodnutí
 
@@ -34,6 +34,7 @@ Z `Moduly_navrh.md`:
 
 - **Odsouhlaseno 2026-12-05 (Jan, t1296u–t1297u):** M14 se dělí na tři moduly:
   - **M19 `ochoceni`** — mají **všechny** organismy (i lidé, viz stockholmský syndrom), liší se jen hranicí ochočení (pes nízká, vlk a člověk velmi vysoká, bez mozku nedosažitelná). Je to osobní vztah jedince: hranice, postup `TamingProgress`, připoutání `Bond` k osobě, `TamenessDecay` bez péče. Divoký vlk se může výjimečně přidat k hráči. Vazba na M9 vztahy.
+- **Odsouhlaseno 2026-12-05 (Jan, t1322u):** M19 má jen `TamingProgress`, `TamingThreshold`, `TamenessDecay`. Při dosažení hranice vytvoří vazbu v M09. `Bond` je hrana v M09 typu „pán“ (vysoká náklonnost a důvěra), ne pole tohoto modulu.
 
 Z `TODODodo.md` (odškrtnuté položky):
 
@@ -47,7 +48,7 @@ Zatím žádné samostatné návrhy (viz „Chybějící parametry“ — také 
 
 **Návrh, čeká na potvrzení.** Parametry, které skutečný organismus potřebuje a které nejsou ani v Organismu, ani ve `Spolecne` (inspirace: biologie, etologie, DrD, RimWorld, Dwarf Fortress, Crusader Kings; názvy pracovní).
 
-- `TamenessDecay` (ochočení časem mizí bez péče) a `Bond` k jedné osobě — nový; křivka `TamingProgress` je otevřená.
+- Křivka `TamingProgress` je otevřená. (`TamenessDecay` je odsouhlasené pole M19, t1322u; `Bond` je hrana v M09.)
 - `TrainingSkills` (příkazy: následuj, hlídej, tahej) a `TrainingCapacity` — nový; kůň, pes, jestřáb.
 
 ## Otevřené otázky
@@ -82,9 +83,9 @@ Mají ho všechny organismy (i lidé). Práh je hranice ochočení (`TamingThres
 | `TamingConditions` | Species | `PodminkyOchoceni` (text) |
 | `TamingThreshold` | Species | hranice ochočení — práh úspěchu, ne nepřítomnost modulu (pes nízká, vlk a člověk velmi vysoká, bez mozku nedosažitelná). Souvisí s `TamingDifficulty` |
 | `TamingProgress` | Instance | 0–100 postup ochočení (**doplnit** křivku) |
-| `IsTamed` | Instance | boolean |
+| `TamenessDecay` | Instance / definice druhu | ochočení časem mizí bez péče (t1322u; přesné místo uložení a křivka — **návrh, čeká na potvrzení**) |
 
-Po ochočení může druh dostat podmnožinu `HusbandryProfile`.
+`Bond` a „je ochočený“ jsou vazba v M09 typu „pán“, ne pole tohoto modulu (t1322u). Původní pole `IsTamed` sem nepatří.
 
 #### TamingDifficulty
 
