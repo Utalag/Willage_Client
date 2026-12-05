@@ -9,7 +9,7 @@ Význam parametrů je v dokumentaci, kód ho nepřepisuje: [všímavost – sezn
 1. **Profily druhů z JSON** (`Willage.Sim.Profily`): `ProfilDruhu`, `KatalogProfilu`, načítání a kontrola. Rozhodování je **konfigurace profilu, ne strom v jádru**.
 2. **Seznamy** (`Willage.Sim.Rozhodovani`): whitelist / blacklist ve dvou vrstvách (pravidlo druhu nebo role z profilu a výjimky pro konkrétní jedince v `SeznamyKomponenta`) → `Vztah` (`Bezpeci` / `Ohrozeni` / `Nezarazeny`).
 3. **Záměr** (`ZamerKomponenta`): co entita právě chce a k čemu. **Oddělení záměru a vykonání:** tento krok jen volí a zapisuje záměr; vykonání (pít, jíst, honit) přijde v `sim-cinnosti`.
-4. **Utility skóre** činností podle potřeb a **seznam zájmu** s prioritou *síla potřeby × hodnota cíle × faktor vzdálenosti* (Jan t1256, vzorec je zde návrh, čísla v profilu).
+4. **Utility skóre** činností podle potřeb a **seznam zájmu** s prioritou *síla potřeby × hodnota cíle × faktor vzdálenosti* (Jan t1256; **vzorec schválen, Jan t1270u, 2026-12-05**; čísla v profilu).
 5. **Příležitost cestou:** krátká věc se vyřídí, pokud hlavní cíl nespěchá; rozdělaný hlavní cíl si entita pamatuje a vrátí se k němu, nebo ho při změně priorit odloží či zahodí.
 6. **`RozhodovaniSystem`**: přepočet **střídaně**, ne všech v jednom tiku (kruhově, s naléhavostí a stropem na tik). Entita označená `JeHracovaPostava` se nepřepočítává nikdy.
 7. **Měření:** cena jednoho přepočtu, tik s N = 200 a 1 000 entitami (střídaně a pro srovnání všichni v každém tiku).
@@ -92,7 +92,7 @@ public static class Uzitek
 }
 ```
 
-Obojí je **návrh, čeká na potvrzení** (Jan t1256: „přesný vzorec a váhy až později“): lineární síla potřeby a hyperbolický faktor vzdálenosti. Jde o dvě funkce na jednom místě, dají se vyměnit bez dotyku zbytku.
+Obojí je **schváleno (Jan t1270u „potvrzuji“, 2026-12-05)**: lineární síla potřeby × hodnota cíle × hyperbolický faktor vzdálenosti, čísla v JSON profilech. Jde o dvě funkce na jednom místě, dají se vyměnit bez dotyku zbytku.
 
 ### Záměr a událost
 
@@ -206,7 +206,7 @@ Pravidlo měření: tik se měří v Release, po zahřátí, nejlepší ze 3 × 
 ## Rizika a otevřené body
 
 - **Jedno místo pro odložený záměr:** stačí pro „krátká věc cestou za hlavním cílem“; vnořené příležitosti (krátká věc během krátké věci) se neřetězí. Zásobník by přišel, kdyby ho scéna potřebovala.
-- **Vzorec priority je návrh:** lineární síla potřeby a hyperbolický faktor vzdálenosti, čísla v profilu. Jan vzorec ještě nepotvrdil (t1256: „později“); výměna = dvě funkce v `Uzitek`.
+- **Vzorec priority je schválený (Jan t1270u):** lineární síla potřeby × hodnota cíle × hyperbolický faktor vzdálenosti, čísla v profilu. Případná výměna = dvě funkce v `Uzitek`.
 - **Kandidáti bez vnímání:** do `sim-vsimavost` vidí entita všechno v `PolomerHledaniM` (neviditelný plížící se vlk by byl vidět). Je to dočasné zjednodušení, nahradí ho průnik vstupů a výstupů.
 - **Obezřetnost a paměť** (nezařazený, posun jedince mezi seznamy) tu nejsou; whitelist/blacklist jsou stabilní, jak určuje dokumentace.
 - **Činnosti jsou jen řetězce z profilu:** jádro neví, co „pít“ je; to je cílem (rozhodování = konfigurace). Překlep v názvu činnosti odhalí až `sim-cinnosti`, proto se kontrola názvů činností z profilu přidá tam.

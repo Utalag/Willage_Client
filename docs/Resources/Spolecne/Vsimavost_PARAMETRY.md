@@ -108,7 +108,7 @@ Cíle v seznamu mají **priority**. U lovce v něm může být zároveň laň, p
 
 **Rozhodnuto (t1256):**
 
-1. Priorita cíle se počítá ze **síly potřeby**, **hodnoty cíle** a **vzdálenosti**. Přesný vzorec a váhy až později, teď bez čísel.
+1. Priorita cíle se počítá ze **síly potřeby**, **hodnoty cíle** a **vzdálenosti**. Přesný vzorec a váhy až později, teď bez čísel. **Rozhodnuto (t1270u):** vzorec je lineární síla potřeby × hodnota cíle × hyperbolický faktor vzdálenosti (`1 / (1 + d / polovicniVzdalenostM)`), čísla (hodnoty, váhy, polovina vzdálenosti) jsou v JSON profilech druhů, ne v kódu.
 2. **Příležitost cestou:** krátká věc se vyřídí, pokud hlavní cíl nespěchá. Rozdělaný hlavní cíl si entita **pamatuje** a vrátí se k němu. Při změně priorit se hlavní cíl **odloží**, nebo **zahodí**.
 3. Délka „krátké věci“ je **parametr**; číslo se doplní později.
 
