@@ -15,11 +15,13 @@ Lov: [PROP simulace vesnice](PROP_SIMULACE_VESNICE.md) (t1256 / t1257): plížen
 
 **Mimo rozsah (nepřidávat):** vnímání (`sim-vsimavost`), paměť a vztahy, stádovost, podrobný boj a životy, hledání cest a překážky mimo moře, spotřeba zdrojů (voda a jídlo jsou nevyčerpatelné), profily laně, vlka a zajíce s čísly (`sim-zver`), NPC rozvrh a práce (`sim-npc`), napojení na Godot.
 
-## Rozhodnutí k potvrzení (návrh, čeká na potvrzení Jana)
+## Rozhodnutí
 
-- **Čas pohybu:** rychlosti jsou v **metrech za reálnou sekundu** (krok = rychlost × `RealnyKrok`), ne za herní sekundu. Důvod: den je zrychlený 60× (1 reálná minuta = 1 herní hodina) a zvíře při 1,5 m/s herního času by přeběhlo scénu za pár sekund. **Potřeby a trvání činností** (obnova za hodinu, `trvaniS`) jdou v **herním čase** jako dosud (`HerniKrok`). Poměr tedy znamená: kráčí normálně, ale hlad a spánek běží rychle.
-- **Zdroje nevyčerpatelné** (voda, rostlina): kapacita a spotřeba přijdou později.
-- **Šance ulovit** je parametr profilu lovce (`pravdepodobnostUlovu`), výsledek z deterministického hashe (seed, tik, lovec, kořist), ne z `Random`.
+Jan t1273u: „ok souhlas pro základní simulaci to stačí“ — schváleny první dva body (čas pohybu, nevyčerpatelné zdroje). Třetí bod (šance ulovit z hashe) zůstává **návrh, čeká na potvrzení**.
+
+- **Čas pohybu (schváleno, t1273u):** rychlosti jsou v **metrech za reálnou sekundu** (krok = rychlost × `RealnyKrok`), ne za herní sekundu. Důvod: den je zrychlený 60× (1 reálná minuta = 1 herní hodina) a zvíře při 1,5 m/s herního času by přeběhlo scénu za pár sekund. **Potřeby a trvání činností** (obnova za hodinu, `trvaniS`) jdou v **herním čase** jako dosud (`HerniKrok`). Poměr tedy znamená: kráčí normálně, ale hlad a spánek běží rychle.
+- **Zdroje nevyčerpatelné (schváleno pro základní simulaci, t1273u)** (voda, rostlina): kapacita a spotřeba přijdou později.
+- **Šance ulovit (návrh, čeká na potvrzení)** je parametr profilu lovce (`pravdepodobnostUlovu`), výsledek z deterministického hashe (seed, tik, lovec, kořist), ne z `Random`.
 
 ## Návrh (C# v `Willage.Sim`)
 
@@ -157,7 +159,7 @@ Měří se v Release po zahřátí, nejlepší ze 3 × 1 000 tiků. **Neuvolňov
 
 ## Rizika a otevřené body
 
-- **Pohyb v reálném čase** (návrh výše); jinak by se scéna ve 24minutovém dni nedala sledovat.
+- **Pohyb v reálném čase** (schváleno t1273u); jinak by se scéna ve 24minutovém dni nedala sledovat.
 - **Jedna entita = jeden záměr = jedna činnost** (žádné souběžné činnosti, např. chůze s pitím); stačí pro prototyp.
 - **Události obnovy alokují** (třída `record`); proto dávky (`DavkaBodu`). Bezalokační kanál událostí by byl zásah do `SberniceUdalosti`; zatím jen měříme.
 - **Smrt kořisti** jen zruší entitu; skupina, vztahy, paměť a kronika (kdo koho ulovil) čekají na `sim-pamet`, `sim-stadovost`.
@@ -196,6 +198,6 @@ Odhad N = 1 000 byl pesimistický: `CinnostiSystem` je ~0,05 ms (osmina odhadu) 
 - `TestyCinnosti.cs` (338 řádků) rozdělen na pomoc, profily, integraci a chování (soubory ≤ 182 řádků). V PROP byla překlepem „osm činností“ — v katalogu jich je sedm.
 
 **Zbývá / poznámky:**
-- Pohyb v **reálném čase** a nevyčerpatelné zdroje jsou návrh a čekají na potvrzení Jana (viz rozhodnutí výše).
+- Pohyb v **reálném čase** a nevyčerpatelné zdroje schválil Jan (t1273u, pro základní simulaci); šance ulovit z hashe čeká na potvrzení.
 - U velké zátoky může entita na přímé cestě uvíznout: `Blokovano` se dnes nastaví, když procházka nenajde průchodný bod (4 pokusy). Uvíznutí uprostřed cesty k už vybranému bodu, ke zdroji nebo ke kořisti zatím činnost jen zastaví na místě; hledání cest je samostatný krok.
 - Čísla laně, vlka a zajíce přijdou v `sim-zver`.
