@@ -103,6 +103,9 @@ Hmotnost se používá pro sazby potřeb „později“ (M03), pro kořist (M14)
 
 Šířka a stopa jsou ve specifikaci Game Art Directora (`WidthM`: laň 0,5 m, vlk 0,4 m, zajíc 0,2 m, člověk 0,6 m ramena, skřet 0,45 m ramena; stopa laň 6×2, vlk 4×2, zajíc 2×1, člověk 2×2, skřet 2×2). GAD označuje `WidthM` jako **jen grafika**. **Návrh, čeká na potvrzení:** nejsou polem M02 (v anatomii nejsou rozhodnutá, reálné hodnoty chybí). Stopu lze dopočítat jako zaokrouhlení `LengthM / 0,25` a šířky / 0,25 na nejbližší celé číslo (minimum 1); ověřeno na všech pěti tvorech, výsledek sedí. Velikost buňky patří světu a grafice.
 
+**Stopa ležícího tvora** (**návrh Game Art Directora za vizuál, čeká na potvrzení**; 2026-12-06; buňky 0,25 m): vlk 4×3, laň 5×3, zajíc 2×1, vesničan 7×3, skřet 5×2. Je to taktéž jen grafika. Game Art Director potvrdil, že platí pro **všechny ležící stavy** (spánek, omdlení, mrtvola); mění se jen póza.
+
+
 ### SizeClass u pěti tvorů (návrh, čeká na potvrzení)
 
 Pravidlo dopočtu `SizeClass` z rozměrů **není rozhodnuté a v podkladech není ověřeno** (otevřená otázka 4). Docs říkají jen, že `SizeClass` má odpovídat největšímu relevantnímu rozměru vůči horní mezi třídy (A0 do 0,25 m, A do 1,5 m, B do 2 m, C do 3 m). Srovnání tří možností:
