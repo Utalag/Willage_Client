@@ -30,6 +30,7 @@ Dopočítané parametry jsou označené **dopočítané** včetně logiky.
 ### Katalog parametrů
 20. [Cílová architektura](#cílová-architektura) … [Harvesting](#harvesting--butchery-získávání-a-zpracování-kořisti)
 21. [Co ještě neřešíme](#co-ještě-neřešíme-vs-resources)
+22. Ověřené principy z jádra simulace: [Principy_ze_simulace.md](Principy_ze_simulace.md)
 
 ---
 
