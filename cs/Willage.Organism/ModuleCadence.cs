@@ -11,10 +11,13 @@ public enum CadenceKind
     EveryTick,
     /// <summary>Zhruba po sekundě (potřeby, rozhodování, emoce).</summary>
     Seconds,
-    /// <summary>Zhruba po herní minutě (fyziologie, únava, nálada, vztahy, zapomínání).</summary>
-    GameMinute,
     /// <summary>Po herní hodině až dni (růst, stárnutí, rozmnožování, populace).</summary>
     GameHourToDay,
+    /// <summary>
+    /// Pomalá úroveň (fyziologie, únava, nálada, vztahy, zapomínání): zhruba po 10 herních minutách,
+    /// tj. <see cref="ModuleCadence.SlowIntervalTicks"/> = 100 tiků. Pracovní číslo k ladění (Jan); nahrazuje dřívější úroveň „herní minuta“.
+    /// </summary>
+    Slow,
 }
 
 /// <summary>
@@ -32,6 +35,8 @@ public readonly record struct ModuleCadence
     public const int TicksPerGameMinute = 10;
     /// <summary>Tiků na jednu herní hodinu (60 herních minut).</summary>
     public const int TicksPerGameHour = 600;
+    /// <summary>Interval pomalé úrovně: 10 herních minut = 100 tiků (pracovní číslo k ladění).</summary>
+    public const int SlowIntervalTicks = 10 * TicksPerGameMinute;
 
     /// <summary>Druh frekvence.</summary>
     public CadenceKind Kind { get; }
@@ -53,7 +58,11 @@ public readonly record struct ModuleCadence
     public static ModuleCadence EverySeconds(int seconds, int phase = 0)
         => Periodic(CadenceKind.Seconds, checked(seconds * TickHz), phase);
 
-    /// <summary>Periodicky po <paramref name="intervalTicks"/> tících. Pro herní minutu / hodinu použij <see cref="TicksPerGameMinute"/> / <see cref="TicksPerGameHour"/>.</summary>
+    /// <summary>Pomalá úroveň: každých <see cref="SlowIntervalTicks"/> tiků (10 herních minut).</summary>
+    /// <param name="phase">Posun fáze v ticích, 0 až <see cref="SlowIntervalTicks"/>−1.</param>
+    public static ModuleCadence Slow(int phase = 0) => Periodic(CadenceKind.Slow, SlowIntervalTicks, phase);
+
+    /// <summary>Periodicky po <paramref name="intervalTicks"/> tících. Pro herní hodinu použij <see cref="TicksPerGameHour"/>; pro pomalou úroveň (10 herních minut) <see cref="Slow"/>.</summary>
     /// <param name="kind">Druh frekvence; <see cref="CadenceKind.None"/> není dovolené.</param>
     /// <param name="intervalTicks">Počet tiků mezi spuštěními (u periodických alespoň 1).</param>
     /// <param name="phase">Posun fáze v ticích, v rozsahu 0 až interval−1.</param>
@@ -68,7 +77,7 @@ public readonly record struct ModuleCadence
     }
 
     /// <summary>Je periodický (ne <see cref="CadenceKind.None"/> a ne jen na událost) a má kladný interval.</summary>
-    public bool IsPeriodic => (Kind is CadenceKind.EveryTick or CadenceKind.Seconds or CadenceKind.GameMinute or CadenceKind.GameHourToDay) && IntervalTicks > 0;
+    public bool IsPeriodic => (Kind is CadenceKind.EveryTick or CadenceKind.Seconds or CadenceKind.GameHourToDay or CadenceKind.Slow) && IntervalTicks > 0;
 
     /// <summary>Má modul běžet v daném tiku (deterministicky z čísla tiku; na událost a neplatnou kadenci nikdy).</summary>
     /// <param name="tick">Pořadové číslo simulačního tiku (0, 1, 2…).</param>

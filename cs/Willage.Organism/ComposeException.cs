@@ -15,6 +15,8 @@ public enum ComposeError
     MissingRequiredDependency,
     /// <summary>Závislosti tvoří cyklus.</summary>
     DependencyCycle,
+    /// <summary>Entita nemá povinný modul <c>identita</c> (M01 je povinný pro každou entitu).</summary>
+    MissingIdentity,
 }
 
 /// <summary>Chyba skládání entity z modulů; vzniká hned při <see cref="OrganismFacade.Compose"/> (tj. při načtení druhu), ne za běhu.</summary>
