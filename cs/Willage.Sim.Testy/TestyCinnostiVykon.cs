@@ -139,18 +139,23 @@ public static partial class TestyCinnosti
         Console.WriteLine($"    chůze 500 entit × 200 tiků: činnosti {o2.Bytes} B, potřeby {o1.Bytes} B, prostor {o3.Bytes} B");
     }
 
+    /// <summary>Alokace na jednu vydanou událost: entita je už u zdroje a pije (měří se jen CinnostiSystem po zahřátí).</summary>
     static long MericAlokaceUdalost()
     {
-        var s = ScenaCinnosti();
-        var voda = PridatNpc(s, "test_zdroj_vody", 3, 0);
-        var byd = PridatNpc(s, "test_bydlozere", 0, 0, new PotrebyKomponenta { Zizen = 95 });
+        var s = new SvetSimulace(new KonfiguraceHodin(), teren: new JednoduchyTeren(), profily: Katalog);
+        s.Pridej(new PotrebySystem(new RustPotreb()));
+        var cin = new MericiObal(new CinnostiSystem(seed: 1));
+        s.Pridej(cin);
+        s.Pridej(new ProstorSystem());
+        var voda = PridatNpc(s, "test_zdroj_vody", 0, 0);
+        var byd = PridatNpc(s, "test_bydlozere", 0.4, 0, new PotrebyKomponenta { Zizen = 95 });
         s.Tik();
         NastavZamer(s, byd, "pit", voda);
-        GC.Collect(2, GCCollectionMode.Forced, true, true);
-        long pred = GC.GetAllocatedBytesForCurrentThread();
-        s.Tik();
-        long po = GC.GetAllocatedBytesForCurrentThread() - pred;
-        int pocet = s.Udalosti.Cekajici;
-        return pocet > 0 ? po / pocet : po;
+        for (int i = 0; i < 30; i++) s.Tik();
+        cin.Bytes = 0;
+        cin.Ev = 0;
+        for (int i = 0; i < 80; i++) s.Tik();
+        T.Je(cin.Ev > 0, $"během měření alokace vyšla alespoň jedna událost (bylo {cin.Ev})");
+        return cin.Bytes / cin.Ev;
     }
 }

@@ -1,24 +1,16 @@
-using System.Diagnostics;
 using Willage.Sim.Cinnosti;
-using Willage.Sim.Entity;
 using Willage.Sim.Entity.Komponenty;
 using Willage.Sim.Jadro;
 using Willage.Sim.Profily;
 using Willage.Sim.Prostor;
 using Willage.Sim.Rozhodovani;
-using Willage.Sim.Systemy;
 using Willage.Sim.Udalosti;
 
 namespace Willage.Sim.Testy;
 
-/// <summary>Testy vykonání činností (PROP sim-cinnosti) — profily, katalog, pohyb, pití, spánek, práce, procházka, útěk.</summary>
+/// <summary>Testy vykonání činností (PROP sim-cinnosti) — pohyb, pití, spánek, práce, procházka, útěk.</summary>
 public static partial class TestyCinnosti
 {
-    static KatalogProfilu? _katalog;
-
-    static KatalogProfilu Katalog =>
-        _katalog ??= KatalogProfilu.ZeSlozky(Path.Combine(AppContext.BaseDirectory, "Data", "profily_test"));
-
     public static void Spust()
     {
         ProfilProvedeni();
@@ -34,104 +26,6 @@ public static partial class TestyCinnosti
         VykonCinnosti();
         Lov();
         Revize();
-    }
-
-    static void ProfilProvedeni()
-    {
-        T.Sekce("profily: provedeni");
-        var p = KatalogProfilu.ZeJson("""
-            {
-              "druh": "test_plny_cin", "polovicniVzdalenostM": 5,
-              "rychlostChuzeMS": 1, "rychlostBehuMS": 2, "rychlostPlizeniMS": 0.5,
-              "provedeni": [
-                {"cinnost":"pit","potreba":"zizen","obnovaZaHodinu":50,"dosahM":2,"hotovoKdyzPod":10,"davkaBodu":3},
-                {"cinnost":"lovit","potreba":"hlad","dosahM":1,"polomerM":10,"pravdepodobnostUlovu":0.3}
-              ],
-              "cinnosti": [{"cinnost":"pit","zaklad":0,"vaha":0,"kratka":false}],
-              "zajmy": [{"cinnost":"lovit","potreba":"hlad","cil":"x","hodnota":1,"kratka":false}]
-            }
-            """).Vezmi("test_plny_cin");
-        T.Je(p.RychlostChuzeMS == 1 && p.Provedeni.Count == 2 && p.Provedeni[0].DavkaBodu == 3, "načtení polí");
-        void Chyba(string json, string frag)
-        {
-            try { KatalogProfilu.ZeJson(json); T.Je(false, $"chyběla výjimka: {frag}"); }
-            catch (InvalidDataException ex) { T.Je(ex.Message.Contains(frag, StringComparison.Ordinal), ex.Message); }
-        }
-        Chyba("""{"druh":"a","polovicniVzdalenostM":1,"provedeni":[{"cinnost":"pit","preklep":1}]}""", "preklep");
-        Chyba("""{"druh":"b","polovicniVzdalenostM":1,"provedeni":[{"cinnost":"pit","pravdepodobnostUlovu":1.2}]}""", "b");
-        Chyba("""{"druh":"c","polovicniVzdalenostM":1,"provedeni":[{"cinnost":"pit","davkaBodu":0}]}""", "davkaBodu");
-        Chyba("""{"druh":"d","polovicniVzdalenostM":1,"provedeni":[{"cinnost":"pit","potreba":"smad"}]}""", "smad");
-        Chyba("""{"druh":"e","polovicniVzdalenostM":1,"provedeni":[{"cinnost":"pit","obnovaZaHodinu":-1}]}""", "e");
-    }
-
-    static void KatalogCinnostiTest()
-    {
-        T.Sekce("katalog činností");
-        var kat = KatalogCinnosti.Vychozi();
-        T.Je(kat.Pocet == 7 && kat.Najdi("pit") is not null && kat.Najdi("lovit") is not null, "sedm id");
-        var volny = new KatalogCinnosti();
-        volny.Pridej(PitCinnost.Instance);
-        T.Vyhodi<ArgumentException>(() => volny.Pridej(PitCinnost.Instance), "duplicitní Pridej");
-
-        try { kat.Over(KatalogProfilu.ZeJson("""{"druh":"x","polovicniVzdalenostM":1,"zajmy":[{"cinnost":"neexistuje","potreba":"hlad","cil":"c","hodnota":1,"kratka":false}]}""")); T.Je(false, "neznámá činnost"); }
-        catch (InvalidDataException ex) { T.Je(ex.Message.Contains("neexistuje", StringComparison.Ordinal), ex.Message); }
-
-        try
-        {
-            kat.Over(KatalogProfilu.ZeJson("""
-                {"druh":"y","polovicniVzdalenostM":1,"cinnosti":[{"cinnost":"pit","zaklad":0,"vaha":0,"kratka":false}],"zajmy":[{"cinnost":"jist","potreba":"hlad","cil":"c","hodnota":1,"kratka":false}]}
-                """));
-            T.Je(false, "chybí provedeni");
-        }
-        catch (InvalidDataException ex)
-        {
-            T.Je(ex.Message.Contains("pit", StringComparison.Ordinal) && ex.Message.Contains("jist", StringComparison.Ordinal), "všechny chyby najednou");
-        }
-
-        kat.Over(Katalog);
-        var s = new SvetSimulace(new KonfiguraceHodin(), profily: Katalog);
-        s.Pridej(new CinnostiSystem());
-        T.Vyhodi<InvalidDataException>(() =>
-        {
-            var ch = new SvetSimulace(new KonfiguraceHodin(), profily: KatalogProfilu.ZeJson("""
-                {"druh":"bad","polovicniVzdalenostM":1,"zajmy":[{"cinnost":"pit","potreba":"zizen","cil":"c","hodnota":1,"kratka":false}]}
-                """));
-            ch.Pridej(new CinnostiSystem());
-        }, "Priprav při registraci");
-    }
-
-    static SvetSimulace ScenaCinnosti(KatalogProfilu? profily = null, ITerenniPovrch? teren = null, ulong seed = 1, bool plneRozhodovani = false)
-    {
-        var s = new SvetSimulace(new KonfiguraceHodin(), teren: teren ?? new JednoduchyTeren(), profily: profily ?? Katalog);
-        s.Pridej(new PotrebySystem(new RustPotreb()));
-        if (plneRozhodovani)
-            s.Pridej(new RozhodovaniSystem(new NastaveniRozhodovani { PeriodaTiku = 10 }));
-        s.Pridej(new CinnostiSystem(seed: seed));
-        s.Pridej(new ProstorSystem());
-        return s;
-    }
-
-    static EntitaId PridatNpc(SvetSimulace s, string druh, double x, double z, PotrebyKomponenta? pot = null, bool hrac = false)
-    {
-        var id = s.Entity.Zaloz();
-        s.Entity.Pridej(id, IdentitaKomponenta.Vytvor(druh, jeHracovaPostava: hrac));
-        s.Entity.Pridej(id, new PolohaKomponenta(x, z));
-        s.Entity.Pridej(id, CinnostKomponenta.Pro(x, z));
-        s.Entity.Pridej(id, new ZamerKomponenta());
-        if (pot is { } p) s.Entity.Pridej(id, p);
-        s.Mrizka.Aktualizuj(id, x, z);
-        return id;
-    }
-
-    static void NastavZamer(SvetSimulace s, EntitaId id, string cinnost, EntitaId cil = default)
-    {
-        ref var z = ref s.Entity.Vezmi<ZamerKomponenta>(id);
-        z.Cinnost = cinnost;
-        z.Cil = cil;
-        z.Hotovo = false;
-        z.Naleha = false;
-        z.ZacatekHerniS = s.Hodiny.HerniSekundy;
-        s.Entity.Vezmi<CinnostKomponenta>(id).RozpoznanaCinnost = "";
     }
 
     static void PohybTeren()
@@ -194,8 +88,9 @@ public static partial class TestyCinnosti
         NastavZamer(s2, b2, "pit", v2);
         s2.Entity.Zrus(v2);
         s2.Tik();
-        s2.Tik();
         T.Je(s2.Entity.Vezmi<ZamerKomponenta>(b2).Hotovo, "zrušený zdroj → Hotovo");
+        s2.Tik();
+        T.Je(s2.Udalosti.ProTentoTik.OfType<UdalostCinnostDokoncena>().Any(d => d.Vysledek == VysledekCinnosti.NeplatnyCil), "zrušený zdroj → NeplatnyCil");
     }
 
     static void SpatAZastupna()
@@ -240,16 +135,17 @@ public static partial class TestyCinnosti
         var e = PridatNpc(s, "test_bydlozere", 0, 0);
         s.Tik();
         NastavZamer(s, e, "prochazet");
-        var xs = new List<double>();
+        var xs = new List<(double X, double Z)>();
         for (int i = 0; i < 400; i++)
         {
             s.Tik();
-            xs.Add(s.Entity.Vezmi<PolohaKomponenta>(e).X);
+            ref var pol = ref s.Entity.Vezmi<PolohaKomponenta>(e);
+            xs.Add((pol.X, pol.Z));
             if (s.Entity.Vezmi<ZamerKomponenta>(e).Hotovo) break;
         }
-        double maxR = xs.Max(v => Math.Sqrt(v * v + s.Entity.Vezmi<PolohaKomponenta>(e).Z * s.Entity.Vezmi<PolohaKomponenta>(e).Z));
+        double maxR = xs.Max(v => Math.Sqrt(v.X * v.X + v.Z * v.Z));
         T.Je(maxR <= 14.5, "bod v polomerM");
-        T.Je(!xs.Any(v => v * v > 25), "ne ve vodě zátoky");
+        T.Je(!xs.Any(v => v.X * v.X + v.Z * v.Z > 25), "ne ve vodě zátoky");
 
         var s2 = ScenaCinnosti(teren: new FunkcniTeren((_, _) => new BodPovrchu(0, 0, true)), seed: 1);
         var b = PridatNpc(s2, "test_bydlozere", 0, 0);
@@ -279,61 +175,8 @@ public static partial class TestyCinnosti
 
         s.Entity.Zrus(hrozba);
         s.Tik();
-        s.Tik();
         T.Je(s.Entity.Vezmi<ZamerKomponenta>(utek).Hotovo, "zrušená hrozba → Hotovo");
-    }
-
-    static void IntegraceDen()
-    {
-        T.Sekce("integrace: herní den");
-        List<string> UdalostiBeh(ulong seed)
-        {
-            var s = ScenaCinnosti(seed: seed, plneRozhodovani: true);
-            PridatNpc(s, "test_zdroj_vody", 12, 0);
-            var byd = PridatNpc(s, "test_bydlozere", 0, 0, new PotrebyKomponenta { Zizen = 55, Hlad = 20, Unava = 10 });
-            s.Tik();
-            var log = new List<string>();
-            for (int i = 0; i < 14_400; i++)
-            {
-                s.Tik();
-                foreach (var u in s.Udalosti.ProTentoTik)
-                {
-                    if (u is UdalostCinnostDokoncena c) log.Add($"C:{c.Cinnost}:{c.Vysledek}");
-                    if (u is UdalostZamerZmenen z) log.Add($"Z:{z.Nova}");
-                }
-                ref var pot = ref s.Entity.Vezmi<PotrebyKomponenta>(byd);
-                if (pot.Zizen > 100.01f || pot.Hlad > 100.01f || pot.Zizen < -0.01f) T.Je(false, "potřeba mimo 0–100");
-            }
-            return log;
-        }
-        var a = UdalostiBeh(7);
-        var b = UdalostiBeh(7);
-        T.Je(a.Count == b.Count && a.Count > 5, "determinismus a aktivita");
-        T.Je(a.Any(l => l.Contains("pit", StringComparison.Ordinal)), "šel pít");
-    }
-
-    static void HracASkip()
-    {
-        T.Sekce("hráč a přeskočení");
-        var s = ScenaCinnosti();
-        var hrac = PridatNpc(s, "test_bydlozere", 0, 0, hrac: true);
-        NastavZamer(s, hrac, "pit", PridatNpc(s, "test_zdroj_vody", 5, 0));
-        double x0 = s.Entity.Vezmi<PolohaKomponenta>(hrac).X;
         s.Tik();
-        T.Je(s.Entity.Vezmi<PolohaKomponenta>(hrac).X == x0, "hráč se nepohne");
-
-        var bez = s.Entity.Zaloz();
-        s.Entity.Pridej(bez, IdentitaKomponenta.Vytvor("test_bydlozere"));
-        s.Entity.Pridej(bez, new PolohaKomponenta(1, 1));
-        s.Entity.Pridej(bez, new ZamerKomponenta { Cinnost = "pit", Hotovo = false });
-        s.Tik();
-        T.Je(s.Entity.Existuje(bez), "bez CinnostKomponenta bez výjimky");
-    }
-
-    static void ZavislostiCinnosti()
-    {
-        T.Sekce("závislosti činností");
-        var refs = typeof(CinnostiSystem).Assembly.GetReferencedAssemblies();
-        T.Je(!refs.Any(a => a.Name?.StartsWith("Willage.Gen", StringComparison.Ordinal) == true), "bez Willage.Gen*");
+        T.Je(s.Udalosti.ProTentoTik.OfType<UdalostCinnostDokoncena>().Any(d => d.Vysledek == VysledekCinnosti.NeplatnyCil), "zrušená hrozba → NeplatnyCil");
     }
 }

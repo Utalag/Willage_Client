@@ -90,7 +90,7 @@ public static partial class TestyCinnosti
 
     static void Statistika()
     {
-        int smrti = 0;
+        int smrti = 0, uniky = 0, chybne = 0;
         var profil = ProfilLovec(0.5);
         for (int i = 0; i < 2000; i++)
         {
@@ -98,10 +98,14 @@ public static partial class TestyCinnosti
             NastavZamer(s, l, "lovit", k);
             s.Tik();
             s.Tik();
-            if (s.Udalosti.ProTentoTik.OfType<UdalostLov>().Any(u => u.Vysledek == VysledekLovu.Smrt)) smrti++;
+            var vysledky = s.Udalosti.ProTentoTik.OfType<UdalostLov>().ToList();
+            if (vysledky.Count != 1) chybne++;
+            else if (vysledky[0].Vysledek == VysledekLovu.Smrt) smrti++;
+            else uniky++;
         }
+        T.Je(chybne == 0 && smrti + uniky == 2000, $"právě jeden výsledek na dostižení (chybně {chybne})");
         double p = smrti / 2000.0;
-        T.Je(p >= 0.45 && p <= 0.55, $"frekvence 0,5 v 0,45–0,55, bylo {p:0.3}");
+        T.Je(p >= 0.45 && p <= 0.55, $"frekvence 0,5 v 0,45–0,55, bylo {p:0.3} ({smrti} smrt / {uniky} únik)");
     }
 
     static void DeterminismusLov()

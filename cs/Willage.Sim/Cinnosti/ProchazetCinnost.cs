@@ -27,8 +27,15 @@ public sealed class ProchazetCinnost : ICinnost
         }
 
         double dist = KrokPoTerenu.Vzdalenost(k.Poloha.X, k.Poloha.Z, k.Cinnost.CilX, k.Cinnost.CilZ);
-        if (dist <= k.Profil.RychlostChuzeMS * k.Tick.RealnyKrok + 1e-9)
+        double krok = k.Profil.RychlostChuzeMS * k.Tick.RealnyKrok;
+        if (dist <= krok + 1e-9)
         {
+            // Poslední krok: na místě cíle, pak Hotovo (Splneno). Cíl byl vybrán na průchodném povrchu.
+            if (k.Svet.Teren.JePruchodne(k.Cinnost.CilX, k.Cinnost.CilZ))
+            {
+                k.Poloha.X = k.Cinnost.CilX;
+                k.Poloha.Z = k.Cinnost.CilZ;
+            }
             k.Dokonci(VysledekCinnosti.Splneno);
             return;
         }
