@@ -60,7 +60,11 @@ public static class HodnoceniZameru
         if (zduvod is null)
         {
             var nej = Nejlepsi(kandidati);
-            if (nej.Skore > soucasneSkore + profil.Hystereze)
+            // Závazek: rozdělaná činnost si drží skóre z okamžiku zvolení, dokud nestojí za zahození; jinak by ji vlastní
+            // uspokojování potřeby (pití, jídlo) přebilo jiným kandidátem dřív, než se dokončí, a entita by přepínala každý přepočet.
+            double reference = !cilNeplatny && soucasneSkore >= profil.PrahZahozeni
+                ? Math.Max(soucasneSkore, zamer.SkoreZvoleni) : soucasneSkore;
+            if (nej.Skore > reference + profil.Hystereze)
             {
                 // Příležitost se při změně priorit zahazuje (do odloženého patří jen rozdělaný hlavní záměr, který zůstává).
                 if (!zamer.JePrilezitost && soucasneSkore >= profil.PrahZahozeni && !string.IsNullOrEmpty(staraCinnost))
@@ -159,6 +163,7 @@ public static class HodnoceniZameru
         zamer.Cinnost = cinnost;
         zamer.Cil = cil;
         zamer.Skore = skore;
+        zamer.SkoreZvoleni = skore;
         zamer.JePrilezitost = prilezitost;
     }
 

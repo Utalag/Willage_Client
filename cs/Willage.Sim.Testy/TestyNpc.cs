@@ -43,15 +43,16 @@ public static partial class TestyNpc
     {
         var hodiny = new KonfiguraceHodin { PocatecniHerniSekundy = 6 * 3600 };
         var s = new SvetSimulace(hodiny, teren: new JednoduchyTeren(), profily: Katalog);
-        s.Pridej(new PotrebySystem(new RustPotreb(18, 24, 14, 0)));
+        // Provizorní sazby za herní hodinu: hlad 5, žízeň 7, únava 4 (jídlo zhruba po 5 h, pití po 3–4 h, spánek po dni bdění).
+        s.Pridej(new PotrebySystem(new RustPotreb(5, 7, 4, 0)));
         s.Pridej(new RozhodovaniSystem(new NastaveniRozhodovani { PeriodaTiku = 10 }));
         s.Pridej(new CinnostiSystem(seed: seed));
         s.Pridej(new ProstorSystem());
         PridatZdroj(s, "zdroj_vody", 6, 0);
         PridatZdroj(s, "zdroj_jidla", 0, 7);
-        s.ZalozNpc("clovek", new ZadaniNpc("Anežka", 1, 0, new PotrebyKomponenta { Hlad = 55, Zizen = 58, Unava = 40 }));
-        s.ZalozNpc("clovek", new ZadaniNpc("Blažej", 0, 2, new PotrebyKomponenta { Hlad = 58, Zizen = 55, Unava = 42 }));
-        s.ZalozNpc("clovek", new ZadaniNpc("Ctibor", 2, 1, new PotrebyKomponenta { Hlad = 52, Zizen = 60, Unava = 38 }));
+        s.ZalozNpc("clovek", new ZadaniNpc("Anežka", 1, 0, new PotrebyKomponenta { Hlad = 30, Zizen = 34, Unava = 12 }));
+        s.ZalozNpc("clovek", new ZadaniNpc("Blažej", 0, 2, new PotrebyKomponenta { Hlad = 33, Zizen = 30, Unava = 14 }));
+        s.ZalozNpc("clovek", new ZadaniNpc("Ctibor", 2, 1, new PotrebyKomponenta { Hlad = 28, Zizen = 36, Unava = 10 }));
         s.PredehrejTerenKolemEntit(50);
         s.Tik();
         return s;

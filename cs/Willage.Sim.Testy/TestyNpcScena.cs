@@ -23,7 +23,10 @@ public static partial class TestyNpc
         var cin = s.Entity.Vezmi<CinnostKomponenta>(id);
         T.Je(cin.DomovX == 4.5 && cin.DomovZ == -1.2, "domov");
         T.Je(s.Entity.Ma<ZamerKomponenta>(id) && s.Entity.Ma<PovahaKomponenta>(id) && s.Entity.Ma<SeznamyKomponenta>(id), "komponenty");
-        T.Je(s.Entity.Pocet >= 1, "entita v registru");
+        var vMrizce = new List<EntitaId>();
+        s.Mrizka.Vyhledej(4.5, -1.2, 1, vMrizce);
+        T.Je(vMrizce.Count == 1 && vMrizce[0] == id, "zapsaná do mřížky na své poloze");
+        T.Je(s.Entity.Vezmi<PovahaKomponenta>(id).Povaha == "plašší" && s.Entity.Vezmi<PotrebyKomponenta>(id).Hlad == 10, "povaha a potřeby ze zadání");
     }
 
     static void SeznamyVesnican()
@@ -118,51 +121,69 @@ public static partial class TestyNpc
     static void HerniDen()
     {
         T.Sekce("herní den");
-        List<string> Beh(ulong seed)
+        (List<string> hotovo, List<string> vzorky, Dictionary<int, int> zmeny, Dictionary<int, int> rychle) Beh(ulong seed)
         {
             var s = ScenaVesnice(seed);
-            var log = new List<string>();
+            var hotovo = new List<string>();
+            var vzorky = new List<string>();
+            var zmeny = new Dictionary<int, int>();
+            var rychle = new Dictionary<int, int>();
+            var posledni = new Dictionary<int, int>();
+            var ci = System.Globalization.CultureInfo.InvariantCulture;
             const int tiku = 14_400;
             for (int t = 0; t < tiku; t++)
             {
                 s.Tik();
-                foreach (var u in s.Udalosti.ProTentoTik.OfType<UdalostCinnostDokoncena>())
+                double h = Rozvrh.HodinaDne(s.Hodiny.HerniSekundy);
+                foreach (var z in s.Udalosti.ProTentoTik.OfType<UdalostZamerZmenen>())
                 {
-                    if (u.Vysledek != VysledekCinnosti.Splneno) continue;
-                    double h = Rozvrh.HodinaDne(s.Hodiny.HerniSekundy);
-                    log.Add($"{u.Entita.Hodnota}|{u.Cinnost}|{h.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)}");
+                    int e = z.Entita.Hodnota;
+                    zmeny[e] = zmeny.GetValueOrDefault(e) + 1;
+                    if (posledni.TryGetValue(e, out int pt) && t - pt <= 3) rychle[e] = rychle.GetValueOrDefault(e) + 1;
+                    posledni[e] = t;
                 }
+                foreach (var u in s.Udalosti.ProTentoTik.OfType<UdalostCinnostDokoncena>())
+                    if (u.Vysledek == VysledekCinnosti.Splneno)
+                        hotovo.Add($"{u.Entita.Hodnota}|{u.Cinnost}|{h.ToString("0.00", ci)}");
                 foreach (var id in s.Entity.Zive)
                 {
                     if (!s.Entity.Ma<PotrebyKomponenta>(id)) continue;
                     var pot = s.Entity.Vezmi<PotrebyKomponenta>(id);
                     T.Je(pot.Hlad is >= 0 and <= 100 && pot.Zizen is >= 0 and <= 100 && pot.Unava is >= 0 and <= 100,
                         $"potřeby v rozsahu tik {t} entita {id.Hodnota}");
+                    if (t % 10 == 0)
+                        vzorky.Add($"{id.Hodnota}|{s.Entity.Vezmi<ZamerKomponenta>(id).Cinnost}|{h.ToString("0.00", ci)}");
                 }
             }
-            return log;
+            return (hotovo, vzorky, zmeny, rychle);
         }
 
         var a = Beh(11);
         var b = Beh(11);
-        T.Je(a.Count == b.Count && a.SequenceEqual(b), "determinismus událostí");
+        T.Je(a.hotovo.SequenceEqual(b.hotovo) && a.vzorky.SequenceEqual(b.vzorky), "determinismus událostí i stavu");
 
-        var spl = a.Select(x => x.Split('|')[1]).ToHashSet();
-        foreach (var c in new[] { "spat", "jist", "pit", "zastupna_prace" })
-            T.Je(spl.Contains(c), $"aspoň jednou {c}");
-
-        static bool JeVNoci(double h) => h >= 22 || h < 6;
-        bool spatVNoci = a.Any(l =>
+        double H(string[] p) => double.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture);
+        var poNpc = a.vzorky.Select(l => l.Split('|')).GroupBy(p => p[0]).ToList();
+        T.Je(poNpc.Count == 3, $"vzorky od všech 3 vesničanů (bylo {poNpc.Count})");
+        foreach (var g in poNpc)
         {
-            var p = l.Split('|');
-            if (p.Length < 3 || p[1] != "spat") return false;
-            return JeVNoci(double.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture));
-        });
-        T.Je(spatVNoci, "spánek v noci");
-        var praceHodiny = a.Where(l => l.Contains("|zastupna_prace|", StringComparison.Ordinal))
-            .Select(l => double.Parse(l.Split('|')[2], System.Globalization.CultureInfo.InvariantCulture)).ToList();
-        bool praceVeDne = praceHodiny.Any(h => h >= 7.5 && h < 17.5);
-        T.Je(praceVeDne, $"práce ve dne (vzorek hodina {(praceHodiny.Count > 0 ? praceHodiny[0] : -1):0.00} z {praceHodiny.Count})");
+            var noc = g.Where(p => H(p) >= 22 || H(p) < 6).ToList();
+            var den = g.Where(p => H(p) >= 8.5 && H(p) < 16.5).ToList();
+            double spiVNoci = noc.Count(p => p[1] == "spat") / (double)noc.Count;
+            T.Je(spiVNoci >= 0.5, $"NPC {g.Key}: v noci spí aspoň polovinu času ({spiVNoci:0.00})");
+            T.Je(den.All(p => p[1] != "spat"), $"NPC {g.Key}: ve dne (8:30–16:30) nespí");
+            double praceVeDne = den.Count(p => p[1] == "zastupna_prace") / (double)den.Count;
+            T.Je(praceVeDne >= 0.5, $"NPC {g.Key}: ve dne pracuje aspoň polovinu času ({praceVeDne:0.00})");
+            var hot = a.hotovo.Select(l => l.Split('|')).Where(p => p[0] == g.Key).ToList();
+            T.Je(hot.Count(p => p[1] == "jist") >= 2, $"NPC {g.Key}: aspoň dvě jídla");
+            T.Je(hot.Count(p => p[1] == "pit") >= 3, $"NPC {g.Key}: aspoň tři napití");
+            T.Je(hot.Count(p => p[1] == "zastupna_prace") >= 3, $"NPC {g.Key}: aspoň tři dokončené práce");
+            // Regrese proti kmitání: dřív se záměr přepínal v po sobě jdoucích tikách.
+            int zm = a.zmeny[int.Parse(g.Key)];
+            T.Je(zm <= 45, $"NPC {g.Key}: změn záměru za herní den {zm} (≤ 45)");
+            int ry = a.rychle.GetValueOrDefault(int.Parse(g.Key));
+            T.Je(ry == 0, $"NPC {g.Key}: přepnutí do 3 tiků po předchozím přepnutí: {ry}");
+        }
     }
 
     static void HracNeovlivnen()

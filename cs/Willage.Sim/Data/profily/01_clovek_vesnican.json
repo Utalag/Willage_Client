@@ -16,7 +16,7 @@
   "rychlostPlizeniMS": 0.8,
   "cinnosti": [
     { "cinnost": "zastupna_prace", "zaklad": 0.15, "vaha": 0, "kratka": false },
-    { "cinnost": "spat", "potreba": "unava", "zaklad": 0, "vaha": 0.85, "kratka": false },
+    { "cinnost": "spat", "potreba": "unava", "zaklad": 0, "vaha": 0.2, "kratka": false },
     { "cinnost": "prochazet", "zaklad": 0.1, "vaha": 0, "kratka": true }
   ],
   "zajmy": [
@@ -31,9 +31,9 @@
     { "cinnost": "zastupna_prace", "odHodina": 8, "doHodina": 17, "bonus": 0.38 }
   ],
   "provedeni": [
-    { "cinnost": "pit", "potreba": "zizen", "obnovaZaHodinu": 360, "davkaBodu": 6, "dosahM": 2.5, "hotovoKdyzPod": 22 },
-    { "cinnost": "jist", "potreba": "hlad", "obnovaZaHodinu": 240, "davkaBodu": 5, "dosahM": 2, "hotovoKdyzPod": 22 },
-    { "cinnost": "spat", "potreba": "unava", "obnovaZaHodinu": 45, "davkaBodu": 4, "hotovoKdyzPod": 15 },
+    { "cinnost": "pit", "potreba": "zizen", "obnovaZaHodinu": 360, "davkaBodu": 6, "dosahM": 2.5, "hotovoKdyzPod": 3 },
+    { "cinnost": "jist", "potreba": "hlad", "obnovaZaHodinu": 240, "davkaBodu": 5, "dosahM": 2, "hotovoKdyzPod": 3 },
+    { "cinnost": "spat", "potreba": "unava", "obnovaZaHodinu": 12, "davkaBodu": 4, "hotovoKdyzPod": 8 },
     { "cinnost": "zastupna_prace", "trvaniS": 1800 },
     { "cinnost": "prochazet", "polomerM": 25 },
     { "cinnost": "utikat", "bezpecnaVzdalenostM": 40 }

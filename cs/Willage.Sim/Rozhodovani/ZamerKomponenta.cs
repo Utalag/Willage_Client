@@ -8,6 +8,8 @@ public struct ZamerKomponenta : IKomponenta
     public string Cinnost;
     public EntitaId Cil;
     public double Skore;
+    /// <summary>Skóre v okamžiku zvolení záměru: drží záměr, dokud se jeho vlastní skóre nesníží uspokojováním potřeby (zabraňuje přepínání sem a tam).</summary>
+    public double SkoreZvoleni;
     public double ZacatekHerniS;
     public bool JePrilezitost;
     public bool Hotovo;
