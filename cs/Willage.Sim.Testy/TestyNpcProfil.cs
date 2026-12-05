@@ -1,6 +1,7 @@
 using Willage.Sim.Cinnosti;
 using Willage.Sim.Entity.Komponenty;
 using Willage.Sim.Profily;
+using Willage.Sim.Rozhodovani;
 
 namespace Willage.Sim.Testy;
 
@@ -17,6 +18,11 @@ public static partial class TestyNpc
             """).Vezmi("r");
         T.Je(jeden.Rozvrh[0].Potreba == DruhPotreby.Unava && jeden.Rozvrh[0].Bonus == 0.3, "úsek s potrebou");
 
+        var konec = KatalogProfilu.ZeJson("""
+            {"druh":"k","polovicniVzdalenostM":1,"rozvrh":[{"cinnost":"a","odHodina":20,"doHodina":24,"bonus":1}]}
+            """).Vezmi("k").Rozvrh[0];
+        T.Je(konec.DoHodina == 24 && Rozvrh.JeVUseku(konec, 20) && Rozvrh.JeVUseku(konec, 23.99) && !Rozvrh.JeVUseku(konec, 0.5) && !Rozvrh.JeVUseku(konec, 19.9), "doHodina 24 = konec dne");
+
         void Chyba(string json, string frag)
         {
             try
@@ -29,7 +35,9 @@ public static partial class TestyNpc
 
         Chyba("""{"druh":"x","polovicniVzdalenostM":1,"rozvrh":[{"cinnost":"a","odHodina":1,"doHodina":2,"bonus":1,"navic":1}]}""", "navic");
         Chyba("""{"druh":"x","polovicniVzdalenostM":1,"rozvrh":[{"cinnost":"a","odHodina":"osm","doHodina":9,"bonus":1}]}""", "odHodina");
-        Chyba("""{"druh":"x","polovicniVzdalenostM":1,"rozvrh":[{"cinnost":"a","odHodina":25,"doHodina":9,"bonus":1}]}""", "x");
+        Chyba("""{"druh":"x","polovicniVzdalenostM":1,"rozvrh":[{"cinnost":"a","odHodina":25,"doHodina":9,"bonus":1}]}""", "odHodina");
+        Chyba("""{"druh":"x","polovicniVzdalenostM":1,"rozvrh":[{"cinnost":"a","odHodina":1,"doHodina":24.5,"bonus":1}]}""", "doHodina");
+        Chyba("""{"druh":"x","polovicniVzdalenostM":1,"rozvrh":[{"cinnost":"a","odHodina":24,"doHodina":2,"bonus":1}]}""", "odHodina");
         Chyba("""{"druh":"x","polovicniVzdalenostM":1,"rozvrh":[{"cinnost":"a","odHodina":5,"doHodina":5,"bonus":1}]}""", "odHodina");
         Chyba("""{"druh":"x","polovicniVzdalenostM":1,"rozvrh":[{"cinnost":"a","odHodina":1,"doHodina":2,"bonus":-0.1}]}""", "bonus");
         Chyba("""{"druh":"x","polovicniVzdalenostM":1,"rozvrh":[{"cinnost":"a","odHodina":1,"doHodina":2,"bonus":1,"minPotreba":101}]}""", "minPotreba");

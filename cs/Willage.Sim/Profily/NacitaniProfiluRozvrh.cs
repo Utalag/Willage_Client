@@ -19,8 +19,8 @@ static partial class NacitaniProfilu
             OverNezname(el, RozvrhPole, druh);
             var cinnost = CtiRetezec(el, "cinnost", "", true, druh);
             if (string.IsNullOrWhiteSpace(cinnost)) throw Chyba(druh, "cinnost", "činnost nesmí být prázdná");
-            double od = CtiHodinu(el, "odHodina", druh);
-            double doH = CtiHodinu(el, "doHodina", druh);
+            double od = CtiHodinu(el, "odHodina", druh, false);
+            double doH = CtiHodinu(el, "doHodina", druh, true);
             if (Math.Abs(od - doH) < 1e-12) throw Chyba(druh, "odHodina", "odHodina se nesmí rovnat doHodina");
             double bonus = CtiCislo(el, "bonus", 0, druh);
             DruhPotreby? potreba = el.TryGetProperty("potreba", out var p) && p.ValueKind != JsonValueKind.Null
@@ -35,14 +35,15 @@ static partial class NacitaniProfilu
         return list;
     }
 
-    static double CtiHodinu(JsonElement obj, string vlastnost, string druh)
+    /// <summary>Hodina 0–24: <c>odHodina</c> je v &lt;0, 24), <c>doHodina</c> smí být i 24 (konec dne).</summary>
+    static double CtiHodinu(JsonElement obj, string vlastnost, string druh, bool smi24)
     {
         if (!obj.TryGetProperty(vlastnost, out var el) || el.ValueKind == JsonValueKind.Null)
             throw Chyba(druh, vlastnost, "chybí hodina");
         if (el.ValueKind != JsonValueKind.Number) throw Chyba(druh, vlastnost, "očekáváno číslo");
         double hodnota = el.GetDouble();
-        if (double.IsNaN(hodnota) || double.IsInfinity(hodnota) || hodnota < 0 || hodnota >= 24)
-            throw Chyba(druh, vlastnost, "hodina musí být v rozsahu 0–24 (bez 24)");
+        if (double.IsNaN(hodnota) || double.IsInfinity(hodnota) || hodnota < 0 || hodnota > 24 || (!smi24 && hodnota >= 24))
+            throw Chyba(druh, vlastnost, smi24 ? "hodina musí být v rozsahu 0–24" : "hodina musí být v rozsahu 0–24 (bez 24)");
         return hodnota;
     }
 }
