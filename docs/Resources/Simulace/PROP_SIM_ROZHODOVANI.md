@@ -1,6 +1,6 @@
 # PROP: sim-rozhodovani — utility skóre potřeb, seznam zájmu, whitelist/blacklist, příležitost cestou, střídané přepočty
 
-Větev `sim-rozhodovani` (ze `sim-prostor` `cc70ec2`). Krok 5 z [plánu implementace jádra](PLAN_IMPLEMENTACE_JADRA.md); navazuje na [PROP sim-prostor](PROP_SIM_PROSTOR.md). Datum: 2026-12-05. Jan t1269u: výšková cache se předehřívá jednou při načtení scény (zapsáno v PROP sim-prostor). Bez Godotu, bez NuGet, `Willage.Sim` bez reference na `Willage.Gen`.
+Větev `sim-rozhodovani` (ze `sim-prostor` `cc70ec2`). **Stav: hotovo (viz Výsledky).** Krok 5 z [plánu implementace jádra](PLAN_IMPLEMENTACE_JADRA.md); navazuje na [PROP sim-prostor](PROP_SIM_PROSTOR.md). Datum: 2026-12-05. Jan t1269u: výšková cache se předehřívá jednou při načtení scény (zapsáno v PROP sim-prostor). Bez Godotu, bez NuGet, `Willage.Sim` bez reference na `Willage.Gen`.
 
 Význam parametrů je v dokumentaci, kód ho nepřepisuje: [všímavost – seznamy a seznam zájmu](../Spolecne/Vsimavost_PARAMETRY.md#seznamy), [živočichové](../Zivocichove/_PARAMETRY.md). Dokumentace záměrně **nemá čísla** (váhy, prahy, délka krátké věci). Proto kód **neobsahuje žádné číslo druhu**; všechna čísla jsou v JSON profilu. Testy používají **vymyšlené testovací druhy** (`test_*`) a hodnoty v `cs/Willage.Sim.Testy/Data/profily_test/`, ne profily laně, vlka a zajíce (ty přijdou v kroku `sim-zver` s čísly od Jana).
 
@@ -56,7 +56,7 @@ public sealed class KatalogProfilu                       // slovník druh → pr
 }
 ```
 
-JSON: názvy vlastností česky v `camelCase` (`druh`, `polomerHledaniM`, `cinnosti`, `zajmy`, `whitelist`, `blacklist`, …); potřeby jako text `hlad` / `zizen` / `unava` / `stres` (bez ohledu na velikost písmen). Čte `System.Text.Json` (součást .NET, ne NuGet). **Kontrola při načtení** (`InvalidDataException` s názvem druhu a polem): prázdný `druh`, duplicitní druh v katalogu, záporné nebo ne-konečné číslo, `polovicniVzdalenostM` ≤ 0, neznámá potřeba, prázdná činnost nebo cíl, neznámá vlastnost v JSON (překlep se nesmí tiše ignorovat), nevalidní JSON. Chybějící volitelné pole = výchozí hodnota z C# záznamu.
+JSON: názvy vlastností česky v `camelCase` (`druh`, `polomerHledaniM`, `cinnosti`, `zajmy`, `whitelist`, `blacklist`, …); potřeby jako text `hlad` / `zizen` / `unava` / `stres` (bez ohledu na velikost písmen). Čte `System.Text.Json` (součást .NET, ne NuGet). **Kontrola při načtení** (`InvalidDataException` s názvem druhu a polem): prázdný `druh`, duplicitní druh v katalogu, záporné nebo ne-konečné číslo, `polovicniVzdalenostM` ≤ 0, neznámá potřeba, prázdná činnost nebo cíl, neznámá vlastnost v JSON (překlep se nesmí tiše ignorovat), špatný typ pole (číslo místo textu, text místo pole, …; nic se tiše nenahrazuje výchozí hodnotou), nevalidní JSON (zabalený do `InvalidDataException`, u složky se jménem souboru). Chybějící volitelné pole = výchozí hodnota z C# záznamu.
 
 ### Seznamy a vztah (`Willage.Sim.Rozhodovani`)
 
@@ -121,7 +121,7 @@ Událost se vydá **jen při změně** činnosti nebo cíle (ne při každém p�
 
 ### Algoritmus přepočtu jedné entity (`HodnoceniZameru`, bez přístupu ke světu kromě předaných dat)
 
-Vstup: profil, potřeby (chybí → všechny 0), poloha, seznamy jedince, aktuální `ZamerKomponenta`, kandidáti z mřížky v `PolomerHledaniM` (bez sebe), herní čas. Výstup: nový stav `ZamerKomponenta` + zdůvodnění změny.
+Vstup: profil, potřeby (chybí → všechny 0), **okolí** (kandidáti z mřížky v `PolomerHledaniM` bez sebe, každý jako `Soused(Id, Vztah, Druh, Role, VzdalenostM)`; vztah podle seznamů a vzdálenost se počítají **jednou na souseda**, ne jednou na pravidlo), aktuální `ZamerKomponenta`, herní čas. Výstup: nový stav `ZamerKomponenta` + zdůvodnění změny.
 
 1. **Kandidáti.**
    - *Činnosti bez cíle:* každé `PravidloCinnosti` → kandidát se skóre `Zaklad + Vaha × SilaPotreby`.
@@ -130,8 +130,8 @@ Vstup: profil, potřeby (chybí → všechny 0), poloha, seznamy jedince, aktuá
    - Shoda skóre → deterministicky: pořadí v profilu (činnosti, pak zájmy, pak hrozba), u cílů nižší `EntitaId`. Kandidát se skóre ≤ 0 se nebere. Nic nevítězí → `Cinnost = ""`.
 2. **Současný záměr se přepočítá** mezi kandidáty (stejná činnost a cíl); chybí-li (cíl už nedosažitelný, zrušená entita, potřeba klesla), jeho skóre je 0.
 3. **Dokončení:** je-li `Hotovo` (nebo záměr je příležitost, která trvá déle než `KratkaVecMaxS`): jestli je odložený záměr platný (existuje cíl, přepočtené skóre ≥ `PrahZahozeni`), **vrátí se k němu** (`NavratKOdlozenemu`), jinak se vybere nejlepší kandidát (`Hotovo`).
-4. **Příležitost cestou:** záměr není příležitost, jeho přepočtené skóre je < `PrahSpechu` (nespěchá) a existuje kandidát s `Kratka` a skóre ≥ `PrahPrilezitosti`, který není současným záměrem → hlavní záměr se uloží do odloženého, krátká věc se stane záměrem s `JePrilezitost` (`Prilezitost`). Spěchající hlavní cíl příležitost **neprojde**.
-5. **Změna priorit:** nejlepší kandidát přebije současný záměr jen když `skore > soucasneSkore + Hystereze` (proti kmitání). Starý záměr se uloží do odloženého, pokud jeho přepočtené skóre ≥ `PrahZahozeni`, jinak se **zahodí**. (`Skore`). Je-li záměr příležitost a vyhraje hrozba, příležitost se zahodí a **odložený hlavní záměr zůstane**.
+4. **Příležitost cestou:** záměr není příležitost, **má rozdělaný hlavní záměr** (přepočtené skóre > 0; bez hlavního záměru není co odkládat, krátká věc je pak běžná volba), jeho skóre je < `PrahSpechu` (nespěchá) a existuje kandidát s `Kratka` a skóre ≥ `PrahPrilezitosti`, který není současným záměrem → hlavní záměr se uloží do odloženého, krátká věc se stane záměrem s `JePrilezitost` (`Prilezitost`). Spěchající hlavní cíl příležitost **neprojde**.
+5. **Změna priorit:** nejlepší kandidát přebije současný záměr jen když `skore > soucasneSkore + Hystereze` (proti kmitání). Starý hlavní záměr se uloží do odloženého, pokud jeho přepočtené skóre ≥ `PrahZahozeni`, jinak se **zahodí** (`Skore`). Je-li současným záměrem příležitost a vyhraje cokoli (hrozba i lepší cíl), příležitost se **zahodí** (do odloženého se neukládá) a **odložený hlavní záměr zůstane**. Krátká věc, která vyhraje jako běžná volba, není příležitost (`JePrilezitost = false`).
 6. **Neplatný cíl:** cíl záměru už neexistuje → bere se jako skóre 0 (viz bod 2) a změna má zdůvodnění `NeplatnyCil`.
 7. Po přepočtu: `Naleha = false`, `Hotovo = false`, `PosledniPrepocetTik = tick`; událost jen při změně.
 
@@ -156,7 +156,7 @@ public sealed class RozhodovaniSystem(NastaveniRozhodovani? nastaveni = null) : 
 Průchod v jednom tiku:
 1. Entity se `ZamerKomponenta`, bez `JeHracovaPostava`. Hráčova postava se **nepřepočítává nikdy**, ani při `Naleha`/`Hotovo`.
 2. **Neplatný cíl:** jeden levný průchod (`Entity.Existuje(Cil)`) nastaví `Naleha` těm, jejichž cíl zanikl.
-3. Nejdřív se přepočtou **naléhavé** (`Naleha` nebo `Hotovo`), v pořadí skladu; pak **kruhově** (kurzor, který se pamatuje mezi tiky) tolik entit, aby každá přišla na řadu zhruba jednou za `PeriodaTiku` (na tik `ceil(N / PeriodaTiku)` entit). Strop `MaxPrepoctuNaTik` platí pro obojí dohromady; naléhavé mají přednost, kruhové se přesunou na další tiky.
+3. Nejdřív se přepočtou **naléhavé** (`Naleha` nebo `Hotovo`), v pořadí skladu; pak **kruhově** (kurzor, který se pamatuje mezi tiky) tolik entit, aby každá přišla na řadu zhruba jednou za `PeriodaTiku` (na tik `ceil(N / PeriodaTiku)` entit). Strop `MaxPrepoctuNaTik` platí pro obojí dohromady; naléhavé mají přednost, kruhové se přesunou na další tiky. Entita přepočtená v tomto tiku jako naléhavá se v kruhové části téhož tiku **nepočítá podruhé** (`PosledniPrepocetTik`).
 4. Entita bez `PolohaKomponenta` nebo bez profilu v katalogu se přeskočí (není to chyba). Profil se hledá podle `IdentitaKomponenta.Druh`.
 5. **Žádná alokace v ustáleném chodu:** opakovaně se používá jedna `List<EntitaId>` pro dotaz do mřížky a pracovní struktury; text činnosti se bere z profilu (stejná instance), neskládá se v tiku.
 6. Determinismus: stejné vstupy a stejné `NastaveniRozhodovani` dají stejné záměry a stejné pořadí událostí.
@@ -165,7 +165,7 @@ Průchod v jednom tiku:
 
 ### Soubory (krátké, česky, XML komentáře)
 
-`Willage.Sim/Profily/`: `ProfilDruhu.cs`, `PravidloCinnosti.cs`, `PravidloZajmu.cs`, `KatalogProfilu.cs`, `NacitaniProfilu.cs` (JSON a kontrola). `Willage.Sim/Rozhodovani/`: `Vztah.cs`, `SeznamyKomponenta.cs`, `Seznamy.cs`, `Uzitek.cs`, `ZamerKomponenta.cs`, `UdalostZamerZmenen.cs`, `HodnoceniZameru.cs`, `NastaveniRozhodovani.cs`. `Willage.Sim/Systemy/RozhodovaniSystem.cs`. Testy: `TestyProfily.cs`, `TestyRozhodovani.cs`, `Data/profily_test/*.json` (kopírovat do výstupu, `--jen=PROFILY`, `--jen=ROZHODOVANI`).
+`Willage.Sim/Profily/`: `ProfilDruhu.cs`, `PravidloCinnosti.cs`, `PravidloZajmu.cs`, `KatalogProfilu.cs`, `NacitaniProfilu.cs` (JSON a kontrola). `Willage.Sim/Rozhodovani/`: `Vztah.cs`, `SeznamyKomponenta.cs`, `Seznamy.cs`, `Uzitek.cs`, `ZamerKomponenta.cs`, `UdalostZamerZmenen.cs`, `Soused.cs`, `KandidatZameru.cs`, `VysledekPrepocetu.cs`, `SestaveniKandidatu.cs`, `HodnoceniZameru.cs`, `NastaveniRozhodovani.cs`. `Willage.Sim/Systemy/RozhodovaniSystem.cs`. Testy: `TestyProfily.cs`, `TestyRozhodovani.cs`, `Data/profily_test/*.json` (kopírovat do výstupu, `--jen=PROFILY`, `--jen=ROZHODOVANI`).
 
 ## Testy (konzolový běžec, styl `T.Je`)
 
@@ -215,4 +215,29 @@ Pravidlo měření: tik se měří v Release, po zahřátí, nejlepší ze 3 × 
 
 ## Výsledky
 
-(doplní se po implementaci a měření)
+Kód napsal `cursor-agent` (model `composer-2.5`, jeden headless běh, 8,1 min) na PC Utalag, revidoval a opravil Grok Bot. Testy: **box 5 293 + PC 5 294 kontrol, 0 chyb** (z toho profily 22, rozhodování 64; původní sady beze změny). Profily laně, vlka a zajíce záměrně nejsou (čísla od Jana, krok `sim-zver`); testy používají vymyšlené druhy `test_*`.
+
+| Měření (Release, nejlepší z 3 × 1 000 tiků) | Odhad | Box | PC (Utalag) | Práh v testu |
+|---|---|---|---|---|
+| jeden přepočet (N = 1 000, průměr z 10 000) | ≤ 10 µs | 10,4 µs | 10,1 µs | < 20 µs |
+| tik N = 200, `PeriodaTiku` 10 | ~0,3 ms | 0,067 ms | 0,072 ms | < 1 ms |
+| tik N = 1 000, `PeriodaTiku` 10 | ~1 ms | 1,01 ms | 1,01 ms | < 2 ms |
+| tik N = 1 000, `PeriodaTiku` 1 (všichni každý tik) | ~10 ms | 9,9 ms | 11,6 ms | bez prahu |
+| alokace v ustáleném tiku | 0 B | 0 B | 0 B | ≤ 0 B |
+
+Odhad N = 200 byl pesimistický (v řídké scéně je v dosahu málo sousedů). Při `PeriodaTiku` 10 vychází cena tiku ~1 ms na 1 000 entit, tedy čtvrtina rozpočtu 4 ms; všichni každý tik (10 ms) by rozpočet překročili, proto střídání. První měření agenta bylo 13–15 µs na přepočet a 1,3–1,5 ms na tik (méně než 2× nad odhadem, práh agent neuvolnil; příčinou byl vztah k sousedovi počítaný pro každé pravidlo znovu, viz níže).
+
+**Revize kódu agenta (opraveno):**
+- **Vztah k sousedovi se počítal pro každé pravidlo zvlášť** (průchod seznamů s porovnáním textů pro každého souseda × pravidlo + znovu pro hrozbu). Nově se vyhodnotí jednou na souseda (`Soused`), přepočet 15 → 10 µs, tik N = 1 000 1,46 → 1,01 ms.
+- **Entita se v jednom tiku přepočítala dvakrát:** naléhavý přepočet vynuloval `Naleha`, takže ji hned znovu vzala kruhová část. Druhý průchod pak měnil záměr (např. okamžitě vrátil hlavní cíl po příležitosti). Opraveno přes `PosledniPrepocetTik`; test s mutací (bez opravy 2 a 3 přepočty místo 1 a 2).
+- **Příležitost přepsala odložený hlavní záměr:** když příležitost přebil jiný než hrozbou lepší cíl, uložila se jako „odložená“ a hlavní záměr se ztratil (v PROP má zůstat). Příležitost se teď zahazuje a hlavní zůstává; test s mutací.
+- **Krátká věc jako běžná volba se značila jako příležitost** (a po `KratkaVecMaxS` sama skončila); bez rozdělaného hlavního záměru se příležitost nebere vůbec.
+- **Test hrozby při příležitosti byl prázdný** (`if (…) … else T.Je(true, …)`) a ještě v něm příležitost vypršela dřív než se zkontrolovala (tik = 6 herních sekund, `kratkaVecMaxS` 3). Přepsáno, tři další prázdné `T.Je(true, …)` nahrazeny kontrolou počtu přepočtů.
+- **Načítání JSON mlčky ignorovalo špatné typy** (`reakceOhrozeni: 5`, `blacklist: "vlk"`, `kratka: "ano"`) a vadný JSON vyhazoval `JsonException`; teď `InvalidDataException` se jménem druhu a pole (a souboru). Společné čtení dokumentu pro `ZeJson` a `ZeSlozky`.
+- `HodnoceniZameru.cs` (279 řádků, tři typy v jednom souboru) rozdělen na `SestaveniKandidatu`, `KandidatZameru`, `VysledekPrepocetu`, `Soused`.
+- Změny agenta mimo rozsah, ponechány: `MericiCasuTiku.UkladaVzorky` (vypnutí ukládání vzorků pro měření alokací) a opakovaně použitý buffer v `MrizkaEntit.Odstran` (dřív nové pole při každém volání).
+
+**Zbývá / poznámky:**
+- Prahy a váhy v profilech jsou testovací; reálná čísla a vzorec priority čekají na Jana (viz rizika).
+- Činnosti jsou řetězce z profilu; jejich existenci ověří `sim-cinnosti`.
+- `PocetZpusobilnych` se počítá v každém tiku průchodem všech záměrů (~3 vyhledání na entitu, desítky µs při N = 1 000); při velkých N půjde cachovat.
