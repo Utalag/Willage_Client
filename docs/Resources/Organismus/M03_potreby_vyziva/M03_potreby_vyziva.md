@@ -82,6 +82,21 @@ Odsouhlaseno (Jan, t1288u, t1292u, t1306u, t1307u; podrobný text v „Odsouhlas
 
 Anglická id stupňů jsou **návrh, čeká na potvrzení**; hranice a důsledky jsou odsouhlasené (t1306u). Omezení pohybu čte M05 `pohyb`, kouzla M16 `magie` (zatím odložena), mimosmyslové schopnosti M15.
 
+**Inspirace z Dračího doupěte 1.6 (návrh, čeká na potvrzení; Jan 2026-12-06 schválil DrD 1.6 jako inspiraci, mechaniky a části tabulek smí být převzaty, ne jako rozhodnutí).** Příručka Pána jeskyně pro pokročilé [D1, s. 124–125] uvádí, kolik bodů únavy dávají činnosti; pro Willage jsou to vzory sazeb `FatigueRates`, ne čísla k převzetí bez ladění:
+
+| Činnost podle DrD [D1] | Body únavy v DrD | Poznámka pro M03 (návrh) |
+| --- | --- | --- |
+| boj | 1 bod za směnu, nezávisle na počtu kol | směna ≈ 10 minut, odpovídá pomalé kadenci; zdroj: M11 přes `AddFatigue` |
+| lehká fyzická práce (stopování, hledání) | 1 bod za hodinu | úroveň činnosti „lehká“ |
+| výroba (podle délky) | 1 bod za směnu, u dlouhé výroby 1 až 2 body za hodinu | úroveň „lehká až střední“, patří M06 / M15 |
+| soustředění na trvání kouzla | 1 bod za směnu | M16, odloženo |
+| kouzlo nebo lektvar rychlosti | zdvojnásobí výkon i únavu | modifikátor sazby |
+| jízda na zvířeti | jezdec získá asi třetinu únavy zvířete | M19 / M20, později |
+
+Spánek: postava má spát jednou denně a odpočinek trvá zhruba 8 hodin minus polovina bonusu Odolnosti [D1, s. 124; D2, s. 85]. Hlad a žízeň přidávají únavu (den bez pití +10 bodů a spánek únavu neubírá; hlad v prvním týdnu poloviční úbytek, ve druhém žádný, dál +2 body denně) [D1, s. 126]; viz otevřená otázka 14.
+
+**Mezera:** hlavní tabulky únavy z DrD (kolik bodů dává těžká práce a běh, kolik únavy odstraní spánek a odpočinek, jejich stupně) jsou v hráčských příručkách pro pokročilé a experty, které v podkladech **chybí** [D1 na ně odkazuje]. Nevymýšlejí se; čísla sazeb tedy zůstávají „chybí“ (otevřená otázka 3 a 6). Stupně únavy v t1306u jsou odsouhlasené a nezávisí na tom.
+
 **Co zůstává otevřené (návrh, čeká na potvrzení):**
 
 - Jak se z bodů a vytrvalosti určí stupeň na hranicích a kolik bodů za herní hodinu ubírají jednotlivé činnosti (čísla chybí; otevřené otázky 4 a 6).
@@ -100,6 +115,7 @@ Odsouhlaseno: hlad, žízeň, únava, `Bezpeci` jsou oddělené uložené velič
 - Růst za herní čas: `dH/dt = BaseHungerRate + ActivityHungerRate · A`, stejně žízeň; hodnota se ořezává na 0–100. Výpočet běží podle uplynulého herního času (`LastUpdateTick`), ne podle počtu volání, takže kadence modulu mění jen náklad, ne výsledek (otevřená otázka 8).
 - Příjem: operace `SatisfyNeed(Hunger, body)` a `SatisfyNeed(Thirst, body)`. Převod kJ a ml na body řeší `vyziva` (otevřená otázka 2).
 - Štítky `HungerLevel` a `ThirstLevel` (šest pásem) jsou dopočtené, výpočty běží na čísle. Návrh pásem a důsledků hladu je v historickém modelu dole (otevřená otázka 12).
+- Vliv hladu a žízně na únavu (DrD 1.6 [D1, s. 126]: nedostatek jídla a vody únavu přidává a brání jejímu odbourání) je **návrh, čeká na potvrzení** (otevřená otázka 14).
 - Žízeň má stejnou mechaniku jako hlad; `Hydration` (vodní bilance v ml) v první verzi není.
 
 Čísla sazeb **chybí** (otevřená otázka 3). V jádře simulace jsou jen provizorní testovací hodnoty společné pro všechny druhy (viz „Tabulka dat pěti referenčních tvorů“).
@@ -118,6 +134,8 @@ Odsouhlaseno 2026-12-05 (Jan, t1287u): mentální potřeby mají stejnou mechani
 ## Další potřeby podle odsouhlasení t1298u
 
 Odsouhlaseno 2026-12-05 (Jan, t1298u): žádný samostatný modul. **Teplo a chlad** = potřeba v M03 (stejný mechanismus jako hlad; druh má rozsah snesitelných teplot, srst / oděv ho posouvá). **Hygiena** = potřeba v M03 (lidé silná, zvířata slabá). **Bolest** je součást `zdravi` v M12. První entity nic z toho nepotřebují; jako první přijde teplo a chlad spolu s počasím a ročními obdobími. V první verzi `potreby` tedy **nejsou**; zůstávají jako rezervované potřeby (pole v sekci „Chybějící parametry“).
+
+Inspirace z DrD 1.6 (návrh, čeká na potvrzení): nemoc z prochladnutí jako řetěz past na Odolnost, nachlazení → chřipka → zápal plic, kde riziko roste každým dnem v dešti nebo bez úkrytu a nemoc se léčí časem v suchu a teple [D1, s. 126–127]. Nemoc je stav zdraví (M12), expozice chladu patří k budoucí potřebě tepla a chladu v tomto modulu; otevřená otázka 15.
 
 ## Definice (druh) — `vyziva.definice`
 
@@ -231,6 +249,7 @@ Odsouhlaseno (Jan, t1319u, t1298u, t1287u): stres vlastní M10, bolest je souč�
 - Katalogy sociálních, psychologických a rozšířených potřeb z historického modelu (Společnost, Uznání, Autonomie, Hra, …): zůstávají jako data v `NeedCatalog`, ne v první verzi. Kdo bude sociální potřeby u lidí řídit (M03, M09 nebo M10), je otevřená otázka 10.
 - `FoodPreferences`: M07.
 - `AnatomyPart` a výtěžnost mrtvoly: M02 / M14 / Resources, ne sem (t1320u).
+- Nosnost: ne M03. Podle DrD 1.6 je nosnost `360 + 30 × bonus síly` v mincích po zhruba 50 g [D2, s. 83] (návrh, čeká na potvrzení); řeší M17 / M02 (M02, otevřená otázka 6). Z M03 se na ni nic nepřidává.
 
 ## Rozhraní
 
@@ -263,6 +282,121 @@ Kadence podle `ModuleCadence` (úrovně odsouhlasené 2026-12-05, Jan, t1321u; p
 - `vyziva`: **návrh, čeká na potvrzení:** `CadenceKind.Event` (příjem). Bez zásobníku trávení nemá periodický výpočet; se zásobníkem přibude `CadenceKind.Slow` pro trávení.
 
 Časová škála (odsouhlaseno, [TODODodo.md](../TODODodo.md)): 1 herní den = 24 reálných minut, `TimeScale = 60`; při tiku 10 Hz je herní minuta 10 tiků a herní hodina 600 tiků. Simulace běží podle uplynulého **herního času**, ne podle FPS.
+
+## Odsouhlasená rozhodnutí
+
+Z `Moduly_navrh.md` (zkopírováno z předchozí verze M03; přehled pro tento modul je v sekcích nahoře):
+
+- **Odsouhlaseno 2026-12-05 (Jan, t1287u):** sazby potřeb = základ druhu × modifikátory (aktivita, později hmotnost); zásobník trávení až s mrtvolou / kořistí (do té doby jídlo snižuje hlad okamžitě); mentální potřeby stejnou mechanikou, zvěř zatím `Bezpeci` (+ `SocialniKontakt` u stádových a vlka); **preference = samostatný modul M7** (data/váhy, rozhodování je jen čte). **Únava / výdrž (Jan, t1288u):** únava má **4–5 stupňů** (odpočatý, unavený, vyčerpaný, …); **každý stupeň má tolik bodů, kolik je stupeň Odolnosti** (atribut, M2); s každým nižším stupněm **rostou postihy k základním atributům**. **Odsouhlaseno (Jan, t1292u):** 5 stupňů (odpočatý, unavený, velmi unavený, vyčerpaný, zhroucený = bezvládný / usne); body ubírá běžná činnost pomalu, těžká práce a běh rychleji, bdění v noci; vrací spánek rychle, odpočinek pomalu; **výdrž při sprintu = samostatný krátký zásobník** (doplní se po chvíli klidu, při vyčerpání ubere bod únavy); simulace čte jen stupeň a body. **Přesné postihy dodá Jan** (pracovně 0 / −1 / −2 / −3 / bezvládnost).
+- **Odsouhlaseno 2026-12-05 (Jan, t1306u) — tabulka únavy (logika převzata z DrD):** vytrvalost = stupeň Odolnosti (M2); jeden stupeň únavy = tolik bodů, kolik je vytrvalost. Stupně podle nasbírané únavy (v násobcích vytrvalosti):
+
+  | Únava (× vytrvalost) | Stupeň | Důsledek |
+  |---|---|---|
+  | 0 – 1 | odpočatá | bez postihu |
+  | více než 1 – 2 | unavená | síla a obratnost −1*; nesmí sprintovat |
+  | více než 2 – 3 | vyčerpaná | síla a obratnost −2*; inteligence −2†; nesmí běžet ani sprintovat (poklus smí); nesesílá kouzla (ani z předmětů); nesoustředí vůli, nemeditují, nepoužívá mimosmyslové schopnosti |
+  | více než 3 – 4 | úplně vyčerpaná | síla a obratnost −3*; inteligence −2†; charisma −2; jen se plazí (chůze s postihem −1) |
+  | více než 4 | vysílená | omdlévá; bez cizí pomoci umírá během 1k6 hodin |
+
+  \* Postih se odečítá od **bonusu** atributu a může být horší než −5 (např. úplně vyčerpaná postava se silou 4 má bonus −6). † Inteligence nikdy nesmí klesnout pod 2.
+  Stupně nahrazují pracovní názvy z t1292u (velmi unavený → vyčerpaná, vyčerpaný → úplně vyčerpaná, zhroucený → vysílená). Omezení pohybu čte M5 `pohyb`, kouzla M16 `magie` (zatím odložena), mimosmyslové schopnosti M15.
+- **Odsouhlaseno 2026-12-05 (Jan, t1307u):** pravidlo „inteligence nikdy pod 2“ u tvorů, kteří mají inteligenci 2 a méně (zvěř 1, sliz 0): únava jim inteligenci nesnižuje vůbec.
+  - Otevřené: které mentální potřeby mají druhy zvěře; vztah mentálních potřeb k náladě (`emoce_nalada`, M10) — potřeba = hnací hodnota, nálada = výsledný stav.
+- **Odsouhlaseno 2026-12-05 (Jan, t1298u):** žádný samostatný modul. Teplo a chlad = potřeba v M3 (stejný mechanismus jako hlad; druh má rozsah snesitelných teplot, srst / oděv ho posouvá). Bolest = součást `zdravi` v M12 (zranění → bolest → postihy jako u únavy). Hygiena = potřeba v M3 (lidé silná, zvířata slabá). První entity nepotřebují nic z toho; jako první přijde teplo a chlad spolu s počasím a ročními obdobími.
+
+- **Odsouhlaseno 2026-12-05 (Jan, t1319u):** tento modul vlastní hlad, žízeň, body únavy a potřebu `Bezpeci`. Jen on je ukládá a mění; ostatní čtou přes rozhraní, nebo vyvolají definovanou operaci (např. `PridejUnavu(body)`). Stres vlastní M10, sem nepatří. Strach z vlka je emoce v psychice; potřeba bezpečí z ní roste.
+
+- **Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage):** povinné závislosti se kontrolují při načtení druhu; cyklus přes volitelnou závislost je chyba; `identita` je povinná pro každou entitu; pomalá úroveň kadence je ~10 herních minut (100 tiků). Pro M03 z toho plyne, že `potreby` nesmí tvořit cyklus s `atributy`, `emoce_nalada`, `pohyb` ani `cinnosti` (viz „Závislosti a časování“).
+- **Odsouhlaseno 2026-12-05 (Jan, t1316u, t1317u, t1321u):** oblast M03 jsou dva moduly (`potreby`, `vyziva`) s vlastními rozhraními, závislosti povinné / volitelné, každý modul má vlastní kadenci.
+
+Z `TODODodo.md` (odškrtnuté položky):
+
+- [x] Oddělit Hunger / Thirst / Digestion / Metabolism
+- [x] Časová škála: 1 herní den = 24 reálných minut (`TimeScale = 60`)
+- [x] Trávení: jednoduchý zásobník
+- [x] Druhové sazby: **společný základ + druhové modifikátory**
+- [x] `FoodNutrition` ze Spolecne Vyziva (vč. Jed*, Efekty, kazivost) → Digestion intake
+
+Z `Principy_ze_simulace.md` (ověřeno v simulaci, schváleno):
+
+- **Potřeby v ověřené simulaci jsou uložené hodnoty 0–100**, vyšší = naléhavější (hlad, žízeň, únava, stres). Růst je **sazba za herní hodinu** × `HerniKrok / 3600`. **Ověřeno v simulaci (větev `sim-entity`).** `Entity/Komponenty/PotrebyKomponenta.cs`, `Systemy/PotrebySystem.cs`, `Systemy/RustPotreb.cs`. Škála 0–100 u únavy je **stav staré (ověřené) simulace**, ne cílový model: cíl ukládá body únavy a stupeň dopočítává (t1288u, t1292u, t1306u, t1307u).
+
+Z tabulky „Kde je Organismus širší“ (stav jádra simulace):
+
+| Oblast v Organismu | Stav v jádru |
+|---|---|
+| Druhové sazby potřeb (základ × modifikátor) a růst podle aktivity \(r + k\cdot A\) | Jedna globální `RustPotreb` pro celý svět, bez závislosti na činnosti |
+| Zásobník trávení, vstřebávání, `Energy` / `Nutrition` / `MaxEnergy` (únava v cílovém modelu: uložené body, dopočítaný stupeň) | Jídlo hned snižuje uložený `Hlad`; únava v ověřené (staré) simulaci je uložené 0–100, ne dopočet z energie |
+
+## Otevřené otázky
+
+Podrobné znění, varianty a doporučení: `organismus-build/m03_otevrene_body.md` (pracovní soubor Willage-ideas). Žádná z otázek není rozhodnutá; všechna doporučení jsou **návrh, čeká na potvrzení**.
+
+- [ ] 1. Rozsah první verze `potreby` a `vyziva` (hlad, žízeň, body únavy + sprint, `Safety`; bez `Sleep` jako hodnoty, bez `Energy` / `Nutrition` / `MaxEnergy` / `Hydration`, bez zásobníku trávení, bez tepla a hygieny)
+- [ ] 2. Jak jídlo a pití snižují hlad a žízeň bez zásobníku (kJ a ml → body) a co s `Jed*` a `Efekty`
+- [ ] 3. Sazby hladu, žízně a únavy: kdo je určí (herní ladění + reálná reference), jednotka (za herní hodinu), dočasná společná sada
+- [ ] 4. Únava: výpočet stupně z bodů, naléhavost únavy pro `rozhodovani`
+- [ ] 5. Stupeň `Collapsed`: kdo uplatní omdlení a smrt do 1k6 hodin
+- [ ] 6. Úroveň činnosti `A`, přibývání únavy a „bdění v noci“ u nočních druhů, spánek jako činnost
+- [ ] 7. Sprintový zásobník: velikost, obnova, líný výpočet, co znamená „ubere bod únavy“
+- [ ] 8. Kadence `potreby` (dvě frekvence v jednom `Id`), časový krok a offline dopočet
+- [ ] 9. `Safety` (`Bezpeci`): růst a pokles, kdo ji krmí bez M10, zlom cyklu hlad ↔ stres
+- [ ] 10. `SocialContact` a další mentální potřeby: vlastník a rozsah první verze
+- [ ] 11. Kam patří `DietType` a cyklus s M07
+- [ ] 12. Štítky `HungerLevel` / `ThirstLevel` a důsledky prahů (zejména žízně)
+- [ ] 13. Identifikátory potřeb (katalog, ne enum) a kdo drží váhy `Importance`
+- [ ] 14. Hlad a žízeň přidávají únavu a brání odpočinku (podle DrD 1.6)
+- [ ] 15. Nemoc z prochladnutí (řetěz podle DrD 1.6): kam patří a kdy
+
+Starší otevřené položky z [TODODodo.md](../TODODodo.md) mimo první verzi: termoregulace, dýchání, vylučování, bolest; teplotní modifikátor ztrát vody; spánek `r, k`; modifikátory pro kůň / jelen / vlk; priorita potřeb zvířete vs váhy `NeedProfile` (t1180); které potřeby jsou jen drive bez uložené veličiny. Vyřešené nebo přesunuté: které z `Sleep` / `Energy` / `Nutrition` / `MaxEnergy` jsou v první verzi (otázka 1); `DietType` navíc vs jen tři hodnoty (otázka 11); mapování `NeedId` → `Hunger.Value` / `Thirst.Value` bez druhé kopie (otázka 13).
+
+## Co chybí a kdo to dodá
+
+**Willage-source** (reálná data se zdroji; pro laň = `jelen_evropsky` samice, zajíce, vlka, člověka; u skřeta reálná data neexistují):
+
+- denní energetická potřeba nebo výdej (klidová i aktivní) s hmotností, ke které se vztahuje; u člověka co nejblíže preindustriálnímu vesničanovi při těžké práci a v klidu;
+- denní potřeba nebo příjem vody (ml / den) a podíl vody z potravy;
+- doba přežití bez potravy a bez vody (rozsahy, jen reference pro herní ladění);
+- denní spánek a odpočinek (hodiny, denní / noční / soumračná aktivita), potvrzení k M07;
+- `DietType` člověka a typické složky potravy; největší jednorázový příjem potravy (kvůli `StomachCapacityKJ` až se zavede zásobník);
+- energetická hustota hlavních složek potravy pro test příjmu (kJ / 100 g: tráva a byliny, zvěřina, obilí / chléb) tam, kde ji `Spolecne` / Resources nemá;
+- později (t1298u, není v první verzi): komfortní teplotní rozsah a tolerance.
+
+Kde zdroje uvádějí různá čísla, uvést obě a neslučovat (jako v M02).
+
+**Game Art Director** (herní měřítko a grafika):
+
+- délky animací jedení, pití, spánku a odpočinku (herní sekundy) a zda vznikne póza ležícího / omdlelého tvora a jakou stopu v buňkách zabere (navazuje na M02, stopa);
+- potvrdit, že porce a sazby se ve hře neřídí chibi zkrácením těla (hmotnost zůstává skutečná, M02 bod 3), nebo dodat herní hmotnost;
+- sada pohybových animací pro pět tvorů: chůze, poklus, běh, sprint, plazení (t1306u dává únavě poklus a plazení); chybějící se musí nahradit.
+
+**Jan** (herní čísla, ne zdroje): sazby růstu hladu, žízně a únavy; velikost sprintového zásobníku; postihy a čísla z otevřených otázek 3 až 7. Pokud mají sazby únavy vycházet z DrD 1.6, je potřeba hráčská příručka pro pokročilé nebo experty (**mezera**: v podkladech Willage-source chybí; tabulky se nevymýšlejí).
+
+## Chybějící parametry (historické, mimo první verzi)
+
+**Návrh, čeká na potvrzení.** Parametry, které skutečný organismus potřebuje a které nejsou ani v Organismu, ani ve `Spolecne` (inspirace: biologie, etologie, DrD, RimWorld, Dwarf Fortress, Crusader Kings; názvy pracovní).
+
+- `CoreBodyTemperatureC`, `ThermalComfortRange`, `TemperatureTolerance` — nový; termoregulace je v Organismu jen název („chybí“), bez ní nejdou zima, horko, úkryt ani oděv.
+- `BasalMetabolicRate` / `MetabolicRateFromMass` — nový; sazby hladu a vody mají z hmotnosti a velikosti vzniknout, ne být ručně.
+- `Respiration` / `OxygenDemand` (potápění, výška, kouř) — nový; dýchání je jen název.
+- `Excretion` / `BladderLoad` — nový; potřeba, značkování a nákaza; Organismus řeší jen preferenci místa.
+- `SleepDebt`, `SleepNeedHours`, `SleepDepth` — nový; spánek je „kostra“, rytmus a regenerace chybí.
+- `WaterTolerance` / `Dehydration` důsledky a `Starvation` fáze (hubnutí → slabost → smrt) — nový; dnes jen prahy bez důsledků.
+- `Comfort` (pohodlí), `Cleanliness` — nový; lidské potřeby (RimWorld / DF), Organismus je má jako název.
+- `Toxicity` / `ToxinLoad` a `Intoxication` (alkohol, jed, léčiva) — nový; `Jed*` je u potravy, stav těla ne.
+
+
+## Zdroje
+
+Číslování `[R31]`, `[R32]`, `[R54]` odpovídá [ZDROJE.md](../../ZDROJE.md) ve složce Resources (jiné číslování než v M02). `[D1]`, `[D2]` jsou Dračí doupě 1.6 (inspirace, bez doslovného textu). Použito jen to, co M03 uvádí.
+
+- [R31] Vorstman, průvodce savci Evropy: *Red deer (Cervus elaphus)*, <https://vorstman.com/zoogdiergids_eur/en/species/red-deer.html> (stádní chování, potrava, aktivita)
+- [R32] KORA, *Wolf (Canis lupus) — profile*, <https://www.kora.ch/en/species/wolf/profile> (smečka, potrava kopytníci)
+- [R54] Vorstman, průvodce savci Evropy: *Brown hare (Lepus europaeus)*, <https://vorstman.com/zoogdiergids_eur/en/species/brown-hare.html> (samotář, potrava, aktivita)
+- [D1] Dračí doupě 1.6, Pravidla pro pokročilé, Příručka Pána jeskyně, ALTAR 2006 (tištěné s. 124–127: únava za činnosti, spánek, hlad a žízeň, nachlazení, chřipka, zápal plic). Podklady Willage-source: `pravidla-inspirace/skupiny/05-zivoty-zraneni-leceni-unava.md` a `15-prostredi-pocasi-nemoci-svetlo.md`. Inspirace schválená Janem 2026-12-06; text se nepřebírá doslova, shrnuto vlastními slovy.
+- [D2] Dračí doupě 1.6, Pravidla pro začátečníky, Průvodce hrou, ALTAR 2006 (s. 83 nosnost, s. 85 odpočinek).
+
+Herní hodnoty a provizorní testovací čísla pocházejí z jádra simulace (větev `sim-zver`, `docs/Resources/Simulace/PROP_SIM_NPC.md`, `cs/Willage.Sim/Data/profily/*.json`). Reálné údaje o energii, vodě a spánku v tabulkách zatím nejsou; doplní je Willage-source se zdrojem.
 
 ## Podrobný model (přesunuto z Organismu.md)
 
