@@ -40,6 +40,7 @@ public sealed class SvetSimulace
     {
         ArgumentNullException.ThrowIfNull(system);
         _systemy.Add(system);
+        system.Priprav(this);
     }
 
     /// <summary>

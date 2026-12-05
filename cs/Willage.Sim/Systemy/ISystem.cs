@@ -9,5 +9,6 @@ namespace Willage.Sim.Systemy;
 public interface ISystem
 {
     string Id { get; }
+    void Priprav(SvetSimulace svet) { }
     void Tik(SvetSimulace svet, Tick tick);
 }
