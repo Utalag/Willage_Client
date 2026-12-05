@@ -56,4 +56,20 @@ Odchylky od náčrtu v plánu (jen přesnost, ne změna směru): `Tick` nese re�
 
 ## Výsledky
 
-*(Doplní se po implementaci a měření.)*
+**Postaveno:** vše z Cíle 1–7 (viz Návrh). Kód: `cs/Willage.Sim/Jadro` (`KonfiguraceHodin`, `Tick`, `Hodiny`, `SvetSimulace`, `MericiCasuTiku`, `SouhrnMereni`, `AkumulatorTiku`), `cs/Willage.Sim/Systemy/ISystem.cs`; testy `cs/Willage.Sim.Testy` (`Test.cs`, `TestyHodiny.cs`, `TestyMereni.cs`, `Program.cs`). Žádná NuGet závislost, žádná reference na `Willage.Gen`.
+
+| Měření | Výsledek |
+|---|---|
+| `dotnet build -c Release` obou projektů | 0 varování, 0 chyb |
+| `dotnet run -c Release --project cs/Willage.Sim.Testy` (3 běhy po sobě) | **OK 91, chyb 0**, každý běh ~0,1–0,2 s |
+| sada `--jen=hodiny` | OK 47, chyb 0 |
+| 24 reálných minut při 10 Hz | 14 400 tiků = 86 400 herních s (chyba ≤ 1e-6 s), den 1, hodina 0 |
+| 1 reálná minuta | 600 tiků = 3 600 herních s |
+| prázdný tik (100 000 tiků, Release, box 8 jader) | průměr, medián i p95 ≈ **0,0001 ms** (~0,35 µs včetně měření), max 0,016–0,035 ms, **0 % nad 4 ms** |
+| pomalý systém (čeká ≥ 2 ms) | změřeno ≥ 2 ms (průměr, medián, max) |
+
+Měření prázdného tiku je jen dolní hranice režie jádra (hodiny + měřič); strop 2–4 ms z PROP se bude ověřovat až s entitami (kroky `sim-entity` a dál, stejným měřičem).
+
+**Kde to běželo:** na boxu (.NET SDK 9.0.318 a 10.0.402; cíl projektů net9.0). Spuštění přes cursor-agent na PC Utalag se nepodařilo: `cursor-agent` tam není na PATH a repo `C:\dev\Willage_Client` vlastní jiný Windows uživatel než ten, pod kterým běží příkazy (git: *dubious ownership*; obejít by šlo jen změnou globální konfigurace gitu, která není povolená). Na PC se nic neměnilo.
+
+**Negativní / nečekané:** běh na PC (cursor-agent) nešel; chyba sčítání `double` u akumulátoru (0,25 − 0,2 + 0,05 < 0,1) se ukázala při návrhu testu a řeší ji tolerance 1e-9.
