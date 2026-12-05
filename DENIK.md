@@ -1034,3 +1034,9 @@ Nevyzkoušené nápady na zrychlení. Stav: 💡 návrh · 🔬 ověřuje se · 
 - **Komplikace:** běh přes cursor-agent na PC Utalag nešel (cursor-agent není přihlášený, tvorbu worktree Jan neschválil), proto implementace a testy na boxu. Parametr události `Cil` kolidoval se zděděnou vlastností, přejmenován na `Prijemce`.
 - **Další krok:** `sim-teren` (`ITerenniPovrch`, falešný terén, adaptér `Willage.Sim.Gen`), potom `sim-prostor`.
 
+### 🧪 sim-teren: rozhraní terénu a adaptér na IDotazySveta.Bod (2026-12-05 · `docs/Resources/Simulace/PROP_SIM_TEREN.md`, větev `sim-teren`)
+- **Směr:** krok 3 plánu jádra: úzké `ITerenniPovrch` (výška, materiál, moře) v `Willage.Sim`, jednoduchý a funkční terén, `SvetSimulace.Teren`, adaptér `Willage.Sim.Gen` nad `IDotazySveta.Bod` (převod Q16 jen tam). Kód napsal cursor-agent (composer-2.5) na PC Utalag, revidoval a opravil Grok Bot.
+- **Zlepšení:** testy **211 + 521 kontrol, 0 chyb** na boxu i na PC (adaptér ověřen i s opravdovým generátorem včetně moře); terén v simulaci 10 ns na dotaz; `Willage.Sim` bez reference na `Willage.Gen*` (hlídá test).
+- **Komplikace:** **dotaz na opravdový generátor stojí ~25 µs** (počítá i klima), takže dotaz každé entity v každém tiku by přesáhl strop 4 ms už pro 200 entit; nutná mezipaměť výšek v mřížce 8 m v `sim-prostor`. Agent použil výjimky bez názvu parametru a nehlídal přetečení Q16, opraveno.
+- **Další krok:** `sim-prostor` (poloha na terénu, mřížka 8 m jako index, mezipaměť výšek).
+
