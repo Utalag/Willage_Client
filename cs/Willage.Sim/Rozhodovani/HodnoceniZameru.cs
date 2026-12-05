@@ -26,7 +26,7 @@ public static class HodnoceniZameru
         EntitaId staryCil = zamer.Cil;
 
         kandidati.Clear();
-        SestaveniKandidatu.Sestav(profil, potreby, okoli, kandidati, Rozvrh.HodinaDne(herniS));
+        SestaveniKandidatu.Sestav(profil, potreby, okoli, kandidati, Rozvrh.HodinaDne(herniS), staraCinnost, staryCil);
 
         bool cilNeplatny = zamer.Cil.JePlatne && !registry.Existuje(zamer.Cil);
         double soucasneSkore = cilNeplatny ? 0 : SkorePro(staraCinnost, staryCil, kandidati);
@@ -107,7 +107,9 @@ public static class HodnoceniZameru
         if (string.IsNullOrEmpty(zamer.OdlozenaCinnost)) return false;
         if (zamer.OdlozenyCil.JePlatne && !registry.Existuje(zamer.OdlozenyCil)) return false;
         double sk = SkorePro(zamer.OdlozenaCinnost, zamer.OdlozenyCil, kandidati);
-        return sk >= profil.PrahZahozeni;
+        // Odložený záměr se vrací, jen když pořád stojí za to: kdyby ho nejlepší kandidát přebil o víc než hysterezi,
+        // vrátil by se na jeden přepočet a ten další by ho hned zase odložil (dvojice událostí po každém Hotovo).
+        return sk >= profil.PrahZahozeni && sk + profil.Hystereze >= Nejlepsi(kandidati).Skore;
     }
 
     static void PouzijNejlepsiho(ref ZamerKomponenta zamer, List<KandidatZameru> kandidati, double herniS)

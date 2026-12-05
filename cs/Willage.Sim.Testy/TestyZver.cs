@@ -26,9 +26,12 @@ public static partial class TestyZver
         LovVlka();
         HerniDenZver();
         VykonZver();
+        LovZaplne();
+        UtikASNavratem();
+        RegreseCilZustane();
     }
 
-    internal static SvetSimulace ScenaZver(ulong seed = 17, bool celyDenRust = true)
+    internal static SvetSimulace ScenaZver(ulong seed = 17, bool celyDenRust = true, double vlkX = 200, double vlkZ = 200)
     {
         var hodiny = new KonfiguraceHodin { PocatecniHerniSekundy = 8 * 3600 };
         var s = new SvetSimulace(hodiny, teren: new JednoduchyTeren(), profily: Katalog);
@@ -43,7 +46,7 @@ public static partial class TestyZver
         for (int i = 0; i < 4; i++)
             s.ZalozZver("jelen_evropsky", "lan", new ZadaniNpc($"L{i}", 4 + i, 3, new PotrebyKomponenta { Hlad = 45, Zizen = 38, Unava = 12 }));
         s.ZalozZver("zajic_polni", "zver", new ZadaniNpc("Zaj", 12, 2, new PotrebyKomponenta { Hlad = 42, Zizen = 35, Unava = 10 }));
-        s.ZalozZver("vlk_obecny", "dravec", new ZadaniNpc("Vlk", 200, 200, new PotrebyKomponenta { Hlad = 75, Zizen = 20, Unava = 8 }));
+        s.ZalozZver("vlk_obecny", "dravec", new ZadaniNpc("Vlk", vlkX, vlkZ, new PotrebyKomponenta { Hlad = 75, Zizen = 20, Unava = 8 }));
         s.PredehrejTerenKolemEntit(60);
         s.Tik();
         return s;

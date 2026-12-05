@@ -9,7 +9,8 @@ static class SestaveniKandidatu
 {
     static readonly StringComparer Text = StringComparer.OrdinalIgnoreCase;
 
-    public static void Sestav(ProfilDruhu profil, in PotrebyKomponenta potreby, List<Soused> okoli, List<KandidatZameru> kandidati, double hodinaDne)
+    public static void Sestav(ProfilDruhu profil, in PotrebyKomponenta potreby, List<Soused> okoli, List<KandidatZameru> kandidati, double hodinaDne,
+        string staraCinnost = "", EntitaId staryCil = default)
     {
         int poradi = 0;
         var cinnosti = profil.Cinnosti;
@@ -28,8 +29,8 @@ static class SestaveniKandidatu
             var pr = zajmy[zi];
             double sila = Uzitek.SilaPotreby(potreby.Hodnota(pr.Potreba));
             if (sila <= 0) { poradi++; continue; }
-            KandidatZameru nej = default;
-            bool ma = false;
+            KandidatZameru nej = default, soucasny = default;
+            bool ma = false, jeSoucasny = false;
             for (int s = 0; s < okoli.Count; s++)
             {
                 var o = okoli[s];
@@ -39,9 +40,13 @@ static class SestaveniKandidatu
                 if (sk <= 0) continue;
                 var k = new KandidatZameru { Cinnost = pr.Cinnost, Cil = o.Id, Skore = sk, Kratka = pr.Kratka, Poradi = poradi };
                 if (!ma || HodnoceniZameru.JeLepsi(k, nej)) { nej = k; ma = true; }
+                if (o.Id == staryCil && Text.Equals(pr.Cinnost, staraCinnost)) { soucasny = k; jeSoucasny = true; }
             }
             poradi++;
             if (ma) kandidati.Add(nej);
+            // Dnešní cíl rozdělané činnosti zůstane v seznamu, i když ho těsně předběhl jiný cíl téhož zájmu; jinak by měl skóre 0,
+            // závazek ani hystereze by se na něj nevztahovaly a entita by přeskakovala mezi stejně dobrými cíli (lovec mezi laněmi).
+            if (ma && jeSoucasny && soucasny.Cil != nej.Cil) kandidati.Add(soucasny);
         }
 
         var hrozba = EntitaId.Zadna;
