@@ -1,6 +1,6 @@
 namespace Willage.Sim.Gen.Testy;
 
-/// <summary>Minimální běžec testů (bez NuGet), stejný styl jako Willage.Sim.Testy.</summary>
+/// <summary>Minimální běžec testů (bez NuGet), stejný styl jako Willage.Sim.Testy (kopie, aby testy adaptéru nezávisely na jiném spustitelném projektu).</summary>
 public static class T
 {
     public static int Chyb, Ok;

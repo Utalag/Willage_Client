@@ -39,6 +39,7 @@ public static class TestyTeren
         T.Je(!more.JePruchodne(0, 0) && more.Bod(0, 0).JeMore, "moře → neprůchodné");
         T.Vyhodi<ArgumentOutOfRangeException>(() => t.Bod(double.NaN, 0), "NaN x");
         T.Vyhodi<ArgumentOutOfRangeException>(() => t.Bod(0, double.PositiveInfinity), "∞ z");
+        try { t.Bod(double.NaN, 0); } catch (ArgumentOutOfRangeException e) { T.Je(e.ParamName == "x", "výjimka pojmenuje parametr x"); }
     }
 
     static void FunkcniTeren()

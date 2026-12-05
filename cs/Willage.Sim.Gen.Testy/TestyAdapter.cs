@@ -15,6 +15,8 @@ public static class TestyAdapter
         OpravdovyGenerator();
     }
 
+    const double MaxSouradnice = TerenZGeneratoru.MaxSouradniceM;
+
     static void FalesnaFasada()
     {
         T.Sekce("adaptér, falešná fasáda: převod Q16 a mapování z → Y");
@@ -37,6 +39,14 @@ public static class TestyAdapter
         T.Je(fasada.PocetBod == 0, "po NaN fasáda nevolána");
         T.Vyhodi<ArgumentOutOfRangeException>(() => teren.Bod(0, double.NegativeInfinity), "∞ bez fasády");
         T.Je(fasada.PocetBod == 0, "po ∞ fasáda nevolána");
+
+        T.Vyhodi<ArgumentOutOfRangeException>(() => teren.Bod(1e13, 0), "souřadnice mimo rozsah Q16 bez fasády");
+        T.Vyhodi<ArgumentOutOfRangeException>(() => teren.Bod(0, -2e12), "záporná souřadnice mimo rozsah bez fasády");
+        T.Je(fasada.PocetBod == 0, "po souřadnicích mimo rozsah fasáda nevolána");
+        T.Vyhodi<ArgumentOutOfRangeException>(() => teren.Bod(double.NaN, 0), "NaN výjimka nese název parametru");
+        try { teren.Bod(1, double.NaN); } catch (ArgumentOutOfRangeException e) { T.Je(e.ParamName == "z", "výjimka pojmenuje parametr z"); }
+        T.Je(teren.Bod(MaxSouradnice, -MaxSouradnice).Material == 9, "souřadnice na hranici rozsahu projde");
+        fasada.Reset();
 
         T.Sekce("výkon: adaptér s falešnou fasádou (ns na dotaz)");
         fasada.Reset();
@@ -63,6 +73,7 @@ public static class TestyAdapter
         var teren = new TerenZGeneratoru(gen.Dotazy);
 
         var rng = new Random(42);
+        int more = 0; double vMin = double.MaxValue, vMax = double.MinValue;
         for (int i = 0; i < 100; i++)
         {
             double x = rng.NextDouble() * 256 + 1792;
@@ -70,6 +81,8 @@ public static class TestyAdapter
             var q = SouradniceQ16.ZMetru(x, z);
             var primy = gen.Dotazy.Bod(q);
             var zTerenu = teren.Bod(x, z);
+            if (zTerenu.JeMore) more++;
+            vMin = Math.Min(vMin, zTerenu.VyskaM); vMax = Math.Max(vMax, zTerenu.VyskaM);
             T.Blizko(zTerenu.VyskaM, primy.PovrchM, 1e-9, $"Bod[{i}] výška = Dotazy.Bod");
             T.Je(zTerenu.Material == primy.MaterialPovrchu && zTerenu.JeMore == primy.More, $"Bod[{i}] materiál a moře");
             T.Blizko(primy.PovrchM, geo.Povrch(q.XM, q.YM), 1e-9, $"Bod[{i}] Dotazy.PovrchM = Geologie.Povrch");
@@ -83,6 +96,23 @@ public static class TestyAdapter
             T.Blizko(bStred.VyskaM, dtoStred.PovrchM, 1e-9, $"střed buňky[{i}] = Dotazy.Bod");
             T.Blizko(bStred.VyskaM, geo.Povrch(xs, zs), 1e-9, $"střed buňky[{i}] výška = Geologie.Povrch");
         }
+
+        Console.WriteLine($"    vzorek 100 bodů: výška {vMin:0.0}–{vMax:0.0} m, moře v {more} bodech");
+        // Vzorek výše je souš; moře se hledá na hrubé mapě planety (uzly po KrokM), aby se ověřilo i mapování příznaku moře.
+        var mapa = gen.Dotazy.Mapa(VrstvaMapyDto.Vyska);
+        double? mx = null, mz = null;
+        for (int j = 0; j < mapa.Ny && mx is null; j += 2)
+            for (int i = 0; i < mapa.Nx; i += 2)
+                if (gen.Dotazy.Bod(SouradniceQ16.ZMetru(i * mapa.KrokM, j * mapa.KrokM)).More) { mx = i * mapa.KrokM; mz = j * mapa.KrokM; break; }
+        if (mx is double xm && mz is double zm)
+        {
+            var primyMore = gen.Dotazy.Bod(SouradniceQ16.ZMetru(xm, zm));
+            var bMore = teren.Bod(xm, zm);
+            T.Je(bMore.JeMore && primyMore.More, $"moře nalezeno v ({xm}, {zm}): adaptér hlásí moře");
+            T.Je(!((ITerenniPovrch)teren).JePruchodne(xm, zm), "moře je neprůchodné");
+            T.Blizko(bMore.VyskaM, primyMore.PovrchM, 1e-9, "výška v moři = Dotazy.Bod");
+        }
+        else Console.WriteLine("    POZOR: na mapě planety nebylo nalezeno žádné moře, mapování příznaku moře se neověřilo");
 
         double x0 = 1900.125, z0 = 1920.375;
         var a = teren.Bod(x0, z0);
