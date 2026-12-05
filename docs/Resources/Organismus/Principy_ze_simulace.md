@@ -18,7 +18,7 @@ Související: [Organismus.md](Organismus.md), [plán jádra](../Simulace/PLAN_I
 
 ## Potřeby a rozhodování
 
-- **Potřeby jsou uložené hodnoty 0–100**, vyšší = naléhavější (hlad, žízeň, únava, stres). Růst je **sazba za herní hodinu** × `HerniKrok / 3600`. **Ověřeno v simulaci (větev `sim-entity`).** `Entity/Komponenty/PotrebyKomponenta.cs`, `Systemy/PotrebySystem.cs`, `Systemy/RustPotreb.cs`.
+- **Potřeby jsou uložené hodnoty 0–100**, vyšší = naléhavější (hlad, žízeň, únava, stres). Růst je **sazba za herní hodinu** × `HerniKrok / 3600`. **Ověřeno v simulaci (větev `sim-entity`).** `Entity/Komponenty/PotrebyKomponenta.cs`, `Systemy/PotrebySystem.cs`, `Systemy/RustPotreb.cs`. Škála 0–100 u únavy je **stav ověřené (staré) simulace**, ne cílový model: cíl ukládá body únavy a stupeň dopočítává ([M03](Moduly/M03_potreby_vyziva.md), t1288u, t1292u, t1306u, t1307u).
 - **Priorita (užitek) = síla potřeby (lineární, 0–1) × hodnota cíle × hyperbolický faktor vzdálenosti** `1 / (1 + d / d½)`, kde `d½` je `polovicniVzdalenostM` druhu. **Ověřeno v simulaci (větev `sim-rozhodovani`, schváleno t1270u).** `Rozhodovani/Uzitek.cs`, `Rozhodovani/SestaveniKandidatu.cs`, `Profily/PravidloZajmu.cs`.
 - **Závazek a hystereze proti kmitání záměru.** Při zvolení se uloží `SkoreZvoleni`; záměr se drží, dokud vlastní skóre neklesne uspokojováním potřeby. Aktuální cíl zůstává kandidátem (aby se při stejném skóre nepřeskakovalo). Odložený hlavní záměr se po krátké činnosti vrací. **Ověřeno v simulaci (větev `sim-rozhodovani`; opravy ve `sim-npc` a `sim-zver`).** `Rozhodovani/ZamerKomponenta.cs`, `Rozhodovani/HodnoceniZameru.cs`.
 
@@ -48,7 +48,7 @@ Tyto věci model popisuje a jádro je ještě nemá. Při sestavování entit po
 | Oblast v Organismu | Stav v jádru |
 |---|---|
 | Druhové sazby potřeb (základ × modifikátor) a růst podle aktivity \(r + k\cdot A\) | Jedna globální `RustPotreb` pro celý svět, bez závislosti na činnosti |
-| Zásobník trávení, vstřebávání, `Energy` / `Nutrition` / `MaxEnergy` | Jídlo hned snižuje uložený `Hlad`; `Unava` je uložené 0–100, ne dopočet z energie |
+| Zásobník trávení, vstřebávání, `Energy` / `Nutrition` / `MaxEnergy` (únava v cílovém modelu: uložené body, dopočítaný stupeň — M03) | Jídlo hned snižuje uložený `Hlad`; únava v ověřené (staré) simulaci je uložené 0–100, ne dopočet z energie |
 | `LastSimulationTime`, offline Δt, LOD, scheduler | Všichni v každém tiku 10 Hz |
 | Plné vnímání (rádiusy smyslů, fáze podezření, vítr) | Jen `polomerHledaniM` |
 | Paměť, vztahy, nálada, emoce, osobnost, konflikty, reprodukce, genetika | Připravují se kroky `sim-pamet`, `sim-vsimavost`, `sim-stadovost`; zbytek později |

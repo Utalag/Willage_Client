@@ -349,7 +349,7 @@ Oficiální bloky v `Spolecne/` → kam v tomto modelu. Soubory se nemění.
 | --- | --- | --- |
 | `Hlad` | `Hunger.Value` | vyšší = deficit |
 | `Zizen` | `Thirst.Value` | |
-| `Unava` | **computed** `MaxEnergy − Energy` | neukládat podruhé |
+| `Unava` | uložené **body únavy**; stupeň a postihy se dopočítávají ([M03](M03_potreby_vyziva.md), odsouhlaseno t1288u, t1292u, t1306u, t1307u) | škála 0–100 je stav ověřené simulace, ne cílový model; starý dopočet `MaxEnergy − Energy` je nahrazený |
 | `Stres` | `MoodState.Stress` | u zvěře i strach |
 | `Stesti` | `MoodState.Happiness` | škála sjednotit |
 | `Frustrace`, `Stud` | `OptionalAffects` | u zvěře default off |

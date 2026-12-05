@@ -4,7 +4,7 @@
 
 ## Účel
 
-Uložené stavy 0–100 a jejich růst (`potreby`), co a jak entita přijímá (`vyziva`). Potřeby mají dvě skupiny — **fyzické** a **mentální** (doplněno 2026-12-05, Jan) — se stejnou mechanikou (uložená hodnota 0–100, sazba růstu/poklesu, vstup do vzorce priority), takže rozhodování (M6) je nerozlišuje.
+Uložené stavy potřeb a jejich růst (`potreby`), co a jak entita přijímá (`vyziva`). Potřeby mají dvě skupiny — **fyzické** a **mentální** (doplněno 2026-12-05, Jan) — se stejnou mechanikou (uložená hodnota 0–100, sazba růstu/poklesu, vstup do vzorce priority), takže rozhodování (M6) je nerozlišuje. **Únava** se od těchto potřeb liší: ukládají se body únavy a stupeň i postihy se dopočítávají (viz odsouhlasená rozhodnutí níže), není to škála 0–100.
 
 ## Definice (druh) — `potreby.definice`
 
@@ -59,14 +59,14 @@ Z `TODODodo.md` (odškrtnuté položky):
 
 Z `Principy_ze_simulace.md` (ověřeno v simulaci, schváleno):
 
-- **Potřeby jsou uložené hodnoty 0–100**, vyšší = naléhavější (hlad, žízeň, únava, stres). Růst je **sazba za herní hodinu** × `HerniKrok / 3600`. **Ověřeno v simulaci (větev `sim-entity`).** `Entity/Komponenty/PotrebyKomponenta.cs`, `Systemy/PotrebySystem.cs`, `Systemy/RustPotreb.cs`.
+- **Potřeby v ověřené simulaci jsou uložené hodnoty 0–100**, vyšší = naléhavější (hlad, žízeň, únava, stres). Růst je **sazba za herní hodinu** × `HerniKrok / 3600`. **Ověřeno v simulaci (větev `sim-entity`).** `Entity/Komponenty/PotrebyKomponenta.cs`, `Systemy/PotrebySystem.cs`, `Systemy/RustPotreb.cs`. Škála 0–100 u únavy je **stav staré (ověřené) simulace**, ne cílový model: cíl ukládá body únavy a stupeň dopočítává (t1288u, t1292u, t1306u, t1307u).
 
 Z tabulky „Kde je Organismus širší“ (stav jádra simulace):
 
 | Oblast v Organismu | Stav v jádru |
 |---|---|
 | Druhové sazby potřeb (základ × modifikátor) a růst podle aktivity \(r + k\cdot A\) | Jedna globální `RustPotreb` pro celý svět, bez závislosti na činnosti |
-| Zásobník trávení, vstřebávání, `Energy` / `Nutrition` / `MaxEnergy` | Jídlo hned snižuje uložený `Hlad`; `Unava` je uložené 0–100, ne dopočet z energie |
+| Zásobník trávení, vstřebávání, `Energy` / `Nutrition` / `MaxEnergy` (únava v cílovém modelu: uložené body, dopočítaný stupeň) | Jídlo hned snižuje uložený `Hlad`; únava v ověřené (staré) simulaci je uložené 0–100, ne dopočet z energie |
 
 ## Návrhy čekající na potvrzení
 
@@ -78,7 +78,7 @@ Z tabulky „Kde je Organismus širší“ (stav jádra simulace):
   - `Stimulace` / `Zvedavost` (průzkum, hra; u lidí zábava) — mláďata, inteligentní druhy.
   - `Pohodli` / `KlidMysli` (odpočinek mysli, odlišný od spánku).
   - Jen lidé (a inteligentní tvorové): `Soukromi` / prostor, `Uznani`, `Smysl` / ambice, `Vira`.
-- Doporučení (návrh): v první verzi uložená Únava 0–100 a Sleep jako deficit 0–100; Energy / Nutrition / MaxEnergy / dopočítaná Fatigue až když bude dlouhodobá výživa a hladovění.  _(k položce: Které z veličin Sleep / Energy / Nutrition / MaxEnergy / Fatigue jsou v první ve…)_
+- Doporučení (návrh): únava je už rozhodnutá (uložené body, dopočítaný stupeň). Sleep jako deficit 0–100 v první verzi; Energy / Nutrition / MaxEnergy až když bude dlouhodobá výživa a hladovění. Dopočítaná `Fatigue = MaxEnergy − Energy` je rozhodnutím o únavě nahrazená.  _(k položce: Které z veličin Sleep / Energy / Nutrition / MaxEnergy jsou v první verzi entity povinné vedle únavy)_
 
 ## Chybějící parametry
 
@@ -95,10 +95,10 @@ Z tabulky „Kde je Organismus širší“ (stav jádra simulace):
 
 ## Otevřené otázky
 
-- únava uložená vs dopočítaná; které z Sleep / Energy / Nutrition / Fatigue jsou povinné; zásobník trávení v první verzi.
+- které z Sleep / Energy / Nutrition / MaxEnergy jsou v první verzi povinné vedle únavy; zásobník trávení v první verzi. (Únava: uložené body, dopočítaný stupeň — odsouhlaseno, viz výše.)
 - [ ] DietType navíc vs jen tři hodnoty
-- [ ] Únava: uložená (`ZivaBytost`) vs **dopočítaná** — sjednotit oficiálně
-- [ ] Které z veličin Sleep / Energy / Nutrition / MaxEnergy / Fatigue jsou v první verzi entity povinné vedle Únavy (doplněno Willage-ideas)
+- [x] Únava: uložená (`ZivaBytost`) vs **dopočítaná** — sjednotit oficiálně — **odsouhlaseno 2026-12-05 (Jan, t1288u, t1292u, t1306u, t1307u):** uložené body únavy, dopočítaný stupeň a postihy; škála 0–100 je stav ověřené simulace, ne cílový model.
+- [ ] Které z veličin Sleep / Energy / Nutrition / MaxEnergy jsou v první verzi entity povinné vedle únavy (doplněno Willage-ideas)
 - [ ] Termoregulace, dýchání, vylučování, bolest
 - [ ] Odsouhlasit pole ve Fyziologii + enumy `HungerLevel` / `ThirstLevel` / `DigestionStatus`
 - [ ] Čísla BaseDefaults (šablony diet / velikost)
@@ -130,7 +130,7 @@ Původní řádky `Organismus.md` @ `faaac03`: 227–230, 237, 293–296, 301–
 | `PhysiologyState` | Instance | Hunger / Thirst / Digestion / Energy / Nutrition / Sleep — detail v [Fyziologie — datový model](#fyziologie--čas-hlad-žízeň-trávení) |
 | `PhysiologyProfile` | Species | BaseDefaults × SpeciesModifiers |
 
-`Unava` = **computed** z `MaxEnergie − Energie` (nesoulad s uloženou únavou v `ZivaBytost` → [TODODodo.md](../TODODodo.md)).
+**Únava (cílový model, odsouhlaseno 2026-12-05, Jan, t1288u, t1292u, t1306u, t1307u):** ukládají se **body únavy**; stupeň (5 stupňů podle násobků vytrvalosti = Odolnosti) a postihy atributů se dopočítávají. Výdrž při sprintu je samostatný krátký zásobník. Simulace čte jen stupeň a body. Tvorové s inteligencí 2 a méně nedostávají snížení inteligence. Starý vzorec `Unava = MaxEnergie − Energie` (computed) a uložená únava 0–100 jsou **nahrazené** tímto pravidlem. Škála 0–100 zůstává jen jako stav ověřené (staré) simulace, ne jako cílový model. Položka Sleep / Energy / Nutrition / MaxEnergy je dál otevřená ([TODODodo.md](../TODODodo.md)).
 
 ### Čísla (uložená vs dopočet) (výřez pro tento modul)
 
@@ -346,7 +346,7 @@ Neabsorbovaný zbytek v 1. verzi = odpad (bez simulace výkalů).
 | `Energy` | Instance | stored | 0…`MaxEnergy` |
 | `Nutrition` | Instance | stored | 0–100 |
 | `MaxEnergy` | Instance | computed | `50 + Nutrition * 0.5` (stávající vzorec) |
-| `Fatigue` (`Unava`) | Instance | computed | `MaxEnergy − Energy` |
+| `Fatigue` (`Unava`) | Instance | stored (body); stupeň computed | body únavy (odsouhlaseno t1288u, t1292u, t1306u). Starý vzorec `MaxEnergy − Energy` je nahrazený. 0–100 = stav ověřené simulace, ne cílový model |
 | `BaseEnergyDrain` | Species profile | — | \(r_e\) body / den |
 | `ActivityEnergyDrain` | Species profile | — | \(k_e\) |
 
@@ -655,7 +655,7 @@ Nejsou jedna proměnná — sytost ≠ výživa; energie ≠ hydratace.
 ##### Dopočítané
 
 - MaxEnergie — `MaxEnergie = 50 + VyzivaOrganismu * 0.5`
-- Unava — `Unava = MaxEnergie - Energie`
+- Unava — **cílový model:** uložené body únavy, stupeň a postihy se dopočítávají (t1288u, t1292u, t1306u, t1307u). Starý vzorec `Unava = MaxEnergie - Energie` je nahrazený. Uložená únava 0–100 je stav ověřené (staré) simulace, ne cílový model.
 - StavOrganismu — z prahů Energie
 - `HungerLevel` / `ThirstLevel` / `DigestionStatus` — enum štítky z čísel
 - Energie po kroku: `Energie = min(Energie, MaxEnergie)`
