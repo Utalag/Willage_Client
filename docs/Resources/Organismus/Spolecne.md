@@ -45,7 +45,7 @@ Každou hodnotu vlastní právě jeden modul; jen ten ji ukládá a mění. Osta
 
 ## Časování (odsouhlaseno 2026-12-05, Jan, t1321u)
 
-Pevný deterministický tik 10 Hz zůstává; každý modul má vlastní frekvenci: událost (vnímání hrozby, zásah v boji, úlek) / každý tik (pohyb, provádění činnosti) / ~1 s (potřeby, rozhodování, emoce) / ~10 herních minut (fyziologie, únava, nálada, vztahy, zapomínání; posunuto z ~herní minuty, odsouhlaseno 2026-12-06 (jan, rozhodnutí předané willage-managerem ve skupině willage)) / herní hodina–den (růst, stárnutí, rozmnožování, populace). Intervaly jsou pracovní čísla k ladění; pomalé výpočty se rozkládají mezi tiky. Dnešní simulace počítá všechny entity každý tik — to je stav jádra, ne cílový model.
+Pevný deterministický tik 10 Hz zůstává; každý modul má vlastní frekvenci: událost (vnímání hrozby, zásah v boji, úlek) / každý tik (pohyb, provádění činnosti) / ~1 s (potřeby, rozhodování, emoce) / ~10 herních minut (fyziologie, únava, nálada, vztahy, zapomínání; posunuto z ~herní minuty, odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage)) / herní hodina–den (růst, stárnutí, rozmnožování, populace). Intervaly jsou pracovní čísla k ladění; pomalé výpočty se rozkládají mezi tiky. Dnešní simulace počítá všechny entity každý tik — to je stav jádra, ne cílový model.
 
 ## Hranice vůči Resources (odsouhlaseno 2026-12-05, Jan, t1320u)
 

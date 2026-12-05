@@ -41,7 +41,7 @@ Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupin�
 
 `Generation` patří do M18 (odsouhlaseno t1300u).
 
-`Sex` je **pracovní enum** (odsouhlaseno 2026-12-06 (jan, rozhodnutí předané willage-managerem ve skupině willage)), hodnoty se doladí později. Pracovní hodnoty: `Unknown`, `Male`, `Female`, `Hermaphrodite`, `Asexual`.
+`Sex` je **pracovní enum** (odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage)), hodnoty se doladí později. Pracovní hodnoty: `Unknown`, `Male`, `Female`, `Hermaphrodite`, `Asexual`.
 
 ## Co z M01 odchází
 

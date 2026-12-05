@@ -6,7 +6,7 @@ Organismus je **širší cílový datový model** a vznikl nezávisle na simulac
 
 Každá položka je označená **ověřeno v simulaci (větev …)**. Odkazy míří na kód v `cs/Willage.Sim` a na PROP v `docs/Resources/Simulace/`. Čísla níže jsou naměřená, ne odhad.
 
-Související: [Organismus.md](Organismus.md), [plán jádra](../Simulace/PLAN_IMPLEMENTACE_JADRA.md), [PROP simulace vesnice](../Simulace/PROP_SIMULACE_VESNICE.md).
+Související: [Organismus.md](Organismus.md), plán jádra (`docs/Resources/Simulace/PLAN_IMPLEMENTACE_JADRA.md` na větvích `sim-*`, např. [sim-zver](https://github.com/Utalag/Willage_Client/blob/sim-zver/docs/Resources/Simulace/PLAN_IMPLEMENTACE_JADRA.md); do `main` zatím nepatří), [PROP simulace vesnice](../Simulace/PROP_SIMULACE_VESNICE.md).
 
 ## Tvar dat a běh
 
