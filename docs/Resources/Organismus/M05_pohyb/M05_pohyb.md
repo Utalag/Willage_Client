@@ -54,18 +54,32 @@ Poloha je v `pohyb`, stejně jako v jádru simulace (komponenta s poznámkou „
 
 ## Způsoby pohybu a animace
 
-Hotová fakta od Game Art Directora (2026-12-06; **návrh, čeká na potvrzení**, podklady v `organismus-build/m03_otevrene_body.md`): **poklus ani plazení v plánu animací nejsou** (vlk: chůze a běh; laň: chůze a útěk); animace by vznikly jen pro konkrétní mechaniku. Chibi zkrácení těla je jen vizuální; hmotnost, porce a sazby se řídí reálnými hodnotami. Pro zajíce, vesničana a skřeta sada animací **není potvrzená**.
+**Návrh Game Art Directora, čeká na potvrzení** (2026-12-06; včetně rozhodnutí 3D × 2D, které patří Janovi). Chibi zkrácení těla je jen vizuální; hmotnost, porce a sazby se řídí reálnými hodnotami.
 
-Stupně únavy odsouhlasené v t1306u ([M03](../M03_potreby_vyziva/M03_potreby_vyziva.md)) ale používají poklus („vyčerpaná: nesmí běžet ani sprintovat, poklus smí“) a plazení („úplně vyčerpaná: jen se plazí, chůze s postihem −1“). **Výchozí řešení (návrh, čeká na potvrzení, bez samostatné otázky):** způsoby pohybu jsou **logické**, ne animační; animace se na ně mapují:
+Sady animací (smyčky, délky podle M03):
+
+- laň: chůze, útěk; ostražitost (póza „zvedne hlavu“, vazba na podezření v M04);
+- vlk: chůze, běh;
+- zajíc: stání, skok jako chůze, běh, žraní, ulehnutí a dýchání, ostražitost;
+- vesničan: stání, chůze, běh, plížení, práce (sekání, kopání, nesení), jídlo, pití, ulehnutí a spánek, omdlení;
+- skřet: stání, chůze, běh, plížení, útok, jídlo, ulehnutí a spánek, omdlení.
+
+Plížení: **vlastní klip jen vesničan a skřet**; vlk (a návrh i laň a zajíc) použije zpomalenou chůzi se sníženým tělem.
+
+Směry: při 3D plynulé otáčení; při 2D osm směrů (5 kreslených + 3 zrcadlené), kamera se neotáčí. Čeká na Janovo rozhodnutí 3D × 2D.
+
+Stupně únavy v t1306u ([M03](../M03_potreby_vyziva/M03_potreby_vyziva.md)) používají poklus („vyčerpaná: nesmí běžet ani sprintovat, poklus smí“) a plazení („úplně vyčerpaná: jen se plazí“). Poklus zůstává bez vlastní animace (mapuje se na chůzi). **Pokud ve hře zůstane stupeň „úplně vyčerpaná, jen se plazí“, plazení je herní mechanika** (návrh Game Art Directora): vesničan a skřet dostanou animaci plazení, zvířata (laň, zajíc, vlk) pomalou chůzi se sníženým tělem. Poklus, běh a sprint teď mají i sazby únavy v M03 ([D4, s. 77], návrh).
+
+**Výchozí řešení (návrh, čeká na potvrzení):** způsoby pohybu jsou **logické**, ne animační; animace se na ně mapují:
 
 | Způsob (logický) | Animace | Rychlost | Poznámka |
 | --- | --- | --- | --- |
-| plížení `Sneak` | chůze, zpomalená | `SneakSpeedMS` (stav jádra: 0,6 až 0,8 m/s) | tišší zvuk a nižší viditelnost řeší M04; speciální animaci plížení dodá Game Art Director jen pro lovecké mechaniky, pokud ji vyžádají |
-| chůze `Walk` | chůze | `WalkSpeedMS` | základní způsob |
-| poklus `Trot` | chůze, zrychlená | `WalkSpeedMS` × `TrotSpeedMult` | existuje jen kvůli pravidlu t1306u („nesmí běžet, poklus smí“); bez vlastní animace |
-| plazení `Crawl` | chůze, zpomalená | `WalkSpeedMS` × `CrawlSpeedMult` („chůze s postihem −1“ z t1306u) | bez vlastní animace |
+| plížení `Sneak` | vesničan a skřet: vlastní klip; zvířata: zpomalená chůze se sníženým tělem | `SneakSpeedMS` (stav jádra: 0,6 až 0,8 m/s) | tišší zvuk a nižší viditelnost řeší M04 |
+| chůze `Walk` | chůze (zajíc: skok) | `WalkSpeedMS` | základní způsob |
+| poklus `Trot` | chůze, zrychlená | `WalkSpeedMS` × `TrotSpeedMult` | bez vlastní animace; sazba únavy v M03 (1 bod / 20 kol nebo 3 body / směnu, stínová) |
+| plazení `Crawl` | vesničan a skřet: animace plazení; zvířata: pomalá chůze se sníženým tělem | `WalkSpeedMS` × `CrawlSpeedMult` („chůze s postihem −1“ z t1306u; v [D4] „procházka s postihem −1“) | jen pokud zůstane stupeň úplně vyčerpaná |
 | běh `Run` | běh (laň: útěk) | `RunSpeedMS` | tvory, kteří nemají běh, mají aspoň chůzi |
-| sprint `Sprint` | běh, zrychlený | `RunSpeedMS` × `SprintSpeedMult` | spotřebovává sprintový zásobník (M03) |
+| sprint `Sprint` | běh, zrychlený | `RunSpeedMS` × `SprintSpeedMult` | spotřebovává sprintový zásobník (M03); **velké naložení sprint zakazuje** ([D4, s. 77], návrh) |
 
 Čísla `TrotSpeedMult`, `CrawlSpeedMult`, `SprintSpeedMult` **chybí** (herní čísla, Jan; otevřená otázka 2). Druh smí nabízet jen způsoby, na které má data (`AvailableModes`); chybějící způsob se nahradí nejbližším pomalejším.
 
@@ -99,19 +113,33 @@ Ověřeno v jádru simulace (větve `sim-prostor`, `sim-cinnosti`, `sim-zver`; �
 
 ## Inspirace z Dračího doupěte 1.6 (návrh, čeká na potvrzení)
 
-Jan 2026-12-06 schválil DrD 1.6 jako inspiraci (mechaniky a části tabulek smí být použity, ne jako rozhodnutí); text se nepřebírá doslova. Podklady Willage-source: skupiny `06-pohyb-naklad-cestovani.md`, `13-bestiar-nestvury.md`, `14-zvirata-lov-ochocovani-chov.md`. Číslování `[D1]` až `[D3]` je v „Zdroje“. **Hlavní tabulky pohybu jsou v hráčské příručce pro pokročilé, která v podkladech chybí**; nevymýšlí se.
+Jan 2026-12-06 schválil DrD 1.6 jako inspiraci (mechaniky a části tabulek smí být použity, ne jako rozhodnutí); text se nepřebírá doslova. Podklady Willage-source: skupiny `06-pohyb-naklad-cestovani.md`, `13-bestiar-nestvury.md`, `14-zvirata-lov-ochocovani-chov.md`. Číslování `[D1]` až `[D4]` je v „Zdroje“. Hlavní tabulky rychlosti a pohyblivosti jsou v Průvodci hrou pro pokročilé [D4, s. 76–78] (tištěné strany, ověřeno Willage-source proti obrázkům stránek). Mezera „tabulky pohybu v podkladech chybí“ tím odpadá.
 
 | Mechanika DrD | Stránka | Použití pro `pohyb` (návrh) |
 | --- | --- | --- |
-| **pohyblivost** je odvozená vlastnost (stupeň 1 až 21): základ podle rasy (např. člověk 11) + bonus Obratnosti + 2× bonus Síly; rychlost závisí na nákladu, rase, síle a obratnosti | [D2, s. 83] | vzor vzorce rychlosti z atributů M02; **v první verzi se nepoužije** (rychlosti jsou ruční po druzích); možná později jako modifikátor jedince (otevřená otázka 2) |
-| **naložení** ve čtyřech stupních podle násobků nosnosti (0–1 žádné, >1–2 mírné, >2–3 střední, >3–4 velké) snižuje pohyblivost na části základu (zlomky z OCR: ¾, ½, ¼, **neověřeno**); nosnost 360 + 30 × bonus Síly mincí (1 mince ≈ 50 g) | [D2, s. 83] | modifikátor rychlosti z nákladu z M17 `inventar` (volitelná závislost); nosnost patří M02 a M17; později |
+| **pohyblivost** = rasa (člověk 11, barbar 12, …) + bonus Obratnosti + 2× bonus Síly | [D2, s. 83]; totéž [D4, s. 76–77] | návrh odvozeného údaje jedince z atributů M02; u zvířat se v [D4, s. 78–79] zadává přímo v popisu druhu (otevřená otázka 2) |
+| **naložení** ve čtyřech stupních podle násobků nosnosti (0–1 žádné, >1–2 mírné, >2–3 střední, >3–4 velké) snižuje pohyblivost na části základu (zlomky z OCR: ¾, ½, ¼, **neověřeno**); nosnost 360 + 30 × bonus Síly mincí (1 mince ≈ 50 g); **velké naložení zakazuje sprint** a dává −1 k útoku i obraně | [D2, s. 83]; zákaz sprintu [D4, s. 77] | modifikátor rychlosti z nákladu z M17 `inventar` (volitelná závislost); nosnost patří M02 a M17; později, ale zákaz sprintu lze zavést hned, jak bude náklad |
 | **náročnost povrchu**: tabulka bodů chůze na míli podle povrchu (dobrá cesta 10, louka 12–14, les 13–17, hustý les 15–25, kamenitá pláň 18–25, křoviska 20–30, bažina 30–80), násobí se terénem (rovina až hory) a ostatními vlivy (zima, vedro, šero, mlha, déšť, bouře, vítr) | [D1, s. 123]; násobitele terénu a vlivů jsou z OCR, **neověřeno** | vzor **ceny průchodu podle povrchu** (`SurfaceCost` × terén × počasí) jako rychlostní násobič; datově tabulka povrch → násobič; později (otevřená otázka 3) |
 | **útěk a pronásledování**: obě strany hodí 1k6 + bonus pohyblivosti, vyšší hod mění náskok o 1; počáteční náskok podle vzdálenosti (do 5 sáhů 1, do 10 sáhů 2 …); při nule je oběť dostižena | [D2, s. 84] | vzor pro dostižení kořisti (otevřená otázka 4); u Willage se místo hodu nabízí porovnání rychlostí a sprintového zásobníku |
 | **pohybové skupiny** nestvůr: zvěř utíká nebo pronásleduje dvakrát déle než postavy; šelmy mají bonus pohyblivosti ×2; plazi −5; draci a vodní tvorové neomezeně dlouho | [D3, s. 132] | vzor, co by `MovementGroup` měla nést (délka výdrže, násobek rychlosti při honičce); v katalogu Willage jsou zatím jen zvěř, humanoid, letec, vodní (vlk jako „šelma“ je varianta, otevřená otázka 4) |
 | **raněné zvíře** na útěku: pod ½ životů má ⅔ rychlosti, pod ⅓ jen ⅓ (zlomky z OCR, **neověřeno**), pod mezí vyřazení 0 | [D1, s. 128] | vzor modifikátoru rychlosti podle zranění z M12 `zdravi` (volitelná závislost), později |
 | rychlost průzkumu podle světla (žádné 20, špatné 100, dobré 200 sáhů za směnu) | [D2, s. 83] | vzor vlivu osvětlení na rychlost pohybu a hledání (M04 `LightLevelModifier`), později |
 
-Žádné číslo z této tabulky nepřebírám jako hodnotu pro Willage; jsou to vzory tvaru (co se s čím skládá). Reálná data rychlostí zvířat a lidí chybí a doplní je Willage-source.
+**Lineární rychlosti [D4, s. 77–78]** (návrh; jednotky podle Jana: sáh = 1 m, coul = 1 cm, míle = 1 km). Chůze se počítá v bodech za hodinu, běh v bodech za kolo (kolo = 10 s). Náročnost cesty je 10 bodů chůze na míli, a stejně 10 bodů běhu na 10 sáhů (= 10 m).
+
+| Způsob | Vzorec (b = bonus pohyblivosti) | Příklad b = 0 na cestě (přepočet) |
+| --- | --- | --- |
+| procházka | 27 + 3b bodů chůze / h | 2,7 km/h ≈ 0,75 m/s |
+| chůze | 45 + 5b bodů chůze / h | 4,5 km/h ≈ 1,25 m/s |
+| spěch | 63 + 7b bodů chůze / h | 6,3 km/h ≈ 1,75 m/s |
+| poklus | 36 + 4b bodů běhu / kolo | 3,6 m/s |
+| běh | 54 + 6b bodů běhu / kolo | 5,4 m/s |
+| sprint | 93 + 9b bodů běhu / kolo | 9,3 m/s |
+
+Přepočet: rychlost chůze v km/h (míle = 1 km) = příděl / náročnost; u běhu vzdálenost za kolo = příděl / 10 × 10 m, tedy při náročnosti 10 je to (54 + 6b) metrů za 10 s. Příklad z textu: Hrun, bonus +4, běh po cestě 78 bodů / kolo ≈ 78 m / 10 s. V jádru simulace má vesničan chůzi 1,4 m/s a běh 4,2 m/s (provizorní); přepočet z [D4] je ve stejném řádu, není to rozhodnutí. Zda se herní rychlosti vezmou z tohoto vzorce, z reálných dat, nebo z ladění scény, je otevřená otázka 2.
+
+Žádné číslo z tabulek DrD nepřebírám jako schválenou hodnotu pro Willage; jsou to vzory (co se s čím skládá) a návrh přepočtu. Reálná data rychlostí zvířat a lidí chybí a doplní je Willage-source.
+
 
 ## Tabulka dat pěti referenčních tvorů
 
@@ -125,7 +153,7 @@ Jak číst: **Stav jádra simulace** je provizorní hodnota ze simulace (`cs/Wil
 | chůze, běh, plížení (m/s), stav jádra | 1,0 / 7,0 / 0,6 | 1,2 / 8,0 / 0,6 | 1,4 / 9,0 / 0,6 | 1,4 / 4,2 / 0,8 | chybí (v simulaci není) |
 | sprint, poklus, plazení | chybí (násobiče, Jan) | chybí | chybí | chybí | chybí |
 | reálná rychlost chůze, běhu, maximum, délka sprintu | chybí | chybí | chybí | chybí | netýká se (fantasy tvor) |
-| animace pohybu (Game Art Director) | chůze, útěk | chybí (potvrdit) | chůze, běh | chybí (potvrdit) | chybí (potvrdit) |
+| animace pohybu (**návrh Game Art Directora**, čeká na rozhodnutí 3D × 2D) | chůze, útěk, ostražitost | stání, skok jako chůze, běh, žraní, ulehnutí, ostražitost | chůze, běh; plížení = zpomalená chůze se sníženým tělem | stání, chůze, běh, plížení, práce, jídlo, pití, ulehnutí, omdlení; plazení, pokud zůstane stupeň | stání, chůze, běh, plížení, útok, jídlo, ulehnutí, omdlení; plazení, pokud zůstane stupeň |
 | pohyblivost podle DrD | netýká se (v první verzi není) | totéž | totéž | totéž | totéž |
 | stopa stojícího tvora v buňkách 0,25 m (M02, jen grafika) | 6×2 | 2×1 | 4×2 | 2×2 | 2×2 |
 | stopa **ležícího** tvora v buňkách 0,25 m (Game Art Director) | 5×3 | 2×1 | 4×3 | 7×3 | 5×2 |
@@ -134,7 +162,7 @@ Jak číst: **Stav jádra simulace** je provizorní hodnota ze simulace (`cs/Wil
 Poznámky:
 
 - Všechny rychlosti ze simulace jsou **herní návrh** (u laně a zajíce nejsou ve specifikacích druhů žádná čísla rychlostí). Jednotka m za reálnou sekundu je odsouhlasená (t1273u), samotná čísla ne.
-- Stopa v buňkách je **jen grafika**: zabrané buňky nejsou v první verzi vstupem výpočtu (žádná kolize mezi tvory, otevřená otázka 1). Ležící stopa se použije při spánku, omdlení a mrtvole (M03, M14), až se zavede obsazenost; do té doby platí pro grafiku.
+- Stopa v buňkách je **jen grafika**: zabrané buňky nejsou v první verzi vstupem výpočtu (žádná kolize mezi tvory, otevřená otázka 1). Ležící stopa platí pro **všechny ležící stavy** (spánek, omdlení, mrtvola); mění se jen póza (**návrh Game Art Directora za vizuál, čeká na potvrzení**, zapsáno v M02).
 - Stojící stopy jsou z [M02](../M02_telo_atributy/M02_telo_atributy.md) (specifikace Game Art Directora); ležící jsou nový podklad. Zajíc a skřet jsou návrh Game Art Directora.
 
 ## Co z M05 odchází a co přichází
@@ -216,11 +244,11 @@ Z `Principy_ze_simulace.md` (ověřeno v simulaci, schváleno):
 Podrobné znění, varianty a doporučení: `organismus-build/m04_m05_otevrene_body.md` (pracovní soubor Willage-ideas; body M05-1 až M05-4). Žádná z otázek není rozhodnutá; všechna doporučení jsou **návrh, čeká na potvrzení**.
 
 - [ ] 1. Rozsah první verze a vlastnictví: poloha a směr v `pohyb`, odpadnutí `Endurance` a `Mobility`, bez kolizí mezi tvory a bez hledání trasy
-- [ ] 2. Rychlosti: reálné, nebo herně laděné; způsoby pohybu včetně sprintu, poklusu a plazení; vzorec z atributů, nebo ruční hodnoty
+- [ ] 2. Rychlosti: reálné, herně laděné, nebo vzorec z pohyblivosti [D4, s. 77–78] (chůze 45 + 5b, běh 54 + 6b, jednotky podle Jana); poklus a plazení mají sazby únavy v M03; velké naložení zakazuje sprint
 - [ ] 3. Modifikátory rychlosti (povrch, svah, počasí, náklad, zranění): co do první verze a co až později
 - [ ] 4. Dostižení kořisti a výdrž při honičce: náhoda, nebo fyzika rychlostí a sprintového zásobníku; skupiny pohybu (zvěř, šelma)
 
-**Vyřešeno pracovním řešením (návrh, čeká na potvrzení, bez samostatné otázky):** logické způsoby pohybu s mapováním na dostupné animace (poklus a plazení bez vlastní animace); kdo hlásí aktivitu `A` do M03 (volající, který nastavuje způsob); `UseSprint` volá `pohyb`; kadence `EveryTick`; cíl a způsob se nastavují při změně a krok dělá modul; stopa těla je jen grafika.
+**Vyřešeno pracovním řešením (návrh, čeká na potvrzení, bez samostatné otázky):** logické způsoby s mapováním na dostupné animace (poklus na chůzi; plazení u zvířat pomalá chůze se sníženým tělem, u vesničana a skřeta vlastní animace, pokud stupeň zůstane); kdo hlásí aktivitu `A` do M03 (volající, který nastavuje způsob); `UseSprint` volá `pohyb`; kadence `EveryTick`; cíl a způsob se nastavují při změně a krok dělá modul; stopa těla je jen grafika, včetně všech ležících stavů.
 
 ## Co chybí a kdo to dodá
 
@@ -231,14 +259,12 @@ Podrobné znění, varianty a doporučení: `organismus-build/m04_m05_otevrene_b
 - rychlost na povrchu (hluboký sníh, bahno, svah, vysoká tráva), pokud existuje zdroj; jinak zůstává „chybí“;
 - jak se rychlost mění s únavou a nákladem u člověka (reference, ne herní číslo).
 
-**Game Art Director** (herní měřítko a grafika):
+**Game Art Director** (herní měřítko a grafika): sady animací, plížení, plazení, póza ostražitosti a ležící stopy jsou zapsané výše jako návrh. Zbývá:
 
-- sada pohybových animací pro zajíce, vesničana a skřeta (chůze, běh) a potvrdit, že laň má „chůze a útěk“ a vlk „chůze a běh“ pro všechny logické způsoby z tabulky výše;
-- zda plížení (loveckou mechaniku) dostane vlastní animaci, nebo zůstane zpomalená chůze;
-- počet směrů pohledu sprite (4, 8, 16): kvůli `Heading` a výseči zraku (M04);
-- zda ležící stopy platí i pro omdlení a mrtvolu a zda mají vliv jen na grafiku.
+- rozhodnutí 3D × 2D (plynulé otáčení, nebo 8 směrů) patří Janovi; po něm doladit `Heading` a výseč zraku (M04);
+- potvrdit, že laň a zajíc u plížení použijí stejný princip jako vlk (zpomalená chůze se sníženým tělem).
 
-**Jan** (herní čísla, ne zdroje): rychlosti způsobů pohybu a násobiče sprintu, poklusu a plazení (otevřená otázka 2); co se bere z reálných hodnot a co se ladí podle scény; pravidlo dostižení kořisti (otevřená otázka 4).
+**Jan** (herní čísla a rozhodnutí, ne zdroje): 3D × 2D; zda rychlosti vezmeme z vzorce [D4] (s převodem jednotek), z reálných dat, nebo z ladění scény; násobiče sprintu, poklusu a plazení (otevřená otázka 2); pravidlo dostižení kořisti (otevřená otázka 4).
 
 ## Chybějící parametry (historické, mimo první verzi)
 
@@ -253,13 +279,14 @@ Podrobné znění, varianty a doporučení: `organismus-build/m04_m05_otevrene_b
 
 ## Zdroje
 
-Číslování `[D1]` až `[D3]` platí jen v tomto dokumentu. Jsou to Dračí doupě 1.6 (inspirace, bez doslovného textu; tištěné stránky). Jan 2026-12-06 schválil jako inspiraci, ne jako rozhodnutí.
+Číslování `[D1]` až `[D4]` platí jen v tomto dokumentu. Jsou to Dračí doupě 1.6 (inspirace, bez doslovného textu; tištěné stránky). Jan 2026-12-06 schválil jako inspiraci, ne jako rozhodnutí.
 
 - [D1] Dračí doupě 1.6, Pravidla pro pokročilé, Příručka Pána jeskyně (PPJ-P), ALTAR 2006 (s. 123 tabulka povrchů a terénu a ostatních vlivů, s. 128 rychlost raněného zvířete). Podklady Willage-source: `pravidla-inspirace/skupiny/06-pohyb-naklad-cestovani.md`, `14-zvirata-lov-ochocovani-chov.md`.
 - [D2] Dračí doupě 1.6, Pravidla pro začátečníky, Průvodce hrou (PH), ALTAR 2006 (s. 83 nosnost, naložení, pohyblivost, rychlost průzkumu; s. 84 útěk a pronásledování).
 - [D3] Dračí doupě 1.6, Pravidla pro začátečníky, Příručka Pána jeskyně (PPJ-Z), ALTAR 2006 (s. 132 pohybové skupiny nestvůr). Podklady: `13-bestiar-nestvury.md`.
+- [D4] Dračí doupě 1.6, Pravidla pro pokročilé, Průvodce hrou (HP), ALTAR 2006, ISBN 80-85979-36-5 (tištěné s. 76–78: pohyblivost, naložení a zákaz sprintu, tabulky rychlosti chůze a běhu, kolo = 10 s; strany ověřeny Willage-source proti obrázkům stránek). Podklady: `pravidla-inspirace/skupiny/06-pohyb-naklad-cestovani.md` a zdroj `DrD16_PravidlaPokrocile_PruvodceHrou_2006.*`.
 
-Hodnoty rozsahu z OCR u zlomků (naložení, raněné zvíře) a násobitelů terénu a vlivů jsou v podkladech označeny jako neověřené. Herní hodnoty a provizorní testovací čísla pocházejí z jádra simulace (větev `sim-zver`, `docs/Resources/Simulace/PROP_SIM_ZVER.md`, `PROP_SIM_PROSTOR.md`, `cs/Willage.Sim/Data/profily/*.json`, `cs/Willage.Sim/Cinnosti/KrokPoTerenu.cs`, `Prostor/PolohaKomponenta.cs`). Podklad Game Art Directora (stopy ležících tvorů, sada animací) je z 2026-12-06 (návrh, čeká na potvrzení). Reálné rychlosti zatím v tabulkách nejsou; doplní je Willage-source se zdrojem.
+Hodnoty rozsahu z OCR u zlomků (naložení, raněné zvíře) a násobitelů terénu a vlivů jsou v podkladech označeny jako neověřené. Herní hodnoty a provizorní testovací čísla pocházejí z jádra simulace (větev `sim-zver`, `docs/Resources/Simulace/PROP_SIM_ZVER.md`, `PROP_SIM_PROSTOR.md`, `cs/Willage.Sim/Data/profily/*.json`, `cs/Willage.Sim/Cinnosti/KrokPoTerenu.cs`, `Prostor/PolohaKomponenta.cs`). Podklad Game Art Directora (stopy ležících tvorů, sady animací, plížení a plazení, póza ostražitosti, 3D × 2D) je z 2026-12-06 (návrh, čeká na potvrzení a na Janovo rozhodnutí 3D × 2D). Reálné rychlosti zatím v tabulkách nejsou; doplní je Willage-source se zdrojem.
 
 ## Podrobný model (přesunuto z Organismu.md)
 

@@ -234,12 +234,12 @@ Podrobné znění, varianty a doporučení: `organismus-build/m04_m05_otevrene_b
 - úniková (plachá) vzdálenost: z jaké vzdálenosti laň a zajíc utíkají před člověkem a před vlkem (kontrola proti `bezpecnaVzdalenostM` v M06);
 - hlučnost a pach: dosah zvuku a pachu v klidu a při běhu (jen kde existuje zdroj).
 
-**Game Art Director** (herní měřítko a grafika):
+**Game Art Director** (herní měřítko a grafika; **návrh, čeká na potvrzení**, a na Janovo rozhodnutí 3D × 2D):
 
-- počet směrů pohledu u sprite (4, 8, 16): omezuje, jak jemně lze natočit výseč zraku;
-- zda existuje póza nebo animace „zvedne hlavu, otočí se“ pro fázi podezření a zda stojí v místě; bez ní se podezření ukáže jen ikonou, nebo vůbec;
-- jak má vypadat hranice vnímání při ladění (kružnice, výseč) a zda ji hra kreslí;
-- zajíc, vesničan, skřet: jestli jsou při chůzi a běhu stejné sprite jako při plížení (viz M05).
+- póza „zvedne hlavu“ je stav ostražitosti u laně a zajíce a váže se na fázi podezření (`Suspicious`); tvor přitom stojí na místě;
+- plížení: vlastní klip jen vesničan a skřet; vlk zpomalená chůze se sníženým tělem (viz M05);
+- směry: při 3D plynulé otáčení výseče zraku; při 2D osm směrů (5 kreslených + 3 zrcadlené), kamera se neotáčí;
+- jak má vypadat hranice vnímání při ladění (kružnice, výseč) a zda ji hra kreslí, stále není rozhodnuté.
 
 **Jan** (herní čísla, ne zdroje): zda rádiusy v prototypu vesnice sledují reálné hodnoty, nebo se ladí podle herní scény (otevřená otázka 2); základní procento, bonus, prahy fází, rychlost plnění podezření; nebezpečnost skupiny laní.
 
