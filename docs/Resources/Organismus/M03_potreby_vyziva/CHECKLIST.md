@@ -16,7 +16,7 @@ Vlastník (t1319u): hlad, žízeň, body únavy, potřeba `Bezpeci`. Únava = ul
 - [ ] Pole definice / genetiky / instance odsouhlasena Janem (návrh zapsán; čeká na body 1, 3, 4, 6, 7, 9, 10, 12, 13)
 - [ ] Povinné a volitelné závislosti zapsané (návrh: povinné `identita`, `atributy`; volitelné `anatomie`, `emoce_nalada`, `socialni_vazby`; čeká na body 8, 9, 10)
 - [ ] Kadence zapsaná (návrh: jedna kadence na modul; čeká na bod 8)
-- [ ] Čísla sazeb a sprintu pro pět tvorů doplněna (chybí; Jan, Game Art Director). Reálná reference energie a vody od Willage-source je v tabulce jako návrh (2026-12-06)
+- [ ] Čísla sazeb a sprintu pro pět tvorů doplněna (hlad a žízeň chybí; sazby únavy mají návrh z DrD HP s. 77–78). Reálná reference energie a vody od Willage-source je v tabulce jako návrh (2026-12-06)
 - [ ] Rozhraní popsané v docs a odkázané na typy v C#
 - [ ] Implementováno v C# (`cs/Willage.Organism`)
 - [ ] Testy zelené
