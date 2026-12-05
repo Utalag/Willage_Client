@@ -125,7 +125,7 @@ Jan 2026-12-06 schválil DrD 1.6 jako inspiraci (mechaniky a části tabulek sm�
 | **raněné zvíře** na útěku: pod ½ životů má ⅔ rychlosti, pod ⅓ jen ⅓ (zlomky z OCR, **neověřeno**), pod mezí vyřazení 0 | [D1, s. 128] | vzor modifikátoru rychlosti podle zranění z M12 `zdravi` (volitelná závislost), později |
 | rychlost průzkumu podle světla (žádné 20, špatné 100, dobré 200 sáhů za směnu) | [D2, s. 83] | vzor vlivu osvětlení na rychlost pohybu a hledání (M04 `LightLevelModifier`), později |
 
-**Lineární rychlosti [D4, s. 77–78]** (návrh; jednotky podle Willage-source, Janovo rozhodnutí čeká na potvrzení: sáh = 1 m, coul = 1 cm, míle = 1 km). Chůze se počítá v bodech za hodinu, běh v bodech za kolo (kolo = 10 s). Náročnost cesty je 10 bodů chůze na míli, a stejně 10 bodů běhu na 10 sáhů (= 10 m).
+**Lineární rychlosti [D4, s. 77–78]** (návrh; jednotky Odsouhlaseno 2026-12-06 (Jan, 1:1 s Willage-source, t10u): sáh = 1 m, coul = 1 cm, míle = 1 km). Chůze se počítá v bodech za hodinu, běh v bodech za kolo (kolo = 10 s). Náročnost cesty je 10 bodů chůze na míli, a stejně 10 bodů běhu na 10 sáhů (= 10 m).
 
 | Způsob | Vzorec (b = bonus pohyblivosti) | Příklad b = 0 na cestě (přepočet) |
 | --- | --- | --- |
@@ -244,7 +244,7 @@ Z `Principy_ze_simulace.md` (ověřeno v simulaci, schváleno):
 Podrobné znění, varianty a doporučení: `organismus-build/m04_m05_otevrene_body.md` (pracovní soubor Willage-ideas; body M05-1 až M05-4). Žádná z otázek není rozhodnutá; všechna doporučení jsou **návrh, čeká na potvrzení**.
 
 - [ ] 1. Rozsah první verze a vlastnictví: poloha a směr v `pohyb`, odpadnutí `Endurance` a `Mobility`, bez kolizí mezi tvory a bez hledání trasy
-- [ ] 2. Rychlosti: reálné, herně laděné, nebo vzorec z pohyblivosti [D4, s. 77–78] (chůze 45 + 5b, běh 54 + 6b, jednotky podle Willage-source, čeká na potvrzení); poklus a plazení mají sazby únavy v M03; velké naložení zakazuje sprint
+- [ ] 2. Rychlosti: reálné, herně laděné, nebo vzorec z pohyblivosti [D4, s. 77–78] (chůze 45 + 5b, běh 54 + 6b, jednotky odsouhlaseny Janem, t10u); poklus a plazení mají sazby únavy v M03; velké naložení zakazuje sprint
 - [ ] 3. Modifikátory rychlosti (povrch, svah, počasí, náklad, zranění): co do první verze a co až později
 - [ ] 4. Dostižení kořisti a výdrž při honičce: náhoda, nebo fyzika rychlostí a sprintového zásobníku; skupiny pohybu (zvěř, šelma)
 
