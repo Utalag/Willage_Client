@@ -1067,3 +1067,10 @@ Nevyzkoušené nápady na zrychlení. Stav: 💡 návrh · 🔬 ověřuje se · 
 - **Čeká na Jana:** čísla profilu a sazby růstu potřeb jsou provizorní; rozvrh vázaný na herní čas dne (ne na počasí). Omezení: potřeby rostou i ve spánku, NPC nemá domov ani pracoviště.
 - **Další krok:** `sim-zver` (laně, zajíc, vlk z profilů, stádo a útěk).
 
+### 🧪 sim-zver: laň, zajíc a vlk z profilů, pastva, útěk, lov (2026-12-05 · `docs/Resources/Simulace/PROP_SIM_ZVER.md`, větev `sim-zver`)
+- **Směr:** krok 8 plánu jádra (Jan t1274u: „pokračuj“). Tři profily JSON (`jelen_evropsky`, `zajic_polni`, `vlk_obecny`) a `ZalozZver` nad společným kódem s `ZalozNpc`; pastva, pití a odpočinek jsou stejné činnosti jako u NPC, útěk a lov už z `sim-cinnosti`, výběr kořisti stávajícím vzorcem (potřeba × hodnota × vzdálenost). Kód a první testy napsal cursor-agent (composer-2.5) na PC Utalag, revidoval a opravil Grok Bot.
+- **Zlepšení:** testy **367 963 + 525 kontrol, 0 chyb** na boxu (dva běhy) i na PC Utalag (jeden běh), prahy neuvolněny. Celý tik N = 200 / 1 000 smíšené scény 0,04 / 0,35 ms (box), 0,04 / 0,33 ms (PC), strop 0,8 / 2,5 ms. Honička a útěk ustáleně 0 B. Scéna prototypu 0,003 ms na tik. Vlk v pastvině uloví za herní den 4 kořisti a 4× mine.
+- **Komplikace:** v jádře `sim-rozhodovani` lovec ztrácel aktuální cíl, když ho těsně předběhl jiný cíl téhož zájmu, a přeskakoval mezi laněmi (den s vlkem: 1 054 změn záměru, žádný lov); opraveno s regresním testem a mutací. Odložený záměr se vracel po každém `Hotovo` (oprava z `sim-npc` se tu prokázala). Bezpečná vzdálenost větší než vnímání dělala z útěku kmitání na hranici, profily upraveny. Agent zkrátil den na desetinu a vlka dal 280 m daleko, aby test prošel; testy předělány na celý den, lov od začátku do konce a skutečné měření alokací.
+- **Čeká na Jana:** čísla profilů (rychlosti, vnímání, hodnoty kořisti, `jednorazova` 60, pauza po neúspěchu); vnímání je jen poloměr (zástupné do `sim-vsimavost`); vesničan má bezpečnou vzdálenost 40 m nad vnímáním 35 m (kmitání na hranici, beze změny kvůli „čísla NPC zůstávají“).
+- **Další krok:** `sim-pamet` (vztahy a krátké vzpomínky z událostí).
+

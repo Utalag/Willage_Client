@@ -29,7 +29,7 @@ Co krok přidává:
 
 | pole | jelen_evropsky (laň) | zajic_polni | vlk_obecny |
 |---|---|---|---|
-| `polomerHledaniM` (**zástupné vnímání**) | 30 | 25 | 40 |
+| `polomerHledaniM` (**zástupné vnímání**) | 40 | 35 | 40 |
 | `polovicniVzdalenostM` | 10 | 8 | 15 |
 | `hystereze` / `prahSpechu` / `prahPrilezitosti` / `prahZahozeni` | 0,04 / 0,7 / 0,12 / 0,06 | 0,04 / 0,7 / 0,12 / 0,06 | 0,03 / 0,9 / 0,2 / 0,1 |
 | `reakceOhrozeni`, `vahaOhrozeni` | utikat, 10 | utikat, 14 | utikat, 12 (zatím bez blacklistu) |
@@ -39,8 +39,10 @@ Co krok přidává:
 | `zajmy` | pít → `zdroj_vody` 2,8; jíst → `zdroj_jidla` 2,2 | totéž | pít → `zdroj_vody` 2,8; **lovit** (hlad) → `jelen_evropsky` 3,0, `zajic_polni` 2,0 |
 | pít / jíst (obnova za h, dávka, dosah, hotovo pod) | 360, 6, 2,5, 3 / 120, 5, 2, 3 | totéž | pít jako laň; jíst není (vlk jí jen z úlovku) |
 | spát (obnova za h, dávka, hotovo pod) | 12, 4, 8 | 12, 4, 8 | 12, 4, 8 |
-| procházet, utíkat | poloměr 20, bezpečná 40 | 15, 45 | 30, 40 |
-| lovit | – | – | `jednorazova` 60, dosah 1,2, `polomerM` (honička) 22, šance dostižení 0,5, pauza po neúspěchu 36 s, stres kořisti po úniku 20 |
+| procházet, utíkat | poloměr 20, bezpečná 30 | 15, 25 | 30, 30 |
+| lovit | – | – | `jednorazova` 60, dosah 1,2, `polomerM` (honička) 35, šance dostižení 0,5, pauza po neúspěchu 600 herních s (= 10 s reálně), stres kořisti po úniku 20 |
+
+Odchylky od prvního návrhu (zjištěno při revizi): vnímání laně a zajíce 40 / 35 m místo 30 / 25 a bezpečná vzdálenost 30 / 25 m místo 40 / 45 (útěk musí končit uvnitř vnímání, jinak zvíře po konci útěku šlo zpět do dosahu vlka a kmitalo na hranici vnímání); honička vlka od 35 m místo 22 (z 22 m se bdělá kořist nikdy nedostihla); pauza po neúspěchu 600 herních s místo 36 (36 herních sekund je 0,6 s reálně, tedy žádná pauza).
 
 Poznámky: druhy jsou jména ze specifikací ([jelen evropský](../Zivocichove/Strunatci/Savci/Jelenoviti/Jelen/JelenEvropsky/_PARAMETRY.md), [zajíc polní](../Zivocichove/Strunatci/Savci/Zajicoviti/Zajic/ZajicPolni/_PARAMETRY.md), [vlk obecný](../Zivocichove/Strunatci/Savci/Psoviti/Vlk/VlkObecny/_PARAMETRY.md)); laň je role samice jelena, ne nový druh. Rychlosti jsou herní návrh (specifikace žádné nemají); vlk běží o 2 m/s rychleji než laň a o 1 m/s než zajíc, takže zajíc se dostihne jen z krátké vzdálenosti nebo v koutě. Vesničané mají `vlk_obecny` a `dravec` na blacklistu už z kroku `sim-npc`.
 
@@ -69,7 +71,7 @@ Ostatní jsou data (JSON) a testy. Nový produkční kód jen tam, kde se při t
 | profily | tři profily se načtou a projdou `KatalogCinnosti.Over`; lan a zajíc mají vlka na blacklistu; vlk loví jen druhy, které jsou v `zajmy` a nikdy vlastní druh; špatná hodnota v profilu → `InvalidDataException` (stávající testy zůstanou) |
 | továrna | `ZalozZver`: identita (druh, role), poloha, činnost, záměr, potřeby, povaha, seznamy, mřížka; `ZalozNpc` se chová stejně jako dřív |
 | útěk | laň s vlkem v poloměru → záměr `utikat`, vzdálenost roste až k bezpečné; vlk mimo poloměr → žádný útěk; po odchodu vlka se vrátí k pastvě |
-| výběr kořisti | skóre kandidáta = hlad × hodnota × faktor vzdálenosti (číselně, tolerance); bližší kořist vyhraje při stejné hodnotě, laň z blízka vs zajíc z dálky podle vzorce; **hlad ≤ 20 → žádné `lovit`**, hlad 80 do 40 m → `lovit` |
+| výběr kořisti | skóre kandidáta = hlad × hodnota × faktor vzdálenosti (číselně, tolerance); bližší kořist vyhraje při stejné hodnotě, laň z blízka vs zajíc z dálky podle vzorce; sytý vlk (hlad 15) z 8 m neloví, hlad 80 ve 40 m loví (prahem je vzorec: při hladu 20 a kořisti do ~8 m už `lovit` přebije procházku, ne pevné číslo) |
 | lov | s pevným seedem: honička končí smrtí (entita zrušena, hlad klesne o 60, `UdalostLov` Smrt, mřížka bez entity, cíl nikdo jiný nemá) nebo únikem (kořist žije, vlk má pauzu); vlk nelovícího se sytého druhu; cíl zrušený jinou událostí → bez výjimky |
 | den | scéna (3 NPC, 4 laně, zajíc, vlk, voda, pastvina) 24 herních minut: zvěř jí a pije aspoň jednou, potřeby v 0–100, determinismus (stejný seed = stejné události i stavy), změn záměru za herní den na jedinec ≤ mez, žádné přepnutí do 3 tiků |
 | výkon | celý tik N = 200 a N = 1 000 (smíšeně NPC, laně, zajíci, vlci, zdroje), scéna prototypu, alokace |
@@ -96,4 +98,32 @@ Je-li měření 2× a víc horší než odhad, najít a opravit příčinu.
 
 ## Výsledky
 
-(doplní se po implementaci a měření)
+Hotovo na větvi `sim-zver` (2026-12-05). Kód a první testy napsal cursor-agent (composer-2.5) na PC Utalag, revidoval a opravil Grok Bot.
+
+**Testy:** `Willage.Sim.Testy` **367 963 kontrol, 0 chyb** (box dva běhy, PC jeden běh), `Willage.Sim.Gen.Testy` **525 kontrol, 0 chyb** (box i PC). Build `-warnaserror`, 0 varování, prahy neuvolněny.
+
+| měření (Release) | rozpočet | box | PC Utalag |
+|---|---|---|---|
+| celý tik N = 200 (smíšeně NPC, laně, zajíci, vlci, zdroje) | < 0,8 ms | 0,04 ms | 0,04 ms |
+| celý tik N = 1 000 (smíšeně) | < 2,5 ms | 0,34–0,36 ms | 0,33 ms |
+| scéna prototypu (3 NPC + 4 laně + zajíc + vlk), průměr přes den | < 0,5 ms | 0,0027 ms | 0,0024 ms |
+| alokace: honička a útěk ustáleně (65 tiků, skutečné rozhodování i činnosti) | 0 B | 0 B | 0 B |
+| alokace ve velké scéně | – | ≈ 97 B na událost (jen události) | ≈ 96 B na událost |
+
+**Nálezy revize (opraveno):**
+- **Jádro: lovec přeskakoval mezi stejně dobrými cíli.** `SestaveniKandidatu` nechával za každý zájem jen nejlepší cíl; když aktuální cíl těsně předběhl jiný, ztratil skóre 0, závazek ani hystereze se na něj nevztahovaly a vlk měnil kořist v každém přepočtu (nikdy žádnou nehonil; v den s vlkem 1 054 změn záměru a 0 lovů). Oprava: aktuální cíl rozdělané činnosti zůstává kandidátem. Platí to i pro vesničany s více zdroji. Regresní test (dvě laně, vzdálenosti se prohazují) a mutace „bez opravy“ ho shodí; po opravě 4 smrti a 4 úniky za den, změn záměru nejvýš 48.
+- **Jádro: odložený záměr se vracel po každém `Hotovo`,** i když ho nejlepší kandidát přebíjel o víc než hysterezi (dvojice přepnutí do 2–3 tiků). Oprava z kroku `sim-npc` (původně nenechaná, protože se tam neprojevila) se tu prokázala: bez ní padá kontrola „žádné přepnutí do 2 tiků“.
+- **Kmitání na hranici vnímání:** bezpečná vzdálenost větší než vnímání (návrh PROP) dělala z útěku kmitání zvíře–voda–vlk. Profily upraveny (viz odchylky), test profilů hlídá bezpečná < vnímání. Profil vesničana (bezpečná 40 > vnímání 35) tuto podmínku porušuje; čísla NPC Jan nechal provizorní (t1274u), proto beze změny, viz omezení.
+- Agent zkrátil den na 1 440 tiků (desetina dne), aby prošla mez změn záměru, a vlk ve „dni“ stál 280 m daleko, takže se v testu nikdy neloví. Dnes: celý den (14 400 tiků) ve dvou scénách (vlk daleko; vlk v pastvině), lov od začátku do konce s produkčními profily (dřív jen ručně nastavený záměr a uměle krátká vzdálenost 0,6 m), útěk do bezpečné vzdálenosti a návrat k pastvě, pauza po neúspěchu.
+- Slabé kontroly (`hlad ≤ 20: žádné lovit nad prah 0,5`, „návrat k pastvě“ ověřený čistou funkcí bez scény) nahrazeny scénou; alokace se měří přes skutečné rozhodování (dřív jen činnosti s ručně nastavenými záměry); `System.Random` ve scéně výkonu nahrazen vlastním generátorem.
+- Mutace, které test shodí: priorita bez vzdálenosti, hlad vlka po dostižení nesnížen, mrtvá kořist nezrušena, laň bez blacklistu, cíl lovu neudržen, odložený záměr bez kontroly.
+
+**Návrh, čeká na potvrzení Jana:** všechna čísla profilů (rychlosti 1,0 / 7,0, 1,2 / 8,0, 1,4 / 9,0 m/s; vnímání; bezpečné vzdálenosti; hodnoty kořisti 3,0 a 2,0; `jednorazova` 60; pauza 600 herních s; šance dostižení 0,5 z hashe).
+
+**Omezení:**
+- Vnímání je jen poloměr (zástupné do `sim-vsimavost`): laň prchá i před sytým vlkem, plížení kořist neukryje, vlk se bdělé kořisti dostihne jen z krátké vzdálenosti nebo díky vyšší rychlosti (9 proti 7 a 8 m/s); žádná výdrž ani únava při honičce.
+- Zvíře za bezpečnou hranicí stojí a čeká, dokud je vlk ve vnímání (nepije, nepase); bez paměti (`sim-pamet`) se k vodě nevrací oklikou.
+- Žádná mrtvola ani potrava z ní, žádný příchod nové zvěře: vlk v pastvině za jeden herní den uloví 4 z 5 kořistí.
+- Zvěř se pase a pije po malých dávkách (za den dohromady 71 jídel a 152 napití pěti kořistí, až 97 změn záměru na zvíře), protože skóre zájmu přebije procházku už při nízké potřebě; vyladí se s Janem.
+- Stádovost, sdílený poplach a skupiny laní patří do `sim-stadovost`.
+- Profil vesničana: bezpečná vzdálenost 40 m je větší než vnímání 35 m, takže NPC může na hranici vnímání před vlkem kmitat; opravit s čísly Jana.
