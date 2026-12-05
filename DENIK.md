@@ -1021,3 +1021,10 @@ Nevyzkoušené nápady na zrychlení. Stav: 💡 návrh · 🔬 ověřuje se · 
 - 💡 **GEO2 U4: limit ×1,5 na blocích se šikmým kontaktem (2026-11-28, Jan t1079u: zatím nechat, místo k optimalizaci · `docs/sjednoceni/reporty/geo2-pomer-prop.md`, větev `geo2-pomer`):** po zrychlení `geo2-pomaly-blok` a `geo2-zbytek` drží ×1,5 na 29 z 33 standardních bloků (medián ×0,67), ale na blocích vybraných podle změřeného kontaktu je nad limitem 9 z 15 (×1,4–2,6), sopka seed 7 (2048, 1920) ~×4; standardní nad limitem seed 7 (2048,1024) ×1,74–1,97, (1856,1024) ×1,55–1,82, (1664,1728) ×1,54–2,02, seed 49 (1664,1728) ×1,63–1,66 (kontakt jen 4 %, příčina neznámá). Příčina: na šikmém kontaktu padá q′ do sousedního sloupce, každé `Pred(q′)` potřebuje nové `GeoVrstvy.Hranice` (~500 tis. volání na blok po 1 m, 45–56 % času); bloky se 100% pokrytím mají 1 volání na sloupec a jsou rychlé (×0,62–0,96). Kandidáti: (a) jednohloubkový dotaz na materiál – změna kontraktu, rozhodne Jan; (b) méně volání `Pred` (sdílet `Hranice` mezi sousedními q′, větší paměť sloupců viz U2). Neimplementováno.
 
 ## 8 NPC a dialogy
+
+### ✅ Plán jádra: Jan schválil volby z GEO (2026-12-05 · `PLAN_IMPLEMENTACE_JADRA.md`, větev `sim-plan`)
+- **Směr:** Jan t1262u „souhlas“: `ITerenniPovrch` obaluje `IDotazySveta.Bod` v `Willage.Sim.Gen` (ne `IGeologie`); buňka mřížky 8 m = segment GEO, nastavitelná 8/16/32 m.
+- **Zlepšení:** značky „návrh, čeká na potvrzení“ v plánu přepsané na schválené; plán nemá otevřené otázky.
+- **Komplikace:** žádná.
+- **Další krok:** `sim-entity`.
+
