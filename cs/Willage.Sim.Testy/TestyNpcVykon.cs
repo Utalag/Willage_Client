@@ -110,7 +110,7 @@ public static partial class TestyNpc
         T.Je(roz.Bytes == 0, $"rozhodování s rozvrhem alokuje {roz.Bytes} B");
     }
 
-    sealed class MericiObalCinnosti(ISystem vnitrni) : ISystem
+    internal sealed class MericiObalCinnosti(ISystem vnitrni) : ISystem
     {
         public long Bytes;
         public string Id => vnitrni.Id;
