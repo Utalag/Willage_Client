@@ -1,0 +1,10 @@
+{
+  "druh": "test_zdroj_vody",
+  "polomerHledaniM": 5,
+  "polovicniVzdalenostM": 5,
+  "hystereze": 0,
+  "prahSpechu": 1,
+  "prahPrilezitosti": 1,
+  "prahZahozeni": 0,
+  "kratkaVecMaxS": 1
+}

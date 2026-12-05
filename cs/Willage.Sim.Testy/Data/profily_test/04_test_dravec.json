@@ -1,0 +1,20 @@
+{
+  "druh": "test_dravec",
+  "polomerHledaniM": 40,
+  "polovicniVzdalenostM": 15,
+  "hystereze": 0.02,
+  "prahSpechu": 0.9,
+  "prahPrilezitosti": 0.2,
+  "prahZahozeni": 0.15,
+  "kratkaVecMaxS": 2,
+  "reakceOhrozeni": "utocit",
+  "vahaOhrozeni": 3,
+  "blacklist": [],
+  "whitelist": [],
+  "cinnosti": [
+    { "cinnost": "patrola", "zaklad": 0.2, "vaha": 0, "kratka": false }
+  ],
+  "zajmy": [
+    { "cinnost": "honit", "potreba": "hlad", "cil": "test_bydlozere", "hodnota": 3, "kratka": false }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "druh": "test_bydlozere",
+  "polomerHledaniM": 30,
+  "polovicniVzdalenostM": 10,
+  "hystereze": 0.05,
+  "prahSpechu": 0.8,
+  "prahPrilezitosti": 0.15,
+  "prahZahozeni": 0.1,
+  "kratkaVecMaxS": 3,
+  "reakceOhrozeni": "utikat",
+  "vahaOhrozeni": 5,
+  "whitelist": ["test_pritel"],
+  "blacklist": ["test_dravec"],
+  "cinnosti": [
+    { "cinnost": "zastupna_prace", "zaklad": 0.12, "vaha": 0, "kratka": false },
+    { "cinnost": "odpocinek", "potreba": "unava", "zaklad": 0, "vaha": 0.5, "kratka": true }
+  ],
+  "zajmy": [
+    { "cinnost": "pit", "potreba": "zizen", "cil": "test_zdroj_vody", "hodnota": 2, "kratka": false },
+    { "cinnost": "jest", "potreba": "hlad", "cil": "test_rostlina", "hodnota": 1.5, "kratka": false }
+  ]
+}

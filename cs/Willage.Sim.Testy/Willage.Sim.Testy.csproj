@@ -10,4 +10,9 @@
   <ItemGroup>
     <ProjectReference Include="..\Willage.Sim\Willage.Sim.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Update="Data\profily_test\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
 </Project>
