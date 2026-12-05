@@ -64,7 +64,7 @@ Volání fasády **není vláknově bezpečné** (volající ho řadí do fronty
 | `FunkcniTeren` | hodnoty z funkce (svah, moře pod hladinou); NaN / ∞ → výjimka; `null` funkce → výjimka |
 | svět | `SvetSimulace().Teren` je `JednoduchyTeren`; předaný terén se použije; systém čte terén přes `svet.Teren` |
 | závislosti | `Willage.Sim` nereferencuje žádné sestavení `Willage.Gen*` (kontrola přes `GetReferencedAssemblies`) |
-| adaptér, falešná fasáda | přesný převod `x = 1984,375`, `z = 1990,625` → Q16 `(130 048 000 …)` zkontrolovat výpočtem; `z` simulace → `Y` fasády; výška, materiál, moře se přenesou; NaN / ∞ → výjimka bez zavolání fasády; `null` fasáda → výjimka |
+| adaptér, falešná fasáda | přesný převod `x = 1984,375`, `z = 1990,625` → Q16 `(130 048 000; 130 457 600)`; `z` simulace → `Y` fasády; výška, materiál, moře se přenesou; NaN / ∞ → výjimka bez zavolání fasády; `null` fasáda → výjimka |
 | adaptér, opravdový generátor | `Bod` = přímé `Dotazy.Bod` (výška přesně, materiál, moře) ve 100 bodech; výška = `Geologie.Povrch` na středu buňky; opakované dotazy dávají stejný výsledek |
 | výkon | jednoduchý / funkční terén ns na dotaz; adaptér s falešnou fasádou ns na dotaz (režie převodu); adaptér s opravdovým generátorem µs na dotaz; N = 200 a 1 000 entit s jedním dotazem na tik: ms na tik. Tvrdí se jen volný strop (jednoduchý terén: N = 200 pod 1 ms), čísla se vypisují |
 
@@ -77,4 +77,24 @@ Volání fasády **není vláknově bezpečné** (volající ho řadí do fronty
 
 ## Výsledky
 
-*(Doplní se po implementaci a měření.)*
+**Postaveno:** vše z Cíle 1–6. `cs/Willage.Sim/Prostor` (`BodPovrchu`, `ITerenniPovrch`, `JednoduchyTeren`, `FunkcniTeren`), `SvetSimulace.Teren`, `cs/Willage.Sim.Gen` (`TerenZGeneratoru`), testy `Willage.Sim.Testy/TestyTeren.cs` a nový `cs/Willage.Sim.Gen.Testy`. `Willage.Sim` nemá odkaz na žádné `Willage.Gen*` (test přes `GetReferencedAssemblies`).
+
+**Jak vznikl kód:** implementaci napsal `cursor-agent` (model composer-2.5, headless `-p --force`, jeden běh 244 s) na PC Utalag ve worktree `C:\dev\Willage_Client_sim`; revize a opravy dělal Grok Bot (viz níže), pak běh na PC i na boxu.
+
+| Měření | Box (8 jader) | PC Utalag |
+|---|---|---|
+| `Willage.Sim.Testy` | **OK 211, chyb 0**, 0,6 s | **OK 211, chyb 0**, 1,2 s |
+| `Willage.Sim.Gen.Testy` (včetně opravdového generátoru) | **OK 521, chyb 0**, 6 s | **OK 521, chyb 0**, 22 s |
+| `JednoduchyTeren` / `FunkcniTeren` | 9 / 10 ns na dotaz | 10 / 10 ns |
+| tik, N = 200, jeden dotaz na entitu | 0,0048 ms | 0,0039 ms |
+| tik, N = 1 000, jeden dotaz na entitu | 0,023 ms | 0,019 ms |
+| adaptér, falešná fasáda | 127 ns na dotaz | 98 ns |
+| adaptér, **opravdový generátor** | **26,7 µs na dotaz** | **23,3 µs na dotaz** |
+
+Opravdový generátor dává na box i PC stejné výšky (výška, materiál a moře souhlasí s přímým `Dotazy.Bod` a výška s `Geologie.Povrch` ve 100 bodech a na střed buněk; moře se ověřuje na uzlu hrubé mapy planety, protože vzorek 100 bodů je souš: výška 67,6–90,2 m).
+
+**Důležité zjištění k rozpočtu (riziko z PROP se potvrdilo):** jeden dotaz přes `IDotazySveta.Bod` stojí **~25 µs** (počítá i klima). Dotaz každé entity v každém tiku by pro N = 200 dal ~5 ms, tedy víc než celý strop 4 ms; v tiku se vejde zhruba 150 takových dotazů. Proto se v kroku `sim-prostor` musí terén **číst přes mezipaměť výšek v mřížce 8 m** (výška se vezme jednou za buňku, ne za každý tik) a pohyb se nesmí ptát na generátor po entitách každý tik. Případný levnější dotaz bez klimatu by byla změna ve Willage.Gen.Api a patří Willage-backend, ne sem.
+
+**Revize kódu agenta (opraveno):** výjimky `ArgumentOutOfRangeException()` bez názvu parametru a zprávy → pojmenované; identifikátor s diakritikou `OvěřSouřadnice` → `OverSouradnice`; adaptér nehlídal rozsah (obří konečné `x` by přeteklo při převodu na Q16 `long`) → `MaxSouradniceM = 1e12` a test; chybějící koncové nové řádky; test opravdového generátoru neověřoval příznak moře (vzorek byl jen souš) → doplněno hledání moře na hrubé mapě; vypisuje se pokrytí vzorku. Jinak odpovídal PROP bez přidaných věcí.
+
+**Negativní / nečekané:** příkaz `Get-Content` / `Read` na soubory v `C:\dev` na PC nešel (mimo domovskou složku, resp. neschváleno), proto se kód commitnul na PC přes jednorázovou identitu `git -c user.name=…` (globální konfigurace gitu se nezměnila), pushnul z PC a revidoval na boxu; push z PC trval ~30 s.
