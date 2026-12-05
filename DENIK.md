@@ -1028,3 +1028,9 @@ Nevyzkoušené nápady na zrychlení. Stav: 💡 návrh · 🔬 ověřuje se · 
 - **Komplikace:** spuštění přes cursor-agent na PC Utalag nešlo (`cursor-agent` není na PATH, repo vlastní jiný Windows uživatel než ten, pod kterým běží příkazy; git hlásí *dubious ownership*), proto implementace a testy běžely na boxu. Chyba zaokrouhlení `double` v akumulátoru ošetřena tolerancí.
 - **Další krok:** `sim-entity` (registr entit, komponenty, události) po potvrzení Janem; plus dvě odvozené volby z GEO (obalení `IDotazySveta`, mřížka 8 m) čekají na potvrzení.
 
+### 🧪 sim-entity: registr entit, komponenty, události, potřeby (2026-12-05 · `docs/Resources/Simulace/PROP_SIM_ENTITY.md`, větev `sim-entity`)
+- **Směr:** krok 2 plánu jádra: entita jako `EntitaId` + sada komponent (lehký ECS bez frameworku), sběrnice událostí, komponenty identita / potřeby 0–100 / povaha, systém potřeb.
+- **Zlepšení:** id se nepoužijí znovu; sklady jsou řídké množiny se swap-remove; události se doručují v příštím tiku, takže výsledek nezávisí na pořadí systémů. Testy **191 kontrol, 0 chyb** (100 nových); `PotrebySystem` průměr 0,006 ms na tik pro 200 entit, 0,028 ms pro 1 000, 0,05 ms pro 5 000; ověřeno záměrnou chybou, že testy chytají chyby.
+- **Komplikace:** běh přes cursor-agent na PC Utalag nešel (cursor-agent není přihlášený, tvorbu worktree Jan neschválil), proto implementace a testy na boxu. Parametr události `Cil` kolidoval se zděděnou vlastností, přejmenován na `Prijemce`.
+- **Další krok:** `sim-teren` (`ITerenniPovrch`, falešný terén, adaptér `Willage.Sim.Gen`), potom `sim-prostor`.
+
