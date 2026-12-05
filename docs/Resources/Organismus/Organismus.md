@@ -24,9 +24,20 @@ Odsouhlaseno 2026-12-05 (Jan):
 
 Odsouhlaseno 2026-12-05 (Jan, t1303u): každý modul má v C# vlastní rozhraní (definice, genetika, instance a výpočet výsledných hodnot). Ostatní systémy (simulace, boj, UI) pracují s organismem jen přes tato rozhraní a přes fasádu entity, nikdy přímo s daty modulu. Navazuje na `ModuleSet` ve [Spolecne/Moduly](../Spolecne/Moduly_PARAMETRY.md).
 
+## Hierarchie: oblast, modul, datový blok, rozhraní
+
+Odsouhlaseno 2026-12-05 (Jan, t1316u). Čtyři úrovně:
+
+- **Oblast** (M01–M20) — jen orientace v dokumentaci, v kódu nic nedělá.
+- **Modul** — jeden záznam v `ModuleSet` (např. `potreby`); má vlastní rozhraní, definici / genetiku / instanci a konfiguraci, zapíná se samostatně.
+- **Datový blok** — část dat uvnitř modulu (např. `HungerState`), zvenku nepřístupný.
+- **Rozhraní** — veřejný kontrakt modulu; jen přes něj a fasádu entity pracují simulace, boj a UI.
+
+Příklad: oblast M03 má dvě rozhraní `IPotreby` a `IVyziva`; sliz může mít `potreby` bez `vyziva`.
+
 ## Moduly
 
-Sloupec „První“ = potřeba pro první entity (laň, zajíc, vlk, vesničan): ano / slot / ne.
+Sloupec „#“ je **oblast** dokumentace (M01–M20) — v kódu nic nedělá. Skutečný modul je `Id` v `ModuleSet`. Sloupec „První“ = potřeba pro první entity (laň, zajíc, vlk, vesničan): ano / slot / ne.
 
 | # | Modul | `Id` v `ModuleSet` | Soubor | První |
 | --- | --- | --- | --- | --- |

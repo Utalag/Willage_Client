@@ -27,6 +27,10 @@ V historických záznamech `TODODodo.md` a `Moduly_navrh.md` zůstávají staré
 
 Každý modul má v C# vlastní rozhraní (definice, genetika, instance a výpočet výsledných hodnot). Ostatní systémy (simulace, boj, UI) pracují s organismem jen přes tato rozhraní a přes fasádu entity, nikdy přímo s daty modulu. Navazuje na `ModuleSet` ve [Spolecne/Moduly](../../Spolecne/Moduly_PARAMETRY.md).
 
+## Hierarchie (odsouhlaseno 2026-12-05, Jan, t1316u)
+
+Čtyři úrovně: **oblast** M01–M20 (jen dokumentace, v kódu nic nedělá) → **modul** (jeden záznam v `ModuleSet`, vlastní rozhraní, definice / genetika / instance a konfigurace, zapíná se samostatně) → **datový blok** (část dat uvnitř modulu, např. `HungerState`, zvenku nepřístupný) → **rozhraní** (veřejný kontrakt; simulace, boj a UI jen přes něj a fasádu entity). Příklad: M03 má dvě rozhraní `IPotreby` a `IVyziva`; sliz může mít `potreby` bez `vyziva`. Podrobněji v [Organismus.md](../Organismus.md).
+
 ## Odsouhlasená rozhodnutí
 
 Z `Moduly_navrh.md` (úvod):
