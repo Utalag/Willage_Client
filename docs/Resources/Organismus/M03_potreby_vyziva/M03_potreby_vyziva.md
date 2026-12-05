@@ -151,8 +151,8 @@ Vzorce: [Fyziologie — datový model](#fyziologie--čas-hlad-žízeň-trávení
 
 ### Fyziologie — čas, hlad, žízeň, trávení
 
-Stav: **návrh polí**. Navazuje na [Biologie](M02_telo_atributy.md#biologie) a katalog [katalog níže](Spolecne.md#katalog-parametrů) → Fyziologie.
-Enumy: [Číselníky](Spolecne.md#číselníky).
+Stav: **návrh polí**. Navazuje na [Biologie](../M02_telo_atributy/M02_telo_atributy.md#biologie) a katalog [katalog níže](../Spolecne.md#katalog-parametrů) → Fyziologie.
+Enumy: [Číselníky](../Spolecne.md#číselníky).
 
 ### Rozhodnutí
 
@@ -358,7 +358,7 @@ Neabsorbovaný zbytek v 1. verzi = odpad (bez simulace výkalů).
 
 Dlouhý hlad → klesá `Nutrition` → nižší `MaxEnergy` a horší regenerace (katalog).  
 **Příjem jídla neplní Energy/Nutrition okamžitě** — jen přes Digestion → Absorption.  
-Složení sousta: schéma `FoodNutrition` ze [Spolecne Vyziva](Spolecne.md#mapování-spolecne) (kJ/100 g → `RemainingEnergyKJ`).
+Složení sousta: schéma `FoodNutrition` ze [Spolecne Vyziva](../Spolecne.md#mapování-spolecne) (kJ/100 g → `RemainingEnergyKJ`).
 
 ### 6. Propojení (tok)
 
@@ -398,7 +398,7 @@ Jednotlivé orgány, enzymy, separátní makroživiny, mikroflóra, výkaly/moč
 
 ### Needs — datový model
 
-Stav: **kostra**. Katalog: [katalog níže](Spolecne.md#katalog-parametrů) — Needs System.
+Stav: **kostra**. Katalog: [katalog níže](../Spolecne.md#katalog-parametrů) — Needs System.
 
 Jeden systém potřeb, **ne** jedna sada pro každý druh. Druh má `NeedProfile` (které potřeby jsou aktivní, `Importance`, `Sensitivity`).
 
@@ -424,7 +424,7 @@ Kategorie potřeb (štítek definice, ne enum kódu hry, dokud se neuzavře): Ba
 
 Fyziologické hodnoty (Hlad, Žízeň, Energie, …) žijí v [Fyziologie — datový model](#fyziologie--čas-hlad-žízeň-trávení). `NeedState` na ně odkazuje, nekopíruje je podruhé. Návrh mapování: `Hunger` → `HungerState.Value`, `Thirst` → `ThirstState.Value` (Hydration není Need). Pravidlo pro Sleep / Nutrition **doplnit**.
 
-Hunting / Foraging / Play jsou aktivity v [Behavior](M06_rozhodovani_cinnosti.md#behavior--datový-model), ne potřeby.
+Hunting / Foraging / Play jsou aktivity v [Behavior](../M06_rozhodovani_cinnosti/M06_rozhodovani_cinnosti.md#behavior--datový-model), ne potřeby.
 
 ### Doplnit
 

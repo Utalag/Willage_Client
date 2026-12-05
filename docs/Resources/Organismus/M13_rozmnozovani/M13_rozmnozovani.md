@@ -69,7 +69,7 @@ Původní řádky `Organismus.md` @ `faaac03`: 899–929, 931, 1429–1436. Vlas
 
 ### Reprodukce — datový model
 
-Stav: **kostra**. Biologické stavy sem. Sociální párování je vztah `Mate` v [Social](M09_socialni_vazby.md#social--datový-model). Potřeba reprodukce je Need v [Needs](M03_potreby_vyziva.md#needs--datový-model).
+Stav: **kostra**. Biologické stavy sem. Sociální párování je vztah `Mate` v [Social](../M09_socialni_vazby/M09_socialni_vazby.md#social--datový-model). Potřeba reprodukce je Need v [Needs](../M03_potreby_vyziva/M03_potreby_vyziva.md#needs--datový-model).
 
 Biologická reprodukce (páření, březost, porod) je zde. Hospodářský provoz (`HusbandryProfile`) je **oddělený objekt** na druhu se značkou `prace` — data z [Chov](../../Spolecne/Chov_PARAMETRY.md).
 
@@ -79,7 +79,7 @@ Biologická reprodukce (páření, březost, porod) je zde. Hospodářský provo
 | --- | --- | --- |
 | `ReproductionRules` | Species | `ReproductionType`, `ReproductionMode`, `BrezostDny` / `InkubaceDny`, `PocetMladat` min/max, věk dospělosti |
 | `ReproductionState` | Instance | `IsPregnant` nebo sezení, den cyklu, `PartnerId?`, péče o potomky |
-| `HusbandryProfile` | Species (`prace`) | krmivo, spotřeba, ustájení, produkce — viz [Chov](M20_chov.md#chov--husbandryprofile) |
+| `HusbandryProfile` | Species (`prace`) | krmivo, spotřeba, ustájení, produkce — viz [Chov](../M20_chov/M20_chov.md#chov--husbandryprofile) |
 
 ### Enum vs katalog
 
@@ -89,7 +89,7 @@ Biologická reprodukce (páření, březost, porod) je zde. Hospodářský provo
 | Číslo | `BrezostDny`, `PocetMladat` min/max, `AgeDays` prahy fází |
 | Katalog | ne (druhové odchylky jsou čísla na `OrganismDefinition`) |
 
-`LifeStage` potomka začíná `Embryo` / `Newborn` podle módu — prahy v [Identita](M01_identita.md#identita-a-herní-skupiny).
+`LifeStage` potomka začíná `Embryo` / `Newborn` podle módu — prahy v [Identita](../M01_identita/M01_identita.md#identita-a-herní-skupiny).
 
 ### Doplnit
 

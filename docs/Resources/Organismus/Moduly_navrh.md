@@ -1,8 +1,8 @@
 # Moduly organismu — návrh
 
-> **Záznam diskuse.** Platná rozhodnutí jsou od 2026-12-05 (otázka 11, Jan, t1301u) v souborech modulů ve složce [Moduly/](Moduly/) (jeden soubor na modul, společné v [Moduly/Spolecne.md](Moduly/Spolecne.md)); rozcestník je [Organismus.md](Organismus.md). Tento soubor se dál neupravuje, jména `Animal*` v něm jsou historická (dnes `Organism*`, viz tabulka přejmenování v `Moduly/Spolecne.md`).
+> **Záznam diskuse.** Platná rozhodnutí jsou od 2026-12-05 (otázka 11, Jan, t1301u) v souborech modulů ve složkách `M01_identita/` až `M20_chov/` (jeden soubor na modul, společné v [Spolecne.md](Spolecne.md)); rozcestník je [Organismus.md](Organismus.md). Tento soubor se dál neupravuje, jména `Animal*` v něm jsou historická (dnes `Organism*`, viz tabulka přejmenování v `Spolecne.md`).
 
-> Poznámka 2026-12-05 (úklid, větev `organismus-uklid`): v podrobném modelu M19 zůstaly staré formulace („jen pod prahem inteligence“, `IntelligenceGate` = „nad ním modul není“), které odporovaly odsouhlasenému t1296u. Opraveno v [M19_ochoceni.md](Moduly/M19_ochoceni.md): práh je hranice ochočení (`TamingThreshold`), modul mají všechny organismy. Tento záznam diskuse se jinak nemění.
+> Poznámka 2026-12-05 (úklid, větev `organismus-uklid`): v podrobném modelu M19 zůstaly staré formulace („jen pod prahem inteligence“, `IntelligenceGate` = „nad ním modul není“), které odporovaly odsouhlasenému t1296u. Opraveno v [M19_ochoceni.md](M19_ochoceni/M19_ochoceni.md): práh je hranice ochočení (`TamingThreshold`), modul mají všechny organismy. Tento záznam diskuse se jinak nemění.
 
 **Návrh, čeká na potvrzení.** Nic zde není schváleno kromě rozhodnutí Jana z 2026-12-05 (t1282u, t1283u): obecný organismus, parametry v modulech, tři skupiny dat v každém modulu, entita = sada modulů, lidé a nestvůry v rozsahu, seznam se bude ladit.
 **Odsouhlaseno 2026-12-05 (Jan, t1285u):** seznam oblastí M1–M16 (otázka 1) a konvence `<Modul>.definice/.genetika/.instance`, genetika zatím prázdný slot (otázka 2) — s doplněním: **potřeby nejen fyzické, ale i mentální** (M3). Rozložení parametrů se bude dál ladit.

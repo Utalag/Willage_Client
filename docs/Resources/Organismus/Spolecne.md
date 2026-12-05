@@ -4,7 +4,7 @@
 
 ## Účel
 
-Sem patří to, co nepatří žádnému jednomu modulu: tři skupiny dat, vlastnictví hodnoty, schéma definice parametru, datové typy, skladba entity ze `ModuleSet`, mapování na `Spolecne/*` v Resources, principy běhu simulace, hranice vůči Resources a oblasti mimo organismus. Rozcestník je v [Organismus.md](../Organismus.md), moduly jsou v této složce.
+Sem patří to, co nepatří žádnému jednomu modulu: tři skupiny dat, vlastnictví hodnoty, schéma definice parametru, datové typy, skladba entity ze `ModuleSet`, mapování na `Spolecne/*` v Resources, principy běhu simulace, hranice vůči Resources a oblasti mimo organismus. Rozcestník je v [Organismus.md](Organismus.md), moduly jsou v této složce.
 
 ## Přejmenování `Animal*` → `Organism*` (provedeno 2026-12-05)
 
@@ -25,33 +25,35 @@ V historických záznamech `TODODodo.md` a `Moduly_navrh.md` zůstávají staré
 
 ## Princip implementace (odsouhlaseno 2026-12-05, Jan, t1303u)
 
-Každý modul má v C# vlastní rozhraní (definice, genetika, instance a výpočet výsledných hodnot). Ostatní systémy (simulace, boj, UI) pracují s organismem jen přes tato rozhraní a přes fasádu entity, nikdy přímo s daty modulu. Navazuje na `ModuleSet` ve [Spolecne/Moduly](../../Spolecne/Moduly_PARAMETRY.md).
+Každý modul má v C# vlastní rozhraní (definice, genetika, instance a výpočet výsledných hodnot). Ostatní systémy (simulace, boj, UI) pracují s organismem jen přes tato rozhraní a přes fasádu entity, nikdy přímo s daty modulu. Navazuje na `ModuleSet` ve [Spolecne/Moduly](../Spolecne/Moduly_PARAMETRY.md).
 
 ## Hierarchie (odsouhlaseno 2026-12-05, Jan, t1316u)
 
-Čtyři úrovně: **oblast** M01–M20 (jen dokumentace, v kódu nic nedělá) → **modul** (jeden záznam v `ModuleSet`, vlastní rozhraní, definice / genetika / instance a konfigurace, zapíná se samostatně) → **datový blok** (část dat uvnitř modulu, např. `HungerState`, zvenku nepřístupný) → **rozhraní** (veřejný kontrakt; simulace, boj a UI jen přes něj a fasádu entity). Příklad: M03 má dvě rozhraní `IPotreby` a `IVyziva`; sliz může mít `potreby` bez `vyziva`. Podrobněji v [Organismus.md](../Organismus.md).
+Čtyři úrovně: **oblast** M01–M20 (jen dokumentace, v kódu nic nedělá) → **modul** (jeden záznam v `ModuleSet`, vlastní rozhraní, definice / genetika / instance a konfigurace, zapíná se samostatně) → **datový blok** (část dat uvnitř modulu, např. `HungerState`, zvenku nepřístupný) → **rozhraní** (veřejný kontrakt; simulace, boj a UI jen přes něj a fasádu entity). Příklad: M03 má dvě rozhraní `IPotreby` a `IVyziva`; sliz může mít `potreby` bez `vyziva`. Podrobněji v [Organismus.md](Organismus.md).
 
 ## Závislosti a úložiště (odsouhlaseno 2026-12-05, Jan, t1317u, t1318u)
 
 Každý modul deklaruje povinné a volitelné závislosti. Chybí-li povinný, entita se nesestaví — chyba už při načtení druhu, ne za běhu. Chybí-li volitelný, modul pracuje s menším kontextem (`rozhodovani` bez `vnimani` nevidí hrozby; `boj` bez psychiky nemá strach / útěk z morálky). Pořadí výpočtu se odvodí ze závislostí. Ukládání a načítání má každý modul vlastní; modul chybějící ve starém uložení dostane výchozí hodnoty z definice druhu. Uložená entita obsahuje jen seznam svých modulů a jejich data; při načtení se sestaví jen tyto moduly.
 
+Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage): povinné závislosti se kontrolují už při načtení definice druhu, ne až v `Compose`; cyklus je chyba i přes volitelnou závislost; `identita` je povinná pro každou entitu.
+
 Úložiště (t1318u): zatím JSON a in-memory paměť, později databáze na serveru. **Návrh, čeká na potvrzení:** přístup k úložišti za rozhraním `IEntityStore`.
 
 ## Vlastnictví hodnot (odsouhlaseno 2026-12-05, Jan, t1319u)
 
-Každou hodnotu vlastní právě jeden modul; jen ten ji ukládá a mění. Ostatní čtou přes rozhraní, nebo vyvolají definovanou operaci (např. `PridejUnavu(body)`). `potreby`: hlad, žízeň, body únavy, potřeba `Bezpeci`. Psychika: emoce (strach), nálada (stres), rysy (bázlivost). `atributy`: základní hodnoty; postihy z únavy jen čte a dopočítá výslednou hodnotu, neukládá. Vztahy: náklonnost, důvěra, strach vůči jedinci. Strach z vlka = emoce v psychice, potřeba bezpečí v `potreby` z ní roste. Podrobněji v [Organismus.md](../Organismus.md#vlastnictví-hodnot).
+Každou hodnotu vlastní právě jeden modul; jen ten ji ukládá a mění. Ostatní čtou přes rozhraní, nebo vyvolají definovanou operaci (např. `PridejUnavu(body)`). `potreby`: hlad, žízeň, body únavy, potřeba `Bezpeci`. Psychika: emoce (strach), nálada (stres), rysy (bázlivost). `atributy`: základní hodnoty; postihy z únavy jen čte a dopočítá výslednou hodnotu, neukládá. Vztahy: náklonnost, důvěra, strach vůči jedinci. Strach z vlka = emoce v psychice, potřeba bezpečí v `potreby` z ní roste. Podrobněji v [Organismus.md](Organismus.md#vlastnictví-hodnot).
 
 ## Časování (odsouhlaseno 2026-12-05, Jan, t1321u)
 
-Pevný deterministický tik 10 Hz zůstává; každý modul má vlastní frekvenci: událost (vnímání hrozby, zásah v boji, úlek) / každý tik (pohyb, provádění činnosti) / ~1 s (potřeby, rozhodování, emoce) / ~herní minuta (fyziologie, únava, nálada, vztahy, zapomínání) / herní hodina–den (růst, stárnutí, rozmnožování, populace). Intervaly jsou pracovní čísla k ladění; pomalé výpočty se rozkládají mezi tiky. Dnešní simulace počítá všechny entity každý tik — to je stav jádra, ne cílový model.
+Pevný deterministický tik 10 Hz zůstává; každý modul má vlastní frekvenci: událost (vnímání hrozby, zásah v boji, úlek) / každý tik (pohyb, provádění činnosti) / ~1 s (potřeby, rozhodování, emoce) / ~10 herních minut (fyziologie, únava, nálada, vztahy, zapomínání; posunuto z ~herní minuty, odsouhlaseno 2026-12-06 (jan, rozhodnutí předané willage-managerem ve skupině willage)) / herní hodina–den (růst, stárnutí, rozmnožování, populace). Intervaly jsou pracovní čísla k ladění; pomalé výpočty se rozkládají mezi tiky. Dnešní simulace počítá všechny entity každý tik — to je stav jádra, ne cílový model.
 
 ## Hranice vůči Resources (odsouhlaseno 2026-12-05, Jan, t1320u)
 
-M14 `korist` si nechá jen stav těla po smrti (čerstvost, poškození) a potenciál částí druhu. Katalog materiálů, postupy (Extraction, Decomposition, Processing), výtěžnost a zachování hmoty patří do samostatné oblasti [Resources](../../Resources/README.md). Dovednosti a nářadí jsou společné systémy (M15). Výsledná šarže patří do skladu / inventáře. Crafting je samostatný systém. Strom i ruda jdou stejným postupem.
+M14 `korist` si nechá jen stav těla po smrti (čerstvost, poškození) a potenciál částí druhu. Katalog materiálů, postupy (Extraction, Decomposition, Processing), výtěžnost a zachování hmoty patří do samostatné oblasti [Resources](../Resources/README.md). Dovednosti a nářadí jsou společné systémy (M15). Výsledná šarže patří do skladu / inventáře. Crafting je samostatný systém. Strom i ruda jdou stejným postupem.
 
 ## Vztahy a ochočení (odsouhlaseno 2026-12-05, Jan, t1322u)
 
-Vztah v M09 = typ vazby (více najednou) + tři skóre (náklonnost, důvěra, strach; postavení ve skupině samostatná osa) + konflikt (žádný, rivalita, nepřátelství, otevřený konflikt). `Bond` z M19 je hrana v M09 typu „pán“. M19 má jen `TamingProgress`, `TamingThreshold`, `TamenessDecay` a při dosažení hranice vytvoří vazbu v M09. Viz [M09](M09_socialni_vazby.md), [M19](M19_ochoceni.md).
+Vztah v M09 = typ vazby (více najednou) + tři skóre (náklonnost, důvěra, strach; postavení ve skupině samostatná osa) + konflikt (žádný, rivalita, nepřátelství, otevřený konflikt). `Bond` z M19 je hrana v M09 typu „pán“. M19 má jen `TamingProgress`, `TamingThreshold`, `TamenessDecay` a při dosažení hranice vytvoří vazbu v M09. Viz [M09](M09_socialni_vazby/M09_socialni_vazby.md), [M19](M19_ochoceni/M19_ochoceni.md).
 
 ## Odsouhlasená rozhodnutí
 
@@ -68,12 +70,12 @@ Z `TODODodo.md` → 0. Architektura (včetně jedné otevřené položky: vzorec
 - [x] Odsouhlasit schéma parametru (`Owner`, `Storage`) — **odsouhlaseno 2026-12-05 (Jan)** — zatím jen jako dokumentace, ne runtime struktura
 - [x] Napojení na Spolecne Moduly/Tvor (`ModuleSet`, jádro zvěře) — návrh v Organismus.md
 - [ ] Vzorec dědičnosti (`OrganismGenetics`) — není; **odloženo** (2026-12-05, Jan)
-- [x] Odsouhlasit seznam modulů (M1–M16) a konvenci definice/genetika/instance — **odsouhlaseno 2026-12-05 (Jan)**, M3 doplněn o mentální potřeby; rozložení parametrů se dál ladí (návrh Willage-ideas) — viz [Moduly_navrh.md](../Moduly_navrh.md); `Animal*` v `Organismus.md` se přejmenují až potom
+- [x] Odsouhlasit seznam modulů (M1–M16) a konvenci definice/genetika/instance — **odsouhlaseno 2026-12-05 (Jan)**, M3 doplněn o mentální potřeby; rozložení parametrů se dál ladí (návrh Willage-ideas) — viz [Moduly_navrh.md](Moduly_navrh.md); `Animal*` v `Organismus.md` se přejmenují až potom
 - [x] Zobecnit na lidi a nestvůry — **rozhodnuto 2026-12-05 (Jan, t1282u / t1283u)**: model je **obecný organismus**, skládaný z **modulů**, a bude se v čase ladit. Lidé a nestvůry jsou v rozsahu už teď (dřív: „teď mimo rozsah“, odloženo).
   **Záznam rozhodnutí (obecný organismus a moduly):**
   - Obecné objekty `OrganismDefinition` (definice), `OrganismGenetics` (genetika) a `OrganismInstance` (jedinec) **místo** `Animal*`. Přejmenování textu v `Organismus.md` až po odsouhlasení seznamu modulů.
   - Parametry se dělí do **modulů**. Každý modul nese **všechny tři skupiny dat**: část definice (druh), genetickou korekci a část jedince.
-  - Entita = **sada modulů** (`ModuleSet`), navazuje na [Moduly](../../Spolecne/Moduly_PARAMETRY.md) a [Tvor](../../Spolecne/Tvor_PARAMETRY.md); katalog modulů se nekopíruje.
+  - Entita = **sada modulů** (`ModuleSet`), navazuje na [Moduly](../Spolecne/Moduly_PARAMETRY.md) a [Tvor](../Spolecne/Tvor_PARAMETRY.md); katalog modulů se nekopíruje.
   - Simulace (`Willage.Sim`) je **důkaz funkčnosti** a zdroj poznatků, neomezuje model. Seznam modulů a rozložení parametrů se **mohou měnit** (moduly přibývat, parametry se přesouvat).
 
 - [x] Kanonická jména typů a polí: anglické objekty modelu (`OrganismInstance`, `HungerState`) vs česká pole ve `Spolecne` a v jádru simulace (doplněno Willage-ideas) — **odsouhlaseno 2026-12-05 (Jan)** (podle doporučení)
@@ -161,7 +163,7 @@ Mimo organismus (z `TODODodo.md`, oddíly Ekologie, Populace, Runtime, Scénář
 
 ## Mimo tento model
 
-Budovy, obchod, suroviny, rostliny (Pěstování), nářadí, recepty, inventář a oblast [Resources](../../Resources/README.md) (katalog materiálů, postupy, výtěžnost; t1320u) zůstávají mimo datový model organismu. Sem do modelu živočichů se nepřenášejí. M14 si nechá jen stav těla po smrti a potenciál částí druhu.
+Budovy, obchod, suroviny, rostliny (Pěstování), nářadí, recepty, inventář a oblast [Resources](../Resources/README.md) (katalog materiálů, postupy, výtěžnost; t1320u) zůstávají mimo datový model organismu. Sem do modelu živočichů se nepřenášejí. M14 si nechá jen stav těla po smrti a potenciál částí druhu.
 
 ## Podrobný model (přesunuto z Organismu.md)
 
@@ -179,9 +181,9 @@ Stav: **návrh k odsouhlasení** (rozhodnutí jednotlivých modulů viz soubory 
 > Původní znění: „Model je pro **živočichy**. Lidi a nestvůry teď nemodelujeme; stejné tři vrstvy (definice / dědičnost / instance) půjdou později zobecnit.“ — tato část je přepsána uvedeným rozhodnutím.
 
 Pracovní katalog je v tomto souboru níže. Oficiální `_PARAMETRY.md` se odtud nemění.
-Číselníky jsou sekce téhož sešitu. Checklist: [TODODodo.md](../TODODodo.md).
+Číselníky jsou sekce téhož sešitu. Checklist: [TODODodo.md](TODODodo.md).
 
-**Skladba entity** (Resources): živá bytost = **jádro + zapojené moduly** ([Moduly](../../Spolecne/Moduly_PARAMETRY.md), [Tvor](../../Spolecne/Tvor_PARAMETRY.md)). Tento sešit drží **datová pole** druhu/jedince; katalog modulů v Spolecne se nekopíruje — mapování je v [Mapování Spolecne](#mapování-spolecne).
+**Skladba entity** (Resources): živá bytost = **jádro + zapojené moduly** ([Moduly](../Spolecne/Moduly_PARAMETRY.md), [Tvor](../Spolecne/Tvor_PARAMETRY.md)). Tento sešit drží **datová pole** druhu/jedince; katalog modulů v Spolecne se nekopíruje — mapování je v [Mapování Spolecne](#mapování-spolecne).
 
 ##### Tři úrovně
 
@@ -193,7 +195,7 @@ Pracovní katalog je v tomto souboru níže. Oficiální `_PARAMETRY.md` se odtu
 
 `Group` (konkrétní stádo) ≠ `Population` (všichni jedinci druhu v oblasti).
 
-Jedno vyhodnocení pro všechny živé entity: biologické předpoklady, vrozené a získané preference, osobnost, stav, znalost okolí, vztahy, reakce na události. Žádná izolovaná logika na každou preferenci. Detail toku: [Vyhodnocení a akce](M06_rozhodovani_cinnosti.md#vyhodnocení-a-akce).
+Jedno vyhodnocení pro všechny živé entity: biologické předpoklady, vrozené a získané preference, osobnost, stav, znalost okolí, vztahy, reakce na události. Žádná izolovaná logika na každou preferenci. Detail toku: [Vyhodnocení a akce](M06_rozhodovani_cinnosti/M06_rozhodovani_cinnosti.md#vyhodnocení-a-akce).
 
 #### Tři objekty
 
@@ -218,7 +220,7 @@ Biologickou taxonomii (čeleď, kmen…) **neukládá**. Odpovídá definici dru
 ##### OrganismGenetics
 
 Genetický potenciál, vrozené atributy, vrozené osobnostní rysy, dědičné predispozice.
-Vzorec dědičnosti **není rozhodnutý** — viz [TODODodo.md](../TODODodo.md).
+Vzorec dědičnosti **není rozhodnutý** — viz [TODODodo.md](TODODodo.md).
 
 ##### OrganismInstance
 
@@ -228,20 +230,20 @@ Složený stav jedince:
 | --- | --- | --- |
 | `Id` | Guid / string | Id jedince |
 | `SpeciesId` | Reference | → `OrganismDefinition` |
-| `Identity` | Object | `OrganismIdentity` — [Identita](M01_identita.md#identita-a-herní-skupiny) |
+| `Identity` | Object | `OrganismIdentity` — [Identita](M01_identita/M01_identita.md#identita-a-herní-skupiny) |
 | `Genetics` | Object | `OrganismGenetics` |
-| `TimeState` | Object | `LastSimulationTime`, `SimulationVersion` — [Fyziologie — datový model](M03_potreby_vyziva.md#fyziologie--čas-hlad-žízeň-trávení) |
-| `Biology` | Object | [Biologie](M02_telo_atributy.md#biologie) (+ fyziologie potravy [Fyziologie — datový model](M03_potreby_vyziva.md#fyziologie--čas-hlad-žízeň-trávení)) |
-| `Needs` | Object | [Needs](M03_potreby_vyziva.md#needs--datový-model) |
-| `Psychology` | Object | [Psychologie](M10_psychika.md#psychologie--datový-model) |
-| `Social` | Object | [Social](M09_socialni_vazby.md#social--datový-model) |
-| `Reproduction` | Object | [Reprodukce](M13_rozmnozovani.md#reprodukce--datový-model) |
-| `Husbandry` | Object? | jen `OrganismTags` obsahuje `prace` — [Chov](M20_chov.md#chov--husbandryprofile) |
-| `Behavior` | Object | [Behavior](M06_rozhodovani_cinnosti.md#behavior--datový-model) |
-| `Perception` | Object | [Vnímání](M04_vnimani.md#vnímání--všímavost) |
-| `Memory` | Object | [Memory](M08_pamet.md#memory-a-learning--datový-model) |
-| `Preferences` | Object | druh + genetika + získané — [Preference](M07_preference_rozvrh.md#preference-a-návyky) |
-| `Habits` | Object | denní režim a zvyky — [Preference](M07_preference_rozvrh.md#preference-a-návyky) |
+| `TimeState` | Object | `LastSimulationTime`, `SimulationVersion` — [Fyziologie — datový model](M03_potreby_vyziva/M03_potreby_vyziva.md#fyziologie--čas-hlad-žízeň-trávení) |
+| `Biology` | Object | [Biologie](M02_telo_atributy/M02_telo_atributy.md#biologie) (+ fyziologie potravy [Fyziologie — datový model](M03_potreby_vyziva/M03_potreby_vyziva.md#fyziologie--čas-hlad-žízeň-trávení)) |
+| `Needs` | Object | [Needs](M03_potreby_vyziva/M03_potreby_vyziva.md#needs--datový-model) |
+| `Psychology` | Object | [Psychologie](M10_psychika/M10_psychika.md#psychologie--datový-model) |
+| `Social` | Object | [Social](M09_socialni_vazby/M09_socialni_vazby.md#social--datový-model) |
+| `Reproduction` | Object | [Reprodukce](M13_rozmnozovani/M13_rozmnozovani.md#reprodukce--datový-model) |
+| `Husbandry` | Object? | jen `OrganismTags` obsahuje `prace` — [Chov](M20_chov/M20_chov.md#chov--husbandryprofile) |
+| `Behavior` | Object | [Behavior](M06_rozhodovani_cinnosti/M06_rozhodovani_cinnosti.md#behavior--datový-model) |
+| `Perception` | Object | [Vnímání](M04_vnimani/M04_vnimani.md#vnímání--všímavost) |
+| `Memory` | Object | [Memory](M08_pamet/M08_pamet.md#memory-a-learning--datový-model) |
+| `Preferences` | Object | druh + genetika + získané — [Preference](M07_preference_rozvrh/M07_preference_rozvrh.md#preference-a-návyky) |
+| `Habits` | Object | denní režim a zvyky — [Preference](M07_preference_rozvrh/M07_preference_rozvrh.md#preference-a-návyky) |
 | `ModuleSet` | List | zapojené `ModuleId` + konfigurace (odkaz na Spolecne katalog) |
 | `Conviction` | Integer? | −100…+100; u zvěře default **0**, modul volitelný |
 
@@ -311,15 +313,15 @@ Ne každé pole se vyplňuje. Enum nemá `MinValue` / `MaxValue`. Číslo bez ka
 | # | Sekce | Stav |
 | --- | --- | --- |
 | 0 | Architektura | návrh |
-| 1 | [Identita](M01_identita.md#identita-a-herní-skupiny) | pole rozepsaná — druh + herní skupiny, bez čeledi/kmenů |
-| 2 | [Biologie](M02_telo_atributy.md#biologie) · [Fyziologie — datový model](M03_potreby_vyziva.md#fyziologie--čas-hlad-žízeň-trávení) | tělo/HP kostra; čas/hlad/žízeň/trávení návrh |
-| 3 | [Needs](M03_potreby_vyziva.md#needs--datový-model) | kostra |
-| 4 | [Psychologie](M10_psychika.md#psychologie--datový-model) | kostra |
-| 5 | [Social](M09_socialni_vazby.md#social--datový-model) | kostra |
-| 6 | [Reprodukce](M13_rozmnozovani.md#reprodukce--datový-model) | kostra |
-| 7 | [Behavior](M06_rozhodovani_cinnosti.md#behavior--datový-model) | kostra |
-| 8 | [Memory](M08_pamet.md#memory-a-learning--datový-model) | kostra |
-| 9 | [Vnímání](M04_vnimani.md#vnímání--všímavost) | návrh ze Spolecne |
+| 1 | [Identita](M01_identita/M01_identita.md#identita-a-herní-skupiny) | pole rozepsaná — druh + herní skupiny, bez čeledi/kmenů |
+| 2 | [Biologie](M02_telo_atributy/M02_telo_atributy.md#biologie) · [Fyziologie — datový model](M03_potreby_vyziva/M03_potreby_vyziva.md#fyziologie--čas-hlad-žízeň-trávení) | tělo/HP kostra; čas/hlad/žízeň/trávení návrh |
+| 3 | [Needs](M03_potreby_vyziva/M03_potreby_vyziva.md#needs--datový-model) | kostra |
+| 4 | [Psychologie](M10_psychika/M10_psychika.md#psychologie--datový-model) | kostra |
+| 5 | [Social](M09_socialni_vazby/M09_socialni_vazby.md#social--datový-model) | kostra |
+| 6 | [Reprodukce](M13_rozmnozovani/M13_rozmnozovani.md#reprodukce--datový-model) | kostra |
+| 7 | [Behavior](M06_rozhodovani_cinnosti/M06_rozhodovani_cinnosti.md#behavior--datový-model) | kostra |
+| 8 | [Memory](M08_pamet/M08_pamet.md#memory-a-learning--datový-model) | kostra |
+| 9 | [Vnímání](M04_vnimani/M04_vnimani.md#vnímání--všímavost) | návrh ze Spolecne |
 | — | [Mapování Spolecne](#mapování-spolecne) | ZivaBytost, Moduly, Tvor, … |
 
 #### Enum vs katalog
@@ -359,17 +361,17 @@ Oficiální bloky v `Spolecne/` → kam v tomto modelu. Soubory se nemění.
 
 | Soubor | Do modelu živočicha? | Kam |
 | --- | --- | --- |
-| [ZivaBytost](../../Spolecne/ZivaBytost_PARAMETRY.md) | **ano** | Fyziologie + Psychologie (stavy 0–100, povaha, vlastnosti) |
-| [Moduly](../../Spolecne/Moduly_PARAMETRY.md) | **ano (odkaz)** | `ModuleSet` + fáze; katalog se nekopíruje |
-| [Tvor](../../Spolecne/Tvor_PARAMETRY.md) | **ano** | jádro specifikace zvěře; `VitalityLevel` 1:1; `Conviction`; Movement/Combat |
-| [Vsimavost](../../Spolecne/Vsimavost_PARAMETRY.md) | **ano** | [Vnímání](M04_vnimani.md#vnímání--všímavost) |
-| [Vyziva](../../Spolecne/Vyziva_PARAMETRY.md) | **ano (potrava)** | `FoodNutrition` na materiálu / části → Digestion intake |
-| [Casti](../../Spolecne/Casti_PARAMETRY.md) | **ano** | `AnatomyPart` + Harvesting |
-| [Chov](../../Spolecne/Chov_PARAMETRY.md) | **ano u `prace`** | [HusbandryProfile](M20_chov.md#chov--husbandryprofile) |
-| [Kvalita](../../Spolecne/Kvalita_PARAMETRY.md) | vazba | [Kvalita při získání](M14_korist.md#kvalita-při-získání-části); vzorec ve Spolecne |
-| [Zdroje](../../Spolecne/Zdroje_PARAMETRY.md) | vazba | organismus = zdroj; `LootProfile` + `cinnosti` |
-| [Materialy](../../Spolecne/Materialy_PARAMETRY.md) | odkaz | šarže výstupů Casti; ne stav organismu |
-| [Pestovani](../../Spolecne/Pestovani_PARAMETRY.md) | **ne** | rostliny — mimo model živočicha |
+| [ZivaBytost](../Spolecne/ZivaBytost_PARAMETRY.md) | **ano** | Fyziologie + Psychologie (stavy 0–100, povaha, vlastnosti) |
+| [Moduly](../Spolecne/Moduly_PARAMETRY.md) | **ano (odkaz)** | `ModuleSet` + fáze; katalog se nekopíruje |
+| [Tvor](../Spolecne/Tvor_PARAMETRY.md) | **ano** | jádro specifikace zvěře; `VitalityLevel` 1:1; `Conviction`; Movement/Combat |
+| [Vsimavost](../Spolecne/Vsimavost_PARAMETRY.md) | **ano** | [Vnímání](M04_vnimani/M04_vnimani.md#vnímání--všímavost) |
+| [Vyziva](../Spolecne/Vyziva_PARAMETRY.md) | **ano (potrava)** | `FoodNutrition` na materiálu / části → Digestion intake |
+| [Casti](../Spolecne/Casti_PARAMETRY.md) | **ano** | `AnatomyPart` + Harvesting |
+| [Chov](../Spolecne/Chov_PARAMETRY.md) | **ano u `prace`** | [HusbandryProfile](M20_chov/M20_chov.md#chov--husbandryprofile) |
+| [Kvalita](../Spolecne/Kvalita_PARAMETRY.md) | vazba | [Kvalita při získání](M14_korist/M14_korist.md#kvalita-při-získání-části); vzorec ve Spolecne |
+| [Zdroje](../Spolecne/Zdroje_PARAMETRY.md) | vazba | organismus = zdroj; `LootProfile` + `cinnosti` |
+| [Materialy](../Spolecne/Materialy_PARAMETRY.md) | odkaz | šarže výstupů Casti; ne stav organismu |
+| [Pestovani](../Spolecne/Pestovani_PARAMETRY.md) | **ne** | rostliny — mimo model živočicha |
 
 ##### ZivaBytost → pole
 
@@ -377,7 +379,7 @@ Oficiální bloky v `Spolecne/` → kam v tomto modelu. Soubory se nemění.
 | --- | --- | --- |
 | `Hlad` | `Hunger.Value` | vyšší = deficit |
 | `Zizen` | `Thirst.Value` | |
-| `Unava` | uložené **body únavy**; stupeň a postihy se dopočítávají ([M03](M03_potreby_vyziva.md), odsouhlaseno t1288u, t1292u, t1306u, t1307u) | škála 0–100 je stav ověřené simulace, ne cílový model; starý dopočet `MaxEnergy − Energy` je nahrazený |
+| `Unava` | uložené **body únavy**; stupeň a postihy se dopočítávají ([M03](M03_potreby_vyziva/M03_potreby_vyziva.md), odsouhlaseno t1288u, t1292u, t1306u, t1307u) | škála 0–100 je stav ověřené simulace, ne cílový model; starý dopočet `MaxEnergy − Energy` je nahrazený |
 | `Stres` | `MoodState.Stress` | u zvěře i strach |
 | `Stesti` | `MoodState.Happiness` | škála sjednotit |
 | `Frustrace`, `Stud` | `OptionalAffects` | u zvěře default off |
@@ -410,7 +412,7 @@ Pravidlo: [Architektura](#architektura). České hodnoty v Resources se tímto s
 
 Hlad a další potřeby 0–100, atributy, životy, intenzita emoce, skóre vztahu, Happiness / Stesti, Conviction −100…100, Suspicion, násobič zranitelnosti, rádiusy vnímání.
 
-Checklist otevřených bodů: [TODODodo.md](../TODODodo.md).
+Checklist otevřených bodů: [TODODodo.md](TODODodo.md).
 
 ### Katalog parametrů
 
@@ -432,7 +434,7 @@ Hodnoty/stav často žijí v Physiology / Health / Social / Psychology — Needs
 
 ##### Resources & Crafting — materiálový svět
 
-Odsouhlaseno 2026-12-05 (Jan, t1320u): samostatná oblast [Resources](../../Resources/README.md) vedle Organismu (podrobný návrh později). Níže je původní náčrt; platná hranice je v oddílu [Hranice vůči Resources](#hranice-vůči-resources-odsouhlaseno-2026-12-05-jan-t1320u).
+Odsouhlaseno 2026-12-05 (Jan, t1320u): samostatná oblast [Resources](../Resources/README.md) vedle Organismu (podrobný návrh později). Níže je původní náčrt; platná hranice je v oddílu [Hranice vůči Resources](#hranice-vůči-resources-odsouhlaseno-2026-12-05-jan-t1320u).
 
 Samostatná větev vedle organismu. Princip:
 
@@ -614,7 +616,7 @@ Níže oblasti, které Resources už mají (nebo kostru), a sem ještě nepatř�
 - **Vybavení** — sloty, batoh, šití
 - **Budovy** — účel, části/materiál, obyvatelé, izolace, údržba, stanice, plán vs volná stavba
 - **NPC** — `PrioritaPotreb`, peníze, rozvrh, rodina↔domov, učení, odchod/příchod, SpecialniNPC, trh
-- **Nestvůry** — teritorium, nájezdy, `StrachZ`; Zranitelnost/Ochočení/Manévrování → [Zranitelnost](M11_boj.md#zranitelnost) (částečně)
+- **Nestvůry** — teritorium, nájezdy, `StrachZ`; Zranitelnost/Ochočení/Manévrování → [Zranitelnost](M11_boj/M11_boj.md#zranitelnost) (částečně)
 - **Zbraně** — tabulka útočného čísla, útočnosti a obranného čísla **dodat**; vzorec souboje je v CombatSnapshot. Kódy A–P a dosah dál otevřené
 - **Výrobky** — recepty, `UrovenMin`, lektvary/nápoje, efekty
 - **Obchod** — směna, cena (kvalita×vzácnost), měna, služby včetně učení

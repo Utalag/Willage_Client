@@ -88,7 +88,7 @@ Sem patří paměť zvířete a rysy získané zkušeností.
 | Objekt | Owner | Obsah |
 | --- | --- | --- |
 | `MemoryRecord` | Instance | co, kdy, `SourceEntityId?`, vazba na emoci / konflikt, síla vzpomínky |
-| `AcquiredTraitDelta` | Instance | změna osobnostního rysu (viz [Psychologie](M10_psychika.md#psychologie--datový-model) `Acquired`) |
+| `AcquiredTraitDelta` | Instance | změna osobnostního rysu (viz [Psychologie](../M10_psychika/M10_psychika.md#psychologie--datový-model) `Acquired`) |
 | `LearnedResponse` | Instance | podnět → preferovaná aktivita (katalog), vzniklá opakováním |
 
 `PersonalityGenes` zůstávají ve genetice. Paměť je jen instance.

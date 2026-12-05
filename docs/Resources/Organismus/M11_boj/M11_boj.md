@@ -106,7 +106,7 @@ Humanoid má **zbraň** (tabulku dodá Zbraně). Zvíře má místo zbraně **p�
 
 ##### Čísla bojovníka (dopočítané)
 
-Bonus `B(stupeň)` je [tabulka postihů a bonusů](M02_telo_atributy.md#tabulka-postihů-a-bonusů-bonus-z-hodnoty).
+Bonus `B(stupeň)` je [tabulka postihů a bonusů](../M02_telo_atributy/M02_telo_atributy.md#tabulka-postihů-a-bonusů-bonus-z-hodnoty).
 
 | Id | Vzorec |
 | --- | --- |

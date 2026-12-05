@@ -84,7 +84,7 @@ Původní řádky `Organismus.md` @ `faaac03`: 802–851, 853, 1265–1290, 1292
 
 ### Psychologie — datový model
 
-Stav: **kostra**. Katalog: [katalog níže](Spolecne.md#katalog-parametrů) — Personality, Emotional System, Mood System.
+Stav: **kostra**. Katalog: [katalog níže](../Spolecne.md#katalog-parametrů) — Personality, Emotional System, Mood System.
 
 Vrstvy se nesmí slít: Personality (dlouhodobá) ≠ Emotion (událost) ≠ Mood (hodiny) ≠ Mental health (dny–týdny).
 
@@ -130,7 +130,7 @@ Osobnostní skóre nejsou enum (Sociability 0–100 je číslo; název rysu je k
 - MoodFactor definice jako data
 - Škála `Stesti`: 0–100 (ZivaBytost) vs Happiness −100…100 (Mood) — **sjednotit**
 - Zda zvěř vždy zapojuje `Conviction`
-- Vazba `EventReactionProfile` → `MoodFactorCatalog` → Mood — [Události](M04_vnimani.md#události-a-reakce). Nové emoce a rysy se tím nepřidávají.
+- Vazba `EventReactionProfile` → `MoodFactorCatalog` → Mood — [Události](../M04_vnimani/M04_vnimani.md#události-a-reakce). Nové emoce a rysy se tím nepřidávají.
 
 #### `EventReactionProfile`
 

@@ -69,7 +69,7 @@ Původní řádky `Organismus.md` @ `faaac03`: 932–965, 967, 1321–1367, 1369
 
 ### Behavior — datový model
 
-Stav: **kostra**. Katalog: [katalog níže](Spolecne.md#katalog-parametrů) — Behavior jako výstupní vrstva (DecisionMaking zatím ne).
+Stav: **kostra**. Katalog: [katalog níže](../Spolecne.md#katalog-parametrů) — Behavior jako výstupní vrstva (DecisionMaking zatím ne).
 
 Behavior je **co jedinec dělá**. Není to Need, Emotion ani Relationship.
 Hunting uspokojuje Hunger; Play uspokojuje Stimulation.
@@ -93,7 +93,7 @@ Rozhodování má kontrakt v [Vyhodnocení a akce](#vyhodnocení-a-akce): výstu
 | Katalog | `BehaviorCatalog` (Eat, Drink, Hunt, Escape, Explore, Groom, …), `InstinctCatalog` |
 | Enum | ne pro seznam činností |
 
-Konfliktní jednání (ústup, souboj, …) jsou `ConflictResolution` v [Social](M09_socialni_vazby.md#social--datový-model); Behavior je provede.
+Konfliktní jednání (ústup, souboj, …) jsou `ConflictResolution` v [Social](../M09_socialni_vazby/M09_socialni_vazby.md#social--datový-model); Behavior je provede.
 
 ### Doplnit
 

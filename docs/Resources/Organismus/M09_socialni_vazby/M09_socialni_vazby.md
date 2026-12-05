@@ -91,7 +91,7 @@ Původní řádky `Organismus.md` @ `faaac03`: 227–230, 238, 854–896, 898, 1
 
 ### Social — datový model
 
-Stav: **kostra**. Katalog: [katalog níže](Spolecne.md#katalog-parametrů) — Relationships, Hierarchy, Groups, Conflict System.
+Stav: **kostra**. Katalog: [katalog níže](../Spolecne.md#katalog-parametrů) — Relationships, Hierarchy, Groups, Conflict System.
 
 Tři oddělené věci: vztah ke konkrétnímu jedinci ≠ postavení ve skupině ≠ členství.
 
@@ -123,7 +123,7 @@ Na hraně jsou odsouhlasená tři skóre (t1299u, t1322u): náklonnost, důvěra
 | Katalog | `ConflictCauseCatalog`, `CommunicationSignalCatalog`, typ skupiny může začít jako enum `SocialStructure` a konkrétní skupina je instance |
 | Číslo | skóre vztahu, hierarchie, `Intensity` konfliktu |
 
-`Conflict` nevybírá vítěze. Jednání řeší [Behavior](M06_rozhodovani_cinnosti.md#behavior--datový-model).
+`Conflict` nevybírá vítěze. Jednání řeší [Behavior](../M06_rozhodovani_cinnosti/M06_rozhodovani_cinnosti.md#behavior--datový-model).
 
 Sociální potřeby (Companionship, …) jsou `NeedCatalog`, ne kopie Relationship.
 
@@ -243,7 +243,7 @@ Příklad: hladový vlk vs. vazba ke smečce; rys nemusí hledat kontakt (nízk�
 7. **Reproduction (sociální vrstva)** — partnerské / rodičovské *chování*  
    *(biologické stavy v `Biology.Reproduction`; drive v Needs)*  
 
-Sociální *potřeby* (Companionship…) → [Needs System](M03_potreby_vyziva.md#needs-system) (kategorie Social), ne duplicitní podsystém.
+Sociální *potřeby* (Companionship…) → [Needs System](../M03_potreby_vyziva/M03_potreby_vyziva.md#needs-system) (kategorie Social), ne duplicitní podsystém.
 
 ##### Relationships — vztahy
 

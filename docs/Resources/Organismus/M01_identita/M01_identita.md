@@ -1,63 +1,79 @@
 # M01 Identita a skupiny — `identita`
 
-> Přesunuto z `Organismus.md` (stav `faaac03`) a `Moduly_navrh.md` dne 2026-12-05 (Willage-ideas). V „Odsouhlasená rozhodnutí“ je jen to, co Jan odsouhlasil (s datem a zprávou). Vše ostatní je označeno „návrh, čeká na potvrzení“. Jména typů jsou už obecná (`Organism*`).
+> Přesunuto z `Organismus.md` (stav `faaac03`) a `Moduly_navrh.md` dne 2026-12-05 (Willage-ideas). V „Odsouhlasená rozhodnutí“ je jen to, co Jan odsouhlasil (s datem a zprávou). Vše ostatní je označeno „návrh, čeká na potvrzení“. Jména typů jsou už obecná (`Organism*`). Kód: identifikátory anglicky, popisy a XML dokumentace česky.
 
 ## Účel
 
 Kdo to je, ke kterému druhu patří, do jakých herních skupin.
 
+## Povinnost modulu
+
+Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage): `identita` je **povinná pro každou entitu**. Sada modulů bez ní se nesestaví a definice druhu bez ní se nenačte (kontrola při načtení druhu, viz [Organismus.md](../Organismus.md#závislosti-modulů)).
+
 ## Definice (druh) — `identita.definice`
 
-`SpeciesId`, `OrganismTags`, `Nebezpecnost`, `InteligenceDruhu`, `UrovenDruhu`, `Magicke`.
+Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage): druh má v M01 **jen tuto šestici polí** (klíč druhu `SpeciesId` k tomu patří jako identifikátor záznamu):
+
+| Pole | Význam | Pracovní id v kódu |
+| --- | --- | --- |
+| název | zobrazované jméno druhu | `Name` |
+| štítky | herní skupiny, množina z `OrganismTagCatalog` (dotaz „má štítek X“) | `OrganismTags` |
+| nebezpečnost | `DangerLevel` | `Danger` |
+| délka života | typická délka života druhu ve dnech | `LifespanDays` |
+| vzácnost | vzácnost výskytu druhu (běžný × vzácný) | `Rarity` |
+| potravní hladina | pořadí v potravním řetězci | `TrophicLevel` |
+
+Pracovní id v kódu, rozsahy a jednotky jsou **návrh, čeká na potvrzení** (doladí implementace M01 a review).
 
 ## Genetika (individuální korekce) — `identita.genetika`
 
-Zatím prázdný slot (vzorec dědičnosti je odložen). Navržená korekce, čeká na potvrzení: — (identita se nekoriguje).
+Zatím prázdný slot (vzorec dědičnosti je odložen). Identita se nekoriguje.
 
 ## Instance (herní data jedince) — `identita.instance`
 
-`Name`, `Sex`, `AgeDays`. (`Generation` se přesouvá do M18 — odsouhlaseno t1300u.)
+Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage): jedinec má v M01 **jméno, pohlaví (včetně bez pohlaví) a věk**.
+
+| Pole | Význam | Pracovní id v kódu |
+| --- | --- | --- |
+| jméno | může být prázdné | `Name` |
+| pohlaví | `Sex`, včetně `Asexual` (bez pohlaví) | `Sex` |
+| věk | ve dnech | `AgeDays` |
+
+`Generation` patří do M18 (odsouhlaseno t1300u).
+
+`Sex` je **pracovní enum** (odsouhlaseno 2026-12-06 (jan, rozhodnutí předané willage-managerem ve skupině willage)), hodnoty se doladí později. Pracovní hodnoty: `Unknown`, `Male`, `Female`, `Hermaphrodite`, `Asexual`.
+
+## Co z M01 odchází
+
+Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage): z M01 odcházejí `IsMagical` / `Magicke` (druh i přepis u jedince), inteligence druhu, úroveň druhu i jedince a nejčastější výskyt. M01 je nemá ani v kódu.
+
+**Návrh, čeká na potvrzení:** kam se přesunou: inteligence druhu do M02 `atributy`, úroveň do M12 `uroven_vitalita`, nejčastější výskyt do M07 `preference`; magičnost se vyřeší s M16 `magie` (odloženo), případně jako štítek `magicky`.
 
 ## Rozhraní
 
 Princip (odsouhlaseno 2026-12-05, Jan, t1303u; viz [Organismus.md](../Organismus.md)): modul má v C# vlastní rozhraní pro definici, genetiku, instanci a výpočet výsledných hodnot. Ostatní systémy s modulem pracují jen přes něj a přes fasádu entity, nikdy přímo s jeho daty.
 
-Co modul nabízí ostatním (jen popis, bez kódu; **návrh, čeká na potvrzení**): identita jedince (jméno, pohlaví, věk), druh a štítky (dotaz „má štítek X“), nebezpečnost, délka života a potravní hladina.
+Co modul nabízí ostatním: identita jedince (jméno, pohlaví, věk), druh a štítky (dotaz `HasTag`), nebezpečnost, délka života, vzácnost a potravní hladina. Jména typů doplní implementace (větev `organismus-m01-identita`).
 
-## Závislosti
+## Závislosti a časování
 
-Žádné (základ). **První:** ano.
+Žádné závislosti (základ, ostatní moduly na něm mohou záviset). **První:** ano.
+
+Frekvence: herní hodina–den (stárnutí). Výpočet věku je mimo první krok.
 
 ## Odsouhlasená rozhodnutí
 
-Z `Moduly_navrh.md`:
-
-- **Odsouhlaseno 2026-12-05 (Jan, t1300u):** skupiny jsou **štítky** (druh jich má víc: zvěř, býložravec, šelma, humanoid, monstrum, magický…), slouží pravidlům a vyhledávání; schopnosti určují moduly, ne štítek (`humanoid` je jen štítek). Role v M1 nejsou: povolání → M15, role ve stádu / smečce → postavení v M9 + fáze života. Druh v M1: název, štítky, nebezpečnost, délka života, vzácnost výskytu, potravní hladina. Jedinec v M1: jméno, pohlaví (včetně „bez pohlaví“), věk; `Generation` se přesouvá do M18 `historie`.
-
-Z `TODODodo.md` (odškrtnuté položky):
-
+- **Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage):** šestice polí druhu, jméno / pohlaví / věk jedince; `identita` povinná pro každou entitu; `Sex` pracovní enum; kontrola povinných závislostí při načtení druhu; cyklus přes volitelnou závislost je chyba; pomalá úroveň kadence ~10 herních minut.
+- **Odsouhlaseno 2026-12-05 (Jan, t1300u):** skupiny jsou **štítky** (druh jich má víc: zvěř, býložravec, šelma, humanoid, monstrum, magický…), slouží pravidlům a vyhledávání; schopnosti určují moduly, ne štítek (`humanoid` je jen štítek). Role v M1 nejsou: povolání → M15, role ve stádu / smečce → postavení v M9 + fáze života. `Generation` se přesouvá do M18 `historie`.
 - [x] Biologickou taxonomii (čeleď, kmen…) **neukládat** — jen druh + `OrganismTags`
-
-## Návrhy čekající na potvrzení
-
-Zatím žádné samostatné návrhy (viz „Chybějící parametry“ — také návrh, čeká na potvrzení).
-
-## Chybějící parametry
-
-**Návrh, čeká na potvrzení.** Parametry, které skutečný organismus potřebuje a které nejsou ani v Organismu, ani ve `Spolecne` (inspirace: biologie, etologie, DrD, RimWorld, Dwarf Fortress, Crusader Kings; názvy pracovní).
-
-- `MaxLifespanDays` / `LifespanBand` (délka života druhu) — nový; bez ní nejdou prahy `LifeStage` ani stárnutí.
-- `GenerationTimeDays` (doba do dospělosti) — nový; potřebná pro populace a růst mláděte (Chov má jen `DnyDoDospelosti` u `prace`).
-- `SpeciesRarity` / váha výskytu — nový; rozlišení běžný × vzácný druh při tvorbě světa.
-- `Trophic Level` (potravní hladina, 1–4) — nový; řadí predátory a kořist bez ručních seznamů.
 
 ## Otevřené otázky
 
-- startovní `OrganismTagCatalog` a mapování `Role`; zda `humanoid` je skupina, nebo jen modulový profil.
-- [ ] Odsouhlasit startovní `OrganismTagCatalog` (`prace`, `dravec`, `humanoid`, `lovna_zver`, `hrozba`, …)
+- [ ] Startovní `OrganismTagCatalog` (`prace`, `dravec`, `humanoid`, `lovna_zver`, `hrozba`, …)
 - [ ] Mapování Resources `Role` ↔ `OrganismTags` (1:1 nebo více značek)
-- [ ] Odsouhlasit enumy (`Sex`, `LifeStage`, …)
-- [ ] Váha výskytu (hlavní vs vzácný)
+- [ ] Konečné hodnoty enumů `Sex`, `LifeStage`, `DangerLevel`
+- [ ] Škála vzácnosti (váha výskytu) a potravní hladiny (návrh 1–4)
+- [ ] Doba do dospělosti (`GenerationTimeDays`) — kam patří (M13 / M12), návrh
 
 ## Podrobný model (přesunuto z Organismu.md)
 
@@ -65,7 +81,7 @@ Původní řádky `Organismus.md` @ `faaac03`: 189–235, 239, 242–246, 248–
 
 ### Identita a herní skupiny
 
-Stav: **návrh polí k odsouhlasení**. Architektura: [Architektura](Spolecne.md#architektura). Číselníky: [Číselníky](Spolecne.md#číselníky).
+Stav: **historický podrobný návrh.** Platná pole M01 jsou v sekcích Definice a Instance nahoře (odsouhlaseno 2026-12-06). Řádky `Magicke`, `NejcastesiVyskyt`, `InteligenceDruhu`, `UrovenDruhu` a `Uroven` v tabulkách níže z M01 odcházejí (viz „Co z M01 odchází“). Architektura: [Architektura](../Spolecne.md#architektura). Číselníky: [Číselníky](../Spolecne.md#číselníky).
 
 **Biologickou taxonomii (říše, kmen, třída, čeleď, rod) v modelu neukládáme.**  
 Stačí **druh** (`SpeciesId`) + **základní herní skupiny** (`OrganismTags`): práce, dravci, humanoidi, …
@@ -113,9 +129,9 @@ Vztah k Resources `Role` (`npc`, `hospodarske`, `lovne`, `hrozba`): mapování n
 | `NejcastesiVyskyt` | Nejčastější výskyt | List | Species | stored | `EnvironmentPreferenceCatalog` | |
 | `Nebezpecnost` | Nebezpečnost | Enum | Species | stored | `DangerLevel` | |
 | `InteligenceDruhu` | Inteligence druhu | Enum | Species | stored | `SpeciesIntelligence` | Není atribut jedince |
-| `UrovenDruhu` | Úroveň druhu | Integer | Species | stored | ≥ 1 | Životy 1–6 / úroveň → [Biologie](M02_telo_atributy.md#biologie) |
+| `UrovenDruhu` | Úroveň druhu | Integer | Species | stored | ≥ 1 | Životy 1–6 / úroveň → [Biologie](../M02_telo_atributy/M02_telo_atributy.md#biologie) |
 
-Rozměry / hmotnost / `SizeClass`: [Biologie](M02_telo_atributy.md#biologie).
+Rozměry / hmotnost / `SizeClass`: [Biologie](../M02_telo_atributy/M02_telo_atributy.md#biologie).
 
 ### OrganismIdentity — jedinec (výřez pro tento modul)
 
@@ -129,7 +145,7 @@ Rozměry / hmotnost / `SizeClass`: [Biologie](M02_telo_atributy.md#biologie).
 
 ### OrganismGenetics
 
-Pohlaví a věk nejsou genetický typ. Dědičné atributy / rysy → [Biologie](M02_telo_atributy.md#biologie), [Psychologie](M10_psychika.md#psychologie--datový-model).
+Pohlaví a věk nejsou genetický typ. Dědičné atributy / rysy → [Biologie](../M02_telo_atributy/M02_telo_atributy.md#biologie), [Psychologie](../M10_psychika/M10_psychika.md#psychologie--datový-model).
 
 ### Mapování na Resources
 

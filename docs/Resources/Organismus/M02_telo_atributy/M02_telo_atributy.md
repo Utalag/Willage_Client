@@ -70,8 +70,8 @@ Původní řádky `Organismus.md` @ `faaac03`: 288–300, 306, 315–331, 423–
 
 ### Biologie
 
-Stav: **kostra** (tělo, atributy, HP). Fyziologie potravy/času: [Fyziologie — datový model](M03_potreby_vyziva.md#fyziologie--čas-hlad-žízeň-trávení) — **návrh polí**.  
-Katalog: [katalog níže](Spolecne.md#katalog-parametrů) — Atributy, Fyziologie, Životy, Mana, Zranitelnost.
+Stav: **kostra** (tělo, atributy, HP). Fyziologie potravy/času: [Fyziologie — datový model](../M03_potreby_vyziva/M03_potreby_vyziva.md#fyziologie--čas-hlad-žízeň-trávení) — **návrh polí**.  
+Katalog: [katalog níže](../Spolecne.md#katalog-parametrů) — Atributy, Fyziologie, Životy, Mana, Zranitelnost.
 
 ### Objekty a vlastnictví (výřez pro tento modul)
 
@@ -110,7 +110,7 @@ Jednotky: **metr** a **kg**. Přepočet z DD: **1 sáh = 1 m**, **1 coul = 1 cm*
 
 | Id | Name | DataType | Owner | Storage | Unit | Description |
 | --- | --- | --- | --- | --- | --- | --- |
-| `SizeClass` | Třída velikosti | Enum | Species | stored | `SizeClass` | A0…E; viz [Číselníky](Spolecne.md#číselníky) |
+| `SizeClass` | Třída velikosti | Enum | Species | stored | `SizeClass` | A0…E; viz [Číselníky](../Spolecne.md#číselníky) |
 | `HeightM` | Výška | Float | Species | stored | m | Typicky kohoutek / výška v kohoutku; u ptáků upřesnit |
 | `LengthM` | Délka těla | Float | Species | stored | m | Bez ocasu, pokud zdroj říká jinak — poznamenat |
 | `MassKgMin` / `MassKgMax` | Hmotnost | Float | Species | stored | kg | Rozsah dospělce, případně podle pohlaví |

@@ -1,8 +1,8 @@
 ﻿# TODODodo — checklist datového modelu
 
-Co doplnit a dospecifikovat. Rozcestník modelu: [Organismus.md](Organismus.md); moduly (jeden soubor na modul): [Moduly/](Moduly/); společné: [Moduly/Spolecne.md](Moduly/Spolecne.md).
+Co doplnit a dospecifikovat. Rozcestník modelu: [Organismus.md](Organismus.md); moduly (jeden soubor na modul): ve složkách `M01_identita/` až `M20_chov/`; společné: [Spolecne.md](Spolecne.md).
 
-Stav oblastí: **1 odsouhlasení polí čeká**. **2–8 kostra.** Spolecne zmapované do modelu (viz [Moduly/Spolecne.md](Moduly/Spolecne.md) → Mapování Spolecne).
+Stav oblastí: **1 pole odsouhlasena (2026-12-06)**. **2–8 kostra.** Spolecne zmapované do modelu (viz [Spolecne.md](Spolecne.md) → Mapování Spolecne).
 
 ## 0. Architektura
 
@@ -34,16 +34,21 @@ Stav oblastí: **1 odsouhlasení polí čeká**. **2–8 kostra.** Spolecne zmap
 - [x] Jeden vlastník hodnoty — **odsouhlaseno 2026-12-05 (Jan, t1319u):** každou hodnotu vlastní právě jeden modul; jen ten ji ukládá a mění; ostatní čtou přes rozhraní nebo vyvolají definovanou operaci (např. `PridejUnavu(body)`). Viz [Organismus.md](Organismus.md#vlastnictví-hodnot).
 - [x] Hranice M14 vůči oblasti Resources — **odsouhlaseno 2026-12-05 (Jan, t1320u):** M14 si nechá stav těla po smrti a potenciál částí; katalog materiálů, postupy a výtěžnost jdou do [Resources](../Resources/README.md).
 
-  `Organismus.md` je teď jen rozcestník; každý modul má vlastní soubor v [Moduly/](Moduly/), společné části jsou v [Moduly/Spolecne.md](Moduly/Spolecne.md) (tam je i tabulka přejmenování). [Moduly_navrh.md](Moduly_navrh.md) zůstává jako záznam diskuse.
+  `Organismus.md` je teď jen rozcestník; každý modul má vlastní soubor ve složkách `M01_identita/` až `M20_chov/`, společné části jsou v [Spolecne.md](Spolecne.md) (tam je i tabulka přejmenování). [Moduly_navrh.md](Moduly_navrh.md) zůstává jako záznam diskuse.
+- [x] Hierarchie oblast → modul → datový blok → rozhraní — **odsouhlaseno 2026-12-05 (Jan, t1316u)**. Viz [Organismus.md](Organismus.md#hierarchie-oblast-modul-datový-blok-rozhraní).
+- [x] Složky oblastí — **odsouhlaseno 2026-12-06 (jan, rozhodnutí předané willage-managerem ve skupině willage):** `Moduly/` se přesunulo do `M01_identita/` až `M20_chov/`, každá složka má `CHECKLIST.md`.
+- [x] Kontrola závislostí — **odsouhlaseno 2026-12-06 (jan, rozhodnutí předané willage-managerem ve skupině willage):** povinné závislosti se kontrolují už při načtení druhu, ne jen v `Compose`; cyklus přes volitelnou závislost je chyba.
 - [x] Princip implementace — **odsouhlaseno 2026-12-05 (Jan, t1303u)**
   Každý modul má v C# vlastní rozhraní (definice, genetika, instance a výpočet výsledných hodnot). Ostatní systémy (simulace, boj, UI) pracují s organismem jen přes tato rozhraní a přes fasádu entity, nikdy přímo s daty modulu. Navazuje na `ModuleSet` ve [Spolecne/Moduly](../Spolecne/Moduly_PARAMETRY.md).
 
 ## 1. Identita a herní skupiny
 
-- [x] Biologickou taxonomii (čeleď, kmen…) **neukládat** — jen druh + `AnimalGroups`
+- [x] Biologickou taxonomii (čeleď, kmen…) **neukládat** — jen druh + `OrganismTags`
+- [x] Pole M01 — **odsouhlaseno 2026-12-06 (jan, rozhodnutí předané willage-managerem ve skupině willage):** druh má jen šestici název, štítky, nebezpečnost, délka života, vzácnost, potravní hladina; jedinec jméno, pohlaví (včetně bez pohlaví) a věk. Viz [M01](M01_identita/M01_identita.md).
+- [x] `identita` je povinná pro každou entitu — **odsouhlaseno 2026-12-06 (jan, rozhodnutí předané willage-managerem ve skupině willage)**
 - [ ] Odsouhlasit startovní `OrganismTagCatalog` (`prace`, `dravec`, `humanoid`, `lovna_zver`, `hrozba`, …)
 - [ ] Mapování Resources `Role` ↔ `OrganismTags` (1:1 nebo více značek)
-- [ ] Odsouhlasit enumy (`Sex`, `LifeStage`, …)
+- [ ] Odsouhlasit enumy (`Sex`, `LifeStage`, …) — `Sex` je zatím **pracovní enum**, doladí se později (odsouhlaseno 2026-12-06 (jan, rozhodnutí předané willage-managerem ve skupině willage))
 - [ ] Prahy `LifeStage` z `AgeDays` podle druhu
 - [ ] `tlupa` → `SocialStructure` (Family vs Herd)
 - [ ] DietType navíc vs jen tři hodnoty
@@ -64,13 +69,13 @@ Stav oblastí: **1 odsouhlasení polí čeká**. **2–8 kostra.** Spolecne zmap
 - [x] Útok, obrana i iniciativa: základ + hod **k6**, vyšší iniciativa začíná nebo volí akci
 - [x] Shoda iniciativy: vyšší Obratnost, pak vyšší Síla
 - [ ] Z čeho je základ `Initiative` před hodem k6
-- [x] Cílový bojový systém — **odsouhlaseno 2026-12-05 (Jan, t1293u):** viz [M11](Moduly/M11_boj.md) (boj v kolech ~1–2 s herního času, která běží sama v reálném čase; iniciativa, útok, obrana, zranění podle logiky DrD; zvěř bojuje stejnými pravidly, lov = boj; mimo dohled hráče zjednodušené statistické vyhodnocení; tahový režim s pauzou později jako volba hráče se stejnými pravidly). Související odškrtnuté položky výše: vzorec útočného čísla, útočnosti, obrany a zranění; útok, obrana i iniciativa = základ + hod k6; shoda iniciativy: vyšší Obratnost, pak vyšší Síla.
+- [x] Cílový bojový systém — **odsouhlaseno 2026-12-05 (Jan, t1293u):** viz [M11](M11_boj/M11_boj.md) (boj v kolech ~1–2 s herního času, která běží sama v reálném čase; iniciativa, útok, obrana, zranění podle logiky DrD; zvěř bojuje stejnými pravidly, lov = boj; mimo dohled hráče zjednodušené statistické vyhodnocení; tahový režim s pauzou později jako volba hráče se stejnými pravidly). Související odškrtnuté položky výše: vzorec útočného čísla, útočnosti, obrany a zranění; útok, obrana i iniciativa = základ + hod k6; shoda iniciativy: vyšší Obratnost, pak vyšší Síla.
 - [ ] Postupné zapojení boje do simulace (kdy režim začíná, jak se kola zapojí do jádra): (doplněno Willage-ideas)
   Doporučení (návrh): u zvěře zatím jednoduchý výsledek lovu (dostižení = smrt nebo útěk), dokud nebude samostatný blok souboje.
 - [ ] Čísla pohyblivosti / vytrvalosti; preset zranitelnosti „zvíře“
 - [ ] Co určuje hod v pásmu životů **1–6** za úroveň (vs životaschopnost)
 - [ ] Násobiče zranitelnosti pro stupně 33–40; násobič útoku vs bonus atributu nesplést
-- [x] Únava: uložená (`ZivaBytost`) vs **dopočítaná** — sjednotit oficiálně — **odsouhlaseno 2026-12-05 (Jan, t1288u, t1292u, t1306u, t1307u):** ukládají se **body únavy**; stupeň a postihy atributů se z nich dopočítávají (5 stupňů, každý má tolik bodů, kolik je stupeň Odolnosti / vytrvalost; výdrž při sprintu je samostatný krátký zásobník; simulace čte jen stupeň a body; tvorové s inteligencí 2 a méně nedostávají snížení inteligence). Škála 0–100 je stav ověřené (staré) simulace, ne cílový model. Detail: [M03](Moduly/M03_potreby_vyziva.md).
+- [x] Únava: uložená (`ZivaBytost`) vs **dopočítaná** — sjednotit oficiálně — **odsouhlaseno 2026-12-05 (Jan, t1288u, t1292u, t1306u, t1307u):** ukládají se **body únavy**; stupeň a postihy atributů se z nich dopočítávají (5 stupňů, každý má tolik bodů, kolik je stupeň Odolnosti / vytrvalost; výdrž při sprintu je samostatný krátký zásobník; simulace čte jen stupeň a body; tvorové s inteligencí 2 a méně nedostávají snížení inteligence). Škála 0–100 je stav ověřené (staré) simulace, ne cílový model. Detail: [M03](M03_potreby_vyziva/M03_potreby_vyziva.md).
 - [ ] Které z veličin Sleep / Energy / Nutrition / MaxEnergy jsou v první verzi entity povinné vedle únavy (doplněno Willage-ideas)
   Doporučení (návrh): únava je už rozhodnutá (uložené body, dopočítaný stupeň — viz položka výše). Sleep jako deficit 0–100 v první verzi; Energy / Nutrition / MaxEnergy až když bude dlouhodobá výživa a hladovění. Dopočítaná `Fatigue = MaxEnergy − Energy` je tímto rozhodnutím o únavě nahrazená a do první verze nepatří.
 - [x] `AnatomyPart` pole z Casti — v Biologii
@@ -82,7 +87,7 @@ Stav oblastí: **1 odsouhlasení polí čeká**. **2–8 kostra.** Spolecne zmap
 
 ### 2b. Fyziologie — čas, hlad, žízeň, trávení
 
-Detail: [M03 — Fyziologie](Moduly/M03_potreby_vyziva.md#fyziologie--čas-hlad-žízeň-trávení).
+Detail: [M03 — Fyziologie](M03_potreby_vyziva/M03_potreby_vyziva.md#fyziologie--čas-hlad-žízeň-trávení).
 
 - [x] Oddělit Hunger / Thirst / Digestion / Metabolism
 - [x] Časová škála: 1 herní den = 24 reálných minut (`TimeScale = 60`)
@@ -118,7 +123,7 @@ Detail: [M03 — Fyziologie](Moduly/M03_potreby_vyziva.md#fyziologie--čas-hlad-
 
 - [ ] Friendship a Love: skóre, typ, nebo obojí
 - [x] Kolik vztahových skóre na hranu v první verzi (katalog má 10 os; tenká paměť typicky 2–3) (doplněno Willage-ideas) — odsouhlaseno 2026-12-05 (Jan, t1299u): tři skóre náklonnost, důvěra, strach; postavení ve skupině je samostatná osa
-- [x] Rozdělit `RelationshipType` (typ vazby zvlášť, rivalita / nepřátelství zvlášť) — **odsouhlaseno 2026-12-05 (Jan, t1322u):** vztah = typ vazby (více najednou: rodič, potomek, sourozenec, partner, člen smečky/stáda, známý, pán) + hodnocení (tři skóre; postavení ve skupině samostatná osa) + konflikt (žádný, rivalita, nepřátelství, otevřený konflikt), kombinovatelný s jakoukoli vazbou. `Bond` z M19 = hrana v M09 typu „pán“. Viz [M09](Moduly/M09_socialni_vazby.md).
+- [x] Rozdělit `RelationshipType` (typ vazby zvlášť, rivalita / nepřátelství zvlášť) — **odsouhlaseno 2026-12-05 (Jan, t1322u):** vztah = typ vazby (více najednou: rodič, potomek, sourozenec, partner, člen smečky/stáda, známý, pán) + hodnocení (tři skóre; postavení ve skupině samostatná osa) + konflikt (žádný, rivalita, nepřátelství, otevřený konflikt), kombinovatelný s jakoukoli vazbou. `Bond` z M19 = hrana v M09 typu „pán“. Viz [M09](M09_socialni_vazby/M09_socialni_vazby.md).
 - [ ] Které osy hierarchie platí u samotáře
 - [ ] Signály komunikace (`CommunicationSignalCatalog`) — prázdné
 - [x] `HerdCohesion` / `GroupDanger` / `SharedAlarm` — objekty v Social (čísla práhů chybí)
@@ -153,7 +158,7 @@ Detail: [M03 — Fyziologie](Moduly/M03_potreby_vyziva.md#fyziologie--čas-hlad-
 
 ## 9. Vnímání (Spolecne Všímavost)
 
-Detail: [M04 — Vnímání](Moduly/M04_vnimani.md#vnímání--všímavost).
+Detail: [M04 — Vnímání](M04_vnimani/M04_vnimani.md#vnímání--všímavost).
 
 - [x] `PerceptionProfile` / `PerceptionState` + seznamy — návrh polí
 - [ ] Čísla rádiusů / úhlů / % pro vlk, jelen, kur
@@ -173,7 +178,7 @@ Detail: [M04 — Vnímání](Moduly/M04_vnimani.md#vnímání--všímavost).
 
 ## 10. Preference
 
-Detail: [M07 — Preference](Moduly/M07_preference_rozvrh.md#preference-a-návyky).
+Detail: [M07 — Preference](M07_preference_rozvrh/M07_preference_rozvrh.md#preference-a-návyky).
 
 - [x] Společná `PreferenceEntry` a vrstvy druh / genetika / zkušenost
 - [x] Potrava, úkryt (`Habitat` / `Shelter` / `HomeSite`), spánek, vyměšování
@@ -234,7 +239,7 @@ Mimo simulaci zvířete. Hranice pro pozdější NPC.
 
 ## 20. Runtime
 
-- [x] Scheduler: co se počítá jak často — **odsouhlaseno 2026-12-05 (Jan, t1321u):** pevný deterministický tik 10 Hz zůstává; každý modul má vlastní frekvenci (událost / každý tik / ~1 s / ~herní minuta / herní hodina–den). Intervaly jsou pracovní čísla k ladění; pomalé výpočty se rozkládají mezi tiky. Dnešní simulace počítá vše každý tik — to je stav jádra, ne cílový model. Viz [Organismus.md](Organismus.md#časování-modulů).
+- [x] Scheduler: co se počítá jak často — **odsouhlaseno 2026-12-05 (Jan, t1321u):** pevný deterministický tik 10 Hz zůstává; každý modul má vlastní frekvenci (událost / každý tik / ~1 s / ~10 herních minut / herní hodina–den; pomalá úroveň posunuta z ~herní minuty — odsouhlaseno 2026-12-06 (jan, rozhodnutí předané willage-managerem ve skupině willage)). Intervaly jsou pracovní čísla k ladění; pomalé výpočty se rozkládají mezi tiky. Dnešní simulace počítá vše každý tik — to je stav jádra, ne cílový model. Viz [Organismus.md](Organismus.md#časování-modulů).
 - [ ] LOD: detail / zjednodušení / populace
 - [ ] Offline Δt navázat na fyziologický čas
 - [ ] `LastSimulationTime` na instanci u LOD a offline Δt (doplněno Willage-ideas)
