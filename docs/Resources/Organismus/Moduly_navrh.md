@@ -58,8 +58,9 @@ Pozn.: slova typu termoregulace, bolest, dýchání jsou v Organismu jen jako **
 - **Účel:** fyzická stavba (`anatomie`) a pět základů s bonusem (`atributy`).
 - **Z Organismu:** *Biologie* (`BodyMetrics`, `AnatomyPart`, `SizeClass`, `AttributeBaseline` / `Genes` / `State`), *Entita → Atributy*, *Tabulka postihů a bonusů*.
 - **D:** velikost, výška, délka, hmotnost, části těla, rozsah atributů. **G:** vrozený potenciál atributů (`AttributeGenes`), odchylka velikosti. **I:** aktuální výška / hmotnost, aktuální atributy, bonus (computed).
-- **Závislosti:** M1. **První:** `anatomie` ano; `atributy` jen vesničan (zvěř: rozsah atributů zvířat je otevřený).
+- **Závislosti:** M1. **První:** `anatomie` ano; `atributy` ano pro všechny (Jan, t1289u).
 - **Otázky:** rozsah atributů zvířat; dopočet `SizeClass`; sémantika síla → nosnost.
+- **Odsouhlaseno 2026-12-05 (Jan, t1289u):** **všechny organismy mají základní atributy** (síla, obratnost, odolnost, inteligence, …), tedy `atributy` jsou povinné pro každou entitu, nejen pro vesničana. **Minimum je 0** = téměř absence / pod rozlišovací hranicí; **stupni 0 odpovídá bonus −10** (příklad: zvěř má inteligenci 1, sliz 0). Odolnost zvířat se tedy neodvozuje z hmotnosti, je to přímo jejich atribut.
 - **Chybějící parametry (návrh):** všechny **nový** (v Organismu ani ve `Spolecne` nejsou).
   - `BodyFatPct` / `EnergyReservesKJ` (tuková zásoba) — nový; přežití hladovění, zimní zásoby, `MassKg` je dnes jen údaj.
   - `MuscleMassPct`, `SkeletonStrength` — nový; odvozují sílu, nosnost a zranitelnost kostí.
