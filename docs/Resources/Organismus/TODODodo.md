@@ -100,7 +100,7 @@ Detail: [M03 — Fyziologie](Moduly/M03_potreby_vyziva.md#fyziologie--čas-hlad-
 ## 4. Psychologie
 
 - [x] Mapování ZivaBytost (`Povaha`, `RysyPovahy`, `Vlastnosti`, `Vlohy`, `Statecnost`, `Stres`, `Stesti`, …) — pole v Psychologie
-- [ ] Vzorec `Effective = clamp(Innate + Acquired)`
+- [x] Vzorec `Effective = clamp(Innate + Acquired)` — odsouhlaseno 2026-12-05 (Jan, t1299u): vrozená + získaná část, omezeno na rozsah rysu
 - [ ] Profil emocí / stavů druhu (podmnožina u zvěře)
 - [ ] Sjednotit škálu `Stesti` (0–100) vs Happiness (−100…100)
 - [ ] Pole `MentalHealthState`
@@ -111,7 +111,7 @@ Detail: [M03 — Fyziologie](Moduly/M03_potreby_vyziva.md#fyziologie--čas-hlad-
 
 - [ ] Rozdělit `RelationshipType` (typ vazby zvlášť, rivalita / nepřátelství zvlášť)
 - [ ] Friendship a Love: skóre, typ, nebo obojí
-- [ ] Kolik vztahových skóre na hranu v první verzi (katalog má 10 os; tenká paměť typicky 2–3) (doplněno Willage-ideas)
+- [x] Kolik vztahových skóre na hranu v první verzi (katalog má 10 os; tenká paměť typicky 2–3) (doplněno Willage-ideas) — odsouhlaseno 2026-12-05 (Jan, t1299u): tři skóre náklonnost, důvěra, strach; postavení ve skupině je samostatná osa
   Doporučení (návrh): pro první entity 2–3 hodnoty (náklonnost, strach, hněv); ostatní osy nechat v katalogu až později.
 - [ ] Které osy hierarchie platí u samotáře
 - [ ] Signály komunikace (`CommunicationSignalCatalog`) — prázdné
