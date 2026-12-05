@@ -169,13 +169,14 @@ Plán tabulek pro referenční tvory z M01 a M02 (laň `Female`, zajíc `Male`, 
 - **Zdroj (reálný):** tvrzení z `Zivocichove/…/_PARAMETRY.md` v repu s odkazem na `ZDROJE.md` ([R31], [R32], [R54] = čísla v [ZDROJE.md](../../ZDROJE.md), jiné číslování než v M02). Nové reálné hodnoty (energie, voda, spánek) dodá Willage-source se zdrojem.
 - **Herní hodnota:** hodnota pro hru. Dodává ji Jan; grafické a měřítkové podklady Game Art Director. Dokud ji nikdo neodsouhlasil, je to „návrh, čeká na potvrzení“.
 - **Stav jádra simulace:** provizorní hodnota ze simulace (větev `sim-zver`, `cs/Willage.Sim/Data/profily/*.json` a testovací scény; viz [Principy ze simulace](../Principy_ze_simulace.md)). Podle `PROP_SIM_NPC` je **provizorní a čeká na Jana**, není to rozhodnutí ani biologický fakt.
+- **Reálná reference od Willage-source (6. 12. 2026):** značky `[S1]` až `[S40]` odpovídají číslování zdrojů v podkladu `mechaniky/organismus-m03-potreby-vyziva-realne.md` (viz „Zdroje“). Reálná čísla jsou fakta ze zdrojů, **hodnota použitá jako testovací je vždy označena návrh**; kde se zdroje rozcházejí, jsou uvedeny vedle sebe a neslučují se. U skřeta (fantasy) jsou všechny hodnoty herní návrh bez zdroje.
 - „**chybí**“ = v podkladech hodnota není a nevymýšlí se.
 
 ### Druh stravy, aktivní potřeby a denní rytmus
 
 | Pole | laň (`jelen_evropsky`) | zajíc (`zajic_polni`) | vlk (`vlk_obecny`) | člověk (vesničan) | skřet (`skret`) |
 | --- | --- | --- | --- | --- | --- |
-| `DietType` | `Herbivore`: tráva, byliny, listy, výhonky, v zimě kůra [R31] | `Herbivore`: tráva, byliny, mladé obilí, v zimě kůra a větvičky [R54] | `Carnivore`: specialista na kopytníky, příležitostně jiná kořist [R32] | `Omnivore` (**návrh**; v `Zivocichove` ani Resources hodnota pro člověka není, ověří Willage-source) | `Omnivore` (**návrh, bez zdroje**, herní) |
+| `DietType` | `Herbivore`: tráva, byliny, listy, výhonky, v zimě kůra [R31]; okus a dřevnatý okus v zimě [S13] | `Herbivore`: tráva, byliny, mladé obilí, v zimě kůra a větvičky [R54]; [S23], [S26] | `Carnivore`: specialista na kopytníky, příležitostně jiná kořist [R32] | `Omnivore` (**návrh**; smíšená strava druhu *Homo sapiens* [S40]; v `Zivocichove` ani Resources hodnota pro člověka není) | `Omnivore` (**návrh, bez zdroje**, herní) |
 | fyzické potřeby (`Hunger`, `Thirst`, `FatiguePoints`) | ano (všichni, t1287u / t1319u) | ano | ano | ano | ano |
 | `Safety` | ano (zvěř zatím `Bezpeci`, t1287u) | ano | ano | ano (**návrh**; zvěř má t1287u, člověk není jmenován) | ano (**návrh**) |
 | `SocialContact` | ano: laně ve skupinách [R31], stádo (t1287u: stádové) | ne: typicky samotář [R54] | ano: smečka okolo 5 zvířat [R32] (t1287u: vlk) | **návrh** (u lidí rozhovor, t1287u neurčuje) | **návrh, bez zdroje** |
@@ -194,12 +195,40 @@ Denní a noční aktivita je důležitá pro pravidlo „bdění v noci přidáv
 | `BaseThirstRate`, `ActivityThirstRate` | **chybí** | **chybí** | **chybí** | **chybí** | **chybí** |
 | `FatigueRates`, `RestRecoveryRate`, `SleepRecoveryRate` | **chybí** | **chybí** | **chybí** | **chybí** | **chybí** |
 | `SprintStaminaMax`, `SprintRecoveryRate` | **chybí** | **chybí** | **chybí** | **chybí** | **chybí** |
-| `DailyEnergyNeedKJ` (reálný údaj + herní hodnota) | **chybí** (Willage-source) | **chybí** (Willage-source) | **chybí** (Willage-source) | **chybí** (Willage-source) | herní návrh, bez zdroje |
-| `DailyWaterNeedMl` (reálný údaj + herní hodnota) | **chybí** (Willage-source) | **chybí** (Willage-source) | **chybí** (Willage-source) | **chybí** (Willage-source) | herní návrh, bez zdroje |
-| `StomachCapacityKJ` (až se zavede zásobník) | **chybí**, odloženo | **chybí**, odloženo | **chybí**, odloženo | **chybí**, odloženo | **chybí**, odloženo |
+| `DailyEnergyNeedKJ` (kJ / den; **návrh** testovací hodnota, vedle reálný rozsah) | **27 000**; reálně nesající laň 115–130 kg 26–28 MJ ME / den, v létě při laktaci 49 MJ [S14] | **3 200**; měření v zimě 3 165 kJ / den u zvířat kolem 3,78 kg [S24]; přepočet na 4,0 kg je jen návrh | **16 300**; odvozeno z 3,25 kg zvěřiny [S29] × 502 kJ / 100 g [S37]; vedle 5,58 kg / den ≈ 28 000 kJ [S30]; není to změřený výdej | **13 150**; EFSA 12,2 až 13,5 MJ pro BMI 22 [S2], přepočet [S4] na 81 kg a 1,78 m × PAL 1,8; těžký den PAL 2,0 14 610 kJ, PAL 2,10 15 340 kJ [S5] | **11 400** (herní návrh, **bez zdroje**; přepočet 70 / 81 z člověka) |
+| `DailyWaterNeedMl` (ml / den; **návrh** testovací hodnota, vedle reálný údaj) | **2 000** (pití); suchá laň 100–120 kg na šťavnaté pící 1,5–2,0 l [S17]; celkový obrat vody 8–14 l, hlavně z píce [S19]; rozpor: plánovací průměr 5,7 l [S18] | **0** volného pití při šťavnaté potravě (voda se kryje potravou [S23]); při suchém krmivu číslo **chybí** | **2 400**; odvozeno z vody v 3,25 kg kořisti, zvěřina ≈ 73,6 % vody [S37]; volné pití v l / den neověřeno | **2 500** (celková voda, EFSA AI [S3]); vedle 3 700 ml (IOM / USA [S6]); při těžké práci více, jediný oficiální strop neověřen | **2 200** (herní návrh, **bez zdroje**) |
+| `StomachCapacityKJ` (jen **návrh**; zásobník trávení je odložen, t1287u) | **4 500**; zlomek denní dávky jako jedna větší pastva, ne objem bachoru (~17,7 l u 120 kg [S20]) | **800**; hrubě ¼ denní dávky, žaludek nebyl měřen | **27 600**; 5,5 kg × 502 kJ / 100 g; NPS 15 až 20 % hmotnosti najednou [S29], žaludek 7–9 kg [S32], až 10 kg [S31] | **6 000**; ≈ 1,4 kg smíšeného jídla, žaludek 1 000–1 500 ml, sousto po hladovce 1 378 g, maximum 1 700 g [S9] | **5 000** (herní návrh, **bez zdroje**) |
+| doba přežití bez potravy (s vodou; reference pro ladění, **ne herní hodnota**) | **chybí** | **chybí** | několik dní až týdny bez čerstvého masa, pevný strop neověřen [S28], [S31] | řádově 40–60 dní, podle tuku, vody a aktivity [S10], [S11] | **chybí** |
+| doba přežití bez vody (reference) | **chybí** | **chybí** | **chybí** (volné pití neověřeno) | řádově 3–6 dní, silně podle teploty a námahy [S10], [S11] | **chybí** |
+| denní rytmus a spánek (reálný údaj; hodiny spánku **návrh**) | soumračná [S22]; hodiny spánku **chybí** | noční až soumračný, 12–14,5 h aktivity [S27]; hodiny spánku **chybí** | soumračný, aktivní 45,2 % času [S33]; hodiny spánku **chybí** | denní; dospělý nejméně 7 h [S7], 7–9 h [S8]; návrh 8 h | denní, 8 h (herní návrh, **bez zdroje**) |
 | `SafetyGrowthRate`, `SafetyDecayRate`, `SocialContactGrowthRate` | **chybí** | **chybí** | **chybí** | **chybí** | **chybí** |
 
 Poznámka k sloupci „hmotnost“: čísla jsou z M02 (testovací hodnoty Willage-source, návrh) jen pro orientaci. Sazby z hmotnosti se podle t1287u počítají „později“; do té doby jsou hodnoty ruční, podle druhu.
+
+### Energetická hustota potravin (návrh, podklad Willage-source)
+
+Jednotka kJ / 100 g jedlé části ve stavu, jak je uvedena; kde zdroj uvádí jen kcal, je kJ = kcal × 4,184. Čísla různých databází se neslučují. Stav: **návrh** testovacích hodnot pro příjem (`Eat`); nejde o rozhodnutí. Tabulka patří k `FoodNutrition` v `Spolecne` / Resources (kanonická jednotka kJ / 100 g).
+
+| Potravina (stav) | kJ / 100 g | Zdroj |
+| --- | --- | --- |
+| chléb (krajíc z veky) | 940 | [S36] |
+| chléb žitný | 1 084 | [S37] |
+| ovesné vločky (suché) | 1 450 | [S36] |
+| zvěřina (jelen, syrové) | 502 | [S37] |
+| sýr eidam 30 % | 1 035 | [S36] |
+| mléko (nižší tuk) | 200 | [S36] |
+| vejce (syrové) | 506 | [S36] |
+| brambory | 348 | [S36] |
+| jablko | 207 | [S36] |
+| zelí hlávkové | 88 | [S36] |
+| tráva (bojínek, čerstvá; sušina 27 %) | hrubá energie 491, metabolizovatelná pro přežvýkavce 251 | [S38] |
+| seno (bojínek) | hrubá energie 1 593, metabolizovatelná pro přežvýkavce 704 | [S38] |
+| žaludy (jádro, syrové) | 1 619 | [S37] |
+| větvičky a kůra (zimní potrava laně a zajíce) | **chybí** | zimní složka je doložena jen kvalitativně [S13], [S23] |
+| bukvice | **chybí** | v USDA existuje položka, číslo nebylo načteno |
+| ryba (syrová, jedna položka) | **chybí** | NZIP má jen pečené filé 434 kJ / 100 g po úpravě [S36] |
+
+Pro převod sousta na body hladu platí návrh z otevřené otázky 2: energie sousta = hmotnost × kJ / 100 g ÷ 100, podíl z `DailyEnergyNeedKJ` jde do `SatisfyNeed`. U píce zvěře je vhodnější metabolizovatelná energie než hrubá.
 
 ### Existující herní hodnoty z jádra simulace (provizorní)
 
@@ -287,7 +316,7 @@ Kadence podle `ModuleCadence` (úrovně odsouhlasené 2026-12-05, Jan, t1321u; p
 
 Z `Moduly_navrh.md` (zkopírováno z předchozí verze M03; přehled pro tento modul je v sekcích nahoře):
 
-- **Odsouhlaseno 2026-12-05 (Jan, t1287u):** sazby potřeb = základ druhu × modifikátory (aktivita, později hmotnost); zásobník trávení až s mrtvolou / kořistí (do té doby jídlo snižuje hlad okamžitě); mentální potřeby stejnou mechanikou, zvěř zatím `Bezpeci` (+ `SocialniKontakt` u stádových a vlka); **preference = samostatný modul M7** (data/váhy, rozhodování je jen čte). **Únava / výdrž (Jan, t1288u):** únava má **4–5 stupňů** (odpočatý, unavený, vyčerpaný, …); **každý stupeň má tolik bodů, kolik je stupeň Odolnosti** (atribut, M2); s každým nižším stupněm **rostou postihy k základním atributům**. **Odsouhlaseno (Jan, t1292u):** 5 stupňů (odpočatý, unavený, velmi unavený, vyčerpaný, zhroucený = bezvládný / usne); body ubírá běžná činnost pomalu, těžká práce a běh rychleji, bdění v noci; vrací spánek rychle, odpočinek pomalu; **výdrž při sprintu = samostatný krátký zásobník** (doplní se po chvíli klidu, při vyčerpání ubere bod únavy); simulace čte jen stupeň a body. **Přesné postihy dodá Jan** (pracovně 0 / −1 / −2 / −3 / bezvládnost).
+- **Odsouhlaseno 2026-12-05 (Jan, t1287u):** sazby potřeb = základ druhu × modifikátory (aktivita, později hmotnost); zásobník trávení až s mrtvolou / kořistí (do té doby jídlo snižuje hlad okamžitě); mentální potřeby stejnou mechanikou, zvěř zatím `Bezpeci` (+ `SocialniKontakt` u stádových a vlka); **preference = samostatný modul M7** (data/váhy, rozhodování je jen čte). **Únava / výdrž (Jan, t1288u):** únava má **4–5 stupňů** (odpočatý, unavený, vyčerpaný, …); **každý stupeň má tolik bodů, kolik je stupeň Odolnosti** (atribut, M2); s každým nižším stupněm **rostou postihy k základním atributům**. **Odsouhlaseno (Jan, t1292u):** 5 stupňů (odpočatý, unavený, velmi unavený, vyčerpaný, zhroucený = bezvládný / usne); body ubírá běžná činnost pomalu, těžká práce a běh rychleji, bdění v noci; vrací spánek rychle, odpočinek pomalu; **výdrž při sprintu = samostatný krátký zásobník** (doplní se po chvíli klidu, při vyčerpání ubere bod únavy); simulace čte jen stupeň a body. **Přesné postihy dodá Jan** (pracovně 0 / −1 / −2 / −3 / bezvládnost). **Nahrazeno t1306u (Jan, 2026-12-05):** názvy stupňů, důsledek posledního stupně i postihy z t1292u platí už jen podle t1306u. Pátý stupeň se nejmenuje „zhroucený = bezvládný / usne“, ale **vysílená**: omdlévá a **bez cizí pomoci umírá během 1k6 hodin**; postihy jsou ty z tabulky t1306u níže (pracovní „0 / −1 / −2 / −3 / bezvládnost“ z t1292u neplatí). Z t1292u zůstává platné: pět stupňů, co body ubírá a vrací, sprintový zásobník a že simulace čte jen stupeň a body.
 - **Odsouhlaseno 2026-12-05 (Jan, t1306u) — tabulka únavy (logika převzata z DrD):** vytrvalost = stupeň Odolnosti (M2); jeden stupeň únavy = tolik bodů, kolik je vytrvalost. Stupně podle nasbírané únavy (v násobcích vytrvalosti):
 
   | Únava (× vytrvalost) | Stupeň | Důsledek |
@@ -352,17 +381,13 @@ Starší otevřené položky z [TODODodo.md](../TODODodo.md) mimo první verzi: 
 
 ## Co chybí a kdo to dodá
 
-**Willage-source** (reálná data se zdroji; pro laň = `jelen_evropsky` samice, zajíce, vlka, člověka; u skřeta reálná data neexistují):
+**Willage-source** (reálná data se zdroji; pro laň = `jelen_evropsky` samice, zajíce, vlka, člověka; u skřeta reálná data neexistují). **Dodáno 2026-12-06** (`mechaniky/organismus-m03-potreby-vyziva-realne.md`) a zapsáno do tabulek výše jako návrh: `DietType`, denní energie, denní voda, kapacita žaludku (jen návrh), rytmus aktivity, doba přežití člověka a vlka, energetická hustota hlavních potravin. **Stále chybí** (nevymýšlí se):
 
-- denní energetická potřeba nebo výdej (klidová i aktivní) s hmotností, ke které se vztahuje; u člověka co nejblíže preindustriálnímu vesničanovi při těžké práci a v klidu;
-- denní potřeba nebo příjem vody (ml / den) a podíl vody z potravy;
-- doba přežití bez potravy a bez vody (rozsahy, jen reference pro herní ladění);
-- denní spánek a odpočinek (hodiny, denní / noční / soumračná aktivita), potvrzení k M07;
-- `DietType` člověka a typické složky potravy; největší jednorázový příjem potravy (kvůli `StomachCapacityKJ` až se zavede zásobník);
-- energetická hustota hlavních složek potravy pro test příjmu (kJ / 100 g: tráva a byliny, zvěřina, obilí / chléb) tam, kde ji `Spolecne` / Resources nemá;
-- později (t1298u, není v první verzi): komfortní teplotní rozsah a tolerance.
-
-Kde zdroje uvádějí různá čísla, uvést obě a neslučovat (jako v M02).
+- doba přežití bez potravy a bez vody u laně, zajíce (a vlka u vody); u skřeta reálná data neexistují;
+- hodiny pravého spánku u laně, zajíce a vlka (známý je jen rytmus aktivity, ne spánek na svobodě);
+- energetická hustota větviček, kůry a bukvic (kJ / 100 g); jedna položka pro syrovou rybu;
+- volné pití zajíce a vlka v l / den a kapacita žaludku zajíce v kg;
+- historická (preindustriální) energetická potřeba a hmotnost vesničana: zatím jen moderní reference (stejná otevřená volba jako v M01 a M02).
 
 **Game Art Director** (herní měřítko a grafika):
 
@@ -395,6 +420,40 @@ Kde zdroje uvádějí různá čísla, uvést obě a neslučovat (jako v M02).
 - [R54] Vorstman, průvodce savci Evropy: *Brown hare (Lepus europaeus)*, <https://vorstman.com/zoogdiergids_eur/en/species/brown-hare.html> (samotář, potrava, aktivita)
 - [D1] Dračí doupě 1.6, Pravidla pro pokročilé, Příručka Pána jeskyně, ALTAR 2006 (tištěné s. 124–127: únava za činnosti, spánek, hlad a žízeň, nachlazení, chřipka, zápal plic). Podklady Willage-source: `pravidla-inspirace/skupiny/05-zivoty-zraneni-leceni-unava.md` a `15-prostredi-pocasi-nemoci-svetlo.md`. Inspirace schválená Janem 2026-12-06; text se nepřebírá doslova, shrnuto vlastními slovy.
 - [D2] Dračí doupě 1.6, Pravidla pro začátečníky, Průvodce hrou, ALTAR 2006 (s. 83 nosnost, s. 85 odpočinek).
+
+**Značky `[S1]` až `[S40]`** odpovídají číslování v podkladu Willage-source `mechaniky/organismus-m03-potreby-vyziva-realne.md` (čteno 2026-12-06). Zde jsou jen zdroje, které se v tabulkách M03 opravdu použily; plná citace a poznámky o kvalitě jsou v podkladu. Zdroje, které autorka podkladu ověřila jen sekundárně nebo neotevřela celé, jsou v podkladu označeny a hodnoty z nich jsou vždy jen návrh.
+
+- [S2] EFSA NDA Panel, 2013, *Dietary Reference Values for energy*, EFSA Journal 11(1):3005 (tabulka AR).
+- [S3] EFSA NDA Panel, 2010, *Dietary Reference Values for water*, EFSA Journal 8(3):1459.
+- [S4] Henry, C. J. K., 2005, *Basal metabolic rate studies in humans*, Public Health Nutrition 8(7A):1133–1152.
+- [S5] FAO/WHO/UNU, 1985 / FAO, *Human nutrition in the developing world* (PAL těžké práce 2,10).
+- [S6] Institute of Medicine, 2005, DRI pro vodu (muži 3,7 l; ověřeno jen sekundárně).
+- [S7] Watson, N. F. et al., 2015, AASM/SRS konsenzus (dospělý nejméně 7 h spánku).
+- [S8] Hirshkowitz, M. et al., 2015, National Sleep Foundation (7–9 h).
+- [S9] Moore, J. G. & Nell, B., 1981, *Consuming capacity for single meals in humans after a 24-hour fast*, Gastroenterology 80:344–348.
+- [S10] Tipton, M. J., 2026, *The physiology of survival: Fluid and food*, Experimental Physiology.
+- [S11] McGill OSS, *We Can Survive Without Food for About 70 Days, But Only 5 Days Without Water* (populární zdroj).
+- [S13] The British Deer Society, *Red deer*.
+- [S14] Mulley, R. C., *The Feed Requirements of Adult Red Deer* (Drew 1996), NZGA.
+- [S17] Deer NZ, *Feeding systems* (voda).
+- [S18] Horizons Regional Council 2007, cit. Lincoln University, *Thirsty Stock*.
+- [S19] Beck, M. R. et al., 2020, voda u jelenů na jitrocelu a jílku.
+- [S20] Freudenberger, D. O. et al., 1994, Br. J. Nutr. 71:489–499 (bachor).
+- [S22] Ensing, E. P. et al., 2014, GPS vzorce aktivity evropských jelenů, PLOS ONE.
+- [S23] Deutsche Wildtier Stiftung, *Feldhase*.
+- [S24] Myrcha, A., 1968, *Studies on the European hare XXI. Winter food intake*, Acta Theriologica.
+- [S26] PTES, *Brown hare*.
+- [S27] Jennings, N., *The daily activity period of the brown hare* (12–14,5 h aktivity).
+- [S28] KORA, *Wolf (Canis lupus) — profile*.
+- [S29] NPS, *YS 24-1 Yellowstone Wolf Facts*.
+- [S30] Jędrzejewski, W. et al., 2002, Ecology 83:1341–1356 (Białowieża).
+- [S31] Stahler, D. R., Smith, D. W. & Guernsey, D. S., 2006, J. Nutr. 136:1923S–1926S.
+- [S32] Mech, L. D., 1974, *Canis lupus*, Mammalian Species 37:1–6 (žaludek 7–9 kg).
+- [S33] Theuerkauf, J. et al., 2003, J. Mammalogy 84:243–253 (denní vzorce aktivity vlka).
+- [S36] NZIP / ČLS JEP, *Tabulky nutričních hodnot* (aktualizace 28. 7. 2023).
+- [S37] USDA FoodData Central, SR Legacy: FDC 172684 (žitný chléb), 173855 (jelen syrový), 170157 (žaludy syrové).
+- [S38] Feedipedia: bojínek čerstvý a seno (INRAE / CIRAD / AFZ).
+- [S40] Wikipedia, *Human* (všežravost druhu); ADW *Lepus europaeus*, *Canis lupus*.
 
 Herní hodnoty a provizorní testovací čísla pocházejí z jádra simulace (větev `sim-zver`, `docs/Resources/Simulace/PROP_SIM_NPC.md`, `cs/Willage.Sim/Data/profily/*.json`). Reálné údaje o energii, vodě a spánku v tabulkách zatím nejsou; doplní je Willage-source se zdrojem.
 
