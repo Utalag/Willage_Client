@@ -115,3 +115,12 @@ public sealed class MrizkaEntit
 - Zkoušené a zahozené: přeskakování buněk mimo kruh v `Vyhledej` nic nezrychlilo (rozptyl měření), vráceno.
 
 **Negativní / nečekané:** viz hash klíčů (agent ho neodhalil, výsledky si „vysvětlil“ rozptylem PC); studené naplnění nad generátorem je řádově dražší, než jsme čekali (~0,3 ms na uzel).
+
+## Rozhodnutí Jana (t1269u): předehřátí jednou při načtení scény
+
+**Rozhodnuto (t1269u, 2026-12-05):** výšková cache se předehřeje **jednou při načtení scény**, ne rozloženě přes tiky. Vstupní body ve světě simulace (`SvetSimulace`):
+
+- `PredehrejTeren(x0, z0, x1, z1)` – načte uzly pokrývající obdélník; vrací počet nově načtených uzlů; když `Teren` není `CacheTerenu`, nedělá nic a vrací 0.
+- `PredehrejTerenKolemEntit(okrajM)` – obdélník všech poloh entit zvětšený o okraj (typicky největší dosah hledání); prázdný svět vrací 0; záporný, `NaN` a nekonečný okraj vyhodí `ArgumentOutOfRangeException`.
+
+Cena (z měření výše): na opravdovém generátoru ~1 s na 450 × 450 m, tedy patří na obrazovku načítání, ne do tiku. Test `svět: jednorázové předehřátí terénu při načtení scény`: počet uzlů, opakování nic nenačte, 50 tiků v předehřáté oblasti nečte zdroj, neplatné okraje, terén bez cache vrací 0.

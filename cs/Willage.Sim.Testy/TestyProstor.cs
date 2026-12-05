@@ -20,6 +20,7 @@ public static class TestyProstor
         CacheSpravnost();
         CachePocetDotazu();
         CachePredehrej();
+        SvetPredehrej();
         CacheVelikost();
         SystemProstor();
         SvetMrizka();
@@ -222,6 +223,34 @@ public static class TestyProstor
         int nove = cache.Predehrej(0, 0, 16, 16);
         T.Je(nove == ocek, $"načteno {ocek} uzlů pro 0–16 m");
         T.Je(cache.Predehrej(0, 0, 16, 16) == 0, "druhé volání vrátí 0");
+    }
+
+    static void SvetPredehrej()
+    {
+        T.Sekce("svět: jednorázové předehřátí terénu při načtení scény (t1269u)");
+        long volani = 0;
+        var zdroj = new FunkcniTeren((x, z) => { volani++; return new BodPovrchu(0, 1, false); });
+        var cache = new CacheTerenu(zdroj, 8);
+        var svet = new SvetSimulace(new KonfiguraceHodin(), teren: cache);
+        T.Je(svet.PredehrejTerenKolemEntit(10) == 0 && volani == 0, "prázdný svět: nic se nenačte");
+        var a = svet.Entity.Zaloz();
+        var b = svet.Entity.Zaloz();
+        svet.Entity.Pridej(a, new PolohaKomponenta(20, 20));
+        svet.Entity.Pridej(b, new PolohaKomponenta(60, 44));
+        int nove = svet.PredehrejTerenKolemEntit(8);
+        // obdélník 12–68 × 12–52 → ix 1..9, iz 1..7 včetně okrajových uzlů
+        T.Je(nove == 9 * 7 && cache.PocetUzlu == nove, $"načteno {9 * 7} uzlů kolem entit (bylo {nove})");
+        long pred = volani;
+        T.Je(svet.PredehrejTerenKolemEntit(8) == 0 && volani == pred, "opakování nic nenačte");
+        svet.Pridej(new ProstorSystem());
+        for (int i = 0; i < 50; i++) svet.Tik();
+        T.Je(volani == pred, "tiky v předehřáté oblasti nečtou zdroj");
+        T.Je(svet.PredehrejTeren(0, 0, 8, 8) > 0, "ruční obdélník dočte chybějící uzly");
+        T.Vyhodi<ArgumentOutOfRangeException>(() => svet.PredehrejTerenKolemEntit(-1), "záporný okraj");
+        T.Vyhodi<ArgumentOutOfRangeException>(() => svet.PredehrejTerenKolemEntit(double.NaN), "NaN okraj");
+        var bezCache = new SvetSimulace();
+        bezCache.Entity.Pridej(bezCache.Entity.Zaloz(), new PolohaKomponenta(5, 5));
+        T.Je(bezCache.PredehrejTeren(0, 0, 100, 100) == 0 && bezCache.PredehrejTerenKolemEntit(10) == 0, "terén bez cache: vrací 0");
     }
 
     static void CacheVelikost()
