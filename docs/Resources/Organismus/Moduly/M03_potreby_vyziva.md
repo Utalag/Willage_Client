@@ -45,7 +45,7 @@ Z `Moduly_navrh.md`:
 
   \* Postih se odečítá od **bonusu** atributu a může být horší než −5 (např. úplně vyčerpaná postava se silou 4 má bonus −6). † Inteligence nikdy nesmí klesnout pod 2.
   Stupně nahrazují pracovní názvy z t1292u (velmi unavený → vyčerpaná, vyčerpaný → úplně vyčerpaná, zhroucený → vysílená). Omezení pohybu čte M5 `pohyb`, kouzla M16 `magie` (zatím odložena), mimosmyslové schopnosti M15.
-- **Návrh, čeká na potvrzení:** pravidlo „inteligence nikdy pod 2“ u tvorů, kteří mají inteligenci 2 a méně (zvěř 1, sliz 0): únava jim inteligenci nesnižuje vůbec.
+- **Odsouhlaseno 2026-12-05 (Jan, t1307u):** pravidlo „inteligence nikdy pod 2“ u tvorů, kteří mají inteligenci 2 a méně (zvěř 1, sliz 0): únava jim inteligenci nesnižuje vůbec.
   - Otevřené: které mentální potřeby mají druhy zvěře; vztah mentálních potřeb k náladě (`emoce_nalada`, M10) — potřeba = hnací hodnota, nálada = výsledný stav.
 - **Odsouhlaseno 2026-12-05 (Jan, t1298u):** žádný samostatný modul. Teplo a chlad = potřeba v M3 (stejný mechanismus jako hlad; druh má rozsah snesitelných teplot, srst / oděv ho posouvá). Bolest = součást `zdravi` v M12 (zranění → bolest → postihy jako u únavy). Hygiena = potřeba v M3 (lidé silná, zvířata slabá). První entity nepotřebují nic z toho; jako první přijde teplo a chlad spolu s počasím a ročními obdobími.
 
