@@ -1,6 +1,7 @@
 # Moduly organismu — návrh
 
 **Návrh, čeká na potvrzení.** Nic zde není schváleno kromě rozhodnutí Jana z 2026-12-05 (t1282u, t1283u): obecný organismus, parametry v modulech, tři skupiny dat v každém modulu, entita = sada modulů, lidé a nestvůry v rozsahu, seznam se bude ladit.
+**Odsouhlaseno 2026-12-05 (Jan, t1285u):** seznam oblastí M1–M16 (otázka 1) a konvence `<Modul>.definice/.genetika/.instance`, genetika zatím prázdný slot (otázka 2) — s doplněním: **potřeby nejen fyzické, ale i mentální** (M3). Rozložení parametrů se bude dál ladit.
 Přejmenování `Animal*` → `Organism*` v [Organismus.md](Organismus.md) až po odsouhlasení tohoto seznamu. Otevřená položka: [TODODodo → 0. Architektura](TODODodo.md).
 
 ## 1. Princip
@@ -19,7 +20,7 @@ Sloupec „první“ = potřeba pro první entity (laň, zajíc, vlk, vesničan)
 |---|---|---|---|---|
 | M1 | Identita a skupiny | `identita` | existuje (fáze 1) | ano |
 | M2 | Tělo, rozměry, atributy | `anatomie`, `atributy` | existují | ano / slot |
-| M3 | Fyziologie, potřeby, výživa | `potreby`, `vyziva` | existují | ano |
+| M3 | Fyziologie, potřeby (fyzické i mentální), výživa | `potreby`, `vyziva` | existují | ano |
 | M4 | Vnímání | `vnimani` | existuje (fáze 2) | ano |
 | M5 | Pohyb | `pohyb` | existuje | ano |
 | M6 | Chování a rozhodování | `rozhodovani`, `cinnosti` | existují | ano |
@@ -67,8 +68,15 @@ Pozn.: slova typu termoregulace, bolest, dýchání jsou v Organismu jen jako **
   - `SexualDimorphism` (rozdíl samec / samice) — nový; velikost, parohy, hmotnost podle pohlaví.
   - `Reach` / `StrideLength` / `JumpHeight` — nový; dosah, délka kroku a výskok pro boj, útěk a překážky.
 
-### M3 Fyziologie, potřeby, výživa — `potreby`, `vyziva`
-- **Účel:** uložené stavy 0–100 a jejich růst (`potreby`), co a jak entita přijímá (`vyziva`).
+### M3 Fyziologie, potřeby (fyzické i mentální), výživa — `potreby`, `vyziva`
+- **Účel:** uložené stavy 0–100 a jejich růst (`potreby`), co a jak entita přijímá (`vyziva`). Potřeby mají dvě skupiny — **fyzické** a **mentální** (doplněno 2026-12-05, Jan) — se stejnou mechanikou (uložená hodnota 0–100, sazba růstu/poklesu, vstup do vzorce priority), takže rozhodování (M6) je nerozlišuje.
+- **Mentální potřeby — kandidáti (návrh, čeká na potvrzení):**
+  - `Bezpeci` (pocit ohrožení / jistoty) — i zvěř; napojení na strach (M10) a vnímání hrozby (M4).
+  - `SocialniKontakt` (blízkost stáda / smečky, u lidí rozhovor) — napojení na M9.
+  - `Stimulace` / `Zvedavost` (průzkum, hra; u lidí zábava) — mláďata, inteligentní druhy.
+  - `Pohodli` / `KlidMysli` (odpočinek mysli, odlišný od spánku).
+  - Jen lidé (a inteligentní tvorové): `Soukromi` / prostor, `Uznani`, `Smysl` / ambice, `Vira`.
+  - Otevřené: které mentální potřeby mají druhy zvěře; vztah mentálních potřeb k náladě (`emoce_nalada`, M10) — potřeba = hnací hodnota, nálada = výsledný stav.
 - **Z Organismu:** *Fyziologie — čas, hlad, žízeň, trávení*, *Needs — datový model*, *Needs System* (katalog), *FoodNutrition* z *Mapování Spolecne*, *FoodPreferences* jde do M7.
 - **D:** `PhysiologyProfile` (sazby základ × modifikátor), `NeedProfile`, `DietType`, `StomachCapacityKJ`. **G:** násobiče sazeb (např. rychlejší metabolismus). **I:** `HungerState`, `ThirstState`, únava, `DigestionState` (až se zavede), `Stres` (viz M10).
 - **Závislosti:** M1, M2 (hmotnost → sazby později), M5 (aktivita `A` zvyšuje sazby). **První:** ano.

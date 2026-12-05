@@ -11,7 +11,7 @@ Stav oblastí: **1 odsouhlasení polí čeká**. **2–8 kostra.** Spolecne zmap
 - [x] Odsouhlasit schéma parametru (`Owner`, `Storage`) — **odsouhlaseno 2026-12-05 (Jan)** — zatím jen jako dokumentace, ne runtime struktura
 - [x] Napojení na Spolecne Moduly/Tvor (`ModuleSet`, jádro zvěře) — návrh v Organismus.md
 - [ ] Vzorec dědičnosti (`AnimalGenetics`) — není; **odloženo** (2026-12-05, Jan)
-- [ ] Odsouhlasit seznam modulů a rozložení parametrů do nich (návrh Willage-ideas) — viz [Moduly_navrh.md](Moduly_navrh.md); `Animal*` v `Organismus.md` se přejmenují až potom
+- [x] Odsouhlasit seznam modulů (M1–M16) a konvenci definice/genetika/instance — **odsouhlaseno 2026-12-05 (Jan)**, M3 doplněn o mentální potřeby; rozložení parametrů se dál ladí (návrh Willage-ideas) — viz [Moduly_navrh.md](Moduly_navrh.md); `Animal*` v `Organismus.md` se přejmenují až potom
 - [x] Zobecnit na lidi a nestvůry — **rozhodnuto 2026-12-05 (Jan, t1282u / t1283u)**: model je **obecný organismus**, skládaný z **modulů**, a bude se v čase ladit. Lidé a nestvůry jsou v rozsahu už teď (dřív: „teď mimo rozsah“, odloženo).
   **Záznam rozhodnutí (obecný organismus a moduly):**
   - Obecné objekty `OrganismDefinition` (definice), `OrganismGenetics` (genetika) a `OrganismInstance` (jedinec) **místo** `Animal*`. Přejmenování textu v `Organismus.md` až po odsouhlasení seznamu modulů.
