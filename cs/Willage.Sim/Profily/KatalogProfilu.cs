@@ -18,6 +18,24 @@ public sealed class KatalogProfilu
     public ProfilDruhu Vezmi(string druh) =>
         _profily.TryGetValue(druh, out var p) ? p : throw new KeyNotFoundException(druh);
 
+    /// <summary>Všechny druhy v katalogu (deterministické pořadí podle porovnávače řetězců).</summary>
+    public IReadOnlyList<string> VsechnyDruhy()
+    {
+        var klice = _profily.Keys.ToList();
+        klice.Sort(StringComparer.Ordinal);
+        return klice;
+    }
+
+    /// <summary>Kopie katalogu s dalším profilem (pro testy).</summary>
+    public KatalogProfilu Plus(ProfilDruhu profil)
+    {
+        ArgumentNullException.ThrowIfNull(profil);
+        var list = new List<ProfilDruhu>(VsechnyDruhy().Count + 1);
+        foreach (var d in VsechnyDruhy()) list.Add(Vezmi(d));
+        list.Add(profil);
+        return ZProfilu(list);
+    }
+
     public static KatalogProfilu ZeJson(string json)
     {
         ArgumentNullException.ThrowIfNull(json);

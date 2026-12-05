@@ -4,12 +4,13 @@ using Willage.Sim.Entity.Komponenty;
 namespace Willage.Sim.Profily;
 
 /// <summary>Načtení profilu z JSON a kontrola vstupu (<see cref="System.Text.Json"/>).</summary>
-internal static class NacitaniProfilu
+static partial class NacitaniProfilu
 {
     static readonly HashSet<string> Koren = new(StringComparer.Ordinal)
     {
         "druh", "polomerHledaniM", "polovicniVzdalenostM", "hystereze", "prahSpechu", "prahPrilezitosti",
-        "prahZahozeni", "kratkaVecMaxS", "reakceOhrozeni", "vahaOhrozeni", "whitelist", "blacklist", "cinnosti", "zajmy"
+        "prahZahozeni", "kratkaVecMaxS", "reakceOhrozeni", "vahaOhrozeni", "whitelist", "blacklist", "cinnosti", "zajmy",
+        "rychlostChuzeMS", "rychlostBehuMS", "rychlostPlizeniMS", "provedeni"
     };
 
     static readonly HashSet<string> Cinnost = new(StringComparer.Ordinal)
@@ -64,8 +65,12 @@ internal static class NacitaniProfilu
                 VahaOhrozeni = CtiCislo(obj, "vahaOhrozeni", 0, druh),
                 Whitelist = CtiRetezcovySeznam(obj, "whitelist", druh),
                 Blacklist = CtiRetezcovySeznam(obj, "blacklist", druh),
+                RychlostChuzeMS = CtiCislo(obj, "rychlostChuzeMS", 0, druh),
+                RychlostBehuMS = CtiCislo(obj, "rychlostBehuMS", 0, druh),
+                RychlostPlizeniMS = CtiCislo(obj, "rychlostPlizeniMS", 0, druh),
                 Cinnosti = CtiCinnosti(obj, druh),
                 Zajmy = CtiZajmy(obj, druh),
+                Provedeni = CtiProvedeni(obj, druh),
             };
 
             if (!(profil.PolovicniVzdalenostM > 0) || double.IsInfinity(profil.PolovicniVzdalenostM))

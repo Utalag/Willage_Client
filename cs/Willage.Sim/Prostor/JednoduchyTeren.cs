@@ -7,6 +7,8 @@ public sealed class JednoduchyTeren : ITerenniPovrch
     readonly byte _material;
     readonly bool _jeMore;
 
+    public bool ObsahujeMore => _jeMore;
+
     public JednoduchyTeren(double vyskaM = 0, byte material = 1, bool jeMore = false)
     {
         _vyskaM = vyskaM;
