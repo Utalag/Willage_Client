@@ -104,6 +104,166 @@ Jan 2026-12-06 schválil DrD 1.6 jako inspiraci (mechaniky a části tabulek sm�
 
 Žádné číslo z této tabulky nepřebírám jako hodnotu pro Willage; jsou to vzory tvaru (co se s čím skládá). Reálná data smyslů zvířat a lidí chybí a doplní je Willage-source (viz „Co chybí a kdo to dodá“).
 
+## Tabulka dat pěti referenčních tvorů
+
+Plán tabulky pro referenční tvory z M01 až M03 (laň `Female`, zajíc `Male`, vlk `Female`, vesničan Tomáš `Male`, skřet Grak `Male`; id druhů `jelen_evropsky`, `zajic_polni`, `vlk_obecny`, `clovek`, `skret`). Stav: **kostra**. Hodnoty jsou jen tam, kde existuje zdroj nebo existující herní hodnota; jinak stojí „**chybí**“ (kdo ji dodá, viz „Co chybí a kdo to dodá“). **Reálná čísla se nevymýšlejí.**
+
+Jak číst: **Stav jádra simulace** je provizorní hodnota ze simulace (`cs/Willage.Sim/Data/profily/*.json`, větev `sim-zver`); podle PROP_SIM_ZVER je **provizorní a čeká na Jana**, není to rozhodnutí ani biologický fakt. „**chybí**“ = v podkladech hodnota není. Reálné hodnoty smyslů (dosahy, úhly zraku, noční vidění, sluch, čich) jsou **mezera pro Willage-source**; v repu žádné nejsou.
+
+| Pole | laň | zajíc | vlk | vesničan | skřet |
+| --- | --- | --- | --- | --- | --- |
+| zástupný poloměr vnímání (m), stav jádra | 40 | 35 | 40 | 40 | chybí (v simulaci není) |
+| rádius čichu, sluchu (m), reálný | chybí | chybí | chybí | chybí | netýká se (fantasy tvor) |
+| zrak: úhel výseče a dosah, reálný | chybí | chybí | chybí | chybí | netýká se |
+| noční vidění | chybí | chybí | chybí | chybí | infravidění podle [D4], číslo dosahu chybí |
+| rádius pachu a zvuku v klidu (výstup) | chybí | chybí | chybí | chybí | chybí |
+| základ viditelnosti (velikost × pohyb × světlo × krytí) | vzorec chybí; velikost z M02 | totéž | totéž | totéž | totéž |
+| pasivní všímavost (%), bonus aktivního vnímání | chybí (herní číslo, Jan) | chybí | chybí | chybí | chybí |
+| výchozí whitelist (návrh podle simulace) | `jelen_evropsky` | nic | nic | `clovek` | chybí |
+| výchozí blacklist (návrh podle simulace) | `vlk_obecny`, štítek `dravec` | `vlk_obecny`, `dravec` | nic | `vlk_obecny`, `dravec` | chybí |
+| bezpečná vzdálenost útěku (m), stav jádra (patří M06) | 30 | 25 | 30 | 35 | chybí |
+
+Poznámky:
+
+- Whitelist laně a vesničana je v simulaci zadán rolí (`lan`, `vesnican`). V tabulce je přepsán na druh, což je **návrh** (viz „Definice“); u laně to znamená, že i jelen-samec je „bezpečí“, což bude potřeba ověřit (jemnější podmínka přes pohlaví je možná).
+- Vlk nemá v simulaci žádný seznam; vztah k laním vzniká z jejich hodnoty kořisti v rozhodování, ne ze seznamu. Pravidla vlka (kdo je kořist, před kým ustoupí) patří do seznamu zájmu a priorit (otevřená otázka 3 u smečky).
+- Skřet v simulaci není; jeho smysly jsou herní návrh a reálná data neexistují.
+
+## Co z M04 odchází a co přichází
+
+Odsouhlaseno: vnímání čte `rozhodovani` volitelně (t1317u); paměť a vztahy posouvají jedince mezi seznamy (t1256).
+
+**Co do M04 vstupuje a odkud (návrh, čeká na potvrzení):**
+
+| Vstup | Odkud | Jak (formálně) |
+| --- | --- | --- |
+| druh, štítky (pravidla seznamů), pohlaví | M01 `identita` | povinná závislost |
+| velikost těla (základ viditelnosti), tvar těla | M02 `anatomie` | povinná závislost |
+| režim pohybu (plížení, chůze, běh) | M05 `pohyb` | **bez formální závislosti**: čte ho systém světa a předá jako argument při výpočtu výstupů |
+| poloha a směr těla (zrak je výseč) | M05 `pohyb` (poloha, směr) | stejně: čte systém světa přes fasádu entity |
+| vítr, světlo | prostředí (stav světa) | argument výpočtu, ne závislost modulu |
+| výjimky seznamů (kdo je pro koho přítel či hrozba) | M08 `pamet`, M09 `socialni_vazby` | **operace** `AddToWhitelist`, `AddToBlacklist`, bez zpětné závislosti |
+| aktivace cíle zájmu | M06 `rozhodovani` (podle potřeb z M03) | operace `SetInterest(target, priority, isActive)` |
+| spuštění aktivního vnímání | M06 `cinnosti`, hráčův vstup | operace `SetActiveSensing(isActive)` |
+
+**Co z M04 vychází a kdo to čte (návrh, čeká na potvrzení):**
+
+| Výstup | Kdo čte | Poznámka |
+| --- | --- | --- |
+| vnímané entity s vztahem a silou (`GetPerceived`) | M06 `rozhodovani` | volitelně (t1317u) |
+| úroveň podezření a fáze pozornosti | M06, M10 `emoce_nalada` (úlek), M05 (zastavit se) | emoce z `vnimani` volitelně; úlek jde událostí |
+| `PerceivedEvent` při překročení prahu | M08 `pamet`, M10 `emoce_nalada`, M09 `socialni_vazby` | volitelně; události viz podrobný model |
+| efektivní výstupy (viditelnost, pach, zvuk) | systém světa (překrytí), vstup pro ostatní | dotaz, neukládá se |
+| seznam zájmu (kam jít) | M06 | cíl záměru |
+
+## Rozhraní
+
+Princip (odsouhlaseno 2026-12-05, Jan, t1303u; viz [Organismus.md](../Organismus.md)): modul má v C# vlastní rozhraní pro definici, genetiku, instanci a výpočet výsledných hodnot. Ostatní systémy s modulem pracují jen přes něj a přes fasádu entity, nikdy přímo s jeho daty.
+
+**Návrh, čeká na potvrzení** (popis bez kódu; jména typů doplní implementace):
+
+- `vnimani` nabízí: vnímané entity s vztahem a silou, podezření a fázi pozornosti, seznam zájmu s prioritami, efektivní výstupy a vstupy pro daný kontext (činnost, vítr, světlo), vyhodnocení vztahu k dané entitě (`GetRelation(other)`: ohrožení, bezpečí, nezařazený).
+- `vnimani` přijímá operace: `AddSuspicion(source, strength)` (volá systém světa po vyhodnocení překrytí), `SetActiveSensing(isActive)`, `AddToWhitelist(entity)`, `AddToBlacklist(entity)`, `RemoveFromLists(entity)`, `SetInterest(target, priority, isActive)`. Změnu uložených hodnot smí provést jen tento modul (stejný princip jako t1319u u M03).
+
+Operace jsou jen pracovní jména. Jména typů a přesné podpisy doplní implementace (větev `organismus-m04-<id>`).
+
+## Závislosti a časování
+
+**Návrh, čeká na potvrzení** (zdroj: pracovní návrh závislostí po Id Willage-ideas, `organismus-build/zavislosti_navrh.md`, mimo repo; pravidla závislostí jsou odsouhlasená 2026-12-05 a 2026-12-06, samotný graf po Id Jan neschválil):
+
+| Modul | Povinné | Volitelné | Poznámka |
+| --- | --- | --- | --- |
+| `vnimani` | `identita`, `anatomie` | — | `anatomie`: velikost těla dává základ viditelnosti. `pohyb` není závislost (zlom cyklu); režim pohybu, poloha a směr se čtou při výpočtu výstupů. |
+
+Kdo na M04 závisí (návrh): volitelně `rozhodovani` (odsouhlasený příklad t1317u), `pamet`, `socialni_vazby` a `emoce_nalada`.
+
+Pravidla (odsouhlaseno 2026-12-06, Jan, rozhodnutí předané Willage-managerem ve skupině Willage): povinné závislosti se kontrolují při **načtení druhu**; cyklus přes volitelnou závislost je chyba. Řetěz `vnimani` → `pohyb` → `potreby` → `emoce_nalada` → `vnimani` by byl cyklus; proto `vnimani` na `pohyb` formálně nezávisí a `pohyb` na `vnimani` také ne.
+
+Kadence podle `ModuleCadence` (úrovně odsouhlasené 2026-12-05, Jan, t1321u; pomalá úroveň `Slow` ≈ 10 herních minut = 100 tiků odsouhlasena 2026-12-06):
+
+- `vnimani`: **návrh, čeká na potvrzení:** `CadenceKind.Seconds` (1 s), shodně s přepočtem skupin „zhruba jednou za vteřinu“ (t1256) a se střídaným přepočtem v jádru simulace (10 tiků). Pokles podezření se počítá podle uplynulého herního času (`LastUpdateTick`), takže přepočet nemusí běžet každý tik; operace a `PerceivedEvent` jdou jako událost. Tím se zodpovídá bod „dvě frekvence v jednom Id“ ze závislostí pro `vnimani` pracovním řešením; zda je to rozhodnuté, ukáže potvrzení grafu.
+
+Časová škála (odsouhlaseno, [TODODodo.md](../TODODodo.md)): 1 herní den = 24 reálných minut, `TimeScale = 60`; při tiku 10 Hz je herní minuta 10 tiků. Simulace běží podle uplynulého **herního času**, ne podle FPS.
+
+## Odsouhlasená rozhodnutí
+
+Odsouhlaseno 2026-12-04 (Jan, t1248–t1257; [Vsimavost_PARAMETRY.md](../../Spolecne/Vsimavost_PARAMETRY.md), čísla chybí):
+
+- výstupy (pach, zvuk, viditelnost) a vstupy (čich, sluch, zrak jako výseč, za zády nevidí); korekce činností a větru;
+- ověření překrytím výstupu se vstupem; **síla podnětu roste s hloubkou překrytí** (t1256);
+- pasivní a aktivní všímavost; **podezření místo hodu v každém tiku**, fáze klid / podezření / zjištěno;
+- tři seznamy (t1250–t1252, t1256): whitelist neplní podezření, nezařazený normálně, blacklist zrychleně; dvě vrstvy; paměť a vztahy posouvají jedince mezi seznamy; priorita seznamu zájmu = potřeba × hodnota × vzdálenost;
+- všímavost patří do prvního prototypu vesnice (t1250); stádovost a skupinka 3–4 laní také (t1254–t1256); sdílený poplach, nebezpečnost skupiny z lokálních bonusů členů;
+- hráčova postava má stejné jádro vnímání (t1253).
+
+Odsouhlaseno 2026-12-05 (Jan, t1317u): `vnimani` je pro `rozhodovani` volitelná závislost (příklad v [Organismus.md](../Organismus.md)). Odsouhlaseno 2026-12-05 (Jan, t1316u, t1321u): modul má vlastní rozhraní, závislosti povinné / volitelné, vlastní kadenci. Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem): povinné závislosti se kontrolují při načtení druhu, cyklus přes volitelnou závislost je chyba, `identita` je povinná pro každou entitu.
+
+Z `TODODodo.md` (odškrtnuté položky):
+
+- [x] `PerceptionProfile` / `PerceptionState` + seznamy — návrh polí
+- [x] `WorldEvent` / `PerceivedEvent` / `KnownEvent` / `InternalEvent`
+- [x] Záznam události a kategorie katalogu
+
+Z `Principy_ze_simulace.md` (ověřeno v simulaci, schváleno):
+
+- **Vnímání je zatím zástupný poloměr** (`polomerHledaniM`). Entita mimo něj pro rozhodování neexistuje; uvnitř platí whitelist / blacklist / seznam zájmu. Plné vstupy a výstupy čekají na krok `sim-vsimavost`. **Ověřeno v simulaci (větve `sim-rozhodovani`, `sim-zver`; čísla poloměrů u zvěře jsou návrh k potvrzení).**
+
+Z tabulky „Kde je Organismus širší“ (stav jádra simulace):
+
+| Oblast v Organismu | Stav v jádru |
+|---|---|
+| Plné vnímání (rádiusy smyslů, fáze podezření, vítr) | Jen `polomerHledaniM` |
+
+## Otevřené otázky
+
+Podrobné znění, varianty a doporučení: `organismus-build/m04_m05_otevrene_body.md` (pracovní soubor Willage-ideas; body M04-1 až M04-3). Žádná z otázek není rozhodnutá; všechna doporučení jsou **návrh, čeká na potvrzení**.
+
+- [ ] 1. Rozsah první verze: plné schéma bez větru a světla, nebo zatím jen zástupný poloměr; kam se přesunou seznamy ze simulace; vítr jako jednoduchý stav (Vsimavost, otázka 4).
+- [ ] 2. Čísla: čím se řídí rádiusy a úhly (reálné údaje, nebo herně laděné), převod překrytí na sílu, prahy fází, rychlost plnění a poklesu podezření, základní procento a bonus.
+- [ ] 3. Skupina a sdílený poplach: kdo počítá skupinu a kdo drží trvalé vazby (systém světa, M09, M04).
+
+**Vyřešeno pracovním řešením (návrh, čeká na potvrzení, bez samostatné otázky):** kdo počítá překrytí a převádí událost na `PerceivedEvent` (systém světa); kadence (`Seconds`, 1 s); režim pohybu a vítr jako argument výpočtu místo uloženého pole; pravidla seznamů podle druhu a štítku; bezpečná vzdálenost útěku je pole činnosti útěk (M06), ne vnímání.
+
+## Co chybí a kdo to dodá
+
+**Willage-source** (reálná data se zdrojem, jen jako reference, nic se nevymýšlí):
+
+- zrak: zorný úhel (celkový a binokulární), dosah a citlivost za šera pro jelena evropského (laň), zajíce polního, vlka obecného a člověka;
+- sluch: rozsah a typický dosah zachycení zvuku (například kroků, hlasu) pro tytéž druhy;
+- čich: dosah a citlivost (hlavně vlk a laň: za jakých podmínek zvíře ucítí člověka nebo dravce a z jaké vzdálenosti), vliv větru;
+- úniková (plachá) vzdálenost: z jaké vzdálenosti laň a zajíc utíkají před člověkem a před vlkem (kontrola proti `bezpecnaVzdalenostM` v M06);
+- hlučnost a pach: dosah zvuku a pachu v klidu a při běhu (jen kde existuje zdroj).
+
+**Game Art Director** (herní měřítko a grafika):
+
+- počet směrů pohledu u sprite (4, 8, 16): omezuje, jak jemně lze natočit výseč zraku;
+- zda existuje póza nebo animace „zvedne hlavu, otočí se“ pro fázi podezření a zda stojí v místě; bez ní se podezření ukáže jen ikonou, nebo vůbec;
+- jak má vypadat hranice vnímání při ladění (kružnice, výseč) a zda ji hra kreslí;
+- zajíc, vesničan, skřet: jestli jsou při chůzi a běhu stejné sprite jako při plížení (viz M05).
+
+**Jan** (herní čísla, ne zdroje): zda rádiusy v prototypu vesnice sledují reálné hodnoty, nebo se ladí podle herní scény (otevřená otázka 2); základní procento, bonus, prahy fází, rychlost plnění podezření; nebezpečnost skupiny laní.
+
+## Chybějící parametry (historické, mimo první verzi)
+
+**Návrh, čeká na potvrzení.** Parametry, které skutečný organismus potřebuje a které nejsou ani v Organismu, ani ve `Spolecne` (inspirace: biologie, etologie, DrD, RimWorld, Dwarf Fortress, Crusader Kings; názvy pracovní).
+
+- Per smysl: `SmellSensitivity`, `HearingSensitivity`, `NightVision`, `ColorVision`, `PeripheralVision`, `Touch` / `Vibration` — nový; dnes jen rádius a úhel, druhy vidí různě.
+- `LightLevelModifier` (den / noc / soumrak) a `Camouflage` — nový; viditelnost se skládá ze světla a krytí.
+- `ScentTrailDecay` (stopa pachu) a `TrackVisibility` (stopy) — nový; sledování, lov podle stopy (pozdější větev).
+- `SensoryFatigue` / `AlertnessCost` — nový; aktivní soustředění má stát výdrž a blokuje činnost.
+- `ReactionTimeS` — nový; rychlost reakce na podnět rozhoduje o útěku a boji.
+
+## Zdroje
+
+Číslování `[D1]` až `[D4]` platí jen v tomto dokumentu. `[D1]` až `[D3]` jsou Dračí doupě 1.6 (inspirace, bez doslovného textu; tištěné stránky), `[D4]` je uživatelská tabulka. Jan 2026-12-06 schválil jako inspiraci, ne jako rozhodnutí.
+
+- [D1] Dračí doupě 1.6, Pravidla pro pokročilé, Příručka Pána jeskyně (PPJ-P), ALTAR 2006 (s. 128: stopy, stáří stopy, raněná zvířata). Podklady Willage-source: `pravidla-inspirace/skupiny/14-zvirata-lov-ochocovani-chov.md`.
+- [D2] Dračí doupě 1.6, Pravidla pro začátečníky, Průvodce hrou (PH), ALTAR 2006 (s. 24 a 33 zvláštní smysly ras, s. 37 stopování hraničáře, s. 83 rychlost průzkumu podle světla, s. 86 postřeh a nápadnost). Podklady: skupiny `02-rasy.md`, `03-povolani-schopnosti.md`, `10-pasti-postreh-zkousky.md`.
+- [D3] Dračí doupě 1.6, Pravidla pro začátečníky, Příručka Pána jeskyně (PPJ-Z), ALTAR 2006 (s. 110 tabulka nápadnosti, orientační).
+- [D4] Tabulka ras (uživatelská, autor neuveden), `XLSX_Rasy.md` (skřet: zvláštní schopnost infravidění; bez čísla dosahu). Podklady Willage-source: `pravidla-inspirace/zdroj/`.
+
+Návrh schématu a rozhodnutí Jana (t1248–t1257): [Spolecne/Vsimavost_PARAMETRY.md](../../Spolecne/Vsimavost_PARAMETRY.md), [Zivocichove/_PARAMETRY.md](../../Zivocichove/_PARAMETRY.md#stádovost-a-nebezpečnost-skupiny). Herní hodnoty a provizorní testovací čísla pocházejí z jádra simulace (větev `sim-zver`, `docs/Resources/Simulace/PROP_SIM_ZVER.md`, `cs/Willage.Sim/Data/profily/*.json`, `cs/Willage.Sim/Rozhodovani/Seznamy.cs`). Reálné údaje o smyslech zatím v tabulkách nejsou; doplní je Willage-source se zdrojem.
+
 ## Podrobný model (přesunuto z Organismu.md)
 
 Původní řádky `Organismus.md` @ `faaac03`: 1004–1052, 1054, 1239–1264, 1507–1510, 1549–1554, 1572. Vlastnictví polí (`Owner`: Species / Genetics / Instance) je v tabulkách u každého pole.
