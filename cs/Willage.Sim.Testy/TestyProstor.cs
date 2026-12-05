@@ -153,6 +153,14 @@ public static class TestyProstor
 
     static void MrizkaNeplatne()
     {
+        T.Sekce("klíče buněk a uzlů: hash se nesráží (regrese: výchozí hash long = ix ^ iz zpomalil slovníky o řády)");
+        var hashe = new HashSet<int>();
+        for (int ix = -50; ix < 50; ix++)
+            for (int iz = -50; iz < 50; iz++)
+                hashe.Add(PorovnavacKlicu.Instance.GetHashCode(PorovnavacKlicu.Klic(ix, iz)));
+        T.Je(hashe.Count > 9_900, $"10 000 sousedních klíčů dá {hashe.Count} různých hashů (aspoň 9 900)");
+        T.Je(PorovnavacKlicu.Klic(-1, -1) != PorovnavacKlicu.Klic(0, -1) && PorovnavacKlicu.Klic(1, 2) != PorovnavacKlicu.Klic(2, 1), "klíč je jednoznačný pro záporné indexy i záměnu os");
+
         T.Sekce("mřížka: neplatné vstupy");
         var m = new MrizkaEntit(8);
         T.Vyhodi<ArgumentException>(() => m.Aktualizuj(default, 0, 0), "neplatné id");
@@ -319,7 +327,7 @@ public static class TestyProstor
             Console.WriteLine($"    N = {n,5}: {msTik:0.0000} ms/tik (nejlepší z {davek}×{tiku}), dotazů na zdroj navíc {cache.PocetDotazuNaZdroj - dotazyPred}");
             T.Je(cache.PocetDotazuNaZdroj <= cache.PocetUzlu + 4, "dotazů na zdroj ≤ počet uzlů (+ okraj nových buněk)");
             if (n == 200) T.Je(msTik < 1.0, $"N=200 průměr {msTik:0.0000} ms < 1 ms");
-            if (n == 1000) T.Je(msTik < 2.25, $"N=1000 průměr {msTik:0.0000} ms (volný strop PROP 2 ms, měřeno zde ~2,2)");
+            if (n == 1000) T.Je(msTik < 2.0, $"N=1000 průměr {msTik:0.0000} ms < 2 ms (volný strop PROP)");
         }
     }
 
