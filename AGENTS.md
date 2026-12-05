@@ -1,0 +1,28 @@
+# Willage_Client – instrukce pro agenty
+
+Komunikace s Janem česky, stručně. Produktová rozhodnutí dělá Jan. Report končí návrhem dalších kroků.
+
+## Projekt
+Willage je kawaii 3D hra v Godotu 4.7.2 .NET (mono). Klient je tento repozitář; server je `Utalag/Willage_Dev` (.NET 10), klient pinuje VPMG na konkrétní commit Dev.
+- `cs/` – C# projekty net9.0: `Willage.Gen`, `Willage.Gen.Api`, `Willage.Gen.Nastroje`, `Willage.Gen.Testy`
+- `godot-prototyp/` – Godot projekt (scény z uzlů viditelných v editoru, krátké skripty)
+- `sdilene/` – sdílené věci; `*-studie/` – samostatné studie
+- `docs/sjednoceni/` – závazný plán; `reporty/` obsahuje PROP (`*-prop.md`)
+- `docs/Resources/` – principy, moduly, `ZDROJE.md` s číslovanými citacemi [n]
+- `DENIK.md` (deník směrů), `TODO.md`
+
+## Příkazy
+- Build: `dotnet build godot-prototyp/WillagePrototyp.csproj`
+- Testy C#: `dotnet run -c Release --project cs/Willage.Gen.Testy` (filtr: `-- --jen=GEO2`)
+- Godot headless: `Godot_mono --headless --path godot-prototyp res://nastroje/testy/JadroTest.tscn` (a `NahledyTest`, `NahledyM4M6Test`)
+- Test G-4 `ZrusVse` je občas flaky; při jediném selhání spusť znovu. Podrobnosti: skill `willage-testy`.
+
+## Pravidla
+- Žádné GitHub Actions ani CI, vše se ověřuje lokálně.
+- Nejdřív prozkoumej existující kód a znovu ho použij.
+- PROP před experimentem a výsledky (i negativní) zapsat do něj. Postup: skill `willage-prop`.
+- Otisky a goldeny se nesmí změnit bez Janova souhlasu.
+- Jedna větev na krok, malé commity, větve nemazat. Do `main` jen se souhlasem Jana.
+- Do `docs/sjednoceni/` jen odsouhlasené věci.
+- Nový kód v C#, žádný monolit. Offline nástroje na assety smí být v Pythonu.
+- Tokeny nikdy nevypisovat ani neukládat do git configu.
