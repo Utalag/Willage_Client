@@ -76,7 +76,7 @@ Pozn.: slova typu termoregulace, bolest, dýchání jsou v Organismu jen jako **
   - `Stimulace` / `Zvedavost` (průzkum, hra; u lidí zábava) — mláďata, inteligentní druhy.
   - `Pohodli` / `KlidMysli` (odpočinek mysli, odlišný od spánku).
   - Jen lidé (a inteligentní tvorové): `Soukromi` / prostor, `Uznani`, `Smysl` / ambice, `Vira`.
-- **Odsouhlaseno 2026-12-05 (Jan, t1287u):** sazby potřeb = základ druhu × modifikátory (aktivita, později hmotnost); zásobník trávení až s mrtvolou / kořistí (do té doby jídlo snižuje hlad okamžitě); mentální potřeby stejnou mechanikou, zvěř zatím `Bezpeci` (+ `SocialniKontakt` u stádových a vlka); **preference = samostatný modul M7** (data/váhy, rozhodování je jen čte). **Únava: zatím otevřené — Jan se k ní chce vrátit** (návrh: jedna uložená hodnota 0–100, rozlišení energie/výživa/únava z námahy později).
+- **Odsouhlaseno 2026-12-05 (Jan, t1287u):** sazby potřeb = základ druhu × modifikátory (aktivita, později hmotnost); zásobník trávení až s mrtvolou / kořistí (do té doby jídlo snižuje hlad okamžitě); mentální potřeby stejnou mechanikou, zvěř zatím `Bezpeci` (+ `SocialniKontakt` u stádových a vlka); **preference = samostatný modul M7** (data/váhy, rozhodování je jen čte). **Únava / výdrž (Jan, t1288u):** únava má **4–5 stupňů** (odpočatý, unavený, vyčerpaný, …); **každý stupeň má tolik bodů, kolik je stupeň Odolnosti** (atribut, M2); s každým nižším stupněm **rostou postihy k základním atributům**. Upřesnit (návrh, čeká na potvrzení): počet a názvy stupňů, velikost postihů, co body ubírá a co je vrací, vztah ke krátkodobé výdrži při sprintu, převod na hodnotu pro simulaci.
   - Otevřené: které mentální potřeby mají druhy zvěře; vztah mentálních potřeb k náladě (`emoce_nalada`, M10) — potřeba = hnací hodnota, nálada = výsledný stav.
 - **Z Organismu:** *Fyziologie — čas, hlad, žízeň, trávení*, *Needs — datový model*, *Needs System* (katalog), *FoodNutrition* z *Mapování Spolecne*, *FoodPreferences* jde do M7.
 - **D:** `PhysiologyProfile` (sazby základ × modifikátor), `NeedProfile`, `DietType`, `StomachCapacityKJ`. **G:** násobiče sazeb (např. rychlejší metabolismus). **I:** `HungerState`, `ThirstState`, únava, `DigestionState` (až se zavede), `Stres` (viz M10).
@@ -213,6 +213,7 @@ Pozn.: slova typu termoregulace, bolest, dýchání jsou v Organismu jen jako **
 - **D:** `UrovenDruhu` (z M1), prahy `LifeStage`. **G:** odchylka odolnosti. **I:** aktuální životy, zranění, `LifeStage`, nemoci (slot).
 - **Závislosti:** M1, M2. **První:** slot (smrt = zrušení entity).
 - **Otázky:** vzorec životů (1–6 za úroveň vs životaschopnost); `zdravi` samostatně, nebo uvnitř `uroven_vitalita`.
+- **Odsouhlaseno 2026-12-05 (Jan, t1288u):** dva moduly — `uroven_vitalita` (úroveň, zásoba životů, fáze života) a `zdravi` (zranění po částech, krvácení, bolest, nemoci, hojení, příčina smrti; jen u složitějších tvorů). Životy: základ z DrD (1–6 za úroveň) upravený odolností z genetiky; zvířata bez úrovně podle hmotnosti. První entity: zabití = smrt, `zdravi` jen slot.
 - **Chybějící parametry (návrh):** všechny **nový** (v Organismu ani ve `Spolecne` nejsou).
   - `Pain` (úroveň bolesti), `PainTolerance` — nový; bolest je v Organismu jen název.
   - `Bleeding` (krvácení), `BloodVolume` — nový; smrt vykrvácením, rány.
