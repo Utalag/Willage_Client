@@ -6,19 +6,20 @@ Stav oblastí: **1 odsouhlasení polí čeká**. **2–8 kostra.** Spolecne zmap
 
 ## 0. Architektura
 
-- [ ] Odsouhlasit `SpeciesDefinition` / `AnimalGenetics` / `AnimalInstance`
-- [ ] Odsouhlasit schéma parametru (`Owner`, `Storage`)
+- [x] Odsouhlasit `SpeciesDefinition` / `AnimalGenetics` / `AnimalInstance` — **odsouhlaseno 2026-12-05 (Jan)**
+  Tři skupiny dat: **druh** = definice entity (sdílená, neměnná, JSON profil); **genetika** = individuální korekce vůči druhu (vrozené, po celý život stejné; zatím prázdný slot); **jedinec** = herní data (měnící se stav, v simulaci komponenty).
+- [x] Odsouhlasit schéma parametru (`Owner`, `Storage`) — **odsouhlaseno 2026-12-05 (Jan)** — zatím jen jako dokumentace, ne runtime struktura
 - [x] Napojení na Spolecne Moduly/Tvor (`ModuleSet`, jádro zvěře) — návrh v Organismus.md
-- [ ] Vzorec dědičnosti (`AnimalGenetics`) — není
-- [ ] Později zobecnit na lidi a nestvůry (teď mimo rozsah)
+- [ ] Vzorec dědičnosti (`AnimalGenetics`) — není; **odloženo** (2026-12-05, Jan)
+- [ ] Později zobecnit na lidi a nestvůry (teď mimo rozsah) — **odloženo** (2026-12-05, Jan)
 
-- [ ] Kanonická jména typů a polí: anglické objekty modelu (`AnimalInstance`, `HungerState`) vs česká pole ve `Spolecne` a v jádru simulace (doplněno Willage-ideas)
+- [x] Kanonická jména typů a polí: anglické objekty modelu (`AnimalInstance`, `HungerState`) vs česká pole ve `Spolecne` a v jádru simulace (doplněno Willage-ideas) — **odsouhlaseno 2026-12-05 (Jan)** (podle doporučení)
   Doporučení (návrh): typy v Organismu nechat; držet mapovací tabulku na Spolecne a na komponenty; nová pole pojmenovat jednou a nepřekládat celý sešit najednou.
-- [ ] Zdroj pravdy vůči `Spolecne/*`: model jen odkazuje, nebo drží kopii polí (doplněno Willage-ideas)
+- [x] Zdroj pravdy vůči `Spolecne/*`: model jen odkazuje, nebo drží kopii polí (doplněno Willage-ideas) — **odsouhlaseno 2026-12-05 (Jan)** (podle doporučení)
   Doporučení (návrh): `Spolecne/*` zůstává autoritou společných bloků; Organismus odkazuje a přidává jen pole organismu, tabulky nekopíruje.
-- [ ] Minimální podmnožina vrstev pro první entity (laň, zajíc, vlk, vesničan) (doplněno Willage-ideas)
+- [x] Minimální podmnožina vrstev pro první entity (laň, zajíc, vlk, vesničan) (doplněno Willage-ideas) — **odsouhlaseno 2026-12-05 (Jan)** (podle doporučení)
   Doporučení (návrh): identita a skupiny, BodyMetrics, fyziologie (hlad / žízeň / spánek a sazby), NeedProfile, vnímání (rádiusy), pohyb, startovní činnosti, DietType, ActivityPeriod; psychologie / sociální vztahy / boj / chov / genetika jen jako prázdné sloty nebo mimo první listy.
-- [ ] Rozdělit `Organismus.md` na menší soubory a sloučit duplicitní vrstvu Datový model / Katalog parametrů (doplněno Willage-ideas)
+- [x] Rozdělit `Organismus.md` na menší soubory a sloučit duplicitní vrstvu Datový model / Katalog parametrů (doplněno Willage-ideas) — **odsouhlaseno: až po odsouhlasení tvaru a jmen** (2026-12-05, Jan)
   Doporučení (návrh): ano, až po odsouhlasení tvaru a jmen; jedna kopie fyziologie a Needs.
 
 ## 1. Identita a herní skupiny
