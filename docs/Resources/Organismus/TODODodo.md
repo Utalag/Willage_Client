@@ -12,6 +12,15 @@ Stav oblastí: **1 odsouhlasení polí čeká**. **2–8 kostra.** Spolecne zmap
 - [ ] Vzorec dědičnosti (`AnimalGenetics`) — není
 - [ ] Později zobecnit na lidi a nestvůry (teď mimo rozsah)
 
+- [ ] Kanonická jména typů a polí: anglické objekty modelu (`AnimalInstance`, `HungerState`) vs česká pole ve `Spolecne` a v jádru simulace (doplněno Willage-ideas)
+  Doporučení (návrh): typy v Organismu nechat; držet mapovací tabulku na Spolecne a na komponenty; nová pole pojmenovat jednou a nepřekládat celý sešit najednou.
+- [ ] Zdroj pravdy vůči `Spolecne/*`: model jen odkazuje, nebo drží kopii polí (doplněno Willage-ideas)
+  Doporučení (návrh): `Spolecne/*` zůstává autoritou společných bloků; Organismus odkazuje a přidává jen pole organismu, tabulky nekopíruje.
+- [ ] Minimální podmnožina vrstev pro první entity (laň, zajíc, vlk, vesničan) (doplněno Willage-ideas)
+  Doporučení (návrh): identita a skupiny, BodyMetrics, fyziologie (hlad / žízeň / spánek a sazby), NeedProfile, vnímání (rádiusy), pohyb, startovní činnosti, DietType, ActivityPeriod; psychologie / sociální vztahy / boj / chov / genetika jen jako prázdné sloty nebo mimo první listy.
+- [ ] Rozdělit `Organismus.md` na menší soubory a sloučit duplicitní vrstvu Datový model / Katalog parametrů (doplněno Willage-ideas)
+  Doporučení (návrh): ano, až po odsouhlasení tvaru a jmen; jedna kopie fyziologie a Needs.
+
 ## 1. Identita a herní skupiny
 
 - [x] Biologickou taxonomii (čeleď, kmen…) **neukládat** — jen druh + `AnimalGroups`
@@ -38,10 +47,14 @@ Stav oblastí: **1 odsouhlasení polí čeká**. **2–8 kostra.** Spolecne zmap
 - [x] Útok, obrana i iniciativa: základ + hod **k6**, vyšší iniciativa začíná nebo volí akci
 - [x] Shoda iniciativy: vyšší Obratnost, pak vyšší Síla
 - [ ] Z čeho je základ `Initiative` před hodem k6
+- [ ] Vztah tahového boje (kolo, k6, iniciativa) k reálnočasové simulaci (lov: smrt nebo útěk): kdy režim začíná, zda bojuje i zvěř (doplněno Willage-ideas)
+  Doporučení (návrh): tahový boj je součást datového modelu (půjčená základní logika); u zvěře v první verzi zůstává jednoduchý výsledek lovu, dokud nebude samostatný blok souboje.
 - [ ] Čísla pohyblivosti / vytrvalosti; preset zranitelnosti „zvíře“
 - [ ] Co určuje hod v pásmu životů **1–6** za úroveň (vs životaschopnost)
 - [ ] Násobiče zranitelnosti pro stupně 33–40; násobič útoku vs bonus atributu nesplést
 - [ ] Únava: uložená (`ZivaBytost`) vs **dopočítaná** — sjednotit oficiálně
+- [ ] Které z veličin Sleep / Energy / Nutrition / MaxEnergy / Fatigue jsou v první verzi entity povinné vedle Únavy (doplněno Willage-ideas)
+  Doporučení (návrh): v první verzi uložená Únava 0–100 a Sleep jako deficit 0–100; Energy / Nutrition / MaxEnergy / dopočítaná Fatigue až když bude dlouhodobá výživa a hladovění.
 - [x] `AnatomyPart` pole z Casti — v Biologii
 - [x] Vazba Kvalita / Zdroje / šarže materiálu při získání části
 - [ ] Termoregulace, dýchání, vylučování, bolest
@@ -87,6 +100,8 @@ Detail: [Organismus.md — Fyziologie](Organismus.md#fyziologie--čas-hlad-žíz
 
 - [ ] Rozdělit `RelationshipType` (typ vazby zvlášť, rivalita / nepřátelství zvlášť)
 - [ ] Friendship a Love: skóre, typ, nebo obojí
+- [ ] Kolik vztahových skóre na hranu v první verzi (katalog má 10 os; tenká paměť typicky 2–3) (doplněno Willage-ideas)
+  Doporučení (návrh): pro první entity 2–3 hodnoty (náklonnost, strach, hněv); ostatní osy nechat v katalogu až později.
 - [ ] Které osy hierarchie platí u samotáře
 - [ ] Signály komunikace (`CommunicationSignalCatalog`) — prázdné
 - [x] `HerdCohesion` / `GroupDanger` / `SharedAlarm` — objekty v Social (čísla práhů chybí)
@@ -113,6 +128,8 @@ Detail: [Organismus.md — Fyziologie](Organismus.md#fyziologie--čas-hlad-žíz
 
 - [ ] Decay vzpomínek
 - [ ] Kapacita
+- [ ] Tvar úložiště paměti: kruhový buffer pevné kapacity vs volný seznam (doplněno Willage-ideas)
+  Doporučení (návrh): kruhový buffer s pevnou kapacitou (návrh 8 záznamů na jedince).
 - [ ] `MemoryKindCatalog` — nechat otevřený
 - [ ] Učení dovedností hráče (učitel − 5) sem nepatří
 - [ ] Posun whitelist/blacklist přes paměť a vztahy
@@ -203,6 +220,8 @@ Mimo simulaci zvířete. Hranice pro pozdější NPC.
 - [ ] Scheduler: co se počítá jak často
 - [ ] LOD: detail / zjednodušení / populace
 - [ ] Offline Δt navázat na fyziologický čas
+- [ ] Pevný tik všech entit vs `LastSimulationTime` na instanci — kdy která varianta (doplněno Willage-ideas)
+  Doporučení (návrh): základní běh přepočítá všechny v každém tiku; `LastSimulationTime` až u LOD a offline Δt.
 
 ## Scénáře hotovosti
 
