@@ -1,34 +1,1032 @@
-# Entita — pracovní katalog (sumData)
+# Organismus
 
-Nezávislý sešit: sbírá z ostatních `_PARAMETRY.md`, zde skládá, kategorizuje a doplňuje.
+Jeden sešit: **datový model** živočichů + **pracovní katalog** parametrů (dříve sumData / DatovyModel / TODODodo).
+Sbírá z oficiálních `_PARAMETRY.md` v Resources; ty se odtud nemění.
 Dopočítané parametry jsou označené **dopočítané** včetně logiky.
-
-Zdroje (sběr): `Spolecne/ZivaBytost_PARAMETRY.md`, `Spolecne/Vyziva_PARAMETRY.md`, … — oficiální soubory se odtud nemění.
 
 ## Osnova
 
-1. [Cílová architektura](#cílová-architektura)
-2. [Entita](#entita)
-   1. Identita (ID, Name, Druh, magické, Uroven, [Nejčastější výskyt](#identita--výskyt))
-   2. [Atributy](#atributy) ← herní stats (Síla…); ≠ Personality
-   3. [Needs System](#needs-system) ← univerzální registry potřeb + profily druhu
-   4. [Fyziologie](#fyziologie) ← Biology.Physiology + [02-fyziologie.md](DatovyModel/02-fyziologie.md)
-   5. [Životy](#životy) ← 1–6 za úroveň
-   6. [Mana](#mana) ← později tabulka (Inteligence / Obratnost dle povolání)
-   7. [Zranitelnost](#zranitelnost) ← typy útoků A–P × násobič poškození
-   8. [Social Behavior](#social-behavior) ← Social
-      - [Relationships](#relationships--vztahy) / [Hierarchy](#social-hierarchy--sociální-hierarchie) / [Groups](#groups--skupiny)
-      - [Affection & Emotional Bonds](#affection--emotional-bonds-náklonnost-a-citové-vazby)
-      - [Conflict System](#conflict-system)
-   9. [Personality System](#personality-system-systém-osobnosti) ← Psychology.Personality
-   10. [Emotional System](#emotional-system) ← Psychology.Emotions
-   11. [Mood System](#mood-system) ← Mood Factors → M_target (+ Mental Health)
-   12. [Harvesting & Butchery](#harvesting--butchery-získávání-a-zpracování-kořisti) ← Resources
-   13. Biology.Reproduction / Health *(zatím ne)*
-   14. Psychology.Memory / Learning / Motivation / DecisionMaking *(zatím ne)*
-   15. Behavior — výstupní jednání *(zatím ne)*
-3. [Co ještě neřešíme (vs Resources)](#co-ještě-neřešíme-vs-resources)
-4. Formální model živočichů: [DatovyModel/00-architektura.md](DatovyModel/00-architektura.md) — otevřené body [TODODodo.md](TODODodo.md)
+### Datový model
+1. [Architektura](#architektura)
+2. [Identita a herní skupiny](#identita-a-herní-skupiny)
+3. [Biologie](#biologie)
+4. [Fyziologie — čas, hlad, žízeň, trávení](#fyziologie--čas-hlad-žízeň-trávení)
+5. [Needs — datový model](#needs--datový-model)
+6. [Psychologie — datový model](#psychologie--datový-model)
+7. [Social — datový model](#social--datový-model)
+8. [Reprodukce — datový model](#reprodukce--datový-model)
+9. [Behavior — datový model](#behavior--datový-model)
+10. [Memory a Learning — datový model](#memory-a-learning--datový-model)
+11. [Číselníky](#číselníky)
+12. Checklist: [TODODodo.md](TODODodo.md)
+
+### Katalog parametrů
+13. [Cílová architektura](#cílová-architektura) … [Harvesting](#harvesting--butchery-získávání-a-zpracování-kořisti)
+14. [Co ještě neřešíme](#co-ještě-neřešíme-vs-resources)
+
+---
+
+# Datový model
+
+## Architektura
+
+Stav: **návrh k odsouhlasení**. Model je pro **živočichy**. Lidi a nestvůry teď nemodelujeme; stejné tři vrstvy (definice / dědičnost / instance) půjdou později zobecnit.
+
+Pracovní katalog je v tomto souboru níže. Oficiální `_PARAMETRY.md` se odtud nemění.
+Číselníky jsou sekce téhož sešitu. Checklist: [TODODodo.md](TODODodo.md).
+
+## Tři objekty
+
+| Objekt | Co drží | Kolik záznamů |
+| --- | --- | --- |
+| `SpeciesDefinition` | Společná data druhu | 1 na druh (vlk, jelen, …) |
+| `AnimalGenetics` | Vrozené odchylky jedince | 1 na jedince |
+| `AnimalInstance` | Konkrétní zvíře ve světě | 1 na jedince |
+
+100 vlků sdílí jednu `SpeciesDefinition` (`SpeciesId = vlk_obecny`). U každého jedince se ukládá jen identita, genetika a aktuální stav.
+
+```
+SpeciesDefinition ──ref──► AnimalInstance
+AnimalGenetics    ──1:1──► AnimalInstance
+```
+
+### SpeciesDefinition
+
+Druh (`SpeciesId`), herní skupiny (`AnimalGroups`), fyzické limity, výchozí atributy, profil potřeb a emocí, sociální a reprodukční pravidla, výchozí chování.
+Biologickou taxonomii (čeleď, kmen…) **neukládá**. Odpovídá definici druhu, ne instanci na mapě.
+
+### AnimalGenetics
+
+Genetický potenciál, vrozené atributy, vrozené osobnostní rysy, dědičné predispozice.
+Vzorec dědičnosti **není rozhodnutý** — viz [TODODodo.md](TODODodo.md).
+
+### AnimalInstance
+
+Složený stav jedince:
+
+| Pole | Typ | Význam |
+| --- | --- | --- |
+| `Id` | Guid / string | Id jedince |
+| `SpeciesId` | Reference | → `SpeciesDefinition` |
+| `Identity` | Object | `AnimalIdentity` — [Identita](#identita-a-herní-skupiny) |
+| `Genetics` | Object | `AnimalGenetics` |
+| `TimeState` | Object | `LastSimulationTime`, `SimulationVersion` — [Fyziologie — datový model](#fyziologie--čas-hlad-žízeň-trávení) |
+| `Biology` | Object | [Biologie](#biologie) (+ fyziologie potravy [Fyziologie — datový model](#fyziologie--čas-hlad-žízeň-trávení)) |
+| `Needs` | Object | [Needs](#needs--datový-model) |
+| `Psychology` | Object | [Psychologie](#psychologie--datový-model) |
+| `Social` | Object | [Social](#social--datový-model) |
+| `Reproduction` | Object | [Reprodukce](#reprodukce--datový-model) |
+| `Behavior` | Object | [Behavior](#behavior--datový-model) |
+| `Memory` | Object | [Memory](#memory-a-learning--datový-model) |
+
+## Vlastnictví hodnoty
+
+Každý parametr má `Owner`:
+
+| Owner | Kde žije hodnota |
+| --- | --- |
+| `Species` | definice druhu |
+| `Genetics` | vrozená složka jedince |
+| `Instance` | aktuální stav jedince |
+
+A `Storage`:
+
+| Storage | Význam |
+| --- | --- |
+| `stored` | ukládá se |
+| `computed` | dopočítané (vzorcem); neukládá se jako zdroj pravdy |
+
+## Schéma definice parametru
+
+Ne každé pole se vyplňuje. Enum nemá `MinValue` / `MaxValue`. Číslo bez katalogu nemá `AllowedValues`.
+
+| Pole | Význam |
+| --- | --- |
+| `Id` | Stabilní identifikátor (`snake_case` u dat, PascalCase u typu) |
+| `Name` | Název |
+| `Category` | Oblast (identita, biologie, needs, …) |
+| `DataType` | viz níže |
+| `DefaultValue` | Výchozí |
+| `MinValue` / `MaxValue` | Rozsah, pokud je číselný |
+| `Unit` | Jednotka |
+| `AllowedValues` | Enum nebo odkaz na katalog |
+| `IsSpeciesSpecific` | Liší se podle druhu (profil / váha) |
+| `IsInherited` | Může přejít z rodičů do `AnimalGenetics` |
+| `Owner` | `Species` / `Genetics` / `Instance` |
+| `Storage` | `stored` / `computed` |
+| `Description` | Význam a pravidlo změny |
+
+### Datové typy
+
+| Typ | Použití | Příklad |
+| --- | --- | --- |
+| `Boolean` | ano/ne | `IsPregnant` |
+| `Integer` | celé číslo | `OffspringCount` |
+| `Float` | desetinné | `BodyMassKg` |
+| `String` | text | `Name` |
+| `Enum` | pevný výběr | `AnimalSex` |
+| `List` | seznam | `ActiveNeeds` |
+| `Reference` | odkaz na definici | `SpeciesId` |
+| `Object` | složená struktura | `Physiology` |
+| `Dictionary` | klíč → hodnota | `MoodFactors` |
+
+## Enum vs katalog vs číslo
+
+| Druh | Kdy | Příklad |
+| --- | --- | --- |
+| **Enum** | konečná stabilní množina; změna = změna kódu | `AnimalSex`, `LifeStage`, `ConflictPhase` |
+| **Katalog** | nové položky v datech, bez úpravy enumu | `SpeciesCatalog`, `NeedCatalog`, `BehaviorCatalog` |
+| **Číslo** | rozsah nebo průběžná změna | hlad 0–100, hmotnost kg |
+
+`EmotionType` (8 kategorií) je návrh **enumu**. Rozšířené emoce (`Grief`, `Jealousy`, `Curiosity`) patří do **`EmotionCatalog`**, ne do téhož enumu. Viz [Číselníky](#číselníky).
+
+## Oblasti
+
+| # | Sekce | Stav |
+| --- | --- | --- |
+| 0 | Architektura | návrh |
+| 1 | [Identita](#identita-a-herní-skupiny) | pole rozepsaná — druh + herní skupiny, bez čeledi/kmenů |
+| 2 | [Biologie](#biologie) · [Fyziologie — datový model](#fyziologie--čas-hlad-žízeň-trávení) | tělo/HP kostra; čas/hlad/žízeň/trávení návrh |
+| 3 | [Needs](#needs--datový-model) | kostra |
+| 4 | [Psychologie](#psychologie--datový-model) | kostra |
+| 5 | [Social](#social--datový-model) | kostra |
+| 6 | [Reprodukce](#reprodukce--datový-model) | kostra |
+| 7 | [Behavior](#behavior--datový-model) | kostra |
+| 8 | [Memory](#memory-a-learning--datový-model) | kostra |
+
+---
+
+## Identita a herní skupiny
+
+Stav: **návrh polí k odsouhlasení**. Architektura: [Architektura](#architektura). Číselníky: [Číselníky](#číselníky).
+
+**Biologickou taxonomii (říše, kmen, třída, čeleď, rod) v modelu neukládáme.**  
+Stačí **druh** (`SpeciesId`) + **základní herní skupiny** (`AnimalGroups`): práce, dravci, humanoidi, …
+
+Složky `Zivocichove/...` v Resources můžou dál existovat jako dokumentace; datový model z nich bere jen id druhu a herní značky, ne strom taxonů.
+
+## Co se ukládá
+
+| Úroveň | Ukládat | Poznámka |
+| --- | --- | --- |
+| Biologická hierarchie | **ne** | čeleď, kmen, řád… mimo model |
+| Druh | **ano** | `SpeciesId` — klíč definice |
+| Herní skupiny | **ano** | seznam z `AnimalGroupCatalog` |
+| Poddruh / odrůda | **ne** | |
+
+`SpeciesId`: `snake_case` (`vlk_obecny`, `kun_domaci`). Po zveřejnění se nemění. Zobrazovaný `Nazev` se smí upravit.
+
+Jedinec ve světě odkazuje na `SpeciesId`. 100 vlků = jedna `SpeciesDefinition`.
+
+## Herní skupiny (`AnimalGroups`)
+
+Katalog (ne biologická taxonomie). Druh může mít **více** značek.
+
+| Id | Název | Příklady |
+| --- | --- | --- |
+| `prace` | Pracovní / hospodářská | kůň, vůl, ovce, kur |
+| `dravec` | Dravec | vlk, rys, jestřáb |
+| `humanoid` | Humanoid | člověk, později elf… |
+| `lovna_zver` | Lovná zvěř | jelen, zajíc, divočák |
+| `hrozba` | Hrozba / nestvůří role | agresivní predátor u vesnice |
+| `samotar` | Samotářský sklon (značka) | rys — volitelné, nebo jen `SocialStructure` |
+
+Seznam není uzavřený — nové skupiny do katalogu, ne do enumu.  
+Vztah k Resources `Role` (`npc`, `hospodarske`, `lovne`, `hrozba`): mapování níže; v modelu je kanonické **`AnimalGroups`**.
+
+## SpeciesDefinition — identita druhu
+
+| Id | Name | DataType | Owner | Storage | Unit / Allowed | Description |
+| --- | --- | --- | --- | --- | --- | --- |
+| `SpeciesId` | Id druhu | String | Species | stored | snake_case | Stabilní klíč |
+| `Nazev` | Název | String | Species | stored | | České jméno |
+| `NazevLatinsky` | Latinský název | String? | Species | stored | | Volitelné, jen popis |
+| `AnimalGroups` | Herní skupiny | List | Species | stored | `AnimalGroupCatalog` | práce, dravec, humanoid, … |
+| `Magicke` | Magické | Boolean | Species | stored | default ne | Jedinec může výjimečně přepsat |
+| `ActivityPeriod` | Aktivita | Enum | Species | stored | `ActivityPeriod` | |
+| `DietType` | Druh stravy | Enum | Species | stored | `DietType` | |
+| `SocialStructure` | Sociální uspořádání | Enum | Species | stored | `SocialStructure` | Výchozí; konkrétní smečka = Group |
+| `NejcastesiVyskyt` | Nejčastější výskyt | List | Species | stored | `EnvironmentPreferenceCatalog` | |
+| `NarocnostOchoceni` | Náročnost ochočení | Enum | Species | stored | `TamingDifficulty` | |
+| `PodminkyOchoceni` | Podmínky ochočení | String | Species | stored | | |
+| `Nebezpecnost` | Nebezpečnost | Enum | Species | stored | `DangerLevel` | |
+| `InteligenceDruhu` | Inteligence druhu | Enum | Species | stored | `SpeciesIntelligence` | Není atribut jedince |
+| `UrovenDruhu` | Úroveň druhu | Integer | Species | stored | ≥ 1 | Životy 1–6 / úroveň → [Biologie](#biologie) |
+
+Rozměry / hmotnost / `SizeClass`: [Biologie](#biologie).
+
+## AnimalIdentity — jedinec
+
+| Id | Name | DataType | Owner | Storage | Unit / Allowed | Description |
+| --- | --- | --- | --- | --- | --- | --- |
+| `Name` | Jméno | String | Instance | stored | | Může být prázdné |
+| `Sex` | Pohlaví | Enum | Instance | stored | `AnimalSex` | |
+| `LifeStage` | Životní fáze | Enum | Instance | stored | `LifeStage` | Nebo computed z `AgeDays` |
+| `AgeDays` | Věk | Float | Instance | stored | den | |
+| `Generation` | Generace | Integer | Instance | stored | ≥ 0 | |
+| `Magicke` | Magické | Boolean | Instance | stored | | Default = druh |
+| `Uroven` | Úroveň | Integer | Instance | stored | ≥ 1 | |
+
+## AnimalGenetics
+
+Pohlaví a věk nejsou genetický typ. Dědičné atributy / rysy → [Biologie](#biologie), [Psychologie](#psychologie--datový-model).
+
+## Mapování na Resources
+
+| Tento model | Resources |
+| --- | --- |
+| `SpeciesId` | `Id` druhu |
+| `AnimalGroups` | `Role` + zjednodušení (ne taxonomie složek) |
+| `prace` | `hospodarske` |
+| `dravec` / `hrozba` | `hrozba`, částečně `lovne` u predátorů |
+| `lovna_zver` | `lovne` |
+| `humanoid` | člověk / NPC (taxon v Resources zatím otevřený) |
+| Biologická cesta složek | **neukládá se** |
+| `ActivityPeriod` | `Aktivita` |
+| `DietType` | `DruhStravy` |
+| `SocialStructure` | `StadniChovani` |
+| `NejcastesiVyskyt` | `OblastVyskytu` |
+
+## Pravidla
+
+- Čeleď / kmen / řád do dat **nepatří**.
+- Druh může být v několika skupinách (`prace` + `lovna_zver` u prasete).
+- `Pozice` ve světě = instance, ne druh.
+
+---
+
+## Biologie
+
+Stav: **kostra** (tělo, atributy, HP). Fyziologie potravy/času: [Fyziologie — datový model](#fyziologie--čas-hlad-žízeň-trávení) — **návrh polí**.  
+Katalog: [katalog níže](#katalog-parametrů) — Atributy, Fyziologie, Životy, Mana, Zranitelnost.
+
+## Objekty a vlastnictví
+
+| Objekt | Owner | Obsah |
+| --- | --- | --- |
+| `BodyMetrics` | Species (+ Instance přepis) | velikostní třída, výška, délka, hmotnost |
+| `AttributeBaseline` | Species | výchozí hodnota atributů druhu (rozsah zvířat **doplnit**) |
+| `AttributeGenes` | Genetics | vrozený potenciál (`Innate`) |
+| `AttributeState` | Instance | aktuální hodnota; `Bonus` = **computed** z tabulky postihů |
+| `AnimalTimeState` | Instance | viz [Fyziologie — datový model](#fyziologie--čas-hlad-žízeň-trávení) |
+| `PhysiologyState` | Instance | Hunger / Thirst / Digestion / Energy / Nutrition / Sleep — detail v [Fyziologie — datový model](#fyziologie--čas-hlad-žízeň-trávení) |
+| `PhysiologyProfile` | Species | BaseDefaults × SpeciesModifiers |
+| `HealthState` | Instance | životy, zranění (katalog), později nemoci |
+| `VulnerabilityProfile` | Species | seznam kódů A–P + násobič |
+| `AnatomyPart` | Species | odkaz do `AnatomyCatalog` (strom částí, ne loot tabulka) |
+
+`Unava` = **computed** z `MaxEnergie − Energie` (nesoulad s uloženou únavou v `ZivaBytost` → [TODODodo.md](TODODodo.md)).
+
+## BodyMetrics — rozměry a hmotnost
+
+Jednotky: **metr** a **kg**. Přepočet z DD: **1 sáh = 1 m**, **1 coul = 1 cm**.
+
+`SizeClass` = obecné označení výšky / velikostní třídy (enum). Není náhradou za přesná čísla.
+
+### Species (výchozí / rozsah dospělce)
+
+| Id | Name | DataType | Owner | Storage | Unit | Description |
+| --- | --- | --- | --- | --- | --- | --- |
+| `SizeClass` | Třída velikosti | Enum | Species | stored | `SizeClass` | A0…E; viz [Číselníky](#číselníky) |
+| `HeightM` | Výška | Float | Species | stored | m | Typicky kohoutek / výška v kohoutku; u ptáků upřesnit |
+| `LengthM` | Délka těla | Float | Species | stored | m | Bez ocasu, pokud zdroj říká jinak — poznamenat |
+| `MassKgMin` / `MassKgMax` | Hmotnost | Float | Species | stored | kg | Rozsah dospělce, případně podle pohlaví |
+| `HeightMMin` / `HeightMMax` | Výška (rozsah) | Float? | Species | stored | m | Volitelné, pokud druh silně kolísá |
+| `CarryCapacityKg` | Nosnost | Float? | Species | stored | kg | U jezdeckých / tažných; vztah k Síle **doplnit** |
+
+Mapování Resources: `HmotnostKg`, `VyskaKohoutkuM`, `DelkaTelaM`.
+
+### Instance (jedinec)
+
+| Id | DataType | Storage | Description |
+| --- | --- | --- | --- |
+| `HeightM` | Float | stored | aktuální výška; default z druhu ± genetika / věk |
+| `LengthM` | Float | stored | aktuální délka |
+| `MassKg` | Float | stored | aktuální hmotnost (mění se výživou, věkem) |
+| `SizeClass` | Enum | computed nebo stored | obvykle z druhu; výjimečný jedinec může přepsat |
+
+`SizeClass` by měl odpovídat největšímu relevantnímu rozměru jedince vůči horní mezi třídy. Automatický výpočet z `HeightM`/`LengthM` — **doplnit pravidlo**.
+
+## Čísla (uložená vs dopočet)
+
+| Parametr | Typ | Rozsah | Storage |
+| --- | --- | --- | --- |
+| Atribut hodnota | Integer | zvíře: doplnit; škála 1 = dítě, 21 = Herkules | stored |
+| Atribut bonus | Integer | tabulka v katalogu | computed |
+| Hlad, Žízeň, Spánek | Float | 0–100, vyšší = deficit | stored |
+| Hydration, Výživa, Energie | Float | 0–100 / strop MaxEnergie; vyšší = lepší | stored |
+| Digestion Remaining* | Float | kJ / jednotky / ml | stored |
+| `MaxEnergie` | Float | `50 + Vyziva * 0.5` | computed |
+| Životy / úroveň | Integer | **1–6** za úroveň; součet za úrovně | stored (přírůstek); max computed |
+| Mana | Float | tabulka později (u zvířat často 0) | stored |
+| Výška / délka | Float | m | stored |
+| Hmotnost | Float | kg | stored |
+
+Vzorce: [Fyziologie — datový model](#fyziologie--čas-hlad-žízeň-trávení) + katalog níže. Spánek stále bez `r, k`.
+
+## Enum vs katalog
+
+| | |
+| --- | --- |
+| Enum | `VulnerabilityCode` A–P, `SizeClass` A0–E, `HungerLevel`, `ThirstLevel`, `DigestionStatus` (štítek) |
+| Katalog | `AnatomyCatalog`, `InjuryCatalog`, `DiseaseCatalog` |
+| Číslo | atributy, fyziologie, životy, rozměry, hmotnost |
+
+## Referenční bestiář (Dračí doupě): kůň
+
+Laň (ani jiný jelenovitý) v tomto výpisu **nemá** bojovou reprezentaci. Jediný zvířecí vzor je **kůň**.
+Řádek z bestiáře je **podmnožina** našeho modelu: neřeší potřeby, emoce, vztahy, metabolismus ani strom částí. Ta data u koně doplníme později, neodhadem z tohoto řádku.
+
+| Pole DD | Hodnota | Kam v našem modelu |
+| --- | --- | --- |
+| Životaschopnost | 3 | úroveň / životní fond druhu — vztah k „1–6 životů za úroveň“ **není** uzavřený |
+| Útočné číslo | (0 + 4) = 4, kopyta | přirozená zbraň, zranitelnost **B** (ne zápas A) |
+| Obranné číslo | (−2 + 1) = 3 | bojová obrana; vzorec **doplnit** |
+| Odolnost | 10 | atribut `odolnost` (pásmo 10–12 → bonus 0) |
+| Velikost | C | `SizeClass.C` — do 3 m (větší než člověk, ≤ obr) |
+| Bojovnost | 3 | sklon k boji; vedle Personality.Aggression, není totéž |
+| Zranitelnost | zvíře | preset, ne výčet A–P. Zvíře typicky **nemá A** (zápas); kopyta padají pod **B** |
+| Pohyblivost | 18/zvěř | pohyb; kategorie „zvěř“ |
+| Vytrvalost | 14/zvěř | výdrž pohybu; není fyziologická Energie |
+| Inteligence | 1 | atribut / kotva: 1 = spodní okraj škály (malé dítě / zvířecí). Není `SpeciesIntelligence` enum |
+| Poklady | nic | kořist až přes Harvesting, ne „poklad“ |
+| Zkušenost | 30 | odměna za překonání; mimo simulaci organismu |
+| Ochočenost | 7 | číslo DD; náš `TamingDifficulty` je enum — převod **doplnit** |
+
+Z textu bestiáře (orientace, ne herní vzorec Willage): jezdecký, tažný i závodní kůň; pomalejší tahoun mívá vyšší životaschopnost; divoký kůň (mustang) se ochočuje hůř. Nosnost v DD: do 70 jednotek zátěže, deset takových nákladů ≈ 300 mn, strop téměř 1200 mn. Do našeho modelu nosnost vstoupí až se sémantikou Síly / Velikosti, ne jako opsaný přepočet.
+
+## Doplnit
+
+- Strop atributů u zvířat; další kotvy kromě Síly (kůň: Odolnost 10, Inteligence 1)
+- Laň / jelen: bojová reprezentace chybí (není druhý bestiářový řádek)
+- Převod Životaschopnost 3 → životy 1–6 za úroveň
+- Automatický výpočet `SizeClass` z výšky/délky; nosnost ↔ Síla
+- Pohyblivost, Vytrvalost, Bojovnost, Ochočenost 7 → `TamingDifficulty`
+- Preset zranitelnosti „zvíře“ rozepsat na A–P
+- Násobiče zranitelnosti nad 32
+- Termoregulace, dýchání, vylučování, bolest
+- Mana u živočichů (default 0, pokud druh není magický)
+
+---
+
+## Fyziologie — čas, hlad, žízeň, trávení
+
+Stav: **návrh polí**. Navazuje na [Biologie](#biologie) a katalog [katalog níže](#katalog-parametrů) → Fyziologie.
+Enumy: [Číselníky](#číselníky).
+
+## Rozhodnutí
+
+| Téma | Volba |
+| --- | --- |
+| Časová škála | **1 herní den = 24 reálných minut** → `TimeScale = 60` |
+| Trávení | **jednoduché** — jeden zásobník potravy, postupné vstřebávání |
+| Druhové parametry | **společný základ + druhové modifikátory** |
+| Simulace | podle uplynulého **herního času**, ne FPS; podporuje offline dopočet |
+
+Čtyři oddělené, propojené systémy (ne jedna proměnná):
+
+| Systém | Význam |
+| --- | --- |
+| **Hunger** | potřeba přijímat potravu |
+| **Thirst** | potřeba přijímat vodu |
+| **Digestion** | zpracování přijaté potravy → živiny / energie / voda |
+| **Metabolism** | spotřeba a přeměna energie a živin |
+
+Zvíře může být syté a podvyživené; mít energii a být dehydratované.
+
+## Vrstvy vlastnictví
+
+```
+AnimalInstance
+├── TimeState
+│   ├── LastSimulationTime
+│   └── SimulationVersion
+├── Physiology
+│   ├── HungerState
+│   ├── ThirstState
+│   ├── DigestionState
+│   ├── Energy
+│   └── Nutrition
+└── (ref) SpeciesDefinition
+    └── PhysiologyProfile   ← BaseDefaults × SpeciesModifiers
+```
+
+| Objekt | Owner | Obsah |
+| --- | --- | --- |
+| `WorldClock` | svět | `WorldTime`, `TimeScale` |
+| `AnimalTimeState` | Instance | poslední přepočet jedince |
+| `HungerState` / `ThirstState` / `DigestionState` | Instance | aktuální stav |
+| `Energy`, `Nutrition` | Instance | krátkodobá / dlouhodobá |
+| `PhysiologyBaseDefaults` | sdílená data | výchozí sazby (podle šablony / dietní třídy) |
+| `PhysiologyModifiers` | Species | násobiče a přepisy druhu |
+| `PhysiologyProfile` | Species (computed nebo materializovaný) | výsledné sazby pro simulaci |
+
+### Druhové parametry — společný základ + modifikátory
+
+1. **Base** — společné výchozí sazby (např. podle `DietType` / velikostní šablony).
+2. **Modifiers** na druhu — násobiče (`HungerRateMult`, `DigestionRateMult`, …) a volitelné absolutní přepisy.
+3. **Efektivní profil** = `base × modifier` (případně override), uložený nebo dopočítaný při načtení druhu.
+
+Později lze Base doplnit vzorci z hmotnosti; dnes hmotnost není jediný zdroj pravdy.
+
+## 1. Simulation Time
+
+| Id | DataType | Owner | Storage | Unit | Description |
+| --- | --- | --- | --- | --- | --- |
+| `WorldTime` | Integer (long) | World | stored | herní s | aktuální herní čas |
+| `TimeScale` | Float | World | stored | — | výchozí **60** (1 s reálná ≈ 1 herní minuta) |
+| `LastSimulationTime` | Integer (long) | Instance | stored | herní s | poslední přepočet jedince |
+| `SimulationDelta` | Integer (long) | — | computed | herní s | `WorldTime − LastSimulationTime` |
+| `SimulationVersion` | Integer | Instance | stored | — | verze výpočtového modelu |
+
+Přepočet na herní dny:
+
+\[
+\Delta t_{\mathrm{days}} = \frac{\mathrm{WorldTime} - \mathrm{LastSimulationTime}}{86400}
+\]
+
+| Reálný čas | Herní čas (při ×60) |
+| --- | --- |
+| 1 s | 1 min |
+| 1 min | 1 h |
+| 24 min | 1 den |
+| 1 h | 2,5 dne |
+
+Fyziologické sazby definovat **za herní den** (případně za herní hodinu u trávení). Offline: stejný Δt, analytický nebo dělený krok.
+
+## 2. Hunger
+
+Hlad = **míra nenaplněné potřeby potravy** (vyšší = horší). Příjem jídla nejdřív plní `DigestionState`, ne okamžitě Energy/Nutrition.
+
+### Instance — `HungerState`
+
+| Id | DataType | Range | Storage | Description |
+| --- | --- | --- | --- | --- |
+| `Value` | Float | 0–100 | stored | aktuální hlad |
+| `Appetite` | Float | 0–100 | stored | chuť přijímat potravu |
+| `Satiety` | Float | 0–100 | stored | pocit nasycení (souvisí s trávením; ≠ přesný opak `Value`) |
+| `LastMealTime` | Integer (long) | — | stored | herní s posledního příjmu |
+
+`HungerLevel` = **computed** enum z `Value` (viz Ciselniky).
+
+### Species — sazby (efektivní profil)
+
+| Id | DataType | Unit | Description |
+| --- | --- | --- | --- |
+| `BaseHungerRate` | Float | body / herní den | \(r_h\) |
+| `ActivityHungerRate` | Float | body / herní den | \(k_a\) při A = 1 |
+| `HungerRecoveryRate` | Float | body / herní den | pokles hladu při vstřebávání / sytosti |
+| `CriticalHungerThreshold` | Float | 0–100 | práh kritických důsledků |
+
+\[
+\frac{dH}{dt} = r_h + k_a \cdot A,\quad H \in [0,100]
+\]
+
+`A` = aktivita 0–1. Další vlivy (nemoc, teplota) později jako modifikátory.
+
+## 3. Thirst a Hydration
+
+Odděleně: **Thirst** = potřeba vody; **Hydration** = stav zavodnění.
+
+### Instance — `ThirstState`
+
+| Id | DataType | Range | Storage | Description |
+| --- | --- | --- | --- | --- |
+| `Value` | Float | 0–100 | stored | míra žízně |
+| `Hydration` | Float | 0–100 | stored | stav hydratace (vyšší = lepší) |
+| `LastDrinkTime` | Integer (long) | — | stored | herní s posledního napití |
+
+`ThirstLevel` = **computed** z `Value`.
+
+### Species — sazby
+
+| Id | DataType | Unit | Description |
+| --- | --- | --- | --- |
+| `BaseWaterLoss` | Float | ml / herní den | \(r_w\) |
+| `ActivityWaterLoss` | Float | ml / herní den | \(k_w\) při A = 1 |
+| `WaterRequirement` | Float | ml / herní den | referenční denní potřeba |
+| `HydrationRecoveryRate` | Float | body / herní den | regenerace při příjmu |
+| `CriticalThirstThreshold` | Float | 0–100 | práh kritických důsledků |
+
+\[
+W_{\mathrm{loss}} = (r_w + k_w \cdot A) \cdot \Delta t
+\]
+
+Napití / voda z potravy: ↑ `Hydration`, ↓ `Thirst`, zápis `LastDrinkTime`.  
+Teplotní ztráty = pozdější modifikátor.
+
+## 4. Digestion (jednoduchý zásobník)
+
+Bez žaludku / střev / orgánů. Jeden zásobník; další sousto se **přičte**.
+
+```
+FoodIntake → DigestionState (Remaining*) → Absorption
+                → Energy / Nutrition / Hydration
+```
+
+### Instance — `DigestionState`
+
+| Id | DataType | Unit | Storage | Description |
+| --- | --- | --- | --- | --- |
+| `RemainingEnergyKJ` | Float | kJ | stored | energie čekající na vstřebání |
+| `RemainingNutrients` | Float | jednotky | stored | zbývající živiny |
+| `RemainingWaterML` | Float | ml | stored | voda v potravě |
+| `DigestiveLoad` | Float | 0–100 | stored nebo computed | zatížení zásobníku vs kapacita |
+| `LastDigestionTime` | Integer (long) | herní s | stored | poslední krok trávení |
+
+`DigestionStatus` = **computed** (`Empty` / `Digesting` / `Full`).
+
+### Species — sazby
+
+| Id | DataType | Unit | Description |
+| --- | --- | --- | --- |
+| `DigestionRate` | Float | podíl / herní hodina | \(r_d\) |
+| `EnergyAbsorptionEfficiency` | Float | 0–1 | účinnost energie |
+| `NutrientAbsorptionEfficiency` | Float | 0–1 | účinnost živin |
+| `WaterAbsorptionEfficiency` | Float | 0–1 | účinnost vody z potravy |
+| `StomachCapacityKJ` | Float | kJ | herní limit zásobníku (ne anatomický objem) |
+
+Zpracování složky \(R\):
+
+\[
+D = \min\bigl(R,\; R \cdot r_d \cdot \Delta t_{\mathrm{hours}}\bigr),\quad
+\mathrm{Absorbed} = D \cdot \mathrm{Efficiency}
+\]
+
+Neabsorbovaný zbytek v 1. verzi = odpad (bez simulace výkalů).
+
+## 5. Energy, Nutrition, Metabolism
+
+| Veličina | Charakter | Orientace |
+| --- | --- | --- |
+| `Energy` | krátkodobá výkonnost | vyšší = lepší; strop `MaxEnergy` |
+| `Nutrition` | dlouhodobá výživa | vyšší = lepší |
+| Metabolism | spotřeba / regenerace / zásoby | sazby druhu + aktivita |
+
+| Id | Owner | Storage | Description |
+| --- | --- | --- | --- |
+| `Energy` | Instance | stored | 0…`MaxEnergy` |
+| `Nutrition` | Instance | stored | 0–100 |
+| `MaxEnergy` | Instance | computed | `50 + Nutrition * 0.5` (stávající vzorec) |
+| `Fatigue` (`Unava`) | Instance | computed | `MaxEnergy − Energy` |
+| `BaseEnergyDrain` | Species profile | — | \(r_e\) body / den |
+| `ActivityEnergyDrain` | Species profile | — | \(k_e\) |
+
+\[
+\frac{dE}{dt} = -r_e - k_e \cdot A
+\]
+
+Dlouhý hlad → klesá `Nutrition` → nižší `MaxEnergy` a horší regenerace (katalog).  
+**Příjem jídla neplní Energy/Nutrition okamžitě** — jen přes Digestion → Absorption.
+
+## 6. Propojení (tok)
+
+```
+Simulation Δt
+    → Hunger ↑, Thirst ↑ / Hydration ↓, Energy ↓ (metabolismus)
+Food / Water intake
+    → Digestion zásobník (+ voda i do Hydration dle efficiency)
+Digestion tick
+    → Energy, Nutrition, Hydration ↑; Hunger/Satiety/Appetite úprava
+Nutrition (dlouhodobě)
+    → MaxEnergy, regenerace
+```
+
+Needs (`NeedState`) odkazují na `Hunger.Value` / `Thirst.Value` — bez druhé kopie hodnoty ([Needs](#needs--datový-model)).
+
+## 7. Záměrně mimo 1. verzi
+
+Jednotlivé orgány, enzymy, separátní makroživiny, mikroflóra, výkaly/moč, elektrolyty, hormony hladu. Model počítá s pozdějším rozšířením zásobníku.
+
+## 8. Pořadí doplnění hodnot
+
+1. WorldClock + `AnimalTimeState`
+2. Hunger + Thirst sazby (base × modifiers) a prahy
+3. Digestion zásobník + absorption
+4. Energy / Nutrition / metabolismus
+5. Offline skok Δt
+
+## Doplnit
+
+- Konkrétní čísla BaseDefaults (šablony podle diet / velikosti)
+- Tabulka modifikátorů pro referenční druhy (kůň, jelen, vlk)
+- Mapování `NeedId` → `Hunger.Value` / `Thirst.Value`
+- Teplotní modifikátor ztrát vody
+- Důsledky prahů žízně na zdraví / chování
+- Spánek (stále kostra) — stejný časový zdroj
+
+---
+
+## Needs — datový model
+
+Stav: **kostra**. Katalog: [katalog níže](#katalog-parametrů) — Needs System.
+
+Jeden systém potřeb, **ne** jedna sada pro každý druh. Druh má `NeedProfile` (které potřeby jsou aktivní, `Importance`, `Sensitivity`).
+
+## Objekty
+
+| Objekt | Owner | Pole |
+| --- | --- | --- |
+| `NeedDefinition` | katalog | `Id`, `Category`, `Priority`, `DecayRate`, `CriticalThreshold`, `RecoveryRate`, `IsSpeciesSpecific` |
+| `NeedProfileEntry` | Species | `NeedId`, `Importance`, `Sensitivity`, `IsActive` |
+| `NeedState` | Instance | `NeedId`, `CurrentValue`, `Importance` (přepis), `Sensitivity` (přepis), `IsActive` |
+
+`CurrentValue` = **nenaplnění** 0 (uspokojeno) … 100 (kritické).
+
+Kategorie potřeb (štítek definice, ne enum kódu hry, dokud se neuzavře): Basic, Safety, Social, Psychological, Extended, SpeciesSpecific.
+
+## Enum vs katalog
+
+| | |
+| --- | --- |
+| Katalog | `NeedCatalog` — Hunger, Thirst, Sleep, Safety, Companionship, … nové potřeby bez změny enumu |
+| Číslo | `CurrentValue`, váhy, rychlosti |
+| Ne enum | seznam všech potřeb |
+
+Fyziologické hodnoty (Hlad, Žízeň, Energie, …) žijí v [Fyziologie — datový model](#fyziologie--čas-hlad-žízeň-trávení). `NeedState` na ně odkazuje, nekopíruje je podruhé. Návrh mapování: `Hunger` → `HungerState.Value`, `Thirst` → `ThirstState.Value` (Hydration není Need). Pravidlo pro Sleep / Nutrition **doplnit**.
+
+Hunting / Foraging / Play jsou aktivity v [Behavior](#behavior--datový-model), ne potřeby.
+
+## Doplnit
+
+- Pořadí priorit (přežití → bezpečí → …) vs váhy v profilu
+- Decay pro žízeň, spánek, termo
+- Které Needs jsou jen drive bez vlastní uložené veličiny
+
+---
+
+## Psychologie — datový model
+
+Stav: **kostra**. Katalog: [katalog níže](#katalog-parametrů) — Personality, Emotional System, Mood System.
+
+Vrstvy se nesmí slít: Personality (dlouhodobá) ≠ Emotion (událost) ≠ Mood (hodiny) ≠ Mental health (dny–týdny).
+
+## Objekty
+
+| Objekt | Owner | Obsah |
+| --- | --- | --- |
+| `PersonalityGenes` | Genetics | `Innate` skóre rysů 0–100 |
+| `PersonalityState` | Instance | `Acquired` + **computed** `Effective = clamp(Innate + Acquired)` |
+| `EmotionalState` | Instance | `Type` nebo `CatalogId`, `Intensity` 0–100, `Duration`, `Trigger`, `SourceEntityId?` |
+| `MoodState` | Instance | parametry (Happiness −100…100, Stress, …); blíží se k `M_target` |
+| `MoodFactorInstance` | Instance | `FactorId`, `Value` −100…100, `Weight`, `Sensitivity`, `Duration`, `Trend` |
+| `MentalHealthState` | Instance | slot (chronický stres, odolnost) — pole doplnit |
+
+`MoodType` je **computed** štítek z prahů, ne volba hráče a ne uložený enum jako zdroj pravdy.
+
+`M_target = Σ(F·W·S) / Σ(W·S)`. Dynamika: exponenciální přiblížení (katalog).
+
+## Enum vs katalog
+
+| | |
+| --- | --- |
+| Enum | `EmotionCategory` — 8 kategorií (Joy, Sadness, Fear, Anger, Surprise, Disgust, Affection, Calmness) |
+| Katalog | `EmotionCatalog` (Grief, Jealousy, Curiosity, …), `PersonalityTraitCatalog`, `MoodFactorCatalog` |
+| Computed enum | `MoodType` (Neutral, Happy, Excited, Calm, Tense, Stressed, Sad, Depressed, Apathetic) |
+
+Osobnostní skóre nejsou enum (Sociability 0–100 je číslo; název rysu je katalog).
+
+## Doplnit
+
+- Vzorec `Effective`
+- Které emoce má který druh (`—` = v abstrakci nepoužívat)
+- MoodFactor definice (8 kategorií) jako data, ne vlastnosti třídy natvrdo
+- Mapování `Stres` / `Stesti` z ZivaBytost → Mood / Mental health
+
+---
+
+## Social — datový model
+
+Stav: **kostra**. Katalog: [katalog níže](#katalog-parametrů) — Relationships, Hierarchy, Groups, Conflict System.
+
+Tři oddělené věci: vztah ke konkrétnímu jedinci ≠ postavení ve skupině ≠ členství.
+
+## Objekty
+
+| Objekt | Owner | Obsah |
+| --- | --- | --- |
+| `RelationshipState` | Instance (hrana A→B) | `SourceId`, `TargetId`, skóre, `RelationshipType` |
+| `Group` | svět (ne uvnitř jedince) | identita skupiny, typ |
+| `GroupMembership` | Instance | `GroupId`, role |
+| `HierarchyScores` | Instance × Group | Authority, Dominance, Prestige, Power, Experience, Wealth |
+| `Conflict` | svět | typ, příčina, fáze, účastníci, intenzita |
+
+Vztah je evidovaný oběma směry; hodnoty **nemusí** být symetrické (A→B ≠ B→A).
+
+Skóre vztahu (0–100, návrh): Affection, Friendship, Love, Trust, Respect, Fear, Loyalty, Attachment, Rivalry, Hostility.
+
+## Enum vs katalog
+
+| | |
+| --- | --- |
+| Enum (dočasný) | `RelationshipType`: Stranger, Acquaintance, Friend, CloseFriend, Mate, Family, Rival, Enemy — **míchá typ a valenci**, rozdělit ([TODODodo.md](TODODodo.md)) |
+| Enum | `ConflictPhase`, `ConflictResolution`, `ConflictCharacter` (Destructive / Constructive / Competitive / Survival) |
+| Katalog | `ConflictCauseCatalog`, `CommunicationSignalCatalog`, typ skupiny může začít jako enum `SocialStructure` a konkrétní skupina je instance |
+| Číslo | skóre vztahu, hierarchie, `Intensity` konfliktu |
+
+`Conflict` nevybírá vítěze. Jednání řeší [Behavior](#behavior--datový-model).
+
+Sociální potřeby (Companionship, …) jsou `NeedCatalog`, ne kopie Relationship.
+
+## Doplnit
+
+- Rozdělit `RelationshipType` na druh vazby vs. nepřátelství
+- Zda Friendship/Love jsou skóre, typ, nebo obojí
+- Hierarchie: které osy platí pro samotářský druh
+- Communication zatím bez signálového modelu
+
+---
+
+## Reprodukce — datový model
+
+Stav: **kostra**. Biologické stavy sem. Sociální párování je vztah `Mate` v [Social](#social--datový-model). Potřeba reprodukce je Need v [Needs](#needs--datový-model).
+
+Hospodářský [Chov](../Spolecne/Chov_PARAMETRY.md) (krmivo, ustájení, mléko, vlna) **sem nepatří** — jen odkaz. Sem patří páření, březost / inkubace, porod, rodičovství.
+
+## Objekty
+
+| Objekt | Owner | Obsah |
+| --- | --- | --- |
+| `ReproductionRules` | Species | `ReproductionType`, `ReproductionMode`, délka březosti / inkubace, počet mláďat (rozsah), věk dospělosti |
+| `ReproductionState` | Instance | `IsPregnant` nebo sezení, den cyklu, `PartnerId?`, péče o potomky (odkazy na `AnimalInstance.Id`) |
+
+## Enum vs katalog
+
+| | |
+| --- | --- |
+| Enum | `ReproductionType` (Sexual, Asexual), `ReproductionMode` (Oviparous, Viviparous, Ovoviviparous) |
+| Číslo | `BrezostDny`, `PocetMladat` min/max, `AgeDays` prahy fází |
+| Katalog | ne (druhové odchylky jsou čísla na `SpeciesDefinition`) |
+
+`LifeStage` potomka začíná `Embryo` / `Newborn` podle módu — prahy v [Identita](#identita-a-herní-skupiny).
+
+## Doplnit
+
+- Kdo může být `PartnerId` (pohlaví, druh, příbuznost)
+- Rodičovská péče jako Need vs. stav
+- Sezónnost říje
+- Mapování na `BrezostDny` / `PocetMladat` v `Zivocichove`
+
+---
+
+## Behavior — datový model
+
+Stav: **kostra**. Katalog: [katalog níže](#katalog-parametrů) — Behavior jako výstupní vrstva (DecisionMaking zatím ne).
+
+Behavior je **co jedinec dělá**. Není to Need, Emotion ani Relationship.
+Hunting uspokojuje Hunger; Play uspokojuje Stimulation.
+
+## Objekty
+
+| Objekt | Owner | Obsah |
+| --- | --- | --- |
+| `InstinctProfile` | Species | váhy položek `InstinctCatalog` (lov, úkryt, migrace, hnízdění, …) |
+| `BehaviorState` | Instance | aktuální aktivita (`BehaviorCatalog` id), cíl (`TargetId` / místo), zbývající čas |
+| `DecisionInput` | computed | Needs + Emotions + Mood + Relationships + Memory → výběr aktivity |
+
+Algoritmus rozhodování se **nepíše**. Rozhraní: vstupy výše, výstup = id aktivity + cíl.
+
+`Pozice` (`Vector3`, metry) patří instanci ve světě, ne druhu. Až bude napojení na Prostředí.
+
+## Enum vs katalog
+
+| | |
+| --- | --- |
+| Katalog | `BehaviorCatalog` (Eat, Drink, Hunt, Escape, Explore, Groom, …), `InstinctCatalog` |
+| Enum | ne pro seznam činností |
+
+Konfliktní jednání (ústup, souboj, …) jsou `ConflictResolution` v [Social](#social--datový-model); Behavior je provede.
+
+## Doplnit
+
+- Priorita, když se potřeby bijí (zvíře ≠ NPC žebříček)
+- Zjednodušená sada činností zvěře (t1180): potrava, voda, útěk, stádo, odpočinek, migrace
+- Co je cíl aktivity (entita, bod, skupina)
+
+---
+
+## Memory a Learning — datový model
+
+Stav: **kostra**. V katalogu je oblast označená jako zatím ne.
+
+Sem **nepatří** učení dovedností postavy (strop učitel − 5, fond bodů). To je meta-progression hráče / NPC v Resources.
+
+Sem patří paměť zvířete a rysy získané zkušeností.
+
+## Objekty
+
+| Objekt | Owner | Obsah |
+| --- | --- | --- |
+| `MemoryRecord` | Instance | co, kdy, `SourceEntityId?`, vazba na emoci / konflikt, síla vzpomínky |
+| `AcquiredTraitDelta` | Instance | změna osobnostního rysu (viz [Psychologie](#psychologie--datový-model) `Acquired`) |
+| `LearnedResponse` | Instance | podnět → preferovaná aktivita (katalog), vzniklá opakováním |
+
+`PersonalityGenes` zůstávají ve genetice. Paměť je jen instance.
+
+## Enum vs katalog
+
+| | |
+| --- | --- |
+| Katalog | typ vzpomínky lze přidat do `MemoryKindCatalog` (útok, potrava, spojenec) — zatím neuzavírat jako enum |
+| Číslo | síla / stáří vzpomínky |
+
+Řetězec z katalogu: plachost (Personality) → vzpomínka na vlka (Memory) → strach (Emotion) → útěk (Behavior).
+
+## Doplnit
+
+- Zapomínání (decay síly)
+- Zda mládě dědí `LearnedResponse` (ne — default jen genetika)
+- Kapacita paměti
+
+---
+
+## Číselníky
+
+Stav: **návrh k odsouhlasení**, ne hotové definice v kódu.
+Pravidlo: [Architektura](#architektura). České hodnoty v Resources se tímto souborem neruší — sloupec Mapování je převod.
+
+## Pevné enumy
+
+### AnimalSex
+
+| Hodnota | Význam |
+| --- | --- |
+| `Unknown` | nezjištěno |
+| `Male` | samec |
+| `Female` | samice |
+| `Hermaphrodite` | hermafrodit |
+| `Asexual` | bez pohlaví / nepohlavní jedinec |
+
+### LifeStage
+
+`Embryo`, `Newborn`, `Juvenile`, `Adolescent`, `Adult`, `Senior`, `Dead`.
+
+Prahy věku podle druhu doplnit. `Dead` je fáze záznamu, ne samostatný systém mrtvol.
+
+### ActivityPeriod
+
+| Enum | Resources `Aktivita` |
+| --- | --- |
+| `Diurnal` | `denni` |
+| `Nocturnal` | `nocni` |
+| `Crepuscular` | `soumrakova` |
+| `Cathemeral` | v Resources zatím není |
+
+### DietType
+
+| Enum | Resources `DruhStravy` |
+| --- | --- |
+| `Herbivore` | `bylozravec` |
+| `Carnivore` | `masozravec` |
+| `Omnivore` | `vsezravec` |
+| `Insectivore` | doplnit do Resources, pokud bude potřeba |
+| `Piscivore` | stejně |
+| `Frugivore` | stejně |
+| `Nectarivore` | stejně |
+
+### SocialStructure
+
+| Enum | Resources `StadniChovani` (přibližně) |
+| --- | --- |
+| `Solitary` | `samotar` |
+| `Pair` | pár — doplnit |
+| `Family` | rodina |
+| `Pack` | `smecka` |
+| `Herd` | `stadni` / stádo |
+| `Flock` | `hejno` |
+| `Colony` | kolonie |
+| `Swarm` | `roj` |
+
+`tlupa` z Resources nemá samostatnou hodnotu — dočasně `Family` nebo `Herd`; rozhodnutí v [TODODodo.md](TODODodo.md).
+
+### ReproductionType
+
+`Sexual`, `Asexual`.
+
+### ReproductionMode
+
+`Oviparous` (vejcorodí), `Viviparous` (živorodí), `Ovoviviparous`.
+
+### TamingDifficulty
+
+| Enum | Resources |
+| --- | --- |
+| `AlreadyTame` | `uz_ochocen` |
+| `Low` | `nizka` |
+| `Medium` | `stredni` |
+| `High` | `vysoka` |
+| `PracticallyImpossible` | `prakticky_nemozna` |
+
+### DangerLevel
+
+`VeryLow`, `Low`, `Medium`, `High` ↔ `velmi_nizka` … `vysoka`. Mezistupně sjednotit s Resources.
+
+### SpeciesIntelligence
+
+`Low`, `Medium`, `High` ↔ `nizsi`, `stredni`, `vysoka`.
+Není atribut jedince `inteligence`.
+
+### EmotionCategory
+
+Osm kategorií (enum): `Joy`, `Sadness`, `Fear`, `Anger`, `Surprise`, `Disgust`, `Affection`, `Calmness`.
+
+### MoodType
+
+Jen **dopočítaný** štítek: `Neutral`, `Happy`, `Excited`, `Calm`, `Tense`, `Stressed`, `Sad`, `Depressed`, `Apathetic`.
+Neukládá se jako volba.
+
+### RelationshipType
+
+Dočasný enum: `Stranger`, `Acquaintance`, `Friend`, `CloseFriend`, `Mate`, `Family`, `Rival`, `Enemy`.
+Míchá druh vazby a nepřátelství — rozdělit, viz [TODODodo.md](TODODodo.md).
+
+### ConflictPhase
+
+`Initiation`, `Escalation`, `Confrontation`, `Resolution`, `DeEscalation`, `Aftermath`, `Closed`.
+
+### ConflictResolution
+
+`Withdrawal`, `Negotiation`, `Compromise`, `Intimidation`, `Submission`, `Combat`, `Mediation`, `Reconciliation`, `Separation`, `Expulsion`.
+
+### ConflictCharacter
+
+`Destructive`, `Constructive`, `Competitive`, `Survival`.
+
+### VulnerabilityCode
+
+`A` … `P` (význam v katalogu, sekce Zranitelnost). `CPlus`, `DPlus`, `HPlus`, `PPlus` jako příznak na položce, ne další písmeno.
+
+### HungerLevel
+
+Dopočítaný štítek z `Hunger.Value` (výpočty běží na floatu):
+
+| Enum | Rozsah (návrh) |
+| --- | --- |
+| `Satiated` | 0–10 |
+| `SlightlyHungry` | 11–30 |
+| `Hungry` | 31–50 |
+| `VeryHungry` | 51–70 |
+| `Starving` | 71–90 |
+| `Critical` | 91–100 |
+
+### ThirstLevel
+
+Stejná pásma jako HungerLevel: `Hydrated`, `SlightlyThirsty`, `Thirsty`, `VeryThirsty`, `Dehydrated`, `Critical`.
+
+### DigestionStatus
+
+Dopočítané: `Empty`, `Digesting`, `Full` — z `DigestiveLoad` / kapacity zásobníku.
+
+### SizeClass (třída velikosti)
+
+Přepočet DD: **1 sáh = 1 m**, **1 coul = 1 cm**.
+
+| Enum | Popis | Horní mez třídy (přibližně) |
+| --- | --- | --- |
+| `A0` | drobní tvorové do velikosti obyčejné krysy | 25 cm (25 coulů) |
+| `A` | menší nebo stejně velký jako trpaslík | 1,5 m (1,5 sáhu) |
+| `B` | větší než trpaslík, menší nebo stejný jako člověk | 2 m |
+| `C` | větší než člověk, menší nebo stejný jako obr | 3 m |
+| `D` | větší než obr, menší než drak | 20 m |
+| `E` | stejný jako drak nebo větší | bez horní meze |
+
+`SizeClass` je **obecné označení**. Přesné rozměry (`HeightM`, `LengthM`, `MassKg`) jsou čísla v [Biologie](#biologie).  
+Referenční kůň z bestiáře: **C**.
+
+## Katalogy (ne enumy)
+
+Nové položky se přidávají v datech.
+
+| Katalog | Příklady | Poznámka |
+| --- | --- | --- |
+| `SpeciesCatalog` | `vlk_obecny`, `jelen_evropsky` | = `SpeciesDefinition`, ne enum druhů |
+| `AnimalGroupCatalog` | `prace`, `dravec`, `humanoid`, `lovna_zver`, `hrozba` | základní herní skupiny; **nahrazuje uloženou biologickou taxonomii** |
+| `RoleCatalog` | `npc`, `hospodarske`, `lovne`, `hrozba` | Resources; mapuje se na `AnimalGroupCatalog` |
+| `NeedCatalog` | Hunger, Thirst, Sleep, Safety, Companionship | |
+| `EmotionCatalog` | Grief, Jealousy, Curiosity, Frustration | mimo 8 kategorií enumu; kategorie může být `EmotionCategory` |
+| `PersonalityTraitCatalog` | Sociability, Aggression, Curiosity, Patience | hodnota 0–100 |
+| `BehaviorCatalog` | Eat, Drink, Hunt, Escape, Explore, Groom | |
+| `InstinctCatalog` | Hunting, Hiding, Migration, Nesting | |
+| `ConflictCauseCatalog` | ResourceScarcity, Fear, Dominance, Jealousy | |
+| `AnatomyCatalog` | Head, Torso, Heart, Limbs | strom, ne pevný seznam v kódu |
+| `DiseaseCatalog` | jednotlivé nemoci | prázdné, dokud nebude Health |
+| `InjuryCatalog` | Fracture, Wound, Burn, Bite | |
+| `CommunicationSignalCatalog` | WarningCall, MatingCall, ThreatDisplay | |
+| `EnvironmentPreferenceCatalog` | Forest, Grassland, Mountain, Wetland, Village | výskyt; biomy nejsou enum |
+| `MoodFactorCatalog` | Physiological, Occupational, Social, … | faktory nálady |
+| `MemoryKindCatalog` | Attack, Food, Ally | neuzavřeno |
+
+## Co zůstává číslo
+
+Hlad a další potřeby 0–100, atributy, životy, intenzita emoce, skóre vztahu, Happiness −100…100, násobič zranitelnosti.
+
+---
+
+Checklist otevřených bodů: [TODODodo.md](TODODodo.md).
+
+---
+
+# Katalog parametrů
 
 ## Cílová architektura
 
@@ -456,7 +1454,7 @@ Entertainment, Play, Recreation, Exploration, Adventure, Creativity, Work Fulfil
 ### Fyziologie
 
 Tělesný stav a metabolismus — **backing store** pro Basic Needs (Hlad, Žízeň, Energie, Spánek, Výživa…).  
-Formální pole: [DatovyModel/02-fyziologie.md](DatovyModel/02-fyziologie.md).  
+Formální pole: [Fyziologie — datový model](#fyziologie--čas-hlad-žízeň-trávení).  
 Sociální/psychologické potřeby → Needs + Social / Psychology. Emoce/nálada → Psychology.
 
 **Oddělené systémy:** Hunger · Thirst · Digestion · Metabolism (Energy + Nutrition).  
@@ -1358,3 +2356,4 @@ Dva jeleni stejného druhu ≠ stejný výnos. Instance mění výsledek: věk/v
 #### Univerzální použití Decomposition
 
 Stejná logika: rostliny (stonek → vlákna…), stromy (kmen → prkna…), nerosty (ruda → kovy…), nestvůry, výbava (zbroj → kov + kůže…).
+

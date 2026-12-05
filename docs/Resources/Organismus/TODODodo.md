@@ -1,7 +1,6 @@
-# TODODodo — datový model živočichů
+﻿# TODODodo — checklist datového modelu
 
-Co doplnit a dospecifikovat. Model: [DatovyModel/00-architektura.md](DatovyModel/00-architektura.md).
-Katalog parametrů: [sumData.md](sumData.md).
+Co doplnit a dospecifikovat. Model a katalog: [Organismus.md](Organismus.md).
 
 Stav oblastí: **1 odsouhlasení polí čeká** (identita je rozepsaná, ne potvrzená). **2–8 jsou kostra.**
 
@@ -41,13 +40,13 @@ Stav oblastí: **1 odsouhlasení polí čeká** (identita je rozepsaná, ne potv
 
 ### 2b. Fyziologie — čas, hlad, žízeň, trávení
 
-Detail: [DatovyModel/02-fyziologie.md](DatovyModel/02-fyziologie.md).
+Detail: [Organismus.md — Fyziologie](Organismus.md#fyziologie--čas-hlad-žízeň-trávení).
 
 - [x] Oddělit Hunger / Thirst / Digestion / Metabolism
 - [x] Časová škála: 1 herní den = 24 reálných minut (`TimeScale = 60`)
 - [x] Trávení: jednoduchý zásobník
 - [x] Druhové sazby: **společný základ + druhové modifikátory**
-- [ ] Odsouhlasit pole v `02-fyziologie.md` + enumy `HungerLevel` / `ThirstLevel` / `DigestionStatus`
+- [ ] Odsouhlasit pole ve Fyziologii + enumy `HungerLevel` / `ThirstLevel` / `DigestionStatus`
 - [ ] Čísla BaseDefaults (šablony diet / velikost)
 - [ ] Modifikátory pro kůň / jelen / vlk
 - [ ] Důsledky prahů žízně
@@ -100,4 +99,4 @@ Detail: [DatovyModel/02-fyziologie.md](DatovyModel/02-fyziologie.md).
 
 ## Mimo tento model
 
-Budovy, obchod, suroviny, rostliny, nářadí, recepty a inventář zůstávají v `sumData.md` a v Resources. Sem se nepřenášejí.
+Budovy, obchod, suroviny, rostliny, nářadí, recepty a inventář zůstávají v katalogu v [Organismus.md](Organismus.md) a v Resources. Sem do datového modelu živočichů se nepřenášejí.
