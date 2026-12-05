@@ -1,0 +1,32 @@
+{
+  "druh": "jelen_evropsky",
+  "polomerHledaniM": 30,
+  "polovicniVzdalenostM": 10,
+  "hystereze": 0.04,
+  "prahSpechu": 0.7,
+  "prahPrilezitosti": 0.12,
+  "prahZahozeni": 0.06,
+  "kratkaVecMaxS": 4,
+  "reakceOhrozeni": "utikat",
+  "vahaOhrozeni": 10,
+  "whitelist": ["lan"],
+  "blacklist": ["vlk_obecny", "dravec"],
+  "rychlostChuzeMS": 1.0,
+  "rychlostBehuMS": 7.0,
+  "rychlostPlizeniMS": 0.6,
+  "cinnosti": [
+    { "cinnost": "prochazet", "zaklad": 0.1, "vaha": 0, "kratka": true },
+    { "cinnost": "spat", "potreba": "unava", "zaklad": 0, "vaha": 0.4, "kratka": false }
+  ],
+  "zajmy": [
+    { "cinnost": "pit", "potreba": "zizen", "cil": "zdroj_vody", "hodnota": 2.8, "kratka": false },
+    { "cinnost": "jist", "potreba": "hlad", "cil": "zdroj_jidla", "hodnota": 2.2, "kratka": false }
+  ],
+  "provedeni": [
+    { "cinnost": "pit", "potreba": "zizen", "obnovaZaHodinu": 360, "davkaBodu": 6, "dosahM": 2.5, "hotovoKdyzPod": 3 },
+    { "cinnost": "jist", "potreba": "hlad", "obnovaZaHodinu": 120, "davkaBodu": 5, "dosahM": 2, "hotovoKdyzPod": 3 },
+    { "cinnost": "spat", "potreba": "unava", "obnovaZaHodinu": 12, "davkaBodu": 4, "hotovoKdyzPod": 8 },
+    { "cinnost": "prochazet", "polomerM": 20 },
+    { "cinnost": "utikat", "bezpecnaVzdalenostM": 40 }
+  ]
+}
