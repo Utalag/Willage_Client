@@ -5,23 +5,6 @@ using Willage.Sim.Prostor;
 
 namespace Willage.Sim.Rozhodovani;
 
-/// <summary>Výsledek přepočtu jedné entity.</summary>
-public readonly struct VysledekPrepocetu
-{
-    public bool ZmenaCinnostiNeboCile { get; init; }
-    public ZduvodZmeny? Zduvod { get; init; }
-}
-
-/// <summary>Kandidát záměru pro výběr a porovnání.</summary>
-public struct KandidatZameru
-{
-    public string Cinnost;
-    public EntitaId Cil;
-    public double Skore;
-    public bool Kratka;
-    public int Poradi;
-}
-
 /// <summary>Přepočet záměru podle profilu a okolí (bez přímého přístupu ke světu).</summary>
 public static class HodnoceniZameru
 {
@@ -32,11 +15,8 @@ public static class HodnoceniZameru
         EntitaId entita,
         ProfilDruhu profil,
         in PotrebyKomponenta potreby,
-        double x,
-        double z,
-        in SeznamyKomponenta? seznamyJedince,
+        List<Soused> okoli,
         ref ZamerKomponenta zamer,
-        List<EntitaId> sousedi,
         List<KandidatZameru> kandidati,
         RegistrEntit registry,
         double herniS,
@@ -46,7 +26,7 @@ public static class HodnoceniZameru
         EntitaId staryCil = zamer.Cil;
 
         kandidati.Clear();
-        SestavKandidaty(profil, potreby, x, z, seznamyJedince, sousedi, registry, kandidati);
+        SestaveniKandidatu.Sestav(profil, potreby, okoli, kandidati);
 
         bool cilNeplatny = zamer.Cil.JePlatne && !registry.Existuje(zamer.Cil);
         double soucasneSkore = cilNeplatny ? 0 : SkorePro(staraCinnost, staryCil, kandidati);
@@ -66,11 +46,11 @@ public static class HodnoceniZameru
             }
             else
             {
-                PouzijNejlepsiho(profil, ref zamer, kandidati, herniS, false);
+                PouzijNejlepsiho(ref zamer, kandidati, herniS);
                 zduvod = ZduvodZmeny.Hotovo;
             }
         }
-        else if (!zamer.JePrilezitost && soucasneSkore < profil.PrahSpechu)
+        else if (!zamer.JePrilezitost && soucasneSkore > 0 && soucasneSkore < profil.PrahSpechu)   // bez rozdělaného hlavního záměru není co odkládat
         {
             if (ZkusPrilezitost(profil, ref zamer, kandidati, herniS, staraCinnost, staryCil, soucasneSkore))
                 zduvod = ZduvodZmeny.Prilezitost;
@@ -81,16 +61,10 @@ public static class HodnoceniZameru
             var nej = Nejlepsi(kandidati);
             if (nej.Skore > soucasneSkore + profil.Hystereze)
             {
-                if (zamer.JePrilezitost && JeReakceOhrozeni(nej, profil))
-                {
-                    NastavZCinnosti(ref zamer, nej.Cinnost, nej.Cil, nej.Skore, herniS, false);
-                }
-                else
-                {
-                    if (soucasneSkore >= profil.PrahZahozeni && !string.IsNullOrEmpty(staraCinnost))
-                        UlozOdlozeny(ref zamer, staraCinnost, staryCil, soucasneSkore);
-                    NastavZCinnosti(ref zamer, nej.Cinnost ?? "", nej.Cil, nej.Skore, herniS, nej.Kratka);
-                }
+                // Příležitost se při změně priorit zahazuje (do odloženého patří jen rozdělaný hlavní záměr, který zůstává).
+                if (!zamer.JePrilezitost && soucasneSkore >= profil.PrahZahozeni && !string.IsNullOrEmpty(staraCinnost))
+                    UlozOdlozeny(ref zamer, staraCinnost, staryCil, soucasneSkore);
+                NastavZCinnosti(ref zamer, nej.Cinnost ?? "", nej.Cil, nej.Skore, herniS, false);
                 zduvod = cilNeplatny ? ZduvodZmeny.NeplatnyCil : ZduvodZmeny.Skore;
             }
         }
@@ -102,70 +76,6 @@ public static class HodnoceniZameru
         bool zmena = zamer.Cinnost != staraCinnost || zamer.Cil != staryCil;
         if (zmena && cilNeplatny) zduvod = ZduvodZmeny.NeplatnyCil;
         return new VysledekPrepocetu { ZmenaCinnostiNeboCile = zmena, Zduvod = zmena ? zduvod : null };
-    }
-
-    static void SestavKandidaty(ProfilDruhu profil, in PotrebyKomponenta potreby, double x, double z,
-        in SeznamyKomponenta? seznamy, List<EntitaId> sousedi, RegistrEntit registry, List<KandidatZameru> kandidati)
-    {
-        int poradi = 0;
-        var cinnosti = profil.Cinnosti;
-        for (int i = 0; i < cinnosti.Count; i++)
-        {
-            var pr = cinnosti[i];
-            double skore = pr.Zaklad;
-            if (pr.Potreba is { } pot) skore += pr.Vaha * Uzitek.SilaPotreby(potreby.Hodnota(pot));
-            if (skore > 0)
-                kandidati.Add(new KandidatZameru { Cinnost = pr.Cinnost, Cil = EntitaId.Zadna, Skore = skore, Kratka = pr.Kratka, Poradi = poradi++ });
-        }
-
-        var identity = registry.Sklad<IdentitaKomponenta>();
-        var polohy = registry.Sklad<PolohaKomponenta>();
-        var zajmy = profil.Zajmy;
-        for (int zi = 0; zi < zajmy.Count; zi++)
-        {
-            var pr = zajmy[zi];
-            double sila = Uzitek.SilaPotreby(potreby.Hodnota(pr.Potreba));
-            if (sila <= 0) { poradi++; continue; }
-            KandidatZameru nej = default;
-            bool ma = false;
-            for (int s = 0; s < sousedi.Count; s++)
-            {
-                var sid = sousedi[s];
-                if (!identity.Zkus(sid, out var ident)) continue;
-                var vztah = Seznamy.VztahK(profil, seznamy, sid, ident);
-                if (vztah is Vztah.Bezpeci or Vztah.Ohrozeni) continue;
-                if (!ShodaCile(pr.Cil, ident)) continue;
-                if (!polohy.Zkus(sid, out var pol)) continue;
-                double d = Vzdalenost(x, z, pol.X, pol.Z);
-                double sk = sila * pr.Hodnota * Uzitek.FaktorVzdalenosti(d, profil.PolovicniVzdalenostM);
-                if (sk <= 0) continue;
-                var k = new KandidatZameru { Cinnost = pr.Cinnost, Cil = sid, Skore = sk, Kratka = pr.Kratka, Poradi = poradi };
-                if (!ma || JeLepsi(k, nej)) { nej = k; ma = true; }
-            }
-            poradi++;
-            if (ma) kandidati.Add(nej);
-        }
-
-        EntitaId nejblizsiHrozba = EntitaId.Zadna;
-        double nejblizsiD = double.MaxValue;
-        for (int s = 0; s < sousedi.Count; s++)
-        {
-            var sid = sousedi[s];
-            if (!identity.Zkus(sid, out var ident)) continue;
-            if (Seznamy.VztahK(profil, seznamy, sid, ident) != Vztah.Ohrozeni) continue;
-            if (!polohy.Zkus(sid, out var pol)) continue;
-            double d = Vzdalenost(x, z, pol.X, pol.Z);
-            if (d < nejblizsiD) { nejblizsiD = d; nejblizsiHrozba = sid; }
-        }
-        if (nejblizsiHrozba.JePlatne)
-        {
-            double sk = profil.VahaOhrozeni * Uzitek.FaktorVzdalenosti(nejblizsiD, profil.PolovicniVzdalenostM);
-            if (sk > 0)
-                kandidati.Add(new KandidatZameru
-                {
-                    Cinnost = profil.ReakceOhrozeni, Cil = nejblizsiHrozba, Skore = sk, Kratka = false, Poradi = poradi
-                });
-        }
     }
 
     static bool ZkusPrilezitost(ProfilDruhu profil, ref ZamerKomponenta zamer, List<KandidatZameru> kandidati, double herniS,
@@ -195,7 +105,7 @@ public static class HodnoceniZameru
         return sk >= profil.PrahZahozeni;
     }
 
-    static void PouzijNejlepsiho(ProfilDruhu profil, ref ZamerKomponenta zamer, List<KandidatZameru> kandidati, double herniS, bool kratka)
+    static void PouzijNejlepsiho(ref ZamerKomponenta zamer, List<KandidatZameru> kandidati, double herniS)
     {
         var nej = Nejlepsi(kandidati);
         if (nej.Skore <= 0)
@@ -206,7 +116,7 @@ public static class HodnoceniZameru
             zamer.JePrilezitost = false;
             return;
         }
-        NastavZCinnosti(ref zamer, nej.Cinnost ?? "", nej.Cil, nej.Skore, herniS, kratka || nej.Kratka);
+        NastavZCinnosti(ref zamer, nej.Cinnost ?? "", nej.Cil, nej.Skore, herniS, false);
     }
 
     static KandidatZameru Nejlepsi(List<KandidatZameru> kandidati)
@@ -222,7 +132,7 @@ public static class HodnoceniZameru
         return nej;
     }
 
-    static bool JeLepsi(KandidatZameru a, KandidatZameru b)
+    internal static bool JeLepsi(KandidatZameru a, KandidatZameru b)
     {
         if (a.Skore > b.Skore) return true;
         if (a.Skore < b.Skore) return false;
@@ -241,12 +151,6 @@ public static class HodnoceniZameru
         }
         return 0;
     }
-
-    static bool ShodaCile(string cil, IdentitaKomponenta identita) =>
-        Text.Equals(cil, identita.Druh) || Text.Equals(cil, identita.Role);
-
-    static bool JeReakceOhrozeni(KandidatZameru k, ProfilDruhu profil) =>
-        Text.Equals(k.Cinnost, profil.ReakceOhrozeni);
 
     static void NastavZCinnosti(ref ZamerKomponenta zamer, string cinnost, EntitaId cil, double skore, double herniS, bool prilezitost)
     {
@@ -269,12 +173,5 @@ public static class HodnoceniZameru
         zamer.OdlozenaCinnost = "";
         zamer.OdlozenyCil = EntitaId.Zadna;
         zamer.OdlozeneSkore = 0;
-    }
-
-    static double Vzdalenost(double x, double z, double px, double pz)
-    {
-        double dx = x - px;
-        double dz = z - pz;
-        return Math.Sqrt(dx * dx + dz * dz);
     }
 }

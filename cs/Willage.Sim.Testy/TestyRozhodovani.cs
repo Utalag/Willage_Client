@@ -29,6 +29,7 @@ public static class TestyRozhodovani
         ZmenaPriorit();
         UdalostiTest();
         Stridani();
+        NaleharaJednouZaTik();
         HracovaPostava();
         Determinismus();
         BezZbytecnePrace();
@@ -88,8 +89,8 @@ public static class TestyRozhodovani
         T.Je(Seznamy.VztahK(profil, vyjimka, vlk, IdentitaKomponenta.Vytvor("test_dravec")) == Vztah.Bezpeci, "výjimka jedince");
     }
 
-    static SvetSimulace SvetScena() {
-        var s = new SvetSimulace(new KonfiguraceHodin(), profily: Katalog);
+    static SvetSimulace SvetScena(KatalogProfilu? katalog = null) {
+        var s = new SvetSimulace(new KonfiguraceHodin(), profily: katalog ?? Katalog);
         s.Pridej(new ProstorSystem());
         s.Pridej(new RozhodovaniSystem(new NastaveniRozhodovani { PeriodaTiku = 10, MaxPrepoctuNaTik = 0 }));
         return s;
@@ -261,26 +262,74 @@ public static class TestyRozhodovani
         sCas.Tik();
         T.Je(!sCas.Entity.Vezmi<ZamerKomponenta>(bc).JePrilezitost, "vypršelý čas krátké věci");
 
-        var sH = SvetScena();
-        var drav = Pridat(sH, "test_dravec", 4, 0);
-        Pridat(sH, "test_rostlina", 6, 0);
-        var bh = Pridat(sH, "test_bydlozere", 0, 0, new PotrebyKomponenta { Hlad = 25 });
-        sH.Tik();
-        ref var zh = ref sH.Entity.Vezmi<ZamerKomponenta>(bh);
-        zh.Cinnost = "jest";
-        zh.Skore = 0.2;
-        zh.Naleha = true;
-        sH.Tik();
-        ref var zh2 = ref sH.Entity.Vezmi<ZamerKomponenta>(bh);
-        if (zh2.JePrilezitost)
-        {
-            sH.Tik();
-            zh2 = ref sH.Entity.Vezmi<ZamerKomponenta>(bh);
-            T.Je(zh2.Cinnost == "utikat" && zh2.OdlozenaCinnost == "jest", "hrozba při příležitosti");
-        }
-        else T.Je(true, "hrozba scénář");
+        PrilezitostSemantika();
+    }
 
-        _ = drav;
+    /// <summary>Hrozba i lepší cíl během příležitosti zahodí příležitost, ale rozdělaný hlavní záměr zůstane; krátká věc bez hlavního záměru není příležitost.</summary>
+    static void PrilezitostSemantika()
+    {
+        // Společný začátek: hlavní „jest“ (rostlina 8 m), nespěchá, vzniká příležitost „odpocinek“.
+        // Jeden tik = 6 herních sekund, proto je krátká věc v tomto katalogu dlouhá (jinak by příležitost vypršela dřív, než ji test zkontroluje).
+        var dlouhy = KatalogProfilu.ZProfilu(new[]
+        {
+            Profil("test_bydlozere") with { KratkaVecMaxS = 600 }, Profil("test_rostlina"), Profil("test_zdroj_vody"), Profil("test_dravec"),
+        });
+        SvetSimulace Zacatek(out EntitaId b)
+        {
+            var s = SvetScena(dlouhy);
+            var rostl = Pridat(s, "test_rostlina", 8, 0);
+            b = Pridat(s, "test_bydlozere", 0, 0, new PotrebyKomponenta { Hlad = 35, Unava = 55 });
+            ref var z = ref s.Entity.Vezmi<ZamerKomponenta>(b);
+            z.Cinnost = "jest";
+            z.Cil = rostl;
+            z.Naleha = true;
+            s.Tik();
+            ref var z2 = ref s.Entity.Vezmi<ZamerKomponenta>(b);
+            T.Je(z2.JePrilezitost && z2.Cinnost == "odpocinek" && z2.OdlozenaCinnost == "jest", "základ: příležitost s odloženým hlavním");
+            return s;
+        }
+
+        var sH = Zacatek(out var bh);
+        Pridat(sH, "test_dravec", 4, 0);
+        sH.Entity.Vezmi<ZamerKomponenta>(bh).Naleha = true;
+        sH.Tik();
+        var zh = sH.Entity.Vezmi<ZamerKomponenta>(bh);
+        T.Je(zh.Cinnost == "utikat" && !zh.JePrilezitost, "hrozba přebije příležitost");
+        T.Je(zh.OdlozenaCinnost == "jest", "po hrozbě zůstává odložený hlavní, ne příležitost");
+
+        var sC = Zacatek(out var bc);
+        Pridat(sC, "test_zdroj_vody", 2, 0);
+        sC.Entity.Vezmi<PotrebyKomponenta>(bc) = new PotrebyKomponenta { Hlad = 35, Unava = 55, Zizen = 100 };
+        sC.Entity.Vezmi<ZamerKomponenta>(bc).Naleha = true;
+        sC.Tik();
+        var zc = sC.Entity.Vezmi<ZamerKomponenta>(bc);
+        T.Je(zc.Cinnost == "pit" && !zc.JePrilezitost, "lepší cíl přebije příležitost");
+        T.Je(zc.OdlozenaCinnost == "jest", "příležitost se neukládá, hlavní zůstává odložený");
+
+        var sN = SvetScena(dlouhy);
+        var bn = Pridat(sN, "test_bydlozere", 0, 0, new PotrebyKomponenta { Unava = 100 });
+        sN.Entity.Vezmi<ZamerKomponenta>(bn).Naleha = true;
+        sN.Tik();
+        var zn = sN.Entity.Vezmi<ZamerKomponenta>(bn);
+        T.Je(zn.Cinnost == "odpocinek" && !zn.JePrilezitost && string.IsNullOrEmpty(zn.OdlozenaCinnost), "krátká věc bez hlavního záměru je běžná volba, ne příležitost");
+    }
+
+    static void NaleharaJednouZaTik()
+    {
+        T.Sekce("střídání: naléhavý přepočet se v témže tiku neopakuje v kruhu");
+        var s = new SvetSimulace(new KonfiguraceHodin(), profily: Katalog);
+        s.Pridej(new ProstorSystem());
+        var sys = new RozhodovaniSystem(new NastaveniRozhodovani { PeriodaTiku = 1 });
+        s.Pridej(sys);
+        var b = Pridat(s, "test_bydlozere", 0, 0, new PotrebyKomponenta());
+        s.Entity.Vezmi<ZamerKomponenta>(b).Naleha = true;
+        s.Tik();
+        T.Je(sys.PrepoctuVPoslednimTiku == 1, $"jediná entita s Naleha: jeden přepočet (bylo {sys.PrepoctuVPoslednimTiku})");
+        var d = Pridat(s, "test_dravec", 50, 50);
+        s.Entity.Vezmi<ZamerKomponenta>(b).Naleha = true;
+        s.Tik();
+        T.Je(sys.PrepoctuVPoslednimTiku == 2, $"dvě entity, perioda 1: každá právě jednou (bylo {sys.PrepoctuVPoslednimTiku})");
+        _ = d;
     }
 
     static void ZmenaPriorit()
@@ -372,12 +421,15 @@ public static class TestyRozhodovani
 
         var s3 = new SvetSimulace(new KonfiguraceHodin(), profily: Katalog);
         s3.Pridej(new ProstorSystem());
-        s3.Pridej(new RozhodovaniSystem(new NastaveniRozhodovani { PeriodaTiku = 5, MaxPrepoctuNaTik = 0 }));
+        var sys3 = new RozhodovaniSystem(new NastaveniRozhodovani { PeriodaTiku = 5, MaxPrepoctuNaTik = 0 });
+        s3.Pridej(sys3);
         var e = Pridat(s3, "test_bydlozere", 0, 0);
+        for (int i = 0; i < 4; i++) Pridat(s3, "test_bydlozere", 20 + i, 0);
         s3.Tik();
         s3.Entity.Zrus(e);
+        long predZrusenim = sys3.PrepoctuCelkem;
         for (int i = 0; i < 5; i++) s3.Tik();
-        T.Je(true, "kurzor po zrušení entity");
+        T.Je(sys3.PrepoctuCelkem - predZrusenim == 5, $"kurzor po zrušení entity: 4 zbylé entity, ceil(4/5) = 1 přepočet na tik, 5 tiků = 5 přepočtů (bylo {sys3.PrepoctuCelkem - predZrusenim})");
     }
 
     static void HracovaPostava()
@@ -421,21 +473,23 @@ public static class TestyRozhodovani
     {
         T.Sekce("bez zbytečné práce");
         var s = new SvetSimulace(new KonfiguraceHodin(), profily: KatalogProfilu.Prazdny);
-        s.Pridej(new RozhodovaniSystem());
+        var sysP = new RozhodovaniSystem();
+        s.Pridej(sysP);
         var id = s.Entity.Zaloz();
         s.Entity.Pridej(id, IdentitaKomponenta.Vytvor("test_bydlozere"));
-        s.Entity.Pridej(id, new ZamerKomponenta());
+        s.Entity.Pridej(id, new PolohaKomponenta(0, 0));
+        s.Entity.Pridej(id, new ZamerKomponenta { Naleha = true });
         s.Tik();
-        T.Je(true, "bez profilu přeskočeno");
         s.Tik();
-        T.Je(true, "prázdný katalog tik");
+        T.Je(sysP.PrepoctuCelkem == 0 && s.Entity.Vezmi<ZamerKomponenta>(id).Naleha, "prázdný katalog / druh bez profilu: entita přeskočena, nic se nepřepočte");
 
         var s2 = SvetScena();
+        var sys2 = (RozhodovaniSystem)s2.Systemy[1];
         var bezPolohy = s2.Entity.Zaloz();
         s2.Entity.Pridej(bezPolohy, IdentitaKomponenta.Vytvor("test_bydlozere"));
-        s2.Entity.Pridej(bezPolohy, new ZamerKomponenta());
+        s2.Entity.Pridej(bezPolohy, new ZamerKomponenta { Naleha = true });
         s2.Tik();
-        T.Je(true, "bez polohy přeskočeno");
+        T.Je(sys2.PrepoctuCelkem == 0, "entita bez polohy: přeskočena");
     }
 
     static void Zavislosti()

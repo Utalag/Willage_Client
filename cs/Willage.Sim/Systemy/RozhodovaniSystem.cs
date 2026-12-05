@@ -12,6 +12,7 @@ public sealed class RozhodovaniSystem : ISystem
 {
     readonly NastaveniRozhodovani _nastaveni;
     readonly List<EntitaId> _sousedi = new(32);
+    readonly List<Soused> _okoli = new(32);
     readonly List<KandidatZameru> _kandidati = new(32);
     int _kurzor;
     long _prepoctuCelkem;
@@ -73,7 +74,7 @@ public sealed class RozhodovaniSystem : ISystem
             zkuseno++;
             if (preskoc(id, identity, polohy, svet.Profily)) continue;
             ref var z = ref zamerSklad.Vezmi(id);
-            if (z.Naleha || z.Hotovo) continue;
+            if (z.Naleha || z.Hotovo || z.PosledniPrepocetTik == tick.Poradi) continue;   // naléhavé už přepočtené v tomto tiku se nepočítají podruhé
             if (PrepocitejEntitu(svet, tick, id, ref z, polohy, identity, seznamySklad, potrebySklad))
             {
                 _prepoctuVPoslednimTiku++;
@@ -94,17 +95,32 @@ public sealed class RozhodovaniSystem : ISystem
 
         var potreby = potrebySklad.Zkus(id, out var p) ? p : default;
         SeznamyKomponenta? seznamy = seznamySklad.Zkus(id, out var s) ? s : null;
+        SestavOkoli(identity, polohy, profil, seznamy, id, poloha.X, poloha.Z);
 
         string staraCinnost = zamer.Cinnost;
         EntitaId staryCil = zamer.Cil;
 
-        var vysledek = HodnoceniZameru.Prepocitej(id, profil, in potreby, poloha.X, poloha.Z, seznamy, ref zamer,
-            _sousedi, _kandidati, svet.Entity, tick.HerniSekundy, tick.Poradi);
+        var vysledek = HodnoceniZameru.Prepocitej(id, profil, in potreby, _okoli, ref zamer,
+            _kandidati, svet.Entity, tick.HerniSekundy, tick.Poradi);
 
         _prepoctuCelkem++;
         if (vysledek.ZmenaCinnostiNeboCile && vysledek.Zduvod is { } zduvod)
             svet.Udalosti.Vydej(new UdalostZamerZmenen(tick, id, staraCinnost, zamer.Cinnost, zamer.Cil, zduvod));
         return true;
+    }
+
+    /// <summary>Z nalezených sousedů udělá <see cref="Soused"/> (vztah a vzdálenost se počítají jednou na souseda).</summary>
+    void SestavOkoli(SkladKomponent<IdentitaKomponenta> identity, SkladKomponent<PolohaKomponenta> polohy, ProfilDruhu profil,
+        SeznamyKomponenta? seznamy, EntitaId self, double x, double z)
+    {
+        _okoli.Clear();
+        for (int i = 0; i < _sousedi.Count; i++)
+        {
+            var sid = _sousedi[i];
+            if (!identity.Zkus(sid, out var ident) || !polohy.Zkus(sid, out var pol)) continue;
+            double dx = x - pol.X, dz = z - pol.Z;
+            _okoli.Add(new Soused(sid, Seznamy.VztahK(profil, seznamy, sid, ident), ident.Druh, ident.Role, Math.Sqrt(dx * dx + dz * dz)));
+        }
     }
 
     static bool preskoc(EntitaId id, SkladKomponent<IdentitaKomponenta> identity, SkladKomponent<PolohaKomponenta> polohy,
