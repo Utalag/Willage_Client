@@ -56,7 +56,7 @@ public static class ZalozeniEntity   // rozšíření: EntitaId ZalozRucne(this 
 **`Willage.Sim.Entity.Komponenty`** (`cs/Willage.Sim/Entity/Komponenty/`)
 
 ```csharp
-public readonly record struct IdentitaKomponenta(string Druh, string Role, string Jmeno, bool JeHracovaPostava)
+public readonly record struct IdentitaKomponenta(string Druh, string Role, string Jmeno, bool JeHracovaPostava) : IKomponenta
 { public static IdentitaKomponenta Vytvor(string druh, string role = "", string jmeno = "", bool jeHracovaPostava = false); }  // prázdný druh → ArgumentException
 
 public enum DruhPotreby { Hlad, Zizen, Unava, Stres }
@@ -80,7 +80,7 @@ Význam stupnice potřeb (**vyšší = naléhavější**, 0 = bez potřeby) odpo
 
 ```csharp
 public abstract record Udalost(Tick Kdy, EntitaId? Zdroj, EntitaId? Cil);
-public sealed record UdalostPotrebaUspokojena(Tick Kdy, EntitaId Cil, DruhPotreby Druh, float Mnozstvi) : Udalost(Kdy, null, Cil);
+public sealed record UdalostPotrebaUspokojena(Tick Kdy, EntitaId Prijemce, DruhPotreby Druh, float Mnozstvi) : Udalost(Kdy, null, Prijemce);   // Prijemce = Cil základu
 
 public sealed class SberniceUdalosti
 {
@@ -96,7 +96,7 @@ public sealed class SberniceUdalosti
 
 `SvetSimulace`: nové vlastnosti `Entity` (`RegistrEntit`) a `Udalosti` (`SberniceUdalosti`), `Tik()` volá `Udalosti.Posun()` jako první krok.
 
-Odchylky od náčrtu v plánu: `ISkladKomponent<T>` je rovnou třída `SkladKomponent<T>` (jediné provedení, rozhraní nepotřebuje nikdo jiný); `ZaAktualniTik()` je `ProTentoTik` (události předchozího tiku, aby výsledek nezávisel na pořadí systémů). Komponenty používají `struct`, jen `Identita` a `Povaha` nesou odkaz (řetězec, slovník).
+Odchylky od náčrtu v plánu: pozicový parametr události se jmenuje `Prijemce`, ne `Cil` (C# nedovolí přepsat zděděnou vlastnost `Cil` typu `EntitaId?` parametrem `EntitaId`);  `ISkladKomponent<T>` je rovnou třída `SkladKomponent<T>` (jediné provedení, rozhraní nepotřebuje nikdo jiný); `ZaAktualniTik()` je `ProTentoTik` (události předchozího tiku, aby výsledek nezávisel na pořadí systémů). Komponenty používají `struct`, jen `Identita` a `Povaha` nesou odkaz (řetězec, slovník).
 
 ## Hypotézy / měření
 
@@ -123,4 +123,21 @@ Odchylky od náčrtu v plánu: `ISkladKomponent<T>` je rovnou třída `SkladKomp
 
 ## Výsledky
 
-*(Doplní se po implementaci a měření.)*
+**Postaveno:** vše z Cíle 1–7. Kód: `cs/Willage.Sim/Entity` (`EntitaId`, `IKomponenta`, `SkladKomponent<T>`, `RegistrEntit`, `ZalozeniEntity`, `Komponenty/`: `IdentitaKomponenta`, `PotrebyKomponenta`, `DruhPotreby`, `PovahaKomponenta`), `Udalosti/` (`Udalost`, `UdalostPotrebaUspokojena`, `SberniceUdalosti`), `Systemy/` (`RustPotreb`, `PotrebySystem`), `SvetSimulace` rozšířený o `Entity` a `Udalosti`. Testy: `TestyEntity.cs`, `TestyUdalosti.cs`, `TestyVykon.cs`. Žádná NuGet závislost, žádná reference na `Willage.Gen`.
+
+| Měření | Výsledek |
+|---|---|
+| `dotnet build -c Release` | 0 varování, 0 chyb |
+| `dotnet run -c Release --project cs/Willage.Sim.Testy` | **OK 191, chyb 0** (91 z kroku sim-hodiny + 100 nových), ~0,5 s |
+| záměrná chyba v kódu (nepřepsaný index při swap-remove ve skladu; nevyprázdněná fronta sběrnice) | testy selžou / spadnou, tedy chytají skutečné chyby; zdroj vrácen |
+| `PotrebySystem`, N = 100 | průměr **0,0031 ms** na tik, p95 0,0037, max 0,018 |
+| N = 200 | průměr **0,0058 ms**, p95 0,0064, max 0,030 |
+| N = 1 000 | průměr **0,028 ms**, p95 0,031, max 3,6 ms (ojedinělý výkyv, 0 % tiků nad 4 ms) |
+| N = 5 000 | průměr **0,050 ms**, p95 0,052, max 3,4 ms, 0 % nad 4 ms |
+| 10 000 entit × 3 komponenty | založení 5,0 ms, 1 000 000 čtení `Vezmi` 20 ms, zrušení všech 1,6 ms |
+
+(Box, 8 jader, Release; každý tik navíc vydá a zpracuje jednu událost.) Strop 2–4 ms z PROP simulace vesnice se týká celé scény s všímavostí; model entit z něj bere zlomek procenta i při 5 000 entitách.
+
+**Kde to běželo:** na boxu (.NET SDK 9.0.318, cíl net9.0). Spuštění přes cursor-agent na PC Utalag (machineId 99a58902) se nepodařilo: `cursor-agent` tam **není přihlášený** (`--list-models`: *Authentication required*; přihlášení musí udělat Jan) a vytvoření samostatného worktree `C:\dev\Willage_Client_sim` nebylo na jeho počítači schváleno. Na PC proběhl jen `git fetch` větve `sim-entity`; pracovní strom Jana se nezměnil. Testy na PC proto neběžely.
+
+**Negativní / nečekané:** kolize názvu `Cil` u události (opraveno přejmenováním na `Prijemce`); testy prošly napoprvé, proto jsem ověřil záměrnou chybou, že jsou citlivé.
