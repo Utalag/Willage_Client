@@ -13,8 +13,8 @@ public sealed class FunkcniTeren : ITerenniPovrch
 
     public BodPovrchu Bod(double x, double z)
     {
-        if (!double.IsFinite(x) || !double.IsFinite(z))
-            throw new ArgumentOutOfRangeException();
+        if (!double.IsFinite(x)) throw new ArgumentOutOfRangeException(nameof(x), x, "souřadnice musí být konečné číslo");
+        if (!double.IsFinite(z)) throw new ArgumentOutOfRangeException(nameof(z), z, "souřadnice musí být konečné číslo");
         return _funkce(x, z);
     }
 }

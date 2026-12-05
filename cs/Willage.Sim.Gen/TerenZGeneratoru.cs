@@ -11,6 +11,9 @@ namespace Willage.Sim.Gen;
 /// </summary>
 public sealed class TerenZGeneratoru : ITerenniPovrch
 {
+    /// <summary>Největší povolená souřadnice v metrech; dál by převod na Q16 (long, 2⁻¹⁶ m) přetekl. Planeta má desítky kilometrů.</summary>
+    public const double MaxSouradniceM = 1e12;
+
     readonly IDotazySveta _dotazy;
 
     public TerenZGeneratoru(IDotazySveta dotazy)
@@ -21,8 +24,8 @@ public sealed class TerenZGeneratoru : ITerenniPovrch
 
     public BodPovrchu Bod(double x, double z)
     {
-        if (!double.IsFinite(x) || !double.IsFinite(z))
-            throw new ArgumentOutOfRangeException();
+        if (!(Math.Abs(x) <= MaxSouradniceM)) throw new ArgumentOutOfRangeException(nameof(x), x, "souřadnice musí být konečná a v rozsahu ±" + MaxSouradniceM + " m");
+        if (!(Math.Abs(z) <= MaxSouradniceM)) throw new ArgumentOutOfRangeException(nameof(z), z, "souřadnice musí být konečná a v rozsahu ±" + MaxSouradniceM + " m");
         var dto = _dotazy.Bod(SouradniceQ16.ZMetru(x, z));
         return new BodPovrchu(dto.PovrchM, dto.MaterialPovrchu, dto.More);
     }

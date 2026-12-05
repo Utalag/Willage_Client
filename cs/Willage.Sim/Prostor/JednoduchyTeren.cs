@@ -16,13 +16,13 @@ public sealed class JednoduchyTeren : ITerenniPovrch
 
     public BodPovrchu Bod(double x, double z)
     {
-        OvěřSouřadnice(x, z);
+        OverSouradnice(x, z);
         return new BodPovrchu(_vyskaM, _material, _jeMore);
     }
 
-    static void OvěřSouřadnice(double x, double z)
+    static void OverSouradnice(double x, double z)
     {
-        if (!double.IsFinite(x) || !double.IsFinite(z))
-            throw new ArgumentOutOfRangeException();
+        if (!double.IsFinite(x)) throw new ArgumentOutOfRangeException(nameof(x), x, "souřadnice musí být konečné číslo");
+        if (!double.IsFinite(z)) throw new ArgumentOutOfRangeException(nameof(z), z, "souřadnice musí být konečné číslo");
     }
 }
