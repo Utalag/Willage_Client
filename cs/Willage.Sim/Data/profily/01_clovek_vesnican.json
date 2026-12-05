@@ -1,0 +1,41 @@
+{
+  "druh": "clovek",
+  "polomerHledaniM": 35,
+  "polovicniVzdalenostM": 12,
+  "hystereze": 0.03,
+  "prahSpechu": 0.65,
+  "prahPrilezitosti": 0.12,
+  "prahZahozeni": 0.06,
+  "kratkaVecMaxS": 4,
+  "reakceOhrozeni": "utikat",
+  "vahaOhrozeni": 12,
+  "whitelist": ["vesnican"],
+  "blacklist": ["vlk_obecny", "dravec"],
+  "rychlostChuzeMS": 1.4,
+  "rychlostBehuMS": 4.2,
+  "rychlostPlizeniMS": 0.8,
+  "cinnosti": [
+    { "cinnost": "zastupna_prace", "zaklad": 0.15, "vaha": 0, "kratka": false },
+    { "cinnost": "spat", "potreba": "unava", "zaklad": 0, "vaha": 0.85, "kratka": false },
+    { "cinnost": "prochazet", "zaklad": 0.1, "vaha": 0, "kratka": true }
+  ],
+  "zajmy": [
+    { "cinnost": "pit", "potreba": "zizen", "cil": "zdroj_vody", "hodnota": 2.8, "kratka": false },
+    { "cinnost": "jist", "potreba": "hlad", "cil": "zdroj_jidla", "hodnota": 2.2, "kratka": false }
+  ],
+  "rozvrh": [
+    { "cinnost": "jist", "odHodina": 7, "doHodina": 8, "bonus": 0.5, "potreba": "hlad", "minPotreba": 25 },
+    { "cinnost": "jist", "odHodina": 12, "doHodina": 13, "bonus": 0.5, "potreba": "hlad", "minPotreba": 25 },
+    { "cinnost": "jist", "odHodina": 18, "doHodina": 19, "bonus": 0.5, "potreba": "hlad", "minPotreba": 25 },
+    { "cinnost": "spat", "odHodina": 22, "doHodina": 6, "bonus": 0.6, "potreba": "unava", "minPotreba": 20 },
+    { "cinnost": "zastupna_prace", "odHodina": 8, "doHodina": 17, "bonus": 0.38 }
+  ],
+  "provedeni": [
+    { "cinnost": "pit", "potreba": "zizen", "obnovaZaHodinu": 360, "davkaBodu": 6, "dosahM": 2.5, "hotovoKdyzPod": 22 },
+    { "cinnost": "jist", "potreba": "hlad", "obnovaZaHodinu": 240, "davkaBodu": 5, "dosahM": 2, "hotovoKdyzPod": 22 },
+    { "cinnost": "spat", "potreba": "unava", "obnovaZaHodinu": 45, "davkaBodu": 4, "hotovoKdyzPod": 15 },
+    { "cinnost": "zastupna_prace", "trvaniS": 1800 },
+    { "cinnost": "prochazet", "polomerM": 25 },
+    { "cinnost": "utikat", "bezpecnaVzdalenostM": 40 }
+  ]
+}

@@ -26,7 +26,7 @@ public static class HodnoceniZameru
         EntitaId staryCil = zamer.Cil;
 
         kandidati.Clear();
-        SestaveniKandidatu.Sestav(profil, potreby, okoli, kandidati);
+        SestaveniKandidatu.Sestav(profil, potreby, okoli, kandidati, Rozvrh.HodinaDne(herniS));
 
         bool cilNeplatny = zamer.Cil.JePlatne && !registry.Existuje(zamer.Cil);
         double soucasneSkore = cilNeplatny ? 0 : SkorePro(staraCinnost, staryCil, kandidati);

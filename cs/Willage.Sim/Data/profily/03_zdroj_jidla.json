@@ -1,0 +1,12 @@
+{
+  "druh": "zdroj_jidla",
+  "polomerHledaniM": 1,
+  "polovicniVzdalenostM": 2,
+  "hystereze": 0,
+  "prahSpechu": 1,
+  "prahPrilezitosti": 1,
+  "prahZahozeni": 0,
+  "kratkaVecMaxS": 1,
+  "rychlostBehuMS": 1,
+  "provedeni": [{ "cinnost": "utikat", "bezpecnaVzdalenostM": 5 }]
+}

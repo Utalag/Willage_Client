@@ -9,7 +9,7 @@ static class SestaveniKandidatu
 {
     static readonly StringComparer Text = StringComparer.OrdinalIgnoreCase;
 
-    public static void Sestav(ProfilDruhu profil, in PotrebyKomponenta potreby, List<Soused> okoli, List<KandidatZameru> kandidati)
+    public static void Sestav(ProfilDruhu profil, in PotrebyKomponenta potreby, List<Soused> okoli, List<KandidatZameru> kandidati, double hodinaDne)
     {
         int poradi = 0;
         var cinnosti = profil.Cinnosti;
@@ -61,6 +61,17 @@ static class SestaveniKandidatu
             double sk = profil.VahaOhrozeni * Uzitek.FaktorVzdalenosti(nejblizsiD, profil.PolovicniVzdalenostM);
             if (sk > 0)
                 kandidati.Add(new KandidatZameru { Cinnost = profil.ReakceOhrozeni, Cil = hrozba, Skore = sk, Kratka = false, Poradi = poradi });
+        }
+
+        for (int i = 0; i < kandidati.Count; i++)
+        {
+            var k = kandidati[i];
+            double b = Rozvrh.Bonus(profil, k.Cinnost, hodinaDne, potreby);
+            if (b > 0)
+            {
+                k.Skore += b;
+                kandidati[i] = k;
+            }
         }
     }
 }

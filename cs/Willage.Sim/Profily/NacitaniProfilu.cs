@@ -10,7 +10,7 @@ static partial class NacitaniProfilu
     {
         "druh", "polomerHledaniM", "polovicniVzdalenostM", "hystereze", "prahSpechu", "prahPrilezitosti",
         "prahZahozeni", "kratkaVecMaxS", "reakceOhrozeni", "vahaOhrozeni", "whitelist", "blacklist", "cinnosti", "zajmy",
-        "rychlostChuzeMS", "rychlostBehuMS", "rychlostPlizeniMS", "provedeni"
+        "rychlostChuzeMS", "rychlostBehuMS", "rychlostPlizeniMS", "provedeni", "rozvrh"
     };
 
     static readonly HashSet<string> Cinnost = new(StringComparer.Ordinal)
@@ -71,6 +71,7 @@ static partial class NacitaniProfilu
                 Cinnosti = CtiCinnosti(obj, druh),
                 Zajmy = CtiZajmy(obj, druh),
                 Provedeni = CtiProvedeni(obj, druh),
+                Rozvrh = CtiRozvrh(obj, druh),
             };
 
             if (!(profil.PolovicniVzdalenostM > 0) || double.IsInfinity(profil.PolovicniVzdalenostM))

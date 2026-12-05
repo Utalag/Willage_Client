@@ -21,4 +21,5 @@ public sealed record ProfilDruhu
     public IReadOnlyList<PravidloCinnosti> Cinnosti { get; init; } = Array.Empty<PravidloCinnosti>();
     public IReadOnlyList<PravidloZajmu> Zajmy { get; init; } = Array.Empty<PravidloZajmu>();
     public IReadOnlyList<PravidloProvedeni> Provedeni { get; init; } = Array.Empty<PravidloProvedeni>();
+    public IReadOnlyList<PravidloRozvrhu> Rozvrh { get; init; } = Array.Empty<PravidloRozvrhu>();
 }

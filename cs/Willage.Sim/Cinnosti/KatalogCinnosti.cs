@@ -69,6 +69,22 @@ public sealed class KatalogCinnosti
         Kontrola(profil.ReakceOhrozeni);
         for (int i = 0; i < profil.Cinnosti.Count; i++) Kontrola(profil.Cinnosti[i].Cinnost);
         for (int i = 0; i < profil.Zajmy.Count; i++) Kontrola(profil.Zajmy[i].Cinnost);
+        for (int i = 0; i < profil.Rozvrh.Count; i++)
+        {
+            var r = profil.Rozvrh[i].Cinnost;
+            Kontrola(r);
+            if (!MaCinnostNeboZajem(profil, r))
+                chyby.Add($"{profil.Druh}: rozvrh „{r}“ není v cinnosti ani zajmy");
+        }
+    }
+
+    static bool MaCinnostNeboZajem(ProfilDruhu profil, string cinnost)
+    {
+        for (int i = 0; i < profil.Cinnosti.Count; i++)
+            if (string.Equals(profil.Cinnosti[i].Cinnost, cinnost, StringComparison.OrdinalIgnoreCase)) return true;
+        for (int i = 0; i < profil.Zajmy.Count; i++)
+            if (string.Equals(profil.Zajmy[i].Cinnost, cinnost, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
     }
 
     static Dictionary<string, PravidloProvedeni> SlovnikProvedeni(ProfilDruhu profil)
