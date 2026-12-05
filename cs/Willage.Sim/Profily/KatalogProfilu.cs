@@ -21,19 +21,8 @@ public sealed class KatalogProfilu
     public static KatalogProfilu ZeJson(string json)
     {
         ArgumentNullException.ThrowIfNull(json);
-        using var doc = JsonDocument.Parse(json);
-        var root = doc.RootElement;
         var profily = new List<ProfilDruhu>();
-        if (root.ValueKind == JsonValueKind.Array)
-        {
-            foreach (var el in root.EnumerateArray())
-                profily.Add(NacitaniProfilu.CtiProfil(el));
-        }
-        else if (root.ValueKind == JsonValueKind.Object)
-            profily.Add(NacitaniProfilu.CtiProfil(root));
-        else
-            throw new InvalidDataException("JSON profilu musí být objekt nebo pole objektů");
-
+        NacitaniProfilu.CtiDokument(json, profily, null);
         return ZProfilu(profily);
     }
 
@@ -50,17 +39,7 @@ public sealed class KatalogProfilu
     {
         var profily = new List<ProfilDruhu>(soubory.Length);
         foreach (var soubor in soubory)
-        {
-            using var doc = JsonDocument.Parse(File.ReadAllText(soubor));
-            var root = doc.RootElement;
-            if (root.ValueKind == JsonValueKind.Array)
-            {
-                foreach (var el in root.EnumerateArray())
-                    profily.Add(NacitaniProfilu.CtiProfil(el));
-            }
-            else
-                profily.Add(NacitaniProfilu.CtiProfil(root));
-        }
+            NacitaniProfilu.CtiDokument(File.ReadAllText(soubor), profily, Path.GetFileName(soubor));
         return ZProfilu(profily);
     }
 

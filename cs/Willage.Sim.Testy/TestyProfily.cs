@@ -105,7 +105,13 @@ public static class TestyProfily
         Chyba("""{"druh":"prek","polovicniVzdalenostM":1,"preklep":1}""", "prek");
         Chyba("""{"druh":"prazdne","polovicniVzdalenostM":1,"cinnosti":[{"cinnost":"","zaklad":0,"vaha":0,"kratka":false}]}""", "prazdne");
         Chyba("""{"druh":"cil","polovicniVzdalenostM":1,"zajmy":[{"cinnost":"a","potreba":"hlad","cil":"","hodnota":1,"kratka":false}]}""", "cil");
-        T.Vyhodi<JsonException>(() => KatalogProfilu.ZeJson("}{"), "vadný JSON");
+        T.Vyhodi<InvalidDataException>(() => KatalogProfilu.ZeJson("}{"), "vadný JSON → InvalidDataException");
+        T.Vyhodi<InvalidDataException>(() => KatalogProfilu.ZeJson("5"), "kořen není objekt ani pole");
+        Chyba("""{"druh":"typ1","polovicniVzdalenostM":1,"reakceOhrozeni":5}""", "typ1");
+        Chyba("""{"druh":"typ2","polovicniVzdalenostM":1,"blacklist":"vlk"}""", "typ2");
+        Chyba("""{"druh":"typ3","polovicniVzdalenostM":1,"whitelist":["a",3]}""", "typ3");
+        Chyba("""{"druh":"typ4","polovicniVzdalenostM":1,"cinnosti":[{"cinnost":"a","kratka":"ano"}]}""", "typ4");
+        Chyba("""{"druh":"typ5","polovicniVzdalenostM":"1"}""", "typ5");
     }
 
     static void ZeSlozky()

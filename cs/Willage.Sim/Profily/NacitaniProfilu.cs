@@ -18,12 +18,33 @@ internal static class NacitaniProfilu
     static readonly HashSet<string> Zajem = new(StringComparer.Ordinal)
         { "cinnost", "potreba", "cil", "hodnota", "kratka" };
 
+    /// <summary>Přečte JSON (objekt nebo pole objektů) do <paramref name="cil"/>; vadný JSON i tvar → <see cref="InvalidDataException"/> (se jménem souboru, je-li znám).</summary>
+    public static void CtiDokument(string json, List<ProfilDruhu> cil, string? zdroj)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            var root = doc.RootElement;
+            if (root.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var el in root.EnumerateArray()) cil.Add(CtiProfil(el));
+            }
+            else if (root.ValueKind == JsonValueKind.Object) cil.Add(CtiProfil(root));
+            else throw new InvalidDataException("JSON profilu musí být objekt nebo pole objektů");
+        }
+        catch (JsonException ex) { throw new InvalidDataException($"{(zdroj is null ? "" : zdroj + ": ")}neplatný JSON: {ex.Message}", ex); }
+        catch (InvalidDataException ex) when (zdroj is not null && !ex.Message.StartsWith(zdroj, StringComparison.Ordinal))
+        {
+            throw new InvalidDataException($"{zdroj}: {ex.Message}", ex);
+        }
+    }
+
     public static ProfilDruhu CtiProfil(JsonElement obj)
     {
         string druh = "";
         try
         {
-            druh = CtiRetezec(obj, "druh", druh, povinny: true) ?? "";
+            druh = CtiRetezec(obj, "druh", druh, povinny: true, druh) ?? "";
             if (string.IsNullOrWhiteSpace(druh))
                 throw Chyba(druh, "druh", "druh nesmí být prázdný");
 
@@ -39,10 +60,10 @@ internal static class NacitaniProfilu
                 PrahPrilezitosti = CtiCislo(obj, "prahPrilezitosti", 0, druh),
                 PrahZahozeni = CtiCislo(obj, "prahZahozeni", 0, druh),
                 KratkaVecMaxS = CtiCislo(obj, "kratkaVecMaxS", 0, druh),
-                ReakceOhrozeni = CtiRetezec(obj, "reakceOhrozeni", "utikat", false) ?? "utikat",
+                ReakceOhrozeni = CtiRetezec(obj, "reakceOhrozeni", "utikat", false, druh) ?? "utikat",
                 VahaOhrozeni = CtiCislo(obj, "vahaOhrozeni", 0, druh),
-                Whitelist = CtiRetezcovySeznam(obj, "whitelist"),
-                Blacklist = CtiRetezcovySeznam(obj, "blacklist"),
+                Whitelist = CtiRetezcovySeznam(obj, "whitelist", druh),
+                Blacklist = CtiRetezcovySeznam(obj, "blacklist", druh),
                 Cinnosti = CtiCinnosti(obj, druh),
                 Zajmy = CtiZajmy(obj, druh),
             };
@@ -65,13 +86,13 @@ internal static class NacitaniProfilu
         foreach (var el in pole.EnumerateArray())
         {
             OverNezname(el, Cinnost, druh);
-            var cinnost = CtiRetezec(el, "cinnost", "", true);
+            var cinnost = CtiRetezec(el, "cinnost", "", true, druh);
             if (string.IsNullOrWhiteSpace(cinnost)) throw Chyba(druh, "cinnost", "činnost nesmí být prázdná");
             DruhPotreby? potreba = el.TryGetProperty("potreba", out var p) && p.ValueKind != JsonValueKind.Null
                 ? CtiPotrebu(p, druh, "potreba") : null;
             double zaklad = CtiCislo(el, "zaklad", 0, druh);
             double vaha = CtiCislo(el, "vaha", 0, druh);
-            bool kratka = CtiBool(el, "kratka", false);
+            bool kratka = CtiBool(el, "kratka", false, druh);
             list.Add(new PravidloCinnosti(cinnost!, potreba, zaklad, vaha, kratka));
         }
         return list;
@@ -86,14 +107,14 @@ internal static class NacitaniProfilu
         foreach (var el in pole.EnumerateArray())
         {
             OverNezname(el, Zajem, druh);
-            var cinnost = CtiRetezec(el, "cinnost", "", true);
+            var cinnost = CtiRetezec(el, "cinnost", "", true, druh);
             if (string.IsNullOrWhiteSpace(cinnost)) throw Chyba(druh, "cinnost", "činnost nesmí být prázdná");
             if (!el.TryGetProperty("potreba", out var pEl)) throw Chyba(druh, "potreba", "chybí potřeba u zájmu");
             var potreba = CtiPotrebu(pEl, druh, "potreba");
-            var cil = CtiRetezec(el, "cil", "", true);
+            var cil = CtiRetezec(el, "cil", "", true, druh);
             if (string.IsNullOrWhiteSpace(cil)) throw Chyba(druh, "cil", "cíl nesmí být prázdný");
             double hodnota = CtiCislo(el, "hodnota", 0, druh);
-            bool kratka = CtiBool(el, "kratka", false);
+            bool kratka = CtiBool(el, "kratka", false, druh);
             list.Add(new PravidloZajmu(cinnost!, potreba, cil!, hodnota, kratka));
         }
         return list;
@@ -113,15 +134,16 @@ internal static class NacitaniProfilu
         };
     }
 
-    static IReadOnlyList<string> CtiRetezcovySeznam(JsonElement obj, string vlastnost)
+    static IReadOnlyList<string> CtiRetezcovySeznam(JsonElement obj, string vlastnost, string druh)
     {
         if (!obj.TryGetProperty(vlastnost, out var pole) || pole.ValueKind == JsonValueKind.Null)
             return Array.Empty<string>();
-        if (pole.ValueKind != JsonValueKind.Array) return Array.Empty<string>();
+        if (pole.ValueKind != JsonValueKind.Array) throw Chyba(druh, vlastnost, "očekáváno pole textů");
         var list = new List<string>();
         foreach (var el in pole.EnumerateArray())
         {
-            if (el.ValueKind != JsonValueKind.String) continue;
+            if (el.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(el.GetString()))
+                throw Chyba(druh, vlastnost, "položka musí být neprázdný text");
             list.Add(el.GetString()!);
         }
         return list;
@@ -137,20 +159,18 @@ internal static class NacitaniProfilu
         return hodnota;
     }
 
-    static bool CtiBool(JsonElement obj, string vlastnost, bool vychozi)
+    static bool CtiBool(JsonElement obj, string vlastnost, bool vychozi, string druh)
     {
         if (!obj.TryGetProperty(vlastnost, out var el) || el.ValueKind == JsonValueKind.Null) return vychozi;
-        return el.ValueKind == JsonValueKind.True || (el.ValueKind == JsonValueKind.False ? false : vychozi);
+        if (el.ValueKind is JsonValueKind.True or JsonValueKind.False) return el.GetBoolean();
+        throw Chyba(druh, vlastnost, "očekáváno true nebo false");
     }
 
-    static string? CtiRetezec(JsonElement obj, string vlastnost, string vychozi, bool povinny)
+    static string? CtiRetezec(JsonElement obj, string vlastnost, string vychozi, bool povinny, string druh)
     {
         if (!obj.TryGetProperty(vlastnost, out var el) || el.ValueKind == JsonValueKind.Null)
-        {
-            if (povinny) return null;
-            return vychozi;
-        }
-        if (el.ValueKind != JsonValueKind.String) return vychozi;
+            return povinny ? null : vychozi;
+        if (el.ValueKind != JsonValueKind.String) throw Chyba(druh, vlastnost, "očekáván text");
         return el.GetString();
     }
 
