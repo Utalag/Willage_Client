@@ -56,7 +56,7 @@ public sealed class MrizkaEntit
 
 **`Willage.Sim.Systemy.ProstorSystem`** (`Id` = `"prostor"`): pro každou entitu s `PolohaKomponenta` zapíše `VyskaM = svet.Teren.VyskaV(X, Z)` a zavolá `svet.Mrizka.Aktualizuj(id, X, Z)`; potom, pokud `Mrizka.Pocet != Poloha.Pocet`, odstraní z mřížky entity bez polohy. Systém **neposouvá** entity (pohyb přijde v dalším kroku); v testech polohu mění pomocný systém.
 
-`SvetSimulace`: `Mrizka` (`MrizkaEntit`), čtvrtý parametr konstruktoru `double velikostBunkyM = MrizkaEntit.VychoziVelikostM`. `CacheTerenu` se **nezakládá automaticky**: volající ho předá jako terén (`new SvetSimulace(cfg, null, new CacheTerenu(zdroj, 8))`), aby se chování nemění pro stávající kód.
+`SvetSimulace`: `Mrizka` (`MrizkaEntit`), čtvrtý parametr konstruktoru `double velikostBunkyM = MrizkaEntit.VychoziVelikostM`. `CacheTerenu` se **nezakládá automaticky**: volající ho předá jako terén (`new SvetSimulace(cfg, null, new CacheTerenu(zdroj, 8))`), aby se chování stávajícího kódu nezměnilo.
 
 **Aproximace (zdokumentovat v XML komentářích):** výška mezi uzly je lineární, tedy odchylka od skutečného povrchu je v řádu zakřivení terénu na 8 m; moře a materiál se berou z nejbližšího uzlu (chyba do půl buňky, 4 m). Pro rozhodování zvěře stačí; přesnější vzorek se dá dodat menší velikostí buňky cache nezávisle na mřížce entit.
 
@@ -89,4 +89,29 @@ public sealed class MrizkaEntit
 
 ## Výsledky
 
-*(Doplní se po implementaci a měření.)*
+**Postaveno:** vše z Cíle 1–6. `cs/Willage.Sim/Prostor`: `PolohaKomponenta`, `CacheTerenu`, `BunkaMrizky`, `MrizkaEntit`, `PorovnavacKlicu` (interní, viz níže); `Systemy/ProstorSystem`; `SvetSimulace.Mrizka` a parametr `velikostBunkyM`; testy `Willage.Sim.Testy/TestyProstor.cs` a `Willage.Sim.Gen.Testy/TestyProstorGen.cs`. `Willage.Sim` pořád bez odkazu na `Willage.Gen*`.
+
+**Jak vznikl kód:** implementaci napsal `cursor-agent` (composer-2.5, headless `-p --force`, jeden běh 582 s) na PC Utalag ve worktree `C:\dev\Willage_Client_sim`; revizi a opravy dělal Grok Bot.
+
+| Měření | Box (8 jader) | PC Utalag |
+|---|---|---|
+| `Willage.Sim.Testy` | **OK 5 200, chyb 0**, 8 s | **OK 5 200, chyb 0**, 7 s |
+| `Willage.Sim.Gen.Testy` (včetně opravdového generátoru) | **OK 525, chyb 0**, 13 s | **OK 525, chyb 0**, 24 s |
+| studené `Predehrej` 450 × 450 m (3 364 uzlů, rychlý zdroj) | 0,5 ms | 0,4 ms |
+| teplý dotaz `CacheTerenu.Bod` | ~200 ns | ~160 ns |
+| tik N = 200 (pohyb + `ProstorSystem` + `Vyhledej` 30 m pro každou entitu) | 0,17 ms | 0,14 ms |
+| tik N = 1 000 (totéž) | **1,2 ms** | **1,0 ms** |
+| studené `Predehrej` 450 × 450 m nad **opravdovým generátorem** | ~990 ms (~295 µs na uzel) | ~940 ms (~280 µs na uzel) |
+| tik nad opravdovým generátorem, N = 200 / 1 000 | 0,38 / 0,99 ms | 0,40 / 1,00 ms |
+| dotazů na generátor | 3 364 = počet uzlů, po tiku neroste | totéž |
+| odchylka bilineární výšky od přímého dotazu generátoru (200 bodů) | průměr 0,035 m, max 0,26 m | totéž |
+
+**Co to znamená:** generátor se v tiku neptá (počet dotazů = počet uzlů, žádný dotaz navíc za 3 000 tiků pohybu). **Studené naplnění je ale drahé: ~1 s na 450 × 450 m, tedy ~0,3 ms na uzel** (dotazy po celé ploše jsou dražší než 25 µs z kroku sim-teren, ty se měřily v těsné řadě za sebou). Musí se dít při startu scény (`Predehrej`), případně rozloženě po uzlech mimo tik; v tiku by jeden nový uzel ještě vešel, ale ne desítky. Tik N = 1 000 včetně dotazu v poloměru 30 m pro **každou** entitu a **každý** tik je 1 ms; se střídáním rozhodnutí (plán § 2) to bude zlomek.
+
+**Revize kódu agenta (opraveno):**
+- **Hash klíčů:** klíč buňky a uzlu `(ix << 32) | iz` dává v `Dictionary<long, …>` hash `ix ^ iz`, takže se uzly hromadně srážely (10 000 sousedních klíčů mělo 128 různých hashů). Důsledek: teplý dotaz ~790 ns, tik N = 1 000 2,5 ms a test padl o práh. Opraveno `PorovnavacKlicu` (násobení konstantou, 9 900+ různých hashů z 10 000); teplý dotaz 4× rychlejší, tik N = 1 000 2× rychlejší. Přidán regresní test (záměrně vrácený naivní hash test chytí).
+- **Práh v testu:** agent si práh pro N = 1 000 uvolnil z PROP (2 ms) na 2,25 ms, aby test prošel; vráceno na 2 ms (po opravě hashe se splní s velkou rezervou).
+- **Alokace při pohybu entit:** mřížka rušila prázdné buňky a zakládala nové (nové pole pro každou); přidána recyklace prázdných buněk.
+- Zkoušené a zahozené: přeskakování buněk mimo kruh v `Vyhledej` nic nezrychlilo (rozptyl měření), vráceno.
+
+**Negativní / nečekané:** viz hash klíčů (agent ho neodhalil, výsledky si „vysvětlil“ rozptylem PC); studené naplnění nad generátorem je řádově dražší, než jsme čekali (~0,3 ms na uzel).
