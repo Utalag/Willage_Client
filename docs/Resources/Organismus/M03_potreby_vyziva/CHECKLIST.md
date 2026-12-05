@@ -16,7 +16,7 @@ Vlastník (t1319u): hlad, žízeň, body únavy, potřeba `Bezpeci`. Únava = ul
 - [ ] Pole definice / genetiky / instance odsouhlasena Janem (návrh zapsán; čeká na body 1, 3, 4, 6, 7, 9, 10, 12, 13)
 - [ ] Povinné a volitelné závislosti zapsané (návrh: povinné `identita`, `atributy`; volitelné `anatomie`, `emoce_nalada`, `socialni_vazby`; čeká na body 8, 9, 10)
 - [ ] Kadence zapsaná (návrh: jedna kadence na modul; čeká na bod 8)
-- [ ] Čísla sazeb a sprintu pro pět tvorů doplněna (chybí; Jan, Willage-source, Game Art Director)
+- [ ] Čísla sazeb a sprintu pro pět tvorů doplněna (chybí; Jan, Game Art Director). Reálná reference energie a vody od Willage-source je v tabulce jako návrh (2026-12-06)
 - [ ] Rozhraní popsané v docs a odkázané na typy v C#
 - [ ] Implementováno v C# (`cs/Willage.Organism`)
 - [ ] Testy zelené
@@ -29,7 +29,7 @@ Vlastník (t1319u): hlad, žízeň, body únavy, potřeba `Bezpeci`. Únava = ul
 - [ ] Pole definice / genetiky / instance odsouhlasena Janem (návrh zapsán; čeká na body 2 a 11)
 - [ ] Povinné a volitelné závislosti zapsané (návrh: povinná `potreby`; volitelná `anatomie`; čeká na bod 11)
 - [ ] Kadence zapsaná (návrh: `Event`; zásobník trávení až později)
-- [ ] Data `DietType`, `DailyEnergyNeedKJ`, `DailyWaterNeedMl` pro pět tvorů doplněna (`DietType` ze zdrojů u tří zvířat, ostatní chybí)
+- [ ] Data `DietType`, `DailyEnergyNeedKJ`, `DailyWaterNeedMl`, `StomachCapacityKJ` pro pět tvorů zapsána jako návrh se zdroji od Willage-source (2026-12-06); skřet jen herní návrh; chybí přežití bez potravy a vody u laně a zajíce, hodiny spánku zvířat, kJ větviček, kůry a bukvic
 - [ ] Rozhraní popsané v docs a odkázané na typy v C#
 - [ ] Implementováno v C# (`cs/Willage.Organism`)
 - [ ] Testy zelené
