@@ -26,7 +26,7 @@ Co modul nabízí ostatním (jen popis, bez kódu; **návrh, čeká na potvrzen�
 
 ## Závislosti
 
-M3, M4, M5, M7; později M8, M10. **První:** ano.
+M3, M4, M5, M7; později M8, M10. **První:** ano. Pravidlo povinných / volitelných závislostí: [Organismus.md](../Organismus.md#závislosti-modulů) (t1317u). Příklad (odsouhlaseno): `vnimani` je pro `rozhodovani` volitelná — bez ní rozhodování nevidí hrozby.
 
 ## Odsouhlasená rozhodnutí
 

@@ -26,7 +26,7 @@ Co modul nabízí ostatním (jen popis, bez kódu; **návrh, čeká na potvrzen�
 
 ## Závislosti
 
-M2 (atributy, části), M12 (životy). **První:** ne (lov zatím smrt / útěk).
+M2 (atributy, části), M12 (životy). **První:** ne (lov zatím smrt / útěk). Pravidlo povinných / volitelných závislostí: [Organismus.md](../Organismus.md#závislosti-modulů) (t1317u). Příklad (odsouhlaseno): psychika je pro `boj` volitelná — bez ní boj nemá strach / útěk z morálky.
 
 ## Odsouhlasená rozhodnutí
 
