@@ -1,13 +1,13 @@
 # Rozhodnutí k Organismu
 
-Jedno místo se všemi **Janovými rozhodnutími** k oblasti Organismus, aby šlo zpětně dohledat, co platilo a čím to případně bylo nahrazeno.
+Jedno místo se všemi **Janovými rozhodnutími** k oblasti Organismus, aby šlo zpětně dohledat, co platilo a čím to případně bylo nahrazeno. Výjimečně je tu i pracovní rozhodnutí Willage-managera, které **není Janovo** a čeká na jeho potvrzení — takové záznamy to říkají výslovně (viz [R-2026-12-06-29](#r-2026-12-06-29)).
 
-Tento soubor **nic nového nerozhoduje**. Jen přepisuje to, co už je zapsané v dokumentech Organismu, v CHECKLIST, v zadáních kódu a (u pozdějších bodů 2026-12-06) ve zprávě Willage-managera o Janových rozhodnutích. Položky označené v docs jako „návrh“ tu nejsou. Kde zdroj údaj nemá, je „neuvedeno“.
+Tento soubor **nic nového nerozhoduje**. Jen přepisuje to, co už je zapsané v dokumentech Organismu, v CHECKLIST, v zadáních kódu a (u pozdějších bodů 2026-12-06) ve zprávě Willage-managera. Položky označené v docs jako „návrh“ tu nejsou, kromě výslovně označeného pracovního bodu čekajícího na Jana. Kde zdroj údaj nemá, je „neuvedeno“.
 
 - Časové údaje jsou v **Europe/Prague**, pokud zdroj neuvádí jinak.
 - Identifikátory (`Hunger`, `Mobility`, M04-1) zůstávají anglicky, popis je česky.
 - Každé rozhodnutí má stabilní id (`R-YYYY-MM-DD-NN`) pro odkazy mezi záznamy.
-- **Stav** je `platí`, nebo `nahrazeno` / `platí částečně` s odkazem na nahrazující rozhodnutí.
+- **Stav** je `platí`, `nahrazeno` / `platí částečně` s odkazem na nahrazující rozhodnutí, nebo `čeká na potvrzení Jana`.
 - Změna rozhodnutí vyžaduje nové Janovo rozhodnutí a úpravu uvedených dokumentů; do `main` se nemerguje bez Janova souhlasu.
 
 ## Přehled
@@ -63,7 +63,9 @@ Tento soubor **nic nového nerozhoduje**. Jen přepisuje to, co už je zapsané 
 | [R-2026-12-06-24](#r-2026-12-06-24) | 2026-12-06 15:20 | Plazení je nejpomalejší; pracovně Crawl = Sneak × 0,5 | platí |
 | [R-2026-12-06-25](#r-2026-12-06-25) | 2026-12-06 15:25 | Vzorec pohyblivosti = základ druhu + 2 × bonus Síly + bonus Obratnosti | platí (zavedení hned: [R-2026-12-06-27](#r-2026-12-06-27)) |
 | [R-2026-12-06-26](#r-2026-12-06-26) | 2026-12-06 16:30 a 16:31 | Merge M04, M05 a docs do main (`c5b0395`) | platí |
-| [R-2026-12-06-27](#r-2026-12-06-27) | 2026-12-06 17:33 | Pohyblivost hned jako násobič rychlostí jedince; obratnost zvyšuje rychlost i sprintový zásobník | platí |
+| [R-2026-12-06-27](#r-2026-12-06-27) | 2026-12-06 17:33 | Pohyblivost hned jako násobič rychlostí jedince; obratnost zvyšuje rychlost i sprintový zásobník | platí částečně ([R-2026-12-06-28](#r-2026-12-06-28), bod 3) |
+| [R-2026-12-06-28](#r-2026-12-06-28) | 2026-12-06 17:50 | Zrušení bodu 3 z R-27: obratnost nezvyšuje sprintový zásobník zvlášť | platí |
+| [R-2026-12-06-29](#r-2026-12-06-29) | 2026-12-06 17:50 | Pohyblivost mimo 1–32 se pracovně ořezává; tabulka bonusů beze změny | čeká na potvrzení Jana (není Janovo rozhodnutí) |
 
 ## 2026-12-04
 
@@ -622,13 +624,35 @@ Tento soubor **nic nového nerozhoduje**. Jen přepisuje to, co už je zapsané 
 ### R-2026-12-06-27
 
 - **Datum a čas:** 2026-12-06 17:33 (Europe/Prague) (Jan, předáno Willage-managerem). V docs Organismu na `main` (`c5b0395`) tento zápis ještě není; M05 a zadání kódu pořád uvádějí, že `Mobility` ve v1 není.
-- **Co se rozhodlo:** Pohyblivost se zavádí hned jako násobič rychlostí jedince (asi 11 % na bod bonusu) a obratnost zvyšuje rychlost i sprintový zásobník. Nahrazuje [R-2026-12-06-15](#r-2026-12-06-15) (M05-1 A) a [R-2026-12-06-07](#r-2026-12-06-07) (M05-2) v části „`Mobility` ve v1 není“ / „herní rychlosti se z tohoto vzorce neberou“. Vzorec pohyblivosti je v [R-2026-12-06-25](#r-2026-12-06-25). Podíl obratnosti na sprintovém zásobníku už stanoví [R-2026-12-06-09](#r-2026-12-06-09) (t17u, bod 8).
+- **Co se rozhodlo:** Pohyblivost se zavádí hned jako násobič rychlostí jedince (asi 11 % na bod bonusu) a obratnost zvyšuje rychlost i sprintový zásobník. Pro odkaz na pozdější změnu se to člení takto: 1. pohyblivost se zavádí hned jako násobič rychlostí jedince (asi 11 % na bod bonusu); 2. obratnost zvyšuje rychlost; 3. obratnost zvyšuje i sprintový zásobník. Nahrazuje [R-2026-12-06-15](#r-2026-12-06-15) (M05-1 A) a [R-2026-12-06-07](#r-2026-12-06-07) (M05-2) v části „`Mobility` ve v1 není“ / „herní rychlosti se z tohoto vzorce neberou“. Vzorec pohyblivosti je v [R-2026-12-06-25](#r-2026-12-06-25). Podíl obratnosti na sprintovém zásobníku už stanoví [R-2026-12-06-09](#r-2026-12-06-09) (t17u, bod 8).
 - **Varianty:** neuvedeno
 - **Proč:** neuvedeno
 - **Čeho se týká:** M05 (pohyblivost, rychlosti jedince), M03 (sprintový zásobník), M02 (bonusy Síly a Obratnosti)
 - **Jak by se dalo vrátit:** vrátit se k M05-1 A v části bez `Mobility` ve v1 a k ručním rychlostem druhu bez násobiče z pohyblivosti; opravit M05 a zadání kódu
-- **Stav:** platí
+- **Stav:** platí částečně — bod 3 (obratnost zvyšuje i sprintový zásobník) je nahrazen [R-2026-12-06-28](#r-2026-12-06-28). Zbytek platí.
 - **Zapsáno v:** v docs Organismu na `main` (`c5b0395`) chybí; zdrojem je zpráva Willage-managera. Modulové docs a [ZADANI_KOD_M05.md](M05_pohyb/ZADANI_KOD_M05.md) s tím ještě nejsou sladěné (stále „`Mobility` ve v1 není“).
+
+### R-2026-12-06-28
+
+- **Datum a čas:** 2026-12-06 17:50 (Europe/Prague) (Jan, předáno Willage-managerem)
+- **Co se rozhodlo:** Zrušení bodu 3 z [R-2026-12-06-27](#r-2026-12-06-27): obratnost nezvyšuje sprintový zásobník zvlášť (nad rámec toho, co už platí v M03). M03 zůstává beze změny: zásobník = 2 s × (vytrvalost + bonus obratnosti), viz [R-2026-12-06-09](#r-2026-12-06-09) (t17u, bod 8). Zbytek [R-2026-12-06-27](#r-2026-12-06-27) platí (pohyblivost hned jako násobič rychlostí jedince; obratnost zvyšuje rychlost).
+- **Varianty:** neuvedeno
+- **Proč:** obratnost už je započtená v pohyblivosti
+- **Čeho se týká:** M05 (pohyblivost / rychlost), M03 (sprintový zásobník se nemění)
+- **Jak by se dalo vrátit:** obnovit bod 3 z [R-2026-12-06-27](#r-2026-12-06-27) (obratnost by znovu zvlášť zvyšovala i sprintový zásobník) novým Janovým rozhodnutím
+- **Stav:** platí
+- **Zapsáno v:** zatím jen zpráva Willage-manager 2026-12-06
+
+### R-2026-12-06-29
+
+- **Datum a čas:** 2026-12-06 17:50 (Europe/Prague)
+- **Co se rozhodlo:** Pohyblivost mimo rozsah 1–32 se pracovně ořezává na 1–32; tabulka bonusů se nemění.
+- **Varianty:** ořezání na 1–32 (zvoleno pracovně); rozšířit tabulku bonusů
+- **Proč:** rozhodl Willage-manager, protože Jan neodpověděl. **Toto není Janovo rozhodnutí.**
+- **Čeho se týká:** M02 tabulka bonusů; M05 pohyblivost
+- **Jak by se dalo vrátit:** rozšířit tabulku bonusů
+- **Stav:** čeká na potvrzení Jana
+- **Zapsáno v:** zatím jen zpráva Willage-manager 2026-12-06
 
 ## Otevřené body
 
@@ -641,5 +665,6 @@ Tento soubor otevřené body nerozhoduje. Níže jsou jen odkazy na to, co docs 
 - Rozdělení sazby hladu a žízně na základ a složku z činnosti — [M03_potreby_vyziva.md](M03_potreby_vyziva/M03_potreby_vyziva.md)
 - Denní voda člověka a skřeta — v M03 stále návrh
 - Enumy `LifeStage`, `DangerLevel` a startovní katalog štítků — [M01_identita.md](M01_identita/M01_identita.md)
+- Ořezání pohyblivosti mimo rozsah 1–32 — pracovní bod Willage-managera, není Janovo rozhodnutí, čeká na potvrzení Jana ([R-2026-12-06-29](#r-2026-12-06-29))
 
 Další otevřené položky jsou v [TODODodo.md](TODODodo.md) a v CHECKLIST jednotlivých modulů.
