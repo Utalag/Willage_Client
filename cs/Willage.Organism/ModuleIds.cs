@@ -13,4 +13,6 @@ public static class ModuleIds
     public const string Needs = "potreby";
     /// <summary>Modul M03 <c>vyziva</c>; volitelný, vyžaduje <see cref="Needs"/>.</summary>
     public const string Nutrition = "vyziva";
+    /// <summary>Modul M05 <c>pohyb</c>; volitelný pro entity bez přesunu, jinak očekáván u tvorů.</summary>
+    public const string Movement = "pohyb";
 }

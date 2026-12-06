@@ -2,6 +2,7 @@ using Willage.Organism.Anatomy;
 using Willage.Organism.Attributes;
 using Willage.Organism.Identity;
 using Willage.Organism.Needs;
+using Willage.Organism.Movement;
 using Willage.Organism.Nutrition;
 
 namespace Willage.Organism;
@@ -25,12 +26,14 @@ public sealed class OrganismDefinition
     public SpeciesNeeds? Needs { get; }
     /// <summary>Výživa druhu (M03); null, pokud druh nemá modul vyziva.</summary>
     public SpeciesNutrition? Nutrition { get; }
+    /// <summary>Pohyb druhu (M05); null, pokud druh nemá modul pohyb.</summary>
+    public SpeciesMovement? Movement { get; }
     /// <summary>Deklarace modulů druhu v pořadí výpočtu odvozeném ze závislostí.</summary>
     public IReadOnlyList<ModuleDescriptor> Modules { get; }
 
-    OrganismDefinition(string speciesId, SpeciesIdentity identity, SpeciesAttributes attributes, SpeciesAnatomy? anatomy, SpeciesNeeds? needs, SpeciesNutrition? nutrition, IReadOnlyList<ModuleDescriptor> modules)
+    OrganismDefinition(string speciesId, SpeciesIdentity identity, SpeciesAttributes attributes, SpeciesAnatomy? anatomy, SpeciesNeeds? needs, SpeciesNutrition? nutrition, SpeciesMovement? movement, IReadOnlyList<ModuleDescriptor> modules)
     {
-        SpeciesId = speciesId; Identity = identity; Attributes = attributes; Anatomy = anatomy; Needs = needs; Nutrition = nutrition; Modules = modules;
+        SpeciesId = speciesId; Identity = identity; Attributes = attributes; Anatomy = anatomy; Needs = needs; Nutrition = nutrition; Movement = movement; Modules = modules;
     }
 
     /// <summary>Načte a ověří definici druhu.</summary>
@@ -40,7 +43,7 @@ public sealed class OrganismDefinition
     /// <param name="modules">Deklarace modulů; musí obsahovat <see cref="ModuleIds.Identity"/> a <see cref="ModuleIds.Attributes"/>.</param>
     /// <param name="anatomy">Anatomie druhu (M02); null, pokud druh nemá tělo — pak nesmí být v <paramref name="modules"/> deklarace <see cref="ModuleIds.Anatomy"/>.</param>
     /// <exception cref="ComposeException">Sada modulů je neplatná nebo je nesoulad anatomie a deklarací.</exception>
-    public static OrganismDefinition Load(string speciesId, SpeciesIdentity identity, SpeciesAttributes attributes, IEnumerable<ModuleDescriptor> modules, SpeciesAnatomy? anatomy = null, SpeciesNeeds? needs = null, SpeciesNutrition? nutrition = null)
+    public static OrganismDefinition Load(string speciesId, SpeciesIdentity identity, SpeciesAttributes attributes, IEnumerable<ModuleDescriptor> modules, SpeciesAnatomy? anatomy = null, SpeciesNeeds? needs = null, SpeciesNutrition? nutrition = null, SpeciesMovement? movement = null)
     {
         ArgumentNullException.ThrowIfNull(identity);
         ArgumentNullException.ThrowIfNull(attributes);
@@ -52,6 +55,13 @@ public sealed class OrganismDefinition
         ValidateOptionalModule(speciesId, ModuleIds.Anatomy, anatomy is not null, moduleIds.Contains(ModuleIds.Anatomy));
         ValidateOptionalModule(speciesId, ModuleIds.Needs, needs is not null, moduleIds.Contains(ModuleIds.Needs));
         ValidateOptionalModule(speciesId, ModuleIds.Nutrition, nutrition is not null, moduleIds.Contains(ModuleIds.Nutrition));
+        ValidateOptionalModule(speciesId, ModuleIds.Movement, movement is not null, moduleIds.Contains(ModuleIds.Movement));
+        if (movement is null && moduleIds.Contains(ModuleIds.Movement))
+            throw new ComposeException(ComposeError.InvalidModule,
+                $"Druh „{speciesId}“ deklaruje modul „{ModuleIds.Movement}“ bez definice {nameof(SpeciesMovement)}.", ModuleIds.Movement);
+        if (movement is not null && anatomy is null)
+            throw new ComposeException(ComposeError.InvalidModule,
+                $"Druh „{speciesId}“ má {nameof(SpeciesMovement)}, ale chybí anatomie druhu.", ModuleIds.Movement);
         if (needs is null && TryGetModule(graph.Order, ModuleIds.Needs, out var needsDecl)
             && needsDecl.RequiredDependencies.Contains(ModuleIds.Attributes))
             throw new ComposeException(ComposeError.InvalidModule,
@@ -71,7 +81,7 @@ public sealed class OrganismDefinition
                     $"Deklarace modulu „{ModuleIds.Attributes}“ neodpovídá sadě atributů druhu „{speciesId}“.",
                     ModuleIds.Attributes);
         }
-        return new OrganismDefinition(speciesId, identity, attributes, anatomy, needs, nutrition, graph.Order);
+        return new OrganismDefinition(speciesId, identity, attributes, anatomy, needs, nutrition, movement, graph.Order);
     }
 
     static void ValidateOptionalModule(string speciesId, string moduleId, bool hasSpecies, bool hasDecl, bool requireDeclWhenData = true)
@@ -176,6 +186,20 @@ public sealed class OrganismDefinition
         else if (facade.Find<IVyziva>() is not null)
             throw new ComposeException(ComposeError.InvalidModule,
                 $"Druh „{SpeciesId}“ nemá výživu, ale jedinec modul „{ModuleIds.Nutrition}“ obsahuje.", ModuleIds.Nutrition);
+
+        if (Movement is not null)
+        {
+            if (Anatomy is null)
+                throw new ComposeException(ComposeError.InvalidModule,
+                    $"Druh „{SpeciesId}“ má pohyb, ale chybí anatomie druhu.", ModuleIds.Movement);
+            if (facade.Find<IMovement>() is not { } movement || !ReferenceEquals(movement.Species, Movement))
+                throw new ComposeException(ComposeError.SpeciesMismatch,
+                    $"Pohyb jedince nepatří k druhu „{SpeciesId}“ (IMovement.Species musí být tentýž objekt jako definice).",
+                    ModuleIds.Movement, new[] { SpeciesId });
+        }
+        else if (facade.Find<IMovement>() is not null)
+            throw new ComposeException(ComposeError.InvalidModule,
+                $"Druh „{SpeciesId}“ nemá pohyb, ale jedinec modul „{ModuleIds.Movement}“ obsahuje.", ModuleIds.Movement);
 
         return facade;
     }

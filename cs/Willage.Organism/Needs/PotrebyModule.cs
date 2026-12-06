@@ -145,6 +145,8 @@ public sealed class PotrebyModule : IPotreby
     /// <inheritdoc />
     public FatigueStage FatigueStage => ComputeFatigueStage();
     /// <inheritdoc />
+    public bool IsSprinting => _isSprinting;
+    /// <inheritdoc />
     public double SprintStamina => _sprintStamina;
     /// <inheritdoc />
     public double SprintStaminaMax
