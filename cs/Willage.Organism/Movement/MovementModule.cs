@@ -108,7 +108,7 @@ public sealed class MovementModule : IMovement
         MovementMode.Sneak => Species.SneakSpeedMS,
         MovementMode.Walk => Species.WalkSpeedMS,
         MovementMode.Trot => Species.WalkSpeedMS * Species.TrotSpeedMult,
-        MovementMode.Crawl => Species.WalkSpeedMS * Species.CrawlSpeedMult,
+        MovementMode.Crawl => Species.SneakSpeedMS * Species.CrawlSpeedMult,
         MovementMode.Run => Species.RunSpeedMS,
         MovementMode.Sprint => Species.RunSpeedMS * Species.SprintSpeedMult,
         _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "Neznámý způsob pohybu."),

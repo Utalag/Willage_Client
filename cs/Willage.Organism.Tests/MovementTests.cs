@@ -17,6 +17,7 @@ public static class MovementTests
   {
     DefinitionAndCompose();
     FiveCreatureSpeeds();
+    CrawlSlowerThanSneakAllSpecies();
     SpeciesMovementValidation();
     WalkStep();
     MoveAway();
@@ -97,11 +98,28 @@ public static class MovementTests
   static void FiveCreatureSpeeds()
   {
     T.Section("M05 rychlosti pěti tvorů");
-    CheckCreature(ReferenceCreatures.DeerMovement, 9.3, 3.1, 0.7);
-    CheckCreature(ReferenceCreatures.HareMovement, 12.0, 1.8, 0.4);
-    CheckCreature(ReferenceCreatures.WolfMovement, 10.4, 2.4, 0.7);
-    CheckCreature(ReferenceCreatures.HumanMovement, 4.6, 2.0, 0.7);
-    CheckCreature(ReferenceCreatures.GoblinMovement, 4.3, 1.8, 0.65);
+    CheckCreature(ReferenceCreatures.DeerMovement, 9.3, 3.1, 0.3);
+    CheckCreature(ReferenceCreatures.HareMovement, 12.0, 1.8, 0.25);
+    CheckCreature(ReferenceCreatures.WolfMovement, 10.4, 2.4, 0.3);
+    CheckCreature(ReferenceCreatures.HumanMovement, 4.6, 2.0, 0.3);
+    CheckCreature(ReferenceCreatures.GoblinMovement, 4.3, 1.8, 0.3);
+  }
+
+  static void CrawlSlowerThanSneakAllSpecies()
+  {
+    T.Section("M05 plazení pod plížením");
+    foreach (var sp in new[]
+             {
+               ReferenceCreatures.DeerMovement, ReferenceCreatures.HareMovement, ReferenceCreatures.WolfMovement,
+               ReferenceCreatures.HumanMovement, ReferenceCreatures.GoblinMovement,
+             })
+    {
+      var m = new MovementModule(sp, ReferenceCreatures.Wolf1(), ReferenceCreatures.WolfAnatomyModule());
+      var crawl = m.GetEffectiveSpeed(MovementMode.Crawl);
+      var sneak = m.GetEffectiveSpeed(MovementMode.Sneak);
+      T.Is(crawl < sneak - 1e-9, $"{sp.MovementGroup}: crawl {crawl} < sneak {sneak}");
+      T.Is(Math.Abs(crawl - sneak * sp.CrawlSpeedMult) < PosTol, "crawl = sneak × CrawlSpeedMult");
+    }
   }
 
   static void CheckCreature(SpeciesMovement sp, double sprint, double trot, double crawl)

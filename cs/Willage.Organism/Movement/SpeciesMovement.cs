@@ -17,7 +17,7 @@ public sealed class SpeciesMovement
     public double SprintSpeedMult { get; }
     /// <summary>Násobič poklusu vůči <see cref="WalkSpeedMS"/> (&gt; 1, mezi chůzí a během).</summary>
     public double TrotSpeedMult { get; }
-    /// <summary>Násobič plazení vůči <see cref="WalkSpeedMS"/> (0, 1).</summary>
+    /// <summary>Násobič plazení vůči <see cref="SneakSpeedMS"/> (0, 1); plazení je nejpomalejší způsob, pod plížením.</summary>
     public double CrawlSpeedMult { get; }
     /// <summary>Způsoby, které druh umí (podmnožina <see cref="MovementMode"/>).</summary>
     public IReadOnlyList<MovementMode> AvailableModes { get; }

@@ -44,6 +44,17 @@ Modul M05: Id `pohyb`. Povinné závislosti `identita`, `anatomie`; volitelné `
 6. **`MovementGroup`:** stringový štítek bez vlivu na výpočet.
 7. **Vlastněné klíče cíle:** `move_target_x` / `move_target_z` (logická dvojice pro `move_target` z docs).
 8. **Grafika, vzdání honu, bezpečné vzdálenosti:** mimo rozsah M05 (M06 / Game Art).
+9. **Plazení (Jan, 2026-12-06):** nejpomalejší způsob; rychlost = `SneakSpeedMS × CrawlSpeedMult` (násobič vůči plížení, ne chůzi). Referenční `CrawlSpeedMult` = 0,5 u pěti tvorů v testech.
+
+### Tabulka rychlostí M05 (testovací data pěti tvorů, m/s)
+
+| Druh | Sneak | Walk | Run | Sprint (×) | Trot (×) | Crawl (× Sneak) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| laň `jelen_evropsky` | 0,6 | 1,4 | 6,0 | ×1,55 → 9,3 | ×2,2 → 3,1 | ×0,5 → **0,3** |
+| zajíc `zajic_polni` | 0,5 | 0,8 | 8,4 | ×1,43 → 12,0 | ×2,25 → 1,8 | ×0,5 → **0,25** |
+| vlk `vlk_obecny` | 0,6 | 1,4 | 6,5 | ×1,6 → 10,4 | ×1,7 → 2,4 | ×0,5 → **0,3** |
+| člověk `clovek` | 0,6 | 1,4 | 2,7 | ×1,7 → 4,6 | ×1,45 → 2,0 | ×0,5 → **0,3** |
+| skřet `skret` | 0,6 | 1,3 | 2,5 | ×1,7 → 4,3 | ×1,4 → 1,8 | ×0,5 → **0,3** |
 
 ## Otevřené / rozhodnutí v kódu
 
