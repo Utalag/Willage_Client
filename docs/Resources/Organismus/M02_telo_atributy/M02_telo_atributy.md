@@ -136,15 +136,22 @@ Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupin�
 
 Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M02): **škála atributů je 1 až 40 pro všechny** (nahrazuje dřívější návrh humanoid 1–21, nestvůra 1–40). Stupeň 0 je povolen jen u inteligence (odsouhlaseno t1290u–t1291u).
 
-Hodnoty atributů pěti referenčních tvorů zatím **chybí** (navrhnou se zvlášť na škále 1 až 40). Známé kotvy: odsouhlaseno t1289u, že zvěř má inteligenci 1; vzor DD kůň: Odolnost 10, Inteligence 1 (jen orientační příklad, ne zdroj pro laň ani vlka; laň bojový řádek nemá).
+Hodnoty atributů pěti referenčních tvorů: **návrh Willage-ideas 2026-12-06, čeká na potvrzení** (testovací data pro M02, škála 1 až 40, bonus z tabulky v závorce). Opora: DrD 1.6 jako inspirace (odsouhlaseno 2026-12-06) a reálná hmotnost z BodyMetrics; kde DrD hodnotu nemá, je to herní odhad a je tak označený.
 
 | Tvor | Síla | Obratnost | Odolnost | Inteligence | Charisma | Vzhled |
 | --- | --- | --- | --- | --- | --- | --- |
-| laň | chybí | chybí | chybí | 1 (zvěř, t1289u) | — (zvíře) | — (zvíře) |
-| zajíc | chybí | chybí | chybí | 1 (zvěř, t1289u) | — (zvíře) | — (zvíře) |
-| vlk | chybí | chybí | chybí | chybí | — (zvíře) | — (zvíře) |
-| člověk | chybí | chybí | chybí | chybí | chybí | chybí |
-| skřet | chybí | chybí | chybí | chybí | chybí | chybí |
+| laň | 14 (+1) odhad | 15 (+2) odhad | 12 (0) DrD jelen [PPJ-P s.145] | 1 (−5) t1289u | — (zvíře) | — (zvíře) |
+| zajíc | 3 (−4) odhad | 17 (+3) odhad | 6 (−2) odhad | 1 (−5) t1289u | — (zvíře) | — (zvíře) |
+| vlk | 12 (0) odhad | 15 (+2) odhad | 10 (0) DrD [PPJ-Z s.152] | 1 (−5) DrD [PPJ-Z s.152] | — (zvíře) | — (zvíře) |
+| člověk (vesničan Tomáš) | 11 (0) | 11 (0) | 11 (0) | 12 (0) | 10 (0) | 10 (0) odhad |
+| skřet (Grak) | 9 (−1) odhad | 11 (0) odhad | 8 (−1) DrD [PPJ-Z s.151] | 4 (−3) DrD | 3 (−4) DrD | 3 (−4) odhad, DrD „velmi nevzhlední“ |
+
+Jak čísla vznikla:
+- **Člověk:** středy rozsahů rasy člověk z DrD [PH s.26] (síla 6–16, obratnost 9–14, odolnost 9–14, inteligence 10–15, charisma 2–17), zaokrouhleno dolů na průměrného vesničana. Vzhled DrD nemá, 10 je průměr.
+- **Síla zvířat:** odhad podle reálné hmotnosti a stavby vůči člověku 11 (laň 120 kg je silnější než člověk, vlk 30 kg je silný na svou váhu, zajíc 4 kg je velmi slabý). Kotvy ze staré škály (1 = malé dítě, 21 = Herkules) zůstávají jen orientační.
+- **Obratnost zvířat:** odhad; v DrD je jen pohyblivost (vlk 17), která patří do M05, ne do atributu.
+- **Inteligence 1** u zvěře je odsouhlasená (t1289u), u vlka ji uvádí i DrD. Tvorům s inteligencí ≤ 2 únava inteligenci nesnižuje (t1307u).
+- **Skřet:** odolnost 8, inteligence 4 a charisma 3 jsou přímo z bestiáře DrD; síla a obratnost jsou odhad (DrD útočné číslo −1 ukazuje spíš slabšího bojovníka než člověk).
 
 ## Genetika (individuální korekce) — `atributy.genetika`
 
@@ -237,7 +244,7 @@ Z `TODODodo.md` (odškrtnuté položky):
 Body 1 až 8 dávky M02 Jan rozhodl 2026-12-06 (viz „Odsouhlasená rozhodnutí“). Zbývá:
 
 - [ ] Bonus pro stupně 33 až 40 (škála sahá do 40, tabulka bonusů je potvrzená do 32; teď se nenavrhuje)
-- [ ] Hodnoty atributů pěti referenčních tvorů na škále 1 až 40 a převod `InteligenceDruhu` na číslo
+- [ ] Potvrdit hodnoty atributů pěti referenčních tvorů (návrh výše) a převod `InteligenceDruhu` na číslo
 - [ ] Povinnost modulu `anatomie` (entita bez těla)
 - [ ] Pravidlo dopočtu `SizeClass` (největší herní rozměr vůči horní mezi třídy, návrh výše)
 
