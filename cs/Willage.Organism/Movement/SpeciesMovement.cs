@@ -47,6 +47,14 @@ public sealed class SpeciesMovement
         if (availableModes.Count == 0) throw new ArgumentException("AvailableModes nesmí být prázdné.", nameof(availableModes));
         if (availableModes.Count != availableModes.Distinct().Count())
             throw new ArgumentException("AvailableModes nesmí obsahovat duplicity.", nameof(availableModes));
+        foreach (var mode in availableModes)
+        {
+            if (!Enum.IsDefined(mode))
+                throw new ArgumentException($"AvailableModes obsahuje neplatný způsob „{mode}“.", nameof(availableModes));
+        }
+
+        if (sneakSpeedMs > walkSpeedMs + SpeedTolerance)
+            throw new ArgumentException("Plížení nesmí být rychlejší než chůze (Sneak ≤ Walk).", nameof(sneakSpeedMs));
         var trotSpeed = walkSpeedMs * trotSpeedMult;
         if (trotSpeed >= runSpeedMs - SpeedTolerance)
             throw new ArgumentException("Poklus musí být pomalejší než běh (Walk × Trot < Run).", nameof(trotSpeedMult));

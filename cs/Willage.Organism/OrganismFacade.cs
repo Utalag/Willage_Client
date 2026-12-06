@@ -37,10 +37,10 @@ public sealed class OrganismFacade
             throw new ComposeException(ComposeError.ModuleMismatch,
                 "Modul vyziva musí používat tentýž objekt IPotreby jako modul potreby v sadě.",
                 ModuleIds.Nutrition);
-        if (set.Find<IMovement>() is { } movement && movement.Needs is { } movementNeeds
-            && set.Find<IPotreby>() is { } movementPotreby && !ReferenceEquals(movementNeeds, movementPotreby))
+        if (set.Find<IMovement>() is { } movement && set.Find<IPotreby>() is { } linkedPotreby
+            && (movement.Needs is null || !ReferenceEquals(movement.Needs, linkedPotreby)))
             throw new ComposeException(ComposeError.ModuleMismatch,
-                "Modul pohyb musí používat tentýž objekt IPotreby jako modul potreby v sadě, je-li potřeb propojen.",
+                "Modul pohyb musí používat tentýž objekt IPotreby jako modul potreby v sadě, je-li modul potreby přítomen.",
                 ModuleIds.Movement);
         return new OrganismFacade(set);
     }

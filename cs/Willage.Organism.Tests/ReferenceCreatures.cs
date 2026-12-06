@@ -16,7 +16,7 @@ public static class ReferenceCreatures
   /// <summary>Referenční časy 0→100 u člověka (hodiny); jen testovací data.</summary>
   public static ReferenceNeedRates ReferenceRates { get; } = new(48, 24);
 
-  static readonly MovementMode[] AllMovementModes =
+  public static readonly MovementMode[] AllMovementModes =
   {
     MovementMode.Sneak, MovementMode.Walk, MovementMode.Trot, MovementMode.Run, MovementMode.Sprint, MovementMode.Crawl,
   };

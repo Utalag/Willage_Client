@@ -100,11 +100,7 @@ public sealed class MovementModule : IMovement
     public double HeadingDegrees => (int)Heading * 45.0;
 
     /// <inheritdoc />
-    public IReadOnlyList<MovementMode> GetAllowedModes()
-    {
-        SyncSprintWithNeeds(Needs?.LastUpdateTick ?? _lastStepTick);
-        return GetAllowedModesCore();
-    }
+    public IReadOnlyList<MovementMode> GetAllowedModes() => GetAllowedModesCore();
 
     /// <inheritdoc />
     public double GetEffectiveSpeed(MovementMode mode) => mode switch
@@ -132,6 +128,7 @@ public sealed class MovementModule : IMovement
     /// <inheritdoc />
     public void MoveToward(MoveTarget target)
     {
+        ValidateTarget(target);
         _moveTarget = target;
         _fleeFrom = null;
         _fleeing = false;
@@ -140,6 +137,7 @@ public sealed class MovementModule : IMovement
     /// <inheritdoc />
     public void MoveAway(MoveTarget from)
     {
+        ValidateTarget(from);
         _fleeFrom = from;
         _moveTarget = null;
         _fleeing = true;
@@ -168,9 +166,13 @@ public sealed class MovementModule : IMovement
         ArgumentNullException.ThrowIfNull(terrain);
         if (tick < _lastStepTick) throw new ArgumentOutOfRangeException(nameof(tick), tick, "Tik nesmí běžet zpět v čase.");
         if (tick == _lastStepTick) return;
-        var deltaTicks = tick - _lastStepTick;
+        for (var t = _lastStepTick + 1; t <= tick; t++)
+            StepOneTick(t, terrain);
         _lastStepTick = tick;
-        Needs?.Update(tick);
+    }
+
+    void StepOneTick(long tick, ITerrainSurface terrain)
+    {
         if (_sprintSessionActive && Needs is { IsSprinting: false })
         {
             _sprintSessionActive = false;
@@ -186,7 +188,7 @@ public sealed class MovementModule : IMovement
         if (!allowed.Contains(_mode)) _mode = allowed[^1];
 
         var speed = GetEffectiveSpeed(_mode);
-        var maxStep = speed * (deltaTicks / (double)ModuleCadence.TickHz);
+        var maxStep = speed / ModuleCadence.TickHz;
         if (maxStep <= 0) return;
 
         var (goalX, goalZ) = ResolveGoal();
@@ -266,11 +268,16 @@ public sealed class MovementModule : IMovement
         return false;
     }
 
-    static Heading8 SnapHeading(double dirX, double dirZ)
+    /// <summary>
+    /// Přichytí směr na osm výsečí. Při přesně polovičním úhlu platí <see cref="MidpointRounding.ToEven"/> (např. 112,5° → výseč 2, ne 3).
+    /// </summary>
+    internal static Heading8 SnapHeading(double dirX, double dirZ)
     {
         var angle = Math.Atan2(dirX, dirZ);
         if (angle < 0) angle += 2 * Math.PI;
-        var index = (int)Math.Round(angle / (Math.PI / 4)) % 8;
+        var sector = angle / (Math.PI / 4);
+        var index = (int)Math.Round(sector, MidpointRounding.ToEven) % 8;
+        if (index < 0) index += 8;
         return (Heading8)index;
     }
 
@@ -366,6 +373,12 @@ public sealed class MovementModule : IMovement
         }
 
         return pick ?? species.AvailableModes.OrderBy(ModeRank).First();
+    }
+
+    static void ValidateTarget(MoveTarget target)
+    {
+        ValidatePosition(target.X, nameof(target));
+        ValidatePosition(target.Z, nameof(target));
     }
 
     static void ValidatePosition(double value, string name)

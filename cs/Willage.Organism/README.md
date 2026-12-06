@@ -18,11 +18,13 @@ Obecný model organismu skládaný z modulů (net9.0, bez Godotu, bez NuGet). Ro
 
 Moduly M03: Id `potreby`, `vyziva`. `potreby` vyžaduje `identita` + `atributy`; `IPotreby.Attributes` musí být tentýž objekt jako `IAttributes`. Sazby hladu/žízně: `100 / (referenční hodiny × násobek druhu)`; referenční hodiny zadává data druhu (`ReferenceNeedRates`), ne konstanty v kódu.
 
-Modul M05: Id `pohyb`. Povinné závislosti `identita`, `anatomie`; volitelné `potreby`, `atributy`, `zdravi`, `inventar`. Bez `potreby` jsou povoleny všechny `AvailableModes` včetně sprintu bez zásobníku. S `potreby` se čte `FastestAllowedMovement` a při sprintu volá existující `BeginSprint` / `EndSprint` (ne `ReportActivity` — tu volá nastavovatel způsobu, typicky M06 nebo hráč). Rychlosti jsou v m/s v **reálné** sekundě; krok za Δ tiků: `rychlost × (Δ / 10)` m. `TimeScale` na pohyb neplatí. Terén jde argumentem `ITerrainSurface.IsPassable`; modul nehledá trasu ani neřeší kolize mezi tvory.
+Spánek: `FullSleepBaseHours` (8) ± polovina bonusu odolnosti; účinek odečte **vytrvalost** bodů. Odpočinek: `RestEffectFactor` (0,5).
+
+Modul M05: Id `pohyb`. Povinné závislosti `identita`, `anatomie`; volitelné `potreby`, `atributy`, `zdravi`, `inventar`. Bez `potreby` jsou povoleny všechny `AvailableModes` včetně sprintu bez zásobníku. S `potreby` se čte `FastestAllowedMovement`, `IsSprinting` a při sprintu volá existující `BeginSprint` / `EndSprint` — **`Step` nevolá `IPotreby.Update`**; přepočet potřeb (včetně zásobníku sprintu) řídí volající simulace, stejně jako u ostatních modulů s oddělenou kadencí. Ne volá `ReportActivity` (tu volá nastavovatel způsobu, typicky M06 nebo hráč). Rychlosti jsou v m/s v **reálné** sekundě; v intervalu Δ tiků modul provede Δ kroků po `1/10` s (ekvivalentně `rychlost × (Δ / 10)` m). `TimeScale` na pohyb neplatí. Terén jde argumentem `ITerrainSurface.IsPassable`; modul nehledá trasu ani neřeší kolize mezi tvory.
 
 ### Konvence `Heading8`
 
-`North = 0` směřuje **+Z**; index roste po směru hodinových ručiček (pohled shora). `HeadingDegrees = index × 45`. Po každém kroku se směr přichytí na nejbližší výseč.
+`North = 0` směřuje **+Z**; index roste po směru hodinových ručiček (pohled shora). `HeadingDegrees = index × 45`. Po každém kroku se směr přichytí na nejbližší výseč; při přesně polovičním úhlu (např. 112,5° mezi 90° a 135°) platí zaokrouhlení na sudou výseč (`MidpointRounding.ToEven`, tedy 112,5° → index 2).
 
 ### Rozhodnutí v kódu (M03 implementace)
 

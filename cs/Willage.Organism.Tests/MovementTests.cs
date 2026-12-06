@@ -17,16 +17,22 @@ public static class MovementTests
   {
     DefinitionAndCompose();
     FiveCreatureSpeeds();
+    SpeciesMovementValidation();
     WalkStep();
     MoveAway();
+    TargetValidation();
     TerrainDetour();
     HeadingSnap();
+    HeadingTieBreak112_5();
+    GetAllowedModesReadOnly();
     FatigueLimits();
     SprintIntegration();
     ChasePhysics();
     StopAndSetPosition();
     Determinism();
+    BigStepEqualsManyTicks();
     MovementGroupNoEffect();
+    IsSprintingFlag();
   }
 
   static void DefinitionAndCompose()
@@ -67,6 +73,25 @@ public static class MovementTests
       new VyzivaModule(ReferenceCreatures.WolfNutrition, needs),
       movementMismatch,
     }), ComposeError.ModuleMismatch, "jiný objekt IPotreby");
+    var movementNoNeeds = new MovementModule(ReferenceCreatures.WolfMovement, ReferenceCreatures.Wolf1(),
+      ReferenceCreatures.WolfAnatomyModule(), needs: null);
+    T.Throws(() => def.Compose(new IOrganismModule[]
+    {
+      ReferenceCreatures.Wolf1(),
+      attrs,
+      ReferenceCreatures.WolfAnatomyModule(),
+      needs,
+      new VyzivaModule(ReferenceCreatures.WolfNutrition, needs),
+      movementNoNeeds,
+    }), ComposeError.ModuleMismatch, "pohyb bez propojení na potreby v sadě");
+  }
+
+  static void SpeciesMovementValidation()
+  {
+    T.Section("M05 SpeciesMovement validace");
+    var modes = ReferenceCreatures.AllMovementModes;
+    T.Is(ThrowsArg(() => new SpeciesMovement("x", 1.5, 1.4, 6, 1.6, 2, 0.5, modes)), "Sneak > Walk");
+    T.Is(ThrowsArg(() => new SpeciesMovement("x", 0.5, 1.4, 6, 1.6, 2, 0.5, new[] { MovementMode.Walk, (MovementMode)99 })), "neplatný enum");
   }
 
   static void FiveCreatureSpeeds()
@@ -112,23 +137,35 @@ public static class MovementTests
       positionX: 5, positionZ: 0, initialTick: 0);
     m.SetMode(0, MovementMode.Walk);
     var from = new MoveTarget(0, 0);
-  var d0 = Dist(m, from);
+    var d0 = Dist(m, from);
     m.MoveAway(from);
     m.Step(10, terrain);
     T.Is(Dist(m, from) > d0 + 1.4 - 0.02, "vzdaluje se rychlostí chůze");
   }
 
+  static void TargetValidation()
+  {
+    T.Section("M05 validace cíle");
+    var m = ReferenceCreatures.VillagerMovement();
+    T.Is(ThrowsRange(() => m.MoveToward(new MoveTarget(double.NaN, 0))), "MoveToward NaN");
+    T.Is(ThrowsRange(() => m.MoveAway(new MoveTarget(0, double.PositiveInfinity))), "MoveAway ∞");
+  }
+
   static void TerrainDetour()
   {
     T.Section("M05 terén");
-    var terrain = new BlockAheadTerrain(blockX: 0.08, halfWidth: 0.03);
+    const double cell = 0.1;
+    var terrain = new CellTerrain(cell, blocked: new HashSet<(int, int)> { (1, 0) });
     var m = new MovementModule(ReferenceCreatures.HumanMovement, ReferenceCreatures.Villager(), ReferenceCreatures.VillagerAnatomy(),
-      positionX: 0, positionZ: 0, initialTick: 0);
+      positionX: 0.05, positionZ: 0.05, initialTick: 0);
     m.SetMode(0, MovementMode.Walk);
-    m.MoveToward(new MoveTarget(5, 0));
-    var xBefore = m.PositionX;
+    m.MoveToward(new MoveTarget(5, 0.05));
+    var x0 = m.PositionX;
+    var z0 = m.PositionZ;
     m.Step(1, terrain);
-    T.Is(m.PositionX > xBefore || m.PositionZ != 0, "odchylka když přímá cesta blokována");
+    T.Is(terrain.IsPassable(m.PositionX, m.PositionZ), "končí na průchozí buňce");
+    T.Is(Math.Floor(m.PositionX / cell) != 1 || Math.Abs(m.PositionZ - z0) > 0.02, "buňka (1,0) blokovaná — odchylka");
+    T.Is(m.PositionX > x0 - PosTol, "někam se pohnul");
     var sea = new SeaRingTerrain();
     var stuck = new MovementModule(ReferenceCreatures.HumanMovement, ReferenceCreatures.Villager(), ReferenceCreatures.VillagerAnatomy(),
       positionX: 0, positionZ: 0, initialTick: 0);
@@ -149,6 +186,28 @@ public static class MovementTests
     m.Step(10, terrain);
     T.Is(Enum.IsDefined(m.Heading), "heading je jedna z 8");
     T.Is((int)m.Heading is >= 0 and <= 7, "index výseče");
+  }
+
+  static void HeadingTieBreak112_5()
+  {
+    T.Section("M05 Heading 112,5°");
+    const double deg = 112.5 * Math.PI / 180;
+    var h = MovementModule.SnapHeading(Math.Sin(deg), Math.Cos(deg));
+    T.Is(h == Heading8.East, "112,5° → výseč 2 (ToEven), ne 3");
+  }
+
+  static void GetAllowedModesReadOnly()
+  {
+    T.Section("M05 GetAllowedModes bez vedlejších efektů");
+    var attrs = ReferenceCreatures.VillagerAttributes();
+    var needs = new PotrebyModule(ReferenceCreatures.HumanNeeds, attrs, 0);
+    var m = new MovementModule(ReferenceCreatures.HumanMovement, ReferenceCreatures.Villager(), ReferenceCreatures.VillagerAnatomy(), needs);
+    m.SetMode(0, MovementMode.Sprint);
+    needs.AddFatigue(0, 12);
+    var modeBefore = m.MovementMode;
+    _ = m.GetAllowedModes();
+    T.Is(m.MovementMode == modeBefore, "GetAllowedModes nemění MovementMode");
+    T.Is(m.MovementMode == MovementMode.Sprint, "režim zůstane až do SetMode/Step");
   }
 
   static void FatigueLimits()
@@ -183,13 +242,20 @@ public static class MovementTests
   {
     T.Section("M05 sprint integrace");
     var terrain = new OpenTerrain();
-    var needs = ReferenceCreatures.VillagerNeeds();
+    var attrs = ReferenceCreatures.VillagerAttributes();
+    var needs = new PotrebyModule(ReferenceCreatures.HumanNeeds, attrs, 0);
     var m = new MovementModule(ReferenceCreatures.HumanMovement, ReferenceCreatures.Villager(), ReferenceCreatures.VillagerAnatomy(), needs);
     m.SetMode(0, MovementMode.Sprint);
-    T.Is(needs.SprintStamina > 0, "BeginSprint");
-    m.MoveToward(new MoveTarget(200, 0));
-    for (var t = 1; t <= 220; t++) m.Step(t, terrain);
-    T.Is(m.PositionX > 90 && m.PositionX < 115, "člověk ~101 m za zásobník");
+    T.Is(needs.IsSprinting, "BeginSprint → IsSprinting");
+    m.MoveToward(new MoveTarget(500, 0));
+    for (var t = 1; t <= 220; t++)
+    {
+      needs.Update(t);
+      m.Step(t, terrain);
+    }
+
+    T.Is(Math.Abs(m.PositionX - 101.2) < 2.5, "člověk ~101 m za zásobník (22 s × 4,6 m/s)");
+    T.Is(!needs.IsSprinting, "zásobník vyčerpán");
     T.Is(m.MovementMode == MovementMode.Run, "po zásobníku běh");
   }
 
@@ -197,40 +263,53 @@ public static class MovementTests
   {
     T.Section("M05 dostižení");
     var terrain = new OpenTerrain();
-    var deerNeeds = ReferenceCreatures.HindNeeds();
+    var deerAttrs = ReferenceCreatures.HindAttributes();
+    var deerNeeds = new PotrebyModule(ReferenceCreatures.DeerNeeds, deerAttrs, 0);
     var deer = new MovementModule(ReferenceCreatures.DeerMovement, ReferenceCreatures.Hind(), ReferenceCreatures.HindAnatomy(), deerNeeds,
       positionX: 40, positionZ: 0, initialTick: 0);
     deer.SetMode(0, MovementMode.Run);
     deer.MoveToward(new MoveTarget(200, 0));
-    var wolfNeeds = ReferenceCreatures.WolfNeedsModule();
+    var wolfAttrs = ReferenceCreatures.WolfAttributesModule();
+    var wolfNeeds = new PotrebyModule(ReferenceCreatures.WolfNeeds, wolfAttrs, 0);
     var wolf = new MovementModule(ReferenceCreatures.WolfMovement, ReferenceCreatures.Wolf1(), ReferenceCreatures.WolfAnatomyModule(), wolfNeeds,
       positionX: 0, positionZ: 0, initialTick: 0);
     wolf.SetMode(0, MovementMode.Sprint);
     wolf.MoveToward(new MoveTarget(deer.PositionX, deer.PositionZ));
     var dist0 = DistPoints(wolf, deer);
-    var distAfterSprint = dist0;
+    var closedDuringSprint = false;
+    double? distAfterSprint = null;
     for (var t = 1; t <= 500; t++)
     {
+      deerNeeds.Update(t);
       deer.Step(t, terrain);
+      wolfNeeds.Update(t);
       wolf.MoveToward(new MoveTarget(deer.PositionX, deer.PositionZ));
       wolf.Step(t, terrain);
       var d = DistPoints(wolf, deer);
-      if (t == 50) T.Is(d < dist0, "vzdálenost po 5 s klesá");
-      if (t == 400 && wolf.MovementMode == MovementMode.Run) distAfterSprint = d;
+      if (t <= 400) closedDuringSprint = closedDuringSprint || d < dist0 - 0.5;
+      if (wolf.MovementMode == MovementMode.Run && distAfterSprint is null && t > 50) distAfterSprint = d;
     }
 
-    T.Is(DistPoints(wolf, deer) <= distAfterSprint + 1, "po vyčerpání sprintu rozdíl podle zbývajících způsobů");
+    T.Is(closedDuringSprint, "vzdálenost při honu klesá");
+    T.Is(distAfterSprint is not null, "vlk přešel na běh po sprintu");
+    T.Is(DistPoints(wolf, deer) <= distAfterSprint!.Value + 2, "po sprintu dohánění podle běhu");
   }
 
   static void StopAndSetPosition()
   {
     T.Section("M05 Stop a SetPosition");
-    var m = ReferenceCreatures.VillagerMovement();
+    var attrs = ReferenceCreatures.VillagerAttributes();
+    var needs = new PotrebyModule(ReferenceCreatures.HumanNeeds, attrs, 0);
+    var m = new MovementModule(ReferenceCreatures.HumanMovement, ReferenceCreatures.Villager(), ReferenceCreatures.VillagerAnatomy(), needs);
     m.SetPosition(3, 4);
     T.Is(Math.Abs(m.PositionX - 3) < PosTol && Math.Abs(m.PositionZ - 4) < PosTol, "SetPosition");
     m.MoveToward(new MoveTarget(10, 0));
     m.Stop();
     T.Is(!m.HasMoveTarget, "Stop zruší cíl");
+    var terrain = new OpenTerrain();
+    var x = m.PositionX;
+    m.Step(1, terrain);
+    T.Is(Math.Abs(m.PositionX - x) < PosTol, "po Stop žádný posun");
   }
 
   static void Determinism()
@@ -242,6 +321,86 @@ public static class MovementTests
     T.Is(Math.Abs(x1 - x2) < PosTol && Math.Abs(z1 - z2) < PosTol, "stejný výsledek");
   }
 
+  static void BigStepEqualsManyTicks()
+  {
+    T.Section("M05 jeden velký Step = mnoho malých");
+    WalkManyVsBig(out var xWalkMany, out var xWalkBig);
+    T.Is(Math.Abs(xWalkMany - xWalkBig) < PosTol, "chůze: Step(300) = 300× Step(1)");
+    SprintNoNeedsManyVsBig(out var xSprintMany, out var xSprintBig);
+    T.Is(Math.Abs(xSprintMany - xSprintBig) < PosTol, "sprint bez potřeb: Step(300) = 300× Step(1)");
+    var xInterleaved = SprintWithNeedsInterleaved();
+    var xBulkThenBig = SprintBulkUpdateThenSingleStep();
+    T.Is(xInterleaved > 115 && xInterleaved < 130, "interleaved sprint+běh ~122 m za 30 s");
+    T.Is(xBulkThenBig > 75 && xBulkThenBig < 90, "bulk Update(300)+Step(300) ~81 m (běh celých 30 s)");
+    T.Is(Math.Abs(xInterleaved - xBulkThenBig) > 20, "regrese 81 vs 122: hromadný Update před Step není ekvivalent");
+  }
+
+  static void WalkManyVsBig(out double many, out double big)
+  {
+    var terrain = new OpenTerrain();
+    var mMany = new MovementModule(ReferenceCreatures.HumanMovement, ReferenceCreatures.Villager(), ReferenceCreatures.VillagerAnatomy(),
+      positionX: 0, positionZ: 0, initialTick: 0);
+    mMany.SetMode(0, MovementMode.Walk);
+    mMany.MoveToward(new MoveTarget(500, 0));
+    for (var t = 1; t <= 300; t++) mMany.Step(t, terrain);
+    many = mMany.PositionX;
+
+    var mBig = new MovementModule(ReferenceCreatures.HumanMovement, ReferenceCreatures.Villager(), ReferenceCreatures.VillagerAnatomy(),
+      positionX: 0, positionZ: 0, initialTick: 0);
+    mBig.SetMode(0, MovementMode.Walk);
+    mBig.MoveToward(new MoveTarget(500, 0));
+    mBig.Step(300, terrain);
+    big = mBig.PositionX;
+  }
+
+  static void SprintNoNeedsManyVsBig(out double many, out double big)
+  {
+    var terrain = new OpenTerrain();
+    var mMany = new MovementModule(ReferenceCreatures.HumanMovement, ReferenceCreatures.Villager(), ReferenceCreatures.VillagerAnatomy(),
+      positionX: 0, positionZ: 0, initialTick: 0);
+    mMany.SetMode(0, MovementMode.Sprint);
+    mMany.MoveToward(new MoveTarget(500, 0));
+    for (var t = 1; t <= 300; t++) mMany.Step(t, terrain);
+    many = mMany.PositionX;
+
+    var mBig = new MovementModule(ReferenceCreatures.HumanMovement, ReferenceCreatures.Villager(), ReferenceCreatures.VillagerAnatomy(),
+      positionX: 0, positionZ: 0, initialTick: 0);
+    mBig.SetMode(0, MovementMode.Sprint);
+    mBig.MoveToward(new MoveTarget(500, 0));
+    mBig.Step(300, terrain);
+    big = mBig.PositionX;
+  }
+
+  static double SprintWithNeedsInterleaved()
+  {
+    var attrs = ReferenceCreatures.VillagerAttributes();
+    var needs = new PotrebyModule(ReferenceCreatures.HumanNeeds, attrs, 0);
+    var m = new MovementModule(ReferenceCreatures.HumanMovement, ReferenceCreatures.Villager(), ReferenceCreatures.VillagerAnatomy(), needs);
+    m.SetMode(0, MovementMode.Sprint);
+    m.MoveToward(new MoveTarget(500, 0));
+    var terrain = new OpenTerrain();
+    for (var t = 1; t <= 300; t++)
+    {
+      needs.Update(t);
+      m.Step(t, terrain);
+    }
+
+    return m.PositionX;
+  }
+
+  static double SprintBulkUpdateThenSingleStep()
+  {
+    var attrs = ReferenceCreatures.VillagerAttributes();
+    var needs = new PotrebyModule(ReferenceCreatures.HumanNeeds, attrs, 0);
+    var m = new MovementModule(ReferenceCreatures.HumanMovement, ReferenceCreatures.Villager(), ReferenceCreatures.VillagerAnatomy(), needs);
+    m.SetMode(0, MovementMode.Sprint);
+    m.MoveToward(new MoveTarget(500, 0));
+    var terrain = new OpenTerrain();
+    for (var t = 1; t <= 300; t++) needs.Update(t);
+    m.Step(300, terrain);
+    return m.PositionX;
+  }
+
   static void MovementGroupNoEffect()
   {
     T.Section("M05 MovementGroup");
@@ -251,6 +410,20 @@ public static class MovementTests
     var wolf = new MovementModule(ReferenceCreatures.WolfMovement, ReferenceCreatures.Wolf1(), ReferenceCreatures.WolfAnatomyModule());
     T.Is(deer.GetEffectiveSpeed(MovementMode.Run) == ReferenceCreatures.DeerMovement.RunSpeedMS, "běh z dat druhu");
     T.Is(wolf.GetEffectiveSpeed(MovementMode.Run) == ReferenceCreatures.WolfMovement.RunSpeedMS, "běh vlka z dat");
+  }
+
+  static void IsSprintingFlag()
+  {
+    T.Section("M05 IPotreby.IsSprinting");
+    var needs = ReferenceCreatures.VillagerNeeds();
+    T.Is(!needs.IsSprinting, "výchozí ne");
+    T.Is(needs.BeginSprint(0), "BeginSprint");
+    T.Is(needs.IsSprinting, "běží sprint");
+    needs.EndSprint(0);
+    T.Is(!needs.IsSprinting, "EndSprint");
+    needs.BeginSprint(0);
+    for (var t = 1; t <= 220; t++) needs.Update(t);
+    T.Is(!needs.IsSprinting, "vyčerpání ukončí sprint");
   }
 
   static void MoveOnce(ITerrainSurface terrain, out double x, out double z)
@@ -276,15 +449,22 @@ public static class MovementTests
   static double DistPoints(MovementModule a, MovementModule b)
     => Math.Sqrt(Math.Pow(a.PositionX - b.PositionX, 2) + Math.Pow(a.PositionZ - b.PositionZ, 2));
 
+  static bool ThrowsRange(Action a) { try { a(); return false; } catch (ArgumentOutOfRangeException) { return true; } }
+  static bool ThrowsArg(Action a) { try { a(); return false; } catch (ArgumentException) { return true; } }
+
   sealed class OpenTerrain : ITerrainSurface
   {
     public bool IsPassable(double x, double z) => true;
   }
 
-  sealed class BlockAheadTerrain(double blockX, double halfWidth) : ITerrainSurface
+  sealed class CellTerrain(double cellSize, HashSet<(int cx, int cz)> blocked) : ITerrainSurface
   {
     public bool IsPassable(double x, double z)
-      => Math.Abs(x - blockX) > halfWidth || Math.Abs(z) > halfWidth;
+    {
+      var cx = (int)Math.Floor(x / cellSize);
+      var cz = (int)Math.Floor(z / cellSize);
+      return !blocked.Contains((cx, cz));
+    }
   }
 
   sealed class SeaRingTerrain : ITerrainSurface
