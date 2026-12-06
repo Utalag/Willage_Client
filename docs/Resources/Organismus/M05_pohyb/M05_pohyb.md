@@ -6,7 +6,9 @@
 
 Kde entita je a jak se přesouvá: poloha a směr těla, **způsoby pohybu** (plížení, chůze, běh, sprint) a jejich rychlosti, krok po terénu s kontrolou průchodnosti a útěk. Modul **nehledá trasu** (pathfinding není, M06 uvádí „trasu nepočítáme“); jde přímo k cíli s obcházením překážek. Modul **nevybírá**, kam a proč se jde: to dělá M06 `rozhodovani` / `cinnosti` (nebo vstup hráče); `pohyb` záměr provádí.
 
-První verze je **rozhodnutá** (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-1 A): poloha a směr těla v `pohyb.instance`, způsob a cíl pohybu, krok po terénu každý tik, rychlosti druhu v metrech za reálnou sekundu (odsouhlaseno t1273u), průchodnost z terénu světa (zatím jen „není moře“), omezení způsobů podle únavy z M03; `Endurance` z definice odpadá, `Mobility` a `Maneuvering` v první verzi nejsou. Bez hledání trasy, bez kolizí mezi tvory (stopa těla v buňkách zůstává jen grafika), bez plavání, šplhání a skoků. Modifikátory povrchu, svahu, počasí, nákladu a zranění v první verzi nejsou (bod M05-3 A), kromě zákazu sprintu při velkém naložení, až bude náklad.
+První verze je **rozhodnutá** (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-1 A): poloha a směr těla v `pohyb.instance`, způsob a cíl pohybu, krok po terénu každý tik, rychlosti druhu v metrech za reálnou sekundu (odsouhlaseno t1273u), průchodnost z terénu světa (zatím jen „není moře“), omezení způsobů podle únavy z M03; `Endurance` z definice odpadá. **`Maneuvering` v první verzi není.** Bez hledání trasy, bez kolizí mezi tvory (stopa těla v buňkách zůstává jen grafika), bez plavání, šplhání a skoků. Modifikátory povrchu, svahu, počasí, nákladu a zranění v první verzi nejsou (bod M05-3 A), kromě zákazu sprintu při velkém naložení, až bude náklad.
+
+Rozhodnuto 2026-12-06, 17:33 Europe/Prague (Jan): **pohyblivost se zavádí teď** jako individuální násobič všech rychlostí jedince. Toto rozhodnutí **nahrazuje** z M05-1 A větu, že `Mobility` v první verzi není, a z M05-2 výklad, že herní rychlosti se z atributů nepočítají. Tabulkové rychlosti druhu zůstávají platné **pro průměrného jedince druhu** (násobič *k* = 1). Vzorec, pracovní hodnoty a místo aplikace jsou v sekci „Pohyblivost jedince“.
 
 ## Povinnost modulu
 
@@ -24,15 +26,48 @@ Pravidlo kontroly povinných závislostí při načtení druhu je odsouhlasené 
 | rychlosti způsobů pohybu | m / s v **reálné** sekundě (t1273u): plížení, chůze, běh; dále sprint jako násobek běhu (měřítko t13u, bod M05-2; čísla rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)) | `SneakSpeedMS`, `WalkSpeedMS`, `RunSpeedMS`, `SprintSpeedMult` |
 | nabízené způsoby | které způsoby druh má (vlk: chůze a běh; laň: chůze a útěk, což je v logice `Run`), případně doplněné logické způsoby poklus a plazení | `AvailableModes` |
 | násobiče logických způsobů | poklus jako násobek chůze; plazení jako násobek plížení (`SneakSpeedMS × CrawlSpeedMult`, pracovní hodnota 0,5; viz „Způsoby pohybu a animace“) | `TrotSpeedMult`, `CrawlSpeedMult` |
-| pohyblivost, manévrování | jen kde se použije: pohyblivost ve smyslu DrD (stupeň) a manévrování letce a vodního tvora; **v první verzi nejsou** (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-1 A) | `Mobility`, `Maneuvering` |
+| základ pohyblivosti druhu | stupeň, ze kterého se počítá pohyblivost jedince; **pracovní hodnoty** (návrh Willage-source, 2026-12-06): laň 12, zajíc 25, vlk 15, člověk 11, skřet 9 | `BaseMobility` |
+| manévrování | manévrování letce a vodního tvora; **v první verzi není** (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-1 A; 17:33 se týká jen pohyblivosti, ne manévrování) | `Maneuvering` |
 
 **Vytrvalost (`Endurance`) z původního `MovementConfig` odpadá** (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-1 A): vytrvalost je odsouhlaseně stupeň Odolnosti v M02 (t1306u) a krátkou výdrž při sprintu drží sprintový zásobník v M03 (t1292u, otevřená otázka 7 v M03). Druhá „vytrvalost pohybu“ by byla duplicita; proto není v definici.
 
-Rychlosti druhu jsou **ruční hodnoty po druzích** v měřítku scény, ne vzorec z atributů (odsouhlaseno 2026-12-06 (Jan, 1:1 s Willage-source, t13u), bod M05-2; reálná data a [D4] jen reference). Rozměry těla, hmotnost a končetiny dodává `anatomie` (M02); rychlosti se na ně neodvozují. Konkrétní čísla a násobiče jsou v „Tabulce dat“ (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)).
+Tabulkové rychlosti druhu jsou **ruční hodnoty po druzích** v měřítku scény (odsouhlaseno 2026-12-06 (Jan, 1:1 s Willage-source, t13u), bod M05-2; reálná data a [D4] jen reference) a platí pro **průměrného jedince druhu**. Individuální efektivní rychlost je tabulková rychlost způsobu krát násobič pohyblivosti *k* (rozhodnuto 2026-12-06, 17:33 Europe/Prague (Jan); viz „Pohyblivost jedince“). Rozměry těla, hmotnost a končetiny dodává `anatomie` (M02); rychlosti se na ně neodvozují. Konkrétní čísla a násobiče způsobů jsou v „Tabulce dat“ (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)).
+
+
+## Pohyblivost jedince
+
+Rozhodnuto 2026-12-06, 17:33 Europe/Prague (Jan), tři body:
+
+1. Pohyblivost se zavádí **teď** jako násobič rychlostí jedince. Nahrazuje z M05-1 A „v první verzi `Mobility` není“ a z M05-2 výklad, že rychlosti se z atributů nepočítají. `Maneuvering` zůstává mimo první verzi. `Endurance` v definici pohybu zůstává vypuštěné.
+2. Sklon je **asi 11 % za bod bonusu**, podle návrhu Willage-source (varianta A). Ve vzorci je to *(b − b_ref) / 9*.
+3. **Obratnost zvedá jak rychlost, tak sprintový zásobník.** Rychlost zvedá vstupem do pohyblivosti (bonus Obratnosti v *P*). Sprintový zásobník už dnes v M03 počítá `SprintStaminaMax = SprintSecondsPerPoint × (vytrvalost + bonus Obratnosti)` (`PotrebyModule`, `IAttributes.GetBonus(Dexterity)`); žádná změna veřejného API ani determinismu M03 se proto v tomto kroku **nedělá**. Kdyby bod 3 chtěl něco navíc (bonus pohyblivosti do zásobníku, únavou snížená obratnost v M03), je to otevřený bod, ne rozhodnutí.
+
+**Rozhodnutý vzorec** pohyblivosti jedince:
+
+- *P* = základ druhu + 2 × bonus Síly + bonus Obratnosti
+- *b* = bonus k hodnotě *P* z tabulky `AttributeBonusTable` (stejná tabulka jako u atributů M02)
+- *b_ref* = bonus k pohyblivosti **průměrného jedince druhu** (typické stupně `SpeciesAttributes.Baseline` v M02): *P_ref* = základ druhu + 2 × bonus typické Síly + bonus typické Obratnosti, *b_ref* = `BonusFor`(*P_ref*). Průměrný jedinec má proto *k* = 1 a zůstává na tabulkových rychlostech.
+- *k* = clamp(1 + (*b* − *b_ref*) / 9, 0,5, 1,5), aplikovaný **na všechny způsoby** (plazení, plížení, chůze, poklus, běh, sprint). Efektivní rychlost = tabulková rychlost způsobu × *k*.
+
+Bonus Síly a Obratnosti je surový bonus jedince (`IAttributes.GetBonus`), ne efektivní bonus fasády po únavě. Únava v první verzi dál jen omezuje dovolené způsoby (M05-3 A); zpomalení přes efektivní bonusy **není rozhodnuté**.
+
+**Pracovní hodnoty** (návrh Willage-source, ne potvrzené Janem jako konečné číslo; v kódu je drž, označ je jako pracovní):
+
+| Druh | `BaseMobility` | typická Síla / Obratnost (M02, `ReferenceCreatures`) | *P_ref* | *b_ref* |
+| --- | ---: | --- | ---: | ---: |
+| laň `jelen_evropsky` | 12 | 14 / 15 | 16 | +2 |
+| zajíc `zajic_polni` | 25 | 3 / 17 | 20 | +4 |
+| vlk `vlk_obecny` | 15 | 12 / 15 | 17 | +3 |
+| člověk `clovek` | 11 | 11 / 11 | 11 | 0 |
+| skřet `skret` | 9 | 9 / 11 | 7 | −2 |
+
+Sklon 9 a clamp 0,5–1,5 jsou rovněž **pracovní hodnoty**. Bez modulu `atributy` u instance pohybu je *k* = 1 (izolované testy M05). Ve složeném organismu se použije tentýž objekt `IAttributes` jako v sadě.
+
+**Otevřený bod (nerozhodnuto):** `AttributeBonusTable.BonusFor` hodí výjimku pro stupně 33–40 (provizorium, čeká na Jana) a mimo 1–32 (stupeň 0 jen u inteligence). *P* jedince může padnout mimo 1–32 i při Síle a Obratnosti v 1–32 — viz tabulku v [ZADANI_KOD_M05.md](ZADANI_KOD_M05.md). V tomto kroku se bonusy 33–40 ani ořez *P* na 1–32 **nerozhodují**.
 
 ## Genetika (individuální korekce) — `pohyb.genetika`
 
-Zatím prázdný slot (vzorec dědičnosti je odložen). **Návrh, čeká na potvrzení:** násobič rychlosti (jedinec je trochu rychlejší či pomalejší než druh).
+Zatím prázdný slot (vzorec dědičnosti je odložen). Násobič pohyblivosti *k* z atributů jedince (výše) **není** genetika; individuální korekce z dědičnosti zůstává odložená. **Návrh, čeká na potvrzení:** pozdější genetický násobič rychlosti nad rámec *k*.
 
 ## Instance (herní data jedince) — `pohyb.instance`
 
@@ -77,7 +112,7 @@ Stupně únavy v t1306u ([M03](../M03_potreby_vyziva/M03_potreby_vyziva.md)) pou
 | plížení `Sneak` | vesničan a skřet: vlastní klip; zvířata: zpomalená chůze se sníženým tělem | `SneakSpeedMS` (stav jádra: 0,6 až 0,8 m/s) | tišší zvuk a nižší viditelnost řeší M04 |
 | chůze `Walk` | chůze (zajíc: skok) | `WalkSpeedMS` | základní způsob |
 | poklus `Trot` | chůze, zrychlená | `WalkSpeedMS` × `TrotSpeedMult` | bez vlastní animace; sazba únavy v M03 (1 bod / 20 kol nebo 3 body / směnu, stínová) |
-| plazení `Crawl` | vesničan a skřet: animace plazení; zvířata: pomalá chůze se sníženým tělem | `SneakSpeedMS` × `CrawlSpeedMult` (nejpomalejší způsob, pod plížením; rozhodnutí Jana 2026-12-06). **Pracovní hodnota** `CrawlSpeedMult` = 0,5; později se rychlosti odvodí z pohyblivosti (základ druhu + 2 × bonus za sílu + bonus za obratnost). Starší odkaz „chůze s postihem −1“ (t1306u, [D4]) je jen inspirace, ne vzorec v kódu. | jen pokud zůstane stupeň úplně vyčerpaná |
+| plazení `Crawl` | vesničan a skřet: animace plazení; zvířata: pomalá chůze se sníženým tělem | `SneakSpeedMS` × `CrawlSpeedMult` (nejpomalejší způsob, pod plížením; rozhodnutí Jana 2026-12-06). **Pracovní hodnota** `CrawlSpeedMult` = 0,5; vzorec plazení zůstává, na výsledek i ostatní způsoby se uplatní individuální násobič pohyblivosti *k* (rozhodnuto 2026-12-06, 17:33 Europe/Prague (Jan)). Starší odkaz „chůze s postihem −1“ (t1306u, [D4]) je jen inspirace, ne vzorec v kódu. | jen pokud zůstane stupeň úplně vyčerpaná |
 | běh `Run` | běh (laň: útěk) | `RunSpeedMS` | tvory, kteří nemají běh, mají aspoň chůzi |
 | sprint `Sprint` | běh, zrychlený | `RunSpeedMS` × `SprintSpeedMult` | spotřebovává sprintový zásobník (M03); **velké naložení sprint zakazuje** ([D4, s. 77], návrh) |
 
@@ -117,7 +152,7 @@ Jan 2026-12-06 schválil DrD 1.6 jako inspiraci (mechaniky a části tabulek sm�
 
 | Mechanika DrD | Stránka | Použití pro `pohyb` (návrh) |
 | --- | --- | --- |
-| **pohyblivost** = rasa (člověk 11, barbar 12, …) + bonus Obratnosti + 2× bonus Síly | [D2, s. 83]; totéž [D4, s. 76–77] | vzor odvozeného údaje; v první verzi `Mobility` není (bod M05-1 A) a herní rychlosti se z tohoto vzorce neberou (bod M05-2, jen reference) |
+| **pohyblivost** = rasa (člověk 11, barbar 12, …) + bonus Obratnosti + 2× bonus Síly | [D2, s. 83]; totéž [D4, s. 76–77] | vzor *P* jedince; rozhodnuto 2026-12-06, 17:33 Europe/Prague (Jan): základ druhu + 2 × bonus Síly + bonus Obratnosti, z *P* se bere násobič *k* všech způsobů; tabulkové rychlosti zůstávají pro průměrného jedince (doplňuje M05-1 A a M05-2, viz „Pohyblivost jedince“) |
 | **naložení** ve čtyřech stupních podle násobků nosnosti (0–1 žádné, >1–2 mírné, >2–3 střední, >3–4 velké) snižuje pohyblivost na části základu (zlomky z OCR: ¾, ½, ¼, **neověřeno**); nosnost 360 + 30 × bonus Síly mincí (1 mince ≈ 50 g); **velké naložení zakazuje sprint** a dává −1 k útoku i obraně | [D2, s. 83]; zákaz sprintu [D4, s. 77] | modifikátor rychlosti z nákladu z M17 `inventar` (volitelná závislost); nosnost patří M02 a M17; později, ale zákaz sprintu lze zavést hned, jak bude náklad |
 | **náročnost povrchu**: tabulka bodů chůze na míli podle povrchu (dobrá cesta 10, louka 12–14, les 13–17, hustý les 15–25, kamenitá pláň 18–25, křoviska 20–30, bažina 30–80), násobí se terénem (rovina až hory) a ostatními vlivy (zima, vedro, šero, mlha, déšť, bouře, vítr) | [D1, s. 123]; násobitele terénu a vlivů jsou z OCR, **neověřeno** | vzor **ceny průchodu podle povrchu** (`SurfaceCost` × terén × počasí) jako rychlostní násobič; datově tabulka povrch → násobič; v první verzi není (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-3 A), čísla DrD se nepřebírají bez ladění |
 | **útěk a pronásledování**: obě strany hodí 1k6 + bonus pohyblivosti, vyšší hod mění náskok o 1; počáteční náskok podle vzdálenosti (do 5 sáhů 1, do 10 sáhů 2 …); při nule je oběť dostižena | [D2, s. 84] | vzor DrD se nepřebírá; dostižení je fyzika rychlostí a sprintového zásobníku (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-4 A) |
@@ -200,11 +235,11 @@ Běh i sprint mají k_v = 0,6 i u člověka a skřeta.
 | člověk | × 1,7 (4,6 m/s) | rekreační muži 7,27 m/s na 36,6 m (Davis 2011); Bolt 12,42 (Čoh 2018); DrD 9,3. Poměr 0,60 vůči 7,6; DrD násobič sprint/běh 1,72 |
 | skřet | × 1,7 (4,3 m/s) | **chybí** (herní, bez zdroje; DrD b = −2: 7,5 jen inspirace) |
 
-Dráha celého sprintu (sprint × zásobník z M03): laň 279 m (30 s), zajíc 216 m (18 s), vlk 416 m (40 s), člověk 101 m (22 s), skřet 69 m (16 s). Reálná dráha honu: laň či srnec 237 m průměr (Acta Theriol 54:207, 2009).
+Dráha celého sprintu (sprint × zásobník z M03) platí pro **průměrného jedince** (*k* = 1): laň 279 m (30 s), zajíc 216 m (18 s), vlk 416 m (40 s), člověk 101 m (22 s), skřet 69 m (16 s). U silnějšího nebo slabšího jedince se dráha mění s *k*; doba zásobníku se mění jen tehdy, když se změní bonus Obratnosti (vzor M03 beze změny). Reálná dráha honu: laň či srnec 237 m průměr (Acta Theriol 54:207, 2009).
 
 ### Poklus (`TrotSpeedMult`) a plazení (`CrawlSpeedMult`)
 
-Hodnota v závorce je výsledná rychlost v m/s (poklus = násobič × chůze, plazení = násobič × plížení). `CrawlSpeedMult` = 0,5 je **pracovní hodnota**; Jan chce později rychlosti odvozovat z pohyblivosti (základ druhu + 2 × bonus za sílu + bonus za obratnost).
+Hodnota v závorce je výsledná rychlost v m/s u průměrného jedince (poklus = násobič × chůze, plazení = násobič × plížení). `CrawlSpeedMult` = 0,5 je **pracovní hodnota**. Vzorec plazení (`SneakSpeedMS × CrawlSpeedMult`) zůstává; na výsledek i na ostatní způsoby se poté uplatní individuální násobič pohyblivosti *k* (rozhodnuto 2026-12-06, 17:33 Europe/Prague (Jan)).
 
 | Tvor | Herní poklus | Herní plazení | Reálná hodnota (reference) |
 | --- | --- | --- | --- |
@@ -244,7 +279,7 @@ Odsouhlaseno (Jan, t1273u): rychlosti v metrech za reálnou sekundu. Odsouhlasen
 | druh (rychlosti, skupina, nabízené způsoby) | M01 `identita` | povinná závislost (odsouhlaseno 2026-12-06: `identita` je povinná pro každou entitu) |
 | končetiny, hmotnost, způsoby pohybu těla | M02 `anatomie` | povinná závislost |
 | stupeň únavy a povolené způsoby | M03 `potreby` | volitelná závislost, čtení přes rozhraní (t1306u) |
-| efektivní obratnost a síla (později pohyblivost) | M02 `atributy` | volitelná závislost, jen dotaz |
+| síla a obratnost (pohyblivost jedince, násobič *k*) | M02 `atributy` | volitelná závislost, surový `GetBonus` (ne efektivní bonus po únavě); bez atributů je *k* = 1 |
 | zranění končetin (později) | M12 `zdravi` | volitelná závislost |
 | náklad (později) | M17 `inventar` | volitelná závislost |
 | povrch, výška, průchodnost, později svah a počasí | terén světa (`ITerenniPovrch`) | argument kroku od systému světa, **není závislost modulu** |
@@ -278,7 +313,7 @@ Operace jsou jen pracovní jména. Jména typů a přesné podpisy doplní imple
 
 | Modul | Povinné | Volitelné | Poznámka |
 | --- | --- | --- | --- |
-| `pohyb` | `identita` (platí pro každou entitu), `anatomie` | `potreby`, `atributy`, `zdravi`, `inventar` | `potreby`: stupeň únavy a povolené způsoby (t1306u), operace `UseSprint`. `atributy`, `zdravi`, `inventar`: modifikátory rychlosti později. `vnimani` **není** závislost (M04 čte způsob pohybu přes systém světa). |
+| `pohyb` | `identita` (platí pro každou entitu), `anatomie` | `potreby`, `atributy`, `zdravi`, `inventar` | `potreby`: stupeň únavy a povolené způsoby (t1306u), sprint přes `BeginSprint` / `EndSprint`. `atributy`: individuální násobič pohyblivosti *k* (rozhodnuto 2026-12-06, 17:33 Europe/Prague (Jan)). `zdravi`, `inventar`: další modifikátory rychlosti později. `vnimani` **není** závislost (M04 čte způsob pohybu přes systém světa). |
 
 Kdo na M05 závisí (návrh): volitelně `cinnosti` (přesun, útěk, lov), `rozhodovani` (zda jde utéct nebo doběhnout) a `boj` (dosah, útěk).
 
@@ -307,9 +342,9 @@ Z `Principy_ze_simulace.md` (ověřeno v simulaci, schváleno):
 
 - **Pohyb v metrech za reálnou sekundu** (chůze, běh, plížení v profilu druhu). **Ověřeno v simulaci (větve `sim-prostor`, `sim-cinnosti`).**
 
-Odsouhlaseno 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-1 A (doporučení Willage-ideas): první verze je poloha a směr těla v `pohyb.instance`, způsob a cíl pohybu, krok po terénu každý tik, rychlosti druhu v m/s v reálné sekundě (t1273u), průchodnost „není moře“, omezení způsobů podle únavy z M03. **`Endurance` z definice vypadne** (duplicita s M02 a M03), `Mobility` a `Maneuvering` v první verzi nejsou. Bez hledání trasy, bez kolize mezi tvory (stopa těla v buňkách zůstává jen grafika, jak v M02), bez plavání, šplhání a skoků.
+Odsouhlaseno 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-1 A (doporučení Willage-ideas): první verze je poloha a směr těla v `pohyb.instance`, způsob a cíl pohybu, krok po terénu každý tik, rychlosti druhu v m/s v reálné sekundě (t1273u), průchodnost „není moře“, omezení způsobů podle únavy z M03. **`Endurance` z definice vypadne** (duplicita s M02 a M03). `Maneuvering` v první verzi není. Bez hledání trasy, bez kolize mezi tvory (stopa těla v buňkách zůstává jen grafika, jak v M02), bez plavání, šplhání a skoků. Věta „`Mobility` v první verzi není“ je **nahrazena** rozhodnutím z 17:33 (níže).
 
-Odsouhlaseno 2026-12-06 (Jan, 1:1 s Willage-source, t13u), bod M05-2: „vztáhneme to na velikost scény, reálná data můžou být podklad ale herně se to musí vybalancovat“. Rychlosti = herní hodnoty v měřítku scény, reálná data jen reference (jako výška/délka v M02); vzorec [D4] je také jen reference.
+Odsouhlaseno 2026-12-06 (Jan, 1:1 s Willage-source, t13u), bod M05-2: „vztáhneme to na velikost scény, reálná data můžou být podklad ale herně se to musí vybalancovat“. Tabulkové rychlosti = herní hodnoty v měřítku scény pro průměrného jedince druhu, reálná data jen reference (jako výška/délka v M02); vzorec [D4] je také jen reference. Výklad „rychlosti se z atributů nepočítají“ je **doplněn** rozhodnutím z 17:33: individuální násobič *k* z pohyblivosti (níže).
 
 Odsouhlaseno 2026-12-06 (Jan, DM 06:21, přes Willage-manager): platí celý herní návrh Willage-source (`organismus-m04-m05-herni-navrh.md`). Chůze a plížení bez zmenšení, běh a sprint × 0,6 i u člověka a skřeta, sprint vlka × 1,6. Konkrétní rychlosti a násobiče jsou v „Tabulce dat“. Čísla skřeta jsou herní, bez zdroje.
 
@@ -319,12 +354,17 @@ Odsouhlaseno 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-4 A (do
 
 Odsouhlaseno 2026-12-06 (Jan, DM přes Willage-managera, 04:23): otáčení tvorů má **8 směrů (2D)**. Pole `Heading` a výseč zraku v M04 se podle toho ladí.
 
+Odsouhlaseno 2026-12-06, 17:33 Europe/Prague (Jan): (1) pohyblivost se zavádí teď jako individuální násobič všech rychlostí jedince — nahrazuje z M05-1 A „`Mobility` v první verzi není“ a z M05-2 výklad, že rychlosti se z atributů nepočítají; tabulkové rychlosti zůstávají pro průměrného jedince; (2) sklon asi 11 % za bod bonusu podle návrhu Willage-source; (3) Obratnost zvedá rychlost i sprintový zásobník. Vzorec: *P* = základ druhu + 2 × bonus Síly + bonus Obratnosti; *b* = bonus z `AttributeBonusTable` k *P*; *b_ref* = bonus k *P* průměrného jedince druhu; *k* = clamp(1 + (*b* − *b_ref*) / 9, 0,5, 1,5). Základy druhů (laň 12, zajíc 25, vlk 15, člověk 11, skřet 9), sklon 9 a clamp 0,5–1,5 jsou **pracovní hodnoty**.
+
 ## Otevřené otázky
 
-Podrobné znění, varianty a doporučení: `organismus-build/m04_m05_otevrene_body.md` (pracovní soubor Willage-ideas; body M05-1 až M05-4). Body 1 až 4 včetně konkrétních čísel rychlostí jsou rozhodnuté (2026-12-06). Zbývají věci vedené jako **návrh, čeká na potvrzení**.
+Podrobné znění, varianty a doporučení: `organismus-build/m04_m05_otevrene_body.md` (pracovní soubor Willage-ideas; body M05-1 až M05-4). Body 1 až 4 včetně konkrétních čísel rychlostí jsou rozhodnuté (2026-12-06); pohyblivost jedince je rozhodnutá 2026-12-06, 17:33 Europe/Prague (Jan). Zbývají věci vedené jako **návrh, čeká na potvrzení**, a otevřený bod o *P* mimo 1–32:
 
-- [x] 1. Rozsah první verze a vlastnictví: poloha a směr v `pohyb`, odpadnutí `Endurance` a `Mobility`, bez kolizí mezi tvory a bez hledání trasy (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-1 A)
-- [x] 2. Měřítko rychlostí: herní hodnoty v měřítku scény, reálná data i vzorec [D4, s. 77–78] jen reference (odsouhlaseno 2026-12-06 (Jan, 1:1 s Willage-source, t13u), bod M05-2)
+- [ ] Stupně pohyblivosti mimo 1–32 (a tabulka bonusů 33–40): `AttributeBonusTable.BonusFor` je potvrzená jen pro 1–32 a pro *P* mimo tento rozsah hází výjimku. I při Síle a Obratnosti v kódem povoleném rozsahu 1–32 může *P* klesnout pod 1 nebo překročit 32 (u zajíce ve více než polovině kombinací 32×32). Tabulka četností a zdroje jsou v [ZADANI_KOD_M05.md](ZADANI_KOD_M05.md). Ořez *P* ani bonusy 33–40 se v tomto kroku nerozhodují.
+
+- [x] 1. Rozsah první verze a vlastnictví: poloha a směr v `pohyb`, odpadnutí `Endurance`, bez kolizí mezi tvory a bez hledání trasy (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-1 A). „Odpadnutí `Mobility`“ je nahrazeno rozhodnutím z 17:33: pohyblivost je individuální násobič rychlosti; `Maneuvering` zůstává mimo v1.
+- [x] 2. Měřítko rychlostí: herní hodnoty v měřítku scény pro průměrného jedince, reálná data i vzorec [D4, s. 77–78] jen reference (odsouhlaseno 2026-12-06 (Jan, 1:1 s Willage-source, t13u), bod M05-2); individuální násobič *k* z pohyblivosti (rozhodnuto 2026-12-06, 17:33 Europe/Prague (Jan))
+- [x] Pohyblivost jedince: vzorec *P* / *k*, tři body z 17:33 (zavedení teď, ~11 % za bod bonusu, Obratnost zvedá rychlost i zásobník). Základy druhů, sklon 9 a clamp 0,5–1,5 jsou pracovní hodnoty.
 - [x] Konkrétní čísla k bodu 2: rychlosti druhů a násobiče sprintu, poklusu a plazení (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager), celý návrh Willage-source; běh a sprint × 0,6 i u člověka a skřeta, vlk sprint × 1,6)
 - [x] 3. Modifikátory rychlosti: v první verzi jen binární průchodnost + únava a zákaz sprintu při velkém naložení, až bude náklad; násobiče povrchu, svahu, počasí, nákladu a zranění později (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-3 A)
 - [x] 4. Dostižení kořisti: fyzika rychlostí a sprintového zásobníku; skupiny pohybu jsou štítky bez herní váhy (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-4 A)
