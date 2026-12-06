@@ -39,7 +39,6 @@ public static class AttributeBonusTable
             >= 27 and <= 28 => 8,
             >= 29 and <= 30 => 9,
             >= 31 and <= 32 => 10,
-            _ => throw new InvalidOperationException($"Bonus pro stupeň {degree} není v tabulce."),
         };
     }
 

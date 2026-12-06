@@ -2,36 +2,32 @@
 
 Obecný model organismu skládaný z modulů (net9.0, bez Godotu, bez NuGet). Rozhodnutí: [docs/Resources/Organismus/](../../docs/Resources/Organismus/Organismus.md).
 
-## Stav: kontrakt, fasáda, M01 `identita`, M02 `anatomie` a `atributy`
+## Stav: M01–M03 (identita, anatomie, atributy, potřeby, výživa)
 
 | Typ | Role |
 | --- | --- |
-| `IOrganismModule` | kontrakt modulu: `Id`, `RequiredDependencies`, `OptionalDependencies`, `OwnedValues` (jeden vlastník hodnoty), `Cadence` |
-| `ModuleCadence` | vlastní frekvence nad pevným tikem 10 Hz (viz dříve) |
-| `ModuleSet` / `OrganismFacade.Compose` | ověřená sada modulů; chybějící `identita` → `MissingIdentity`, chybějící `atributy` → `MissingAttributes` |
-| `OrganismDefinition` | druh: `SpeciesId`, `Identity`, povinné `Attributes`, volitelné `Anatomy`, deklarace modulů; `Load` / `Compose` hlídají shodu instancí s druhem |
-| M01 `IIdentity` / `IdentityModule` | identita jedince a druhu |
-| M02 `IAnatomy` / `AnatomyModule` | **volitelný**: herní `HeightM`, `LengthM`, reálná `MassKg`, dopočtená `SizeClass` |
-| M02 `IAttributes` / `AttributesModule` | **povinný**: sada atributů druhu, základní stupně, bonus z tabulky (1–32; 0 jen inteligence) |
-| `OrganismFacade.GetEffectiveAttributeBonus` | výsledný bonus po postihu z únavy (argument); inteligence ≤ 2 postih nesnižuje; bonus inteligence neklesne pod −4 |
+| `IOrganismModule` | kontrakt modulu: `Id`, závislosti, `OwnedValues`, `Cadence` |
+| `OrganismDefinition` | druh + volitelné `SpeciesNeeds` / `SpeciesNutrition`; `Load` / `Compose` hlídají shodu |
+| M01 `identita` | povinný |
+| M02 `anatomie` | volitelný |
+| M02 `atributy` | povinný; volitelné `SpeciesAttributes.Endurance` (vytrvalost druhu 1–32, jinak odolnost jedince) |
+| M03 `potreby` | volitelný; kadence 1 s; hlad, žízeň, body únavy, sprint, Safety, operace |
+| M03 `vyziva` | volitelný; kadence událost; `Eat` / `Drink` mění stav přes `IPotreby` |
+| `OrganismFacade.GetEffectiveAttributeBonus` | postih z `IPotreby`, pokud je v sadě (`int? fatiguePenalty`) |
 
-Moduly M02: Id `anatomie`, `atributy`; kadence obou `OnEvent`; závislost na `identita`. `atributy` nemají závislost na `potreby`. Klíče hodnot atributů: `strength` … `appearance` (jen ty, které sada druhu má). Anatomie: `height_m`, `length_m`, `mass_kg`; `SizeClass` se neukládá.
+Moduly M03: Id `potreby`, `vyziva`. `potreby` vyžaduje `identita` + `atributy`; `IPotreby.Attributes` musí být tentýž objekt jako `IAttributes`. Sazby hladu/žízně: `100 / (referenční hodiny × násobek druhu)`; referenční hodiny zadává data druhu (`ReferenceNeedRates`), ne konstanty v kódu.
 
-`SizeClassRules.FromGameDimensions` bere maximum z herní výšky a délky; meze A0–C z docs; **provizorium**: horní mez D = `SizeClassRules.ProvisionalClassDUpperBoundM` (20 m), třída E nad 20 m.
+Spánek: `FullSleepBaseHours` (8) ± polovina bonusu odolnosti; účinek odečte **vytrvalost** bodů. Odpočinek: `RestEffectFactor` (0,5).
 
-Validace atributů: inteligence 0–32, ostatní 1–32; **provizorium**: stupně 33–40 odmítnuty (tabulka bonusů jen do 32).
+## Otevřené / rozhodnutí v kódu
 
-Testy: `dotnet run -c Release --project cs/Willage.Organism.Tests`. Referenční tvory v `ReferenceCreatures.cs` (anatomie a atributy = pracovní testovací data z M02 docs).
+1. `Endurance` v M02 `SpeciesAttributes` (1–32).
+2. Rozdělení `Base*Rate` / `Activity*Rate` hladu a žízně: activity = 0 do rozhodnutí Jana.
+3. `waterFraction` u `Eat` — rozhodnutí v kódu (docs nemají Id pole).
+4. Stínová únava (krok 2): po 10 herních minutách klidu zbude čtvrtina stínových bodů, zbytek se stane obyčejnými body; odpočinek nejdřív ubírá stínové.
+5. Sazba psychické práce v produkčních datech není (rozsah 1–3 v docs).
+6. `DailyWaterNeedMl` laně/zajíce v testech provizorium (8000 / 400 ml) do Willage-source.
+7. Odložené do M06/M07: limit spánků za den; po 24 h bez spánku „nicnedělání“ = procházka.
+8. Safety / SocialContact automatické sazby v datech null — jen operace.
 
-## Otevřené otázky (zvolena nejjednodušší varianta)
-
-1. Pracovní anglická id polí (`HeightM`, `AttributeId.Strength` …) podle docs M02; klíče vlastněných hodnot snake_case.
-2. **Povinnost `atributy`** odsouhlasena; **`anatomie` volitelná** (sliz bez těla).
-3. Závislost obou modulů na `identita` a kadence událost jsou návrh z docs — platí v této verzi.
-4. **SizeClass D/E a mez 20 m** jsou provizorium (v docs chybí); konstanta `ProvisionalClassDUpperBoundM`.
-5. **`HeightMMin` / `HeightMMax`:** v testovacích datech nevyplněno, dokud docs nedají herní rozsah.
-6. Hodnoty atributů pěti tvorů čekají na potvrzení — jen v testech.
-7. **Bonus 33–40** čeká na Jana — validace odmítá; po tabulce se povolí.
-8. Postih únavy na fasádě: inteligence ≤ 2 bez postihu; jinak bonus inteligence ≥ bonus stupně 2 (−4).
-9. M01: `Sex`, `SpeciesRarity` (Common–Rare) a potravní hladina 1–4 **odsouhlaseny 2026-12-06**; `DangerLevel` konečné hodnoty v docs stále čekají.
-10. Katalog štítků, stárnutí, JSON / `IEntityStore` — jako v M01.
+Testy: `dotnet run -c Release --project cs/Willage.Organism.Tests`. Referenční tvory v `ReferenceCreatures.cs` (pracovní data).

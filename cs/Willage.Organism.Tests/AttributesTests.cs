@@ -58,7 +58,7 @@ public static class AttributesTests
         string? msg = null;
         try { new AttributesModule(ReferenceCreatures.WolfAttributes, ReferenceCreatures.Animal(33, 10, 10, 1)); }
         catch (ArgumentOutOfRangeException e) { msg = e.Message; }
-        T.Is(msg != null && msg.Contains("33") && msg.Contains("32"), "hlášení zmiňuje provizorium: " + msg);
+        T.Is(msg != null && msg.Contains("33") && msg.Contains("provizorium"), "hlášení zmiňuje provizorium: " + msg);
         T.Is(new AttributesModule(ReferenceCreatures.WolfAttributes, ReferenceCreatures.Animal(10, 10, 10, 0)).GetBonus(AttributeId.Intelligence) == -10, "inteligence 0 → −10");
         T.Is(ThrowsRange(() => new AttributesModule(ReferenceCreatures.WolfAttributes, ReferenceCreatures.Animal(0, 10, 10, 1))), "síla 0 selže");
         T.Is(ThrowsRange(() => new AttributesModule(ReferenceCreatures.WolfAttributes, ReferenceCreatures.Animal(10, 10, 10, -1))), "inteligence −1 selže");

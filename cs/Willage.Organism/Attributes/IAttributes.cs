@@ -16,4 +16,6 @@ public interface IAttributes : IOrganismModule
     /// <summary>Bonus atributu z tabulky (nepočítá únavu).</summary>
     /// <exception cref="ArgumentOutOfRangeException">Atribut není v sadě druhu.</exception>
     int GetBonus(AttributeId id);
+    /// <summary>Vytrvalost jedince (pole druhu nebo základní odolnost).</summary>
+    int GetEndurance();
 }

@@ -70,4 +70,7 @@ public sealed class AttributesModule : IAttributes
         Species.Set.EnsureContains(id);
         return AttributeBonusTable.BonusFor(_baseline.Get(id), id);
     }
+
+    /// <inheritdoc />
+    public int GetEndurance() => Species.Endurance ?? GetBaseline(AttributeId.Toughness);
 }

@@ -1,4 +1,6 @@
 using Willage.Organism.Attributes;
+using Willage.Organism.Needs;
+using Willage.Organism.Nutrition;
 
 namespace Willage.Organism;
 
@@ -23,7 +25,18 @@ public sealed class OrganismFacade
     public static OrganismFacade Compose(IEnumerable<IOrganismModule> modules)
     {
         ArgumentNullException.ThrowIfNull(modules);
-        return new OrganismFacade(ModuleSet.Build(modules));
+        var set = ModuleSet.Build(modules);
+        var attrs = set.Find<IAttributes>();
+        if (set.Find<IPotreby>() is { } needs && attrs is not null && !ReferenceEquals(needs.Attributes, attrs))
+            throw new ComposeException(ComposeError.ModuleMismatch,
+                "Modul potreby musí používat tentýž objekt IAttributes jako modul atributy v sadě.",
+                ModuleIds.Needs);
+        if (set.Find<IVyziva>() is { } nutrition && set.Find<IPotreby>() is { } potreby
+            && !ReferenceEquals(nutrition.Needs, potreby))
+            throw new ComposeException(ComposeError.ModuleMismatch,
+                "Modul vyziva musí používat tentýž objekt IPotreby jako modul potreby v sadě.",
+                ModuleIds.Nutrition);
+        return new OrganismFacade(set);
     }
 
     /// <summary>Modul s veřejným rozhraním <typeparamref name="T"/>; null, pokud ho entita nemá.</summary>
@@ -43,16 +56,17 @@ public sealed class OrganismFacade
     /// postih předává volající synteticky. Inteligence ≤ 2: postih k inteligenci neplatí; jinak bonus inteligence neklesne pod bonus stupně 2 (−4).
     /// </summary>
     /// <param name="id">Atribut.</param>
-    /// <param name="fatiguePenalty">Nezáporný postih z únavy (výchozí 0).</param>
-    public int GetEffectiveAttributeBonus(AttributeId id, int fatiguePenalty = 0)
+    /// <param name="fatiguePenalty">Nezáporný postih z únavy; null = z modulu potreby, pokud je v sadě.</param>
+    public int GetEffectiveAttributeBonus(AttributeId id, int? fatiguePenalty = null)
     {
-        if (fatiguePenalty < 0) throw new ArgumentOutOfRangeException(nameof(fatiguePenalty), fatiguePenalty, "Postih z únavy nesmí být záporný.");
+        var penalty = fatiguePenalty ?? Modules.Find<IPotreby>()?.GetFatiguePenalty(id) ?? 0;
+        if (penalty < 0) throw new ArgumentOutOfRangeException(nameof(fatiguePenalty), fatiguePenalty, "Postih z únavy nesmí být záporný.");
         var attrs = Modules.Get<IAttributes>();
         var bonus = attrs.GetBonus(id);
-        if (fatiguePenalty == 0) return bonus;
+        if (penalty == 0) return bonus;
         if (id == AttributeId.Intelligence && attrs.GetBaseline(AttributeId.Intelligence) <= 2)
             return bonus;
-        var effective = bonus - fatiguePenalty;
+        var effective = bonus - penalty;
         if (id == AttributeId.Intelligence && effective < AttributeBonusTable.IntelligenceFloorBonus)
             return AttributeBonusTable.IntelligenceFloorBonus;
         return effective;

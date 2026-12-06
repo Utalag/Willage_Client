@@ -9,4 +9,8 @@ public static class ModuleIds
     public const string Anatomy = "anatomie";
     /// <summary>Modul M02 <c>atributy</c>; povinný pro každou entitu (Jan, 2026-12-06).</summary>
     public const string Attributes = "atributy";
+    /// <summary>Modul M03 <c>potreby</c>; volitelný (kámen, golem ji mít nemusí).</summary>
+    public const string Needs = "potreby";
+    /// <summary>Modul M03 <c>vyziva</c>; volitelný, vyžaduje <see cref="Needs"/>.</summary>
+    public const string Nutrition = "vyziva";
 }
