@@ -57,7 +57,7 @@ Stav oblastí: **1 pole odsouhlasena (2026-12-06)**. **2–8 kostra.** Spolecne 
 
 ## 2. Biologie
 
-- [ ] Rozsah atributů **zvířat** (humanoid 1–21, nestvůra 1–40 — zvíře chybí)
+- [x] Rozsah atributů: škála 1 až 40 pro všechny, zvířata čtyři atributy (Jan, 2026-12-06, viz M02)
 - [ ] Kotvy významu atributů kromě Síly (vzor DD **kůň**: Odolnost 10, Inteligence 1). Laň bojový řádek **nemá**
 - [ ] Bestiář DD je podmnožina modelu — doplnit u koně potřeby, social, části; nerozšiřovat model na 12 polí bestiáře
 - [x] `SizeClass` A0–E + rozměry/hmotnost (`BodyMetrics`) — 1 sáh = 1 m, 1 coul = 1 cm
