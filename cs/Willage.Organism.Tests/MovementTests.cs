@@ -32,6 +32,7 @@ public static class MovementTests
     StopAndSetPosition();
     Determinism();
     BigStepEqualsManyTicks();
+    HumanSprintStep300EqualsManyTicks();
     MovementGroupNoEffect();
     IsSprintingFlag();
   }
@@ -180,10 +181,13 @@ public static class MovementTests
     m.MoveToward(new MoveTarget(5, 0.05));
     var x0 = m.PositionX;
     var z0 = m.PositionZ;
+    var heading0 = m.Heading;
     m.Step(1, terrain);
     T.Is(terrain.IsPassable(m.PositionX, m.PositionZ), "končí na průchozí buňce");
     T.Is(Math.Floor(m.PositionX / cell) != 1 || Math.Abs(m.PositionZ - z0) > 0.02, "buňka (1,0) blokovaná — odchylka");
-    T.Is(m.PositionX > x0 - PosTol, "někam se pohnul");
+    var moved = Math.Sqrt((m.PositionX - x0) * (m.PositionX - x0) + (m.PositionZ - z0) * (m.PositionZ - z0));
+    T.Is(moved > 0.01, "entita se pohnula (odchylka, ne zůstat na místě)");
+    T.Is(m.Heading != heading0, "směr se změnil (odchylka od přímého směru)");
     var sea = new SeaRingTerrain();
     var stuck = new MovementModule(ReferenceCreatures.HumanMovement, ReferenceCreatures.Villager(), ReferenceCreatures.VillagerAnatomy(),
       positionX: 0, positionZ: 0, initialTick: 0);
@@ -351,6 +355,35 @@ public static class MovementTests
     T.Is(xInterleaved > 115 && xInterleaved < 130, "interleaved sprint+běh ~122 m za 30 s");
     T.Is(xBulkThenBig > 75 && xBulkThenBig < 90, "bulk Update(300)+Step(300) ~81 m (běh celých 30 s)");
     T.Is(Math.Abs(xInterleaved - xBulkThenBig) > 20, "regrese 81 vs 122: hromadný Update před Step není ekvivalent");
+  }
+
+  static void HumanSprintStep300EqualsManyTicks()
+  {
+    T.Section("M05 lidský sprint: Step(300) = 300× Step(1)");
+    var terrain = new OpenTerrain();
+    var attrsMany = ReferenceCreatures.VillagerAttributes();
+    var needsMany = new PotrebyModule(ReferenceCreatures.HumanNeeds, attrsMany, 0);
+    var mMany = new MovementModule(ReferenceCreatures.HumanMovement, ReferenceCreatures.Villager(), ReferenceCreatures.VillagerAnatomy(), needsMany,
+      positionX: 0, positionZ: 0, initialTick: 0);
+    mMany.SetMode(0, MovementMode.Sprint);
+    mMany.MoveToward(new MoveTarget(500, 0));
+    for (var t = 1; t <= 300; t++) mMany.Step(t, terrain);
+
+    var attrsBig = ReferenceCreatures.VillagerAttributes();
+    var needsBig = new PotrebyModule(ReferenceCreatures.HumanNeeds, attrsBig, 0);
+    var mBig = new MovementModule(ReferenceCreatures.HumanMovement, ReferenceCreatures.Villager(), ReferenceCreatures.VillagerAnatomy(), needsBig,
+      positionX: 0, positionZ: 0, initialTick: 0);
+    mBig.SetMode(0, MovementMode.Sprint);
+    mBig.MoveToward(new MoveTarget(500, 0));
+    mBig.Step(300, terrain);
+
+    // Volající řídí needs.Update; Step ho nevolá. Bez Update v intervalu obě cesty zůstanou ve sprintu
+    // a urazí stejnou vzdálenost (300 tiků × 4,6 m/s / 10 Hz).
+    T.Is(Math.Abs(mMany.PositionX - mBig.PositionX) < PosTol && Math.Abs(mMany.PositionZ - mBig.PositionZ) < PosTol,
+      "pozice: Step(300) = 300× Step(1)");
+    T.Is(mMany.MovementMode == mBig.MovementMode, "stejný MovementMode");
+    T.Is(needsMany.IsSprinting == needsBig.IsSprinting, "stejný IsSprinting");
+    T.Is(Math.Abs(needsMany.SprintStamina - needsBig.SprintStamina) < PosTol, "stejný SprintStamina");
   }
 
   static void WalkManyVsBig(out double many, out double big)
