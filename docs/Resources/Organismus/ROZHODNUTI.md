@@ -555,14 +555,14 @@ Tento soubor **nic nového nerozhoduje**. Jen přepisuje to, co už je zapsané 
 
 ### R-2026-12-06-21
 
-- **Datum a čas:** 2026-12-06 06:53 (Europe/Prague) (Jan, předáno Willage-managerem). Přesný čas v modulových docs není; je ve zprávě managera k tomuto soupisu.
+- **Datum a čas:** 2026-12-06 06:53 (Europe/Prague) (Jan, předáno Willage-managerem).
 - **Co se rozhodlo:** Pracovní id polí, graf závislostí, kadence a povinnost modulu zůstávají jako pracovní řešení; Jan je potvrdil k použití. Nejsou blokující otevřenou otázkou. V zadání kódu je konkrétní graf a kadence M04 (`CadenceKind.Seconds`, 1 s; povinné `identita`, `anatomie`; `pohyb` není závislost) a M05 (`CadenceKind.EveryTick`; povinné `identita`, `anatomie`; volitelné `potreby`, `atributy`, `zdravi`, `inventar`; `vnimani` není závislost).
 - **Varianty:** neuvedeno (ponechat pracovní řešení)
 - **Proč:** neuvedeno
 - **Čeho se týká:** M04, M05 (pracovní kontrakt kódu)
 - **Jak by se dalo vrátit:** nové rozhodnutí o id, grafu nebo kadenci a úprava docs i kódu
 - **Stav:** platí
-- **Zapsáno v:** [ZADANI_KOD_M04.md](M04_vnimani/ZADANI_KOD_M04.md), [ZADANI_KOD_M05.md](M05_pohyb/ZADANI_KOD_M05.md). V [M04_vnimani.md](M04_vnimani/M04_vnimani.md) a [M05_pohyb.md](M05_pohyb/M05_pohyb.md) je u těchto bodů pořád věta, že „zbývá potvrdit“ — nesrovnalost vůči zadání kódu a vůči tomuto rozhodnutí, obsah modulových docs touto větou neměním.
+- **Zapsáno v:** [M04_vnimani.md](M04_vnimani/M04_vnimani.md), [M05_pohyb.md](M05_pohyb/M05_pohyb.md), [CHECKLIST.md](M04_vnimani/CHECKLIST.md), [CHECKLIST.md](M05_pohyb/CHECKLIST.md), [ZADANI_KOD_M04.md](M04_vnimani/ZADANI_KOD_M04.md), [ZADANI_KOD_M05.md](M05_pohyb/ZADANI_KOD_M05.md).
 
 ### R-2026-12-06-22
 
