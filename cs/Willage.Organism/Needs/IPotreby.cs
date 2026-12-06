@@ -29,6 +29,8 @@ public interface IPotreby : IOrganismModule
     ThirstLevel ThirstLevel { get; }
     /// <summary>Stupeň únavy.</summary>
     FatigueStage FatigueStage { get; }
+    /// <summary>Právě probíhá sprint (zásobník se čerpá).</summary>
+    bool IsSprinting { get; }
     /// <summary>Zbývající sekundy sprintu v zásobníku.</summary>
     double SprintStamina { get; }
     /// <summary>Maximální zásobník sprintu (sekundy).</summary>

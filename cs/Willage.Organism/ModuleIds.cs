@@ -15,4 +15,6 @@ public static class ModuleIds
     public const string Nutrition = "vyziva";
     /// <summary>Modul M04 <c>vnimani</c>; volitelný (kámen smysly nemá).</summary>
     public const string Perception = "vnimani";
+    /// <summary>Modul M05 <c>pohyb</c>; volitelný pro entity bez přesunu, jinak očekáván u tvorů.</summary>
+    public const string Movement = "pohyb";
 }

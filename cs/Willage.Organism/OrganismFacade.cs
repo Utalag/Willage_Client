@@ -1,4 +1,5 @@
 using Willage.Organism.Attributes;
+using Willage.Organism.Movement;
 using Willage.Organism.Needs;
 using Willage.Organism.Nutrition;
 
@@ -36,6 +37,11 @@ public sealed class OrganismFacade
             throw new ComposeException(ComposeError.ModuleMismatch,
                 "Modul vyziva musí používat tentýž objekt IPotreby jako modul potreby v sadě.",
                 ModuleIds.Nutrition);
+        if (set.Find<IMovement>() is { } movement && set.Find<IPotreby>() is { } linkedPotreby
+            && (movement.Needs is null || !ReferenceEquals(movement.Needs, linkedPotreby)))
+            throw new ComposeException(ComposeError.ModuleMismatch,
+                "Modul pohyb musí používat tentýž objekt IPotreby jako modul potreby v sadě, je-li modul potreby přítomen.",
+                ModuleIds.Movement);
         return new OrganismFacade(set);
     }
 

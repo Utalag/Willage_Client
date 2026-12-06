@@ -12,5 +12,6 @@ NutritionTests.Run();
 ShadowFatigueTests.Run();
 DeterminismTests.Run();
 PerceptionTests.Run();
+MovementTests.Run();
 Console.WriteLine($"OK {T.Ok}, chyb {T.Errors}");
 return T.Errors == 0 ? 0 : 1;
