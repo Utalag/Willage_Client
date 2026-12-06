@@ -5,4 +5,8 @@ public static class ModuleIds
 {
     /// <summary>Modul M01 <c>identita</c>; povinný pro každou entitu (Jan, 2026-12-05).</summary>
     public const string Identity = "identita";
+    /// <summary>Modul M02 <c>anatomie</c>; volitelný (entita bez těla ji mít nemusí).</summary>
+    public const string Anatomy = "anatomie";
+    /// <summary>Modul M02 <c>atributy</c>; povinný pro každou entitu (Jan, 2026-12-06).</summary>
+    public const string Attributes = "atributy";
 }

@@ -11,7 +11,7 @@ public interface IIdentity : IOrganismModule
     SpeciesIdentity Species { get; }
     /// <summary>Jméno jedince; smí být prázdné (zvířata), nikdy ne null.</summary>
     string Name { get; }
-    /// <summary>Pohlaví jedince (pracovní enum <see cref="Identity.Sex"/>).</summary>
+    /// <summary>Pohlaví jedince (<see cref="Identity.Sex"/>, odsouhlaseno 2026-12-06).</summary>
     Sex Sex { get; }
     /// <summary>Věk jedince ve dnech (≥ 0). Stárnutí zatím neběží; výpočet věku je mimo první krok M01.</summary>
     double AgeDays { get; }

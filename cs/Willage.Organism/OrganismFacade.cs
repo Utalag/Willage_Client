@@ -1,3 +1,5 @@
+using Willage.Organism.Attributes;
+
 namespace Willage.Organism;
 
 /// <summary>
@@ -35,4 +37,24 @@ public sealed class OrganismFacade
     /// <summary>Zjistí, zda entita obsahuje modul s daným Id.</summary>
     /// <param name="moduleId">Id hledaného modulu.</param>
     public bool Has(string moduleId) => Modules.Contains(moduleId);
+
+    /// <summary>
+    /// Výsledný bonus atributu po únavě: odečte se od bonusu (ne od základu). Modul <c>potreby</c> se v M02 nevytváří;
+    /// postih předává volající synteticky. Inteligence ≤ 2: postih k inteligenci neplatí; jinak bonus inteligence neklesne pod bonus stupně 2 (−4).
+    /// </summary>
+    /// <param name="id">Atribut.</param>
+    /// <param name="fatiguePenalty">Nezáporný postih z únavy (výchozí 0).</param>
+    public int GetEffectiveAttributeBonus(AttributeId id, int fatiguePenalty = 0)
+    {
+        if (fatiguePenalty < 0) throw new ArgumentOutOfRangeException(nameof(fatiguePenalty), fatiguePenalty, "Postih z únavy nesmí být záporný.");
+        var attrs = Modules.Get<IAttributes>();
+        var bonus = attrs.GetBonus(id);
+        if (fatiguePenalty == 0) return bonus;
+        if (id == AttributeId.Intelligence && attrs.GetBaseline(AttributeId.Intelligence) <= 2)
+            return bonus;
+        var effective = bonus - fatiguePenalty;
+        if (id == AttributeId.Intelligence && effective < AttributeBonusTable.IntelligenceFloorBonus)
+            return AttributeBonusTable.IntelligenceFloorBonus;
+        return effective;
+    }
 }

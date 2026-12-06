@@ -15,7 +15,7 @@ public enum DangerLevel
     High,
 }
 
-/// <summary>Vzácnost výskytu druhu (běžný × vzácný). Škála čeká na potvrzení; zatím tři stupně z testovacích dat.</summary>
+/// <summary>Vzácnost výskytu druhu (běžný × vzácný). Hodnoty Common, Uncommon a Rare odsouhlaseny 2026-12-06.</summary>
 public enum SpeciesRarity
 {
     /// <summary>Nenastaveno (<c>default</c>); definice druhu s touto hodnotou je neplatná.</summary>

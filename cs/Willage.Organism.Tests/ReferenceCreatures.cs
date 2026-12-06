@@ -1,11 +1,12 @@
+using Willage.Organism.Anatomy;
+using Willage.Organism.Attributes;
 using Willage.Organism.Identity;
 
 namespace Willage.Organism.Tests;
 
 /// <summary>
-/// <b>Pracovní testovací data</b> referenčních tvorů (laň, zajíc, vlk, vesničan, skřet) z Willage-source
-/// (<c>organismus-m01-referencni-tvorove.md</c>, sekce „Testovací data M01“). Hodnoty jsou NÁVRH odvozený ze zdrojů,
-/// u skřeta bez zdroje; nejsou to závazné herní hodnoty. Rok = 365 dní. Id <c>clovek</c> a <c>skret</c> jsou návrhy.
+/// <b>Pracovní testovací data</b> referenčních tvorů (laň, zajíc, vlk, vesničan, skřet).
+/// Identita z M01; anatomie a atributy z M02 docs (905221b) — nejsou to závazné herní hodnoty.
 /// </summary>
 public static class ReferenceCreatures
 {
@@ -20,17 +21,74 @@ public static class ReferenceCreatures
     /// <summary>Skřet (herní návrh bez zdroje).</summary>
     public static SpeciesIdentity Goblin { get; } = new("skřet", new[] { "humanoid", "hrozba" }, DangerLevel.Medium, 10950, SpeciesRarity.Uncommon, 3);
 
+    public static SpeciesAnatomy DeerAnatomy { get; } = new(1.1, 1.4, massKgMin: 63, massKgMax: 240);
+    public static SpeciesAnatomy HareAnatomy { get; } = new(0.35, 0.5, massKgMin: 2, massKgMax: 5);
+    public static SpeciesAnatomy WolfAnatomy { get; } = new(0.8, 1.1, massKgMin: 12, massKgMax: 80);
+    public static SpeciesAnatomy HumanAnatomy { get; } = new(1.75, 0.5);
+    public static SpeciesAnatomy GoblinAnatomy { get; } = new(1.25, 0.4);
+
+    public static SpeciesAttributes DeerAttributes { get; } = new(AttributeSet.Animal, Animal(14, 15, 12, 1));
+    public static SpeciesAttributes HareAttributes { get; } = new(AttributeSet.Animal, Animal(3, 17, 6, 1));
+    public static SpeciesAttributes WolfAttributes { get; } = new(AttributeSet.Animal, Animal(12, 15, 10, 1));
+    public static SpeciesAttributes HumanAttributes { get; } = new(AttributeSet.Humanoid, Humanoid(11, 11, 11, 12, 10, 10));
+    public static SpeciesAttributes GoblinAttributes { get; } = new(AttributeSet.Humanoid, Humanoid(9, 11, 8, 4, 3, 3));
+
+    /// <summary>Minimální atributy zvířete pro obecné testy (ne konkrétní druh).</summary>
+    public static SpeciesAttributes MinimalAnimalAttributes { get; } = new(AttributeSet.Animal, Animal(10, 10, 10, 10));
+
     /// <summary>Laň: samice jelena, 5 let.</summary>
     public static IdentityModule Hind() => new(Deer, "", Sex.Female, 1825);
-    /// <summary>Zajíc: samec, 1 rok.</summary>
-    public static IdentityModule Hare1() => new(Hare, "", Sex.Male, 365);
-    /// <summary>Vlk: samice, 4 roky.</summary>
-    public static IdentityModule Wolf1() => new(Wolf, "", Sex.Female, 1460);
-    /// <summary>Vesničan Tomáš: člověk, samec, 30 let.</summary>
-    public static IdentityModule Villager() => new(Human, "Tomáš", Sex.Male, 10950);
-    /// <summary>Skřet Grak: samec, 15 let.</summary>
-    public static IdentityModule Grak() => new(Goblin, "Grak", Sex.Male, 5475);
+    public static AnatomyModule HindAnatomy() => new(DeerAnatomy, 1.1, 1.4, 120);
+    public static AttributesModule HindAttributes() => new(DeerAttributes, Animal(14, 15, 12, 1));
 
-    /// <summary>Deklarace modulů pro druh: samotná <c>identita</c> (sliz, zvěř v prvním kroku).</summary>
-    public static ModuleDescriptor[] OnlyIdentity() => new[] { IdentityModule.Descriptor };
+    public static IdentityModule Hare1() => new(Hare, "", Sex.Male, 365);
+    public static AnatomyModule HareAnatomyModule() => new(HareAnatomy, 0.35, 0.5, 4.0);
+    public static AttributesModule HareAttributesModule() => new(HareAttributes, Animal(3, 17, 6, 1));
+
+    public static IdentityModule Wolf1() => new(Wolf, "", Sex.Female, 1460);
+    public static AnatomyModule WolfAnatomyModule() => new(WolfAnatomy, 0.8, 1.1, 30);
+    public static AttributesModule WolfAttributesModule() => new(WolfAttributes, Animal(12, 15, 10, 1));
+
+    public static IdentityModule Villager() => new(Human, "Tomáš", Sex.Male, 10950);
+    public static AnatomyModule VillagerAnatomy() => new(HumanAnatomy, 1.75, 0.5, 81);
+    public static AttributesModule VillagerAttributes() => new(HumanAttributes, Humanoid(11, 11, 11, 12, 10, 10));
+
+    public static IdentityModule Grak() => new(Goblin, "Grak", Sex.Male, 5475);
+    public static AnatomyModule GrakAnatomy() => new(GoblinAnatomy, 1.25, 0.4, 70);
+    public static AttributesModule GrakAttributes() => new(GoblinAttributes, Humanoid(9, 11, 8, 4, 3, 3));
+
+    public static AttributesModule MinimalAttributesModule() => new(MinimalAnimalAttributes, Animal(10, 10, 10, 10));
+
+    /// <summary>Deklarace: identita + povinné atributy (bez anatomie).</summary>
+    public static ModuleDescriptor[] IdentityAndAttributes(AttributeSet set) => new[]
+    {
+        IdentityModule.Descriptor,
+        AttributesModule.DescriptorFor(set),
+    };
+
+    /// <summary>Deklarace: identita, atributy a anatomie.</summary>
+    public static ModuleDescriptor[] WithAnatomy(AttributeSet set) => new[]
+    {
+        IdentityModule.Descriptor,
+        AttributesModule.DescriptorFor(set),
+        AnatomyModule.Descriptor,
+    };
+
+    internal static IReadOnlyDictionary<AttributeId, int> Animal(int str, int dex, int tou, int intel) => new Dictionary<AttributeId, int>
+    {
+        [AttributeId.Strength] = str,
+        [AttributeId.Dexterity] = dex,
+        [AttributeId.Toughness] = tou,
+        [AttributeId.Intelligence] = intel,
+    };
+
+    internal static IReadOnlyDictionary<AttributeId, int> Humanoid(int str, int dex, int tou, int intel, int cha, int app) => new Dictionary<AttributeId, int>
+    {
+        [AttributeId.Strength] = str,
+        [AttributeId.Dexterity] = dex,
+        [AttributeId.Toughness] = tou,
+        [AttributeId.Intelligence] = intel,
+        [AttributeId.Charisma] = cha,
+        [AttributeId.Appearance] = app,
+    };
 }

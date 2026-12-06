@@ -1,8 +1,7 @@
 namespace Willage.Organism.Identity;
 
 /// <summary>
-/// Pohlaví jedince. <b>Pracovní enum</b> (Jan, 2026-12-06): hodnoty se doladí později, proto na konkrétní hodnoty
-/// nespoléhej mimo M01 a nic neukládej jako číslo.
+/// Pohlaví jedince (odsouhlaseno Janem 2026-12-06, dávka M02). Jan psal „bez pohlaví“ = <see cref="Asexual"/>.
 /// </summary>
 public enum Sex
 {
