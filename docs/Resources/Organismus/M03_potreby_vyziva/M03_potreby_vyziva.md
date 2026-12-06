@@ -29,7 +29,7 @@ Pravidlo kontroly povinných závislostí při načtení druhu je odsouhlasené 
 | prahy štítků | hranice šesti pásem `HungerLevel` a `ThirstLevel`, jen štítky bez důsledků (odsouhlaseno 2026-12-06, t16u, bod 12) | `HungerLevelThresholds`, `ThirstLevelThresholds` |
 | sazby potřeb `Bezpeci` a `SocialContact` | růst z podnětu a pokles v klidu (odsouhlaseno 2026-12-06, t16u, body 9 a 10) | `SafetyGrowthRate`, `SafetyDecayRate`, `SocialContactGrowthRate` |
 
-Sazby druhu jsou **základ × modifikátor** (odsouhlaseno t1287u: sazby potřeb = základ druhu × modifikátory, aktivita, později hmotnost). Efektivní profil = `base × modifier` (případně absolutní přepis), uložený nebo dopočítaný při načtení druhu. Šablony základu (podle `DietType` / velikosti) a čísla hladu a žízně zatím chybí: odsouhlaseno 2026-12-06, t16u, bod 3, je určí Jan s reálnou referencí vedle (návrh sazeb připravují Willage-ideas a Willage-source). Sazby únavy jsou z [D3, s. 77] v herním čase. Kapacita zásobníku trávení a denní potřeby energie a vody patří do `vyziva.definice`.
+Sazby druhu jsou **základ × modifikátor** (odsouhlaseno t1287u: sazby potřeb = základ druhu × modifikátory, aktivita, později hmotnost). Efektivní profil = `base × modifier` (případně absolutní přepis), uložený nebo dopočítaný při načtení druhu. Sazby hladu a žízně: Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M03 sazby a sprint, t17u), body 1 a 2: základ je referenční člověk (násobek 1,0), ostatní tvorové jsou jeho násobky a ladí se jen lidský základ; čísla viz „Hlad a žízeň“. Podklad: „časem to budeme muset vybalancovat vzhledem k referenčnímu hráči až se vytvoří“ (Jan → Willage-source, t14u). Šablony základu podle `DietType` / velikosti zatím nejsou. Sazby únavy jsou z [D3, s. 77] v herním čase. Kapacita zásobníku trávení a denní potřeby energie a vody patří do `vyziva.definice`.
 
 ## Genetika (individuální korekce) — `potreby.genetika`
 
@@ -65,7 +65,7 @@ Z původního podrobného modelu v první verzi **nejsou**: `Appetite`, `Satiety
 Odsouhlaseno (Jan, t1288u, t1292u, t1306u, t1307u; podrobný text v „Odsouhlasená rozhodnutí“):
 
 - ukládají se **body únavy**; stupeň a postihy atributů se dopočítávají;
-- **vytrvalost = stupeň Odolnosti** (atribut, M02); jeden stupeň únavy má tolik bodů, kolik je vytrvalost;
+- **vytrvalost = stupeň Odolnosti** (atribut, M02); jeden stupeň únavy má tolik bodů, kolik je vytrvalost; **upraveno t17u, bod 8:** humanoidi mají vytrvalost = Odolnost, zvířata mohou mít vlastní vytrvalost z DrD (volitelné pole druhu, když chybí, doplní se z Odolnosti); platí pro stupně únavy, naléhavost i sprint;
 - 5 stupňů podle násobků vytrvalosti (tabulka níže);
 - body ubírá běžná činnost pomalu, těžká práce a běh rychleji, bdění v noci; vrací spánek rychle, odpočinek pomalu;
 - výdrž při sprintu je **samostatný krátký zásobník**, doplní se po chvíli klidu, při vyčerpání ubere bod únavy;
@@ -84,7 +84,7 @@ Anglická id stupňů jsou **návrh, čeká na potvrzení**; hranice a důsledky
 
 **Inspirace z Dračího doupěte 1.6 (návrh, čeká na potvrzení; Jan 2026-12-06 schválil DrD 1.6 jako inspiraci, mechaniky a části tabulek smí být převzaty, ne jako rozhodnutí).** Willage-source našla hlavní tabulky únavy v Průvodci hrou pro pokročilé [D3, s. 77–78] (tištěné strany, ověřeno proti obrázkům stránek). Mezera „tabulky únavy v podkladech chybí“ tím odpadá. Jednotky délky (Odsouhlaseno 2026-12-06 (Jan, 1:1 s Willage-source, t10u)): sáh = 1 m, coul = 1 cm (Jan napsal „copul“, coul je náš výklad), míle = 1 km. Časové jednotky z [D3, s. 77]: **směna = 10 minut**, **kolo = 10 s** (60 kol = jedna směna). Čísla jsou vzor sazeb, ne k převzetí bez ladění.
 
-**Sazby bodů únavy [D3, s. 77]** (návrh):
+**Sazby bodů únavy [D3, s. 77]** (odsouhlaseno 2026-12-06, t16u, bod 3; v herním čase):
 
 | Činnost | Body únavy | Poznámka |
 | --- | --- | --- |
@@ -108,9 +108,9 @@ Poklus, běh a sprint (a psychická práce) zanechávají **stínovou únavu**: 
 
 **Soulad se stupni t1306u [D3, s. 78].** Hranice stupňů a důsledek posledního stupně v t1306u mají teď zdroj: nad 1× vytrvalost unavená (nesmí sprintovat), nad 2× vyčerpaná (nesmí běžet ani sprintovat, poklus smí), nad 3× úplně vyčerpaná (jen plazení), nad 4× vysílená (omdlévá a bez pomoci umírá během 1k6 hodin). Postihy unavené a vyčerpané (síla a obratnost −1 / −2, inteligence −2 u vyčerpané, zákaz kouzel) se s t1306u shodují. **Odchylky, t1306u zůstává rozhodnutím:** u úplně vyčerpané má [D3] inteligenci −4, t1306u −2; plazení je v [D3] „procházka s postihem −1“ (nejpomalejší stupeň chůze), v t1306u „chůze s postihem −1“.
 
-**Sprintový zásobník a sazba sprintu (návrh, čeká na potvrzení).** Odsouhlasený model (t1292u) má samostatný krátký zásobník; při vyčerpání ubere bod únavy. [D3, s. 77] místo zásobníku účtuje 1 bod únavy za každé kolo sprintu a po směně bez sprintu nechá jen čtvrtinu (stínová únava). Návrh: zásobník zůstává (odsouhlaseno). Sazba z [D3] je vzor, jak dimenzovat zásobník nebo jak rychle při dlouhém sprintu nabíjet body únavy; stínová únava je návrh, co se stane po krátkém výpadu. Sazby chůze, práce a spánku se počítají v **herním čase** (jako ostatní potřeby); krátký zásobník obsluhuje honičku v reálném čase (t1273u). Odsouhlaseno 2026-12-06 (t16u, bod 7): zásobník + stínová únava podle [D3]; viz níže.
+**Sprintový zásobník a sazba sprintu (odsouhlaseno 2026-12-06, t16u, bod 7; velikost t17u, bod 8).** Odsouhlasený model (t1292u) má samostatný krátký zásobník; při vyčerpání ubere bod únavy. [D3, s. 77] místo zásobníku účtuje 1 bod únavy za každé kolo sprintu a po směně bez sprintu nechá jen čtvrtinu (stínová únava). Návrh: zásobník zůstává (odsouhlaseno). Sazba z [D3] je vzor, jak dimenzovat zásobník nebo jak rychle při dlouhém sprintu nabíjet body únavy; stínová únava je návrh, co se stane po krátkém výpadu. Sazby chůze, práce a spánku se počítají v **herním čase** (jako ostatní potřeby); krátký zásobník obsluhuje honičku v reálném čase (t1273u). Odsouhlaseno 2026-12-06 (t16u, bod 7): zásobník + stínová únava podle [D3]; viz níže.
 
-**Spánek a odpočinek [D3, s. 78]** (návrh; nahrazuje kratší údaj z [D1, s. 124] a [D2, s. 85]):
+**Spánek a odpočinek [D3, s. 78]** (odsouhlaseno 2026-12-06, t16u, bod 14; nahrazuje kratší údaj z [D1, s. 124] a [D2, s. 85]):
 
 - plný spánek trvá 8 hodin minus polovina bonusu Odolnosti (při postihu se polovina přičte, zaokrouhluje se nahoru); příklad z textu: odolnost 21, bonus +5, spánek 8 − 3 = 5 hodin;
 - po plném spánku zmizí tolik bodů únavy, kolik je Odolnost (šířka jednoho stupně), a přibydou 2 životy (životy patří M12);
@@ -129,7 +129,10 @@ Hlad a žízeň přidávají únavu a brání odpočinku beze změny: den bez pi
 - **Bod 6:** `ActivityLevel` je uložená hodnota nastavená operací `ReportActivity` od volajícího (M06 / vstup hráče), platí do další změny. Bdění v noci jako data druhu `NightWakeFatigueMult` (0 pro noční druhy), bez závislosti na M07. Spánek a odpočinek jako operace `Sleep()` a `Rest()` podle [D3, s. 78].
 - **Bod 7:** sprintový zásobník zůstává v M03, v sekundách sprintu (`SprintStaminaMax` druhu), počítaný líně podle času při dotazu; `pohyb` hlásí jen začátek a konec sprintu. Při vyčerpání 1 bod z `FatiguePoints`. Sazba 1 bod / kolo a stínová únava z [D3] slouží jako vzor velikosti zásobníku a toho, co zbude po krátkém výpadu; honička běží v reálném čase (t1273u), ostatní sazby v herním čase.
 - **Bod 14:** spánek a odpočinek podle [D3, s. 78] (výše), vliv hladu a žízně na únavu podle [D1, s. 126] (sekce Hlad a žízeň).
-- Vytrvalost zvířat: Odolnost zvířat je na škále 1 až 40 (M02, odsouhlaseno 2026-12-06); hodnoty pěti tvorů jsou v M02 jako návrh.
+- Vytrvalost zvířat (Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M03 sazby a sprint, t17u), bod 8; mění t1306u): humanoidi vytrvalost = Odolnost; zvířata vlastní číslo z DrD jako volitelné pole druhu (pracovní id `Endurance`, návrh), které se doplní z Odolnosti, když chybí. Laň 13 (jelen [D1, s. 124]), vlk 18 [D4, s. 152–153], zajíc v DrD není, tedy Odolnost 6; člověk 11, skřet 8 (Odolnost, M02 `905221b`). Vytrvalost platí pro šířku stupně únavy, naléhavost (bod 4) i sprint.
+- **Bod 8 (t17u), výdrž sprintu:** `SprintStaminaMax` = 2 s × (vytrvalost + bonus Obratnosti) podle tabulky bonusů M02. Výsledek: člověk 22 s, skřet 16 s, laň 30 s, zajíc 18 s, vlk 40 s. Zásobník se plně obnoví po 2 minutách klidu (`SprintRecoveryRate` = `SprintStaminaMax` / 120 s). Síla patří do rychlosti (pohyblivost, M05), ne do výdrže. Vzorec je v datech druhu, ne v kódu.
+- **Podklad pro M05 (ne rozhodnutí M03):** podle [D1, s. 132] má zvěř 2× delší výdrž jen v poklusu a běhu (poloviční únava), sprint stejně dlouhý jako člověk se stejnou vytrvalostí; šelmy mají 2× rychlejší sprint, ne delší výdrž; draci se neunaví; plazi a vodní tvorové neklušou, neběží ani nesprintují. Útěk podle [D4, s. 132] a [D2, s. 84] (zvěř utíká 2× déle, šelma má při útěku dvojnásobný bonus pohyblivosti) je jiné pravidlo. Pohyblivost postav = rasa + bonus Obratnosti + 2× bonus Síly [D2, s. 83]; u zvířat je pohyblivost i vytrvalost zapsaná přímo [D3, s. 78].
+- Atributy pěti tvorů jsou testovací data (`905221b`, t17u, bod 6); hodnoty 33–40 validace zatím odmítá (t17u, bod 7).
 - Pravidlo „inteligence nikdy pod 2“ a jeho výjimka (t1306u, t1307u) uplatní fasáda entity při skládání výsledné hodnoty (M02, odsouhlaseno 2026-12-06). Tento modul dodá jen postihy z tabulky.
 
 ## Hlad a žízeň
@@ -140,11 +143,21 @@ Mechanika (odsouhlaseno 2026-12-06, t16u, body 2, 8, 12, 14; pracovní id jsou n
 
 - Růst za herní čas: `dH/dt = BaseHungerRate + ActivityHungerRate · A`, stejně žízeň; hodnota se ořezává na 0–100. Výpočet běží podle uplynulého herního času (`LastUpdateTick`), ne podle počtu volání, takže kadence modulu mění jen náklad, ne výsledek. Offline dopočet stejnou funkcí s větším krokem (růst je lineární s ořezem, jde uzavřeným vzorcem).
 - Příjem: operace `SatisfyNeed(Hunger, body)` a `SatisfyNeed(Thirst, body)`. Převod kJ a ml na body řeší `vyziva` přes `DailyEnergyNeedKJ` a `DailyWaterNeedMl`: sousto s energií rovnou denní potřebě sníží hlad o tolik bodů, kolik hlad přibude za herní den při průměrné aktivitě (jeden koeficient sváže reálná data s herní rychlostí).
-- Štítky `HungerLevel` a `ThirstLevel` (šest pásem) jsou dopočtené, výpočty běží na čísle. Šest pásem (0–10, 11–30, 31–50, 51–70, 71–90, 91–100) je jen štítek bez důsledků; důsledky (regenerace, výdrž, zdraví při `Critical`) přijdou s M12, důsledky žízně doplní Jan, až budou potřeba.
-- Vliv hladu a žízně na únavu (DrD 1.6 [D1, s. 126]: nedostatek jídla a vody únavu přidává a brání jejímu odbourání) je převzatý (odsouhlaseno 2026-12-06, t16u, bod 14): v kritickém pásmu (`Hunger` / `Thirst` = 100) se počítá za herní den.
+- Štítky `HungerLevel` a `ThirstLevel` (šest pásem) jsou dopočtené, výpočty běží na čísle. Šest pásem (0–10, 11–30, 31–50, 51–70, 71–90, 91–100); Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M03 sazby a sprint, t17u), body 3 a 4: důsledek má v první verzi jen `Critical` (91–100), ostatní pásma jsou jen štítky a vstup do naléhavosti. 100 je herní `Critical`, ne smrt; smrt hladem a žízní v první verzi není, regenerace a poškození zdraví přijdou s M12.
+- Vliv hladu a žízně na únavu (DrD 1.6 [D1, s. 126]: nedostatek jídla a vody únavu přidává a brání jejímu odbourání) je převzatý (odsouhlaseno 2026-12-06, t16u, bod 14): běží v pásmu `Critical` (91–100), počítá se za každý herní den v tom pásmu (t17u, body 3 a 4). Žízeň: den v `Critical` = +10 bodů únavy a spánek únavu neubírá. Hlad: první herní týden v `Critical` spánek ubere jen polovinu únavy, druhý nic, dál +2 body denně. Týdny hladu se počítají zvlášť po herních dnech.
 - Žízeň má stejnou mechaniku jako hlad; `Hydration` (vodní bilance v ml) v první verzi není.
 
-Čísla sazeb hladu a žízně **chybí**: určí je Jan, reálná reference leží vedle (odsouhlaseno 2026-12-06, t16u, bod 3; návrh sazeb za kolik herních hodin jde 0 → 100 připravují Willage-ideas a Willage-source). V jádře simulace jsou jen provizorní testovací hodnoty společné pro všechny druhy (viz „Tabulka dat pěti referenčních tvorů“).
+**Sazby hladu a žízně** (Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M03 sazby a sprint, t17u), body 1 a 2; tabulka Willage-source, `mechaniky/organismus-m03-potreby-vyziva-realne.md`, sekce „Herní sazby hladu a žízně“). Hodiny jsou herní, čas 0 → 100 při průměrné aktivitě bez příjmu jídla a vody (ani v potravě). Efektivní sazba = 100 / T bodů za herní hodinu; rozdělení na `BaseHungerRate` a `ActivityHungerRate` zatím není určené (návrh, čeká na potvrzení).
+
+| Tvor | Hlad 0 → 100 (h) | Žízeň 0 → 100 (h) | Násobek času hlad / žízeň | Efektivní sazba hlad / žízeň (body / h) |
+| --- | ---: | ---: | --- | --- |
+| člověk (vesničan) | 48 | 24 | 1,0 / 1,0 (základ) | 2,08 / 4,17 |
+| skřet | 48 | 24 | 1,0 / 1,0 | 2,08 / 4,17 |
+| laň | 24 | 24 | 0,5 / 1,0 | 4,17 / 4,17 |
+| zajíc | 16 | 24 | 1/3 / 1,0 | 6,25 / 4,17 |
+| vlk | 96 | 24 | 2,0 / 1,0 | 1,04 / 4,17 |
+
+Násobek je čas T proti člověku (stejně jako v podkladu Willage-source). Žízeň vlka 1,0× (24 h) podle t17u, bod 2 (Source navrhoval 36 h). Reálná reference (přežití, denní energie a voda) je v podkladu Willage-source a v tabulce níže; „zajíc skoro nepije“ a voda u laně a vlka plynou z vody v potravě přes bod 2, ne z pomalejší sazby. V jádře simulace jsou dosud jen provizorní testovací hodnoty společné pro všechny druhy (viz „Tabulka dat pěti referenčních tvorů“).
 
 ## Mentální potřeby
 
@@ -216,11 +229,11 @@ Denní a noční aktivita je důležitá pro pravidlo „bdění v noci přidáv
 | Pole (pracovní id) | laň | zajíc | vlk | člověk | skřet |
 | --- | --- | --- | --- | --- | --- |
 | hmotnost jedince pro orientaci (M02, testovací hodnota, **návrh**) | 120 kg | 4,0 kg | 30 kg | 81 kg | 70 kg (bez zdroje) |
-| vytrvalost = Odolnost (`Toughness`, M02) | **chybí** (rozsah atributů zvířat nerozhodnut, M02 bod 2) | **chybí** | **chybí** | **chybí** | **chybí** |
-| `BaseHungerRate`, `ActivityHungerRate` | **chybí** | **chybí** | **chybí** | **chybí** | **chybí** |
-| `BaseThirstRate`, `ActivityThirstRate` | **chybí** | **chybí** | **chybí** | **chybí** | **chybí** |
-| `FatigueRates`, `RestRecoveryRate`, `SleepRecoveryRate` | **chybí** | **chybí** | **chybí** | **chybí** | **chybí** |
-| `SprintStaminaMax`, `SprintRecoveryRate` | **chybí** | **chybí** | **chybí** | **chybí** | **chybí** |
+| vytrvalost (t17u, bod 8; humanoidi = Odolnost `Toughness` M02, zvířata vlastní `Endurance` z DrD) | 13 [D1, s. 124] | 6 (Odolnost, v DrD není) | 18 [D4, s. 152–153] | 11 | 8 |
+| hlad 0 → 100 (herní h; t17u, bod 1; rozdělení na `BaseHungerRate` a `ActivityHungerRate` zatím není) | 24 | 16 | 96 | 48 | 48 |
+| žízeň 0 → 100 (herní h; t17u, body 1 a 2; `BaseThirstRate`, `ActivityThirstRate` zatím nerozdělené) | 24 | 24 | 24 | 24 | 24 |
+| `FatigueRates`, `RestRecoveryRate`, `SleepRecoveryRate` | podle [D3, s. 77–78] pro všechny (t16u, body 3 a 14); druhové rozdíly zatím ne | totéž | totéž | totéž | totéž |
+| `SprintStaminaMax` = 2 s × (vytrvalost + bonus Obratnosti) (t17u, bod 8); obnova plně za 2 min klidu | 30 s (13 + 2) | 18 s (6 + 3) | 40 s (18 + 2) | 22 s (11 + 0) | 16 s (8 + 0) |
 | `DailyEnergyNeedKJ` (kJ / den; **návrh** testovací hodnota, vedle reálný rozsah) | **27 000**; reálně nesající laň 115–130 kg 26–28 MJ ME / den, v létě při laktaci 49 MJ [S14] | **3 200**; měření v zimě 3 165 kJ / den u zvířat kolem 3,78 kg [S24]; přepočet na 4,0 kg je jen návrh | **16 300**; odvozeno z 3,25 kg zvěřiny [S29] × 502 kJ / 100 g [S37]; vedle 5,58 kg / den ≈ 28 000 kJ [S30]; není to změřený výdej | **13 150**; EFSA 12,2 až 13,5 MJ pro BMI 22 [S2], přepočet [S4] na 81 kg a 1,78 m × PAL 1,8; těžký den PAL 2,0 14 610 kJ, PAL 2,10 15 340 kJ [S5] | **11 400** (herní návrh, **bez zdroje**; přepočet 70 / 81 z člověka) |
 | `DailyWaterNeedMl` (ml / den; **návrh** testovací hodnota, vedle reálný údaj) | **2 000** (pití); suchá laň 100–120 kg na šťavnaté pící 1,5–2,0 l [S17]; celkový obrat vody 8–14 l, hlavně z píce [S19]; rozpor: plánovací průměr 5,7 l [S18] | **0** volného pití při šťavnaté potravě (voda se kryje potravou [S23]); při suchém krmivu číslo **chybí** | **2 400**; odvozeno z vody v 3,25 kg kořisti, zvěřina ≈ 73,6 % vody [S37]; volné pití v l / den neověřeno | **2 500** (celková voda, EFSA AI [S3]); vedle 3 700 ml (IOM / USA [S6]); při těžké práci více, jediný oficiální strop neověřen | **2 200** (herní návrh, **bez zdroje**) |
 | `StomachCapacityKJ` (jen **návrh**; zásobník trávení je odložen, t1287u) | **4 500**; zlomek denní dávky jako jedna větší pastva, ne objem bachoru (~17,7 l u 120 kg [S20]) | **800**; hrubě ¼ denní dávky, žaludek nebyl měřen | **27 600**; 5,5 kg × 502 kJ / 100 g; NPS 15 až 20 % hmotnosti najednou [S29], žaludek 7–9 kg [S32], až 10 kg [S31] | **6 000**; ≈ 1,4 kg smíšeného jídla, žaludek 1 000–1 500 ml, sousto po hladovce 1 378 g, maximum 1 700 g [S9] | **5 000** (herní návrh, **bez zdroje**) |
@@ -274,11 +287,12 @@ Stres je v simulaci čtvrtá potřeba (u zvěře včetně strachu); v cílovém 
 
 Odsouhlaseno (Jan, t1319u, t1298u, t1287u): stres vlastní M10, bolest je součást `zdravi` (M12), preference jídla (`FoodPreferences`) jsou M07.
 
-**Co do M03 vstupuje a odkud (návrh, čeká na potvrzení):**
+**Co do M03 vstupuje a odkud (odsouhlaseno 2026-12-06, t16u; pracovní id jsou návrh):**
 
 | Vstup | Odkud | Jak (formálně) |
 | --- | --- | --- |
-| stupeň Odolnosti = vytrvalost (šířka stupně únavy) | M02 `atributy` | povinná závislost, čtení přes rozhraní (t1306u) |
+| vytrvalost (šířka stupně únavy, naléhavost, sprint): Odolnost, nebo vlastní `Endurance` druhu | M02 `atributy` | povinná závislost, čtení přes rozhraní (t1306u, upraveno t17u, bod 8) |
+| bonus Obratnosti (velikost sprintového zásobníku) | M02 `atributy` | čtení přes rozhraní (t17u, bod 8) |
 | druh a štítky (profil sazeb, stádový druh) | M01 `identita` | povinná závislost |
 | hmotnost (sazby „později“) | M02 `anatomie` | volitelná závislost |
 | emoce strach (zvedá `Safety`) | M10 `emoce_nalada` | volitelná závislost (t1319u) |
@@ -287,7 +301,7 @@ Odsouhlaseno (Jan, t1319u, t1298u, t1287u): stres vlastní M10, bolest je souč�
 | příjem jídla a vody (energie, ml) | data potraviny v `Spolecne` / Resources přes `vyziva` | operace `Eat`, `Drink` |
 | zvýšení únavy z výkonu (těžká práce, zranění později) | M06, M11, M12 | operace `PridejUnavu(body)` (`AddFatigue`; t1319u) |
 
-**Co z M03 vychází a kdo to čte (návrh, čeká na potvrzení):**
+**Co z M03 vychází a kdo to čte (odsouhlaseno 2026-12-06, t16u; pracovní id jsou návrh):**
 
 | Výstup | Kdo čte | Poznámka |
 | --- | --- | --- |
@@ -356,6 +370,15 @@ Kadence podle `ModuleCadence` (úrovně odsouhlasené 2026-12-05, Jan, t1321u; p
   13. `NeedId` jako `snake_case` řetězec z katalogu (`hunger`, `thirst`, `fatigue`, `safety`, `social_contact`); váhy potřeb v `NeedProfile` druhu v M03, M07 drží váhy činností a jídla.
   14. Hlad a žízeň přidávají únavu podle [D1, s. 126] v kritickém pásmu za herní den; spánek a odpočinek podle [D3, s. 78].
   15. Nemoc z prochladnutí se v první verzi nezavádí; později expozice v M03, nemoc v M12.
+- **Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M03 sazby a sprint, t17u):** dávka sazeb, pásem, id a sprintu, všude podle doporučení:
+  1. Sazby hladu a žízně podle tabulky Willage-source (sekce „Hlad a žízeň“). Model: ladí se jen základ referenčního člověka, ostatní tvorové jsou násobky. Podklad: „časem to budeme muset vybalancovat vzhledem k referenčnímu hráči až se vytvoří“ (Jan → Willage-source, t14u).
+  2. Žízeň vlka 1,0×, tedy 24 h.
+  3. 100 je herní `Critical`; týdenní hlad z [D1, s. 126] se počítá zvlášť po herních dnech.
+  4. Důsledek má jen `Critical` (91–100), pravidlo [D1, s. 126]; ostatní pásma jsou jen štítky. Upřesňuje bod 12 a 14.
+  5. Pracovní id beze změny.
+  6. Atributy pěti tvorů jako testovací data (M02, `905221b`).
+  7. Hodnoty 33–40 se zatím ve validaci odmítají.
+  8. Výdrž sprintu = 2 s × (vytrvalost + bonus Obratnosti): člověk 22, skřet 16, laň 30, zajíc 18, vlk 40 s. Humanoidi vytrvalost = Odolnost, zvířata vlastní číslo z DrD (laň 13, vlk 18), zajíc Odolnost 6. Mění t1306u: vytrvalost platí i pro stupně únavy a naléhavost a druh dostane volitelné pole vytrvalosti, které se doplní z Odolnosti. Obnova zásoby 2 minuty klidu. Pravidla zvěře a šelem [D1, s. 132] jsou podklad pro M05.
 
 Z `Moduly_navrh.md` (zkopírováno z předchozí verze M03; přehled pro tento modul je v sekcích nahoře):
 
@@ -404,9 +427,11 @@ Z tabulky „Kde je Organismus širší“ (stav jádra simulace):
 
 Body 1 až 15 dávky M03 Jan rozhodl 2026-12-06 (t16u, varianta a; viz „Odsouhlasená rozhodnutí“). Podklad: `organismus-build/m03_otevrene_body.md` (pracovní soubor Willage-ideas). Zbývá:
 
-- [ ] Čísla sazeb hladu a žízně pro pět tvorů (za kolik herních hodin 0 → 100), s reálnou referencí vedle; návrh připraví Willage-ideas s Willage-source, potvrdí Jan
-- [ ] Pracovní id polí a operací (návrh)
-- [ ] Důsledky pásem hladu a žízně (s M12)
+- [x] Čísla sazeb hladu a žízně pro pět tvorů (t17u, body 1 a 2)
+- [x] Pracovní id polí a operací beze změny (t17u, bod 5)
+- [x] Důsledky pásem hladu a žízně v první verzi: jen `Critical` podle [D1, s. 126] (t17u, body 3 a 4); další důsledky s M12
+- [x] Výdrž sprintu pro pět tvorů (t17u, bod 8)
+- [ ] Rozdělení sazby hladu a žízně na základ a složku z činnosti (`Base*Rate`, `Activity*Rate`)
 
 Starší otevřené položky z [TODODodo.md](../TODODodo.md) mimo první verzi: termoregulace, dýchání, vylučování, bolest; teplotní modifikátor ztrát vody; spánek `r, k`; modifikátory pro kůň / jelen / vlk; priorita potřeb zvířete vs váhy `NeedProfile` (t1180); které potřeby jsou jen drive bez uložené veličiny. Vyřešené nebo přesunuté: které z `Sleep` / `Energy` / `Nutrition` / `MaxEnergy` jsou v první verzi (otázka 1); `DietType` navíc vs jen tři hodnoty (otázka 11); mapování `NeedId` → `Hunger.Value` / `Thirst.Value` bez druhé kopie (otázka 13).
 
@@ -426,7 +451,7 @@ Starší otevřené položky z [TODODodo.md](../TODODodo.md) mimo první verzi: 
 - potvrdit, že porce a sazby se ve hře neřídí chibi zkrácením těla (hmotnost zůstává skutečná, M02 bod 3), nebo dodat herní hmotnost;
 - sada pohybových animací: poklus ve výchozí sadě není; pokud ve hře zůstane plazení (stupeň úplně vyčerpaná, t1306u), vesničan a skřet dostanou animaci plazení a zvířata pomalou chůzi se sníženým tělem (**návrh Game Art Directora, čeká na potvrzení**, viz M05).
 
-**Jan** (herní čísla, ne zdroje): sazby růstu hladu a žízně; zda převzít sazby únavy, spánek a stínovou únavu z [D3, s. 77–78] (převzetí [D3] odsouhlaseno 2026-12-06, t16u, body 3, 4, 7 a 14); konkrétní velikost `SprintStaminaMax` pro pět tvorů.
+**Jan** (herní čísla, ne zdroje): sazby hladu a žízně a velikost sprintového zásobníku jsou rozhodnuté (t17u); zbývá rozdělení sazeb na základ a složku z činnosti a později ladění podle referenčního hráče.
 
 ## Chybějící parametry (historické, mimo první verzi)
 
@@ -449,8 +474,9 @@ Starší otevřené položky z [TODODodo.md](../TODODodo.md) mimo první verzi: 
 - [R31] Vorstman, průvodce savci Evropy: *Red deer (Cervus elaphus)*, <https://vorstman.com/zoogdiergids_eur/en/species/red-deer.html> (stádní chování, potrava, aktivita)
 - [R32] KORA, *Wolf (Canis lupus) — profile*, <https://www.kora.ch/en/species/wolf/profile> (smečka, potrava kopytníci)
 - [R54] Vorstman, průvodce savci Evropy: *Brown hare (Lepus europaeus)*, <https://vorstman.com/zoogdiergids_eur/en/species/brown-hare.html> (samotář, potrava, aktivita)
-- [D1] Dračí doupě 1.6, Pravidla pro pokročilé, Příručka Pána jeskyně, ALTAR 2006 (tištěné s. 124–127: únava za činnosti, spánek, hlad a žízeň, nachlazení, chřipka, zápal plic). Podklady Willage-source: `pravidla-inspirace/skupiny/05-zivoty-zraneni-leceni-unava.md` a `15-prostredi-pocasi-nemoci-svetlo.md`. Inspirace schválená Janem 2026-12-06; text se nepřebírá doslova, shrnuto vlastními slovy.
+- [D1] Dračí doupě 1.6, Pravidla pro pokročilé, Příručka Pána jeskyně (PPJ-P), ALTAR 2006 (tištěné s. 124–127: únava za činnosti, spánek, hlad a žízeň, nachlazení, chřipka, zápal plic; s. 124 tabulka pohyblivosti a vytrvalosti zvířat, jelen vytrvalost 13; s. 132 poklus, běh a sprint podle skupin tvorů). Podklady Willage-source: `pravidla-inspirace/skupiny/05-zivoty-zraneni-leceni-unava.md` a `15-prostredi-pocasi-nemoci-svetlo.md`. Inspirace schválená Janem 2026-12-06; text se nepřebírá doslova, shrnuto vlastními slovy.
 - [D2] Dračí doupě 1.6, Pravidla pro začátečníky, Průvodce hrou, ALTAR 2006 (s. 83 nosnost, s. 85 odpočinek).
+- [D4] Dračí doupě 1.6, Pravidla pro začátečníky, Příručka Pána jeskyně (PPJ-Z), ALTAR 2006 (s. 132 útěk; s. 151–153 skřet a vlk, vlk vytrvalost 18, pohyblivost 17/šelma). Ověřila Willage-source 2026-12-06.
 - [D3] Dračí doupě 1.6, Pravidla pro pokročilé, Průvodce hrou (HP), ALTAR 2006, ISBN 80-85979-36-5 (tištěné s. 77–78: sazby únavy za činnosti, stínová únava, tabulka stupňů, spánek a odpočinek; strany ověřeny Willage-source proti obrázkům stránek). Podklady: `pravidla-inspirace/skupiny/05-zivoty-zraneni-leceni-unava.md` a zdroj `DrD16_PravidlaPokrocile_PruvodceHrou_2006.*`.
 
 **Značky `[S1]` až `[S40]`** odpovídají číslování v podkladu Willage-source `mechaniky/organismus-m03-potreby-vyziva-realne.md` (čteno 2026-12-06). Zde jsou jen zdroje, které se v tabulkách M03 opravdu použily; plná citace a poznámky o kvalitě jsou v podkladu. Zdroje, které autorka podkladu ověřila jen sekundárně nebo neotevřela celé, jsou v podkladu označeny a hodnoty z nich jsou vždy jen návrh.
