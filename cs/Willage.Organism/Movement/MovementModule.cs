@@ -1,4 +1,5 @@
 using Willage.Organism.Anatomy;
+using Willage.Organism.Attributes;
 using Willage.Organism.Identity;
 using Willage.Organism.Needs;
 
@@ -42,6 +43,7 @@ public sealed class MovementModule : IMovement
         IIdentity identity,
         IAnatomy anatomy,
         IPotreby? needs = null,
+        IAttributes? attributes = null,
         double positionX = 0,
         double positionZ = 0,
         Heading8 heading = Heading8.North,
@@ -55,6 +57,7 @@ public sealed class MovementModule : IMovement
         Identity = identity;
         Anatomy = anatomy;
         Needs = needs;
+        Attributes = attributes;
         ValidatePosition(positionX, nameof(positionX));
         ValidatePosition(positionZ, nameof(positionZ));
         if (!Enum.IsDefined(heading)) throw new ArgumentOutOfRangeException(nameof(heading), heading, "Neplatný směr.");
@@ -85,6 +88,8 @@ public sealed class MovementModule : IMovement
     /// <inheritdoc />
     public IPotreby? Needs { get; }
     /// <inheritdoc />
+    public IAttributes? Attributes { get; }
+    /// <inheritdoc />
     public double PositionX { get; private set; }
     /// <inheritdoc />
     public double PositionZ { get; private set; }
@@ -103,16 +108,21 @@ public sealed class MovementModule : IMovement
     public IReadOnlyList<MovementMode> GetAllowedModes() => GetAllowedModesCore();
 
     /// <inheritdoc />
-    public double GetEffectiveSpeed(MovementMode mode) => mode switch
+    public double GetEffectiveSpeed(MovementMode mode)
     {
-        MovementMode.Sneak => Species.SneakSpeedMS,
-        MovementMode.Walk => Species.WalkSpeedMS,
-        MovementMode.Trot => Species.WalkSpeedMS * Species.TrotSpeedMult,
-        MovementMode.Crawl => Species.SneakSpeedMS * Species.CrawlSpeedMult,
-        MovementMode.Run => Species.RunSpeedMS,
-        MovementMode.Sprint => Species.RunSpeedMS * Species.SprintSpeedMult,
-        _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "Neznámý způsob pohybu."),
-    };
+        var k = MobilityRules.ComputeMultiplier(Attributes, Species);
+        var table = mode switch
+        {
+            MovementMode.Sneak => Species.SneakSpeedMS,
+            MovementMode.Walk => Species.WalkSpeedMS,
+            MovementMode.Trot => Species.WalkSpeedMS * Species.TrotSpeedMult,
+            MovementMode.Crawl => Species.SneakSpeedMS * Species.CrawlSpeedMult,
+            MovementMode.Run => Species.RunSpeedMS,
+            MovementMode.Sprint => Species.RunSpeedMS * Species.SprintSpeedMult,
+            _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "Neznámý způsob pohybu."),
+        };
+        return table * k;
+    }
 
     /// <inheritdoc />
     public void SetMode(long tick, MovementMode mode)

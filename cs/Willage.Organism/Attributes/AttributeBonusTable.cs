@@ -1,7 +1,7 @@
 namespace Willage.Organism.Attributes;
 
 /// <summary>
-/// Tabulka bonusů atributů pro stupně 0 (jen inteligence) a 1–32. Stupně 33–40 tabulku nemají (provizorium).
+/// Tabulka bonusů atributů pro stupně 0 (jen inteligence) a 1–32. Stupně 33–40 tabulku nemají (provizorium schválené Janem).
 /// </summary>
 public static class AttributeBonusTable
 {
@@ -42,6 +42,16 @@ public static class AttributeBonusTable
         };
     }
 
+    /// <summary>Bonus k hodnotě stupně pohyblivosti <c>P</c> (stejná tabulka jako u atributů M02, ne jde o <see cref="AttributeId"/>).</summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="mobilityDegree"/> mimo 1–32 (otevřený bod; bez ořezu a bez bonusů 33–40).</exception>
+    public static int BonusForMobilityDegree(int mobilityDegree)
+    {
+        if (mobilityDegree is < 1 or > MaxConfirmedDegree)
+            throw new ArgumentOutOfRangeException(nameof(mobilityDegree), mobilityDegree,
+                $"Stupeň pohyblivosti P musí být 1–{MaxConfirmedDegree}, aby šel přečíst z tabulky bonusů (mimo rozsah se neřeže; otevřený bod).");
+        return BonusFor(mobilityDegree, AttributeId.Strength);
+    }
+
     /// <summary>Ověří, že stupeň je v povoleném rozsahu pro daný atribut (hodí výjimku při neplatnosti).</summary>
     public static void ValidateDegree(int degree, AttributeId attribute)
     {
@@ -49,7 +59,7 @@ public static class AttributeBonusTable
             throw new ArgumentOutOfRangeException(nameof(degree), degree, "Stupeň atributu musí být v rozsahu 0 až 40.");
         if (degree is >= 33 and <= 40)
             throw new ArgumentOutOfRangeException(nameof(degree), degree,
-                "Stupeň 33–40 zatím není povolený: tabulka bonusů je potvrzená jen do 32 (provizorium, čeká na Jana).");
+                "Stupeň 33–40 zatím není povolený: tabulka bonusů je potvrzená jen do 32 (provizorium schválené Janem).");
         if (degree == 0 && attribute != AttributeId.Intelligence)
             throw new ArgumentOutOfRangeException(nameof(degree), degree, "Stupeň 0 je povolen jen u inteligence.");
         if (degree >= 1 && degree <= MaxConfirmedDegree) return;
