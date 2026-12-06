@@ -44,7 +44,7 @@ Modul M05: Id `pohyb`. Povinné závislosti `identita`, `anatomie`; volitelné `
 6. **`MovementGroup`:** stringový štítek bez vlivu na výpočet.
 7. **Vlastněné klíče cíle:** `move_target_x` / `move_target_z` (logická dvojice pro `move_target` z docs).
 8. **Grafika, vzdání honu, bezpečné vzdálenosti:** mimo rozsah M05 (M06 / Game Art).
-9. **Plazení (Jan, 2026-12-06):** nejpomalejší způsob; rychlost = `SneakSpeedMS × CrawlSpeedMult` (násobič vůči plížení, ne chůzi). Referenční `CrawlSpeedMult` = 0,5 u pěti tvorů v testech.
+9. **Plazení (Jan, 2026-12-06):** nejpomalejší způsob; rychlost = `SneakSpeedMS × CrawlSpeedMult` (násobič vůči plížení, ne chůzi). Referenční `CrawlSpeedMult` = 0,5 u pěti tvorů v testech. **Pracovní hodnota:** Jan chce později rychlosti odvozovat z pohyblivosti (základ druhu + 2 × bonus za sílu + bonus za obratnost); tabulku a návrh připraví Willage-source a napojí se jako další krok po merge M05.
 
 ### Tabulka rychlostí M05 (testovací data pěti tvorů, m/s)
 
