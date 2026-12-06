@@ -2,20 +2,23 @@
 
 Obecný model organismu skládaný z modulů (net9.0, bez Godotu, bez NuGet). Rozhodnutí: [docs/Resources/Organismus/](../../docs/Resources/Organismus/Organismus.md).
 
-## Stav: M01–M03 (identita, anatomie, atributy, potřeby, výživa)
+## Stav: M01–M04 (identita, anatomie, atributy, potřeby, výživa, vnímání)
 
 | Typ | Role |
 | --- | --- |
 | `IOrganismModule` | kontrakt modulu: `Id`, závislosti, `OwnedValues`, `Cadence` |
-| `OrganismDefinition` | druh + volitelné `SpeciesNeeds` / `SpeciesNutrition`; `Load` / `Compose` hlídají shodu |
+| `OrganismDefinition` | druh + volitelné `SpeciesNeeds` / `SpeciesNutrition` / `SpeciesPerception`; `Load` / `Compose` hlídají shodu |
 | M01 `identita` | povinný |
 | M02 `anatomie` | volitelný |
 | M02 `atributy` | povinný; volitelné `SpeciesAttributes.Endurance` (vytrvalost druhu 1–32, jinak odolnost jedince) |
 | M03 `potreby` | volitelný; kadence 1 s; hlad, žízeň, body únavy, sprint, Safety, operace |
 | M03 `vyziva` | volitelný; kadence událost; `Eat` / `Drink` mění stav přes `IPotreby` |
+| M04 `vnimani` | volitelný; kadence 1 s; podezření, fáze, seznamy, efektivní smysly; vyžaduje `identita` + `anatomie` |
 | `OrganismFacade.GetEffectiveAttributeBonus` | postih z `IPotreby`, pokud je v sadě (`int? fatiguePenalty`) |
 
 Moduly M03: Id `potreby`, `vyziva`. `potreby` vyžaduje `identita` + `atributy`; `IPotreby.Attributes` musí být tentýž objekt jako `IAttributes`. Sazby hladu/žízně: `100 / (referenční hodiny × násobek druhu)`; referenční hodiny zadává data druhu (`ReferenceNeedRates`), ne konstanty v kódu.
+
+Modul M04 `vnimani`: bez závislosti na `pohyb`. Činnost výstupů je `PerceptionActivity` (mapování z M05 dělá volající). Překrytí smyslů a mřížku entit počítá systém světa; knihovna nabízí `StimulusRules` a přijímá podněty přes `AddSuspicion` / `SetOngoingStimulus`. Síla podnětu `s = 1 − d / R_eff` (0–1). Sazba podezření `dS/dt = FillRate × s × všímavost / 100 × L − DecayRate` v **reálných sekundách** (`tick / TickHz`). Fáze `Calm` / `Suspicious` / `Detected` s hysterezí z prahů v datech druhu. Seznamy: whitelist neplní (`L = 0`), blacklist zrychluje (`L = 2`); výjimka jedince přebíjí druh, na stejné vrstvě vyhrává blacklist. Úhel směru těla: **0° = +Z**, azimut roste po směru hodinových ručiček (pohled shora). V1 bez větru a světla (vítr se v první verzi ignoruje).
 
 Spánek: `FullSleepBaseHours` (8) ± polovina bonusu odolnosti; účinek odečte **vytrvalost** bodů. Odpočinek: `RestEffectFactor` (0,5).
 
@@ -27,7 +30,16 @@ Spánek: `FullSleepBaseHours` (8) ± polovina bonusu odolnosti; účinek odečte
 - **Sprint:** zásobník a vyčerpání běží v **reálných sekundách** (tik 10 Hz), ne v herních hodinách; po skončení sprintu uprostřed kroku simulace pokračuje hromadnou větví včetně stínové únavy.
 - **`GetDailyGrowthAtAverageActivity`:** 24 × (`Base*Rate` + `Activity*Rate`) pro průměrnou aktivitu A = 1.
 
-## Otevřené / rozhodnutí v kódu
+### Rozhodnutí v kódu (M04 implementace)
+
+- **Čas podezření:** reálné sekundy (`ModuleCadence.TickHz`), stejně jako sprint M03.
+- **Úhel směru:** `double` ve stupních, 0° = +Z, po směru hodin.
+- **Konflikt seznamů:** výjimka jedince přebíjí druh; na stejné vrstvě blacklist před whitelistem.
+- **`SoundOutputRadius`:** uložená hodnota „v klidu“ (chůze); běh = × 2,5 přes `PerceptionActivity`, ne druhé pole.
+- **`VisibilityBase`:** ruční datum druhu, ne vzorec z anatomie.
+- **`GetPerceived`:** dopočtený seznam; systém světa ho nastaví přes `ReplacePerceived` po vyhodnocení.
+
+## Otevřené / rozhodnutí v kódu (M03)
 
 1. `Endurance` v M02 `SpeciesAttributes` (1–32).
 2. Rozdělení `Base*Rate` / `Activity*Rate` hladu a žízně: activity = 0 do rozhodnutí Jana.
@@ -39,4 +51,14 @@ Spánek: `FullSleepBaseHours` (8) ± polovina bonusu odolnosti; účinek odečte
 
 `DailyWaterNeedMl` laně, zajíce a vlka (12 000 / 1 000 / 2 400 ml) je odsouhlaseno Janem 2026-12-06.
 
-Testy: `dotnet run -c Release --project cs/Willage.Organism.Tests`. Referenční tvory v `ReferenceCreatures.cs` (pracovní data).
+## Otevřené body pro Jana (M04)
+
+1. Výchozí whitelist laně jako celý druh `jelen_evropsky` (včetně samce) — v testovacích datech druh, ne pohlaví.
+2. Výchozí seznamy skřeta v docs chybí — v testovacích datech prázdné.
+3. Vzorec nebezpečnosti skupiny a rádiusy soudržnosti patří do M09 / systému světa — v M04 se neimplementují.
+
+## Mimo rozsah M04 (záměrně)
+
+Systém světa (mřížka, sdílený poplach skupiny kromě přijetí `AddSuspicion`), vítr/světlo v1, bezpečná vzdálenost útěku a vzdání honu (M06), grafika výseče, genetika `vnimani`, event bus `PerceivedEvent`, váhy zájmu z potřeb (M06).
+
+Testy: `dotnet run -c Release --project cs/Willage.Organism.Tests`. Referenční tvory v `ReferenceCreatures.cs` (pracovní data včetně profilů vnímání pěti tvorů).
