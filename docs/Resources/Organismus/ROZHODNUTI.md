@@ -1,13 +1,13 @@
 # Rozhodnutí k Organismu
 
-Jedno místo se všemi **Janovými rozhodnutími** k oblasti Organismus, aby šlo zpětně dohledat, co platilo a čím to případně bylo nahrazeno. Výjimečně je tu i pracovní rozhodnutí Willage-managera, které **není Janovo** a čeká na jeho potvrzení — takové záznamy to říkají výslovně (viz [R-2026-12-06-29](#r-2026-12-06-29)).
+Jedno místo se všemi **Janovými rozhodnutími** k oblasti Organismus, aby šlo zpětně dohledat, co platilo a čím to případně bylo nahrazeno. Pracovní rozhodnutí Willage-managera, která Jan později potvrdil, zůstávají v záznamu i s touto historií (viz [R-2026-12-06-29](#r-2026-12-06-29)). Záznamy se stavem `návrh na později` nejsou okamžitým rozhodnutím k implementaci.
 
-Tento soubor **nic nového nerozhoduje**. Jen přepisuje to, co už je zapsané v dokumentech Organismu, v CHECKLIST, v zadáních kódu a (u pozdějších bodů 2026-12-06) ve zprávě Willage-managera. Položky označené v docs jako „návrh“ tu nejsou, kromě výslovně označeného pracovního bodu čekajícího na Jana. Kde zdroj údaj nemá, je „neuvedeno“.
+Tento soubor **nic nového nerozhoduje**. Jen přepisuje to, co už je zapsané v dokumentech Organismu, v CHECKLIST, v zadáních kódu a (u pozdějších bodů 2026-12-06) ve zprávě Willage-managera. Položky označené v docs jako „návrh“ tu nejsou, kromě výslovně označených záznamů (návrh na později; pracovní hodnoty čekající na doladnění). Kde zdroj údaj nemá, je „neuvedeno“.
 
 - Časové údaje jsou v **Europe/Prague**, pokud zdroj neuvádí jinak.
 - Identifikátory (`Hunger`, `Mobility`, M04-1) zůstávají anglicky, popis je česky.
 - Každé rozhodnutí má stabilní id (`R-YYYY-MM-DD-NN`) pro odkazy mezi záznamy.
-- **Stav** je `platí`, `nahrazeno` / `platí částečně` s odkazem na nahrazující rozhodnutí, nebo `čeká na potvrzení Jana`.
+- **Stav** je `platí`, `nahrazeno` / `platí částečně` s odkazem na nahrazující rozhodnutí, nebo `návrh na později`.
 - Změna rozhodnutí vyžaduje nové Janovo rozhodnutí a úpravu uvedených dokumentů; do `main` se nemerguje bez Janova souhlasu.
 
 ## Přehled
@@ -65,7 +65,9 @@ Tento soubor **nic nového nerozhoduje**. Jen přepisuje to, co už je zapsané 
 | [R-2026-12-06-26](#r-2026-12-06-26) | 2026-12-06 16:30 a 16:31 | Merge M04, M05 a docs do main (`c5b0395`) | platí |
 | [R-2026-12-06-27](#r-2026-12-06-27) | 2026-12-06 17:33 | Pohyblivost hned jako násobič rychlostí jedince; obratnost zvyšuje rychlost i sprintový zásobník | platí částečně ([R-2026-12-06-28](#r-2026-12-06-28), bod 3) |
 | [R-2026-12-06-28](#r-2026-12-06-28) | 2026-12-06 17:50 | Zrušení bodu 3 z R-27: obratnost nezvyšuje sprintový zásobník zvlášť | platí |
-| [R-2026-12-06-29](#r-2026-12-06-29) | 2026-12-06 17:50 | Pohyblivost mimo 1–32 se pracovně ořezává; tabulka bonusů beze změny | čeká na potvrzení Jana (není Janovo rozhodnutí) |
+| [R-2026-12-06-29](#r-2026-12-06-29) | 2026-12-06 17:50; potvrzeno 20:49 | Pohyblivost mimo 1–32 se ořezává; tabulka bonusů beze změny | platí, potvrzeno Janem 2026-12-06 20:49 |
+| [R-2026-12-06-30](#r-2026-12-06-30) | 2026-12-06 20:41 | Výpočet pohyblivosti platí; druhové základy se musí doladit (v kódu se teď nemění) | platí (výpočet); základy druhů čekají na doladnění |
+| [R-2026-12-06-31](#r-2026-12-06-31) | 2026-12-06 20:49 | Další úpravy rychlosti půjdou přes dovednosti (např. efektivní sprint) | návrh na později |
 
 ## 2026-12-04
 
@@ -645,14 +647,36 @@ Tento soubor **nic nového nerozhoduje**. Jen přepisuje to, co už je zapsané 
 
 ### R-2026-12-06-29
 
-- **Datum a čas:** 2026-12-06 17:50 (Europe/Prague)
-- **Co se rozhodlo:** Pohyblivost mimo rozsah 1–32 se pracovně ořezává na 1–32; tabulka bonusů se nemění.
-- **Varianty:** ořezání na 1–32 (zvoleno pracovně); rozšířit tabulku bonusů
-- **Proč:** rozhodl Willage-manager, protože Jan neodpověděl. **Toto není Janovo rozhodnutí.**
+- **Datum a čas:** 2026-12-06 17:50 (Europe/Prague) (pracovní rozhodnutí Willage-managera); potvrzeno Janem 2026-12-06 20:49 (Europe/Prague) (souhlas s rekapitulací výpočtu pohyblivosti včetně ořezu; předáno Willage-managerem)
+- **Co se rozhodlo:** Pohyblivost mimo rozsah 1–32 se ořezává na 1–32; tabulka bonusů se nemění.
+- **Varianty:** ořezání na 1–32 (zvoleno pracovně, potvrzeno Janem); rozšířit tabulku bonusů
+- **Proč:** původně rozhodl Willage-manager, protože Jan neodpověděl (tehdy to nebylo Janovo rozhodnutí). 2026-12-06 20:49 Jan souhlasil s rekapitulací výpočtu pohyblivosti včetně ořezu.
 - **Čeho se týká:** M02 tabulka bonusů; M05 pohyblivost
 - **Jak by se dalo vrátit:** rozšířit tabulku bonusů
-- **Stav:** čeká na potvrzení Jana
-- **Zapsáno v:** zatím jen zpráva Willage-manager 2026-12-06
+- **Stav:** platí, potvrzeno Janem 2026-12-06 20:49
+- **Zapsáno v:** zpráva Willage-manager 2026-12-06
+
+### R-2026-12-06-30
+
+- **Datum a čas:** 2026-12-06 20:41 (Europe/Prague) (Jan v DM Willage-backend, předáno Willage-managerem)
+- **Co se rozhodlo:** Výpočet pohyblivosti je v pořádku, doladit se musí zdrojová data. Základ zajíce 25 je podle Jana špatně, odhad 13–14; člověk 10–12, dnešních 11 sedí. Druhové základy zůstávají pracovní a v kódu se teď nemění. Poznámka: při 13–14 zmizí u zajíce P > 32 (dnes 51 % kombinací).
+- **Varianty:** neuvedeno
+- **Proč:** neuvedeno
+- **Čeho se týká:** M05 pohyblivost (výpočet a druhové základy)
+- **Jak by se dalo vrátit:** neuvedeno
+- **Stav:** platí (výpočet); základy druhů čekají na doladnění
+- **Zapsáno v:** zpráva Willage-manager 2026-12-06
+
+### R-2026-12-06-31
+
+- **Datum a čas:** 2026-12-06 20:49 (Europe/Prague) (předáno Willage-managerem)
+- **Co se rozhodlo:** Další úpravy rychlosti půjdou přes dovednosti. Příklad sprint u lidí: sprintovat umí každý, ale efektivní sprint je naučená dovednost, která dává bonus započítávaný navíc. Rozpracovat jindy.
+- **Varianty:** neuvedeno
+- **Proč:** neuvedeno
+- **Čeho se týká:** M05 rychlosti; později dovednosti (M15)
+- **Jak by se dalo vrátit:** neuvedeno
+- **Stav:** návrh na později
+- **Zapsáno v:** zpráva Willage-manager 2026-12-06
 
 ## Otevřené body
 
@@ -665,6 +689,7 @@ Tento soubor otevřené body nerozhoduje. Níže jsou jen odkazy na to, co docs 
 - Rozdělení sazby hladu a žízně na základ a složku z činnosti — [M03_potreby_vyziva.md](M03_potreby_vyziva/M03_potreby_vyziva.md)
 - Denní voda člověka a skřeta — v M03 stále návrh
 - Enumy `LifeStage`, `DangerLevel` a startovní katalog štítků — [M01_identita.md](M01_identita/M01_identita.md)
-- Ořezání pohyblivosti mimo rozsah 1–32 — pracovní bod Willage-managera, není Janovo rozhodnutí, čeká na potvrzení Jana ([R-2026-12-06-29](#r-2026-12-06-29))
+- Druhové základy pohyblivosti čekají na doladnění (zajíc odhad 13–14; v kódu se teď nemění) — [R-2026-12-06-30](#r-2026-12-06-30)
+- Další úpravy rychlosti přes dovednosti (např. efektivní sprint) — návrh na později, [R-2026-12-06-31](#r-2026-12-06-31)
 
 Další otevřené položky jsou v [TODODodo.md](TODODodo.md) a v CHECKLIST jednotlivých modulů.
