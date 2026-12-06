@@ -62,6 +62,8 @@ Zatím žádné samostatné návrhy (viz „Chybějící parametry“ — také 
 - [ ] Minimální sada aktivit zvěře (potrava, voda, útěk, stádo, odpočinek, migrace)
 - [ ] Typ cíle aktivity (entita, bod, skupina)
 - [ ] Číselné váhy až po scénáři „samotný jelen“
+- [ ] Pravidlo vzdání honu (poloměr, doba, únava). Zapsáno z herního návrhu M04/M05, který Jan schválil 2026-12-06 (DM 06:21, přes Willage-manager): fyzika dostižení z M05 (bod M05-4 A) na přímé linii **vždy skončí dostižením**; skutečný vlk uspěje jen v ~20 % honů na jelena (12 z 60, Nelson & Mech 1993). Pravidlo patří do M06, v M04 a M05 není. Čeká na návrh a potvrzení (poloměr, doba, únava).
+- [ ] Bezpečná vzdálenost útěku (pole M06, musí být menší než vnímání). Stav jádra simulace: laň 30 m, zajíc 25 m, vlk 30 m, člověk 35 m, skřet chybí. V témže schváleném návrhu Willage-source je k M06 návrh změnit zajíce na 20 m a doplnit skřeta 30 m. Samotná čísla M06 tímto ještě nejsou rozhodnutá.
 
 ## Podrobný model (přesunuto z Organismu.md)
 

@@ -2,11 +2,11 @@
 
 Popis oblasti: [M04_vnimani.md](M04_vnimani.md). Oblast je jen dokumentace; skutečné moduly jsou `Id` v `ModuleSet` (t1316u). Potřeba pro první entity: ano.
 
-Stav 2026-12-06: rozsah první verze (bod M04-1 B), měřítko čísel (bod M04-2) a vlastník skupiny (bod M04-3 A) jsou rozhodnuté; otáčení tvorů má 8 směrů (2D). Pracovní id polí, závislosti a kadence zůstávají **návrh, čeká na potvrzení**. Konkrétní čísla smyslů, prahů a podezření chybí. Schéma vnímání (Jan, t1248–t1257) je odsouhlasené. Hodnoty pěti referenčních tvorů jsou kostra (smysly „chybí“), nic se nevymýšlí.
+Stav 2026-12-06: rozsah první verze (bod M04-1 B), měřítko i konkrétní herní čísla smyslů, prahů a podezření (bod M04-2, rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)) a vlastník skupiny (bod M04-3 A) jsou rozhodnuté; otáčení tvorů má 8 směrů (2D). Pracovní id polí, závislosti, kadence a povinnost modulu zůstávají **návrh, čeká na potvrzení**. Schéma vnímání (Jan, t1248–t1257) je odsouhlasené. Čísla skřeta jsou herní, bez zdroje.
 
 ## Odsouhlasená hranice
 
-Schéma všímavosti (2026-12-04, t1248–t1257): výstupy a vstupy, ověření překrytím, síla podle hloubky překrytí, podezření místo hodu v každém tiku, tři seznamy ve dvou vrstvách, seznam zájmu, skupina a sdílený poplach, hráčova postava se stejným jádrem. `vnimani` je pro `rozhodovani` volitelná závislost (t1317u). Čísla (rádiusy, úhly, procenta, prahy) neexistují.
+Schéma všímavosti (2026-12-04, t1248–t1257): výstupy a vstupy, ověření překrytím, síla podle hloubky překrytí, podezření místo hodu v každém tiku, tři seznamy ve dvou vrstvách, seznam zájmu, skupina a sdílený poplach, hráčova postava se stejným jádrem. `vnimani` je pro `rozhodovani` volitelná závislost (t1317u). Herní čísla (rádiusy, úhly, procenta, prahy) jsou rozhodnutá (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)).
 
 ## Modul `vnimani`
 
@@ -15,7 +15,7 @@ Schéma všímavosti (2026-12-04, t1248–t1257): výstupy a vstupy, ověření 
 - [ ] Pole definice / genetiky / instance odsouhlasena Janem (rozsah první verze rozhodnutý, bod M04-1 B; pracovní id zůstávají návrh, čeká na potvrzení)
 - [ ] Povinné a volitelné závislosti zapsané (návrh: povinné `identita`, `anatomie`; bez volitelných; `pohyb` není závislost; čeká na potvrzení grafu)
 - [ ] Kadence zapsaná (návrh: `Seconds`, 1 s; pokles podezření podle uplynulého času)
-- [ ] Čísla smyslů, prahů a podezření pro pět tvorů doplněna (chybí; měřítko rozhodnuté, bod M04-2: herní hodnoty v měřítku scény; návrh připraví Willage-source)
+- [x] Čísla smyslů, prahů a podezření pro pět tvorů doplněna (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager), celý návrh Willage-source; skřet herní, bez zdroje)
 - [x] Skupina a sdílený poplach: vlastník určen (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M04-3 A: počítá systém světa, `vnimani` poplach jen přijme, trvalé vazby v M09)
 - [x] Otáčení tvorů: 8 směrů (2D) (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23); výseč zraku podle `Heading` v M05)
 - [ ] Rozhraní popsané v docs a odkázané na typy v C#

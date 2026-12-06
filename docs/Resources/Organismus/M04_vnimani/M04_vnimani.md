@@ -6,9 +6,9 @@
 
 Co entita zjistí o okolí a jak snadno ji zjistí ostatní. Modul drží **výstupy** (pach, zvuk, viditelnost), **vstupy** (čich, sluch, zrak jako výseč), ukazatel **podezření** se třemi fázemi (klid / podezření / zjištěno), **seznamy** (whitelist, blacklist, seznam zájmu) a výjimky jedince. Bytost není vševědoucí: podnět vznikne až při překrytí výstupu jedné bytosti se vstupem druhé a záleží na vzdálenosti, směru, činnosti a větru.
 
-Odsouhlasený návrh schématu je ve [Spolecne/Vsimavost_PARAMETRY.md](../../Spolecne/Vsimavost_PARAMETRY.md) (rozhodnutí Jana t1248–t1257, 2026-12-04); tento dokument ho přenáší do struktury modulu a **nepřidává nová pravidla**. Všechna čísla (rádiusy, úhly, procenta, prahy) ve schématu **chybí** a tady také.
+Odsouhlasený návrh schématu je ve [Spolecne/Vsimavost_PARAMETRY.md](../../Spolecne/Vsimavost_PARAMETRY.md) (rozhodnutí Jana t1248–t1257, 2026-12-04); tento dokument ho přenáší do struktury modulu a **nepřidává nová pravidla**. Herní čísla (rádiusy, úhly, procenta, prahy) jsou v „Tabulce dat“ (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)).
 
-Rozsah první verze je **rozhodnutý** (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M04-1 B): vnímání podle schématu bez větru a světla (korekce větru zatím násobič 1, vítr jako jednoduchý stav přijde s prostředím); do doby, než přijdou čísla, ho nahrazuje jeden zástupný poloměr jako v jádru simulace (`PlaceholderRadiusM`, viz „Stav jádra simulace“). Seznamy a výjimky jedince patří do `vnimani.instance`; struktura `Soused` ze simulace je vhodná podoba pro `GetPerceived`.
+Rozsah první verze je **rozhodnutý** (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M04-1 B): vnímání podle schématu bez větru a světla (korekce větru zatím násobič 1, vítr jako jednoduchý stav přijde s prostředím). Herní čísla smyslů, prahů a podezření jsou rozhodnutá (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)): platí celý návrh Willage-source, viz „Tabulka dat pěti referenčních tvorů“. Zástupný poloměr (`PlaceholderRadiusM`) platil jen do těchto čísel. Seznamy a výjimky jedince patří do `vnimani.instance`; struktura `Soused` ze simulace je vhodná podoba pro `GetPerceived`.
 
 ## Povinnost modulu
 
@@ -19,7 +19,7 @@ Pravidlo kontroly povinných závislostí při načtení druhu je odsouhlasené 
 
 ## Definice (druh) — `vnimani.definice`
 
-**Pracovní id jsou návrh, čeká na potvrzení** (z podrobného modelu `PerceptionProfile`; jednotky jsou pracovní). Rozsah první verze je rozhodnutý (bod M04-1 B). **Čísla chybí**; měřítko je rozhodnuté (bod M04-2: herní hodnoty v měřítku scény, reálná data jen reference):
+**Pracovní id jsou návrh, čeká na potvrzení** (z podrobného modelu `PerceptionProfile`; jednotky jsou pracovní). Rozsah první verze je rozhodnutý (bod M04-1 B). Měřítko i **herní čísla** jsou rozhodnutá (bod M04-2; rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)): herní hodnoty v měřítku scény, reálná data jen reference (jako výška/délka v M02):
 
 | Pole | Význam | Pracovní id v kódu |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ Pravidlo kontroly povinných závislostí při načtení druhu je odsouhlasené 
 | pasivní všímavost | základní procento v klidu | `PassiveAwareness` |
 | bonus aktivního vnímání | bonus soustředění; bytost při něm nedělá jinou činnost | `ActiveAwarenessBonus` |
 | výchozí whitelist a blacklist druhu | pravidla „druh nebo štítek → klid“ a „druh nebo štítek → ohrožení“ | `DefaultWhitelistRules`, `DefaultBlacklistRules` |
-| zástupný poloměr | jeden poloměr, který zastupuje všechny smysly, dokud nejsou čísla (stav jádra simulace; rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M04-1 B) | `PlaceholderRadiusM` |
+| zástupný poloměr | bývalý jeden poloměr, který zastupoval všechny smysly do rozhodnutí o číslech; teď platí rádiusy smyslů níže (stav jádra simulace; bod M04-1 B) | `PlaceholderRadiusM` |
 
 Pravidla seznamů (**návrh, čeká na potvrzení**) se odkazují na **id druhu** nebo **štítek** z `OrganismTags` ([M01](../M01_identita/M01_identita.md): například `dravec`). Jádro simulace porovnává druh nebo „roli“ (`lan`, `vesnican`); role v M01 nejsou (povolání patří M15), takže podmínka „laň“ nebo „vesničan“ se v cíli vyjádří druhem a štítkem, případně pohlavím z `identita`. Jemnější podmínky (povolání) přijdou s M15.
 
@@ -65,7 +65,7 @@ Z původního podrobného modelu v první verzi **nejsou**: `SmellSensitivity`, 
 
 ## Jak vnímání funguje
 
-Odsouhlaseno (Jan, t1248–t1257, 2026-12-04; podrobný text je ve [Vsimavost_PARAMETRY.md](../../Spolecne/Vsimavost_PARAMETRY.md), čísla zatím chybí):
+Odsouhlaseno (Jan, t1248–t1257, 2026-12-04; podrobný text je ve [Vsimavost_PARAMETRY.md](../../Spolecne/Vsimavost_PARAMETRY.md); herní čísla jsou v „Tabulce dat“, rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)):
 
 - **Výstupy** (co ze sebe bytost vydává): rádius pachu, rádius zvuku, viditelnost. **Vstupy** (čím vnímá): rádius čichu, rádius sluchu, zrak jako výseč s úhlem a dosahem; za zády nevidí. Výchozí hodnoty bere druh, jedinec je může mít upravené.
 - **Korekce** výstupů: činnost (plížení ztiší zvuk a sníží viditelnost, ale zpomalí; běh zvýší hluk) a vítr (rádius pachu se natahuje po větru a zkracuje proti větru; směr a sílu dodává prostředí). Další korekce (déšť, terén, krytí) se zatím nerozhodují.
@@ -77,7 +77,7 @@ Odsouhlaseno (Jan, t1248–t1257, 2026-12-04; podrobný text je ve [Vsimavost_PA
 - **Stádo a smečka** (t1254–t1256): dočasný stav podle rádiusu, v určitých případech jedna entita s nebezpečností z lokálních bonusů členů; sdílený poplach ve skupině; přepočet skupin zhruba jednou za vteřinu přes prostorovou mřížku. Rozpis je v [Zivocichove/_PARAMETRY.md](../../Zivocichove/_PARAMETRY.md#stádovost-a-nebezpečnost-skupiny).
 - **Hráčova postava** (t1253): stejné principy vnímání, rozhoduje se sama; herně nevnímaná entita se hráči nezobrazí.
 
-**Výchozí řešení pro výpočet (návrh, čeká na potvrzení):** překrytí rádiusů, výseče zraku a skupin počítá **systém světa** nad prostorovou mřížkou (v jádru simulace mřížka 8 m, `MrizkaEntit`), ne každý modul sám. Modul dodává profil, stav a efektivní výstupy; systém vyhodnotí dvojice v dosahu, naplní podezření a při překročení prahu vydá `PerceivedEvent` (viz podrobný model dole). Tím se zodpovídá i starý bod „kdo smí převést událost z `WorldEvent` na `PerceivedEvent`“: smí to jen tento systém po překročení prahu. Čísla prahů chybí (k bodu M04-2 zbývají konkrétní čísla; měřítko je rozhodnuté).
+**Výchozí řešení pro výpočet (návrh, čeká na potvrzení):** překrytí rádiusů, výseče zraku a skupin počítá **systém světa** nad prostorovou mřížkou (v jádru simulace mřížka 8 m, `MrizkaEntit`), ne každý modul sám. Modul dodává profil, stav a efektivní výstupy; systém vyhodnotí dvojice v dosahu, naplní podezření a při překročení prahu vydá `PerceivedEvent` (viz podrobný model dole). Tím se zodpovídá i starý bod „kdo smí převést událost z `WorldEvent` na `PerceivedEvent`“: smí to jen tento systém po překročení prahu. Čísla prahů a převod překrytí na sílu jsou rozhodnutá (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager), viz „Tabulka dat“).
 
 **Skupiny a poplach (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M04-3 A):** `vnimani` sdílený poplach sám nepočítá. Skupinu (řetěz propojených členů přes vzájemný whitelist, nebezpečnost, bonusy) počítá **systém světa** nad prostorovou mřížkou jednou za vteřinu a dá členům dočasný bonus a událost poplachu; `vnimani` poplach jen přijme jako podnět (`AddSuspicion`). Trvalé vazby a `StadniChovani` zůstávají v M09. Vzorec nebezpečnosti a rádiusy soudržnosti čekají na čísla (patří i do otázky M09).
 
@@ -102,32 +102,144 @@ Jan 2026-12-06 schválil DrD 1.6 jako inspiraci (mechaniky a části tabulek sm�
 | rychlost průzkumu podle světla: žádné 20, špatné (pochodeň) 100, dobré (slunce) 200 sáhů za směnu | [D2, s. 83] | vzor vlivu osvětlení na vnímání a hledání (`LightLevelModifier`), později |
 | stopy: šance zkřížit stopy zvěře 15 % za 3 směny, upravuje se hustotou zvěře; stáří stopy 1k6 (2 až 12 směn, nebo hodin); šance si všimnout stopy; stopování −10 % za 24 h stáří stopy | [D1, s. 128]; [D2, s. 37] | vzor **rozpadu informace v čase** pro pachovou stopu a stopy (`ScentTrailDecay`, `TrackVisibility`), pozdější větev |
 
-Žádné číslo z této tabulky nepřebírám jako hodnotu pro Willage; jsou to vzory tvaru (co se s čím skládá). Reálná data smyslů zvířat a lidí chybí a doplní je Willage-source (viz „Co chybí a kdo to dodá“).
+Žádné číslo z této tabulky DrD nepřebírám jako hodnotu pro Willage; jsou to vzory tvaru (co se s čím skládá). Reálné reference a herní čísla smyslů jsou v „Tabulce dat“ (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)).
 
 ## Tabulka dat pěti referenčních tvorů
 
-Plán tabulky pro referenční tvory z M01 až M03 (laň `Female`, zajíc `Male`, vlk `Female`, vesničan Tomáš `Male`, skřet Grak `Male`; id druhů `jelen_evropsky`, `zajic_polni`, `vlk_obecny`, `clovek`, `skret`). Stav: **kostra**. Hodnoty jsou jen tam, kde existuje zdroj nebo existující herní hodnota; jinak stojí „**chybí**“ (kdo ji dodá, viz „Co chybí a kdo to dodá“). **Reálná čísla se nevymýšlejí.**
+Referenční tvorové z M01 až M03 (laň `Female`, zajíc `Male`, vlk `Female`, vesničan Tomáš `Male`, skřet Grak `Male`; id druhů `jelen_evropsky`, `zajic_polni`, `vlk_obecny`, `clovek`, `skret`).
 
-Jak číst: **Stav jádra simulace** je provizorní hodnota ze simulace (`cs/Willage.Sim/Data/profily/*.json`, větev `sim-zver`); podle PROP_SIM_ZVER je **provizorní a čeká na Jana**, není to rozhodnutí ani biologický fakt. „**chybí**“ = v podkladech hodnota není. Měřítko (odsouhlaseno 2026-12-06 (Jan, 1:1 s Willage-source, t13u), bod M04-2): dosahy smyslů = **herní hodnoty v měřítku scény**, reálná data jen reference (jako výška/délka v M02). Reálné hodnoty smyslů (dosahy, úhly zraku, noční vidění, sluch, čich) jsou **mezera pro Willage-source** a slouží jako reference; herní návrh se zachovanými poměry připraví Willage-source. Konkrétní herní čísla zatím chybí.
+### Co je odsouhlaseno
+
+Odsouhlaseno 2026-12-06 (Jan, DM 06:21, přes Willage-manager): platí **celý** herní návrh Willage-source (`mechaniky/organismus-m04-m05-herni-navrh.md`, navazuje na podklad R `organismus-m04-m05-vnimani-pohyb-realne.md`). Pravidla odvození: dosahy zraku, sluchu, výstupu zvuku a pachu a úniková vzdálenost = reálný řád × **0,25**; čich (vstup) = reálný řád × **0,125** (0,25 a ještě × 0,5, protože v1 nemá vítr); úhly bez škálování; procenta a prahy jsou čistě herní. Šest označených odchylek od lineárního pravidla (zrak laně 40 a zajíce 35, zrak vlka 150, čich zajíce 18, čich člověka 3 a skřeta 4) je součástí schváleného návrhu.
+
+### Jak číst tabulky
+
+- **Herní hodnota:** rozhodnuté číslo pro první scénu (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)).
+- **Reálná hodnota:** reference se zdrojem z návrhu Willage-source (podklad R); není herní číslo. Číselný maximální dosah smyslů v literatuře často neexistuje, „reálná“ je u dosahů **odhad nebo dopočet, ne měření**, kde je to v návrhu tak označené.
+- U **skřeta** reálná data neexistují (fantasy tvor). Jeho čísla jsou **herní, bez zdroje** (Jan je potvrdil jako herní bez zdroje).
+- Pracovní id polí zůstávají **návrh, čeká na potvrzení**.
+- „**neověřeno**“ = zdroj je slabý nebo jde o odhad; číslo se jako reálný fakt nevydává.
+- Stav jádra simulace (`polomerHledaniM` 40 / 35 / 40 / 40 m, skřet chybí) je jen původní zástupný poloměr, ne herní číslo smyslů.
+
+### Úhel zorného pole (`VisionAngleDeg`)
+
+| Tvor (`SpeciesId`) | Herní hodnota | Reálná hodnota (reference) |
+| --- | --- | --- |
+| laň (`jelen_evropsky`) | 310° | 310° (Penn State, deer.psu.edu; Cervidae review, Animals 2024, 14:420) |
+| zajíc (`zajic_polni`) | 340° | 220° (Valencak 2013, nejasné, jestli na oko; skutečnost se blíží 360°); 340 místo 360, protože za zády nevidí (docs) |
+| vlk (`vlk_obecny`) | 250° | pes 240 až 250° (Miller & Murphy 1995, JAVMA 207:1623); vlk **neověřeno** (proxy pes) |
+| člověk (`clovek`) | 200° | 180° (Valencak) až 200 až 220° (sekundární); střed rozporu. 8 směrů (2D) je zobrazení, ne omezení úhlu |
+| skřet (`skret`) | 200° | **chybí** (herní, bez zdroje; jako člověk, humanoid) |
+
+### Dosah zraku (`VisionRange`)
+
+| Tvor | Herní hodnota | Reálná hodnota (reference) |
+| --- | --- | --- |
+| laň | **40 m** (odchylka, lineárně 37,5) | odhad 150 m; ostrost < 6 cyklů/° proti člověku 30 (Penn State; Miller & Murphy 1995) |
+| zajíc | **35 m** (odchylka, lineárně 25) | odhad 100 m; dosah **neověřeno** |
+| vlk | **150 m** (strop, lineárně 200) | odhad 800 m (pes: pohyb na 810 až 900 m, Miller & Murphy 1995); „vidí kořist nejméně tak daleko jako člověk“ (Mech 2015) |
+| člověk | 125 m | odhad 500 m (20/20, 30 cyklů/°); **neověřeno** |
+| skřet | 100 m | **chybí** (herní, bez zdroje; v návrhu odhad 400 m jen jako podklad poměru 0,8). Infravidění 20 m je zvláštnost z DrD [Z s. 151], číslo dosahu v knize chybí, do první verze se jako pole nezavádí |
+
+### Sluch (`HearingInputRadius`)
+
+| Tvor | Herní hodnota | Reálná hodnota (reference) |
+| --- | --- | --- |
+| laň | 15 m | odhad 60 m; rozsah 115 Hz až 54 kHz (Heffner et al. 2010, jelen běloocasý, proxy) |
+| zajíc | 20 m | odhad 80 m; králík 96 Hz až 49 kHz (Heffner & Masterton 1980, proxy) |
+| vlk | 25 m | odhad 100 m; pes 67 Hz až 45 kHz (Fay 1988, proxy); vytí slyšitelné 1 až 2 km v lese (Nowak et al. 2007; jiný jev než poslech šoupání) |
+| člověk | 8 m | odhad 30 m (DrD: chůze slyšitelná do 30 m [Z s. 110]); 64 Hz až 23 kHz (Fay 1988) |
+| skřet | 10 m | **chybí** (herní, bez zdroje) |
+
+### Čich (`SmellInputRadius`)
+
+| Tvor | Herní hodnota | Reálná hodnota (reference) |
+| --- | --- | --- |
+| laň | 40 m | odhad 300 m (myslivecká anekdota 365 až 460 m po větru, **neověřeno**) |
+| zajíc | **18 m** (odchylka, lineárně 12,5) | odhad 100 m, **neověřeno** |
+| vlk | 120 m | kořist až 2,4 km (Mech 1966, z Mech 2015); čich 100× až 10 000× citlivější než člověk (Asa & Mech 1995, jen záznam) |
+| člověk | **3 m** (odchylka, lineárně 1,3, spodní mez) | odhad 10 m (DrD hobit 12 sáhů jako výjimka [PH s. 23]); člověk **neověřeno** |
+| skřet | **4 m** (odchylka, lineárně 1,9, spodní mez) | **chybí** (herní, bez zdroje) |
+
+### Výstup zvuku (`SoundOutputRadius`) a pachu (`SmellOutputRadius`)
+
+„V klidu“ znamená **chůze**. Pach je v klidu i při běhu stejný (schéma t1248–t1257 mění pach jen větrem).
+
+| Tvor | Herní zvuk klid / běh | Herní pach (klid i běh) | Reálná hodnota (reference) |
+| --- | --- | --- | --- |
+| laň | 6 / 15 m | 10 m | odhad 25 / 40 m (podklad R); DrD chůze 30 m jen pro člověka |
+| zajíc | 2 / 5 m | 3 m | odhad 8 / 10 m |
+| vlk | 3 / 7,5 m | 10 m | odhad 12 / 40 m |
+| člověk | 8 / 20 m | 8 m | DrD 30 m (chůze), křik 100 m [Z s. 110] |
+| skřet | 6 / 15 m | 9 m | **chybí** (herní, bez zdroje; v návrhu odhad 25 / 35 m jen jako podklad) |
+
+Násobiče výstupů podle činnosti (společné, čistě herní odhad, bez reálných čísel; rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)):
+
+| Činnost | `Sound` | `Visibility` | `Smell` (v1) |
+| --- | --- | --- | --- |
+| stání | 0,3 | 1,0 | 1,0 |
+| plížení | 0,4 | 0,5 | 1,0 |
+| chůze (klid) | 1,0 | 1,0 | 1,0 |
+| poklus | 1,6 | 1,1 | 1,0 |
+| běh | 2,5 | 1,3 | 1,0 |
+| sprint | 3,5 | 1,5 | 1,0 |
+
+Pracovní id těchto násobičů jsou návrh. DrD dává jen pořadí šepot < chůze < hovor < křik ([Z s. 110]).
+
+### Základ viditelnosti (`VisibilityBase`)
+
+Násobič dosahu zraku pozorovatele na cíl (velikost z M02; vzorec velikost × pohyb × světlo × krytí v docs jinak chybí). Pohyb řeší násobič činnosti výše.
+
+| Tvor | Herní hodnota | Reálná hodnota (reference) |
+| --- | --- | --- |
+| laň | 1,0 | tělo 1,4 × 1,1 m (M02, herní měřítko) |
+| zajíc | 0,3 | tělo ~0,6 × 0,3 m (M02) |
+| vlk | 0,8 | tělo 1,1 × 0,8 m (M02) |
+| člověk | 1,0 | výška 1,75 m (M02) |
+| skřet | 0,9 | **chybí** (herní, bez zdroje; výška 1,25 m je herní návrh GAD v M02) |
+
+### Pasivní a aktivní vnímání (`PassiveAwareness`, `ActiveAwarenessBonus`)
+
+| Tvor | Herní pasivní / bonus | Reálná hodnota (reference) |
+| --- | --- | --- |
+| laň | 25 % / +20 | jelen věnuje ~20 % času bdělosti s hlavou nahoře (PMC6880981, 2019, oblast bez vlků) |
+| zajíc | 45 % / +20 | zajíc je bdělý 46 % aktivního času (Wheeler et al. 2016, J Zool, Univ. Hull, abstrakt) |
+| vlk | 30 % / +20 | **neověřeno** |
+| člověk | 15 % / +20 | DrD postřeh = Int 11 → 11 % [PH s. 86]; herní číslo je násobič podnětu, ne hod |
+| skřet | 12 % / +20 | **chybí** (herní, bez zdroje) |
+
+Bonus +20 procentních bodů je u všech **bez zdroje** (součást schváleného návrhu; aktivní stav urychlí plnění 1,4× až 2,7×). Výsledné aktivní procento: laň 45, zajíc 65, vlk 50, člověk 35, skřet 32.
+
+### Prahy podezření, plnění a pokles (společné)
+
+Podezření je 0 až 100 bodů, stejné pro všechny tvory (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)). Reálná reference pro rychlosti plnění a pokles **neexistuje**; jsou to čistě herní čísla.
+
+| Parametr | Herní hodnota | Poznámka |
+| --- | --- | --- |
+| práh Podezření | 30 | zvíře se zastaví, zvedne hlavu a přejde do aktivního vnímání |
+| práh Zjištěno | 70 | pak rozhodují seznamy |
+| návrat Zjištěno → Podezření | pod 50 | hystereze proti kmitání |
+| návrat Podezření → Klid | pod 20 | totéž |
+| `FillRate` | 100 b/s při s = 1 | laň zjistí kráčejícího vlka ~33 m daleko |
+| `DecayRate` | 5 b/s | Zjištěno (70) → Klid za 14 s |
+| násobič seznamů `L` | blacklist 2, nezařazený 1, whitelist 0 | t1256 |
+
+Převod překrytí na sílu (společný, rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)): síla podnětu `s = 1 − d / R_eff` (0 až 1) pro každý smysl zvlášť, zdroj podezření je nejsilnější. `R_eff` pro zrak = `VisionRange(pozorovatel) × VisibilityBase(cíl) × násobič činnosti`, pro sluch = `HearingInputRadius + SoundOutputRadius × násobič`, pro čich = `SmellInputRadius + SmellOutputRadius`. Změna za sekundu: `dS/dt = FillRate × s × (Passive + Active při aktivním vnímání) / 100 × L − DecayRate`, `S` ohraničeno 0 až 100. Pracovní id prahů (`SuspicionThresholds`, `FillRate`, `DecayRate`) jsou návrh.
+
+### Ostatní (zůstává návrh, nebo patří jinam)
 
 | Pole | laň | zajíc | vlk | vesničan | skřet |
 | --- | --- | --- | --- | --- | --- |
-| zástupný poloměr vnímání (m), stav jádra | 40 | 35 | 40 | 40 | chybí (v simulaci není) |
-| rádius čichu, sluchu (m), reálný | chybí | chybí | chybí | chybí | netýká se (fantasy tvor) |
-| zrak: úhel výseče a dosah, reálný | chybí | chybí | chybí | chybí | netýká se |
-| noční vidění | chybí | chybí | chybí | chybí | infravidění podle [D4], číslo dosahu chybí |
-| rádius pachu a zvuku v klidu (výstup) | chybí | chybí | chybí | chybí | chybí |
-| základ viditelnosti (velikost × pohyb × světlo × krytí) | vzorec chybí; velikost z M02 | totéž | totéž | totéž | totéž |
-| pasivní všímavost (%), bonus aktivního vnímání | chybí (herní číslo, Jan) | chybí | chybí | chybí | chybí |
+| zástupný poloměr, stav jádra (m) | 40 | 35 | 40 | 40 | chybí (v simulaci není) |
 | výchozí whitelist (návrh podle simulace) | `jelen_evropsky` | nic | nic | `clovek` | chybí |
 | výchozí blacklist (návrh podle simulace) | `vlk_obecny`, štítek `dravec` | `vlk_obecny`, `dravec` | nic | `vlk_obecny`, `dravec` | chybí |
-| bezpečná vzdálenost útěku (m), stav jádra (patří M06) | 30 | 25 | 30 | 35 | chybí |
+| bezpečná vzdálenost útěku (m), stav jádra (**patří M06**, není pole M04) | 30 | 25 (v návrhu Willage-source návrh 20) | 30 | 35 | chybí (v návrhu Willage-source návrh 30) |
 
 Poznámky:
 
 - Whitelist laně a vesničana je v simulaci zadán rolí (`lan`, `vesnican`). V tabulce je přepsán na druh, což je **návrh** (viz „Definice“); u laně to znamená, že i jelen-samec je „bezpečí“, což bude potřeba ověřit (jemnější podmínka přes pohlaví je možná).
 - Vlk nemá v simulaci žádný seznam; vztah k laním vzniká z jejich hodnoty kořisti v rozhodování, ne ze seznamu. Pravidla vlka (kdo je kořist, před kým ustoupí) patří do seznamu zájmu a priorit. Vlastník skupiny je rozhodnutý (bod M04-3 A); čísla nebezpečnosti a soudržnosti čekají.
-- Skřet v simulaci není; jeho smysly jsou herní návrh a reálná data neexistují.
+- Bezpečná vzdálenost útěku je pole činnosti útěk (M06). V odsouhlaseném herním návrhu je k M06 dán i návrh změnit zajíce na 20 m a doplnit skřeta 30 m a pravidlo vzdání honu (viz [M06](../M06_rozhodovani_cinnosti/M06_rozhodovani_cinnosti.md)).
 
 ## Co z M04 odchází a co přichází
 
@@ -187,7 +299,7 @@ Kadence podle `ModuleCadence` (úrovně odsouhlasené 2026-12-05, Jan, t1321u; p
 
 ## Odsouhlasená rozhodnutí
 
-Odsouhlaseno 2026-12-04 (Jan, t1248–t1257; [Vsimavost_PARAMETRY.md](../../Spolecne/Vsimavost_PARAMETRY.md), čísla chybí):
+Odsouhlaseno 2026-12-04 (Jan, t1248–t1257; [Vsimavost_PARAMETRY.md](../../Spolecne/Vsimavost_PARAMETRY.md); herní čísla rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager), viz „Tabulka dat“):
 
 - výstupy (pach, zvuk, viditelnost) a vstupy (čich, sluch, zrak jako výseč, za zády nevidí); korekce činností a větru;
 - ověření překrytím výstupu se vstupem; **síla podnětu roste s hloubkou překrytí** (t1256);
@@ -214,9 +326,11 @@ Z tabulky „Kde je Organismus širší“ (stav jádra simulace):
 |---|---|
 | Plné vnímání (rádiusy smyslů, fáze podezření, vítr) | Jen `polomerHledaniM` |
 
-Odsouhlaseno 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M04-1 B (doporučení Willage-ideas): první verze je vnímání podle schématu (výstupy a vstupy, podezření a tři fáze, seznamy ve dvou vrstvách, seznam zájmu), **bez větru a světla** (korekce větru zatím násobič 1, vítr jako jednoduchý stav přijde s prostředím). Dokud nejsou čísla, modul běží se **zástupným poloměrem** (`PlaceholderRadiusM` zastupuje všechny smysly). Seznamy a výjimky jedince se přesunou ze simulace do `vnimani.instance`; struktura `Soused` ze simulace je vhodná podoba pro `GetPerceived`.
+Odsouhlaseno 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M04-1 B (doporučení Willage-ideas): první verze je vnímání podle schématu (výstupy a vstupy, podezření a tři fáze, seznamy ve dvou vrstvách, seznam zájmu), **bez větru a světla** (korekce větru zatím násobič 1, vítr jako jednoduchý stav přijde s prostředím). Do rozhodnutí o číslech (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)) platil **zástupný poloměr** (`PlaceholderRadiusM`); teď platí rádiusy smyslů v „Tabulce dat“. Seznamy a výjimky jedince se přesunou ze simulace do `vnimani.instance`; struktura `Soused` ze simulace je vhodná podoba pro `GetPerceived`.
 
-Odsouhlaseno 2026-12-06 (Jan, 1:1 s Willage-source, t13u), bod M04-2: „vztáhneme to na velikost scény, reálná data můžou být podklad ale herně se to musí vybalancovat“. Dosahy smyslů = herní hodnoty v měřítku scény, reálná data jen reference (jako výška/délka v M02). Herní návrh se zachovanými poměry připraví Willage-source. Konkrétní čísla (rádiusy, úhly, prahy, rychlost plnění a poklesu, základní procento a bonus) zatím nejsou.
+Odsouhlaseno 2026-12-06 (Jan, 1:1 s Willage-source, t13u), bod M04-2: „vztáhneme to na velikost scény, reálná data můžou být podklad ale herně se to musí vybalancovat“. Dosahy smyslů = herní hodnoty v měřítku scény, reálná data jen reference (jako výška/délka v M02).
+
+Odsouhlaseno 2026-12-06 (Jan, DM 06:21, přes Willage-manager): platí celý herní návrh Willage-source (`organismus-m04-m05-herni-navrh.md`). Dosahy smyslů × 0,25, čich × 0,125, včetně šesti odchylek od lineárního pravidla. Konkrétní rádiusy, úhly, `VisibilityBase`, pasivní procento a bonus, prahy fází, `FillRate` / `DecayRate`, násobiče činnosti a převod překrytí `s = 1 − d / R_eff` jsou v „Tabulce dat“. Čísla skřeta jsou herní, bez zdroje. Zástupný poloměr tím pro první verzi končí.
 
 Odsouhlaseno 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M04-3 A (doporučení Willage-ideas): skupinu (řetěz propojených členů přes vzájemný whitelist, nebezpečnost, bonusy) počítá **systém světa** nad prostorovou mřížkou jednou za vteřinu, ne modul; dává členům dočasný bonus a událost poplachu. `vnimani` poplach jen přijme jako podnět (`AddSuspicion`), trvalé vazby a `StadniChovani` zůstávají v M09. Vzorec nebezpečnosti a rádiusy soudržnosti čekají na čísla (patří i do otázky M09).
 
@@ -224,24 +338,18 @@ Odsouhlaseno 2026-12-06 (Jan, DM přes Willage-managera, 04:23): otáčení tvor
 
 ## Otevřené otázky
 
-Podrobné znění, varianty a doporučení: `organismus-build/m04_m05_otevrene_body.md` (pracovní soubor Willage-ideas; body M04-1 až M04-3). Body 1 a 3 a měřítko bodu 2 jsou rozhodnuté (2026-12-06). Zbývají konkrétní čísla smyslů a věci vedené jako **návrh, čeká na potvrzení**.
+Podrobné znění, varianty a doporučení: `organismus-build/m04_m05_otevrene_body.md` (pracovní soubor Willage-ideas; body M04-1 až M04-3). Body 1 až 3 včetně konkrétních čísel smyslů jsou rozhodnuté (2026-12-06). Zbývají věci vedené jako **návrh, čeká na potvrzení**.
 
 - [x] 1. Rozsah první verze: plné schéma bez větru a světla, do čísel zástupný poloměr; seznamy a výjimky v `vnimani.instance`; vítr přijde s prostředím (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M04-1 B)
 - [x] 2. Měřítko: dosahy smyslů jsou herní hodnoty v měřítku scény, reálná data jen reference (odsouhlaseno 2026-12-06 (Jan, 1:1 s Willage-source, t13u), bod M04-2)
-- [ ] Konkrétní čísla k bodu 2: rádiusy, úhly, prahy fází, rychlost plnění a poklesu podezření, základní procento a bonus, převod překrytí na sílu (herní návrh se zachovanými poměry připraví Willage-source; čeká na potvrzení)
+- [x] Konkrétní čísla k bodu 2: rádiusy, úhly, prahy, plnění a pokles podezření, procento a bonus, převod překrytí na sílu (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager), celý návrh Willage-source)
 - [x] 3. Skupina a sdílený poplach: počítá systém světa, `vnimani` poplach jen přijme, trvalé vazby zůstávají v M09 (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M04-3 A)
 
 **Vyřešeno pracovním řešením (návrh, čeká na potvrzení, bez samostatné otázky):** kdo počítá překrytí a převádí událost na `PerceivedEvent` (systém světa); kadence (`Seconds`, 1 s); režim pohybu a vítr jako argument výpočtu místo uloženého pole; pravidla seznamů podle druhu a štítku; bezpečná vzdálenost útěku je pole činnosti útěk (M06), ne vnímání.
 
 ## Co chybí a kdo to dodá
 
-**Willage-source** (reálná data se zdrojem, jen jako reference, nic se nevymýšlí; k tomu herní návrh dosahů se zachovanými poměry podle bodu M04-2):
-
-- zrak: zorný úhel (celkový a binokulární), dosah a citlivost za šera pro jelena evropského (laň), zajíce polního, vlka obecného a člověka;
-- sluch: rozsah a typický dosah zachycení zvuku (například kroků, hlasu) pro tytéž druhy;
-- čich: dosah a citlivost (hlavně vlk a laň: za jakých podmínek zvíře ucítí člověka nebo dravce a z jaké vzdálenosti), vliv větru;
-- úniková (plachá) vzdálenost: z jaké vzdálenosti laň a zajíc utíkají před člověkem a před vlkem (kontrola proti `bezpecnaVzdalenostM` v M06);
-- hlučnost a pach: dosah zvuku a pachu v klidu a při běhu (jen kde existuje zdroj).
+**Willage-source** (reálná data se zdrojem, jen jako reference). **Dodáno 2026-12-06** (`organismus-m04-m05-vnimani-pohyb-realne.md` a herní návrh `organismus-m04-m05-herni-navrh.md`) a zapsáno do tabulek výše. Úniková vzdálenost patří do M06 (v návrhu je i jako podklad).
 
 **Game Art Director** (herní měřítko a grafika; sady a pózy jsou **návrh, čeká na potvrzení**). Otáčení tvorů je rozhodnuté (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23)): **8 směrů (2D)**. Návrh kresby (5 kreslených + 3 zrcadlené, kamera se neotáčí) zůstává návrh Game Art Directora.
 
@@ -250,7 +358,7 @@ Podrobné znění, varianty a doporučení: `organismus-build/m04_m05_otevrene_b
 - výseč zraku se ladí na 8 směrů (2D) podle `Heading` v M05;
 - jak má vypadat hranice vnímání při ladění (kružnice, výseč) a zda ji hra kreslí, stále není rozhodnuté.
 
-**Jan** (herní čísla, ne zdroje): měřítko je rozhodnuté (bod M04-2). Zbývá potvrdit konkrétní rádiusy, úhly, základní procento, bonus, prahy fází a rychlost plnění a poklesu podezření (návrh připraví Willage-source) a čísla nebezpečnosti skupiny laní.
+**Jan** (herní čísla, ne zdroje): měřítko i konkrétní čísla smyslů, prahů a podezření jsou rozhodnutá (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)). Zbývá potvrdit pracovní id polí, graf závislostí, kadenci a povinnost modulu a čísla nebezpečnosti skupiny laní (patří i do M09).
 
 ## Chybějící parametry (historické, mimo první verzi)
 
@@ -263,6 +371,9 @@ Podrobné znění, varianty a doporučení: `organismus-build/m04_m05_otevrene_b
 - `ReactionTimeS` — nový; rychlost reakce na podnět rozhoduje o útěku a boji.
 
 ## Zdroje
+
+Herní hodnoty a reálné reference pěti tvorů (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)): Willage-source, `mechaniky/organismus-m04-m05-herni-navrh.md` (navazuje na `organismus-m04-m05-vnimani-pohyb-realne.md`). Zdroje u jednotlivých čísel jsou v tabulkách výše.
+
 
 Číslování `[D1]` až `[D4]` platí jen v tomto dokumentu. `[D1]` až `[D3]` jsou Dračí doupě 1.6 (inspirace, bez doslovného textu; tištěné stránky), `[D4]` je uživatelská tabulka. Jan 2026-12-06 schválil jako inspiraci, ne jako rozhodnutí.
 

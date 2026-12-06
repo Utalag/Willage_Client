@@ -16,19 +16,19 @@ Pravidlo kontroly povinných závislostí při načtení druhu je odsouhlasené 
 
 ## Definice (druh) — `pohyb.definice`
 
-**Pracovní id jsou návrh, čeká na potvrzení** (z podrobného modelu `MovementConfig`, doplněno o rychlosti; jednotky pracovní). Rozsah první verze je rozhodnutý (bod M05-1 A). Měřítko rychlostí je rozhodnuté (bod M05-2: herní hodnoty v měřítku scény, reálná data jen reference); **konkrétní čísla a násobiče chybí**:
+**Pracovní id jsou návrh, čeká na potvrzení** (z podrobného modelu `MovementConfig`, doplněno o rychlosti; jednotky pracovní). Rozsah první verze je rozhodnutý (bod M05-1 A). Měřítko i **herní čísla a násobiče** jsou rozhodnuté (bod M05-2; rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)): herní hodnoty v měřítku scény, reálná data jen reference:
 
 | Pole | Význam | Pracovní id v kódu |
 | --- | --- | --- |
 | skupina pohybu | štítek z katalogu `MovementGroupCatalog` (zvěř, humanoid, letec, vodní, …); nese jen to, co se ve hře liší mezi skupinami | `MovementGroup` |
-| rychlosti způsobů pohybu | m / s v **reálné** sekundě (t1273u): plížení, chůze, běh; dále sprint jako násobek běhu (měřítko odsouhlaseno 2026-12-06 (Jan, 1:1 s Willage-source, t13u), bod M05-2; čísla násobiče chybí) | `SneakSpeedMS`, `WalkSpeedMS`, `RunSpeedMS`, `SprintSpeedMult` |
+| rychlosti způsobů pohybu | m / s v **reálné** sekundě (t1273u): plížení, chůze, běh; dále sprint jako násobek běhu (měřítko t13u, bod M05-2; čísla rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)) | `SneakSpeedMS`, `WalkSpeedMS`, `RunSpeedMS`, `SprintSpeedMult` |
 | nabízené způsoby | které způsoby druh má (vlk: chůze a běh; laň: chůze a útěk, což je v logice `Run`), případně doplněné logické způsoby poklus a plazení | `AvailableModes` |
 | násobiče logických způsobů | rychlost poklusu a plazení jako násobek chůze, když druh nemá vlastní animaci (viz „Způsoby pohybu a animace“) | `TrotSpeedMult`, `CrawlSpeedMult` |
 | pohyblivost, manévrování | jen kde se použije: pohyblivost ve smyslu DrD (stupeň) a manévrování letce a vodního tvora; **v první verzi nejsou** (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-1 A) | `Mobility`, `Maneuvering` |
 
 **Vytrvalost (`Endurance`) z původního `MovementConfig` odpadá** (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-1 A): vytrvalost je odsouhlaseně stupeň Odolnosti v M02 (t1306u) a krátkou výdrž při sprintu drží sprintový zásobník v M03 (t1292u, otevřená otázka 7 v M03). Druhá „vytrvalost pohybu“ by byla duplicita; proto není v definici.
 
-Rychlosti druhu jsou **ruční hodnoty po druzích** v měřítku scény, ne vzorec z atributů (odsouhlaseno 2026-12-06 (Jan, 1:1 s Willage-source, t13u), bod M05-2; reálná data a [D4] jen reference). Rozměry těla, hmotnost a končetiny dodává `anatomie` (M02); rychlosti se na ně neodvozují. Konkrétní čísla a násobiče chybí.
+Rychlosti druhu jsou **ruční hodnoty po druzích** v měřítku scény, ne vzorec z atributů (odsouhlaseno 2026-12-06 (Jan, 1:1 s Willage-source, t13u), bod M05-2; reálná data a [D4] jen reference). Rozměry těla, hmotnost a končetiny dodává `anatomie` (M02); rychlosti se na ně neodvozují. Konkrétní čísla a násobiče jsou v „Tabulce dat“ (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)).
 
 ## Genetika (individuální korekce) — `pohyb.genetika`
 
@@ -81,7 +81,7 @@ Stupně únavy v t1306u ([M03](../M03_potreby_vyziva/M03_potreby_vyziva.md)) pou
 | běh `Run` | běh (laň: útěk) | `RunSpeedMS` | tvory, kteří nemají běh, mají aspoň chůzi |
 | sprint `Sprint` | běh, zrychlený | `RunSpeedMS` × `SprintSpeedMult` | spotřebovává sprintový zásobník (M03); **velké naložení sprint zakazuje** ([D4, s. 77], návrh) |
 
-Čísla `TrotSpeedMult`, `CrawlSpeedMult`, `SprintSpeedMult` **chybí** (herní čísla v měřítku scény, bod M05-2; čeká na potvrzení). Druh smí nabízet jen způsoby, na které má data (`AvailableModes`); chybějící způsob se nahradí nejbližším pomalejším.
+Čísla `TrotSpeedMult`, `CrawlSpeedMult`, `SprintSpeedMult` jsou rozhodnutá (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager), viz „Tabulka dat“). Druh smí nabízet jen způsoby, na které má data (`AvailableModes`); chybějící způsob se nahradí nejbližším pomalejším.
 
 ## Vazba na únavu a sprint (M03)
 
@@ -138,21 +138,89 @@ Jan 2026-12-06 schválil DrD 1.6 jako inspiraci (mechaniky a části tabulek sm�
 
 Přepočet: rychlost chůze v km/h (míle = 1 km) = příděl / náročnost; u běhu vzdálenost za kolo = příděl / 10 × 10 m, tedy při náročnosti 10 je to (54 + 6b) metrů za 10 s. Příklad z textu: Hrun, bonus +4, běh po cestě 78 bodů / kolo ≈ 78 m / 10 s. V jádru simulace má vesničan chůzi 1,4 m/s a běh 4,2 m/s (provizorní); přepočet z [D4] je ve stejném řádu, není to herní číslo. Herní rychlosti jsou hodnoty v měřítku scény, reálná data i [D4] jen reference (odsouhlaseno 2026-12-06 (Jan, 1:1 s Willage-source, t13u), bod M05-2).
 
-Žádné číslo z tabulek DrD nepřebírám jako schválenou hodnotu pro Willage; jsou to vzory (co se s čím skládá) a reference přepočtu. Reálná data rychlostí zvířat a lidí chybí a doplní je Willage-source; herní návrh se zachovanými poměry připraví Willage-source.
+Žádné číslo z tabulek DrD nepřebírám jako schválenou hodnotu pro Willage; jsou to vzory (co se s čím skládá) a reference přepočtu. Reálná data a herní čísla jsou v „Tabulce dat“ (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)).
 
 
 ## Tabulka dat pěti referenčních tvorů
 
-Plán tabulky pro referenční tvory z M01 až M03 (laň `Female`, zajíc `Male`, vlk `Female`, vesničan Tomáš `Male`, skřet Grak `Male`; id druhů `jelen_evropsky`, `zajic_polni`, `vlk_obecny`, `clovek`, `skret`). Stav: **kostra**. Hodnoty jsou jen tam, kde existuje zdroj nebo existující herní hodnota; jinak stojí „**chybí**“ (kdo ji dodá, viz „Co chybí a kdo to dodá“). **Reálná čísla se nevymýšlejí.**
+Referenční tvorové z M01 až M03 (laň `Female`, zajíc `Male`, vlk `Female`, vesničan Tomáš `Male`, skřet Grak `Male`; id druhů `jelen_evropsky`, `zajic_polni`, `vlk_obecny`, `clovek`, `skret`).
 
-Jak číst: **Stav jádra simulace** je provizorní hodnota ze simulace (`cs/Willage.Sim/Data/profily/*.json`, větev `sim-zver`); podle PROP_SIM_ZVER je **provizorní a čeká na Jana**, není to rozhodnutí ani biologický fakt. **Game Art Director** = podklad ze 2026-12-06 (návrh, čeká na potvrzení). „**chybí**“ = v podkladech hodnota není. Měřítko (odsouhlaseno 2026-12-06 (Jan, 1:1 s Willage-source, t13u), bod M05-2): rychlosti = **herní hodnoty v měřítku scény**, reálná data jen reference (jako výška/délka v M02). Reálné rychlosti zvířat a lidí jsou **mezera pro Willage-source** a slouží jako reference; herní návrh se zachovanými poměry připraví Willage-source. Konkrétní herní čísla a násobiče zatím chybí.
+### Co je odsouhlaseno
+
+Odsouhlaseno 2026-12-06 (Jan, DM 06:21, přes Willage-manager): platí **celý** herní návrh Willage-source (`mechaniky/organismus-m04-m05-herni-navrh.md`). Pravidla odvození: chůze a plížení = **reálné** (k = 1, kvůli animaci a velikosti těla); běh a sprint = reálné × **k_v = 0,6**, stejně pro všechny včetně člověka a skřeta; sprint vlka je **× 1,6** (10,4 m/s). Jednotka je metr za reálnou sekundu (t1273u).
+
+### Jak číst tabulky
+
+- **Herní hodnota:** rozhodnuté číslo pro první scénu (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)).
+- **Reálná hodnota:** reference se zdrojem z návrhu Willage-source; není herní číslo. Kde zdroj přesného čísla chybí, je to v návrhu **reálný řád** (odhad) a je to tak označené.
+- U **skřeta** reálná data neexistují (fantasy tvor). Jeho čísla jsou **herní, bez zdroje** (Jan je potvrdil jako herní bez zdroje). Kde návrh uvádí DrD (b = −2), je to jen inspirace, ne zdroj.
+- Pracovní id polí zůstávají **návrh, čeká na potvrzení**.
+- „**neověřeno**“ = zdroj je slabý nebo jde o odhad.
+- Stav jádra simulace (laň 1,0 / 7,0 / 0,6, zajíc 1,2 / 8,0 / 0,6, vlk 1,4 / 9,0 / 0,6, vesničan 1,4 / 4,2 / 0,8 m/s, skřet chybí) je jen původní provizorium, ne rozhodnuté herní číslo.
+
+### Chůze (`WalkSpeedMS`)
+
+| Tvor (`SpeciesId`) | Herní hodnota | Reálná hodnota (reference) |
+| --- | --- | --- |
+| laň (`jelen_evropsky`) | 1,4 m/s | meze chůze z Froudeova čísla do 2,3 m/s (dopočet z odhadu výšky kyčle, Alexander & Jayes 1983, abstrakt); jelen na pásu 0,74 až 2,88 m/s (Brockway 1977, **neověřeno**). Přesná rychlost laně **neověřeno** |
+| zajíc (`zajic_polni`) | 0,8 m/s | Froude: chůze do 1,1 m/s (dopočet); přesná chůze zajíce **neověřeno** |
+| vlk (`vlk_obecny`) | 1,4 m/s | běžný pohyb 8,7 km/h = 2,4 m/s je už klus (Mech 1994, J Mammal 75:741); chůze pod 1,9 m/s (Froude) |
+| člověk (`clovek`) | 1,4 m/s | pohodlná chůze muži 20 až 49 let 1,39 až 1,46 m/s (Bohannon 1997, Age Ageing 26:15); DrD 1,25 m/s [D4, s. 77–78] |
+| skřet (`skret`) | 1,3 m/s | **chybí** (herní, bez zdroje; DrD b = −2: 0,97 jen inspirace) |
+
+### Plížení (`SneakSpeedMS`)
+
+| Tvor | Herní hodnota | Reálná hodnota (reference) |
+| --- | --- | --- |
+| laň | 0,6 m/s | **neověřeno**; DrD „potichu“ 2 sáhy za kolo = 0,2 m/s [PH s. 65]; simulace 0,6 až 0,8 |
+| zajíc | 0,5 m/s | **neověřeno** (chůze zajíce je už pomalá) |
+| vlk | 0,6 m/s | **neověřeno**; stejné odkazy jako u laně |
+| člověk | 0,6 m/s | **neověřeno**; DrD 0,2 m/s je pro hru příliš pomalé |
+| skřet | 0,6 m/s | **chybí** (herní, bez zdroje) |
+
+### Běh (`RunSpeedMS`)
+
+Běh i sprint mají k_v = 0,6 i u člověka a skřeta.
+
+| Tvor | Herní hodnota | Reálná hodnota (reference) |
+| --- | --- | --- |
+| laň | 6,0 m/s | reálný řád 10,0 m/s (odhad, odvozen ze sprintu); jeleni prchají 15,6 m/s (56 km/h, Mech, Smith & MacNulty 2015); DrD jelen b = +2: 6,6 |
+| zajíc | 8,4 m/s | reálný řád 14,0 m/s (50 km/h; **slabý zdroj**, neověřeno); Garland 1983: špička 20. Toto číslo nejvíc ovlivňuje únik zajíce |
+| vlk | 6,5 m/s | reálný řád 10,8 m/s (odhad); obvyklý pohyb 2,4 m/s (Mech 1994); 56 až 64 km/h na několik km (Mech 2015); DrD vlk b = +3: 7,2 |
+| člověk | 2,7 m/s | reálný řád 4,5 m/s; vytrvalostní běh 2,3 až 6,5 (Bramble & Lieberman 2004, **neověřeno**); DrD 5,4 |
+| skřet | 2,5 m/s | **chybí** (herní, bez zdroje; v návrhu reálný řád 4,2 z DrD b = −2 jen jako inspirace) |
+
+### Sprint (`SprintSpeedMult`, sprint = běh × násobič)
+
+| Tvor | Herní násobič (sprint m/s) | Reálná hodnota (reference) |
+| --- | --- | --- |
+| laň | × 1,55 (9,3 m/s) | jeleni prchají 15,6 m/s (Mech 2015); Garland 1983: 72 km/h = 20 m/s pro 300 kg (nejspíš wapiti, pro laň neplatí přímo). Reálný řád 15,5 |
+| zajíc | × 1,43 (12,0 m/s) | 20 m/s (Garland 1983, tab. I; Williams et al. 2007, J Anat); 70 km/h = 19,4 m/s |
+| vlk | × **1,6** (10,4 m/s) | 17,8 m/s (Garland 1983, 64 km/h, 40 kg); 15,6 až 17,8 (Mech 2015) |
+| člověk | × 1,7 (4,6 m/s) | rekreační muži 7,27 m/s na 36,6 m (Davis 2011); Bolt 12,42 (Čoh 2018); DrD 9,3. Poměr 0,60 vůči 7,6; DrD násobič sprint/běh 1,72 |
+| skřet | × 1,7 (4,3 m/s) | **chybí** (herní, bez zdroje; DrD b = −2: 7,5 jen inspirace) |
+
+Dráha celého sprintu (sprint × zásobník z M03): laň 279 m (30 s), zajíc 216 m (18 s), vlk 416 m (40 s), člověk 101 m (22 s), skřet 69 m (16 s). Reálná dráha honu: laň či srnec 237 m průměr (Acta Theriol 54:207, 2009).
+
+### Poklus (`TrotSpeedMult`) a plazení (`CrawlSpeedMult`)
+
+Hodnota v závorce je výsledná rychlost v m/s (násobič × chůze).
+
+| Tvor | Herní poklus | Herní plazení | Reálná hodnota (reference) |
+| --- | --- | --- | --- |
+| laň | × 2,2 (3,1 m/s) | × 0,5 (0,7 m/s) | pásmo klusu z Froudeova čísla (dopočet z odhadu výšky kyčle): laň 2,3 až 5,2 m/s (Alexander & Jayes 1983, abstrakt) |
+| zajíc | × 2,25 (1,8 m/s) | × 0,5 (0,4 m/s) | Froude 1,1 až 2,5 m/s |
+| vlk | × 1,7 (2,4 m/s) | × 0,5 (0,7 m/s) | Froude 1,9 až 4,3 m/s; vlk 2,4 m/s (Mech 1994) |
+| člověk | × 1,45 (2,0 m/s) | × 0,5 (0,7 m/s) | DrD poklus / chůze = 2,88 [D4, s. 77–78]; plazení v DrD je procházka s b − 1, násobič 0,53 [D4, s. 78] |
+| skřet | × 1,4 (1,8 m/s) | × 0,5 (0,65 m/s) | **chybí** (herní, bez zdroje; plazení 0,5 je stejné pravidlo jako u ostatních) |
+
+Poklus je vždy mezi chůzí a během. U člověka a skřeta je těsně pod během, protože k_v zploštil běh. Plazení zvířat je **neověřeno**; poměr herní/DrD u plazení člověka je 0,94. Stupeň M03 „úplně vyčerpaná“ se jen plazí.
+
+### Ostatní (zůstává návrh, nebo mimo tato čísla)
 
 | Pole | laň | zajíc | vlk | vesničan | skřet |
 | --- | --- | --- | --- | --- | --- |
 | `MovementGroup` (**návrh** id; skupina je štítek bez herní váhy, bod M05-4 A) | zvěř | zvěř | zvěř (v první verzi se „šelma“ neřeší, bod M05-4 A) | humanoid | humanoid |
-| chůze, běh, plížení (m/s), stav jádra | 1,0 / 7,0 / 0,6 | 1,2 / 8,0 / 0,6 | 1,4 / 9,0 / 0,6 | 1,4 / 4,2 / 0,8 | chybí (v simulaci není) |
-| sprint, poklus, plazení | chybí (násobiče, Jan) | chybí | chybí | chybí | chybí |
-| reálná rychlost chůze, běhu, maximum, délka sprintu | chybí | chybí | chybí | chybí | netýká se (fantasy tvor) |
 | animace pohybu (**návrh Game Art Directora za vizuál**, čeká na potvrzení; počet směrů je 8, 2D, rozhodnuto 2026-12-06) | chůze, útěk, ostražitost | stání, skok jako chůze, běh, žraní, ulehnutí, ostražitost | chůze, běh; plížení = zpomalená chůze se sníženým tělem | stání, chůze, běh, plížení, práce, jídlo, pití, ulehnutí, omdlení; plazení, pokud zůstane stupeň | stání, chůze, běh, plížení, útok, jídlo, ulehnutí, omdlení; plazení, pokud zůstane stupeň |
 | pohyblivost podle DrD | netýká se (v první verzi není) | totéž | totéž | totéž | totéž |
 | stopa stojícího tvora v buňkách 0,25 m (M02, jen grafika) | 6×2 | 2×1 | 4×2 | 2×2 | 2×2 |
@@ -161,9 +229,9 @@ Jak číst: **Stav jádra simulace** je provizorní hodnota ze simulace (`cs/Wil
 
 Poznámky:
 
-- Všechny rychlosti ze simulace jsou **herní návrh** (u laně a zajíce nejsou ve specifikacích druhů žádná čísla rychlostí). Jednotka m za reálnou sekundu je odsouhlasená (t1273u), měřítko čísel také (bod M05-2), samotná čísla ne.
 - Stopa v buňkách je **jen grafika**: zabrané buňky nejsou v první verzi vstupem výpočtu (žádná kolize mezi tvory, rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-1 A). Ležící stopa platí pro **všechny ležící stavy** (spánek, omdlení, mrtvola); mění se jen póza (**návrh Game Art Directora za vizuál, čeká na potvrzení**, zapsáno v M02).
 - Stojící stopy jsou z [M02](../M02_telo_atributy/M02_telo_atributy.md) (specifikace Game Art Directora); ležící jsou nový podklad. Zajíc a skřet jsou návrh Game Art Directora.
+- Fyzika dostižení z těchto čísel vždy skončí dostižením; pravidlo **vzdání honu** patří do [M06](../M06_rozhodovani_cinnosti/M06_rozhodovani_cinnosti.md).
 
 ## Co z M05 odchází a co přichází
 
@@ -241,7 +309,9 @@ Z `Principy_ze_simulace.md` (ověřeno v simulaci, schváleno):
 
 Odsouhlaseno 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-1 A (doporučení Willage-ideas): první verze je poloha a směr těla v `pohyb.instance`, způsob a cíl pohybu, krok po terénu každý tik, rychlosti druhu v m/s v reálné sekundě (t1273u), průchodnost „není moře“, omezení způsobů podle únavy z M03. **`Endurance` z definice vypadne** (duplicita s M02 a M03), `Mobility` a `Maneuvering` v první verzi nejsou. Bez hledání trasy, bez kolize mezi tvory (stopa těla v buňkách zůstává jen grafika, jak v M02), bez plavání, šplhání a skoků.
 
-Odsouhlaseno 2026-12-06 (Jan, 1:1 s Willage-source, t13u), bod M05-2: „vztáhneme to na velikost scény, reálná data můžou být podklad ale herně se to musí vybalancovat“. Rychlosti = herní hodnoty v měřítku scény, reálná data jen reference (jako výška/délka v M02); vzorec [D4] je také jen reference. Herní návrh se zachovanými poměry připraví Willage-source. Konkrétní čísla rychlostí a násobičů sprintu, poklusu a plazení zatím nejsou.
+Odsouhlaseno 2026-12-06 (Jan, 1:1 s Willage-source, t13u), bod M05-2: „vztáhneme to na velikost scény, reálná data můžou být podklad ale herně se to musí vybalancovat“. Rychlosti = herní hodnoty v měřítku scény, reálná data jen reference (jako výška/délka v M02); vzorec [D4] je také jen reference.
+
+Odsouhlaseno 2026-12-06 (Jan, DM 06:21, přes Willage-manager): platí celý herní návrh Willage-source (`organismus-m04-m05-herni-navrh.md`). Chůze a plížení bez zmenšení, běh a sprint × 0,6 i u člověka a skřeta, sprint vlka × 1,6. Konkrétní rychlosti a násobiče jsou v „Tabulce dat“. Čísla skřeta jsou herní, bez zdroje.
 
 Odsouhlaseno 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-3 A (doporučení Willage-ideas): v první verzi jen binární průchodnost + únava (způsoby) a zákaz sprintu při velkém naložení, až bude náklad ([D4, s. 77]). Zbytek jako **jeden součin násobičů** později (`efektivní rychlost = základ způsobu × únava × povrch × náklad × zranění × počasí`, každý násobič z tabulky v datech, výchozí 1,0). Čísla DrD se nepřebírají bez ladění.
 
@@ -251,11 +321,11 @@ Odsouhlaseno 2026-12-06 (Jan, DM přes Willage-managera, 04:23): otáčení tvor
 
 ## Otevřené otázky
 
-Podrobné znění, varianty a doporučení: `organismus-build/m04_m05_otevrene_body.md` (pracovní soubor Willage-ideas; body M05-1 až M05-4). Body 1, 3 a 4 a měřítko bodu 2 jsou rozhodnuté (2026-12-06). Zbývají konkrétní čísla rychlostí a násobičů a věci vedené jako **návrh, čeká na potvrzení**.
+Podrobné znění, varianty a doporučení: `organismus-build/m04_m05_otevrene_body.md` (pracovní soubor Willage-ideas; body M05-1 až M05-4). Body 1 až 4 včetně konkrétních čísel rychlostí jsou rozhodnuté (2026-12-06). Zbývají věci vedené jako **návrh, čeká na potvrzení**.
 
 - [x] 1. Rozsah první verze a vlastnictví: poloha a směr v `pohyb`, odpadnutí `Endurance` a `Mobility`, bez kolizí mezi tvory a bez hledání trasy (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-1 A)
 - [x] 2. Měřítko rychlostí: herní hodnoty v měřítku scény, reálná data i vzorec [D4, s. 77–78] jen reference (odsouhlaseno 2026-12-06 (Jan, 1:1 s Willage-source, t13u), bod M05-2)
-- [ ] Konkrétní čísla k bodu 2: rychlosti druhů a násobiče sprintu, poklusu a plazení (herní návrh se zachovanými poměry připraví Willage-source; čeká na potvrzení)
+- [x] Konkrétní čísla k bodu 2: rychlosti druhů a násobiče sprintu, poklusu a plazení (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager), celý návrh Willage-source; běh a sprint × 0,6 i u člověka a skřeta, vlk sprint × 1,6)
 - [x] 3. Modifikátory rychlosti: v první verzi jen binární průchodnost + únava a zákaz sprintu při velkém naložení, až bude náklad; násobiče povrchu, svahu, počasí, nákladu a zranění později (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-3 A)
 - [x] 4. Dostižení kořisti: fyzika rychlostí a sprintového zásobníku; skupiny pohybu jsou štítky bez herní váhy (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-4 A)
 
@@ -263,18 +333,13 @@ Podrobné znění, varianty a doporučení: `organismus-build/m04_m05_otevrene_b
 
 ## Co chybí a kdo to dodá
 
-**Willage-source** (reálná data se zdroji, jen jako reference, nic se nevymýšlí; k tomu herní návrh rychlostí se zachovanými poměry podle bodu M05-2):
-
-- rychlosti chůze, klusu a běhu a nejvyšší rychlost (m/s) a jak dlouho ji tvor udrží pro jelena evropského (laň), zajíce polního, vlka obecného a člověka; u člověka co nejblíže preindustriálnímu vesničanovi;
-- plavání, skákání a šplhání těchto druhů (zda přeplavou vodu, jak vysoko skočí): kvůli průchodnosti;
-- rychlost na povrchu (hluboký sníh, bahno, svah, vysoká tráva), pokud existuje zdroj; jinak zůstává „chybí“;
-- jak se rychlost mění s únavou a nákladem u člověka (reference, ne herní číslo).
+**Willage-source** (reálná data se zdroji, jen jako reference). **Dodáno 2026-12-06** (`organismus-m04-m05-vnimani-pohyb-realne.md` a herní návrh `organismus-m04-m05-herni-navrh.md`) a zapsáno do tabulek výše.
 
 **Game Art Director** (herní měřítko a grafika): sady animací, plížení, plazení, póza ostražitosti a ležící stopy jsou zapsané výše jako návrh. Otáčení tvorů je rozhodnuté (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23)): **8 směrů (2D)**; `Heading` a výseč zraku (M04) se podle toho ladí. Zbývá:
 
 - potvrdit, že laň a zajíc u plížení použijí stejný princip jako vlk (zpomalená chůze se sníženým tělem).
 
-**Jan** (herní čísla, ne zdroje): měřítko, dostižení a 8 směrů (2D) jsou rozhodnuté. Zbývá potvrdit konkrétní rychlosti a násobiče sprintu, poklusu a plazení (návrh připraví Willage-source).
+**Jan** (herní čísla, ne zdroje): měřítko, dostižení, 8 směrů (2D) i konkrétní rychlosti a násobiče jsou rozhodnuté (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)). Zbývá potvrdit pracovní id polí, graf závislostí, kadenci a povinnost modulu. Pravidlo vzdání honu patří do M06.
 
 ## Chybějící parametry (historické, mimo první verzi)
 
@@ -296,7 +361,7 @@ Podrobné znění, varianty a doporučení: `organismus-build/m04_m05_otevrene_b
 - [D3] Dračí doupě 1.6, Pravidla pro začátečníky, Příručka Pána jeskyně (PPJ-Z), ALTAR 2006 (s. 132 pohybové skupiny nestvůr). Podklady: `13-bestiar-nestvury.md`.
 - [D4] Dračí doupě 1.6, Pravidla pro pokročilé, Průvodce hrou (HP), ALTAR 2006, ISBN 80-85979-36-5 (tištěné s. 76–78: pohyblivost, naložení a zákaz sprintu, tabulky rychlosti chůze a běhu, kolo = 10 s; strany ověřeny Willage-source proti obrázkům stránek). Podklady: `pravidla-inspirace/skupiny/06-pohyb-naklad-cestovani.md` a zdroj `DrD16_PravidlaPokrocile_PruvodceHrou_2006.*`.
 
-Hodnoty rozsahu z OCR u zlomků (naložení, raněné zvíře) a násobitelů terénu a vlivů jsou v podkladech označeny jako neověřené. Herní hodnoty a provizorní testovací čísla pocházejí z jádra simulace (větev `sim-zver`, `docs/Resources/Simulace/PROP_SIM_ZVER.md`, `PROP_SIM_PROSTOR.md`, `cs/Willage.Sim/Data/profily/*.json`, `cs/Willage.Sim/Cinnosti/KrokPoTerenu.cs`, `Prostor/PolohaKomponenta.cs`). Podklad Game Art Directora (stopy ležících tvorů, sady animací, plížení a plazení, póza ostražitosti) je z 2026-12-06 (návrh za vizuál, čeká na potvrzení). Počet směrů spritu je rozhodnutý (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23)): **8 směrů (2D)**. Reálné rychlosti zatím v tabulkách nejsou; doplní je Willage-source se zdrojem, herní návrh se zachovanými poměry také.
+Hodnoty rozsahu z OCR u zlomků (naložení, raněné zvíře) a násobitelů terénu a vlivů jsou v podkladech označeny jako neověřené. Herní hodnoty a provizorní testovací čísla pocházejí z jádra simulace (větev `sim-zver`, `docs/Resources/Simulace/PROP_SIM_ZVER.md`, `PROP_SIM_PROSTOR.md`, `cs/Willage.Sim/Data/profily/*.json`, `cs/Willage.Sim/Cinnosti/KrokPoTerenu.cs`, `Prostor/PolohaKomponenta.cs`). Podklad Game Art Directora (stopy ležících tvorů, sady animací, plížení a plazení, póza ostražitosti) je z 2026-12-06 (návrh za vizuál, čeká na potvrzení). Počet směrů spritu je rozhodnutý (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23)): **8 směrů (2D)**. Herní rychlosti a reálné reference pěti tvorů (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)): Willage-source, `mechaniky/organismus-m04-m05-herni-navrh.md` (navazuje na `organismus-m04-m05-vnimani-pohyb-realne.md`). Zdroje u jednotlivých čísel jsou v tabulkách výše.
 
 ## Podrobný model (přesunuto z Organismu.md)
 

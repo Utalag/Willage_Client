@@ -14,6 +14,8 @@ Popis oblasti: [M06_rozhodovani_cinnosti.md](M06_rozhodovani_cinnosti.md). Oblas
 
 ## Modul `cinnosti`
 
+- [ ] Pravidlo vzdání honu (poloměr, doba, únava) rozhodnuto (otevřený bod z herního návrhu M04/M05, Jan 2026-12-06, DM 06:21: patří do M06)
+- [ ] Bezpečné vzdálenosti útěku pro pět tvorů potvrzeny (stav simulace + návrh Willage-source: zajíc 20 m, skřet 30 m; čeká na rozhodnutí)
 - [ ] Pole definice / genetiky / instance odsouhlasena Janem
 - [ ] Povinné a volitelné závislosti zapsané
 - [ ] Rozhraní popsané v docs a odkázané na typy v C#
