@@ -295,7 +295,7 @@ Katalog: [katalog níže](../Spolecne.md#katalog-parametrů) — Atributy, Fyzio
 | Objekt | Owner | Obsah |
 | --- | --- | --- |
 | `BodyMetrics` | Species (+ Instance přepis) | velikostní třída, výška, délka, hmotnost |
-| `AttributeBaseline` | Species | výchozí hodnota atributů druhu (rozsah zvířat **doplnit**) |
+| `AttributeBaseline` | Species | výchozí hodnota atributů druhu (škála 1 až 40, zvířata čtyři atributy; Jan, 2026-12-06) |
 | `AttributeGenes` | Genetics | vrozený potenciál (`Innate`) |
 | `AttributeState` | Instance | aktuální hodnota; `Bonus` = **computed** z tabulky postihů |
 | `AnatomyPart` | Species | položka `Casti` — viz níže + `AnatomyCatalog` |
@@ -327,12 +327,11 @@ Jednotky: **metr** a **kg**. Přepočet z DD: **1 sáh = 1 m**, **1 coul = 1 cm*
 
 | Id | Name | DataType | Owner | Storage | Unit | Description |
 | --- | --- | --- | --- | --- | --- | --- |
-| `SizeClass` | Třída velikosti | Enum | Species | stored | `SizeClass` | A0…E; viz [Číselníky](../Spolecne.md#číselníky) |
-| `HeightM` | Výška | Float | Species | stored | m | Typicky kohoutek / výška v kohoutku; u ptáků upřesnit |
-| `LengthM` | Délka těla | Float | Species | stored | m | Bez ocasu, pokud zdroj říká jinak — poznamenat |
-| `MassKgMin` / `MassKgMax` | Hmotnost | Float | Species | stored | kg | Rozsah dospělce, případně podle pohlaví |
+| `SizeClass` | Třída velikosti | Enum | Species | **computed** | `SizeClass` | A0…E; dopočet z herních rozměrů, ručně se neukládá (Jan, 2026-12-06); viz [Číselníky](../Spolecne.md#číselníky) |
+| `HeightM` | Výška | Float | Species | stored | m | **herní** hodnota, reálná jen reference (Jan, 2026-12-06); kohoutek u čtyřnožců |
+| `LengthM` | Délka těla | Float | Species | stored | m | **herní** hodnota (Jan, 2026-12-06); u čtyřnožců bez ocasu, u humanoidů hloubka těla |
+| `MassKgMin` / `MassKgMax` | Hmotnost | Float | Species | stored | kg | **reálná** hmotnost (Jan, 2026-12-06); rozsah dospělce |
 | `HeightMMin` / `HeightMMax` | Výška (rozsah) | Float? | Species | stored | m | Volitelné, pokud druh silně kolísá |
-| `CarryCapacityKg` | Nosnost | Float? | Species | stored | kg | U jezdeckých / tažných; vztah k Síle **doplnit** |
 
 Mapování Resources: `HmotnostKg`, `VyskaKohoutkuM`, `DelkaTelaM`.
 
@@ -343,24 +342,22 @@ Mapování Resources: `HmotnostKg`, `VyskaKohoutkuM`, `DelkaTelaM`.
 | `HeightM` | Float | stored | aktuální výška; default z druhu ± genetika / věk |
 | `LengthM` | Float | stored | aktuální délka |
 | `MassKg` | Float | stored | aktuální hmotnost (mění se výživou, věkem) |
-| `SizeClass` | Enum | computed nebo stored | obvykle z druhu; výjimečný jedinec může přepsat |
+| `SizeClass` | Enum | **computed** | dopočet z herních rozměrů jedince, ručně se nepřepisuje (Jan, 2026-12-06) |
 
-`SizeClass` by měl odpovídat největšímu relevantnímu rozměru jedince vůči horní mezi třídy. Automatický výpočet z `HeightM`/`LengthM` — **doplnit pravidlo**.
+`SizeClass` se dopočítá z herních rozměrů (Jan, 2026-12-06). Pravidlo (návrh, čeká na potvrzení): největší z `HeightM` a `LengthM` vůči horní mezi třídy, hodnota přesně na mezi patří do nižší třídy (viz sekce „SizeClass u pěti tvorů“ nahoře). Nosnost (`CarryCapacityKg`) v M02 není, počítá ji M17 ze Síly (Jan, 2026-12-06).
 
 ### Čísla (uložená vs dopočet) (výřez pro tento modul)
 
 | Parametr | Typ | Rozsah | Storage |
 | --- | --- | --- | --- |
-| Atribut hodnota | Integer | zvíře: doplnit; škála 1 = dítě, 21 = Herkules | stored |
-| Atribut bonus | Integer | tabulka v katalogu | computed |
-| Výška / délka | Float | m | stored |
-| Hmotnost | Float | kg | stored |
+| Atribut hodnota | Integer | 1 až 40 pro všechny druhy (0 jen u inteligence); zvířata jen Síla, Obratnost, Odolnost, Inteligence (Jan, 2026-12-06) | stored |
+| Atribut bonus | Integer | tabulka v katalogu, potvrzená pro 1 až 32 (Jan, 2026-12-06) | computed |
+| Výška / délka | Float | m, herní hodnota | stored |
+| Hmotnost | Float | kg, reálná | stored |
 
 ### Doplnit (výřez pro tento modul)
 
-- Strop atributů u zvířat; další kotvy kromě Síly (kůň: Odolnost 10, Inteligence 1)
-
-- Automatický výpočet `SizeClass` z výšky/délky; nosnost ↔ Síla
+- *(Historické, vyřešeno 2026-12-06 Janem: škála 1 až 40 pro všechny, zvířata čtyři atributy; `SizeClass` se dopočítá z herních rozměrů; nosnost počítá M17 ze Síly. Zbývá jen bonus pro 33 až 40, viz Otevřené otázky.)*
 
 #### SizeClass (třída velikosti)
 
@@ -410,22 +407,18 @@ Každý atribut má:
 
 ##### Rozsah hodnoty podle druhu entity
 
-| Druh entity | Default rozsah **hodnoty** |
-| --- | --- |
-| Humanoid (postava, NPC, …) | **1–21** (historické; nahrazeno škálou 1 až 40 pro všechny, 2026-12-06) |
-| Nestvůra | **1–40** |
-| Zvíře | **doplnit** |
-
-Stejná významová škála napříč druhy — nestvůra může přesáhnout lidský strop.
+Odsouhlaseno (Jan, 2026-12-06): **škála 1 až 40 pro všechny druhy**; zvířata mají jen Sílu, Obratnost, Odolnost a Inteligenci; stupeň 0 jen u inteligence (t1290u–t1291u). Dřívější rozdělení humanoid 1–21, nestvůra 1–40, zvíře „doplnit“ je zrušené.
 
 ##### Orientace škály (Síla — referenční)
+
+Kotvy jsou jen orientační (historické), nejsou rozhodnutím.
 
 | Hodnota | Reprezentace |
 | --- | --- |
 | **1** | malé dítě |
-| **21** | Herkules (humanoidní strop default) |
+| **21** | Herkules (historická kotva ze staré škály; strop 21 už neplatí) |
 | **~30** | drak (orientačně) |
-| 40 | horní default nestvůr |
+| 40 | horní mez škály pro všechny (2026-12-06) |
 
 Ostatní atributy: stejný numerický rozsah; kotvy významu **doplnit**.
 
