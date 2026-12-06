@@ -1,6 +1,6 @@
 # Zadání kódu M03 — `potreby`, `vyziva` (pro cloud agenta)
 
-Větev práce: `organismus-m03-potreby` (z `organismus-m02-anatomie-atributy` `cb13494` = kód M02, zatím nemergnutý do `main`; s merge docs `organismus-m03-docs` `51157de`, schválené KontrolBotem, které obsahují dávku Jana t16u a t17u).
+Větev práce: `organismus-m03-potreby` (z `organismus-m02-anatomie-atributy` `cb13494` = kód M02, zatím nemergnutý do `main`; s merge docs `organismus-m03-docs`, naposledy `0162317` (dávka Jana t16u a t17u a otevřené body zadání odsouhlasené 2026-12-06 v 01:50 Europe/Prague; předchozí schválený stav `51157de`).
 Zadání vychází z [M03_potreby_vyziva.md](M03_potreby_vyziva.md) (**horní část**: Účel, Únava, Hlad a žízeň, Rozhraní, Závislosti a časování, Odsouhlasená rozhodnutí, tabulka pěti tvorů), z kódu M01 a M02 v `cs/Willage.Organism` a z [AGENTS.md](../../../../AGENTS.md). Historický „Podrobný model“ dole v docs ber jen tam, kde ho horní část výslovně potvrzuje. Zdrojový podklad pro orientaci (mimo repo, do klienta ho nekopíruj): `mechaniky/organismus-m03-potreby-vyziva-realne.md` (Willage-source).
 
 Toto zadání **jen implementuj**. Cloud agenta nespouštěj znovu, do `main` nemergeuj, nepushuj na `main`. Žádné GitHub Actions ani CI. Docs (`*.md` ve složce M01 až M03) **neměň**; nesrovnalost nebo mezeru napiš do README modulu jako otevřenou.
@@ -24,8 +24,12 @@ Plus **malá změna M02** (`Endurance`, viz níže) a rozšíření fasády o po
 - Průběžný přepočet podle uplynulého **herního času** (tiky), deterministicky a nezávisle na počtu volání.
 - Stupně únavy, tabulka postihů, spojitá naléhavost, štítky `HungerLevel` / `ThirstLevel` (šest pásem), důsledek jen pásma `Critical`.
 - Sprintový zásobník: velikost ze vzorce v datech, líný přepočet, spotřeba a obnova, bod únavy při vyčerpání.
+- Sazba `HeavyWork` 2 body za herní hodinu a bdění v noci +0,5 bodu za hodinu navíc k činnosti (jen denní druhy; `NightWakeFatigueMult` 0 u nočních) — obojí odsouhlasené, hodnoty v datech.
+- `Eat` snižuje i žízeň podle vody v potravě; `DailyWaterNeedMl` je **celková** denní potřeba (pití i voda v potravě).
+- **Krok 2 po jádru:** stínová únava (samostatný commit na stejné větvi, až po zelených testech jádra).
+- Drobnosti z review M02 (KontrolBot), viz stejnojmenná sekce.
 - Spánek a odpočinek podle [D3, s. 78] (viz „Odpočinek“), vliv `Critical` hladu a žízně na únavu a odpočinek [D1, s. 126].
-- `vyziva`: `DietType`, `DailyEnergyNeedKJ`, `DailyWaterNeedMl`, `StomachCapacityKJ` (jen uložené pole), operace `Eat`, `Drink`.
+- `vyziva`: `DietType`, `DailyEnergyNeedKJ`, `DailyWaterNeedMl` (celková voda), `StomachCapacityKJ` (jen uložené pole), operace `Eat` (hlad i žízeň z vody v potravě), `Drink`.
 - Úprava `OrganismDefinition` / `ModuleIds` / `OrganismFacade` jen tam, kde je to nutné.
 - `GetEffectiveAttributeBonus` na fasádě bere postih z `IPotreby`, je-li přítomný.
 - Testovací data pěti tvorů v `ReferenceCreatures` (atributy z `905221b` beze změny, k tomu `Endurance`, potřeby a výživa).
@@ -39,7 +43,7 @@ Plus **malá změna M02** (`Endurance`, viz níže) a rozšíření fasády o po
 - Emoce a nálada (M10), stres, `socialni_vazby`, preference (M07), rozhodování (M06): žádné moduly, žádná závislost v kódu navíc.
 - Zásobník trávení (`DigestionState`), `Appetite`, `Satiety`, `Hydration`, `Energy`, `Nutrition`, `MaxEnergy`, samostatná hodnota `Sleep`, teplo, hygiena, nemoc z prochladnutí, jedovatost a kazivost jídla.
 - Šablony sazeb podle `DietType` / hmotnosti (sazby z hmotnosti „později“), genetika (`potreby.genetika`, `vyziva.genetika` jsou prázdné sloty, nic nevytvářej).
-- Stínová únava (viz „Otevřené“), omezení počtu spánků za den a pravidlo „po 24 h bez spánku se nicnedělání počítá jako procházka“.
+- Omezení počtu spánků za den a pravidlo „po 24 h bez spánku se nicnedělání počítá jako procházka“ (odložené do M06 / M07; Jan vzal na vědomí). Stínová únava **není** mimo rozsah: patří do Kroku 2 po jádru.
 - Úložiště: JSON, `IEntityStore`, event bus. Událost „`Collapsed`“ se v této verzi neimplementuje (v kódu není infrastruktura událostí).
 - Merge do `main`, GitHub Actions, NuGet, Godot, nové produktové rozhodování za Jana.
 
@@ -56,10 +60,23 @@ Plus **malá změna M02** (`Endurance`, viz níže) a rozšíření fasády o po
 9. **Atributy pěti tvorů** jsou testovací data (`905221b`, t17u, bod 6). **Hodnoty 33–40** validace dál odmítá (bod 7).
 10. **Kadence:** `potreby` = `CadenceKind.Seconds`, 1 s (`ModuleCadence.EverySeconds(1)`), výpočet podle uplynulého herního času; operace běží jako událost; offline stejnou funkcí s větším krokem. `vyziva` = `CadenceKind.Event` (`ModuleCadence.OnEvent`).
 11. **Závislosti:** `potreby` povinně `identita`, `atributy`; volitelně `anatomie`, `emoce_nalada`, `socialni_vazby`. `vyziva` povinně `potreby`, volitelně `anatomie`. Aktivita `A`, sprint a noc **nejsou** závislost, jdou operací (zlom cyklu). `atributy` **nesmí** záviset na `potreby` (zůstává tak, jak je v M02), žádný cyklus.
-12. **Jídlo a pití** snižují hlad a žízeň **hned** přes `DailyEnergyNeedKJ` a `DailyWaterNeedMl` druhu: sousto s energií rovnou denní potřebě sníží hlad o tolik bodů, kolik hlad přibude za herní den při průměrné aktivitě. `Jed*`, `Efekty`, kazivost ne.
+12. **Jídlo a pití** snižují hlad a žízeň **hned** přes `DailyEnergyNeedKJ` a `DailyWaterNeedMl` druhu: sousto s energií rovnou denní potřebě sníží hlad o tolik bodů, kolik hlad přibude za herní den při průměrné aktivitě. `DailyWaterNeedMl` je **celková** denní voda (pití i voda v potravě; odsouhlaseno 2026-12-06, 01:50 Europe/Prague). `Eat` snižuje i žízeň podle vody v potravě. `Jed*`, `Efekty`, kazivost ne.
 13. **`Collapsed`:** modul jen hlásí stupeň a blokuje pohyb; omdlení a smrt řeší M12 později.
 14. **`NeedId`** jsou `snake_case` řetězce z katalogu (`hunger`, `thirst`, `fatigue`, `safety`, `social_contact`); váhy potřeb drží `NeedProfile` druhu v M03.
 15. Pravidlo „inteligence nikdy pod 2“ a jeho výjimka (t1306u, t1307u) zůstává na fasádě M02 (už implementováno); `potreby` dodá jen postihy z tabulky.
+16. **Dávka otevřených bodů zadání M03** (odsouhlaseno 2026-12-06, Jan ve skupině Willage, 01:50 Europe/Prague, „souhlas“ k doporučením Willage-ideas; zapsáno v docs `0162317`):
+    1. `HeavyWork` = **2** body únavy za herní hodinu (střed rozsahu 1 až 3 z [D3]) — odsouhlaseno, není provizorium.
+    2. Bdění v noci: **+0,5** bodu únavy za herní hodinu **navíc k činnosti**, jen u denních druhů (`NightWakeFatigueMult` 0 u nočních; násobek skřeta zůstává jako v docs / testovací tabulce). Hodnota 0,5 je v datech (`NightWakeRate`).
+    3. Stínová únava **platí** (t16u, bod 7, varianta A): body z poklusu, běhu, sprintu a psychické práce se vedou zvlášť a po směně (10 herních minut) bez této činnosti z nich zbude čtvrtina. V kódu jako **Krok 2 po jádru** (samostatný commit).
+    4. `DailyWaterNeedMl` je celková voda; `Eat` snižuje i žízeň podle vody v potravě.
+    5. Pravidla „spát jednou denně, je-li aspoň unavená, dvakrát“ a „po 24 h bez spánku se nicnedělání počítá jako procházka“ zůstávají v kódu **odložená** (M06 / M07); Jan je vzal na vědomí. V README je uveď.
+
+## Pořadí práce (dva commity, stejná větev)
+
+Pracuj jen na `organismus-m03-potreby`. **Nesplácej oba kroky do jednoho commitu.**
+
+1. **Krok 1 — jádro:** všechno v rozsahu kromě stínové únavy (včetně `Endurance`, sazeb, pásem, sprintového zásobníku, odpočinku, příjmu s vodou v potravě, bdění +0,5 a drobností z review M02). Oba testovací příkazy zelené. Jeden commit.
+2. **Krok 2 po jádru — stínová únava:** až po zeleném kroku 1, podle sekce níže. Oba testovací příkazy znovu zelené. Samostatný druhý commit na téže větvi.
 
 ## Vytrvalost (`Endurance`) — změna M02 uvnitř M03
 
@@ -109,7 +126,7 @@ Sdílený neměnný objekt druhu. Povinné pole nechybí; neplatné hodnoty hod�
 | `BaseHungerRate`, `ActivityHungerRate` | body škály 0–100 za herní hodinu, `dH/dt = Base + Activity · A` |
 | `BaseThirstRate`, `ActivityThirstRate` | totéž pro žízeň |
 | `FatigueRates` | body únavy za herní hodinu podle `ActivityKind`; viz „Únava“ |
-| `NightWakeFatigueMult` | násobič únavy z bdění v noci (0 pro noční druhy) |
+| `NightWakeRate`, `NightWakeFatigueMult` | sazba bdění v noci (**0,5** bodu za herní hodinu, v datech) a násobič druhu (0 u nočních, 1 u denních) |
 | `FullSleepBaseHours`, `RestEffectFactor` | 8 h plného spánku a podíl účinku odpočinku bez spánku (0,5); viz „Odpočinek“ |
 | `SprintSecondsPerPoint`, `SprintRecoverySeconds` | 2 s a 120 s, vzorec sprintu v datech |
 | `HungerLevelThresholds`, `ThirstLevelThresholds` | horní meze šesti pásem (10, 30, 50, 70, 90, 100) |
@@ -171,10 +188,10 @@ Postihy se **odečítají od bonusu** atributu, ne od základu, a **neukládají
 | --- | --- | --- |
 | `Rest` (klid) | 0 | únavu neroste; vrací ji `Rest()` a `Sleep()` |
 | `Walk` (běžná činnost) | 1 | 1 hodina chůze = 1 bod |
-| `HeavyWork` | **provizorně 2** | [D3] uvádí „1 až 3“ za hodinu, přesné číslo chybí (viz „Otevřené“) |
+| `HeavyWork` | **2** (odsouhlaseno 2026-12-06, 01:50 Europe/Prague) | střed rozsahu „1 až 3“ z [D3] |
 | `Run` | 60 | 6 kol běhu (kolo = 10 s) = 1 bod |
 
-Sprint se z `FatigueRates` neúčtuje, má vlastní zásobník. `NightWakeFatigueMult`: když volající hlásí `isNight = true` a činnost není `Rest`, přidá se k sazbě `NightWakeRate × NightWakeFatigueMult` (sazba `NightWakeRate` je součást `FatigueRates`; v docs **číslo chybí**, viz „Otevřené“).
+Sprint se z `FatigueRates` neúčtuje, má vlastní zásobník. Bdění v noci (odsouhlaseno 2026-12-06, 01:50 Europe/Prague): když volající hlásí `isNight = true` a činnost **není** `Rest`, přičte se k sazbě činnosti `NightWakeRate × NightWakeFatigueMult`. `NightWakeRate` je v datech (**0,5** bodu za herní hodinu, stejné pro všechny druhy, nejde o syntetickou testovací hodnotu). U nočních druhů je násobič 0 (laň, zajíc, vlk), u denních 1 (člověk). Násobek skřeta zůstává **1** jako v tabulce testovacích dat (v docs je rytmus skřeta „chybí“, je to návrh).
 
 ### Vliv `Critical` hladu a žízně na únavu [D1, s. 126]
 
@@ -205,19 +222,19 @@ Docs jmenují v definici `RestRecoveryRate` a `SleepRecoveryRate`; pravidlo [D3,
 
 ## `vyziva` — `SpeciesNutrition`, `VyzivaModule`
 
-Definice druhu (sdílený neměnný objekt): `DietType` (`Herbivore`, `Carnivore`, `Omnivore`; další hodnoty z docs `Insectivore` … **nepřidávej**), `DailyEnergyNeedKJ` (> 0), `DailyWaterNeedMl` (≥ 0), `StomachCapacityKJ` (> 0, **jen uložené pole**, zásobník trávení se nezavádí).
+Definice druhu (sdílený neměnný objekt): `DietType` (`Herbivore`, `Carnivore`, `Omnivore`; další hodnoty z docs `Insectivore` … **nepřidávej**), `DailyEnergyNeedKJ` (> 0), `DailyWaterNeedMl` (**celková** denní voda, pití i voda v potravě, **> 0**), `StomachCapacityKJ` (> 0, **jen uložené pole**, zásobník trávení se nezavádí).
 
 - Závislosti: povinně `potreby`, volitelně `anatomie`; kadence `OnEvent`; žádné vlastněné hodnoty.
 - `VyzivaModule` je vytvořen s `IPotreby` téhož jedince (stejná kontrola `ModuleMismatch` jako u atributů). Sám nic neukládá, **hlad a žízeň mění jen přes `IPotreby.SatisfyNeed`**.
-- `Eat(tick, energyKJPer100g, massKg)`: energie sousta v kJ = `massKg × 1000 / 100 × energyKJPer100g` (docs píší vzorec s hmotností v gramech, tady je kg); body hladu = `energie / DailyEnergyNeedKJ × denní přírůstek hladu při průměrné aktivitě`. Příklad kontroly: člověk s `DailyEnergyNeedKJ` 13 150 sní 13 150 kJ → hlad klesne o 50 bodů (24 h × 100 / 48 h).
-- `Drink(tick, volumeMl)`: body žízně = `volumeMl / DailyWaterNeedMl × denní přírůstek žízně při průměrné aktivitě`; druh s `DailyWaterNeedMl = 0` pít nemůže → jasná česká výjimka (viz „Otevřené“).
-- Údaje o potravině (`FoodNutrition` ze `Spolecne` / Resources) se v knihovně nemodelují; `Eat` bere jen kJ na 100 g a hmotnost. Metodu `CanEat` v této verzi **neimplementuj** (viz „Otevřené“).
+- `Eat(tick, energyKJPer100g, massKg, waterFraction = 0)`: energie sousta v kJ = `massKg × 1000 / 100 × energyKJPer100g` (docs píší vzorec s hmotností v gramech, tady je kg); body hladu = `energie / DailyEnergyNeedKJ × denní přírůstek hladu při průměrné aktivitě`. Příklad kontroly: člověk s `DailyEnergyNeedKJ` 13 150 sní 13 150 kJ → hlad klesne o 50 bodů (24 h × 100 / 48 h). Zároveň se sníží **žízeň**: voda sousta v ml = `massKg × 1000 × waterFraction` (1 g vody ≈ 1 ml); body žízně = `vodaMl / DailyWaterNeedMl × denní přírůstek žízně při průměrné aktivitě`. Příklad: sousto pokryje celou denní potřebu vody → žízeň klesne o 100 bodů. `waterFraction` je 0–1 (konečné číslo). Docs říkají „podíl vody potraviny“ v `FoodNutrition`, ale pracovní id pole v docs ani ve `Spolecne/Vyziva_PARAMETRY.md` ještě není — tvar podpisu (`waterFraction` jako další argument `Eat`, knihovna `FoodNutrition` nemodeluje) je **rozhodnutí v kódu**, viz „Otevřené“.
+- `Drink(tick, volumeMl)`: body žízně = `volumeMl / DailyWaterNeedMl × denní přírůstek žízně při průměrné aktivitě`.
+- Údaje o potravině (`FoodNutrition` ze `Spolecne` / Resources) se v knihovně nemodelují; `Eat` bere kJ na 100 g, hmotnost a podíl vody. Metodu `CanEat` v této verzi **neimplementuj** (viz „Otevřené“).
 
 ## Validace
 
 Neplatný vstup hodí výjimku při vytvoření (`ArgumentException` / `ArgumentOutOfRangeException`, česky, konkrétně), jako v M01 a M02.
 
-- Čísla sazeb, násobků, zásobníku, hodin, energií: konečná (`IsFinite`), kladná tam, kde je to ve významu (násobek času > 0, `DailyEnergyNeedKJ` > 0, `DailyWaterNeedMl` ≥ 0).
+- Čísla sazeb, násobků, zásobníku, hodin, energií: konečná (`IsFinite`), kladná tam, kde je to ve významu (násobek času > 0, `DailyEnergyNeedKJ` > 0, `DailyWaterNeedMl` > 0, `waterFraction` v intervalu 0–1).
 - Pásma: horní meze striktně rostou a poslední je 100.
 - Hodnoty potřeb mimo 0–100, záporné body únavy, záporný / nekonečný počet bodů v operacích, `A` mimo 0–1, tik zpět v čase: chyba.
 - `Endurance` mimo 1–32 (včetně 33–40): chyba (viz výše). Hodnoty atributů 33–40 dál odmítá M02.
@@ -237,15 +254,17 @@ Doplň `cs/Willage.Organism.Tests/ReferenceCreatures.cs`. Identita M01 a anatomi
 
 Efektivní sazby (body za herní hodinu), hlad / žízeň: člověk a skřet 2,0833 / 4,1667; laň 4,1667 / 4,1667; zajíc 6,25 / 4,1667; vlk 1,0417 / 4,1667. Denní přírůstek při průměrné aktivitě: hlad 50 / 50 / 100 / 150 / 25, žízeň 100 u všech.
 
-Výživa (návrh testovacích hodnot z docs, kJ za den, ml za den, kJ):
+Výživa (návrh testovacích hodnot z docs, kJ za den, ml za den **celkové** vody, kJ):
 
 | Tvor | `DietType` | `DailyEnergyNeedKJ` | `DailyWaterNeedMl` | `StomachCapacityKJ` |
 | --- | --- | ---: | ---: | ---: |
-| laň | `Herbivore` | 27 000 | 2 000 | 4 500 |
-| zajíc | `Herbivore` | 3 200 | 0 | 800 |
+| laň | `Herbivore` | 27 000 | **8000 (PROVIZORIUM)** | 4 500 |
+| zajíc | `Herbivore` | 3 200 | **400 (PROVIZORIUM)** | 800 |
 | vlk | `Carnivore` | 16 300 | 2 400 | 27 600 |
 | člověk | `Omnivore` | 13 150 | 2 500 | 6 000 |
 | skřet | `Omnivore` | 11 400 | 2 200 | 5 000 |
+
+`DailyWaterNeedMl` je celková denní voda (pití i voda v potravě). Člověk 2500 ml je celková potřeba z docs (EFSA). U **laně a zajíce** docs zatím uvádějí jen volné pití (2000 / 0) a celkovou vodu má dodat Willage-source: čísla **8000** a **400** jsou **PROVIZORIUM** jen v `ReferenceCreatures`, aby zajíc (a laň) mohli uhasit žízeň potravou; nejsou herní rozhodnutí a po dodání Source je nahradíš. 8000 ml u laně je jen zaokrouhlená spodní mez rozsahu 8–14 l z [S19] v docs, 400 ml u zajíce je testovací náhradní číslo **bez opory ve zdrojích**. Vlk 2400 a skřet 2200 zůstávají návrh z docs.
 
 `DietType` člověka a skřeta je návrh (skřet bez zdroje), skřetí čísla jsou herní návrh. Hodnoty `NeedProfile` (`Importance`, `Sensitivity`) docs **neuvádějí**: v testovacích datech neutrální `1,0` označ jako provizorní. `Safety` aktivní u všech pěti (u člověka a skřeta návrh), `SocialContact` jen laň a vlk (zajíc je samotář, v první verzi je slot jen pro laň a vlka). `SafetyGrowthRate`, `SafetyDecayRate` a `SocialContactGrowthRate` v testovacích datech **nezadávej** (`null`), docs je nemají.
 
@@ -260,23 +279,49 @@ Nové soubory (např. `NeedsTests.cs`, `NutritionTests.cs`, `FatigueTests.cs`), 
 3. **Vzorec v datech:** jiná hodnota `SprintSecondsPerPoint` nebo referenčních hodin změní výsledek bez zásahu do kódu; tabulka násobků funguje (zdvojnásobení referenčního času zdvojnásobí T u všech).
 4. **Stupně únavy:** přesně na hranici (1× / 2× / 3× / 4× vytrvalost) patří do nižšího stupně, těsně nad hranicí do vyššího; pro laň (13) a skřeta (8) jiné body, stejný poměr; postihy z tabulky (včetně Charisma −2 jen na `FullyExhausted` a Inteligence −2 od `Exhausted`); naléhavost únavy `min(1, body / (4 × vytrvalost))` včetně stropu.
 5. **Fasáda:** `GetEffectiveAttributeBonus` bez zadaného postihu vezme postih z `IPotreby` (Tomáš na `Tired`: Síla a Obratnost −1 oproti základnímu bonusu); s explicitním postihem se chová jako dnes; bez `potreby` je výsledek základní bonus; zvíře s inteligencí ≤ 2 inteligenci neklesne; člověk s vyšší inteligencí neklesne pod bonus stupně 2 (−4); postih se odečítá od bonusu, základ a bonus v `IAttributes` se nemění; Charisma u laně dál hodí výjimku.
-6. **Čas a determinismus:** `Update` v jednom kroku = mnoho malých kroků (hlad, žízeň, body únavy, počet dnů v `Critical`); `Update` zpět v čase selže; sazba z `ActivityKind` a `A` se uplatní od dalšího přepočtu; ořez 0–100; `A` mimo 0–1 selže.
+6. **Čas, sazby únavy a bdění v noci:** `Update` v jednom kroku = mnoho malých kroků (hlad, žízeň, body únavy, počet dnů v `Critical`); `Update` zpět v čase selže; sazba z `ActivityKind` a `A` se uplatní od dalšího přepočtu; ořez 0–100; `A` mimo 0–1 selže. `HeavyWork` přidá 2 body za herní hodinu. Bdění: člověk (`NightWakeFatigueMult` 1) při `Walk` a `isNight = true` dostane 1 + **0,5** = 1,5 bodu za hodinu; vlk (násobič 0) při stejné činnosti v noci zůstane na 1; `Rest` v noci únavu nepřidá. Hodnota 0,5 je v datech (změna `NightWakeRate` změní výsledek, testuj skutečných 0,5, ne syntetickou náhradu).
 7. **Štítky a `Critical`:** meze šesti pásem (10 / 11, 30 / 31, …, 90 / >90); důsledek má jen `Critical`; hodnota 100 není smrt (modul dál funguje); den v `Critical` žízně přidá +10 a `Rest` / `Sleep` neubírá; hlad v prvním týdnu ubírá polovinu, ve druhém nic, po dvou týdnech +2 za den; týdny se počítají po herních dnech; čítače se nulují po opuštění `Critical`.
 8. **Sprint:** plný zásobník, spotřeba v reálných sekundách (10 tiků = 1 s), vyčerpání ubere právě 1 bod únavy a sprint skončí, obnova za 120 s v klidu (`Rest`) na plnou hodnotu, `BeginSprint` selže na stupních od `Tired` a při prázdném zásobníku; hodnoty 22 / 16 / 30 / 18 / 40 s.
 9. **Spánek a odpočinek:** délka plného spánku 8 − polovina bonusu Odolnosti (bonus +5 → 5 h, záporný bonus přičte nahoru), plný spánek odečte vytrvalost bodů, poloviční spánek polovinu, `Rest(h)` = `Sleep(h / 2)`, ořez na 0.
-10. **Příjem:** `Eat` a `Drink` snižují hlad a žízeň o body podle `DailyEnergyNeedKJ` / `DailyWaterNeedMl` (kontrola: člověk 13 150 kJ → −50 bodů; vlk 16 300 kJ → −25 bodů; 1 kg zvěřiny 502 kJ / 100 g = 5 020 kJ); zajíc (`DailyWaterNeedMl` 0) `Drink` selže česky; hlad neklesne pod 0.
+10. **Příjem:** `Eat` a `Drink` snižují hlad a žízeň o body podle `DailyEnergyNeedKJ` / `DailyWaterNeedMl` (kontrola: člověk 13 150 kJ → hlad −50 bodů; vlk 16 300 kJ → hlad −25 bodů; 1 kg zvěřiny 502 kJ / 100 g = 5 020 kJ). `Eat` s `waterFraction` snižuje i žízeň: sousto s vodou rovnou `DailyWaterNeedMl` (např. zajíc 400 ml při provizorní celkové potřebě 400 ml, `waterFraction` a `massKg` tak, aby `massKg × 1000 × waterFraction` = 400) sníží žízeň o 100 bodů; člověk 2500 ml vody v potravě stejně. Žízeň ani hlad neklesnou pod 0. `DailyWaterNeedMl` 0 při vytvoření druhu selže. Provizorní 8000 / 400 u laně a zajíce označ v testech jako provizorium.
 11. **Graf modulů:** `potreby` bez `atributy` (např. zkušební sada) → `MissingRequiredDependency`; `vyziva` bez `potreby` → `MissingRequiredDependency`; entita bez `potreby` a `vyziva` se dál složí (sliz); `atributy` nemají `potreby` v závislostech (cyklus nevznikne); kadence `potreby` = `Seconds` (1 s), `vyziva` = `Event`; vlastněné klíče a `OwnerOf` / `CanWrite` / `EnsureCanWrite` (cizí modul nesmí psát `hunger`).
 12. **`OrganismDefinition.Load` / `Compose`:** shoda objektu druhu u `potreby` a `vyziva`, `ModuleMismatch`, `SpeciesMismatch`, deklarace bez `SpeciesNeeds` (a naopak) selže, `IPotreby.Attributes` z jiného jedince selže.
 13. Existující testy M01 a M02 a fasády zůstanou zelené.
 
 Žádná logika „jen pro tento testovací druh“ v produkčním kódu.
 
+## Krok 2 po jádru — stínová únava
+
+Až po zeleném kroku 1 a jeho commitu. Do jádra (krok 1) stínovou únavu **nemíchej**; struktura `FatigueRates` a uložených bodů jí ale nesmí bránit.
+
+**Pravidlo** (odsouhlaseno t16u, bod 7, varianta A; potvrzeno 2026-12-06, 01:50 Europe/Prague; [D3, s. 77]): body únavy z **poklusu, běhu, sprintu a psychické práce** se vedou **zvlášť** (stínové). Po jedné **směně** (10 herních minut = `ModuleCadence.SlowIntervalTicks`, 100 tiků) bez této činnosti z těchto stínových bodů **zbude čtvrtina**. Ostatní body únavy (chůze, těžká práce, bdění v noci, `AddFatigue`, důsledek `Critical`) stínové nejsou a tímto pravidlem se nekryjí.
+
+Doplň:
+
+- `ActivityKind.Trot` (poklus) a `ActivityKind.MentalWork` (psychická práce). Sazba poklusu z [D3]: 1 směna poklusu = 3 body → **18 bodů za herní hodinu** (v datech). Sazba psychické práce v [D3] je „1 až 3“ a **nemá** odsouhlasené přesné číslo: v produkčních výchozích datech ji nevymýšlej, v testech zadej hodnotu výslovně a v README ji uveď jako otevřenou.
+- Sprint: stínový je bod únavy, který vznikne vyčerpáním zásobníku (`FatiguePoints` +1), a jakýkoli další bod z sprintu, kdyby přibyl.
+- Po směně bez dané stínové činnosti zbude čtvrtina **těch** stínových bodů (jednou za ukončený výpad: zbylá čtvrtina se stane obyčejnými body a dál se nečtvrtí, dokud znovu nezačne táž činnost). Docs říkají jen „zbude čtvrtina“; že zbylá čtvrtina přestane být stínová, je **rozhodnutí v kódu**, v README ho pojmenuj.
+- `FatiguePoints` (čtené, stupeň, naléhavost, postihy) je součet obyčejných a ještě stínových bodů. Odpočinek a spánek ubírají z úhrnu (nejprve ze stínových, pak z obyčejných — rozhodnutí v kódu, docs pořadí neuvádějí).
+- Determinismus: stejný úsek času jedním krokem i po částech dá stejný úhrn i stejný zbytek stínových bodů.
+
+**Testy kroku 2** (nový soubor nebo doplnění, zapoj do `Program.cs`):
+
+1. Hodina běhu (`Run`, 60 bodů/h) přidá 60 stínových bodů; po 10 herních minutách `Rest` z nich zbude 15 (čtvrtina), úhrn klesne o 45. Další směna v klidu už zbylých 15 nečtvrtí.
+2. Stejně poklus (sazba 18/h) a psychická práce (sazba zadaná v testu).
+3. Vyčerpání sprintu: +1 bod je stínový a po směně bez sprintu z něj zbude 0,25 (úhrn a stupeň to zohlední; u tvorů s velkou vytrvalostí stačí kontrola úhrnu).
+4. Hodina chůze nebo `HeavyWork` se po směně klidu **nečtvrtí**. `AddFatigue` a body z `Critical` také ne.
+5. Člověk v noci při chůzi: +0,5 z bdění se nečtvrtí, 1 bod z chůze také ne.
+6. Jeden velký `Update` = několik menších (úhrn i zbytek stínových bodů).
+
+Po zelených testech (oba příkazy) samostatný commit, například „Organismus M03: stínová únava (krok 2)“.
+
 ## Kritérium hotovo
 
 - `dotnet run -c Release --project cs/Willage.Organism.Tests` je zelené.
 - `dotnet run -c Release --project cs/Willage.Gen.Testy` je zelené (Organism nepoužívá, ale nesmí se nic rozbít; test G-4 `ZrusVse` je občas flaky — při jediném selhání spusť znovu, viz AGENTS.md).
 - Testy pusť lokálně na VM, ani jedno nepotřebuje Godot. Žádné GitHub Actions ani CI.
-- `cs/Willage.Organism/README.md` popisuje M03 (volitelné moduly `potreby` a `vyziva`, `Endurance` v M02, čas a tiky, sazby jako násobky, štítky a `Critical`, únava, sprint, odpočinek, příjem, fasáda, testovací data) a obsahuje sekci otevřených otázek z tohoto zadání.
+- Dva commity na `organismus-m03-potreby`: nejdřív jádro (krok 1), potom stínová únava (krok 2); po každém kroku oba testovací příkazy zelené.
+- `cs/Willage.Organism/README.md` popisuje M03 (volitelné moduly `potreby` a `vyziva`, `Endurance` v M02, čas a tiky, sazby jako násobky, štítky a `Critical`, únava, sprint, odpočinek, příjem včetně vody v potravě, fasáda, testovací data, stínová únava po kroku 2) a obsahuje sekci otevřených otázek z tohoto zadání, včetně odložených pravidel spánku (Jan vzal na vědomí, M06 / M07) a provizoria celkové vody laně a zajíce.
 - XML dokumentace česky, bez „TODO“ záplat a bez dočasných hacků.
 - Práce jen na větvi `organismus-m03-potreby`; nemergeuj, nepushuj na `main`, žádný force push, žádné mazání větví.
 
@@ -291,6 +336,19 @@ Nové soubory (např. `NeedsTests.cs`, `NutritionTests.cs`, `FatigueTests.cs`), 
 - M04 a M05 se nedotýkej.
 - Produktová rozhodnutí nevymýšlej; nejasnosti z docs zapiš do README jako otevřené a drž se sekce níže.
 
+## Drobnosti z review M02 (KontrolBot, udělat v rámci M03)
+
+Neblokující položky z review kódu M02. Udělej je v **kroku 1** (jádro), malé testy a opravy, bez změny odsouhlaseného chování M02. Nové soubory končí znakem nového řádku.
+
+1. Test, který projde celou tabulku bonusů stupňů 0–32 (`AttributeBonusTable.BonusFor`) a ověří očekávané bonusy.
+2. Test odmítnutí hodnot 33–40 kontroluje, že hlášení obsahuje slovo „provizorium“.
+3. Konstruktor `SpeciesAttributes(AttributeSet, AttributeBaseline)` musí odmítnout baseline, která obsahuje atributy mimo sadu.
+4. `OrganismDefinition.Load` ověří deklaraci modulu `atributy` vůči sadě už při načtení druhu, nejen až v `Compose`.
+5. Odstraň nedosažitelné větve `throw` v `AttributeBonusTable`.
+6. Hustší testy validace anatomie: výška jedince mimo rozsah druhu, `HeightMMin` > `HeightMMax`, nekonečno nebo 0 na úrovni druhu. `ThrowsRange` musí očekávat konkrétní typ výjimky, ne obecnou `ArgumentException`.
+7. Testy fasády: záporný postih (má selhat) a inteligence 0 a 3 (pravidlo podlahy / výjimky ≤ 2).
+8. Každý nový soubor končí znakem nového řádku.
+
 ## Otevřené / rozhodnutí v kódu
 
 V docs zůstává otevřené. V kódu z toho udělej jen tohle (a v README to pojmenuj):
@@ -300,15 +358,15 @@ V docs zůstává otevřené. V kódu z toho udělej jen tohle (a v README to po
 3. **Pracovní id** (`FatiguePoints`, `SprintStamina`, `Safety`, …, `NeedId` řetězce, klíče `snake_case`) jsou návrh; použij konzistentně. Klíče `activity_kind`, `is_night`, `is_sprinting`, `hunger_critical_hours`, `thirst_critical_hours` a `ActivityKind` (`Rest`, `Walk`, `HeavyWork`, `Run`) jsou **dodatečný stav / typ**, který docs nejmenují; zvolená nejmenší varianta, v README označ jako rozhodnutí v kódu.
 4. **Povinnost modulů** `potreby` a `vyziva` je návrh → v kódu volitelné (bez nového `ComposeError`).
 5. **Čas:** simulace nemá hodiny, takže operace a `Update` berou `long` tik explicitně (1 herní hodina = 600 tiků); sprint počítá v reálných sekundách (10 tiků = 1 s). Docs říkají „reálný čas“ u sprintu (honička, t1273u) a „herní čas“ u ostatních potřeb; jiný výklad nezaváděj.
-6. **Sazba únavy `HeavyWork`:** [D3] uvádí 1 až 3 body za hodinu a „PJ může upravit“; provizorně **2** (střed rozsahu), čeká na Jana. **`NightWakeRate`:** v docs číslo chybí; v testovacích datech 0, mechanika `NightWakeRate × NightWakeFatigueMult` se testuje s **syntetickou** nenulovou hodnotou a je označená jako provizorium. `NightWakeFatigueMult` pro skřeta je návrh (1, docs rytmus skřeta uvádějí „chybí“).
-7. **Stínová únava** poklusu, běhu a sprintu ([D3, s. 77], po směně bez činnosti zbude čtvrtina): docs ji zároveň schvalují (t16u, bod 7) a označují za vzor / návrh. **Neimplementuj**, jen ji v README uveď jako otevřenou; struktura `FatigueRates` jí nesmí bránit.
+6. **`HeavyWork` = 2** a **`NightWakeRate` = 0,5** jsou odsouhlasené (2026-12-06, 01:50 Europe/Prague), hodnoty v datech, nejsou provizorium ani syntetický test. `NightWakeFatigueMult` skřeta zůstává **návrh 1** (v docs rytmus „chybí“).
+7. **Stínová únava je odsouhlasená** (t16u, bod 7, varianta A). Není otevřený produktový bod: implementuj ji v **Kroku 2 po jádru**. Rozhodnutí v kódu (docs mlčí): zbylá čtvrtina přestane být stínová; odpočinek ubírá nejdřív stínové body. Sazba psychické práce zůstává otevřená („1 až 3“).
 8. **Stupeň `Collapsed`:** docs neuvádějí postihy k atributům, jen omdlení. **Rozhodnutí v kódu:** postihy `FullyExhausted` zůstávají (stupeň není lepší než předchozí); `FastestAllowedMovement` = `None`. Událost „`Collapsed`“ a hod 1k6 se neimplementují (M12).
 9. **Odečet při spánku:** docs říkají „tolik bodů, kolik je Odolnost (šířka jednoho stupně)“ a t17u mění šířku stupně na vytrvalost → odečítá se **vytrvalost**. Délka plného spánku se bere z **bonusu Odolnosti** (ne vytrvalosti). Zaokrouhlení záporného bonusu: velikost nahoru, jak ukazuje příklad v docs. Poloviční spánek lineárně.
-10. **Omezení spánku** „jednou denně, je-li aspoň unavená, dvakrát“ a „po 24 h bez spánku se nicnedělání počítá jako procházka“ jsou odsouhlasené, ale chybí definice dne a „nicnedělání“ → **v první verzi neimplementuj**, v README uveď jako odložené.
+10. **Omezení spánku** „jednou denně, je-li aspoň unavená, dvakrát“ a „po 24 h bez spánku se nicnedělání počítá jako procházka“ zůstávají **odložená do M06 / M07** (chybí definice dne a „nicnedělání“). Jan to 2026-12-06 **vzal na vědomí**. V první verzi **neimplementuj**; v README je výslovně uveď jako odložené.
 11. **Vliv `Critical`:** dny se počítají z nasbíraných hodin v pásmu `Critical` (hodnota > 90, protože pásmo „91–100“ má pro spojitou hodnotu mezeru); čítače se **nulují po opuštění pásma** (docs mlčí); blokace / polovina odečtu při spánku platí, dokud je potřeba v `Critical` (u hladu podle týdne), a týká se `Rest` i `Sleep`.
 12. **Hranice pásem** u spojité hodnoty: horní meze 10 / 30 / 50 / 70 / 90 / 100 jako „≤“; v docs jsou jen celočíselné rozsahy.
 13. **„Klid“ pro obnovu sprintu** = `ActivityKind.Rest`; docs „po 2 minutách klidu“ nedefinují, zda chůze klid je. Zásobník se počítá z uložené činnosti platné v daném úseku.
-14. **`Eat` / `Drink`:** vstup je jen `energyKJPer100g` a `massKg` (resp. `volumeMl`), protože `FoodNutrition` žije mimo knihovnu; `CanEat` se neimplementuje (v docs chybí typ potraviny). Voda z potravy v první verzi není (`Eat` žízeň nemění), takže **zajíc s `DailyWaterNeedMl` 0 nemá jak uhasit žízeň**: `Drink` selže. Tento rozpor docs (zajíc „skoro nepije“, ale žízeň roste) čeká na Jana / Willage-ideas, řeš ho v README, ne v kódu.
+14. **`Eat` / `Drink` a voda v potravě:** `DailyWaterNeedMl` je celková potřeba (odsouhlaseno). `Eat` má navíc `waterFraction` (0–1, podíl vody potraviny z docs); voda v ml = `massKg × 1000 × waterFraction`. Tento tvar je **rozhodnutí v kódu**: docs pole v `FoodNutrition` jmenují jen jako „podíl vody potraviny“, pracovní id v docs ani ve `Vyziva_PARAMETRY.md` ještě není a knihovna `FoodNutrition` nemodeluje. `CanEat` se neimplementuje. **Celková voda laně a zajíce čeká na Willage-source:** v `ReferenceCreatures` jsou jen označená provizoria 8000 ml a 400 ml (nenulová, aby šlo uhasit žízeň potravou); po dodání je nahradíš. Rozpor „zajíc nikdy neuhasí žízeň“ tím odpadá.
 15. **`SafetyGrowthRate`, `SafetyDecayRate`, `SocialContactGrowthRate`** docs nemají čísla → volitelné, v datech `null` (bez automatické změny); `RaiseSafety` a `SatisfyNeed` fungují vždy. `NeedProfile` `Importance` a `Sensitivity` nemají číslo → provizorní neutrální `1,0` v testovacích datech; `GetUrgency` je nepoužívá.
 16. **Vazba `PotrebyModule` na `IAttributes` v konstruktoru** (stejný objekt jako v sadě, jinak `ModuleMismatch`) je volba implementace; docs říkají jen „čtení přes rozhraní“.
 17. **Hodnoty 33–40** dál odmítá validace (provizorium M02). **Mez `D` = 20 m a třída `E`** v M02 se nemění.
