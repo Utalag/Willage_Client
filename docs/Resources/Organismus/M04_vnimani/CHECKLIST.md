@@ -2,7 +2,7 @@
 
 Popis oblasti: [M04_vnimani.md](M04_vnimani.md). Oblast je jen dokumentace; skutečné moduly jsou `Id` v `ModuleSet` (t1316u). Potřeba pro první entity: ano.
 
-Stav 2026-12-06: docs jsou návrh (větev `organismus-m04-m05-docs`), Jan zatím neodsouhlasil pole ani závislosti; otevřené body jsou v sekci „Otevřené otázky“ (1 až 3). Schéma vnímání (Jan, t1248–t1257) je odsouhlasené bez čísel. Hodnoty pěti referenčních tvorů jsou kostra (smysly „chybí“), nic se nevymýšlí.
+Stav 2026-12-06: rozsah první verze (bod M04-1 B), měřítko čísel (bod M04-2) a vlastník skupiny (bod M04-3 A) jsou rozhodnuté; otáčení tvorů má 8 směrů (2D). Pracovní id polí, závislosti a kadence zůstávají **návrh, čeká na potvrzení**. Konkrétní čísla smyslů, prahů a podezření chybí. Schéma vnímání (Jan, t1248–t1257) je odsouhlasené. Hodnoty pěti referenčních tvorů jsou kostra (smysly „chybí“), nic se nevymýšlí.
 
 ## Odsouhlasená hranice
 
@@ -12,11 +12,12 @@ Schéma všímavosti (2026-12-04, t1248–t1257): výstupy a vstupy, ověření 
 
 - [x] Schéma vnímání (výstupy, vstupy, překrytí, podezření, seznamy, seznam zájmu, skupina, hráčova postava) odsouhlaseno Janem (2026-12-04, t1248–t1257; bez čísel)
 - [x] `vnimani` je pro `rozhodovani` volitelná závislost (2026-12-05, t1317u)
-- [ ] Pole definice / genetiky / instance odsouhlasena Janem (návrh zapsán; čeká na body 1 a 2)
+- [ ] Pole definice / genetiky / instance odsouhlasena Janem (rozsah první verze rozhodnutý, bod M04-1 B; pracovní id zůstávají návrh, čeká na potvrzení)
 - [ ] Povinné a volitelné závislosti zapsané (návrh: povinné `identita`, `anatomie`; bez volitelných; `pohyb` není závislost; čeká na potvrzení grafu)
 - [ ] Kadence zapsaná (návrh: `Seconds`, 1 s; pokles podezření podle uplynulého času)
-- [ ] Čísla smyslů, prahů a podezření pro pět tvorů doplněna (chybí; Jan, Willage-source, Game Art Director; body 2)
-- [ ] Skupina a sdílený poplach: vlastník určen (bod 3)
+- [ ] Čísla smyslů, prahů a podezření pro pět tvorů doplněna (chybí; měřítko rozhodnuté, bod M04-2: herní hodnoty v měřítku scény; návrh připraví Willage-source)
+- [x] Skupina a sdílený poplach: vlastník určen (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M04-3 A: počítá systém světa, `vnimani` poplach jen přijme, trvalé vazby v M09)
+- [x] Otáčení tvorů: 8 směrů (2D) (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23); výseč zraku podle `Heading` v M05)
 - [ ] Rozhraní popsané v docs a odkázané na typy v C#
 - [ ] Implementováno v C# (`cs/Willage.Organism`)
 - [ ] Testy zelené
