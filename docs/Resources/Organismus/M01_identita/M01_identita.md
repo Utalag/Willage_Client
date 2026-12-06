@@ -20,10 +20,10 @@ Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupin�
 | štítky | herní skupiny, množina z `OrganismTagCatalog` (dotaz „má štítek X“) | `OrganismTags` |
 | nebezpečnost | `DangerLevel` | `Danger` |
 | délka života | typická délka života druhu ve dnech | `LifespanDays` |
-| vzácnost | vzácnost výskytu druhu (běžný × vzácný) | `Rarity` |
-| potravní hladina | pořadí v potravním řetězci | `TrophicLevel` |
+| vzácnost | vzácnost výskytu druhu: `Common`, `Uncommon`, `Rare` | `Rarity` |
+| potravní hladina | pořadí v potravním řetězci, 1 až 4 | `TrophicLevel` |
 
-Pracovní id v kódu, rozsahy a jednotky jsou **návrh, čeká na potvrzení** (doladí implementace M01 a review).
+Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M02): vzácnost má hodnoty `Common`, `Uncommon`, `Rare`; potravní hladina je 1 až 4. Ostatní pracovní id v kódu, rozsahy a jednotky jsou **návrh, čeká na potvrzení** (doladí implementace M01 a review).
 
 ## Genetika (individuální korekce) — `identita.genetika`
 
@@ -41,7 +41,7 @@ Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupin�
 
 `Generation` patří do M18 (odsouhlaseno t1300u).
 
-`Sex` je **pracovní enum** (odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage)), hodnoty se doladí později. Pracovní hodnoty: `Unknown`, `Male`, `Female`, `Hermaphrodite`, `Asexual`.
+`Sex` je enum s hodnotami `Unknown`, `Male`, `Female`, `Hermaphrodite`, `Asexual` (Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M02); dříve pracovní enum).
 
 ## Co z M01 odchází
 
@@ -64,6 +64,7 @@ Frekvence: herní hodina–den (stárnutí). Výpočet věku je mimo první krok
 ## Odsouhlasená rozhodnutí
 
 - **Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage):** šestice polí druhu, jméno / pohlaví / věk jedince; `identita` povinná pro každou entitu; `Sex` pracovní enum; kontrola povinných závislostí při načtení druhu; cyklus přes volitelnou závislost je chyba; pomalá úroveň kadence ~10 herních minut.
+- **Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M02):** `Sex` má hodnoty `Unknown`, `Male`, `Female`, `Hermaphrodite`, `Asexual`; vzácnost `Common`, `Uncommon`, `Rare`; potravní hladina 1 až 4.
 - **Odsouhlaseno 2026-12-05 (Jan, t1300u):** skupiny jsou **štítky** (druh jich má víc: zvěř, býložravec, šelma, humanoid, monstrum, magický…), slouží pravidlům a vyhledávání; schopnosti určují moduly, ne štítek (`humanoid` je jen štítek). Role v M1 nejsou: povolání → M15, role ve stádu / smečce → postavení v M9 + fáze života. `Generation` se přesouvá do M18 `historie`.
 - [x] Biologickou taxonomii (čeleď, kmen…) **neukládat** — jen druh + `OrganismTags`
 
@@ -71,8 +72,7 @@ Frekvence: herní hodina–den (stárnutí). Výpočet věku je mimo první krok
 
 - [ ] Startovní `OrganismTagCatalog` (`prace`, `dravec`, `humanoid`, `lovna_zver`, `hrozba`, …)
 - [ ] Mapování Resources `Role` ↔ `OrganismTags` (1:1 nebo více značek)
-- [ ] Konečné hodnoty enumů `Sex`, `LifeStage`, `DangerLevel`
-- [ ] Škála vzácnosti (váha výskytu) a potravní hladiny (návrh 1–4)
+- [ ] Konečné hodnoty enumů `LifeStage`, `DangerLevel` (`Sex` odsouhlasen 2026-12-06)
 - [ ] Doba do dospělosti (`GenerationTimeDays`) — kam patří (M13 / M12), návrh
 
 ## Podrobný model (přesunuto z Organismu.md)
