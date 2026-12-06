@@ -11,6 +11,7 @@ public static class DeterminismTests
   {
     CriticalCrossingMidStep();
     SprintThenWalkShadowBulk();
+    CriticalDayBoundaryTick();
   }
 
   static void CriticalCrossingMidStep()
@@ -57,5 +58,24 @@ public static class DeterminismTests
     RunScenario(chunked: true, out var many);
     T.Is(Math.Abs(oneStep - many) < Eps, $"3000 tiků Walk po sprintu: jeden={oneStep} vs mnoho={many}");
     T.Is(Math.Abs(oneStep - 5.25) < Eps, "sprint +1 stínový, 5 h chůze, čtvrtina stínu → 5,25 bodu");
+  }
+
+  static void CriticalDayBoundaryTick()
+  {
+    T.Section("M03 determinismus: konec dne v Critical (tik 41760)");
+    const long tick = 41760;
+    var big = ReferenceCreatures.VillagerNeeds();
+    big.ReportActivity(0, ActivityKind.Rest, 0);
+    big.Update(tick);
+
+    var small = ReferenceCreatures.VillagerNeeds();
+    small.ReportActivity(0, ActivityKind.Rest, 0);
+    for (var t = ModuleCadence.TicksPerGameHour; t < tick; t += ModuleCadence.TicksPerGameHour)
+      small.Update(t);
+    small.Update(tick);
+
+    T.Is(Math.Abs(big.FatiguePoints - small.FatiguePoints) < Eps,
+      $"tik 41760: jeden krok ({big.FatiguePoints}) = mnoho kroků ({small.FatiguePoints})");
+    T.Is(Math.Abs(big.FatiguePoints - 20) < Eps, "dva celé dny žízně v Critical → 20 bodů únavy");
   }
 }

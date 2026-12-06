@@ -20,6 +20,9 @@ public sealed class PotrebyModule : IPotreby
     public const string HungerCriticalHoursKey = "hunger_critical_hours";
     public const string ThirstCriticalHoursKey = "thirst_critical_hours";
 
+    /// <summary>Tolerance při převodu nasbíraných hodin v Critical na celé herní dny, aby chyba sčítání <c>double</c> neposunula hranici dne.</summary>
+    public const double CriticalDayCountTolerance = 1e-9;
+
     static readonly string[] OptionalDeps = { ModuleIds.Anatomy, "emoce_nalada", "socialni_vazby" };
     static readonly string[] RequiredDeps = { ModuleIds.Identity, ModuleIds.Attributes };
 
@@ -308,9 +311,12 @@ public sealed class PotrebyModule : IPotreby
         ReduceFatigue(reduction);
     }
 
+    /// <summary>Počet celých herních dní z nasbíraných hodin v Critical (s tolerancí proti chybě <c>double</c>).</summary>
+    static int CompletedCriticalDays(double hours) => (int)Math.Floor(hours / 24 + CriticalDayCountTolerance);
+
     double HungerSleepFactor()
     {
-        var days = (int)(_hungerCriticalHours / 24);
+        var days = CompletedCriticalDays(_hungerCriticalHours);
         return days < 8 ? 0.5 : 0;
     }
 
@@ -472,7 +478,7 @@ public sealed class PotrebyModule : IPotreby
         var hoursInCritical = HoursSpentAboveCriticalThreshold(wasCritical, valueBefore, rate, gameHours);
         if (hoursInCritical <= 0) return;
         _hungerCriticalHours += hoursInCritical;
-        var days = (int)(_hungerCriticalHours / 24);
+        var days = CompletedCriticalDays(_hungerCriticalHours);
         for (var d = _hungerCriticalDaysCompleted + 1; d <= days; d++)
         {
             if (d >= 15) _fatiguePoints += 2;
@@ -491,7 +497,7 @@ public sealed class PotrebyModule : IPotreby
         var hoursInCritical = HoursSpentAboveCriticalThreshold(wasCritical, valueBefore, rate, gameHours);
         if (hoursInCritical <= 0) return;
         _thirstCriticalHours += hoursInCritical;
-        var days = (int)(_thirstCriticalHours / 24);
+        var days = CompletedCriticalDays(_thirstCriticalHours);
         for (var d = _thirstCriticalDaysCompleted + 1; d <= days; d++)
         {
             _fatiguePoints += 10;

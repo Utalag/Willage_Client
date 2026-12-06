@@ -48,10 +48,11 @@ public static class ReferenceCreatures
 
   public static SpeciesNutrition HumanNutrition { get; } = new(DietType.Omnivore, 13150, 2500, 6000);
   public static SpeciesNutrition GoblinNutrition { get; } = new(DietType.Omnivore, 11400, 2200, 5000);
-  /// <summary>Návrh testovacích hodnot (docs 6bbcca5 na organismus-m03-docs); čeká na Jana.</summary>
+  /// <summary>Celková denní voda odsouhlasena Janem 2026-12-06 (laň 12 000 ml).</summary>
   public static SpeciesNutrition DeerNutrition { get; } = new(DietType.Herbivore, 27000, 12000, 4500);
-  /// <summary>Návrh testovacích hodnot (docs 6bbcca5 na organismus-m03-docs); čeká na Jana.</summary>
+  /// <summary>Celková denní voda odsouhlasena Janem 2026-12-06 (zajíc 1 000 ml).</summary>
   public static SpeciesNutrition HareNutrition { get; } = new(DietType.Herbivore, 3200, 1000, 800);
+  /// <summary>Celková denní voda odsouhlasena Janem 2026-12-06 (vlk 2 400 ml).</summary>
   public static SpeciesNutrition WolfNutrition { get; } = new(DietType.Carnivore, 16300, 2400, 27600);
 
   /// <summary>Minimální atributy zvířete pro obecné testy (ne konkrétní druh).</summary>

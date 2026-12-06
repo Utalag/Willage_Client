@@ -34,8 +34,9 @@ Spánek: `FullSleepBaseHours` (8) ± polovina bonusu odolnosti; účinek odečte
 3. `waterFraction` u `Eat` — rozhodnutí v kódu (docs nemají Id pole).
 4. Stínová únava: po směně (100 tiků) bez poklusu/běhu/sprintu/psychické práce zbude čtvrtina stínových bodů jako obyčejná únava (zbytek zmizí); další směna klidu už nečtvrtí, dokud nepřibydou nové stínové body. Odpočinek/spánek nejdřív ubírá stínové body.
 5. Sazba psychické práce v produkčních datech není (rozsah 1–3 v docs).
-6. `DailyWaterNeedMl` laně/zajíce v `ReferenceCreatures` (návrh 12000 / 1000 ml dle docs 6bbcca5 na větvi `organismus-m03-docs`) — testovací návrh čekající na Jana.
-7. Odložené do M06/M07: limit spánků za den; po 24 h bez spánku „nicnedělání“ = procházka.
-8. Safety / SocialContact automatické sazby v datech null — jen operace.
+6. Odložené do M06/M07: limit spánků za den; po 24 h bez spánku „nicnedělání“ = procházka.
+7. Safety / SocialContact automatické sazby v datech null — jen operace.
+
+`DailyWaterNeedMl` laně, zajíce a vlka (12 000 / 1 000 / 2 400 ml) je odsouhlaseno Janem 2026-12-06.
 
 Testy: `dotnet run -c Release --project cs/Willage.Organism.Tests`. Referenční tvory v `ReferenceCreatures.cs` (pracovní data).

@@ -54,6 +54,13 @@ public static class DefinitionTests
             ComposeError.MissingIdentity, "druh bez modulů nemá identitu");
         T.Throws(() => OrganismDefinition.Load("vlk_obecny", ReferenceCreatures.Wolf, ReferenceCreatures.WolfAttributes,
             new[] { IdentityModule.Descriptor }), ComposeError.MissingAttributes, "druh bez atributů se nenačte");
+        {
+            var e = T.Throws(() => OrganismDefinition.Load("vlk_obecny", ReferenceCreatures.Wolf, ReferenceCreatures.WolfAttributes, new[]
+            {
+                IdentityModule.Descriptor, AttributesModule.DescriptorFor(AttributeSet.Humanoid),
+            }), ComposeError.InvalidModule, "deklarace atributů humanoida u zvířecí sady se při Load odmítne");
+            T.Is(e?.ModuleId == ModuleIds.Attributes && e.Message.Contains("atributy"), "Load jmenuje nesoulad deklarace atributů: " + e?.Message);
+        }
         T.Throws(() => OrganismDefinition.Load("vlk_obecny", ReferenceCreatures.Wolf, ReferenceCreatures.WolfAttributes, new[]
         {
             IdentityModule.Descriptor, AttributesModule.DescriptorFor(AttributeSet.Animal),

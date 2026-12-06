@@ -60,7 +60,7 @@ public static class AnatomyTests
         T.Is(ThrowsRange(() => new AnatomyModule(ReferenceCreatures.WolfAnatomy, 1, -1, 30)), "záporná délka");
         T.Is(ThrowsRange(() => new AnatomyModule(ReferenceCreatures.WolfAnatomy, double.NaN, 1, 30)), "NaN výška");
         T.Is(ThrowsRange(() => new AnatomyModule(ReferenceCreatures.HareAnatomy, 0.35, 0.5, 10)), "hmotnost zajíce mimo rozsah druhu");
-        T.Is(ThrowsArg(() => new SpeciesAnatomy(1, 2, massKgMin: 10, massKgMax: 5)), "min hmotnost > max");
+        T.Is(ThrowsExact(typeof(ArgumentException), () => new SpeciesAnatomy(1, 2, massKgMin: 10, massKgMax: 5)), "min hmotnost > max");
     }
 
     static void HeightRangeAndSpeciesBounds()
@@ -105,6 +105,12 @@ public static class AnatomyTests
         T.Section("M02 SpeciesAnatomy: SizeClass se dopočítá");
         var sp = ReferenceCreatures.DeerAnatomy;
         T.Is(sp.SizeClass == SizeClass.A && sp.HeightM == 1.1, "druh: dopočtená třída");
+    }
+
+    static bool ThrowsExact(Type type, Action action)
+    {
+        try { action(); return false; }
+        catch (Exception e) { return e.GetType() == type; }
     }
 
     static bool ThrowsRange(Action action) { try { action(); return false; } catch (ArgumentOutOfRangeException) { return true; } }
