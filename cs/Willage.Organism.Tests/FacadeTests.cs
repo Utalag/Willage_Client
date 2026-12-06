@@ -2,14 +2,16 @@ namespace Willage.Organism.Tests;
 
 public static class FacadeTests
 {
-    /// <summary>Pořadí výpočtu bez povinného modulu identita (ten testy přidávají samy, viz <see cref="Build"/>).</summary>
-    static string Order(OrganismFacade facade) => string.Join(",", facade.Modules.Select(m => m.Id).Where(id => id != ModuleIds.Identity));
+    /// <summary>Pořadí výpočtu bez povinných modulů identita a atributy (ty testy přidává <see cref="Build"/> sám).</summary>
+    static string Order(OrganismFacade facade) => string.Join(",", facade.Modules.Select(m => m.Id).Where(id => id is not (ModuleIds.Identity or ModuleIds.Attributes)));
 
-    /// <summary>Compose s automaticky přidaným povinným modulem identita (na konec), pokud ho sada nemá; mění se tak jen testovaná vlastnost.</summary>
+    /// <summary>Compose s automaticky přidanými povinnými moduly identita a atributy (na konec), pokud v sadě chybí.</summary>
     static OrganismFacade Build(IEnumerable<IOrganismModule> modules)
     {
         var list = modules.ToList();
         if (!list.Any(m => m?.Id == ModuleIds.Identity)) list.Add(new TestModule(ModuleIds.Identity));
+        if (!list.Any(m => m?.Id == ModuleIds.Attributes))
+            list.Add(new TestModule(ModuleIds.Attributes, required: new[] { ModuleIds.Identity }, cadence: ModuleCadence.OnEvent));
         return OrganismFacade.Compose(list);
     }
 
@@ -17,8 +19,12 @@ public static class FacadeTests
     {
         T.Section("OrganismFacade.Compose: platné sady");
         {
-            var slime = OrganismFacade.Compose(new IOrganismModule[] { new TestModule(ModuleIds.Identity) });
-            T.Is(slime.Modules.Count == 1, "sliz = jen identita je platná sada");
+            var slime = OrganismFacade.Compose(new IOrganismModule[]
+            {
+                new TestModule(ModuleIds.Identity),
+                new TestModule(ModuleIds.Attributes, required: new[] { ModuleIds.Identity }, cadence: ModuleCadence.OnEvent),
+            });
+            T.Is(slime.Modules.Count == 2, "sliz = identita + atributy je platná sada");
         }
         {
             // pořadí výpočtu z povinných závislostí, nezávisle na pořadí předání
@@ -68,9 +74,19 @@ public static class FacadeTests
             var e = T.Throws(() => OrganismFacade.Compose(Array.Empty<IOrganismModule>()), ComposeError.MissingIdentity, "prázdná sada nemá identitu");
             T.Is(e?.ModuleId == ModuleIds.Identity && e.Message.Contains("identita"), "MissingIdentity jmenuje modul identita");
         }
+        {
+            var e = T.Throws(() => OrganismFacade.Compose(new IOrganismModule[] { new TestModule(ModuleIds.Identity) }),
+                ComposeError.MissingAttributes, "sada jen s identitou nemá atributy");
+            T.Is(e?.ModuleId == ModuleIds.Attributes && e.Message.Contains("atributy"), "MissingAttributes jmenuje modul atributy");
+        }
         T.Throws(() => OrganismFacade.Compose(new IOrganismModule[] { new NeedsTest() }), ComposeError.MissingIdentity, "modul bez identity (potreby ji i vyžadují) selže na identitě");
         T.Throws(() => OrganismFacade.Compose(new IOrganismModule[] { new TestModule("vnimani"), new TestModule("boj") }), ComposeError.MissingIdentity, "sada bez identity selže");
-        T.Is(OrganismFacade.Compose(new IOrganismModule[] { new TestModule("potreby", required: new[] { "identita" }), new TestModule("identita") }).Has("identita"), "identita smí být v sadě kdekoli");
+        T.Is(OrganismFacade.Compose(new IOrganismModule[]
+        {
+            new TestModule("potreby", required: new[] { "identita" }),
+            new TestModule("identita"),
+            new TestModule(ModuleIds.Attributes, required: new[] { ModuleIds.Identity }, cadence: ModuleCadence.OnEvent),
+        }).Has("identita"), "identita smí být v sadě kdekoli");
 
         T.Section("OrganismFacade.Compose: chyby hned při sestavení");
         {
@@ -157,7 +173,7 @@ public static class FacadeTests
             T.Is(facade.Modules.OwnerOf("hlad") == "potreby" && facade.Modules.OwnerOf("unava_body") == "potreby" && facade.Modules.OwnerOf("strach") == null, "OwnerOf");
             T.Is(facade.Modules.Get("potreby") is NeedsTest && facade.Modules.TryGet("vnimani", out var perception) && perception is PerceptionTest && !facade.Modules.TryGet("boj", out _), "Get / TryGet podle Id");
             T.Is(ThrowsOp(() => facade.Modules.Get("boj")), "Get neznámého Id vyhodí");
-            T.Is(facade.Modules.Select(m => m.Cadence).Count(c => !c.IsPeriodic) == 1, "kadence modulu je dostupná");
+            T.Is(facade.Modules.Select(m => m.Cadence).Count(c => !c.IsPeriodic) == 2, "kadence modulu je dostupná (vnimani + atributy na událost)");
             T.Is(facade.Modules.CanWrite("potreby", "hlad") && facade.Modules.CanWrite("potreby", "unava_body"), "vlastník smí zapisovat");
             T.Is(!facade.Modules.CanWrite("identita", "hlad") && !facade.Modules.CanWrite("potreby", "strach"), "cizí nebo neexistující hodnota se nezapisuje");
             T.Is(ThrowsOp(() => facade.Modules.EnsureCanWrite("identita", "hlad")), "cizí zápis (IEntityStore) je chyba");
@@ -173,10 +189,10 @@ public static class FacadeTests
         }
         {
             // sada je ověřená a po sestavení nezávislá na změně vstupního seznamu
-            var input = new List<IOrganismModule> { new TestModule("identita") };
+            var input = new List<IOrganismModule> { new TestModule("identita"), new TestModule(ModuleIds.Attributes, required: new[] { ModuleIds.Identity }, cadence: ModuleCadence.OnEvent) };
             var facade = Build(input);
             input.Add(new TestModule("boj"));
-            T.Is(facade.Modules.Count == 1 && !facade.Has("boj"), "změna vstupního seznamu sadu nemění");
+            T.Is(facade.Modules.Count == 2 && !facade.Has("boj"), "změna vstupního seznamu sadu nemění");
         }
     }
 

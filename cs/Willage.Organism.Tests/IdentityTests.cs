@@ -73,7 +73,7 @@ public static class IdentityTests
 
     static void SexEnum()
     {
-        T.Section("M01 Sex (pracovní enum)");
+        T.Section("M01 Sex (odsouhlaseno 2026-12-06)");
         T.Is(default(Sex) == Sex.Unknown, "výchozí Sex je Unknown");
         foreach (var sex in Enum.GetValues<Sex>())
             T.Is(new IdentityModule(ReferenceCreatures.Hare, "", sex, 1).Sex == sex, "Sex " + sex + " projde");
@@ -131,12 +131,12 @@ public static class IdentityTests
         T.Is(IdentityModule.Descriptor.Id == module.Id && IdentityModule.Descriptor.OwnedValues.SequenceEqual(module.OwnedValues)
             && IdentityModule.Descriptor.Cadence == module.Cadence && IdentityModule.Descriptor.RequiredDependencies.Count == 0, "Descriptor odpovídá modulu");
 
-        var facade = OrganismFacade.Compose(new IOrganismModule[] { ReferenceCreatures.Wolf1() });
+        var facade = OrganismFacade.Compose(new IOrganismModule[] { ReferenceCreatures.Wolf1(), ReferenceCreatures.WolfAttributesModule() });
         T.Is(facade.Get<IIdentity>() is IdentityModule && facade.Find<IIdentity>()!.Species.Name == "vlk obecný", "fasáda vrací identitu přes IIdentity");
         T.Is(facade.Modules.OwnerOf(IdentityModule.NameKey) == "identita" && facade.Modules.OwnerOf(IdentityModule.SexKey) == "identita" && facade.Modules.OwnerOf(IdentityModule.AgeDaysKey) == "identita", "OwnerOf name / sex / age_days = identita");
         T.Is(facade.Modules.CanWrite("identita", "sex") && !facade.Modules.CanWrite("potreby", "sex"), "jen identita smí zapisovat pohlaví");
-        T.Throws(() => OrganismFacade.Compose(new IOrganismModule[] { ReferenceCreatures.Wolf1(), ReferenceCreatures.Hind() }), ComposeError.DuplicateModuleId, "dvě identity v jedné entitě");
-        T.Throws(() => OrganismFacade.Compose(new IOrganismModule[] { new NullListModule() }), ComposeError.InvalidModule, "modul vracející null seznam");
+        T.Throws(() => OrganismFacade.Compose(new IOrganismModule[] { ReferenceCreatures.Wolf1(), ReferenceCreatures.Hind(), ReferenceCreatures.WolfAttributesModule() }), ComposeError.DuplicateModuleId, "dvě identity v jedné entitě");
+        T.Throws(() => OrganismFacade.Compose(new IOrganismModule[] { new NullListModule(), ReferenceCreatures.MinimalAttributesModule() }), ComposeError.InvalidModule, "modul vracející null seznam");
     }
 
     sealed class NullListModule : IOrganismModule

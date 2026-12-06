@@ -29,9 +29,11 @@ internal static class ModuleGraph
             byId[d.Id] = d;
         }
 
-        // 2) identita je povinná pro každou entitu
+        // 2) identita a atributy jsou povinné pro každou entitu
         if (!byId.ContainsKey(ModuleIds.Identity))
             throw new ComposeException(ComposeError.MissingIdentity, $"Entita nemá povinný modul „{ModuleIds.Identity}“.", ModuleIds.Identity);
+        if (!byId.ContainsKey(ModuleIds.Attributes))
+            throw new ComposeException(ComposeError.MissingAttributes, $"Entita nemá povinný modul „{ModuleIds.Attributes}“.", ModuleIds.Attributes);
 
         // 3) deklarace závislostí a hodnot (bez null / prázdných / neplatných Id)
         var required = new Dictionary<string, string[]>(StringComparer.Ordinal);

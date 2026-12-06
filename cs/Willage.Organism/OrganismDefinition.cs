@@ -1,11 +1,15 @@
+using Willage.Organism.Anatomy;
+using Willage.Organism.Attributes;
 using Willage.Organism.Identity;
+using Willage.Organism.Needs;
+using Willage.Organism.Nutrition;
 
 namespace Willage.Organism;
 
 /// <summary>
-/// Definice druhu (sdílená, neměnná): klíč druhu, identita druhu (M01) a deklarace modulů, ze kterých se jedinec skládá.
-/// Sestavení se ověří už při načtení druhu (<see cref="Load"/>), ne až při vzniku jedince: chybějící povinná závislost,
-/// cyklus, duplicitní vlastník hodnoty nebo chybějící <c>identita</c> selžou hned s <see cref="ComposeException"/>.
+/// Definice druhu (sdílená, neměnná): klíč druhu, identita druhu (M01), atributy (M02), volitelná anatomie (M02)
+/// a deklarace modulů, ze kterých se jedinec skládá.
+/// Sestavení se ověří už při načtení druhu (<see cref="Load"/>), ne až při vzniku jedince.
 /// </summary>
 public sealed class OrganismDefinition
 {
@@ -13,37 +17,96 @@ public sealed class OrganismDefinition
     public string SpeciesId { get; }
     /// <summary>Identita druhu (M01).</summary>
     public SpeciesIdentity Identity { get; }
+    /// <summary>Atributy druhu (M02); povinné.</summary>
+    public SpeciesAttributes Attributes { get; }
+    /// <summary>Anatomie druhu (M02); null, pokud druh nemá tělo.</summary>
+    public SpeciesAnatomy? Anatomy { get; }
+    /// <summary>Potřeby druhu (M03); null, pokud druh nemá modul potreby.</summary>
+    public SpeciesNeeds? Needs { get; }
+    /// <summary>Výživa druhu (M03); null, pokud druh nemá modul vyziva.</summary>
+    public SpeciesNutrition? Nutrition { get; }
     /// <summary>Deklarace modulů druhu v pořadí výpočtu odvozeném ze závislostí.</summary>
     public IReadOnlyList<ModuleDescriptor> Modules { get; }
 
-    OrganismDefinition(string speciesId, SpeciesIdentity identity, IReadOnlyList<ModuleDescriptor> modules)
+    OrganismDefinition(string speciesId, SpeciesIdentity identity, SpeciesAttributes attributes, SpeciesAnatomy? anatomy, SpeciesNeeds? needs, SpeciesNutrition? nutrition, IReadOnlyList<ModuleDescriptor> modules)
     {
-        SpeciesId = speciesId; Identity = identity; Modules = modules;
+        SpeciesId = speciesId; Identity = identity; Attributes = attributes; Anatomy = anatomy; Needs = needs; Nutrition = nutrition; Modules = modules;
     }
 
     /// <summary>Načte a ověří definici druhu.</summary>
     /// <param name="speciesId">Klíč druhu (snake_case).</param>
     /// <param name="identity">Identita druhu (M01).</param>
-    /// <param name="modules">Deklarace modulů; musí obsahovat <see cref="ModuleIds.Identity"/>.</param>
-    /// <exception cref="ComposeException">Sada modulů je neplatná (včetně <see cref="ComposeError.MissingIdentity"/>) nebo je klíč druhu neplatný (<see cref="ComposeError.InvalidModule"/>).</exception>
-    public static OrganismDefinition Load(string speciesId, SpeciesIdentity identity, IEnumerable<ModuleDescriptor> modules)
+    /// <param name="attributes">Atributy druhu (M02); povinné.</param>
+    /// <param name="modules">Deklarace modulů; musí obsahovat <see cref="ModuleIds.Identity"/> a <see cref="ModuleIds.Attributes"/>.</param>
+    /// <param name="anatomy">Anatomie druhu (M02); null, pokud druh nemá tělo — pak nesmí být v <paramref name="modules"/> deklarace <see cref="ModuleIds.Anatomy"/>.</param>
+    /// <exception cref="ComposeException">Sada modulů je neplatná nebo je nesoulad anatomie a deklarací.</exception>
+    public static OrganismDefinition Load(string speciesId, SpeciesIdentity identity, SpeciesAttributes attributes, IEnumerable<ModuleDescriptor> modules, SpeciesAnatomy? anatomy = null, SpeciesNeeds? needs = null, SpeciesNutrition? nutrition = null)
     {
         ArgumentNullException.ThrowIfNull(identity);
+        ArgumentNullException.ThrowIfNull(attributes);
         ArgumentNullException.ThrowIfNull(modules);
         if (!ModuleGraph.IsValidId(speciesId))
             throw new ComposeException(ComposeError.InvalidModule, $"Neplatný klíč druhu „{speciesId}“ (povoleno: malá písmena a–z, číslice a „_“, začíná písmenem).", speciesId);
         var graph = ModuleGraph.Validate(modules.ToList());
-        return new OrganismDefinition(speciesId, identity, graph.Order);
+        var moduleIds = graph.Order.Select(m => m.Id).ToHashSet(StringComparer.Ordinal);
+        ValidateOptionalModule(speciesId, ModuleIds.Anatomy, anatomy is not null, moduleIds.Contains(ModuleIds.Anatomy));
+        ValidateOptionalModule(speciesId, ModuleIds.Needs, needs is not null, moduleIds.Contains(ModuleIds.Needs));
+        ValidateOptionalModule(speciesId, ModuleIds.Nutrition, nutrition is not null, moduleIds.Contains(ModuleIds.Nutrition));
+        if (needs is null && TryGetModule(graph.Order, ModuleIds.Needs, out var needsDecl)
+            && needsDecl.RequiredDependencies.Contains(ModuleIds.Attributes))
+            throw new ComposeException(ComposeError.InvalidModule,
+                $"Druh „{speciesId}“ deklaruje modul „{ModuleIds.Needs}“ bez definice {nameof(SpeciesNeeds)}.", ModuleIds.Needs);
+        if (nutrition is null && moduleIds.Contains(ModuleIds.Nutrition))
+            throw new ComposeException(ComposeError.InvalidModule,
+                $"Druh „{speciesId}“ deklaruje modul „{ModuleIds.Nutrition}“ bez definice {nameof(SpeciesNutrition)}.", ModuleIds.Nutrition);
+        if (nutrition is not null && needs is null)
+            throw new ComposeException(ComposeError.InvalidModule,
+                $"Druh „{speciesId}“ má {nameof(SpeciesNutrition)}, ale chybí {nameof(SpeciesNeeds)}.", ModuleIds.Nutrition);
+        var attributesDecl = graph.Order.FirstOrDefault(m => m.Id == ModuleIds.Attributes);
+        if (attributesDecl is not null)
+        {
+            var expected = AttributesModule.DescriptorFor(attributes.Set);
+            if (!DescriptorSame(expected, attributesDecl))
+                throw new ComposeException(ComposeError.InvalidModule,
+                    $"Deklarace modulu „{ModuleIds.Attributes}“ neodpovídá sadě atributů druhu „{speciesId}“.",
+                    ModuleIds.Attributes);
+        }
+        return new OrganismDefinition(speciesId, identity, attributes, anatomy, needs, nutrition, graph.Order);
     }
 
+    static void ValidateOptionalModule(string speciesId, string moduleId, bool hasSpecies, bool hasDecl, bool requireDeclWhenData = true)
+    {
+        if (requireDeclWhenData && hasSpecies && !hasDecl)
+            throw new ComposeException(ComposeError.InvalidModule,
+                $"Druh „{speciesId}“ má data pro modul „{moduleId}“, ale v deklaracích chybí.", moduleId);
+        if (moduleId is ModuleIds.Anatomy)
+        {
+            if (!hasSpecies && hasDecl)
+                throw new ComposeException(ComposeError.InvalidModule,
+                    $"Druh „{speciesId}“ nemá data pro modul „{moduleId}“, ale deklarace ho obsahuje.", moduleId);
+        }
+    }
+
+    static bool TryGetModule(IReadOnlyList<ModuleDescriptor> modules, string id, out ModuleDescriptor descriptor)
+    {
+        foreach (var m in modules)
+            if (m.Id == id) { descriptor = m; return true; }
+        descriptor = default!;
+        return false;
+    }
+
+    static bool DescriptorSame(ModuleDescriptor expected, ModuleDescriptor actual)
+        => expected.Cadence == actual.Cadence
+        && SameItems(expected.RequiredDependencies, actual.RequiredDependencies)
+        && SameItems(expected.OptionalDependencies, actual.OptionalDependencies)
+        && SameItems(expected.OwnedValues, actual.OwnedValues);
+
     /// <summary>
-    /// Sestaví entitu z instancí modulů. Moduly musí odpovídat deklaracím druhu (stejná Id, žádný navíc ani chybějící;
-    /// povinné a volitelné závislosti, vlastněné hodnoty a kadence se shodují obsahem, ne referencí)
-    /// a projdou stejným ověřením jako <see cref="OrganismFacade.Compose"/>.
-    /// <see cref="IIdentity.Species"/> musí být tentýž objekt jako <see cref="Identity"/> (<see cref="object.ReferenceEquals"/>).
+    /// Sestaví entitu z instancí modulů. Moduly musí odpovídat deklaracím druhu a sdílet objekty druhu
+    /// (<see cref="IIdentity.Species"/>, <see cref="IAttributes.Species"/>, případně <see cref="IAnatomy.Species"/>).
     /// </summary>
     /// <param name="modules">Instance modulů jedince.</param>
-    /// <exception cref="ComposeException">Moduly neodpovídají definici druhu, identita patří jinému druhu, nebo je sada neplatná.</exception>
+    /// <exception cref="ComposeException">Moduly neodpovídají definici druhu nebo je sada neplatná.</exception>
     public OrganismFacade Compose(IEnumerable<IOrganismModule> modules)
     {
         ArgumentNullException.ThrowIfNull(modules);
@@ -75,6 +138,45 @@ public sealed class OrganismDefinition
             throw new ComposeException(ComposeError.SpeciesMismatch,
                 $"Identita jedince nepatří k druhu „{SpeciesId}“ (IIdentity.Species musí být tentýž objekt jako definice).",
                 ModuleIds.Identity, new[] { SpeciesId });
+
+        if (!ReferenceEquals(facade.Get<IAttributes>().Species, Attributes))
+            throw new ComposeException(ComposeError.SpeciesMismatch,
+                $"Atributy jedince nepatří k druhu „{SpeciesId}“ (IAttributes.Species musí být tentýž objekt jako definice).",
+                ModuleIds.Attributes, new[] { SpeciesId });
+
+        if (Anatomy is not null)
+        {
+            if (facade.Find<IAnatomy>() is not { } anatomy || !ReferenceEquals(anatomy.Species, Anatomy))
+                throw new ComposeException(ComposeError.SpeciesMismatch,
+                    $"Anatomie jedince nepatří k druhu „{SpeciesId}“ (IAnatomy.Species musí být tentýž objekt jako definice).",
+                    ModuleIds.Anatomy, new[] { SpeciesId });
+        }
+        else if (facade.Find<IAnatomy>() is not null)
+            throw new ComposeException(ComposeError.InvalidModule,
+                $"Druh „{SpeciesId}“ nemá anatomii, ale jedinec modul „{ModuleIds.Anatomy}“ obsahuje.", ModuleIds.Anatomy);
+
+        if (Needs is not null)
+        {
+            if (facade.Find<IPotreby>() is not { } potreby || !ReferenceEquals(potreby.Species, Needs))
+                throw new ComposeException(ComposeError.SpeciesMismatch,
+                    $"Potřeby jedince nepatří k druhu „{SpeciesId}“ (IPotreby.Species musí být tentýž objekt jako definice).",
+                    ModuleIds.Needs, new[] { SpeciesId });
+        }
+        else if (facade.Find<IPotreby>() is not null)
+            throw new ComposeException(ComposeError.InvalidModule,
+                $"Druh „{SpeciesId}“ nemá potreby, ale jedinec modul „{ModuleIds.Needs}“ obsahuje.", ModuleIds.Needs);
+
+        if (Nutrition is not null)
+        {
+            if (facade.Find<IVyziva>() is not { } vyziva || !ReferenceEquals(vyziva.Species, Nutrition))
+                throw new ComposeException(ComposeError.SpeciesMismatch,
+                    $"Výživa jedince nepatří k druhu „{SpeciesId}“ (IVyziva.Species musí být tentýž objekt jako definice).",
+                    ModuleIds.Nutrition, new[] { SpeciesId });
+        }
+        else if (facade.Find<IVyziva>() is not null)
+            throw new ComposeException(ComposeError.InvalidModule,
+                $"Druh „{SpeciesId}“ nemá výživu, ale jedinec modul „{ModuleIds.Nutrition}“ obsahuje.", ModuleIds.Nutrition);
+
         return facade;
     }
 

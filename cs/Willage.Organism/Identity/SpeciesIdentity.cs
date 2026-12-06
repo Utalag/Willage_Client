@@ -6,9 +6,9 @@ namespace Willage.Organism.Identity;
 /// </summary>
 public sealed class SpeciesIdentity
 {
-    /// <summary>Nejnižší potravní hladina (rostlinožravci a nižší); škála 1–4 je návrh.</summary>
+    /// <summary>Nejnižší potravní hladina (rostlinožravci a nižší); škála 1–4 odsouhlasena 2026-12-06.</summary>
     public const int MinTrophicLevel = 1;
-    /// <summary>Nejvyšší potravní hladina; škála 1–4 je návrh.</summary>
+    /// <summary>Nejvyšší potravní hladina; škála 1–4 odsouhlasena 2026-12-06.</summary>
     public const int MaxTrophicLevel = 4;
 
     /// <summary>Zobrazované jméno druhu (neprázdné).</summary>

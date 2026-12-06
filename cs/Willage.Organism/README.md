@@ -2,41 +2,41 @@
 
 Obecný model organismu skládaný z modulů (net9.0, bez Godotu, bez NuGet). Rozhodnutí: [docs/Resources/Organismus/](../../docs/Resources/Organismus/Organismus.md).
 
-## Stav: kontrakt, fasáda a modul M01 `identita`
-
-Hotový je modul M01 `identita` (jen schválená pole, Jan 2026-12-06); ostatní moduly zatím neexistují.
+## Stav: M01–M03 (identita, anatomie, atributy, potřeby, výživa)
 
 | Typ | Role |
 | --- | --- |
-| `IOrganismModule` | kontrakt modulu: `Id`, `RequiredDependencies`, `OptionalDependencies`, `OwnedValues` (jeden vlastník hodnoty), `Cadence` |
-| `ModuleCadence` | vlastní frekvence nad pevným tikem 10 Hz: `None` (neplatné) / událost / každý tik / sekundy / `Slow` (10 herních minut = 100 tiků) / herní hodina–den; interval v ticích, volitelná fáze; `TicksPerGameMinute` = 10, `TicksPerGameHour` = 600, `SlowIntervalTicks` = 100 |
-| `ModuleDescriptor` | deklarace modulu bez stavu (Id, závislosti, hodnoty, kadence); ověřuje se z ní sada už při načtení druhu |
-| `ModuleSet` | ověřená sada modulů v pořadí výpočtu odvozeném ze závislostí; `Find<T>()` / `Get<T>()` podle veřejného rozhraní modulu, `Get(id)`, `OwnerOf(klíč)`, `CanWrite` / `EnsureCanWrite` |
-| `OrganismFacade.Compose(moduly)` | sestaví a ověří sadu; při chybě hned `ComposeException` (`ComposeError`) |
-| `OrganismDefinition` | definice druhu: `SpeciesId`, `SpeciesIdentity`, deklarace modulů. `Load` ověří sadu při načtení druhu (chybějící povinná závislost, cyklus, duplicity, chybějící `identita`); `Compose` složí jedince a hlídá shodu s druhem (Id, obsah deklarace, `IIdentity.Species` je tentýž objekt) |
-| `IIdentity` / `IdentityModule` | M01: `Species`, `Name`, `Sex`, `AgeDays`, `HasTag(tag)` |
-| `SpeciesIdentity` | M01 druh, šestice polí: `Name`, `OrganismTags`, `Danger` (`DangerLevel`), `LifespanDays`, `Rarity` (`SpeciesRarity`), `TrophicLevel` (1–4); neplatná hodnota hodí výjimku při vytvoření; `HasTag` |
-| `Sex` | **pracovní enum**: `Unknown`, `Male`, `Female`, `Hermaphrodite`, `Asexual` |
+| `IOrganismModule` | kontrakt modulu: `Id`, závislosti, `OwnedValues`, `Cadence` |
+| `OrganismDefinition` | druh + volitelné `SpeciesNeeds` / `SpeciesNutrition`; `Load` / `Compose` hlídají shodu |
+| M01 `identita` | povinný |
+| M02 `anatomie` | volitelný |
+| M02 `atributy` | povinný; volitelné `SpeciesAttributes.Endurance` (vytrvalost druhu 1–32, jinak odolnost jedince) |
+| M03 `potreby` | volitelný; kadence 1 s; hlad, žízeň, body únavy, sprint, Safety, operace |
+| M03 `vyziva` | volitelný; kadence událost; `Eat` / `Drink` mění stav přes `IPotreby` |
+| `OrganismFacade.GetEffectiveAttributeBonus` | postih z `IPotreby`, pokud je v sadě (`int? fatiguePenalty`) |
 
-`Compose` i `OrganismDefinition.Load` selžou při: neplatném / null modulu, neplatné kadenci (`None` nebo periodická s intervalem ≤ 0), neplatném Id závislosti, duplicitním `Id`, **chybějící `identita` (`MissingIdentity`; povinná pro každou entitu)**, hodnotě s dvěma vlastníky, chybějící povinné závislosti a cyklu závislostí. Navíc `Compose` odmítne stejné veřejné rozhraní u dvou modulů (`AmbiguousInterface`). Chybějící volitelná závislost je v pořádku. Hrany pro pořadí výpočtu tvoří povinné i *přítomné* volitelné závislosti (volitelný modul se spočítá dřív; cyklus přes volitelnou závislost je chyba, Jan 2026-12-06). Veřejné rozhraní modulu je rozhraní odvozené od `IOrganismModule` (kromě něj samotného).
+Moduly M03: Id `potreby`, `vyziva`. `potreby` vyžaduje `identita` + `atributy`; `IPotreby.Attributes` musí být tentýž objekt jako `IAttributes`. Sazby hladu/žízně: `100 / (referenční hodiny × násobek druhu)`; referenční hodiny zadává data druhu (`ReferenceNeedRates`), ne konstanty v kódu.
 
-Konvence: typy a členy anglicky (`OrganismFacade`, `ModuleSet`; Spolecne.md), `Id` modulů a hodnot z dokumentace česky malými písmeny s „_“ (`identita`, `potreby`), popisy a XML dokumentace česky, hlášení výjimek česky.
+Spánek: `FullSleepBaseHours` (8) ± polovina bonusu odolnosti; účinek odečte **vytrvalost** bodů. Odpočinek: `RestEffectFactor` (0,5).
 
-## Testy
+### Rozhodnutí v kódu (M03 implementace)
 
-`dotnet run -c Release --project cs/Willage.Organism.Tests` (vlastní běžec jako ve `Willage.Gen.Testy`). Referenční tvory (laň, zajíc, vlk, vesničan, skřet) jsou v `ReferenceCreatures.cs` jako **pracovní testovací data** z Willage-source, ne závazné herní hodnoty.
+- **Čítače Critical:** hodiny v pásmu > 90 se přičítají jen od okamžiku překročení 90 v daném kroku (`(90 − stará hodnota) / sazba` před zbytkem); determinismus jeden velký `Update` = mnoho malých.
+- **Stupeň `Collapsed`:** pouze součet běžných a stínových bodů únavy; omdlení/umírání (M12) zde není.
+- **Vlastněné klíče:** `activity_kind`, `is_night` a `shadow_fatigue_points` se drží v modulu jako rozhodnutí implementace (docs je neuvádějí jako OwnedValues); simulace je čte při `Update`.
+- **Sprint:** zásobník a vyčerpání běží v **reálných sekundách** (tik 10 Hz), ne v herních hodinách; po skončení sprintu uprostřed kroku simulace pokračuje hromadnou větví včetně stínové únavy.
+- **`GetDailyGrowthAtAverageActivity`:** 24 × (`Base*Rate` + `Activity*Rate`) pro průměrnou aktivitu A = 1.
 
-## Otevřené otázky (zvolena nejjednodušší varianta)
+## Otevřené / rozhodnutí v kódu
 
-1. Pracovní id polí M01 podle docs (`organismus-m01-docs`): `Name`, `OrganismTags`, `Danger`, `LifespanDays`, `Rarity`, `TrophicLevel`; jedinec `Name`, `Sex`, `AgeDays`. Typy: `Danger` = `DangerLevel` (None, VeryLow, Low, Medium, High; `None` neplatné), `Rarity` = `SpeciesRarity` (None, Common, Uncommon, Rare; škála čeká na potvrzení), `LifespanDays` = `double` > 0 (typická délka života, ne maximum), `TrophicLevel` = `int` 1–4 (návrh škály).
-2. `Sex` je pracovní enum podle docs (`Unknown`, `Male`, `Female`, `Hermaphrodite`, `Asexual`); hodnoty se doladí. Jan psal „bez pohlaví“ = `Asexual`.
-3. Katalog štítků (`OrganismTagCatalog`) zatím není: štítek je jen Id ve tvaru snake_case, bez duplicit. Ověření proti katalogu přijde s katalogem.
-4. Věk nad `LifespanDays` je platný (délka života je typická, ne maximální). Věk nad biologické maximum M01 nekontroluje, maximum neukládá.
-5. Stárnutí (výpočet `AgeDays` v čase) není součástí prvního kroku M01; kadence `identita` je zatím herní hodina–den a modul nic nepočítá. Instance je po vytvoření neměnná; zápis (např. `AdvanceAge`) přijde až se stárnutím a půjde jen přes vlastníka.
-6. Klíče vlastněných hodnot `identita`: `name`, `sex`, `age_days` (snake_case z polí docs); formát klíčů obecně zůstává otevřený (zatím libovolný řetězec).
-7. Pomalá úroveň kadence (`Slow`, 100 tiků = 10 herních minut) je pracovní číslo k ladění; nahradila dřívější úroveň „herní minuta“. Fáze (`Phase`) pro rozkládání výpočtů mezi tiky: schéma přidělování neexistuje.
-8. Cyklus přes *volitelnou* závislost je chyba (odsouhlaseno Janem 2026-12-06).
-9. Kontrakt řeší sestavení, ne ukládání: `IEntityStore` čeká na potvrzení; až bude, zápis hodnoty je dovolený jen když `OwnerOf(key) == module.Id` (vynucuje už `ModuleSet.EnsureCanWrite`). Genetika `identita` je prázdný slot.
-10. `OrganismDefinition` zatím nenačítá z JSONu; `Load` bere hotovou `SpeciesIdentity` a seznam `ModuleDescriptor`. Mapování JSON ↔ typy přijde se `IEntityStore` / načítáním druhů.
-11. Závislosti v dokumentaci jsou psané po oblastech (M1, M2…), ne po `Id` modulů; `Id` závislostí se doplní u každého modulu zvlášť.
-12. Z M01 odešly `Magicke`, inteligence druhu, úroveň a nejčastější výskyt (docs 2026-12-06); v kódu nejsou.
+1. `Endurance` v M02 `SpeciesAttributes` (1–32).
+2. Rozdělení `Base*Rate` / `Activity*Rate` hladu a žízně: activity = 0 do rozhodnutí Jana.
+3. `waterFraction` u `Eat` — rozhodnutí v kódu (docs nemají Id pole).
+4. Stínová únava: po směně (100 tiků) bez poklusu/běhu/sprintu/psychické práce zbude čtvrtina stínových bodů jako obyčejná únava (zbytek zmizí); další směna klidu už nečtvrtí, dokud nepřibydou nové stínové body. Odpočinek/spánek nejdřív ubírá stínové body.
+5. Sazba psychické práce v produkčních datech není (rozsah 1–3 v docs).
+6. Odložené do M06/M07: limit spánků za den; po 24 h bez spánku „nicnedělání“ = procházka.
+7. Safety / SocialContact automatické sazby v datech null — jen operace.
+
+`DailyWaterNeedMl` laně, zajíce a vlka (12 000 / 1 000 / 2 400 ml) je odsouhlaseno Janem 2026-12-06.
+
+Testy: `dotnet run -c Release --project cs/Willage.Organism.Tests`. Referenční tvory v `ReferenceCreatures.cs` (pracovní data).
