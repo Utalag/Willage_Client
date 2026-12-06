@@ -19,6 +19,14 @@ Moduly M03: Id `potreby`, `vyziva`. `potreby` vyžaduje `identita` + `atributy`;
 
 Spánek: `FullSleepBaseHours` (8) ± polovina bonusu odolnosti; účinek odečte **vytrvalost** bodů. Odpočinek: `RestEffectFactor` (0,5).
 
+### Rozhodnutí v kódu (M03 implementace)
+
+- **Čítače Critical:** hodiny v pásmu > 90 se přičítají jen od okamžiku překročení 90 v daném kroku (`(90 − stará hodnota) / sazba` před zbytkem); determinismus jeden velký `Update` = mnoho malých.
+- **Stupeň `Collapsed`:** pouze součet běžných a stínových bodů únavy; omdlení/umírání (M12) zde není.
+- **Vlastněné klíče:** `activity_kind`, `is_night` a `shadow_fatigue_points` se drží v modulu jako rozhodnutí implementace (docs je neuvádějí jako OwnedValues); simulace je čte při `Update`.
+- **Sprint:** zásobník a vyčerpání běží v **reálných sekundách** (tik 10 Hz), ne v herních hodinách; po skončení sprintu uprostřed kroku simulace pokračuje hromadnou větví včetně stínové únavy.
+- **`GetDailyGrowthAtAverageActivity`:** 24 × (`Base*Rate` + `Activity*Rate`) pro průměrnou aktivitu A = 1.
+
 ## Otevřené / rozhodnutí v kódu
 
 1. `Endurance` v M02 `SpeciesAttributes` (1–32).

@@ -150,15 +150,15 @@ public static class FatigueTests
     T.Is(Math.Abs(recovery.SprintStamina - recovery.SprintStaminaMax) < 0.1, "obnova 120s");
     var bonus5Attrs = new AttributesModule(ReferenceCreatures.HumanAttributes, ReferenceCreatures.Humanoid(11, 11, 21, 12, 10, 10));
     var tough = new PotrebyModule(ReferenceCreatures.HumanNeeds, bonus5Attrs, 0);
-    T.Is(Math.Abs(ComputeFullSleep(tough) - 5) < Eps, "spánek bonus +5 → 5h");
+    T.Is(Math.Abs(ComputeFullSleep(tough) - 5) < Eps, "plný spánek 5 h (odolnost 21, bonus +5)");
     tough.AddFatigue(0, 11);
     tough.Sleep(0, 5);
-    T.Is(tough.FatiguePoints < 1, "plný spánek −vytrvalost");
+    T.Is(Math.Abs(tough.FatiguePoints) < Eps, "11 bodů → 0 po 5 h spánku (odečte 21 vytrvalosti)");
     var villagerAttrs = ReferenceCreatures.VillagerAttributes();
     var half = new PotrebyModule(ReferenceCreatures.HumanNeeds, villagerAttrs, 0);
     half.AddFatigue(0, 11);
     half.Sleep(0, 4);
-    T.Is(Math.Abs(half.FatiguePoints - 5.5) < 0.2, "poloviční spánek (4h z 8h)");
+    T.Is(Math.Abs(half.FatiguePoints - 5.5) < Eps, "4 h spánku z 8 h → zbývá přesně 5,5 bodu");
     var restEq = new PotrebyModule(ReferenceCreatures.HumanNeeds, villagerAttrs, 0);
     restEq.AddFatigue(0, 20);
     restEq.Rest(0, 4);

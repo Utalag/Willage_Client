@@ -98,11 +98,11 @@ public sealed class SpeciesNeeds
     /// <summary>Má druh slot sociálního kontaktu?</summary>
     public bool HasSocialContactSlot => IsActive(NeedId.SocialContact);
 
-    /// <summary>Denní přírůstek potřeby při průměrné aktivitě (24 h × efektivní základní sazba).</summary>
+    /// <summary>Denní přírůstek potřeby při průměrné aktivitě A=1 (24 h × efektivní sazba včetně activity).</summary>
     public double GetDailyGrowthAtAverageActivity(NeedId id) => id switch
     {
-        NeedId.Hunger => 24 * BaseHungerRate,
-        NeedId.Thirst => 24 * BaseThirstRate,
+        NeedId.Hunger => 24 * (BaseHungerRate + ActivityHungerRate),
+        NeedId.Thirst => 24 * (BaseThirstRate + ActivityThirstRate),
         _ => throw new ArgumentOutOfRangeException(nameof(id), id, "Denní přírůstek jen pro hlad a žízeň."),
     };
 

@@ -8,6 +8,7 @@ public sealed class PotrebyModule : IPotreby
     public const string HungerKey = "hunger";
     public const string ThirstKey = "thirst";
     public const string FatiguePointsKey = "fatigue_points";
+    public const string ShadowFatiguePointsKey = "shadow_fatigue_points";
     public const string SprintStaminaKey = "sprint_stamina";
     public const string SafetyKey = "safety";
     public const string SocialContactKey = "social_contact";
@@ -54,7 +55,7 @@ public sealed class PotrebyModule : IPotreby
     {
         var list = new List<string>
         {
-            HungerKey, ThirstKey, FatiguePointsKey, SprintStaminaKey, SafetyKey,
+            HungerKey, ThirstKey, FatiguePointsKey, ShadowFatiguePointsKey, SprintStaminaKey, SafetyKey,
             ActivityLevelKey, LastUpdateTickKey, ActivityKindKey, IsNightKey, IsSprintingKey,
             HungerCriticalHoursKey, ThirstCriticalHoursKey,
         };
@@ -141,14 +142,7 @@ public sealed class PotrebyModule : IPotreby
     /// <inheritdoc />
     public FatigueStage FatigueStage => ComputeFatigueStage();
     /// <inheritdoc />
-    public double SprintStamina
-    {
-        get
-        {
-            RefreshSprintLazy(_lastUpdateTick);
-            return _sprintStamina;
-        }
-    }
+    public double SprintStamina => _sprintStamina;
     /// <inheritdoc />
     public double SprintStaminaMax
     {
@@ -161,12 +155,12 @@ public sealed class PotrebyModule : IPotreby
     }
 
     /// <inheritdoc />
-    public void Update(long tick) => AdvanceTo(tick, mutate: true);
+    public void Update(long tick) => AdvanceTo(tick);
 
     /// <inheritdoc />
     public void ReportActivity(long tick, ActivityKind kind, double activityLevel, bool isNight = false)
     {
-        AdvanceTo(tick, mutate: true);
+        AdvanceTo(tick);
         if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind), kind, "Neznámá činnost.");
         ValidateActivityLevel(activityLevel);
         _activityKind = kind;
@@ -178,7 +172,7 @@ public sealed class PotrebyModule : IPotreby
     /// <inheritdoc />
     public void SatisfyNeed(long tick, NeedId need, double points)
     {
-        AdvanceTo(tick, mutate: true);
+        AdvanceTo(tick);
         if (!Species.IsActive(need)) throw new InvalidOperationException($"Potřeba „{need}“ není u druhu aktivní.");
         if (need == NeedId.Fatigue) throw new InvalidOperationException("Únavu nelze snížit přes SatisfyNeed (použij Rest nebo Sleep).");
         if (points <= 0 || !double.IsFinite(points)) throw new ArgumentOutOfRangeException(nameof(points), points, "Počet bodů musí být kladné konečné číslo.");
@@ -199,7 +193,7 @@ public sealed class PotrebyModule : IPotreby
     /// <inheritdoc />
     public void AddFatigue(long tick, double points)
     {
-        AdvanceTo(tick, mutate: true);
+        AdvanceTo(tick);
         if (points <= 0 || !double.IsFinite(points)) throw new ArgumentOutOfRangeException(nameof(points), points, "Body únavy musí být kladné konečné číslo.");
         _fatiguePoints += points;
     }
@@ -207,7 +201,7 @@ public sealed class PotrebyModule : IPotreby
     /// <inheritdoc />
     public void RaiseSafety(long tick, double points)
     {
-        AdvanceTo(tick, mutate: true);
+        AdvanceTo(tick);
         if (!Species.IsActive(NeedId.Safety)) throw new InvalidOperationException("Potřeba safety není u druhu aktivní.");
         if (points <= 0 || !double.IsFinite(points)) throw new ArgumentOutOfRangeException(nameof(points), points, "Počet bodů musí být kladné konečné číslo.");
         _safety = Math.Min(100, _safety + points);
@@ -217,7 +211,7 @@ public sealed class PotrebyModule : IPotreby
     public void Rest(long tick, double hoursRested)
     {
         ValidateHours(hoursRested);
-        AdvanceTo(tick, mutate: true);
+        AdvanceTo(tick);
         ApplySleepLikeRecovery(hoursRested * Species.RestEffectFactor);
     }
 
@@ -225,16 +219,15 @@ public sealed class PotrebyModule : IPotreby
     public void Sleep(long tick, double hoursSlept)
     {
         ValidateHours(hoursSlept);
-        AdvanceTo(tick, mutate: true);
+        AdvanceTo(tick);
         ApplySleepLikeRecovery(hoursSlept);
     }
 
     /// <inheritdoc />
     public bool BeginSprint(long tick)
     {
-        AdvanceTo(tick, mutate: true);
+        AdvanceTo(tick);
         if (ComputeFatigueStage() != Needs.FatigueStage.Rested) return false;
-        RefreshSprintLazy(tick);
         if (_sprintStamina <= 0) return false;
         _isSprinting = true;
         return true;
@@ -243,7 +236,7 @@ public sealed class PotrebyModule : IPotreby
     /// <inheritdoc />
     public void EndSprint(long tick)
     {
-        AdvanceTo(tick, mutate: true);
+        AdvanceTo(tick);
         EndSprintInternal();
     }
 
@@ -292,8 +285,7 @@ public sealed class PotrebyModule : IPotreby
     {
         get
         {
-            RefreshSprintLazy(_lastUpdateTick);
-            return FatigueStage switch
+                return FatigueStage switch
             {
                 FatigueStage.Collapsed => AllowedMovement.None,
                 FatigueStage.FullyExhausted => AllowedMovement.Crawl,
@@ -319,9 +311,7 @@ public sealed class PotrebyModule : IPotreby
     double HungerSleepFactor()
     {
         var days = (int)(_hungerCriticalHours / 24);
-        if (days < 8) return 0.5;
-        if (days < 15) return 0;
-        return 0;
+        return days < 8 ? 0.5 : 0;
     }
 
     double ComputeFullSleepHours()
@@ -354,39 +344,34 @@ public sealed class PotrebyModule : IPotreby
         return FatigueStage.Collapsed;
     }
 
-    void AdvanceTo(long tick, bool mutate)
+    void AdvanceTo(long tick)
     {
         if (tick < _lastUpdateTick) throw new ArgumentOutOfRangeException(nameof(tick), tick, "Tik nesmí běžet zpět v čase.");
         if (tick == _lastUpdateTick) return;
-        ApplySimulation(_lastUpdateTick, tick, mutate);
+        ApplySimulation(_lastUpdateTick, tick);
         _lastUpdateTick = tick;
     }
 
-    void ApplySimulation(long fromTick, long toTick, bool mutate)
+    void ApplySimulation(long fromTick, long toTick)
     {
-        var totalTicks = toTick - fromTick;
-        if (totalTicks <= 0) return;
-        if (!mutate)
-        {
-            ApplySprintPhysics(fromTick, toTick, mutate: false);
-            return;
-        }
-
-        if (!_isSprinting)
-        {
-            ApplySprintPhysics(fromTick, toTick, mutate: true);
-            var gameHours = totalTicks / (double)ModuleCadence.TicksPerGameHour;
-            if (gameHours > 0) ApplyGameTimeNeeds(gameHours, mutate: true);
-            ProcessShadowIdleBulk(totalTicks);
-            return;
-        }
-
         var hoursPerTick = 1.0 / ModuleCadence.TicksPerGameHour;
-        for (var t = fromTick; t < toTick; t++)
+        for (var t = fromTick; t < toTick;)
         {
-            ApplySprintPhysics(t, t + 1, mutate: true);
-            ApplyGameTimeNeeds(hoursPerTick, mutate: true);
-            if (IsProducingShadowFatigue()) _shadowIdleTicks = 0;
+            if (_isSprinting)
+            {
+                ApplySprintPhysics(t, t + 1);
+                ApplyGameTimeNeeds(hoursPerTick);
+                if (IsProducingShadowFatigue()) _shadowIdleTicks = 0;
+                t++;
+                continue;
+            }
+
+            var remaining = toTick - t;
+            ApplySprintPhysics(t, toTick);
+            var gameHours = remaining / (double)ModuleCadence.TicksPerGameHour;
+            if (gameHours > 0) ApplyGameTimeNeeds(gameHours);
+            ProcessShadowIdleBulk(remaining);
+            break;
         }
     }
 
@@ -415,23 +400,24 @@ public sealed class PotrebyModule : IPotreby
         }
     }
 
-    void ApplyGameTimeNeeds(double gameHours, bool mutate)
+    void ApplyGameTimeNeeds(double gameHours)
     {
         var hungerRate = Species.BaseHungerRate + Species.ActivityHungerRate * _activityLevel;
         var thirstRate = Species.BaseThirstRate + Species.ActivityThirstRate * _activityLevel;
         var wasHungerCritical = IsHungerCritical();
         var wasThirstCritical = IsThirstCritical();
-        if (mutate)
-        {
-            _hunger = Clamp100(_hunger + hungerRate * gameHours);
-            _thirst = Clamp100(_thirst + thirstRate * gameHours);
-            if (Species.SafetyGrowthRate is { } sg) _safety = Clamp100(_safety + sg * gameHours);
-            if (Species.SafetyDecayRate is { } sd) _safety = Clamp100(_safety - sd * gameHours);
-            if (Species.HasSocialContactSlot && Species.SocialContactGrowthRate is { } sc)
-                _socialContact = Clamp100(_socialContact + sc * gameHours);
-            ApplyFatigueOverGameHours(gameHours);
-            TrackCriticalHours(gameHours, wasHungerCritical, wasThirstCritical);
-        }
+        var hungerBefore = _hunger;
+        var thirstBefore = _thirst;
+
+        _hunger = Clamp100(_hunger + hungerRate * gameHours);
+        _thirst = Clamp100(_thirst + thirstRate * gameHours);
+        if (Species.SafetyGrowthRate is { } sg) _safety = Clamp100(_safety + sg * gameHours);
+        if (Species.SafetyDecayRate is { } sd) _safety = Clamp100(_safety - sd * gameHours);
+        if (Species.HasSocialContactSlot && Species.SocialContactGrowthRate is { } sc)
+            _socialContact = Clamp100(_socialContact + sc * gameHours);
+        ApplyFatigueOverGameHours(gameHours);
+        TrackHungerCriticalHours(gameHours, wasHungerCritical, hungerBefore, hungerRate);
+        TrackThirstCriticalHours(gameHours, wasThirstCritical, thirstBefore, thirstRate);
     }
 
     void ApplyFatigueOverGameHours(double gameHours)
@@ -475,31 +461,49 @@ public sealed class PotrebyModule : IPotreby
         else _fatiguePoints += points;
     }
 
-    void TrackCriticalHours(double gameHours, bool wasHungerCritical, bool wasThirstCritical)
+    void TrackHungerCriticalHours(double gameHours, bool wasCritical, double valueBefore, double rate)
     {
-        if (IsHungerCritical())
+        if (!IsHungerCritical())
         {
-            _hungerCriticalHours += gameHours;
-            var days = (int)(_hungerCriticalHours / 24);
-            for (var d = _hungerCriticalDaysCompleted + 1; d <= days; d++)
-            {
-                if (d >= 15) _fatiguePoints += 2;
-                _hungerCriticalDaysCompleted = d;
-            }
+            if (wasCritical) ResetHungerCritical();
+            return;
         }
-        else if (wasHungerCritical) ResetHungerCritical();
 
-        if (IsThirstCritical())
+        var hoursInCritical = HoursSpentAboveCriticalThreshold(wasCritical, valueBefore, rate, gameHours);
+        if (hoursInCritical <= 0) return;
+        _hungerCriticalHours += hoursInCritical;
+        var days = (int)(_hungerCriticalHours / 24);
+        for (var d = _hungerCriticalDaysCompleted + 1; d <= days; d++)
         {
-            _thirstCriticalHours += gameHours;
-            var days = (int)(_thirstCriticalHours / 24);
-            for (var d = _thirstCriticalDaysCompleted + 1; d <= days; d++)
-            {
-                _fatiguePoints += 10;
-                _thirstCriticalDaysCompleted = d;
-            }
+            if (d >= 15) _fatiguePoints += 2;
+            _hungerCriticalDaysCompleted = d;
         }
-        else if (wasThirstCritical) ResetThirstCritical();
+    }
+
+    void TrackThirstCriticalHours(double gameHours, bool wasCritical, double valueBefore, double rate)
+    {
+        if (!IsThirstCritical())
+        {
+            if (wasCritical) ResetThirstCritical();
+            return;
+        }
+
+        var hoursInCritical = HoursSpentAboveCriticalThreshold(wasCritical, valueBefore, rate, gameHours);
+        if (hoursInCritical <= 0) return;
+        _thirstCriticalHours += hoursInCritical;
+        var days = (int)(_thirstCriticalHours / 24);
+        for (var d = _thirstCriticalDaysCompleted + 1; d <= days; d++)
+        {
+            _fatiguePoints += 10;
+            _thirstCriticalDaysCompleted = d;
+        }
+    }
+
+    static double HoursSpentAboveCriticalThreshold(bool wasCritical, double valueBefore, double rate, double gameHours)
+    {
+        if (wasCritical) return gameHours;
+        if (rate <= 0 || valueBefore > 90) return gameHours;
+        return gameHours - (90 - valueBefore) / rate;
     }
 
     void ResetCriticalCountersIfNeeded()
@@ -523,7 +527,7 @@ public sealed class PotrebyModule : IPotreby
     bool IsHungerCritical() => _hunger > 90;
     bool IsThirstCritical() => _thirst > 90;
 
-    void ApplySprintPhysics(long fromTick, long toTick, bool mutate)
+    void ApplySprintPhysics(long fromTick, long toTick)
     {
         var totalTicks = toTick - fromTick;
         if (totalTicks <= 0) return;
@@ -537,7 +541,7 @@ public sealed class PotrebyModule : IPotreby
                 var depletedAfter = _sprintStamina;
                 _sprintStamina = 0;
                 _isSprinting = false;
-                if (mutate) AddFatigueInternal(1, shadow: true);
+                AddFatigueInternal(1, shadow: true);
                 seconds -= depletedAfter;
                 if (seconds > 0 && _activityKind == ActivityKind.Rest)
                     _sprintStamina = Math.Min(max, _sprintStamina + recoveryPerSecond * seconds);
@@ -546,12 +550,6 @@ public sealed class PotrebyModule : IPotreby
         }
         else if (_activityKind == ActivityKind.Rest)
             _sprintStamina = Math.Min(max, _sprintStamina + recoveryPerSecond * seconds);
-    }
-
-    void RefreshSprintLazy(long tick)
-    {
-        if (tick <= _lastUpdateTick) return;
-        ApplySprintPhysics(_lastUpdateTick, tick, mutate: false);
     }
 
     void EndSprintInternal() => _isSprinting = false;
