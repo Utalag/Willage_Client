@@ -28,7 +28,7 @@ public sealed class FatigueRates
     }
 
     /// <summary>Výchozí sazby z [D3, s. 77] pro všechny druhy (t16u).</summary>
-    public static FatigueRates DefaultD3() => new(0, 1, 2, 60);
+    public static FatigueRates DefaultD3() => new(0, 1, 2, 60, trot: 18);
 
     /// <summary>Sazba pro danou činnost.</summary>
     public double RateFor(ActivityKind kind) => kind switch

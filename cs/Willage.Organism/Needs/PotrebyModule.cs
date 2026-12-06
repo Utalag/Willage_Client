@@ -24,6 +24,8 @@ public sealed class PotrebyModule : IPotreby
 
     readonly string[] _owned;
     double _shadowFatiguePoints;
+    int _shadowIdleTicks;
+    bool _shadowGapDecayApplied;
 
     ActivityKind _activityKind = ActivityKind.Rest;
     bool _isNight;
@@ -364,9 +366,53 @@ public sealed class PotrebyModule : IPotreby
     {
         var totalTicks = toTick - fromTick;
         if (totalTicks <= 0) return;
-        var gameHours = totalTicks / (double)ModuleCadence.TicksPerGameHour;
-        ApplySprintPhysics(fromTick, toTick, mutate);
-        if (gameHours > 0) ApplyGameTimeNeeds(gameHours, mutate);
+        if (!mutate)
+        {
+            ApplySprintPhysics(fromTick, toTick, mutate: false);
+            return;
+        }
+
+        if (!_isSprinting)
+        {
+            ApplySprintPhysics(fromTick, toTick, mutate: true);
+            var gameHours = totalTicks / (double)ModuleCadence.TicksPerGameHour;
+            if (gameHours > 0) ApplyGameTimeNeeds(gameHours, mutate: true);
+            ProcessShadowIdleBulk(totalTicks);
+            return;
+        }
+
+        var hoursPerTick = 1.0 / ModuleCadence.TicksPerGameHour;
+        for (var t = fromTick; t < toTick; t++)
+        {
+            ApplySprintPhysics(t, t + 1, mutate: true);
+            ApplyGameTimeNeeds(hoursPerTick, mutate: true);
+            if (IsProducingShadowFatigue()) _shadowIdleTicks = 0;
+        }
+    }
+
+    void ProcessShadowIdleBulk(long totalTicks)
+    {
+        if (IsProducingShadowFatigue())
+        {
+            _shadowIdleTicks = 0;
+            return;
+        }
+
+        if (_shadowFatiguePoints <= 0 || _shadowGapDecayApplied) return;
+        var remaining = totalTicks;
+        while (remaining > 0 && !_shadowGapDecayApplied && _shadowFatiguePoints > 0)
+        {
+            var need = ModuleCadence.SlowIntervalTicks - _shadowIdleTicks;
+            if (remaining < need)
+            {
+                _shadowIdleTicks += (int)remaining;
+                return;
+            }
+
+            remaining -= need;
+            _shadowIdleTicks = 0;
+            ApplyShadowDecayOnce();
+        }
     }
 
     void ApplyGameTimeNeeds(double gameHours, bool mutate)
@@ -397,11 +443,35 @@ public sealed class PotrebyModule : IPotreby
         if (rate > 0) AddFatigueInternal(rate * gameHours, shadow: IsShadowActivity(_activityKind));
     }
 
-    static bool IsShadowActivity(ActivityKind kind) => false;
+    static bool IsShadowActivity(ActivityKind kind) =>
+        kind is ActivityKind.Run or ActivityKind.Trot or ActivityKind.MentalWork;
+
+    bool IsProducingShadowFatigue() => IsShadowActivity(_activityKind) || _isSprinting;
+
+    void ApplyShadowDecayOnce()
+    {
+        if (_shadowFatiguePoints <= 0)
+        {
+            _shadowGapDecayApplied = true;
+            _shadowIdleTicks = 0;
+            return;
+        }
+
+        var keep = _shadowFatiguePoints / 4;
+        _fatiguePoints += keep;
+        _shadowFatiguePoints = 0;
+        _shadowGapDecayApplied = true;
+        _shadowIdleTicks = 0;
+    }
 
     void AddFatigueInternal(double points, bool shadow)
     {
-        if (shadow) _shadowFatiguePoints += points;
+        if (shadow)
+        {
+            _shadowFatiguePoints += points;
+            _shadowGapDecayApplied = false;
+            _shadowIdleTicks = 0;
+        }
         else _fatiguePoints += points;
     }
 
@@ -467,7 +537,7 @@ public sealed class PotrebyModule : IPotreby
                 var depletedAfter = _sprintStamina;
                 _sprintStamina = 0;
                 _isSprinting = false;
-                    if (mutate) _fatiguePoints += 1;
+                if (mutate) AddFatigueInternal(1, shadow: true);
                 seconds -= depletedAfter;
                 if (seconds > 0 && _activityKind == ActivityKind.Rest)
                     _sprintStamina = Math.Min(max, _sprintStamina + recoveryPerSecond * seconds);

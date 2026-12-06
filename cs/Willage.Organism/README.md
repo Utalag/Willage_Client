@@ -24,7 +24,7 @@ Spánek: `FullSleepBaseHours` (8) ± polovina bonusu odolnosti; účinek odečte
 1. `Endurance` v M02 `SpeciesAttributes` (1–32).
 2. Rozdělení `Base*Rate` / `Activity*Rate` hladu a žízně: activity = 0 do rozhodnutí Jana.
 3. `waterFraction` u `Eat` — rozhodnutí v kódu (docs nemají Id pole).
-4. Stínová únava (krok 2): po 10 herních minutách klidu zbude čtvrtina stínových bodů, zbytek se stane obyčejnými body; odpočinek nejdřív ubírá stínové.
+4. Stínová únava: po směně (100 tiků) bez poklusu/běhu/sprintu/psychické práce zbude čtvrtina stínových bodů jako obyčejná únava (zbytek zmizí); další směna klidu už nečtvrtí, dokud nepřibydou nové stínové body. Odpočinek/spánek nejdřív ubírá stínové body.
 5. Sazba psychické práce v produkčních datech není (rozsah 1–3 v docs).
 6. `DailyWaterNeedMl` laně/zajíce v testech provizorium (8000 / 400 ml) do Willage-source.
 7. Odložené do M06/M07: limit spánků za den; po 24 h bez spánku „nicnedělání“ = procházka.
