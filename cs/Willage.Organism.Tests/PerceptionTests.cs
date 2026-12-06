@@ -146,7 +146,9 @@ public static class PerceptionTests
         T.Is(Math.Abs(from50.Suspicion - 70) < 0.01, "AddSuspicion 1 s bez dvojitého poklesu");
         var sameTick = ReferenceCreatures.HindPerception();
         sameTick.AddSuspicion(0, "slime-1", SenseKind.Vision, 1, neutral);
-        T.Is(sameTick.Suspicion > 0, "AddSuspicion ve stejném tiku zvedne podezření");
+        // Stejný tik jako LastUpdateTick: AddSuspicion aplikuje právě 1 tik (1/TickHz s).
+        // Laň, s=1, nezařazený, pasivní: dS/dt = 100×1×25/100×1 − 5 = 20 b/s; × 0,1 s = +2.
+        T.Is(Math.Abs(sameTick.Suspicion - 2) < Eps, "AddSuspicion ve stejném tiku: přesně +2");
 
         T.Is(!ThrowsInv(() => hind.AddToWhitelist(0, "slime-1")), "id slime-1 povoleno");
 
