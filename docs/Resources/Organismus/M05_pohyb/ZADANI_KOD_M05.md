@@ -81,7 +81,7 @@ Rychlosti:
 - plížení = `SneakSpeedMS`;
 - chůze = `WalkSpeedMS`;
 - poklus = `WalkSpeedMS × TrotSpeedMult`;
-- plazení = `WalkSpeedMS × CrawlSpeedMult`;
+- plazení = `SneakSpeedMS × CrawlSpeedMult` (rozhodnutí Jana 2026-12-06: plazení je nejpomalejší, pod plížením);
 - běh = `RunSpeedMS`;
 - sprint = `RunSpeedMS × SprintSpeedMult`.
 
@@ -105,7 +105,7 @@ Omezení z M03 (`AllowedMovement` / `FastestAllowedMovement` a tabulka t1306u):
 
 ## `pohyb.definice` — `SpeciesMovement` a tabulka rychlostí
 
-Herní hodnoty (rozhodnuto 2026-12-06, 06:21 Europe/Prague). Jednotka m/s v reálné sekundě. Sprint v závorce je `RunSpeedMS × SprintSpeedMult` (kontrola zaokrouhlení: laň 9,3; zajíc 12,0; vlk 10,4; člověk 4,6; skřet 4,3 m/s — srovnej s násobičem, drobné zaokrouhlení uveď v testu s tolerancí, např. 0,05 m/s). Poklus / plazení v závorce je násobič × chůze.
+Herní hodnoty (rozhodnuto 2026-12-06, 06:21 Europe/Prague). Jednotka m/s v reálné sekundě. Sprint v závorce je `RunSpeedMS × SprintSpeedMult` (kontrola zaokrouhlení: laň 9,3; zajíc 12,0; vlk 10,4; člověk 4,6; skřet 4,3 m/s — srovnej s násobičem, drobné zaokrouhlení uveď v testu s tolerancí, např. 0,05 m/s). Poklus v závorce je násobič × chůze, plazení v závorce je násobič × plížení.
 
 | Pole | laň `jelen_evropsky` | zajíc `zajic_polni` | vlk `vlk_obecny` | člověk `clovek` | skřet `skret` |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -114,12 +114,12 @@ Herní hodnoty (rozhodnuto 2026-12-06, 06:21 Europe/Prague). Jednotka m/s v reá
 | `RunSpeedMS` | 6,0 | 8,4 | 6,5 | 2,7 | 2,5 |
 | `SprintSpeedMult` (výsledný sprint) | × 1,55 (9,3) | × 1,43 (12,0) | × 1,6 (10,4) | × 1,7 (4,6) | × 1,7 (4,3) |
 | `TrotSpeedMult` (výsledný poklus) | × 2,2 (3,1) | × 2,25 (1,8) | × 1,7 (2,4) | × 1,45 (2,0) | × 1,4 (1,8) |
-| `CrawlSpeedMult` (výsledné plazení) | × 0,5 (0,7) | × 0,5 (0,4) | × 0,5 (0,7) | × 0,5 (0,7) | × 0,5 (0,65) |
+| `CrawlSpeedMult` (výsledné plazení, × plížení) | × 0,5 (0,3) | × 0,5 (0,25) | × 0,5 (0,3) | × 0,5 (0,3) | × 0,5 (0,3) |
 | `MovementGroup` (štítek bez váhy) | `zver` | `zver` | `zver` | `humanoid` | `humanoid` |
 
 Rychlosti jsou **ruční data druhu**, ne vzorec z atributů ani z anatomie. Anatomie je povinná závislost (tělo musí existovat), ale rychlost z výšky / hmotnosti nepočítej.
 
-Validace: rychlosti > 0; násobiče sprintu a poklusu > 1 (poklus je mezi chůzí a během — ověř `Walk × Trot < Run`, s malou tolerancí); `CrawlSpeedMult` v (0, 1); `AvailableModes` neprázdné a bez duplicit.
+Validace: rychlosti > 0; násobiče sprintu a poklusu > 1 (poklus je mezi chůzí a během — ověř `Walk × Trot < Run`, s malou tolerancí); `CrawlSpeedMult` v (0, 1), takže pro každý druh platí plazení < plížení (test pro všech pět tvorů); `SpeedOrder` má `Crawl` jako nejpomalejší; `AvailableModes` neprázdné a bez duplicit.
 
 Dráha sprintu uvedená v docs (zásobník M03 × rychlost sprintu: laň 279 m / 30 s, zajíc 216 m / 18 s, vlk 416 m / 40 s, člověk 101 m / 22 s, skřet 69 m / 16 s) je vhodný integrační test s existujícím `SprintStaminaMax`, ne nové pole M05.
 
