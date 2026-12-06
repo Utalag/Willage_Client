@@ -6,7 +6,7 @@
 
 Uložené stavy potřeb a jejich růst (`potreby`), co a jak entita přijímá (`vyziva`). Potřeby mají dvě skupiny, **fyzické** a **mentální** (doplněno 2026-12-05, Jan), se stejnou mechanikou (uložená hodnota 0–100, sazba růstu / poklesu, vstup do vzorce priority), takže rozhodování (M06) je nerozlišuje. **Únava** se od těchto potřeb liší: ukládají se body únavy a stupeň i postihy se dopočítávají (viz sekce Únava), není to škála 0–100.
 
-První verze (**návrh, čeká na potvrzení**, otevřená otázka 1): hlad, žízeň, body únavy se sprintovým zásobníkem a potřeba `Bezpeci`; jídlo a pití snižují hlad a žízeň okamžitě, bez zásobníku trávení (odsouhlaseno t1287u).
+První verze (Odsouhlaseno 2026-12-06 (Jan, t16u, 1:1 s Willage-managerem; dávka M03 varianta a), bod 1): hlad, žízeň, body únavy se sprintovým zásobníkem, potřeba `Bezpeci` a slot `SocialContact`; bez samostatné hodnoty `Sleep`, bez `Energy` / `Nutrition` / `MaxEnergy` / `Hydration`, bez tepla a hygieny; jídlo a pití snižují hlad a žízeň okamžitě, bez zásobníku trávení (odsouhlaseno t1287u).
 
 ## Povinnost modulů
 
@@ -21,15 +21,15 @@ Pravidlo kontroly povinných závislostí při načtení druhu je odsouhlasené 
 
 | Pole | Význam | Pracovní id v kódu |
 | --- | --- | --- |
-| profil potřeb | které potřeby druh má aktivní a s jakou důležitostí a citlivostí (katalog, ne enum; otevřená otázka 13) | `NeedProfile` (záznam `NeedId`, `Importance`, `Sensitivity`, `IsActive`) |
+| profil potřeb | které potřeby druh má aktivní a s jakou důležitostí a citlivostí (katalog, ne enum; váhy potřeb drží `NeedProfile` v M03, ne M07; odsouhlaseno 2026-12-06, t16u, bod 13) | `NeedProfile` (záznam `NeedId`, `Importance`, `Sensitivity`, `IsActive`) |
 | sazba hladu | základ a přírůstek při aktivitě `A = 1`, body stupnice 0–100 za herní hodinu | `BaseHungerRate`, `ActivityHungerRate` |
 | sazba žízně | totéž pro žízeň | `BaseThirstRate`, `ActivityThirstRate` |
 | sazby únavy | body únavy za herní hodinu podle způsobu činnosti (klid, běžná činnost, těžká práce, běh, bdění v noci) a rychlost vracení při odpočinku a spánku | `FatigueRates` (množina podle úrovně činnosti), `RestRecoveryRate`, `SleepRecoveryRate` |
 | sprintový zásobník | velikost krátkého zásobníku výdrže a rychlost jeho obnovy | `SprintStaminaMax`, `SprintRecoveryRate` |
-| prahy štítků | hranice pásem `HungerLevel` a `ThirstLevel` (otevřená otázka 12) | `HungerLevelThresholds`, `ThirstLevelThresholds` |
-| sazby potřeb `Bezpeci` a `SocialContact` | růst z podnětu a pokles v klidu (otevřené otázky 9 a 10) | `SafetyGrowthRate`, `SafetyDecayRate`, `SocialContactGrowthRate` |
+| prahy štítků | hranice šesti pásem `HungerLevel` a `ThirstLevel`, jen štítky bez důsledků (odsouhlaseno 2026-12-06, t16u, bod 12) | `HungerLevelThresholds`, `ThirstLevelThresholds` |
+| sazby potřeb `Bezpeci` a `SocialContact` | růst z podnětu a pokles v klidu (odsouhlaseno 2026-12-06, t16u, body 9 a 10) | `SafetyGrowthRate`, `SafetyDecayRate`, `SocialContactGrowthRate` |
 
-Sazby druhu jsou **základ × modifikátor** (odsouhlaseno t1287u: sazby potřeb = základ druhu × modifikátory, aktivita, později hmotnost). Efektivní profil = `base × modifier` (případně absolutní přepis), uložený nebo dopočítaný při načtení druhu. Šablony základu (podle `DietType` / velikosti) a jejich čísla zatím chybí (otevřená otázka 3). Kapacita zásobníku trávení a denní potřeby energie a vody patří do `vyziva.definice`.
+Sazby druhu jsou **základ × modifikátor** (odsouhlaseno t1287u: sazby potřeb = základ druhu × modifikátory, aktivita, později hmotnost). Efektivní profil = `base × modifier` (případně absolutní přepis), uložený nebo dopočítaný při načtení druhu. Šablony základu (podle `DietType` / velikosti) a čísla hladu a žízně zatím chybí: odsouhlaseno 2026-12-06, t16u, bod 3, je určí Jan s reálnou referencí vedle (návrh sazeb připravují Willage-ideas a Willage-source). Sazby únavy jsou z [D3, s. 77] v herním čase. Kapacita zásobníku trávení a denní potřeby energie a vody patří do `vyziva.definice`.
 
 ## Genetika (individuální korekce) — `potreby.genetika`
 
@@ -46,19 +46,19 @@ Odsouhlaseno 2026-12-05 (Jan, t1319u): `potreby` vlastní **hlad, žízeň, body
 | hlad | 0–100, vyšší = naléhavější (stav ověřené simulace) | `Hunger` | uložená |
 | žízeň | 0–100, vyšší = naléhavější | `Thirst` | uložená |
 | body únavy | součet nasbíraných bodů únavy (ne škála 0–100; odsouhlaseno t1288u, t1292u, t1306u) | `FatiguePoints` | uložená |
-| sprintový zásobník | krátký zásobník výdrže při sprintu (odsouhlaseno t1292u) | `SprintStamina` | uložená nebo dopočtená podle času (otevřená otázka 7) |
+| sprintový zásobník | krátký zásobník výdrže při sprintu (odsouhlaseno t1292u) | `SprintStamina` | uložená, přepočet líně podle času při dotazu (odsouhlaseno 2026-12-06, t16u, bod 7) |
 | bezpečí | 0–100, vyšší = naléhavější; roste ze strachu (t1319u) | `Safety` | uložená |
-| sociální kontakt | 0–100; jen druhy, které ho mají (stádové a vlk, t1287u); vlastník polí je otevřená otázka 10 | `SocialContact` | uložená |
-| úroveň činnosti | `A` 0–1, poslední hodnota nahlášená operací od pohybu / činností (otevřená otázka 6) | `ActivityLevel` | uložená |
-| čas posledního přepočtu | herní tik posledního přepočtu jedince (otevřená otázka 8) | `LastUpdateTick` | uložená |
+| sociální kontakt | 0–100; jen druhy, které ho mají (stádové a vlk, t1287u); vlastní ho `potreby` (odsouhlaseno 2026-12-06, t16u, bod 10) | `SocialContact` | uložená |
+| úroveň činnosti | `A` 0–1, uložená hodnota nastavená operací `ReportActivity` od volajícího (M06 / vstup hráče), platí do další změny (odsouhlaseno 2026-12-06, t16u, bod 6) | `ActivityLevel` | uložená |
+| čas posledního přepočtu | herní tik posledního přepočtu jedince (odsouhlaseno 2026-12-06, t16u, bod 8) | `LastUpdateTick` | uložená |
 | stupeň únavy | z `FatiguePoints` a vytrvalosti, 5 stupňů | `FatigueStage` | **dopočtený**, neukládá se |
 | postihy z únavy | tabulka níže, podle stupně | `GetFatiguePenalty` | **dopočtené**, neukládají se (t1319u) |
 | štítky hladu a žízně | pásma z čísla | `HungerLevel`, `ThirstLevel` | **dopočtené** |
-| naléhavost potřeby | normovaná 0–1 pro `rozhodovani` (včetně únavy; otevřená otázka 4) | `GetUrgency` | **dopočtená** |
+| naléhavost potřeby | normovaná 0–1 pro `rozhodovani`; u únavy spojitě `min(1, FatiguePoints / (4 × vytrvalost))` (odsouhlaseno 2026-12-06, t16u, bod 4) | `GetUrgency` | **dopočtená** |
 
 **Stres vlastní M10** (t1319u); tento modul ho nečte jako svou hodnotu a neukládá. Strach z vlka je emoce v psychice; potřeba `Bezpeci` z ní roste.
 
-Z původního podrobného modelu v první verzi **nejsou**: `Appetite`, `Satiety`, `LastMealTime`, `Hydration`, `Energy`, `Nutrition`, `MaxEnergy`, `Sleep` jako samostatná hodnota, `DigestionState`, termoregulace, hygiena, vylučování, dýchání (otevřená otázka 1). Zůstávají v podrobném modelu dole jako historické.
+Z původního podrobného modelu v první verzi **nejsou**: `Appetite`, `Satiety`, `LastMealTime`, `Hydration`, `Energy`, `Nutrition`, `MaxEnergy`, `Sleep` jako samostatná hodnota, `DigestionState`, termoregulace, hygiena, vylučování, dýchání (odsouhlaseno 2026-12-06, t16u, bod 1). Zůstávají v podrobném modelu dole jako historické.
 
 ## Únava
 
@@ -108,7 +108,7 @@ Poklus, běh a sprint (a psychická práce) zanechávají **stínovou únavu**: 
 
 **Soulad se stupni t1306u [D3, s. 78].** Hranice stupňů a důsledek posledního stupně v t1306u mají teď zdroj: nad 1× vytrvalost unavená (nesmí sprintovat), nad 2× vyčerpaná (nesmí běžet ani sprintovat, poklus smí), nad 3× úplně vyčerpaná (jen plazení), nad 4× vysílená (omdlévá a bez pomoci umírá během 1k6 hodin). Postihy unavené a vyčerpané (síla a obratnost −1 / −2, inteligence −2 u vyčerpané, zákaz kouzel) se s t1306u shodují. **Odchylky, t1306u zůstává rozhodnutím:** u úplně vyčerpané má [D3] inteligenci −4, t1306u −2; plazení je v [D3] „procházka s postihem −1“ (nejpomalejší stupeň chůze), v t1306u „chůze s postihem −1“.
 
-**Sprintový zásobník a sazba sprintu (návrh, čeká na potvrzení).** Odsouhlasený model (t1292u) má samostatný krátký zásobník; při vyčerpání ubere bod únavy. [D3, s. 77] místo zásobníku účtuje 1 bod únavy za každé kolo sprintu a po směně bez sprintu nechá jen čtvrtinu (stínová únava). Návrh: zásobník zůstává (odsouhlaseno). Sazba z [D3] je vzor, jak dimenzovat zásobník nebo jak rychle při dlouhém sprintu nabíjet body únavy; stínová únava je návrh, co se stane po krátkém výpadu. Sazby chůze, práce a spánku se počítají v **herním čase** (jako ostatní potřeby); krátký zásobník obsluhuje honičku v reálném čase (t1273u). Viz otevřená otázka 7.
+**Sprintový zásobník a sazba sprintu (návrh, čeká na potvrzení).** Odsouhlasený model (t1292u) má samostatný krátký zásobník; při vyčerpání ubere bod únavy. [D3, s. 77] místo zásobníku účtuje 1 bod únavy za každé kolo sprintu a po směně bez sprintu nechá jen čtvrtinu (stínová únava). Návrh: zásobník zůstává (odsouhlaseno). Sazba z [D3] je vzor, jak dimenzovat zásobník nebo jak rychle při dlouhém sprintu nabíjet body únavy; stínová únava je návrh, co se stane po krátkém výpadu. Sazby chůze, práce a spánku se počítají v **herním čase** (jako ostatní potřeby); krátký zásobník obsluhuje honičku v reálném čase (t1273u). Odsouhlaseno 2026-12-06 (t16u, bod 7): zásobník + stínová únava podle [D3]; viz níže.
 
 **Spánek a odpočinek [D3, s. 78]** (návrh; nahrazuje kratší údaj z [D1, s. 124] a [D2, s. 85]):
 
@@ -119,47 +119,49 @@ Poklus, běh a sprint (a psychická práce) zanechávají **stínovou únavu**: 
 - spát smí postava jednou denně, je-li aspoň unavená, dvakrát;
 - po 24 hodinách bez spánku se nicnedělání počítá jako procházka.
 
-Hlad a žízeň přidávají únavu a brání odpočinku beze změny: den bez pití +10 bodů a spánek únavu neubírá; v prvním týdnu bez jídla spánek ubere jen polovinu únavy, ve druhém nic, dál +2 body denně [D1, s. 126]; viz otevřená otázka 14.
+Hlad a žízeň přidávají únavu a brání odpočinku beze změny: den bez pití +10 bodů a spánek únavu neubírá; v prvním týdnu bez jídla spánek ubere jen polovinu únavy, ve druhém nic, dál +2 body denně [D1, s. 126]; převzato (odsouhlaseno 2026-12-06, t16u, bod 14).
 
-**Co zůstává otevřené (návrh, čeká na potvrzení):**
+**Rozhodnuto k únavě (Odsouhlaseno 2026-12-06 (Jan, t16u, 1:1 s Willage-managerem; dávka M03 varianta a)):**
 
-- Jak se z bodů a vytrvalosti určí stupeň na hranicích je teď podložené [D3, s. 78] a sedí s t1306u; zbývá naléhavost pro rozhodování (otevřená otázka 4). Sazby činností mají návrh v tabulce [D3, s. 77] (otevřená otázka 3); jednotka (herní, nebo reálný čas) a převod na `FatigueRates` čekají na potvrzení.
-- Normovaná naléhavost únavy pro rozhodování (otevřená otázka 4).
-- Kdo provede omdlení a smrt ve stupni `Collapsed` (otevřená otázka 5).
-- Velikost sprintového zásobníku a vztah k sazbě 1 bod za kolo a ke stínové únavě [D3, s. 77] (otevřená otázka 7).
-- Vytrvalost zvířat vychází z Odolnosti zvířat, jejíž rozsah v M02 není rozhodnutý (M02, otevřená otázka 2): bez něj nejdou dopočítat body stupně u laně, zajíce a vlka.
-- Pravidlo „inteligence nikdy pod 2“ a jeho výjimka (t1306u, t1307u) patří do výsledné hodnoty atributu; kam přesně, je M02, otevřená otázka 5. Tento modul dodá jen postihy z tabulky.
+- **Bod 3:** sazby únavy z [D3, s. 77] jsou výchozí `FatigueRates` v **herním čase** (1 hodina chůze = 1 herní hodina).
+- **Bod 4:** stupeň = `FatiguePoints / vytrvalost`, hodnota přesně na hranici patří do nižšího stupně [D3, s. 78]; rozhraní nabízí i spojitou naléhavost `min(1, FatiguePoints / (4 × vytrvalost))`. U úplně vyčerpané zůstává inteligence −2 (t1306u), ne −4 z [D3].
+- **Bod 5:** `potreby` ve stupni `Collapsed` jen hlásí stupeň a vyšle událost; omdlení a umírání řeší M12 (`zdravi` / `uroven_vitalita`). V první verzi se jen blokují činnosti, bez smrti. Hod 1k6 je deterministický ze seedu.
+- **Bod 6:** `ActivityLevel` je uložená hodnota nastavená operací `ReportActivity` od volajícího (M06 / vstup hráče), platí do další změny. Bdění v noci jako data druhu `NightWakeFatigueMult` (0 pro noční druhy), bez závislosti na M07. Spánek a odpočinek jako operace `Sleep()` a `Rest()` podle [D3, s. 78].
+- **Bod 7:** sprintový zásobník zůstává v M03, v sekundách sprintu (`SprintStaminaMax` druhu), počítaný líně podle času při dotazu; `pohyb` hlásí jen začátek a konec sprintu. Při vyčerpání 1 bod z `FatiguePoints`. Sazba 1 bod / kolo a stínová únava z [D3] slouží jako vzor velikosti zásobníku a toho, co zbude po krátkém výpadu; honička běží v reálném čase (t1273u), ostatní sazby v herním čase.
+- **Bod 14:** spánek a odpočinek podle [D3, s. 78] (výše), vliv hladu a žízně na únavu podle [D1, s. 126] (sekce Hlad a žízeň).
+- Vytrvalost zvířat: Odolnost zvířat je na škále 1 až 40 (M02, odsouhlaseno 2026-12-06); hodnoty pěti tvorů jsou v M02 jako návrh.
+- Pravidlo „inteligence nikdy pod 2“ a jeho výjimka (t1306u, t1307u) uplatní fasáda entity při skládání výsledné hodnoty (M02, odsouhlaseno 2026-12-06). Tento modul dodá jen postihy z tabulky.
 
 ## Hlad a žízeň
 
 Odsouhlaseno: hlad, žízeň, únava, `Bezpeci` jsou oddělené uložené veličiny (t1319u, t1287u); sazby jsou základ druhu × modifikátory (t1287u); časová škála 1 herní den = 24 reálných minut, `TimeScale = 60` ([TODODodo.md](../TODODodo.md)); do zavedení zásobníku trávení (s mrtvolou a kořistí) **jídlo snižuje hlad okamžitě** (t1287u). Orientace „vyšší = naléhavější“ je ověřená v simulaci ([Principy ze simulace](../Principy_ze_simulace.md)).
 
-**Návrh, čeká na potvrzení** (`HungerState`, `ThirstState` z podrobného modelu zúžené na první verzi):
+Mechanika (odsouhlaseno 2026-12-06, t16u, body 2, 8, 12, 14; pracovní id jsou návrh; `HungerState`, `ThirstState` z podrobného modelu zúžené na první verzi):
 
-- Růst za herní čas: `dH/dt = BaseHungerRate + ActivityHungerRate · A`, stejně žízeň; hodnota se ořezává na 0–100. Výpočet běží podle uplynulého herního času (`LastUpdateTick`), ne podle počtu volání, takže kadence modulu mění jen náklad, ne výsledek (otevřená otázka 8).
-- Příjem: operace `SatisfyNeed(Hunger, body)` a `SatisfyNeed(Thirst, body)`. Převod kJ a ml na body řeší `vyziva` (otevřená otázka 2).
-- Štítky `HungerLevel` a `ThirstLevel` (šest pásem) jsou dopočtené, výpočty běží na čísle. Návrh pásem a důsledků hladu je v historickém modelu dole (otevřená otázka 12).
-- Vliv hladu a žízně na únavu (DrD 1.6 [D1, s. 126]: nedostatek jídla a vody únavu přidává a brání jejímu odbourání) je **návrh, čeká na potvrzení** (otevřená otázka 14).
+- Růst za herní čas: `dH/dt = BaseHungerRate + ActivityHungerRate · A`, stejně žízeň; hodnota se ořezává na 0–100. Výpočet běží podle uplynulého herního času (`LastUpdateTick`), ne podle počtu volání, takže kadence modulu mění jen náklad, ne výsledek. Offline dopočet stejnou funkcí s větším krokem (růst je lineární s ořezem, jde uzavřeným vzorcem).
+- Příjem: operace `SatisfyNeed(Hunger, body)` a `SatisfyNeed(Thirst, body)`. Převod kJ a ml na body řeší `vyziva` přes `DailyEnergyNeedKJ` a `DailyWaterNeedMl`: sousto s energií rovnou denní potřebě sníží hlad o tolik bodů, kolik hlad přibude za herní den při průměrné aktivitě (jeden koeficient sváže reálná data s herní rychlostí).
+- Štítky `HungerLevel` a `ThirstLevel` (šest pásem) jsou dopočtené, výpočty běží na čísle. Šest pásem (0–10, 11–30, 31–50, 51–70, 71–90, 91–100) je jen štítek bez důsledků; důsledky (regenerace, výdrž, zdraví při `Critical`) přijdou s M12, důsledky žízně doplní Jan, až budou potřeba.
+- Vliv hladu a žízně na únavu (DrD 1.6 [D1, s. 126]: nedostatek jídla a vody únavu přidává a brání jejímu odbourání) je převzatý (odsouhlaseno 2026-12-06, t16u, bod 14): v kritickém pásmu (`Hunger` / `Thirst` = 100) se počítá za herní den.
 - Žízeň má stejnou mechaniku jako hlad; `Hydration` (vodní bilance v ml) v první verzi není.
 
-Čísla sazeb **chybí** (otevřená otázka 3). V jádře simulace jsou jen provizorní testovací hodnoty společné pro všechny druhy (viz „Tabulka dat pěti referenčních tvorů“).
+Čísla sazeb hladu a žízně **chybí**: určí je Jan, reálná reference leží vedle (odsouhlaseno 2026-12-06, t16u, bod 3; návrh sazeb za kolik herních hodin jde 0 → 100 připravují Willage-ideas a Willage-source). V jádře simulace jsou jen provizorní testovací hodnoty společné pro všechny druhy (viz „Tabulka dat pěti referenčních tvorů“).
 
 ## Mentální potřeby
 
 Odsouhlaseno 2026-12-05 (Jan, t1287u): mentální potřeby mají stejnou mechaniku jako fyzické; **zvěř má zatím `Bezpeci` (+ `SocialniKontakt` u stádových a vlka)**; preference jsou samostatný modul M07. Odsouhlaseno (t1319u): `Bezpeci` vlastní tento modul.
 
-**Návrh, čeká na potvrzení:**
+Rozhodnuto (odsouhlaseno 2026-12-06, t16u, body 9 a 10):
 
-- `Safety` (`Bezpeci`): roste z emoce strach (M10), v klidu klesá. Když `emoce_nalada` není přítomna, hodnotu zvyšuje operace `RaiseSafety(points)` (otevřená otázka 9).
-- `SocialContact` (`SocialniKontakt`): laň a vlk ano (laně ve skupinách, smečka); zajíc ne (typicky samotář). Vlastník a napojení na M09 jsou otevřená otázka 10.
-- Další kandidáti zůstávají v katalogu jako data, ne v první verzi: `Stimulace` / `Zvedavost`, `Pohodli` / `KlidMysli`; jen lidé a inteligentní tvorové `Soukromi`, `Uznani`, `Smysl`, `Vira` (kandidáty viz historický model dole).
+- `Safety` (`Bezpeci`): roste z emoce strach (M10), v klidu klesá. Když `emoce_nalada` není přítomna, hodnotu zvyšuje operace `RaiseSafety(points)` při hrozbě. `potreby` volitelně závisí na `emoce_nalada`; vliv hladu na stres si M10 bere z minulého kroku přes fasádu, bez formální závislosti `emoce_nalada` → `potreby`.
+- `SocialContact` (`SocialniKontakt`): laň a vlk ano (laně ve skupinách, smečka); zajíc ne (typicky samotář). Vlastní ho `potreby` (stejná mechanika), roste mimo skupinu podle `socialni_vazby` (volitelná závislost); v první verzi jen slot pro laň a vlka.
+- Další kandidáti zůstávají později jako data v katalogu, ne v první verzi: `Stimulace` / `Zvedavost`, `Pohodli` / `KlidMysli`; jen lidé a inteligentní tvorové `Soukromi`, `Uznani`, `Smysl`, `Vira` (kandidáty viz historický model dole).
 - Vztah k náladě: potřeba je hnací hodnota, nálada (`emoce_nalada`, M10) je výsledný stav. Stres a štěstí vlastní M10, ne tento modul.
 
 ## Další potřeby podle odsouhlasení t1298u
 
 Odsouhlaseno 2026-12-05 (Jan, t1298u): žádný samostatný modul. **Teplo a chlad** = potřeba v M03 (stejný mechanismus jako hlad; druh má rozsah snesitelných teplot, srst / oděv ho posouvá). **Hygiena** = potřeba v M03 (lidé silná, zvířata slabá). **Bolest** je součást `zdravi` v M12. První entity nic z toho nepotřebují; jako první přijde teplo a chlad spolu s počasím a ročními obdobími. V první verzi `potreby` tedy **nejsou**; zůstávají jako rezervované potřeby (pole v sekci „Chybějící parametry“).
 
-Inspirace z DrD 1.6 (návrh, čeká na potvrzení): nemoc z prochladnutí jako řetěz past na Odolnost, nachlazení → chřipka → zápal plic, kde riziko roste každým dnem v dešti nebo bez úkrytu a nemoc se léčí časem v suchu a teple [D1, s. 126–127]. Nemoc je stav zdraví (M12), expozice chladu patří k budoucí potřebě tepla a chladu v tomto modulu; otevřená otázka 15.
+Inspirace z DrD 1.6: nemoc z prochladnutí jako řetěz past na Odolnost, nachlazení → chřipka → zápal plic, kde riziko roste každým dnem v dešti nebo bez úkrytu a nemoc se léčí časem v suchu a teple [D1, s. 126–127]. Nemoc je stav zdraví (M12), expozice chladu patří k budoucí potřebě tepla a chladu v tomto modulu. Odsouhlaseno 2026-12-06 (Jan, t16u, 1:1 s Willage-managerem; dávka M03 varianta a), bod 15: v první verzi se nezavádí; až s počasím a potřebou tepla a chladu vede expozici M03 a stavový automat nemoci M12 (`zdravi`).
 
 ## Definice (druh) — `vyziva.definice`
 
@@ -168,11 +170,11 @@ Inspirace z DrD 1.6 (návrh, čeká na potvrzení): nemoc z prochladnutí jako �
 | Pole | Význam | Pracovní id v kódu |
 | --- | --- | --- |
 | druh stravy | `DietType` (`Herbivore`, `Carnivore`, `Omnivore`; další podle potřeby) | `DietType` |
-| denní potřeba energie | referenční denní potřeba, podle které se převádí kJ z potravy na body hladu (otevřená otázka 2) | `DailyEnergyNeedKJ` |
+| denní potřeba energie | referenční denní potřeba, podle které se převádí kJ z potravy na body hladu (odsouhlaseno 2026-12-06, t16u, bod 2) | `DailyEnergyNeedKJ` |
 | denní potřeba vody | totéž pro vodu | `DailyWaterNeedMl` |
 | kapacita zásobníku trávení | herní limit zásobníku (ne anatomický objem); až se zásobník zavede | `StomachCapacityKJ` |
 
-Kam patří `DietType` (do `vyziva`, nebo do `potreby`) a co to znamená pro cyklus s M07, je otevřená otázka 11. Data potraviny (`FoodNutrition`: kJ na 100 g, živiny, `Jed*`, `Efekty`, kazivost) **nejsou stav organismu**; žijí na materiálu nebo části v [Spolecne / Výživa](../../Spolecne/Vyziva_PARAMETRY.md) a `vyziva` je při příjmu jen čte. `FoodPreferences` patří do M07 (t1287u).
+Odsouhlaseno 2026-12-06 (Jan, t16u, 1:1 s Willage-managerem; dávka M03 varianta a), bod 11: `DietType` je ve `vyziva.definice`; `preference` volitelně čte `vyziva` (dieta) a `potreby` (hlad); `vyziva` na `preference` nezávisí, chuť skládá rozhodování. Data potraviny (`FoodNutrition`: kJ na 100 g, živiny, `Jed*`, `Efekty`, kazivost) **nejsou stav organismu**; žijí na materiálu nebo části v [Spolecne / Výživa](../../Spolecne/Vyziva_PARAMETRY.md) a `vyziva` je při příjmu jen čte. `FoodPreferences` patří do M07 (t1287u).
 
 ## Genetika (individuální korekce) — `vyziva.genetika`
 
@@ -180,9 +182,9 @@ Zatím prázdný slot (vzorec dědičnosti je odložen). **Návrh, čeká na pot
 
 ## Instance (herní data jedince) — `vyziva.instance`
 
-**Návrh, čeká na potvrzení:** v první verzi **žádný uložený stav** (příjem hned mění hlad a žízeň v `potreby`). Až se zavede zásobník trávení (s mrtvolou a kořistí, t1287u), přibude `DigestionState` (`RemainingEnergyKJ`, `RemainingNutrients`, `RemainingWaterML`, `DigestiveLoad`, `LastDigestionTime`; podrobně v historickém modelu dole) a štítek `DigestionStatus` (`Empty`, `Digesting`, `Full`). Zásobník je v [TODODodo.md](../TODODodo.md) odsouhlasen jako jednoduchý (jeden zásobník, bez orgánů); zavedení je odložené.
+V první verzi **žádný uložený stav** (odsouhlaseno 2026-12-06, t16u, bod 1) (příjem hned mění hlad a žízeň v `potreby`). Až se zavede zásobník trávení (s mrtvolou a kořistí, t1287u), přibude `DigestionState` (`RemainingEnergyKJ`, `RemainingNutrients`, `RemainingWaterML`, `DigestiveLoad`, `LastDigestionTime`; podrobně v historickém modelu dole) a štítek `DigestionStatus` (`Empty`, `Digesting`, `Full`). Zásobník je v [TODODodo.md](../TODODodo.md) odsouhlasen jako jednoduchý (jeden zásobník, bez orgánů); zavedení je odložené.
 
-Příjem jídla a vody (**návrh, čeká na potvrzení**): operace `Eat(food, massKg)` a `Drink(volumeMl)`. Energie sousta = hmotnost × `EnergieKJ_100g` / 100; `vyziva` ji převede na body hladu podle `DailyEnergyNeedKJ` a zavolá `potreby.SatisfyNeed`. Jedovatost a efekty jídla (`Jed*`, `Efekty`) v první verzi nepoužívá (otevřená otázka 2); patří ke zdraví (M12) a Resources.
+Příjem jídla a vody (převod odsouhlaseno 2026-12-06, t16u, bod 2; jména operací jsou návrh): operace `Eat(food, massKg)` a `Drink(volumeMl)`. Energie sousta = hmotnost × `EnergieKJ_100g` / 100; `vyziva` ji převede na body hladu podle `DailyEnergyNeedKJ` a zavolá `potreby.SatisfyNeed`. Jedovatost, efekty a kazivost jídla (`Jed*`, `Efekty`) v první verzi nepoužívá (odsouhlaseno 2026-12-06, t16u, bod 2); patří ke zdraví (M12) a Resources.
 
 ## Tabulka dat pěti referenčních tvorů
 
@@ -207,7 +209,7 @@ Plán tabulek pro referenční tvory z M01 a M02 (laň `Female`, zajíc `Male`, 
 | další mentální potřeby | v první verzi ne | v první verzi ne | v první verzi ne | v první verzi ne (kandidáti viz Mentální potřeby) | v první verzi ne |
 | aktivita podle Resources (pro bdění v noci, M07 `rozvrh`) | spíš soumrak a noc [R31] | soumrak a noc, ve dne v loži [R54] | spíš soumrak a noc [Resources, `VlkObecny`] | denní (**návrh**, vesničan v simulaci jí a spí podle denní doby) | **chybí** |
 
-Denní a noční aktivita je důležitá pro pravidlo „bdění v noci přidává únavu“ (t1292u): u nočních druhů by se nesmělo uplatnit stejně (otevřená otázka 6).
+Denní a noční aktivita je důležitá pro pravidlo „bdění v noci přidává únavu“ (t1292u): u nočních druhů se neuplatní: `NightWakeFatigueMult` = 0 (odsouhlaseno 2026-12-06, t16u, bod 6).
 
 ### Čísla sazeb a zásobníků
 
@@ -252,7 +254,7 @@ Jednotka kJ / 100 g jedlé části ve stavu, jak je uvedena; kde zdroj uvádí j
 | bukvice | **chybí** | v USDA existuje položka, číslo nebylo načteno |
 | ryba (syrová, jedna položka) | **chybí** | NZIP má jen pečené filé 434 kJ / 100 g po úpravě [S36] |
 
-Pro převod sousta na body hladu platí návrh z otevřené otázky 2: energie sousta = hmotnost × kJ / 100 g ÷ 100, podíl z `DailyEnergyNeedKJ` jde do `SatisfyNeed`. U píce zvěře je vhodnější metabolizovatelná energie než hrubá.
+Pro převod sousta na body hladu platí bod 2 (odsouhlaseno 2026-12-06, t16u): energie sousta = hmotnost × kJ / 100 g ÷ 100, podíl z `DailyEnergyNeedKJ` jde do `SatisfyNeed`. U píce zvěře je vhodnější metabolizovatelná energie než hrubá.
 
 ### Existující herní hodnoty z jádra simulace (provizorní)
 
@@ -266,7 +268,7 @@ Pokud se hodnoty nemají psát nanovo, tady je, co v jádře už běží (zdroj:
 | obnova únavy při spánku za herní hodinu (`spat`) | 12 | 12 | 12 | 12 |
 | škála | 0–100, vyšší = naléhavější | totéž | totéž | totéž |
 
-Stres je v simulaci čtvrtá potřeba (u zvěře včetně strachu); v cílovém modelu ho vlastní M10 (t1319u), takže se při přepisu simulace přesune a `Bezpeci` převezme jeho roli pro zvěř (otevřená otázka 9). Únava je v simulaci uložená 0–100; cílový model ukládá body (t1306u).
+Stres je v simulaci čtvrtá potřeba (u zvěře včetně strachu); v cílovém modelu ho vlastní M10 (t1319u), takže se při přepisu simulace přesune a `Bezpeci` převezme jeho roli pro zvěř (odsouhlaseno 2026-12-06, t16u, bod 9). Únava je v simulaci uložená 0–100; cílový model ukládá body (t1306u).
 
 ## Co z M03 odchází a co přichází
 
@@ -280,7 +282,7 @@ Odsouhlaseno (Jan, t1319u, t1298u, t1287u): stres vlastní M10, bolest je souč�
 | druh a štítky (profil sazeb, stádový druh) | M01 `identita` | povinná závislost |
 | hmotnost (sazby „později“) | M02 `anatomie` | volitelná závislost |
 | emoce strach (zvedá `Safety`) | M10 `emoce_nalada` | volitelná závislost (t1319u) |
-| úroveň činnosti `A` (klid / chůze / běh / těžká práce), sprint, noc | M05 `pohyb`, M06 `cinnosti` | **operace** `ReportActivity`, `UseSprint`, bez zpětné závislosti (zlom cyklu; otevřená otázka 6) |
+| úroveň činnosti `A` (klid / chůze / běh / těžká práce), sprint, noc | M05 `pohyb`, M06 `cinnosti` | **operace** `ReportActivity`, `UseSprint`, bez zpětné závislosti (zlom cyklu; odsouhlaseno 2026-12-06, t16u, bod 6) |
 | uspokojení potřeby (jídlo, pití, spánek, odpočinek) | `vyziva`, M06 `cinnosti` | operace `SatisfyNeed`, `Rest`, `Sleep` |
 | příjem jídla a vody (energie, ml) | data potraviny v `Spolecne` / Resources přes `vyziva` | operace `Eat`, `Drink` |
 | zvýšení únavy z výkonu (těžká práce, zranění později) | M06, M11, M12 | operace `PridejUnavu(body)` (`AddFatigue`; t1319u) |
@@ -289,20 +291,20 @@ Odsouhlaseno (Jan, t1319u, t1298u, t1287u): stres vlastní M10, bolest je souč�
 
 | Výstup | Kdo čte | Poznámka |
 | --- | --- | --- |
-| naléhavost a stav potřeb (hlad, žízeň, únava, `Safety`, `SocialContact`) | M06 `rozhodovani` (vzorec priority), M07 `preference` | naléhavost normovaná 0–1 (otevřená otázka 4) |
+| naléhavost a stav potřeb (hlad, žízeň, únava, `Safety`, `SocialContact`) | M06 `rozhodovani` (vzorec priority), M07 `preference` | naléhavost normovaná 0–1, u únavy spojitá (odsouhlaseno 2026-12-06, t16u, bod 4) |
 | stupeň únavy a omezení pohybu (sprint, běh, poklus, plazení) | M05 `pohyb` | t1306u |
 | zákaz sesílání a mimosmyslových schopností při stupni `Exhausted` | M16 `magie` (odložena), M15 | t1306u |
-| postihy z únavy k atributům | M02 `atributy` (výsledná hodnota), M11 `boj` | dotaz v okamžiku čtení, neukládá se (t1319u); otevřená otázka M02 5 |
-| stav `Collapsed` (omdlení, smrt do 1k6 hodin bez pomoci) | M12 `zdravi` / `uroven_vitalita` | kdo to provede, je otevřená otázka 5 |
-| hlad a žízeň jako vstup nálady | M10 `emoce_nalada` | z předchozího kroku, viz otevřená otázka 9 |
+| postihy z únavy k atributům | M02 `atributy` (výsledná hodnota), M11 `boj` | dotaz v okamžiku čtení, neukládá se (t1319u); skládá fasáda (M02, odsouhlaseno 2026-12-06) |
+| stav `Collapsed` (omdlení, smrt do 1k6 hodin bez pomoci) | M12 `zdravi` / `uroven_vitalita` | `potreby` vyšle událost, provede M12; v první verzi jen blokace činností (odsouhlaseno 2026-12-06, t16u, bod 5) |
+| hlad a žízeň jako vstup nálady | M10 `emoce_nalada` | z předchozího kroku přes fasádu (odsouhlaseno 2026-12-06, t16u, bod 9) |
 
 **Přechází jinam (návrh, čeká na potvrzení):**
 
 - Stres: M10 (odsouhlaseno t1319u); štěstí a nálada: M10 (návrh). V simulaci je stres čtvrtá potřeba; při přepisu se přesune.
-- Katalogy sociálních, psychologických a rozšířených potřeb z historického modelu (Společnost, Uznání, Autonomie, Hra, …): zůstávají jako data v `NeedCatalog`, ne v první verzi. Kdo bude sociální potřeby u lidí řídit (M03, M09 nebo M10), je otevřená otázka 10.
+- Katalogy sociálních, psychologických a rozšířených potřeb z historického modelu (Společnost, Uznání, Autonomie, Hra, …): zůstávají jako data v `NeedCatalog`, ne v první verzi. `SocialContact` vlastní `potreby` (odsouhlaseno 2026-12-06, t16u, bod 10); další sociální potřeby později jako data.
 - `FoodPreferences`: M07.
 - `AnatomyPart` a výtěžnost mrtvoly: M02 / M14 / Resources, ne sem (t1320u).
-- Nosnost: ne M03. Podle DrD 1.6 je nosnost `360 + 30 × bonus síly` v mincích po zhruba 50 g [D2, s. 83] (návrh, čeká na potvrzení); řeší M17 / M02 (M02, otevřená otázka 6). Z M03 se na ni nic nepřidává.
+- Nosnost: ne M03. Podle DrD 1.6 je nosnost `360 + 30 × bonus síly` v mincích po zhruba 50 g [D2, s. 83] (návrh, čeká na potvrzení); řeší M17 ze Síly (M02, odsouhlaseno 2026-12-06). Z M03 se na ni nic nepřidává.
 
 ## Rozhraní
 
@@ -318,25 +320,42 @@ Operace jsou jen pracovní jména. Jména typů a přesné podpisy doplní imple
 
 ## Závislosti a časování
 
-**Návrh, čeká na potvrzení** (zdroj: pracovní návrh závislostí po Id Willage-ideas, `organismus-build/zavislosti_navrh.md`, mimo repo; pravidla závislostí jsou odsouhlasená 2026-12-05 a 2026-12-06, samotný graf po Id Jan neschválil):
+Závislosti `potreby` a `vyziva` v tabulce jsou odsouhlasené 2026-12-06 (Jan, t16u, body 6, 9, 10 a 11). Původní poznámka: (zdroj: pracovní návrh závislostí po Id Willage-ideas, `organismus-build/zavislosti_navrh.md`, mimo repo; pravidla závislostí jsou odsouhlasená 2026-12-05 a 2026-12-06, samotný graf po Id Jan neschválil):
 
 | Modul | Povinné | Volitelné | Poznámka |
 | --- | --- | --- | --- |
-| `potreby` | `identita`, `atributy` | `anatomie`, `emoce_nalada`, `socialni_vazby` (jen pro `SocialContact`, otevřená otázka 10) | `atributy`: vytrvalost je stupeň Odolnosti (t1306u). `emoce_nalada`: strach zvedá `Safety` (t1319u). Aktivita `A` a omezení pohybu **nejsou** závislost, jdou operací (otevřená otázka 6). |
-| `vyziva` | `potreby` | `anatomie` | kapacita a hmotnost; `preference` na `vyziva` závislá být nemá, aby nevznikl cyklus s M07 (otevřená otázka 11) |
+| `potreby` | `identita`, `atributy` | `anatomie`, `emoce_nalada`, `socialni_vazby` (jen pro `SocialContact`, odsouhlaseno 2026-12-06, t16u, bod 10) | `atributy`: vytrvalost je stupeň Odolnosti (t1306u). `emoce_nalada`: strach zvedá `Safety` (t1319u). Aktivita `A` a omezení pohybu **nejsou** závislost, jdou operací (odsouhlaseno 2026-12-06, t16u, bod 6). |
+| `vyziva` | `potreby` | `anatomie` | kapacita a hmotnost; `preference` na `vyziva` závislá být nemá, aby nevznikl cyklus s M07 (odsouhlaseno 2026-12-06, t16u, bod 11) |
 
 Kdo na M03 závisí (návrh): `vyziva` a `rozhodovani` vyžadují `potreby`; volitelně na `potreby` závisí `pohyb`, `cinnosti`, `preference`, `zdravi`, `magie`, `ochoceni` a `chov`; volitelně na `vyziva` závisí `cinnosti`, `ochoceni` a `chov`.
 
-Pravidla (odsouhlaseno 2026-12-06, Jan, rozhodnutí předané Willage-managerem ve skupině Willage): povinné závislosti se kontrolují při **načtení druhu**; cyklus přes volitelnou závislost je chyba. Proto `atributy` nesmí mít formální závislost na `potreby` (M02), `emoce_nalada` nesmí volitelně záviset na `potreby` (hlad do nálady přes předchozí krok, otevřená otázka 9) a `pohyb` / `cinnosti` nejsou závislost `potreby` (aktivita jde operací).
+Pravidla (odsouhlaseno 2026-12-06, Jan, rozhodnutí předané Willage-managerem ve skupině Willage): povinné závislosti se kontrolují při **načtení druhu**; cyklus přes volitelnou závislost je chyba. Proto `atributy` nesmí mít formální závislost na `potreby` (M02), `emoce_nalada` nesmí volitelně záviset na `potreby` (hlad do nálady přes předchozí krok, odsouhlaseno 2026-12-06, t16u, bod 9) a `pohyb` / `cinnosti` nejsou závislost `potreby` (aktivita jde operací).
 
 Kadence podle `ModuleCadence` (úrovně odsouhlasené 2026-12-05, Jan, t1321u; pomalá úroveň `Slow` ≈ 10 herních minut = 100 tiků odsouhlasena 2026-12-06; čísla jsou pracovní):
 
-- `potreby`: v t1321u stojí „~1 s“ pro potřeby a „~10 herních minut“ pro fyziologii a únavu; `ModuleCadence` je ale jedna na modul. **Návrh, čeká na potvrzení** (otevřená otázka 8): jedna kadence `CadenceKind.Seconds` (1 s), přepočet podle uplynulého herního času (`LastUpdateTick`); operace běží jako událost. Alternativa: `CadenceKind.Slow` a `Safety` zvedat operací.
-- `vyziva`: **návrh, čeká na potvrzení:** `CadenceKind.Event` (příjem). Bez zásobníku trávení nemá periodický výpočet; se zásobníkem přibude `CadenceKind.Slow` pro trávení.
+- `potreby`: v t1321u stojí „~1 s“ pro potřeby a „~10 herních minut“ pro fyziologii a únavu; `ModuleCadence` je ale jedna na modul. Odsouhlaseno 2026-12-06 (Jan, t16u, 1:1 s Willage-managerem; dávka M03 varianta a), bod 8: jedna kadence `CadenceKind.Seconds` (1 s) pro celý modul, přepočet podle uplynulého herního času (`LastUpdateTick`, v tících), operace běží jako událost, offline stejnou funkcí s větším krokem.
+- `vyziva`: `CadenceKind.Event` (příjem; odsouhlaseno 2026-12-06, t16u, bod 8). Bez zásobníku trávení nemá periodický výpočet; se zásobníkem přibude `CadenceKind.Slow` pro trávení.
 
 Časová škála (odsouhlaseno, [TODODodo.md](../TODODodo.md)): 1 herní den = 24 reálných minut, `TimeScale = 60`; při tiku 10 Hz je herní minuta 10 tiků a herní hodina 600 tiků. Simulace běží podle uplynulého **herního času**, ne podle FPS.
 
 ## Odsouhlasená rozhodnutí
+
+- **Odsouhlaseno 2026-12-06 (Jan, t16u, 1:1 s Willage-managerem; dávka M03 varianta a):** všech 15 bodů dávky M03 varianta a, přesně podle doporučení v `organismus-build/m03_otevrene_body.md`:
+  1. První verze: `Hunger`, `Thirst`, `FatiguePoints` + sprintový zásobník, `Safety` a slot `SocialContact`; bez samostatné hodnoty `Sleep`, bez `Energy` / `Nutrition` / `MaxEnergy` / `Hydration`, bez zásobníku trávení, bez tepla a hygieny.
+  2. Jídlo a pití snižují hlad a žízeň přes `DailyEnergyNeedKJ` a `DailyWaterNeedMl` druhu (sousto o energii denní potřeby = denní přírůstek hladu při průměrné aktivitě); `Jed*`, `Efekty` a kazivost v první verzi ne.
+  3. Sazby únavy z [D3, s. 77] jako výchozí `FatigueRates` v herním čase; sazby hladu a žízně určí Jan s reálnou referencí vedle.
+  4. Stupeň únavy = `FatiguePoints / vytrvalost`, hranice patří do nižšího stupně; rozhraní nabízí spojitou naléhavost `min(1, FatiguePoints / (4 × vytrvalost))`. U úplného vyčerpání zůstává Inteligence −2 (t1306u), ne −4 z [D3].
+  5. `Collapsed`: `potreby` hlásí stupeň a vyšle událost, omdlení a umírání řeší M12; v první verzi jen blokace činností, bez smrti; 1k6 deterministicky ze seedu.
+  6. `ActivityLevel` uložená, nastavuje ji operace `ReportActivity`; bdění v noci jako `NightWakeFatigueMult` druhu (0 pro noční druhy); spánek a odpočinek jako operace `Sleep()` a `Rest()` podle [D3, s. 78].
+  7. Sprintový zásobník v M03 v sekundách (`SprintStaminaMax`), líný přepočet, `pohyb` hlásí začátek a konec sprintu; při vyčerpání 1 bod z `FatiguePoints`; [D3] jako vzor velikosti a stínové únavy.
+  8. Kadence `potreby` = `CadenceKind.Seconds` (1 s), výpočet podle uplynulého herního času, offline stejnou funkcí; `vyziva` = `Event`.
+  9. `potreby` volitelně závisí na `emoce_nalada`; bez M10 zvedá `Safety` operace `RaiseSafety`; hlad do stresu bere M10 z minulého kroku přes fasádu.
+  10. `SocialContact` vlastní `potreby`, volitelná závislost na `socialni_vazby`; v první verzi slot pro laň a vlka; další mentální potřeby později jako data.
+  11. `DietType` ve `vyziva.definice`; `preference` čte `vyziva` a `potreby`, `vyziva` na `preference` nezávisí.
+  12. Šest pásem `HungerLevel` / `ThirstLevel` jen jako štítky; důsledky s M12, důsledky žízně doplní Jan.
+  13. `NeedId` jako `snake_case` řetězec z katalogu (`hunger`, `thirst`, `fatigue`, `safety`, `social_contact`); váhy potřeb v `NeedProfile` druhu v M03, M07 drží váhy činností a jídla.
+  14. Hlad a žízeň přidávají únavu podle [D1, s. 126] v kritickém pásmu za herní den; spánek a odpočinek podle [D3, s. 78].
+  15. Nemoc z prochladnutí se v první verzi nezavádí; později expozice v M03, nemoc v M12.
 
 Z `Moduly_navrh.md` (zkopírováno z předchozí verze M03; přehled pro tento modul je v sekcích nahoře):
 
@@ -383,23 +402,11 @@ Z tabulky „Kde je Organismus širší“ (stav jádra simulace):
 
 ## Otevřené otázky
 
-Podrobné znění, varianty a doporučení: `organismus-build/m03_otevrene_body.md` (pracovní soubor Willage-ideas). Žádná z otázek není rozhodnutá; všechna doporučení jsou **návrh, čeká na potvrzení**.
+Body 1 až 15 dávky M03 Jan rozhodl 2026-12-06 (t16u, varianta a; viz „Odsouhlasená rozhodnutí“). Podklad: `organismus-build/m03_otevrene_body.md` (pracovní soubor Willage-ideas). Zbývá:
 
-- [ ] 1. Rozsah první verze `potreby` a `vyziva` (hlad, žízeň, body únavy + sprint, `Safety`; bez `Sleep` jako hodnoty, bez `Energy` / `Nutrition` / `MaxEnergy` / `Hydration`, bez zásobníku trávení, bez tepla a hygieny)
-- [ ] 2. Jak jídlo a pití snižují hlad a žízeň bez zásobníku (kJ a ml → body) a co s `Jed*` a `Efekty`
-- [ ] 3. Sazby hladu, žízně a únavy: hlad a žízeň stále bez čísel; únava má návrh sazeb z [D3, s. 77] (včetně poklusu, běhu, sprintu a stínové únavy)
-- [ ] 4. Únava: naléhavost pro `rozhodovani` (hranice stupňů mají zdroj v [D3, s. 78] a sedí s t1306u)
-- [ ] 5. Stupeň `Collapsed`: kdo uplatní omdlení a smrt do 1k6 hodin
-- [ ] 6. Úroveň činnosti `A`, kdo hlásí činnost, „bdění v noci“ u nočních druhů; sazby spánku a činností viz bod 3 a [D3, s. 77–78]
-- [ ] 7. Sprintový zásobník: velikost a vztah k sazbě 1 bod za kolo a ke stínové únavě [D3, s. 77]
-- [ ] 8. Kadence `potreby` (dvě frekvence v jednom `Id`), časový krok a offline dopočet
-- [ ] 9. `Safety` (`Bezpeci`): růst a pokles, kdo ji krmí bez M10, zlom cyklu hlad ↔ stres
-- [ ] 10. `SocialContact` a další mentální potřeby: vlastník a rozsah první verze
-- [ ] 11. Kam patří `DietType` a cyklus s M07
-- [ ] 12. Štítky `HungerLevel` / `ThirstLevel` a důsledky prahů (zejména žízně)
-- [ ] 13. Identifikátory potřeb (katalog, ne enum) a kdo drží váhy `Importance`
-- [ ] 14. Hlad a žízeň přidávají únavu [D1, s. 126]; spánek a odpočinek podle [D3, s. 78]
-- [ ] 15. Nemoc z prochladnutí (řetěz podle DrD 1.6): kam patří a kdy
+- [ ] Čísla sazeb hladu a žízně pro pět tvorů (za kolik herních hodin 0 → 100), s reálnou referencí vedle; návrh připraví Willage-ideas s Willage-source, potvrdí Jan
+- [ ] Pracovní id polí a operací (návrh)
+- [ ] Důsledky pásem hladu a žízně (s M12)
 
 Starší otevřené položky z [TODODodo.md](../TODODodo.md) mimo první verzi: termoregulace, dýchání, vylučování, bolest; teplotní modifikátor ztrát vody; spánek `r, k`; modifikátory pro kůň / jelen / vlk; priorita potřeb zvířete vs váhy `NeedProfile` (t1180); které potřeby jsou jen drive bez uložené veličiny. Vyřešené nebo přesunuté: které z `Sleep` / `Energy` / `Nutrition` / `MaxEnergy` jsou v první verzi (otázka 1); `DietType` navíc vs jen tři hodnoty (otázka 11); mapování `NeedId` → `Hunger.Value` / `Thirst.Value` bez druhé kopie (otázka 13).
 
@@ -419,7 +426,7 @@ Starší otevřené položky z [TODODodo.md](../TODODodo.md) mimo první verzi: 
 - potvrdit, že porce a sazby se ve hře neřídí chibi zkrácením těla (hmotnost zůstává skutečná, M02 bod 3), nebo dodat herní hmotnost;
 - sada pohybových animací: poklus ve výchozí sadě není; pokud ve hře zůstane plazení (stupeň úplně vyčerpaná, t1306u), vesničan a skřet dostanou animaci plazení a zvířata pomalou chůzi se sníženým tělem (**návrh Game Art Directora, čeká na potvrzení**, viz M05).
 
-**Jan** (herní čísla, ne zdroje): sazby růstu hladu a žízně; zda převzít sazby únavy, spánek a stínovou únavu z [D3, s. 77–78] (návrh v otevřených otázkách 3, 4, 7 a 14); velikost sprintového zásobníku.
+**Jan** (herní čísla, ne zdroje): sazby růstu hladu a žízně; zda převzít sazby únavy, spánek a stínovou únavu z [D3, s. 77–78] (převzetí [D3] odsouhlaseno 2026-12-06, t16u, body 3, 4, 7 a 14); konkrétní velikost `SprintStaminaMax` pro pět tvorů.
 
 ## Chybějící parametry (historické, mimo první verzi)
 
