@@ -22,9 +22,9 @@ public static class StimulusRules
     public static double EffectiveHearingRadius(double observerHearingInputM, double targetSoundOutputM, double targetSoundActivityMult)
         => observerHearingInputM + targetSoundOutputM * targetSoundActivityMult;
 
-    /// <summary>Efektivní dosah čichu v1: vstup pozorovatele + výstup pachu cíle (činnost a vítr = 1).</summary>
-    public static double EffectiveSmellRadius(double observerSmellInputM, double targetSmellOutputM, double windMultiplier = 1.0)
-        => observerSmellInputM + targetSmellOutputM * windMultiplier;
+    /// <summary>Efektivní dosah čichu v1: vstup pozorovatele + výstup pachu cíle (bez větru, M04-1 B).</summary>
+    public static double EffectiveSmellRadius(double observerSmellInputM, double targetSmellOutputM)
+        => observerSmellInputM + targetSmellOutputM;
 
     /// <summary>
     /// Je cíl ve výseči zraku? 0° směr = +Z, azimut roste po směru hodinových ručiček (pohled shora).

@@ -193,6 +193,10 @@ public sealed class OrganismDefinition
                 throw new ComposeException(ComposeError.SpeciesMismatch,
                     $"Vnímání jedince nepatří k druhu „{SpeciesId}“ (IPerception.Species musí být tentýž objekt jako definice).",
                     ModuleIds.Perception, new[] { SpeciesId });
+            if (!string.Equals(vnimani.SpeciesId, SpeciesId, StringComparison.Ordinal))
+                throw new ComposeException(ComposeError.SpeciesMismatch,
+                    $"Klíč druhu vnímání jedince „{vnimani.SpeciesId}“ neodpovídá druhu „{SpeciesId}“.",
+                    ModuleIds.Perception, new[] { SpeciesId });
         }
         else if (facade.Find<IPerception>() is not null)
             throw new ComposeException(ComposeError.InvalidModule,

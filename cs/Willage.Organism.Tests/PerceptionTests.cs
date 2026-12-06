@@ -23,6 +23,7 @@ public static class PerceptionTests
         WindSmell();
         PerceivedInterestAlarm();
         Determinism();
+        ReviewRound();
     }
 
     static void DefinitionAndCompose()
@@ -124,6 +125,82 @@ public static class PerceptionTests
         T.Is(hind.GetRelation(wolf) == RelationKind.Safety, "výjimka jedince přebije druh");
     }
 
+    static void ReviewRound()
+    {
+        T.Section("M04 review opravy");
+        var hind = ReferenceCreatures.HindPerception();
+        var wolf = WolfTarget("w1");
+        hind.AddToWhitelist(0, "vlk_obecny");
+        T.Is(hind.GetRelation(wolf) == RelationKind.Safety, "whitelist druhu vlk_obecny přebije blacklist druhu");
+        var hind2 = ReferenceCreatures.HindPerception();
+        hind2.AddToBlacklist(0, "jelen_evropsky");
+        var deerFriend = new PerceptionTargetInfo("h2", "jelen_evropsky", ReferenceCreatures.Deer.OrganismTags);
+        T.Is(hind2.GetRelation(deerFriend) == RelationKind.Threat, "blacklist druhu přebije whitelist druhu");
+        var hind3 = ReferenceCreatures.HindPerception();
+        hind3.AddToWhitelist(0, "dravec");
+        T.Is(hind3.GetRelation(wolf) == RelationKind.Safety, "whitelist štítku přebije blacklist štítku");
+
+        var neutral = new PerceptionTargetInfo("slime-1", "sliz", ReferenceCreatures.Goblin.OrganismTags);
+        var from50 = new PerceptionModule(ReferenceCreatures.DeerPerception, ReferenceCreatures.Hind(), "jelen_evropsky", 0, suspicion: 50);
+        from50.AddSuspicion(TickHz, "slime-1", SenseKind.Vision, 1, neutral);
+        T.Is(Math.Abs(from50.Suspicion - 70) < 0.01, "AddSuspicion 1 s bez dvojitého poklesu");
+        var sameTick = ReferenceCreatures.HindPerception();
+        sameTick.AddSuspicion(0, "slime-1", SenseKind.Vision, 1, neutral);
+        T.Is(sameTick.Suspicion > 0, "AddSuspicion ve stejném tiku zvedne podezření");
+
+        T.Is(!ThrowsInv(() => hind.AddToWhitelist(0, "slime-1")), "id slime-1 povoleno");
+
+        T.Is(StimulusRules.IsInVisionCone(350, 10, ReferenceCreatures.HarePerception.VisionAngleDeg), "350°/10° wrap");
+
+        double OneStep()
+        {
+            var m = ReferenceCreatures.HindPerception();
+            m.SetOngoingStimulus(0, "w1", SenseKind.Smell, 0.5, WolfTarget("w1"));
+            m.Update(100);
+            return m.Suspicion;
+        }
+        double ManySteps()
+        {
+            var m = ReferenceCreatures.HindPerception();
+            m.SetOngoingStimulus(0, "w1", SenseKind.Smell, 0.5, WolfTarget("w1"));
+            for (var t = 1; t <= 100; t++) m.Update(t);
+            return m.Suspicion;
+        }
+        T.Is(Math.Abs(OneStep() - ManySteps()) < Eps, "1 krok = N kroků");
+
+        T.Is(ThrowsRange(() => (object)new SpeciesPerception(200, 40, 15, 40, 6, 10, 1, 25, 20, 70, 70, 50, 20, 100, 5, 2, 1, 0)),
+            "Suspicious < Detected");
+
+        var def = OrganismDefinition.Load("jelen_evropsky", ReferenceCreatures.Deer, ReferenceCreatures.DeerAttributes,
+            ReferenceCreatures.WithPerception(AttributeSet.Animal), anatomy: ReferenceCreatures.DeerAnatomy,
+            perception: ReferenceCreatures.DeerPerception);
+        var wrongSpeciesId = new PerceptionModule(ReferenceCreatures.DeerPerception, ReferenceCreatures.Hind(), "zajic_polni", 0);
+        T.Throws(() => def.Compose(new IOrganismModule[]
+        {
+            ReferenceCreatures.Hind(), ReferenceCreatures.HindAttributes(), ReferenceCreatures.HindAnatomy(), wrongSpeciesId,
+        }), ComposeError.SpeciesMismatch, "Compose: SpeciesId vnímání");
+
+        var withSource = new PerceptionModule(ReferenceCreatures.DeerPerception, ReferenceCreatures.Hind(), "jelen_evropsky", 0, suspicion: 4);
+        withSource.AddSuspicion(0, "x", SenseKind.Vision, 0.2, neutral);
+        T.Is(withSource.SuspicionSource is not null, "zdroj při podnětu");
+        withSource.SetOngoingStimulus(0, "x", SenseKind.Vision, 0);
+        withSource.Update(10 * TickHz);
+        T.Is(withSource.Suspicion <= 0 && withSource.SuspicionSource is null, "zdroj vynulován při poklesu na 0");
+    }
+
+    static bool ThrowsInv(Action a)
+    {
+        try { a(); return false; }
+        catch (InvalidOperationException) { return true; }
+        catch (ArgumentException) { return true; }
+    }
+
+    static bool ThrowsRange(Func<object> f)
+    {
+        try { f(); return false; }
+        catch (ArgumentOutOfRangeException) { return true; }
+    }
+
     static void ActiveSensing()
     {
         T.Section("M04 aktivní vnímání");
@@ -149,12 +226,10 @@ public static class PerceptionTests
 
     static void WindSmell()
     {
-        T.Section("M04 vítr v1");
-        var a = StimulusRules.EffectiveSmellRadius(40, 10, 1);
-        var b = StimulusRules.EffectiveSmellRadius(40, 10, 2);
-        T.Is(Math.Abs(a - 50) < Eps, "vítr 1");
-        T.Is(b > a, "jiný násobič jen v testu sanity");
-        T.Is(Math.Abs(StimulusRules.EffectiveSmellRadius(40, 10) - a) < Eps, "výchozí vítr 1");
+        T.Section("M04 čich v1 bez větru");
+        T.Is(Math.Abs(StimulusRules.EffectiveSmellRadius(40, 10) - 50) < Eps, "R_eff = vstup + výstup");
+        T.Is(Math.Abs(StimulusRules.EffectiveSmellRadius(3, 8) - 11) < Eps, "jen součet radii");
+        T.Is(Math.Abs(StimulusRules.EffectiveSmellRadius(40, 10) - StimulusRules.EffectiveSmellRadius(30, 20)) < Eps, "výměna vstup/výstup se stejným součtem");
     }
 
     static void PerceivedInterestAlarm()

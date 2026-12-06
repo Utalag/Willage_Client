@@ -109,17 +109,10 @@ public sealed class PerceptionModule : IPerception
     public RelationKind GetRelation(PerceptionTargetInfo target)
     {
         ArgumentException.ThrowIfNullOrEmpty(target.SpeciesId);
-        if (!string.IsNullOrEmpty(target.InstanceId))
-        {
-            if (_blacklistOverrides.Contains(target.InstanceId)) return RelationKind.Threat;
-            if (_whitelistOverrides.Contains(target.InstanceId)) return RelationKind.Safety;
-        }
+        if (MatchesIndividualLayer(_blacklistOverrides, target)) return RelationKind.Threat;
+        if (MatchesIndividualLayer(_whitelistOverrides, target)) return RelationKind.Safety;
         if (MatchesAny(Species.DefaultBlacklist, target)) return RelationKind.Threat;
         if (MatchesAny(Species.DefaultWhitelist, target)) return RelationKind.Safety;
-        foreach (var ruleId in _blacklistOverrides)
-            if (MatchesRule(ruleId, target)) return RelationKind.Threat;
-        foreach (var ruleId in _whitelistOverrides)
-            if (MatchesRule(ruleId, target)) return RelationKind.Safety;
         return RelationKind.Unlisted;
     }
 
@@ -143,9 +136,12 @@ public sealed class PerceptionModule : IPerception
         ArgumentException.ThrowIfNullOrEmpty(sourceId);
         if (!Enum.IsDefined(sense)) throw new ArgumentOutOfRangeException(nameof(sense), sense, "Neznámý smysl.");
         ValidateStrength(stimulusStrength);
+        if (tick < _lastUpdateTick) throw new ArgumentOutOfRangeException(nameof(tick), tick, "Tik nesmí běžet zpět v čase.");
         var target = targetForRelation ?? _ongoingTarget;
-        var fromTick = AdvanceToBefore(tick);
-        ApplySuspicionDelta(fromTick, tick, stimulusStrength, sourceId, sense, target);
+        if (tick > _lastUpdateTick)
+            ApplySuspicionDelta(_lastUpdateTick, tick, stimulusStrength, sourceId, sense, target);
+        else if (stimulusStrength > 0)
+            ApplySuspicionForSeconds(1.0 / ModuleCadence.TickHz, stimulusStrength, sourceId, sense, target);
         _lastUpdateTick = tick;
         SetOngoingInternal(sourceId, sense, stimulusStrength, target);
     }
@@ -207,7 +203,7 @@ public sealed class PerceptionModule : IPerception
     /// <inheritdoc />
     public void SetInterest(long tick, InterestEntry entry)
     {
-        ArgumentException.ThrowIfNullOrEmpty(entry.TargetId);
+        ValidateListTargetId(entry.TargetId);
         if (!double.IsFinite(entry.Priority)) throw new ArgumentOutOfRangeException(nameof(entry), entry.Priority, "Priorita musí být konečné číslo.");
         AdvanceToBefore(tick);
         _lastUpdateTick = tick;
@@ -247,29 +243,45 @@ public sealed class PerceptionModule : IPerception
         var seconds = (toTick - fromTick) / (double)ModuleCadence.TickHz;
         if (seconds <= 0) return;
         _suspicion = Math.Clamp(_suspicion - Species.DecayRatePerSecond * seconds, 0, 100);
-        RefreshPhase();
+        RefreshPhaseAndSource();
     }
 
     void ApplySuspicionDelta(long fromTick, long toTick, double strength, string sourceId, SenseKind sense, PerceptionTargetInfo? target)
     {
         var seconds = (toTick - fromTick) / (double)ModuleCadence.TickHz;
         if (seconds <= 0) return;
+        ApplySuspicionForSeconds(seconds, strength, sourceId, sense, target);
+    }
+
+    void ApplySuspicionForSeconds(double seconds, double strength, string sourceId, SenseKind sense, PerceptionTargetInfo? target)
+    {
+        if (seconds <= 0) return;
         var relation = target is { } t ? GetRelation(t) : RelationKind.Unlisted;
         var rate = StimulusRules.SuspicionRatePerSecond(Species, strength, _isActiveSensing, relation);
         _suspicion = Math.Clamp(_suspicion + rate * seconds, 0, 100);
         if (strength > 0)
-        {
             _suspicionSource = new SuspicionSource(sourceId, sense);
-        }
-        RefreshPhase();
+        RefreshPhaseAndSource();
     }
 
-    void RefreshPhase() => _awarenessPhase = StimulusRules.ComputeAwarenessPhase(Species, _suspicion, _awarenessPhase);
+    void RefreshPhaseAndSource()
+    {
+        _awarenessPhase = StimulusRules.ComputeAwarenessPhase(Species, _suspicion, _awarenessPhase);
+        if (_suspicion <= 0) _suspicionSource = null;
+    }
 
     static bool MatchesAny(IReadOnlyList<PerceptionListRule> rules, PerceptionTargetInfo target)
     {
         foreach (var rule in rules)
             if (MatchesRule(rule.RuleId, target)) return true;
+        return false;
+    }
+
+    static bool MatchesIndividualLayer(HashSet<string> overrides, PerceptionTargetInfo target)
+    {
+        if (!string.IsNullOrEmpty(target.InstanceId) && overrides.Contains(target.InstanceId)) return true;
+        foreach (var ruleId in overrides)
+            if (MatchesRule(ruleId, target)) return true;
         return false;
     }
 
@@ -303,10 +315,22 @@ public sealed class PerceptionModule : IPerception
             throw new ArgumentOutOfRangeException(nameof(strength), strength, "Síla podnětu musí být 0–1.");
     }
 
-    static void ValidateTargetId(string targetId)
+    static void ValidateTargetId(string targetId) => ValidateListTargetId(targetId);
+
+    static void ValidateListTargetId(string targetId)
     {
         ArgumentException.ThrowIfNullOrEmpty(targetId);
-        if (!ModuleGraph.IsValidId(targetId))
+        if (!IsValidListTargetId(targetId))
             throw new ArgumentException($"Neplatné id cíle „{targetId}“.", nameof(targetId));
+    }
+
+    /// <summary>Id cíle seznamu: <c>snake_case</c> nebo instance s pomlčkou (např. <c>slime-1</c>).</summary>
+    internal static bool IsValidListTargetId(string targetId)
+    {
+        if (ModuleGraph.IsValidId(targetId)) return true;
+        if (targetId[0] is < 'a' or > 'z') return false;
+        foreach (var c in targetId)
+            if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c is '_' or '-')) return false;
+        return true;
     }
 }

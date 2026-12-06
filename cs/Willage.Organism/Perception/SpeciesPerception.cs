@@ -80,6 +80,8 @@ public sealed class SpeciesPerception
         DetectedThreshold = ValidatePercent(detectedThreshold, nameof(detectedThreshold));
         DetectedReturnThreshold = ValidatePercent(detectedReturnThreshold, nameof(detectedReturnThreshold));
         SuspiciousReturnThreshold = ValidatePercent(suspiciousReturnThreshold, nameof(suspiciousReturnThreshold));
+        if (suspiciousThreshold >= detectedThreshold)
+            throw new ArgumentOutOfRangeException(nameof(suspiciousThreshold), suspiciousThreshold, "Práh podezření musí být pod prahem zjištěno.");
         if (detectedReturnThreshold >= detectedThreshold)
             throw new ArgumentOutOfRangeException(nameof(detectedReturnThreshold), detectedReturnThreshold, "Návrat z zjištěno musí být pod prahem zjištěno.");
         if (suspiciousReturnThreshold >= suspiciousThreshold)
