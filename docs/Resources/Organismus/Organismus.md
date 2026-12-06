@@ -4,6 +4,8 @@ Obecný datový model živého organismu, ze kterého jde složit jakýkoli tvor
 
 Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage): dokumentace oblastí je ve složkách `M01_identita/` až `M20_chov/`; každá složka má popis oblasti a `CHECKLIST.md`. Společné části jsou v [Spolecne.md](Spolecne.md).
 
+Janova rozhodnutí k Organismu jsou souhrnně v [ROZHODNUTI.md](ROZHODNUTI.md).
+
 Odsouhlaseno 2026-12-05 (Jan, t1282u, t1283u): model je obecný organismus, skládaný z modulů; seznam modulů a rozložení parametrů se v čase ladí a moduly mohou přibývat.
 
 ## Tři skupiny dat
@@ -121,6 +123,7 @@ M14 (kořist), M19 (ochočení) a M20 (chov) vznikly rozdělením původního M1
 
 ## Další dokumenty
 
+- [ROZHODNUTI.md](ROZHODNUTI.md) — chronologický soupis Janových rozhodnutí k Organismu (kdy, co, varianty, stav, jak vrátit).
 - [Spolecne.md](Spolecne.md) — to, co nepatří jednomu modulu: schéma polí, vlastnictví hodnoty, mapování na `Spolecne/*`, principy běhu, hranice vůči Resources, přejmenování `Animal*` → `Organism*`.
 - [Principy_ze_simulace.md](Principy_ze_simulace.md) — ověřené principy z jádra `Willage.Sim`.
 - [Resources](../Resources/README.md) — samostatná oblast materiálů a postupů (hranice vůči M14, t1320u); podrobný návrh později.
