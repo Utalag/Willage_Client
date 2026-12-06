@@ -23,7 +23,7 @@ Modul dál **nehledá trasu** a **nevybírá**, kam se jde. Žádné drátován�
 
 1. Pohyblivost se zavádí **teď** jako násobič rychlostí jedince. Toto **nahrazuje** z M05-1 A větu, že `Mobility` v první verzi není, a z M05-2 výklad, že herní rychlosti se z atributů nepočítají. Tabulkové rychlosti a násobiče způsobů z M05-2 zůstávají pro průměrného jedince (*k* = 1). `Maneuvering` zůstává mimo první verzi. `Endurance` v definici pohybu zůstává vypuštěné.
 2. Sklon je **asi 11 % za bod bonusu**, podle návrhu Willage-source. Ve vzorci *(b − b_ref) / 9*.
-3. **Obratnost zvedá jak rychlost, tak sprintový zásobník.** Viz sekci „Sprintový zásobník“ — zásobník už Obratnost zvedá v M03; v tomto kroku M03 neměň.
+3. ~~**Obratnost zvedá jak rychlost, tak sprintový zásobník.**~~ **Zrušeno Janem 2026-12-06 17:50** – obratnost už je započtená v pohyblivosti; M03 zůstává beze změny.
 
 **Rozhodnutý vzorec:**
 
@@ -60,9 +60,7 @@ SprintStaminaMax = Species.SprintSecondsPerPoint × (GetEndurance() + GetBonus(A
 
 `SprintSecondsPerPoint` je u referenčních tvorů 2 s; `GetEndurance()` je `Species.Endurance` nebo základní Odolnost jedince; bonus Obratnosti je surový `IAttributes.GetBonus` (únava zásobník nezmenšuje). Vybití a zotavení: `BeginSprint` / `EndSprint`; při sprintu se zásobník snižuje o reálné sekundy; mimo sprint při činnosti `Rest` se dobíjí rychlostí `SprintStaminaMax / SprintRecoverySeconds` (`SprintRecoverySeconds` = 120 u referenčních tvorů). Viz `PotrebyModule.ApplySprintPhysics`.
 
-**Návrh (nejmenší změna):** M03 **neměň**. Bod 3 Jana je už splněn stávajícím vzorcem zásobníku (Obratnost zásobník zvedá) a novým *k* v M05 (Obratnost zvedá i rychlost, protože vstupuje do *P*). Žádná změna veřejného API M03, žádný zásah do determinismu M03. *k* násobí jen rychlosti v M05; doba zásobníku se při stejné Obratnosti nemění, mění se uražená dráha (rychlost × doba). Když se změní jen Síla, zásobník zůstane, změní se jen *k*.
-
-Kdyby bod 3 chtěl něco navíc (přičíst bonus pohyblivosti do zásobníku, počítat únavou sníženou obratnost), bylo by to nové produktové rozhodnutí a mohlo by sahat do M03. **Nerozhoduj to** a do implementace to nezaváděj; je to otevřený bod pro Jana.
+**Implementace:** M03 **neměň**. Bod 3 rozhodnutí z 17:33 je **zrušen** (17:50) — obratnost je jen v *P* / *k* v M05; zásobník sprintu zůstává dnešní vzorec M03. *k* násobí jen rychlosti v M05.
 
 Existující integrační čísla dráhy sprintu (laň 279 m / 30 s, zajíc 216 m / 18 s, vlk 416 m / 40 s, člověk 101 m / 22 s, skřet 69 m / 16 s) platí pro průměrného jedince (*k* = 1). Tyto testy musí zůstat zelené.
 
@@ -83,7 +81,7 @@ Existující API znovu použij, nerozbij ho zbytečně.
 - `Maneuvering`, plavání, šplhání, skoky, trasa, kolize mezi tvory.
 - Zpomalení z únavy, povrchu, nákladu, zranění, počasí (M05-3 A beze změny, kromě už rozhodnutého omezení způsobů).
 - Genetický násobič (`pohyb.genetika` zůstává prázdný slot; *k* z atributů není genetika).
-- Produktové rozhodnutí o *P* mimo 1–32 a o bonusech 33–40 (otevřený bod níže).
+- Trvalé rozhodnutí o ořezu *P* vs rozšíření tabulky (pracovní ořez v kódu, čeká na Jana — viz níže).
 - Merge do `main`, GitHub Actions, spouštění dalších cloud agentů.
 
 ## Testy, které přidej
@@ -105,7 +103,7 @@ Pomocné konstrukce jedince s jinou Sílou / Obratností stav na existujícím A
 - `dotnet run -c Release --project cs/Willage.Organism.Tests` je zelené.
 - `dotnet run -c Release --project cs/Willage.Gen.Testy` je zelené (Organism nepoužívá, ale nesmí se nic rozbít; test G-4 `ZrusVse` je občas flaky — při jediném selhání spusť znovu, viz AGENTS.md).
 - Testy pusť lokálně na VM, ani jedno nepotřebuje Godot. Žádné GitHub Actions ani CI.
-- `cs/Willage.Organism/README.md` popisuje násobič pohyblivosti (*P*, *k*, `BaseMobility`, *k* = 1 bez atributů a u průměrného jedince, pracovní hodnoty, otevřený bod *P* mimo 1–32) a nemaže stávající popis M05.
+- `cs/Willage.Organism/README.md` popisuje násobič pohyblivosti (*P*, *k*, `BaseMobility`, ořez *P* 1–32 — pracovní rozhodnutí 17:50) a nemaže stávající popis M05.
 - XML dokumentace česky, bez „TODO“ záplat a bez dočasných hacků.
 - Práce jen na větvi `organismus-m05-pohyblivost`; nemergeuj, nepushuj na `main`, žádný force push, žádné mazání větví. M03 veřejné API neměň.
 
@@ -128,14 +126,16 @@ Pracovní id, graf, kadence a povinnost Jan potvrdil k použití — drž se jic
 2. **`Step` a potřeby:** `Step` nevolá `IPotreby.Update`; Update potřeb řídí volající.
 3. **Bez `IAttributes` u `MovementModule`:** *k* = 1. Ve složeném organismu se atributy musí navázat na tentýž objekt.
 4. **`b_ref`:** vždy z typického baseline druhu a `BaseMobility`, ne hardcoded tabulka pěti bonusů.
-5. **P mimo 1–32:** bonusy nevymýšlej. Testy tohoto dodatku zůstávají v *P* 1–32. Pokud by volání `GetEffectiveSpeed` dostalo *P* mimo tabulku, hoď jasnou výjimku (česky), stejně jako `AttributeBonusTable` u 33–40 — chování ořezu se nerozhoduje.
+5. **P mimo 1–32:** před `AttributeBonusTable.BonusForMobilityDegree` ořez *P* na 1–32 (**pracovní rozhodnutí Willage-manager 2026-12-06 17:50, čeká na potvrzení Jana; varianta: rozšířit tabulku**). Bonusy 33–40 pro atributy nevymýšlej; tabulka atributů 33–40 dál hází výjimku.
 6. Ostatní rozhodnutí v kódu z původního M05 (Heading8, MovementGroup jako štítek, cíl je bod, `SetMode` nad strop únavy snižuje způsob, `ReportActivity` nevolá pohyb) zůstávají v platnosti.
 
 ## Otevřené body pro Jana
 
-### *P* mimo 1–32 a tabulka bonusů 33–40 (nerozhodnuto)
+### *P* mimo 1–32 a tabulka bonusů 33–40
 
-`AttributeBonusTable.BonusFor` / `ValidateDegree` (`cs/Willage.Organism/Attributes/AttributeBonusTable.cs`) potvrzuje bonusy jen pro stupně 1–32 (inteligence navíc 0). Stupně 33–40 hodí výjimku („provizorium, čeká na Jana“). Validace atributů jedince proto **Sílu ani Obratnost 33–40 dnes neumožní**.
+**Pracovní rozhodnutí Willage-manager 2026-12-06 17:50, čeká na potvrzení Jana; varianta: rozšířit tabulku:** v M05 se *P* před čtením tabulky **ořeže** na 1–32; dřívější záměr házet výjimku u *P* mimo rozsah je **nahrazen** tímto ořezem v kódu.
+
+`AttributeBonusTable.BonusFor` / `ValidateDegree` (`cs/Willage.Organism/Attributes/AttributeBonusTable.cs`) potvrzuje bonusy jen pro stupně 1–32 u **atributů** (inteligence navíc 0). Stupně 33–40 u atributů hodí výjimku (provizorium schválené Janem). Validace atributů jedince proto **Sílu ani Obratnost 33–40 dnes neumožní**.
 
 `SpeciesAttributes` má jen typický `Baseline`, **nemá** min/max ani generační rozsah druhu (`cs/Willage.Organism/Attributes/SpeciesAttributes.cs`). Genetika je prázdný slot. Dokumentace M02 (`M02_telo_atributy.md`) odsouhlasuje škálu atributů 1–40 pro všechny druhy a stupeň 0 jen u inteligence; druhově vázané rozsahy generace v kódu ani v definici druhu nejsou. Rozsahy rasy člověk z DrD (síla 6–16, obratnost 9–14) jsou v M02 uvedené jen jako zdroj typické hodnoty vesničana, **ne** jako vynucené min/max.
 
@@ -151,10 +151,6 @@ Spočitatelný prostor pro *P* je proto **Síla 1–32 × Obratnost 1–32 = 102
 
 První kombinace s *P* = 33 v uspořádání (Síla 1…32, uvnitř Obratnost 1…32): laň Síla 23 / Obratnost 29; zajíc Síla 8 / Obratnost 31; vlk Síla 19 / Obratnost 31; člověk Síla 23 / Obratnost 31; skřet Síla 25 / Obratnost 31. Zajíc pod 1 nikdy nepadne (minimum 10). Vlk pod 1 padne jen v jediné dvojici (1, 1) → *P* = 0.
 
-Návrh Willage-source zvažoval `clamp(P, 1, 32)`. **V tomto kroku to nerozhoduj.** Implementace nesmí vymýšlet bonusy 33–40 ani tiše ořezávat *P*.
-
-### Případný další smysl bodu 3 (zásobník)
-
-Pokud by Obratnost měla zvedat zásobník jinak než dnešní `GetBonus(Dexterity)` v M03, je to nové rozhodnutí (může sahat do API nebo determinismu M03). V tomto dodatku se to neimplementuje.
+Implementace používá `clamp(P, 1, 32)` před tabulkou (viz výše). Bonusy 33–40 pro atributy se nevymýšlejí.
 
 Grafika, pravidlo vzdání honu a bezpečné vzdálenosti útěku zůstávají mimo M05 (M06 / Game Art). Kdyby se v historické části docs objevila rozporná věta, řídí se horní část M05_pohyb.md a toto zadání; rozpor zapiš do README, tabulková čísla průměrného jedince neměň.

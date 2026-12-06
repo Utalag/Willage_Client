@@ -40,7 +40,7 @@ Rozhodnuto 2026-12-06, 17:33 Europe/Prague (Jan), tři body:
 
 1. Pohyblivost se zavádí **teď** jako násobič rychlostí jedince. Nahrazuje z M05-1 A „v první verzi `Mobility` není“ a z M05-2 výklad, že rychlosti se z atributů nepočítají. `Maneuvering` zůstává mimo první verzi. `Endurance` v definici pohybu zůstává vypuštěné.
 2. Sklon je **asi 11 % za bod bonusu**, podle návrhu Willage-source (varianta A). Ve vzorci je to *(b − b_ref) / 9*.
-3. **Obratnost zvedá jak rychlost, tak sprintový zásobník.** Rychlost zvedá vstupem do pohyblivosti (bonus Obratnosti v *P*). Sprintový zásobník už dnes v M03 počítá `SprintStaminaMax = SprintSecondsPerPoint × (vytrvalost + bonus Obratnosti)` (`PotrebyModule`, `IAttributes.GetBonus(Dexterity)`); žádná změna veřejného API ani determinismu M03 se proto v tomto kroku **nedělá**. Kdyby bod 3 chtěl něco navíc (bonus pohyblivosti do zásobníku, únavou snížená obratnost v M03), je to otevřený bod, ne rozhodnutí.
+3. ~~**Obratnost zvedá jak rychlost, tak sprintový zásobník.**~~ **Zrušeno Janem 2026-12-06 17:50** – obratnost už je započtená v pohyblivosti (*P*); M03 zůstává beze změny (sprintový zásobník dál používá dnešní vzorec s bonusem Obratnosti, bez nového propojení na *k*).
 
 **Rozhodnutý vzorec** pohyblivosti jedince:
 
@@ -63,7 +63,7 @@ Bonus Síly a Obratnosti je surový bonus jedince (`IAttributes.GetBonus`), ne e
 
 Sklon 9 a clamp 0,5–1,5 jsou rovněž **pracovní hodnoty**. Bez modulu `atributy` u instance pohybu je *k* = 1 (izolované testy M05). Ve složeném organismu se použije tentýž objekt `IAttributes` jako v sadě.
 
-**Otevřený bod (nerozhodnuto):** `AttributeBonusTable.BonusFor` hodí výjimku pro stupně 33–40 (provizorium, čeká na Jana) a mimo 1–32 (stupeň 0 jen u inteligence). *P* jedince může padnout mimo 1–32 i při Síle a Obratnosti v 1–32 — viz tabulku v [ZADANI_KOD_M05.md](ZADANI_KOD_M05.md). V tomto kroku se bonusy 33–40 ani ořez *P* na 1–32 **nerozhodují**.
+**Pracovní rozhodnutí (čeká na potvrzení Jana):** *P* mimo 1–32 se v kódu M05 před čtením tabulky **ořeže** na 1–32 (`BonusForMobilityDegree`); **pracovní rozhodnutí Willage-manager 2026-12-06 17:50, čeká na potvrzení Jana; varianta: rozšířit tabulku**. Atributy Síla/Obratnost 33–40 dál odmítá validace M02 (`AttributeBonusTable` pro atributy 33–40 hází výjimku, provizorium schválené Janem). Četnosti *P* mimo 1–32 viz [ZADANI_KOD_M05.md](ZADANI_KOD_M05.md).
 
 ## Genetika (individuální korekce) — `pohyb.genetika`
 
@@ -354,17 +354,17 @@ Odsouhlaseno 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-4 A (do
 
 Odsouhlaseno 2026-12-06 (Jan, DM přes Willage-managera, 04:23): otáčení tvorů má **8 směrů (2D)**. Pole `Heading` a výseč zraku v M04 se podle toho ladí.
 
-Odsouhlaseno 2026-12-06, 17:33 Europe/Prague (Jan): (1) pohyblivost se zavádí teď jako individuální násobič všech rychlostí jedince — nahrazuje z M05-1 A „`Mobility` v první verzi není“ a z M05-2 výklad, že rychlosti se z atributů nepočítají; tabulkové rychlosti zůstávají pro průměrného jedince; (2) sklon asi 11 % za bod bonusu podle návrhu Willage-source; (3) Obratnost zvedá rychlost i sprintový zásobník. Vzorec: *P* = základ druhu + 2 × bonus Síly + bonus Obratnosti; *b* = bonus z `AttributeBonusTable` k *P*; *b_ref* = bonus k *P* průměrného jedince druhu; *k* = clamp(1 + (*b* − *b_ref*) / 9, 0,5, 1,5). Základy druhů (laň 12, zajíc 25, vlk 15, člověk 11, skřet 9), sklon 9 a clamp 0,5–1,5 jsou **pracovní hodnoty**.
+Odsouhlaseno 2026-12-06, 17:33 Europe/Prague (Jan): (1) pohyblivost se zavádí teď jako individuální násobič všech rychlostí jedince — nahrazuje z M05-1 A „`Mobility` v první verzi není“ a z M05-2 výklad, že rychlosti se z atributů nepočítají; tabulkové rychlosti zůstávají pro průměrného jedince; (2) sklon asi 11 % za bod bonusu podle návrhu Willage-source; (3) ~~Obratnost zvedá rychlost i sprintový zásobník~~ **zrušeno Janem 2026-12-06 17:50** – obratnost už je započtená v pohyblivosti; M03 zůstává beze změny. Vzorec: *P* = základ druhu + 2 × bonus Síly + bonus Obratnosti; *b* = bonus z `AttributeBonusTable` k *P* (po ořezu *P* na 1–32, pracovní rozhodnutí 17:50); *b_ref* = bonus k *P* průměrného jedince druhu; *k* = clamp(1 + (*b* − *b_ref*) / 9, 0,5, 1,5). Základy druhů (laň 12, zajíc 25, vlk 15, člověk 11, skřet 9), sklon 9 a clamp 0,5–1,5 jsou **pracovní hodnoty**.
 
 ## Otevřené otázky
 
 Podrobné znění, varianty a doporučení: `organismus-build/m04_m05_otevrene_body.md` (pracovní soubor Willage-ideas; body M05-1 až M05-4). Body 1 až 4 včetně konkrétních čísel rychlostí jsou rozhodnuté (2026-12-06); pohyblivost jedince je rozhodnutá 2026-12-06, 17:33 Europe/Prague (Jan). Zbývají věci vedené jako **návrh, čeká na potvrzení**, a otevřený bod o *P* mimo 1–32:
 
-- [ ] Stupně pohyblivosti mimo 1–32 (a tabulka bonusů 33–40): `AttributeBonusTable.BonusFor` je potvrzená jen pro 1–32 a pro *P* mimo tento rozsah hází výjimku. I při Síle a Obratnosti v kódem povoleném rozsahu 1–32 může *P* klesnout pod 1 nebo překročit 32 (u zajíce ve více než polovině kombinací 32×32). Tabulka četností a zdroje jsou v [ZADANI_KOD_M05.md](ZADANI_KOD_M05.md). Ořez *P* ani bonusy 33–40 se v tomto kroku nerozhodují.
+- [ ] *P* mimo 1–32 a tabulka bonusů 33–40: v kódu M05 je **pracovní ořez** *P* na 1–32 před tabulkou (**pracovní rozhodnutí Willage-manager 2026-12-06 17:50, čeká na potvrzení Jana; varianta: rozšířit tabulku**). Atributy 33–40 u Síly/Obratnosti dál odmítá M02. Tabulka četností v [ZADANI_KOD_M05.md](ZADANI_KOD_M05.md).
 
 - [x] 1. Rozsah první verze a vlastnictví: poloha a směr v `pohyb`, odpadnutí `Endurance`, bez kolizí mezi tvory a bez hledání trasy (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-1 A). „Odpadnutí `Mobility`“ je nahrazeno rozhodnutím z 17:33: pohyblivost je individuální násobič rychlosti; `Maneuvering` zůstává mimo v1.
 - [x] 2. Měřítko rychlostí: herní hodnoty v měřítku scény pro průměrného jedince, reálná data i vzorec [D4, s. 77–78] jen reference (odsouhlaseno 2026-12-06 (Jan, 1:1 s Willage-source, t13u), bod M05-2); individuální násobič *k* z pohyblivosti (rozhodnuto 2026-12-06, 17:33 Europe/Prague (Jan))
-- [x] Pohyblivost jedince: vzorec *P* / *k*, tři body z 17:33 (zavedení teď, ~11 % za bod bonusu, Obratnost zvedá rychlost i zásobník). Základy druhů, sklon 9 a clamp 0,5–1,5 jsou pracovní hodnoty.
+- [x] Pohyblivost jedince: vzorec *P* / *k*, body z 17:33 (zavedení teď, ~11 % za bod bonusu); bod 3 (zásobník) zrušen 17:50. Základy druhů, sklon 9 a clamp 0,5–1,5 jsou pracovní hodnoty.
 - [x] Konkrétní čísla k bodu 2: rychlosti druhů a násobiče sprintu, poklusu a plazení (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager), celý návrh Willage-source; běh a sprint × 0,6 i u člověka a skřeta, vlk sprint × 1,6)
 - [x] 3. Modifikátory rychlosti: v první verzi jen binární průchodnost + únava a zákaz sprintu při velkém naložení, až bude náklad; násobiče povrchu, svahu, počasí, nákladu a zranění později (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-3 A)
 - [x] 4. Dostižení kořisti: fyzika rychlostí a sprintového zásobníku; skupiny pohybu jsou štítky bez herní váhy (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-4 A)

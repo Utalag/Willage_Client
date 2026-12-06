@@ -42,14 +42,14 @@ public static class AttributeBonusTable
         };
     }
 
-    /// <summary>Bonus k hodnotě stupně pohyblivosti <c>P</c> (stejná tabulka jako u atributů M02, ne jde o <see cref="AttributeId"/>).</summary>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="mobilityDegree"/> mimo 1–32 (otevřený bod; bez ořezu a bez bonusů 33–40).</exception>
+    /// <summary>
+    /// Bonus k hodnotě stupně pohyblivosti <c>P</c> (stejná tabulka jako u atributů M02, ne jde o <see cref="AttributeId"/>).
+    /// <paramref name="mobilityDegree"/> se před čtením tabulky ořeže na 1–<see cref="MaxConfirmedDegree"/> (pracovní rozhodnutí; viz README M05).
+    /// </summary>
     public static int BonusForMobilityDegree(int mobilityDegree)
     {
-        if (mobilityDegree is < 1 or > MaxConfirmedDegree)
-            throw new ArgumentOutOfRangeException(nameof(mobilityDegree), mobilityDegree,
-                $"Stupeň pohyblivosti P musí být 1–{MaxConfirmedDegree}, aby šel přečíst z tabulky bonusů (mimo rozsah se neřeže; otevřený bod).");
-        return BonusFor(mobilityDegree, AttributeId.Strength);
+        var clamped = Math.Clamp(mobilityDegree, 1, MaxConfirmedDegree);
+        return BonusFor(clamped, AttributeId.Strength);
     }
 
     /// <summary>Ověří, že stupeň je v povoleném rozsahu pro daný atribut (hodí výjimku při neplatnosti).</summary>

@@ -42,6 +42,8 @@ public static class MovementTests
     MobilityDeterminismWithAttributes();
     MobilityMultiplierWithoutAttributes();
     MobilityComposeAttributesMismatch();
+    MobilityClampDegreeBoundaries();
+    MobilityExtremeCreaturesNoThrow();
   }
 
   static void DefinitionAndCompose()
@@ -715,6 +717,65 @@ public static class MovementTests
     MovementMode.Sprint => species.RunSpeedMS * species.SprintSpeedMult,
     _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, null),
   };
+
+  static void MobilityClampDegreeBoundaries()
+  {
+    T.Section("M05 pohyblivost: ořez P na 1–32");
+    var b1 = AttributeBonusTable.BonusFor(1, AttributeId.Strength);
+    var b32 = AttributeBonusTable.BonusFor(32, AttributeId.Strength);
+    T.Is(b1 == -5, "bonus stupně 1");
+    T.Is(b32 == 10, "bonus stupně 32");
+    foreach (var p in new[] { -6, 0 })
+      T.Is(AttributeBonusTable.BonusForMobilityDegree(p) == b1, $"P={p} → bonus 1");
+    T.Is(AttributeBonusTable.BonusForMobilityDegree(1) == b1, "P=1");
+    T.Is(AttributeBonusTable.BonusForMobilityDegree(32) == b32, "P=32");
+    foreach (var p in new[] { 33, 55 })
+      T.Is(AttributeBonusTable.BonusForMobilityDegree(p) == b32, $"P={p} → bonus 32");
+    T.Is(MobilityRules.ClampMobilityDegree(-6) == 1 && MobilityRules.ClampMobilityDegree(55) == 32, "ClampMobilityDegree");
+  }
+
+  static void MobilityExtremeCreaturesNoThrow()
+  {
+    T.Section("M05 pohyblivost: extrémní P bez výjimky");
+    var terrain = new OpenTerrain();
+    var hareHigh = new AttributesModule(ReferenceCreatures.HareAttributes, ReferenceCreatures.Animal(32, 32, 6, 1));
+    T.Is(MobilityRules.ComputeP(ReferenceCreatures.HareMovement.BaseMobility,
+        hareHigh.GetBonus(AttributeId.Strength), hareHigh.GetBonus(AttributeId.Dexterity)) > 32, "zajíc P>32");
+    var hareM = new MovementModule(ReferenceCreatures.HareMovement, ReferenceCreatures.Hare1(),
+      ReferenceCreatures.HareAnatomyModule(), attributes: hareHigh);
+    _ = hareM.GetEffectiveSpeed(MovementMode.Sprint);
+    AssertSpeedOrder(hareM, "zajíc vysoké atributy");
+    var hareBig = new MovementModule(ReferenceCreatures.HareMovement, ReferenceCreatures.Hare1(),
+      ReferenceCreatures.HareAnatomyModule(), attributes: hareHigh, positionX: 0, positionZ: 0, initialTick: 0);
+    hareBig.SetMode(0, MovementMode.Walk);
+    hareBig.MoveToward(new MoveTarget(500, 0));
+    hareBig.Step(100, terrain);
+    var hareMany = new MovementModule(ReferenceCreatures.HareMovement, ReferenceCreatures.Hare1(),
+      ReferenceCreatures.HareAnatomyModule(), attributes: hareHigh, positionX: 0, positionZ: 0, initialTick: 0);
+    hareMany.SetMode(0, MovementMode.Walk);
+    hareMany.MoveToward(new MoveTarget(500, 0));
+    for (var t = 1; t <= 100; t++) hareMany.Step(t, terrain);
+    T.Is(Math.Abs(hareMany.PositionX - hareBig.PositionX) < PosTol, "zajíc determinismus při P>32");
+
+    var goblinLow = new AttributesModule(ReferenceCreatures.GoblinAttributes, ReferenceCreatures.Humanoid(1, 1, 8, 4, 3, 3));
+    T.Is(MobilityRules.ComputeP(ReferenceCreatures.GoblinMovement.BaseMobility,
+        goblinLow.GetBonus(AttributeId.Strength), goblinLow.GetBonus(AttributeId.Dexterity)) < 1, "skřet P<1");
+    var goblinM = new MovementModule(ReferenceCreatures.GoblinMovement, ReferenceCreatures.Grak(),
+      ReferenceCreatures.GrakAnatomy(), attributes: goblinLow);
+    _ = goblinM.GetEffectiveSpeed(MovementMode.Walk);
+    AssertSpeedOrder(goblinM, "skřet nízké atributy");
+    var goblinBig = new MovementModule(ReferenceCreatures.GoblinMovement, ReferenceCreatures.Grak(),
+      ReferenceCreatures.GrakAnatomy(), attributes: goblinLow, positionX: 0, positionZ: 0, initialTick: 0);
+    goblinBig.SetMode(0, MovementMode.Walk);
+    goblinBig.MoveToward(new MoveTarget(500, 0));
+    goblinBig.Step(50, terrain);
+    var goblinMany = new MovementModule(ReferenceCreatures.GoblinMovement, ReferenceCreatures.Grak(),
+      ReferenceCreatures.GrakAnatomy(), attributes: goblinLow, positionX: 0, positionZ: 0, initialTick: 0);
+    goblinMany.SetMode(0, MovementMode.Walk);
+    goblinMany.MoveToward(new MoveTarget(500, 0));
+    for (var t = 1; t <= 50; t++) goblinMany.Step(t, terrain);
+    T.Is(Math.Abs(goblinMany.PositionX - goblinBig.PositionX) < PosTol, "skřet determinismus při P<1");
+  }
 
   static double ExpectedK(AttributesModule attrs, SpeciesMovement species)
   {

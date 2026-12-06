@@ -16,6 +16,16 @@ public static class MobilityRules
     /// <summary>Pracovní horní mez násobiče <c>k</c>.</summary>
     public const double MaxMultiplier = 1.5;
 
+    /// <summary>Dolní mez <c>P</c> před čtením tabulky bonusů (shodně s M02 1–32).</summary>
+    public const int MinMobilityDegree = 1;
+
+    /// <summary>Horní mez <c>P</c> před čtením tabulky bonusů (shodně s M02 1–32).</summary>
+    public const int MaxMobilityDegree = AttributeBonusTable.MaxConfirmedDegree;
+
+    /// <summary>Ořeže <c>P</c> na <see cref="MinMobilityDegree"/>–<see cref="MaxMobilityDegree"/> před <c>BonusForMobilityDegree</c>.</summary>
+    public static int ClampMobilityDegree(int mobilityDegree)
+        => Math.Clamp(mobilityDegree, MinMobilityDegree, MaxMobilityDegree);
+
     /// <summary>Spočte stupeň pohyblivosti <c>P</c> z základu druhu a bonusů Síly a Obratnosti.</summary>
     public static int ComputeP(int baseMobility, int strengthBonus, int dexterityBonus)
         => baseMobility + 2 * strengthBonus + dexterityBonus;
@@ -31,10 +41,7 @@ public static class MobilityRules
         return ComputeP(species.BaseMobility, strengthBonus, dexterityBonus);
     }
 
-    /// <summary>
-    /// Násobič rychlosti <c>k</c>; bez atributů je 1. Jinak clamp podle pracovních mezí.
-    /// </summary>
-    /// <exception cref="ArgumentOutOfRangeException"><c>P</c> nebo <c>P_ref</c> mimo tabulku bonusů 1–32.</exception>
+    /// <summary>Násobič rychlosti <c>k</c>; bez atributů je 1. Jinak clamp <c>k</c> podle pracovních mezí; <c>P</c> se před tabulkou ořeže na 1–32.</summary>
     public static double ComputeMultiplier(IAttributes? attributes, SpeciesMovement species)
     {
         ArgumentNullException.ThrowIfNull(species);
