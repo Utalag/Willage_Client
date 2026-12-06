@@ -3,6 +3,7 @@ using Willage.Organism.Attributes;
 using Willage.Organism.Identity;
 using Willage.Organism.Needs;
 using Willage.Organism.Nutrition;
+using Willage.Organism.Perception;
 
 namespace Willage.Organism.Tests;
 
@@ -55,6 +56,27 @@ public static class ReferenceCreatures
   /// <summary>Celková denní voda odsouhlasena Janem 2026-12-06 (vlk 2 400 ml).</summary>
   public static SpeciesNutrition WolfNutrition { get; } = new(DietType.Carnivore, 16300, 2400, 27600);
 
+  static SpeciesPerception CommonPerception(
+      double visionAngleDeg, double visionRangeM, double hearingIn, double smellIn, double soundOut, double smellOut,
+      double visibilityBase, double passiveAwareness, IEnumerable<PerceptionListRule>? white = null, IEnumerable<PerceptionListRule>? black = null) =>
+    new(visionAngleDeg, visionRangeM, hearingIn, smellIn, soundOut, smellOut, visibilityBase, passiveAwareness, 20,
+        30, 70, 50, 20, 100, 5, 2, 1, 0, white, black);
+
+  public static SpeciesPerception DeerPerception { get; } = CommonPerception(310, 40, 15, 40, 6, 10, 1.0, 25,
+    white: new[] { new PerceptionListRule("jelen_evropsky") },
+    black: new[] { new PerceptionListRule("vlk_obecny"), new PerceptionListRule("dravec") });
+
+  public static SpeciesPerception HarePerception { get; } = CommonPerception(340, 35, 20, 18, 2, 3, 0.3, 45,
+    black: new[] { new PerceptionListRule("vlk_obecny"), new PerceptionListRule("dravec") });
+
+  public static SpeciesPerception WolfPerception { get; } = CommonPerception(250, 150, 25, 120, 3, 10, 0.8, 30);
+
+  public static SpeciesPerception HumanPerception { get; } = CommonPerception(200, 125, 8, 3, 8, 8, 1.0, 15,
+    white: new[] { new PerceptionListRule("clovek") },
+    black: new[] { new PerceptionListRule("vlk_obecny"), new PerceptionListRule("dravec") });
+
+  public static SpeciesPerception GoblinPerception { get; } = CommonPerception(200, 100, 10, 4, 6, 9, 0.9, 12);
+
   /// <summary>Minimální atributy zvířete pro obecné testy (ne konkrétní druh).</summary>
   public static SpeciesAttributes MinimalAnimalAttributes { get; } = new(AttributeSet.Animal, Animal(10, 10, 10, 10));
 
@@ -88,6 +110,12 @@ public static class ReferenceCreatures
   public static PotrebyModule GrakNeeds() => new(GoblinNeeds, GrakAttributes(), 0);
   public static VyzivaModule GrakNutrition() => new(GoblinNutrition, GrakNeeds());
 
+  public static PerceptionModule HindPerception() => new(DeerPerception, Hind(), "jelen_evropsky", 0);
+  public static PerceptionModule HarePerceptionModule() => new(HarePerception, Hare1(), "zajic_polni", 0);
+  public static PerceptionModule WolfPerceptionModule() => new(WolfPerception, Wolf1(), "vlk_obecny", 0);
+  public static PerceptionModule VillagerPerception() => new(HumanPerception, Villager(), "clovek", 0);
+  public static PerceptionModule GrakPerception() => new(GoblinPerception, Grak(), "skret", 0);
+
   public static AttributesModule MinimalAttributesModule() => new(MinimalAnimalAttributes, Animal(10, 10, 10, 10));
 
   public static ModuleDescriptor[] IdentityAndAttributes(AttributeSet set) => new[]
@@ -120,6 +148,9 @@ public static class ReferenceCreatures
 
   public static ModuleDescriptor[] FullCreature(SpeciesNeeds needs, AttributeSet set) => WithAnatomy(set)
     .Concat(new[] { PotrebyModule.DescriptorFor(needs), VyzivaModule.Descriptor }).ToArray();
+
+  public static ModuleDescriptor[] WithPerception(AttributeSet set) => WithAnatomy(set)
+    .Concat(new[] { PerceptionModule.Descriptor }).ToArray();
 
   static SpeciesNeeds BuildNeeds(double hungerMult, double thirstMult, double nightMult, bool withSocial)
   {

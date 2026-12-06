@@ -30,7 +30,7 @@ public static class DefinitionTests
             T.Is(slime.Modules.Count == 2 && slime.Modules[0].Id == "identita" && slime.Anatomy is null, "sliz: identita + atributy bez anatomie");
         }
         T.Is(OrganismDefinition.Load("zajic_polni", ReferenceCreatures.Hare, ReferenceCreatures.HareAttributes,
-            ReferenceCreatures.IdentityAndAttributes(AttributeSet.Animal).Concat(new[] { D("vnimani", required: new[] { "identita" }) })).Modules.Count == 3,
+            ReferenceCreatures.IdentityAndAttributes(AttributeSet.Animal).Concat(new[] { D("pamet", required: new[] { "identita" }) })).Modules.Count == 3,
             "volitelný modul bez volitelné závislosti projde");
         T.Is(OrganismDefinition.Load("zajic_polni", ReferenceCreatures.Hare, ReferenceCreatures.HareAttributes,
             ReferenceCreatures.IdentityAndAttributes(AttributeSet.Animal).Concat(new[] { D("rozhodovani", optional: new[] { "vnimani" }) })).Modules.Count == 3,
