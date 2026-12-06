@@ -6,7 +6,7 @@
 
 Uložené stavy potřeb a jejich růst (`potreby`), co a jak entita přijímá (`vyziva`). Potřeby mají dvě skupiny, **fyzické** a **mentální** (doplněno 2026-12-05, Jan), se stejnou mechanikou (uložená hodnota 0–100, sazba růstu / poklesu, vstup do vzorce priority), takže rozhodování (M06) je nerozlišuje. **Únava** se od těchto potřeb liší: ukládají se body únavy a stupeň i postihy se dopočítávají (viz sekce Únava), není to škála 0–100.
 
-První verze (Odsouhlaseno 2026-12-06 (Jan, t16u, 1:1 s Willage-managerem; dávka M03 varianta a), bod 1): hlad, žízeň, body únavy se sprintovým zásobníkem, potřeba `Bezpeci` a slot `SocialContact`; bez samostatné hodnoty `Sleep`, bez `Energy` / `Nutrition` / `MaxEnergy` / `Hydration`, bez tepla a hygieny; jídlo a pití snižují hlad a žízeň okamžitě, bez zásobníku trávení (odsouhlaseno t1287u).
+První verze (Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M03 varianta a, t16u), bod 1): hlad, žízeň, body únavy se sprintovým zásobníkem, potřeba `Bezpeci` a slot `SocialContact`; bez samostatné hodnoty `Sleep`, bez `Energy` / `Nutrition` / `MaxEnergy` / `Hydration`, bez tepla a hygieny; jídlo a pití snižují hlad a žízeň okamžitě, bez zásobníku trávení (odsouhlaseno t1287u).
 
 ## Povinnost modulů
 
@@ -121,7 +121,7 @@ Poklus, běh a sprint (a psychická práce) zanechávají **stínovou únavu**: 
 
 Hlad a žízeň přidávají únavu a brání odpočinku beze změny: den bez pití +10 bodů a spánek únavu neubírá; v prvním týdnu bez jídla spánek ubere jen polovinu únavy, ve druhém nic, dál +2 body denně [D1, s. 126]; převzato (odsouhlaseno 2026-12-06, t16u, bod 14).
 
-**Rozhodnuto k únavě (Odsouhlaseno 2026-12-06 (Jan, t16u, 1:1 s Willage-managerem; dávka M03 varianta a)):**
+**Rozhodnuto k únavě (Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M03 varianta a, t16u)):**
 
 - **Bod 3:** sazby únavy z [D3, s. 77] jsou výchozí `FatigueRates` v **herním čase** (1 hodina chůze = 1 herní hodina).
 - **Bod 4:** stupeň = `FatiguePoints / vytrvalost`, hodnota přesně na hranici patří do nižšího stupně [D3, s. 78]; rozhraní nabízí i spojitou naléhavost `min(1, FatiguePoints / (4 × vytrvalost))`. U úplně vyčerpané zůstává inteligence −2 (t1306u), ne −4 z [D3].
@@ -161,7 +161,7 @@ Rozhodnuto (odsouhlaseno 2026-12-06, t16u, body 9 a 10):
 
 Odsouhlaseno 2026-12-05 (Jan, t1298u): žádný samostatný modul. **Teplo a chlad** = potřeba v M03 (stejný mechanismus jako hlad; druh má rozsah snesitelných teplot, srst / oděv ho posouvá). **Hygiena** = potřeba v M03 (lidé silná, zvířata slabá). **Bolest** je součást `zdravi` v M12. První entity nic z toho nepotřebují; jako první přijde teplo a chlad spolu s počasím a ročními obdobími. V první verzi `potreby` tedy **nejsou**; zůstávají jako rezervované potřeby (pole v sekci „Chybějící parametry“).
 
-Inspirace z DrD 1.6: nemoc z prochladnutí jako řetěz past na Odolnost, nachlazení → chřipka → zápal plic, kde riziko roste každým dnem v dešti nebo bez úkrytu a nemoc se léčí časem v suchu a teple [D1, s. 126–127]. Nemoc je stav zdraví (M12), expozice chladu patří k budoucí potřebě tepla a chladu v tomto modulu. Odsouhlaseno 2026-12-06 (Jan, t16u, 1:1 s Willage-managerem; dávka M03 varianta a), bod 15: v první verzi se nezavádí; až s počasím a potřebou tepla a chladu vede expozici M03 a stavový automat nemoci M12 (`zdravi`).
+Inspirace z DrD 1.6: nemoc z prochladnutí jako řetěz past na Odolnost, nachlazení → chřipka → zápal plic, kde riziko roste každým dnem v dešti nebo bez úkrytu a nemoc se léčí časem v suchu a teple [D1, s. 126–127]. Nemoc je stav zdraví (M12), expozice chladu patří k budoucí potřebě tepla a chladu v tomto modulu. Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M03 varianta a, t16u), bod 15: v první verzi se nezavádí; až s počasím a potřebou tepla a chladu vede expozici M03 a stavový automat nemoci M12 (`zdravi`).
 
 ## Definice (druh) — `vyziva.definice`
 
@@ -174,7 +174,7 @@ Inspirace z DrD 1.6: nemoc z prochladnutí jako řetěz past na Odolnost, nachla
 | denní potřeba vody | totéž pro vodu | `DailyWaterNeedMl` |
 | kapacita zásobníku trávení | herní limit zásobníku (ne anatomický objem); až se zásobník zavede | `StomachCapacityKJ` |
 
-Odsouhlaseno 2026-12-06 (Jan, t16u, 1:1 s Willage-managerem; dávka M03 varianta a), bod 11: `DietType` je ve `vyziva.definice`; `preference` volitelně čte `vyziva` (dieta) a `potreby` (hlad); `vyziva` na `preference` nezávisí, chuť skládá rozhodování. Data potraviny (`FoodNutrition`: kJ na 100 g, živiny, `Jed*`, `Efekty`, kazivost) **nejsou stav organismu**; žijí na materiálu nebo části v [Spolecne / Výživa](../../Spolecne/Vyziva_PARAMETRY.md) a `vyziva` je při příjmu jen čte. `FoodPreferences` patří do M07 (t1287u).
+Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M03 varianta a, t16u), bod 11: `DietType` je ve `vyziva.definice`; `preference` volitelně čte `vyziva` (dieta) a `potreby` (hlad); `vyziva` na `preference` nezávisí, chuť skládá rozhodování. Data potraviny (`FoodNutrition`: kJ na 100 g, živiny, `Jed*`, `Efekty`, kazivost) **nejsou stav organismu**; žijí na materiálu nebo části v [Spolecne / Výživa](../../Spolecne/Vyziva_PARAMETRY.md) a `vyziva` je při příjmu jen čte. `FoodPreferences` patří do M07 (t1287u).
 
 ## Genetika (individuální korekce) — `vyziva.genetika`
 
@@ -333,14 +333,14 @@ Pravidla (odsouhlaseno 2026-12-06, Jan, rozhodnutí předané Willage-managerem 
 
 Kadence podle `ModuleCadence` (úrovně odsouhlasené 2026-12-05, Jan, t1321u; pomalá úroveň `Slow` ≈ 10 herních minut = 100 tiků odsouhlasena 2026-12-06; čísla jsou pracovní):
 
-- `potreby`: v t1321u stojí „~1 s“ pro potřeby a „~10 herních minut“ pro fyziologii a únavu; `ModuleCadence` je ale jedna na modul. Odsouhlaseno 2026-12-06 (Jan, t16u, 1:1 s Willage-managerem; dávka M03 varianta a), bod 8: jedna kadence `CadenceKind.Seconds` (1 s) pro celý modul, přepočet podle uplynulého herního času (`LastUpdateTick`, v tících), operace běží jako událost, offline stejnou funkcí s větším krokem.
+- `potreby`: v t1321u stojí „~1 s“ pro potřeby a „~10 herních minut“ pro fyziologii a únavu; `ModuleCadence` je ale jedna na modul. Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M03 varianta a, t16u), bod 8: jedna kadence `CadenceKind.Seconds` (1 s) pro celý modul, přepočet podle uplynulého herního času (`LastUpdateTick`, v tících), operace běží jako událost, offline stejnou funkcí s větším krokem.
 - `vyziva`: `CadenceKind.Event` (příjem; odsouhlaseno 2026-12-06, t16u, bod 8). Bez zásobníku trávení nemá periodický výpočet; se zásobníkem přibude `CadenceKind.Slow` pro trávení.
 
 Časová škála (odsouhlaseno, [TODODodo.md](../TODODodo.md)): 1 herní den = 24 reálných minut, `TimeScale = 60`; při tiku 10 Hz je herní minuta 10 tiků a herní hodina 600 tiků. Simulace běží podle uplynulého **herního času**, ne podle FPS.
 
 ## Odsouhlasená rozhodnutí
 
-- **Odsouhlaseno 2026-12-06 (Jan, t16u, 1:1 s Willage-managerem; dávka M03 varianta a):** všech 15 bodů dávky M03 varianta a, přesně podle doporučení v `organismus-build/m03_otevrene_body.md`:
+- **Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M03 varianta a, t16u):** všech 15 bodů dávky M03 varianta a, přesně podle doporučení v `organismus-build/m03_otevrene_body.md`:
   1. První verze: `Hunger`, `Thirst`, `FatiguePoints` + sprintový zásobník, `Safety` a slot `SocialContact`; bez samostatné hodnoty `Sleep`, bez `Energy` / `Nutrition` / `MaxEnergy` / `Hydration`, bez zásobníku trávení, bez tepla a hygieny.
   2. Jídlo a pití snižují hlad a žízeň přes `DailyEnergyNeedKJ` a `DailyWaterNeedMl` druhu (sousto o energii denní potřeby = denní přírůstek hladu při průměrné aktivitě); `Jed*`, `Efekty` a kazivost v první verzi ne.
   3. Sazby únavy z [D3, s. 77] jako výchozí `FatigueRates` v herním čase; sazby hladu a žízně určí Jan s reálnou referencí vedle.
