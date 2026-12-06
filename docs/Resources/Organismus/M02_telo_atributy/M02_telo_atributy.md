@@ -117,7 +117,7 @@ Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupin�
 | --- | --- | --- |
 | laň | 1,4 m (délka) | A |
 | zajíc | 0,5 m (délka) | A |
-| vlk | 1,1 m (výška i délka) | A |
+| vlk | 1,1 m (délka; výška 0,8 m) | A |
 | člověk | 1,75 m (výška) | B |
 | skřet | 1,25 m (výška) | A |
 
@@ -185,7 +185,7 @@ Z M01 odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve s
 - Šířka těla (`WidthM`): jen grafika (Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M02)).
 - Stopa v buňkách: dopočte svět nebo grafika (viz BodyMetrics).
 
-Z M02 čtou jiné moduly: odolnost jako vytrvalost čtou `potreby` (odsouhlaseno t1306u), atributy čtou `boj` (útok, obrana, iniciativa) a `uroven_vitalita` (životy upravené odolností, t1288u).
+Z M02 čtou jiné moduly: odolnost jako vytrvalost čtou `potreby` (odsouhlaseno t1306u; upraveno 2026-12-06, t17u, bod 8: zvířata mohou mít vlastní vytrvalost z DrD jako volitelné pole druhu, pracovní id `Endurance` návrh, doplní se z Odolnosti; podrobně v [M03](../M03_potreby_vyziva/M03_potreby_vyziva.md)), atributy čtou `boj` (útok, obrana, iniciativa) a `uroven_vitalita` (životy upravené odolností, t1288u).
 
 ## Rozhraní
 
@@ -230,7 +230,7 @@ Z `Moduly_navrh.md`:
 
 - **Odsouhlaseno 2026-12-05 (Jan, t1319u):** `atributy` vlastní základní hodnoty atributů; jen tento modul je ukládá a mění. Postihy z únavy (M03) jen čte a dopočítá výslednou hodnotu, neukládá je.
 
-- **Odsouhlaseno 2026-12-05 (Jan, t1306u, t1307u):** postihy z únavy se odečítají od bonusu atributu; vytrvalost = stupeň Odolnosti; inteligence nikdy pod 2, tvorům s inteligencí 2 a méně únava inteligenci nesnižuje vůbec (podrobně v [M03](../M03_potreby_vyziva/M03_potreby_vyziva.md)).
+- **Odsouhlaseno 2026-12-05 (Jan, t1306u, t1307u):** postihy z únavy se odečítají od bonusu atributu; vytrvalost = stupeň Odolnosti (u zvířat upraveno t17u, bod 8, viz M03); inteligence nikdy pod 2, tvorům s inteligencí 2 a méně únava inteligenci nesnižuje vůbec (podrobně v [M03](../M03_potreby_vyziva/M03_potreby_vyziva.md)).
 
 - **Odsouhlaseno 2026-12-05 (Jan, rozhodnutí předané Willage-managerem):** zvířata jsou ve hře zkrácená a stylizovaná k chibi postavám; reálné hodnoty se zdroji jsou v `BodyMetrics` druhý sloupec vedle herního měřítka (viz sekce BodyMetrics).
 
