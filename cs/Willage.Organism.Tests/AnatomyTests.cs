@@ -10,6 +10,7 @@ public static class AnatomyTests
         FiveCreatures();
         SizeClassBoundaries();
         DimensionValidation();
+        HeightRangeAndSpeciesBounds();
         OwnerAndOptional();
         SpeciesAnatomyComputed();
     }
@@ -59,7 +60,19 @@ public static class AnatomyTests
         T.Is(ThrowsRange(() => new AnatomyModule(ReferenceCreatures.WolfAnatomy, 1, -1, 30)), "záporná délka");
         T.Is(ThrowsRange(() => new AnatomyModule(ReferenceCreatures.WolfAnatomy, double.NaN, 1, 30)), "NaN výška");
         T.Is(ThrowsRange(() => new AnatomyModule(ReferenceCreatures.HareAnatomy, 0.35, 0.5, 10)), "hmotnost zajíce mimo rozsah druhu");
-        T.Is(ThrowsRange(() => new SpeciesAnatomy(1, 2, massKgMin: 10, massKgMax: 5)), "min hmotnost > max");
+        T.Is(ThrowsArg(() => new SpeciesAnatomy(1, 2, massKgMin: 10, massKgMax: 5)), "min hmotnost > max");
+    }
+
+    static void HeightRangeAndSpeciesBounds()
+    {
+        T.Section("M02 anatomie: výška a meze druhu");
+        var ranged = new SpeciesAnatomy(1.0, 1.0, heightMMin: 0.9, heightMMax: 1.2, massKgMin: 50, massKgMax: 100);
+        T.Is(ThrowsRange(() => new AnatomyModule(ranged, 0.85, 1.0, 60)), "výška jedince pod minimem druhu");
+        T.Is(ThrowsRange(() => new AnatomyModule(ranged, 1.25, 1.0, 60)), "výška jedince nad maximem druhu");
+        T.Is(ThrowsArg(() => new SpeciesAnatomy(1.0, 1.0, heightMMin: 1.5, heightMMax: 1.0)), "druh: min výška > max");
+        T.Is(ThrowsRange(() => new SpeciesAnatomy(0, 1)), "druh: výška 0");
+        T.Is(ThrowsRange(() => new SpeciesAnatomy(double.PositiveInfinity, 1)), "druh: nekonečná výška");
+        T.Is(ThrowsRange(() => new SpeciesAnatomy(1, 0)), "druh: délka 0");
     }
 
     static void OwnerAndOptional()
@@ -94,5 +107,6 @@ public static class AnatomyTests
         T.Is(sp.SizeClass == SizeClass.A && sp.HeightM == 1.1, "druh: dopočtená třída");
     }
 
-    static bool ThrowsRange(Action action) { try { action(); return false; } catch (ArgumentOutOfRangeException) { return true; } catch (ArgumentException) { return true; } }
+    static bool ThrowsRange(Action action) { try { action(); return false; } catch (ArgumentOutOfRangeException) { return true; } }
+    static bool ThrowsArg(Action action) { try { action(); return false; } catch (ArgumentException) { return true; } }
 }

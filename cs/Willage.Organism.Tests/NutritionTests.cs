@@ -42,8 +42,8 @@ public static class NutritionTests
     var hareNeeds = new PotrebyModule(ReferenceCreatures.HareNeeds, hareAttrs, 0);
     var hareV = new VyzivaModule(ReferenceCreatures.HareNutrition, hareNeeds);
     GrowThirst(hareNeeds, 80);
-    hareV.Eat(hareNeeds.LastUpdateTick, 0, massKg: 1, waterFraction: 0.4);
-    T.Is(Math.Abs(hareNeeds.Thirst) < Eps, "zajíc provizorium 400 ml voda → žízeň 0");
+    hareV.Eat(hareNeeds.LastUpdateTick, 0, massKg: 1, waterFraction: 1);
+    T.Is(Math.Abs(hareNeeds.Thirst) < Eps, "zajíc návrh 1000 ml denně → 1 kg voda v potravě vynuluje žízeň");
     GrowThirst(needs, 80);
     var foodTick = needs.LastUpdateTick;
     var thirstBefore = needs.Thirst;

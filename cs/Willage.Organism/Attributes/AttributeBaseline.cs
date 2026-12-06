@@ -26,6 +26,20 @@ public sealed class AttributeBaseline
     /// <summary>Základní stupeň atributu.</summary>
     public int Get(AttributeId id) => _values.TryGetValue(id, out var v) ? v : throw new ArgumentOutOfRangeException(nameof(id), id, $"Atribut „{id}“ není v baseline.");
 
+    /// <summary>Ověří, že baseline neobsahuje atributy mimo sadu a má hodnoty pro celou sadu.</summary>
+    public void EnsureCompatibleWith(AttributeSet set)
+    {
+        ArgumentNullException.ThrowIfNull(set);
+        foreach (var id in _values.Keys)
+        {
+            if (!set.Contains(id))
+                throw new ArgumentException($"Atribut „{id}“ není v sadě druhu.", nameof(set));
+        }
+
+        foreach (var id in set.Attributes)
+            _ = Get(id);
+    }
+
     /// <summary>Klíče a hodnoty (jen atributy v sadě).</summary>
     internal IReadOnlyDictionary<AttributeId, int> Values => _values;
 }

@@ -20,8 +20,7 @@ public sealed class SpeciesAttributes
     {
         ArgumentNullException.ThrowIfNull(set);
         ArgumentNullException.ThrowIfNull(baseline);
-        foreach (var id in set.Attributes)
-            _ = baseline.Get(id);
+        baseline.EnsureCompatibleWith(set);
         ValidateEndurance(endurance);
         Set = set;
         Baseline = baseline;

@@ -8,8 +8,10 @@ public static class AttributesTests
     public static void Run()
     {
         FiveCreatures();
+        BonusTable0To32();
         Validation33To40();
         AnimalVsHumanoidSet();
+        BaselineOutsideSet();
         OwnerAndDependencies();
         FatigueViaFacade();
         ModuleContract();
@@ -45,6 +47,41 @@ public static class AttributesTests
         CheckAnimal(m, s, d, t, i, bs, bd, bt, bi, expectMissingSocial: false);
     }
 
+    static void BonusTable0To32()
+    {
+        T.Section("M02 atributy: tabulka bonusů 0–32");
+        for (var degree = 1; degree <= AttributeBonusTable.MaxConfirmedDegree; degree++)
+        {
+            var expected = ExpectedBonusForDegree(degree);
+            T.Is(AttributeBonusTable.BonusFor(degree, AttributeId.Strength) == expected, $"síla {degree} → {expected}");
+            T.Is(AttributeBonusTable.BonusFor(degree, AttributeId.Dexterity) == expected, $"obratnost {degree}");
+            T.Is(AttributeBonusTable.BonusFor(degree, AttributeId.Intelligence) == expected, $"inteligence {degree}");
+        }
+
+        T.Is(AttributeBonusTable.BonusFor(0, AttributeId.Intelligence) == -10, "inteligence 0 → −10");
+    }
+
+    static int ExpectedBonusForDegree(int degree) => degree switch
+    {
+        1 => -5,
+        >= 2 and <= 3 => -4,
+        >= 4 and <= 5 => -3,
+        >= 6 and <= 7 => -2,
+        >= 8 and <= 9 => -1,
+        >= 10 and <= 12 => 0,
+        >= 13 and <= 14 => 1,
+        >= 15 and <= 16 => 2,
+        >= 17 and <= 18 => 3,
+        >= 19 and <= 20 => 4,
+        21 or 22 => 5,
+        >= 23 and <= 24 => 6,
+        >= 25 and <= 26 => 7,
+        >= 27 and <= 28 => 8,
+        >= 29 and <= 30 => 9,
+        >= 31 and <= 32 => 10,
+        _ => throw new InvalidOperationException($"neočekávaný stupeň {degree}"),
+    };
+
     static void Validation33To40()
     {
         T.Section("M02 atributy: validace stupňů (provizorium 33–40)");
@@ -71,6 +108,13 @@ public static class AttributesTests
             "zvíře: Charisma v hodnotách selže");
         T.Is(ThrowsArg(() => new SpeciesAttributes(AttributeSet.Humanoid, ReferenceCreatures.Animal(10, 10, 10, 10))),
             "humanoid: chybí Charisma a Vzhled selže");
+    }
+
+    static void BaselineOutsideSet()
+    {
+        T.Section("M02 atributy: baseline mimo sadu");
+        var humanoidBaseline = new AttributeBaseline(AttributeSet.Humanoid, ReferenceCreatures.Humanoid(10, 10, 10, 10, 5, 5));
+        T.Is(ThrowsArg(() => new SpeciesAttributes(AttributeSet.Animal, humanoidBaseline)), "AttributeBaseline humanoid u Animal");
     }
 
     static void OwnerAndDependencies()
@@ -122,6 +166,22 @@ public static class AttributesTests
             new AttributesModule(ReferenceCreatures.WolfAttributes, ReferenceCreatures.Animal(10, 10, 10, 5)),
         });
         T.Is(int5.GetEffectiveAttributeBonus(AttributeId.Intelligence, fatiguePenalty: 10) == -4, "inteligence >2: bonus neklesne pod −4");
+
+        var int0 = OrganismFacade.Compose(new IOrganismModule[]
+        {
+            ReferenceCreatures.Wolf1(),
+            new AttributesModule(ReferenceCreatures.WolfAttributes, ReferenceCreatures.Animal(10, 10, 10, 0)),
+        });
+        T.Is(int0.GetEffectiveAttributeBonus(AttributeId.Intelligence) == -10, "inteligence 0 bez postihu");
+        T.Is(int0.GetEffectiveAttributeBonus(AttributeId.Intelligence, fatiguePenalty: 3) == -10, "inteligence 0: postih se neaplikuje");
+
+        var int3 = OrganismFacade.Compose(new IOrganismModule[]
+        {
+            ReferenceCreatures.Wolf1(),
+            new AttributesModule(ReferenceCreatures.WolfAttributes, ReferenceCreatures.Animal(10, 10, 10, 3)),
+        });
+        T.Is(int3.GetEffectiveAttributeBonus(AttributeId.Intelligence) == -4, "inteligence 3 bonus");
+        T.Is(int3.GetEffectiveAttributeBonus(AttributeId.Intelligence, fatiguePenalty: 2) == -4, "inteligence 3: podlaha −4");
     }
 
     static void ModuleContract()
