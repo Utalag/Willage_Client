@@ -6,12 +6,12 @@
 
 Fyzická stavba (`anatomie`: rozměry, hmotnost, velikostní třída, později části těla) a základní atributy (`atributy`: hodnota a z ní dopočtený bonus). Čísla v tomto modulu čte pohyb, vnímání, boj, inventář i potřeby (šířka stupně únavy = Odolnost).
 
-Počet atributů (v původním popisu „pět základů“, v tabulce šest) je otevřená otázka, viz níže.
+Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M02): atributů je **šest** (Síla, Obratnost, Odolnost, Inteligence, Charisma, Vzhled), zvířata mají jen čtyři (Síla, Obratnost, Odolnost, Inteligence).
 
 ## Povinnost modulů
 
 - `atributy`: odsouhlaseno 2026-12-05 (Jan, t1289u): **všechny organismy mají základní atributy**, modul je tedy povinný pro každou entitu (text rozhodnutí viz „Odsouhlasená rozhodnutí“).
-- `anatomie`: **návrh, čeká na potvrzení:** povinná pro tvory s tělem v prostoru (všechny první entity: laň, zajíc, vlk, vesničan; ve sloupci „První“ je v `Organismus.md` „ano / slot“). Entita bez těla (příklad: sliz) ji mít nemusí; moduly, které ji vyžadují (`pohyb`, `vnimani`, `korist`), by se pak neskládaly. Viz otevřená otázka 7.
+- `anatomie`: **návrh, čeká na potvrzení:** povinná pro tvory s tělem v prostoru (všechny první entity: laň, zajíc, vlk, vesničan; ve sloupci „První“ je v `Organismus.md` „ano / slot“). Entita bez těla (příklad: sliz) ji mít nemusí; moduly, které ji vyžadují (`pohyb`, `vnimani`, `korist`), by se pak neskládaly. Rozsah první verze je odsouhlasen (viz níže), povinnost `anatomie` zůstává návrh.
 
 ## Definice (druh) — `anatomie.definice`
 
@@ -19,14 +19,13 @@ Počet atributů (v původním popisu „pět základů“, v tabulce šest) je 
 
 | Pole | Význam | Pracovní id v kódu |
 | --- | --- | --- |
-| velikostní třída | `SizeClass` A0–E (číselník, odsouhlaseno v [`TODODodo.md`](../TODODodo.md)) | `SizeClass` |
-| výška | kohoutek u čtyřnožců, výška postavy u humanoidů | `HeightM` |
-| délka těla | bez ocasu, pokud zdroj říká jinak | `LengthM` |
-| hmotnost dospělce | rozsah dospělce | `MassKgMin`, `MassKgMax` |
+| velikostní třída | `SizeClass` A0–E (číselník, odsouhlaseno v [`TODODodo.md`](../TODODodo.md)); **dopočtená z herních rozměrů, neukládá se ručně** (odsouhlaseno 2026-12-06) | `SizeClass` |
+| výška | herní hodnota (reálná jen reference); kohoutek u čtyřnožců, výška postavy u humanoidů | `HeightM` |
+| délka těla | herní hodnota (reálná jen reference); u čtyřnožců bez ocasu, **u humanoidů hloubka těla** | `LengthM` |
+| hmotnost dospělce | **reálná** hmotnost, rozsah dospělce | `MassKgMin`, `MassKgMax` |
 | výška (rozsah) | volitelné, pokud druh silně kolísá | `HeightMMin`, `HeightMMax` |
-| nosnost | volitelné, jezdecká a tažná zvířata; vztah k Síle a k M17 je otevřený | `CarryCapacityKg` |
 
-Herní měřítko (zkrácení zvířat) a reálné hodnoty jsou dva sloupce téhož; jak se promítnou do těchto id, je otevřená otázka 3. Části těla (`AnatomyPart`, katalog `AnatomyCatalog`) zůstávají v podrobném modelu dole; pro první entity je nepotřebujeme (otevřená otázka 7). Rozsah atributů už není součástí `anatomie`: patří do `atributy.definice`.
+Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M02): **výška a délka jsou herní hodnoty**, reálné hodnoty jsou jen reference (druhý sloupec v BodyMetrics). **Hmotnost je reálná.** Šířka je jen v grafice (není pole M02). `LengthM` u humanoidů je hloubka těla. **První verze `anatomie` má jen rozměry a `SizeClass`**, bez částí těla (`AnatomyPart`, katalog `AnatomyCatalog`) a bez růstu (`GrowthCurve`); obojí zůstává v podrobném modelu dole na později. Nosnost v M02 není (počítá ji M17 ze Síly). Pracovní id polí zůstávají návrh. Rozsah atributů už není součástí `anatomie`: patří do `atributy.definice`.
 
 ## Genetika (individuální korekce) — `anatomie.genetika`
 
@@ -41,15 +40,17 @@ Zatím prázdný slot (vzorec dědičnosti je odložen). **Návrh, čeká na pot
 | aktuální výška | default z druhu ± genetika / věk | `HeightM` | uložená |
 | aktuální délka | default z druhu ± genetika / věk | `LengthM` | uložená |
 | aktuální hmotnost | mění se výživou a věkem | `MassKg` | uložená |
-| velikostní třída | obvykle z druhu, výjimečný jedinec může přepsat | `SizeClass` | uložená nebo dopočtená (otevřená otázka 4) |
+| velikostní třída | dopočtená z herních rozměrů jedince | `SizeClass` | **dopočtená** (odsouhlaseno 2026-12-06) |
 
-Reálný sloupec (reference) je jen na úrovni druhu; jedinec má jedno číslo.
+Reálný sloupec (reference) je jen na úrovni druhu; jedinec má jedno číslo (herní výška a délka, reálná hmotnost).
 
 ## BodyMetrics: rozměry a hmotnost
 
 Jednotky: metr a kg (přepočet z DD: 1 sáh = 1 m, 1 coul = 1 cm). `SizeClass` A0–E: viz [číselník dole](#sizeclass-třída-velikosti).
 
 ### Co je odsouhlaseno
+
+Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M02): výška a délka jsou herní hodnoty, reálné jen jako reference; hmotnost je reálná; šířka jen v grafice; délka u humanoidů je hloubka těla; `SizeClass` se dopočítá z herních rozměrů.
 
 Odsouhlaseno 2026-12-05 (Jan, rozhodnutí předané Willage-managerem; záznam: Willage-source, sekce „Rozhodnutí 5. 12. 2026“, a Game Art Director, `spec.md`): **zvířata budou ve hře zkrácená a stylizovaná k chibi postavám**, platí délky ze specifikace Game Art Directora. **Reálné hodnoty se zdroji zůstanou v M02 `BodyMetrics` jako druhý sloupec** vedle herního měřítka.
 
@@ -59,7 +60,7 @@ Odsouhlaseno 2026-12-05 (Jan, rozhodnutí předané Willage-managerem; záznam: 
 - **Reálná hodnota:** podklady Willage-source (`mechaniky/organismus-m02-bodymetrics-realne.md`, čteno 2026-12-06; dále `organismus-m01-referencni-tvorove.md`). Čísla v hranatých závorkách odkazují na [Zdroje](#zdroje) dole (číslování stejné jako v souborech Willage-source). Kde zdroje uvádějí různá čísla, jsou uvedena obě, **neslučují se**.
 - **Testovací hodnota:** jedna hodnota pro testovací data, kterou navrhuje Willage-source (**návrh, čeká na potvrzení**, není to rozhodnutí ani biologický fakt). Jedinci odpovídají referentům z M01 (laň `Female`, zajíc `Male`, vlk `Female`, vesničan Tomáš `Male`, skřet Grak `Male`).
 - „**chybí**“ = v podkladech hodnota není a nevymýšlí se. U skřeta reálná čísla nemohou existovat (fantasy tvor bez zdroje).
-- Pracovní id polí (`SizeClass`, `HeightM`, `LengthM`, `MassKgMin`, `MassKgMax`, `HeightMMin`, `HeightMMax`, `CarryCapacityKg`, u jedince `HeightM`, `LengthM`, `MassKg`, `SizeClass`) jsou z původního podrobného modelu (stav `add3fe6`); jejich potvrzení je **návrh, čeká na potvrzení**. Jak se do těchto id promítnou dva sloupce (herní × reálný), je otevřená otázka 3.
+- Pracovní id polí (`SizeClass`, `HeightM`, `LengthM`, `MassKgMin`, `MassKgMax`, `HeightMMin`, `HeightMMax`, u jedince `HeightM`, `LengthM`, `MassKg`, `SizeClass`) jsou z původního podrobného modelu (stav `add3fe6`); jejich potvrzení je **návrh, čeká na potvrzení**. Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M02): simulace čte u výšky a délky **herní** sloupec, reálný je jen reference; u hmotnosti čte **reálnou** hodnotu.
 
 ### Výška (`HeightM`)
 
@@ -81,44 +82,46 @@ Odsouhlaseno 2026-12-05 (Jan, rozhodnutí předané Willage-managerem; záznam: 
 | člověk | 0,5 m (hloubka těla; art spec) | chybí (u člověka se jako hlavní rozměr bere výška) | nevyplněno |
 | skřet | 0,4 m (hloubka těla; návrh GAD) | chybí | nevyplněno |
 
-U humanoidů není `LengthM` definovaná stejně jako u zvířat (herní hodnota je hloubka těla, reálná chybí); viz otevřená otázka 3.
+Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M02): `LengthM` u humanoidů je **hloubka těla** (herní hodnota); reálná hodnota chybí a není potřeba.
 
 ### Hmotnost (`MassKgMin` / `MassKgMax` druhu, `MassKg` jedince)
 
 | Tvor | Herní měřítko | Reálná hodnota | Testovací hodnota (návrh) |
 | --- | --- | --- | --- |
-| laň | chybí (GAD hmotnost neurčuje) | 63–120 kg UK laně [15]; 120–170 kg [1]; jeleni 160–240 kg [1]; průměr druhu 200 kg [5]; Resources 120–170 kg [17] | druh 63–240 kg; jedinec 120 kg |
-| zajíc | chybí | 3,5–5 kg [2]; 3–5 kg [12]; 2–5 kg [16]; průměr 4,175 kg [6]; Natuurpunt 2,5–6 kg [22] | druh 2–5 kg; jedinec 4,0 kg |
-| vlk | chybí | průměr evropských vlků 38,5 kg, rozsah 12–80 kg, samice o 2,3–4,5 kg lehčí [3]; cca 30 kg [14]; samci 30–80 kg, samice 23–55 kg [13]; průměr 26,625 kg [7] | druh 12–80 kg; jedinec 30 kg |
-| člověk | chybí | muži ČR 80,86 kg [20], 92,1 kg [21]; ženy ČR 65,67 kg [20], 73,8 kg [21]; britský muž 79 kg [15]; průměr druhu 62,0 kg [8]; tvrdý rozsah dospělce **neověřen**; historická (preindustriální) hmotnost vesničana **neověřena** | jedinec 81 kg (druh min/max nevyplněno) |
-| skřet | chybí | chybí | jedinec 70 kg (**bez zdroje**); druh min/max nevyplněno |
+| laň | = reálná (odsouhlaseno 2026-12-06) | 63–120 kg UK laně [15]; 120–170 kg [1]; jeleni 160–240 kg [1]; průměr druhu 200 kg [5]; Resources 120–170 kg [17] | druh 63–240 kg; jedinec 120 kg |
+| zajíc | = reálná | 3,5–5 kg [2]; 3–5 kg [12]; 2–5 kg [16]; průměr 4,175 kg [6]; Natuurpunt 2,5–6 kg [22] | druh 2–5 kg; jedinec 4,0 kg |
+| vlk | = reálná | průměr evropských vlků 38,5 kg, rozsah 12–80 kg, samice o 2,3–4,5 kg lehčí [3]; cca 30 kg [14]; samci 30–80 kg, samice 23–55 kg [13]; průměr 26,625 kg [7] | druh 12–80 kg; jedinec 30 kg |
+| člověk | = reálná | muži ČR 80,86 kg [20], 92,1 kg [21]; ženy ČR 65,67 kg [20], 73,8 kg [21]; britský muž 79 kg [15]; průměr druhu 62,0 kg [8]; tvrdý rozsah dospělce **neověřen**; historická (preindustriální) hmotnost vesničana **neověřena** | jedinec 81 kg (druh min/max nevyplněno) |
+| skřet | = reálná (žádná zatím není) | chybí | jedinec 70 kg (**bez zdroje**); druh min/max nevyplněno |
 
-Hmotnost se používá pro sazby potřeb „později“ (M03), pro kořist (M14) a pro zachování hmoty (Resources). Herní hmotnost (zkrácená spolu s rozměry, nebo skutečná) je otevřená otázka 3.
+Hmotnost se používá pro sazby potřeb „později“ (M03), pro kořist (M14) a pro zachování hmoty (Resources). Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M02): hmotnost se **nezkracuje**, simulace používá reálnou hmotnost (jedinec: testovací hodnota, návrh).
 
 ### Nosnost (`CarryCapacityKg`)
 
-**Chybí u všech pěti tvorů** (žádný není veden jako jezdecký nebo tažný a vztah k Síle není doplněn). Neověřeno, hodnota se nevymýšlí; viz otevřená otázka 6.
+Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M02): **nosnost není v M02.** Počítá se ze Síly v M17 `inventar` (viz také t1294u). `CarryCapacityKg` z M02 vypadává.
 
 ### Šířka těla a stopa v buňkách (jen grafika)
 
-Šířka a stopa jsou ve specifikaci Game Art Directora (`WidthM`: laň 0,5 m, vlk 0,4 m, zajíc 0,2 m, člověk 0,6 m ramena, skřet 0,45 m ramena; stopa laň 6×2, vlk 4×2, zajíc 2×1, člověk 2×2, skřet 2×2). GAD označuje `WidthM` jako **jen grafika**. **Návrh, čeká na potvrzení:** nejsou polem M02 (v anatomii nejsou rozhodnutá, reálné hodnoty chybí). Stopu lze dopočítat jako zaokrouhlení `LengthM / 0,25` a šířky / 0,25 na nejbližší celé číslo (minimum 1); ověřeno na všech pěti tvorech, výsledek sedí. Velikost buňky patří světu a grafice.
+Šířka a stopa jsou ve specifikaci Game Art Directora (`WidthM`: laň 0,5 m, vlk 0,4 m, zajíc 0,2 m, člověk 0,6 m ramena, skřet 0,45 m ramena; stopa laň 6×2, vlk 4×2, zajíc 2×1, člověk 2×2, skřet 2×2). GAD označuje `WidthM` jako **jen grafika**. Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M02): šířka je jen v grafice, není polem M02. **Návrh, čeká na potvrzení:** stopa v buňkách také není polem M02. Stopu lze dopočítat jako zaokrouhlení `LengthM / 0,25` a šířky / 0,25 na nejbližší celé číslo (minimum 1); ověřeno na všech pěti tvorech, výsledek sedí. Velikost buňky patří světu a grafice.
 
 **Stopa ležícího tvora** (**návrh Game Art Directora za vizuál, čeká na potvrzení**; 2026-12-06; buňky 0,25 m): vlk 4×3, laň 5×3, zajíc 2×1, vesničan 7×3, skřet 5×2. Je to taktéž jen grafika. Game Art Director potvrdil, že platí pro **všechny ležící stavy** (spánek, omdlení, mrtvola); mění se jen póza.
 
 
-### SizeClass u pěti tvorů (návrh, čeká na potvrzení)
+### SizeClass u pěti tvorů
 
-Pravidlo dopočtu `SizeClass` z rozměrů **není rozhodnuté a v podkladech není ověřeno** (otevřená otázka 4). Docs říkají jen, že `SizeClass` má odpovídat největšímu relevantnímu rozměru vůči horní mezi třídy (A0 do 0,25 m, A do 1,5 m, B do 2 m, C do 3 m). Srovnání tří možností:
+Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M02): `SizeClass` se **dopočítá z herních rozměrů**, ručně se neukládá. Tím se ruší dřívější návrh Willage-source (třída podle výšky, zadaná ručně) i varianta z reálných rozměrů.
 
-| Tvor | Návrh Willage-source (podle výšky) | Z největšího z herních rozměrů | Z největšího z reálných rozměrů |
-| --- | --- | --- | --- |
-| laň | A | A (1,4 m) | B až C (délka 1,60–2,10 m; horní mez 2,10 m překračuje hranici B do 2 m) |
-| zajíc | A | A (0,5 m) | A (délka 0,48–0,75 m) |
-| vlk | A | A (1,1 m) | A až B (délka 1,05–1,60 m, hranice A/B je 1,5 m) |
-| člověk | B | B (1,75 m) | B (1,77–1,78 m) |
-| skřet | B (při testovací výšce 1,55 m; při ≤ 1,5 m by to bylo A) | A (1,25 m) | chybí |
+**Návrh, čeká na potvrzení (pravidlo dopočtu):** třída podle největšího z herních rozměrů `HeightM` a `LengthM` vůči horní mezi třídy z číselníku (A0 do 0,25 m, A do 1,5 m, B do 2 m, C do 3 m); hodnota přesně na mezi patří do nižší třídy. Výsledek pro herní rozměry výše:
 
-Výsledek se u laně, vlka a skřeta liší podle zvolené varianty. Referenční kůň z bestiáře DD je ve třídě C.
+| Tvor | Největší herní rozměr | `SizeClass` (dopočet) |
+| --- | --- | --- |
+| laň | 1,4 m (délka) | A |
+| zajíc | 0,5 m (délka) | A |
+| vlk | 1,1 m (výška i délka) | A |
+| člověk | 1,75 m (výška) | B |
+| skřet | 1,25 m (výška) | A |
+
+Herní rozměry zajíce a skřeta jsou návrh Game Art Directora, jejich třída se tedy může změnit s nimi. Referenční kůň z bestiáře DD je ve třídě C (jen pro orientaci).
 
 ## Definice (druh) — `atributy.definice`
 
@@ -127,21 +130,28 @@ Výsledek se u laně, vlka a skřeta liší podle zvolené varianty. Referenčn�
 | Pole | Význam | Pracovní id v kódu |
 | --- | --- | --- |
 | výchozí hodnota atributu | `AttributeBaseline`: hodnota každého atributu druhu | `AttributeBaseline` |
-| povolený rozsah | minimum a maximum hodnoty podle druhu entity | `AttributeRange` |
+| sada atributů | které atributy druh má (zvířata čtyři, humanoidi šest) | `AttributeSet` |
 
-Atributy (pracovní anglická id, **návrh**; české názvy a `sila`… jsou původní id z podrobného modelu): `Strength` (síla), `Dexterity` (obratnost), `Toughness` (odolnost), `Intelligence` (inteligence), `Charisma` (charisma), `Appearance` (vzhled). **Počet je otevřený:** Účel původního textu říká „pět základů“, tabulka uvádí šest (otevřená otázka 1).
+Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M02): atributů je **šest**: Síla, Obratnost, Odolnost, Inteligence, Charisma, Vzhled. **Zvířata mají jen čtyři:** Sílu, Obratnost, Odolnost a Inteligenci (Charisma a Vzhled nemají). Pracovní anglická id (**návrh**): `Strength`, `Dexterity`, `Toughness`, `Intelligence`, `Charisma`, `Appearance`; pracovní id `AttributeSet` výše je také návrh.
 
-Rozsah podle druhu entity (z podrobného modelu): humanoid 1–21, nestvůra 1–40, **zvíře: otevřeno** (otevřená otázka 2). Stupeň 0 je povolen jen u inteligence (odsouhlaseno t1290u–t1291u).
+Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M02): **škála atributů je 1 až 40 pro všechny** (nahrazuje dřívější návrh humanoid 1–21, nestvůra 1–40). Stupeň 0 je povolen jen u inteligence (odsouhlaseno t1290u–t1291u).
 
-Hodnoty atributů pěti referenčních tvorů zatím **chybí**, protože není rozhodnutý rozsah zvířat. Známé kotvy: odsouhlaseno t1289u, že zvěř má inteligenci 1; vzor DD kůň: Odolnost 10, Inteligence 1 (jen orientační příklad, ne zdroj pro laň ani vlka; laň bojový řádek nemá).
+Hodnoty atributů pěti referenčních tvorů: **návrh Willage-ideas 2026-12-06, čeká na potvrzení** (testovací data pro M02, škála 1 až 40, bonus z tabulky v závorce). Opora: DrD 1.6 jako inspirace (odsouhlaseno 2026-12-06) a reálná hmotnost z BodyMetrics; kde DrD hodnotu nemá, je to herní odhad a je tak označený.
 
 | Tvor | Síla | Obratnost | Odolnost | Inteligence | Charisma | Vzhled |
 | --- | --- | --- | --- | --- | --- | --- |
-| laň | chybí | chybí | chybí | 1 (zvěř, t1289u) | chybí | chybí |
-| zajíc | chybí | chybí | chybí | 1 (zvěř, t1289u) | chybí | chybí |
-| vlk | chybí | chybí | chybí | chybí | chybí | chybí |
-| člověk | chybí | chybí | chybí | chybí (humanoid 1–21) | chybí | chybí |
-| skřet | chybí | chybí | chybí | chybí | chybí | chybí |
+| laň | 14 (+1) odhad | 15 (+2) odhad | 12 (0) DrD jelen [PPJ-P s.145] | 1 (−5) t1289u | — (zvíře) | — (zvíře) |
+| zajíc | 3 (−4) odhad | 17 (+3) odhad | 6 (−2) odhad | 1 (−5) t1289u | — (zvíře) | — (zvíře) |
+| vlk | 12 (0) odhad | 15 (+2) odhad | 10 (0) DrD [PPJ-Z s.152] | 1 (−5) DrD [PPJ-Z s.152] | — (zvíře) | — (zvíře) |
+| člověk (vesničan Tomáš) | 11 (0) | 11 (0) | 11 (0) | 12 (0) | 10 (0) | 10 (0) odhad |
+| skřet (Grak) | 9 (−1) odhad | 11 (0) odhad | 8 (−1) DrD [PPJ-Z s.151] | 4 (−3) DrD | 3 (−4) DrD | 3 (−4) odhad, DrD „velmi nevzhlední“ |
+
+Jak čísla vznikla:
+- **Člověk:** středy rozsahů rasy člověk z DrD [PH s.26] (síla 6–16, obratnost 9–14, odolnost 9–14, inteligence 10–15, charisma 2–17), zaokrouhleno dolů na průměrného vesničana. Vzhled DrD nemá, 10 je průměr.
+- **Síla zvířat:** odhad podle reálné hmotnosti a stavby vůči člověku 11 (laň 120 kg je silnější než člověk, vlk 30 kg je silný na svou váhu, zajíc 4 kg je velmi slabý). Kotvy ze staré škály (1 = malé dítě, 21 = Herkules) zůstávají jen orientační.
+- **Obratnost zvířat:** odhad; v DrD je jen pohyblivost (vlk 17), která patří do M05, ne do atributu.
+- **Inteligence 1** u zvěře je odsouhlasená (t1289u), u vlka ji uvádí i DrD. Tvorům s inteligencí ≤ 2 únava inteligenci nesnižuje (t1307u).
+- **Skřet:** odolnost 8, inteligence 4 a charisma 3 jsou přímo z bestiáře DrD; síla a obratnost jsou odhad (DrD útočné číslo −1 ukazuje spíš slabšího bojovníka než člověk).
 
 ## Genetika (individuální korekce) — `atributy.genetika`
 
@@ -156,10 +166,10 @@ Odsouhlaseno 2026-12-05 (Jan, t1319u): `atributy` vlastní **základní hodnoty*
 | Pole | Význam | Pracovní id v kódu | Uložení |
 | --- | --- | --- | --- |
 | základní hodnota atributu | stupeň každého atributu jedince | `AttributeState.Value` | uložená (vlastní `atributy`) |
-| bonus | dopočtený z hodnoty podle tabulky postihů a bonusů; stupni 0 odpovídá −10 (t1289u) | `AttributeState.Bonus` | **dopočtený**, neukládá se |
-| výsledná hodnota / bonus | základ po započtení postihů z únavy (a později zranění); postihy z `potreby` jen čte při dotazu | `GetEffective` | **dopočtená**, neukládá se |
+| bonus | dopočtený z hodnoty podle tabulky postihů a bonusů (potvrzená pro 1 až 32); stupni 0 odpovídá −10 (t1289u) | `AttributeState.Bonus` | **dopočtený**, neukládá se |
+| výsledná hodnota / bonus | základ po započtení postihů z únavy (a později zranění); skládá ji fasáda entity (odsouhlaseno 2026-12-06) | `GetEffective` | **dopočtená**, neukládá se |
 
-Postihy z únavy se odečítají od **bonusu** atributu (tabulka únavy v [M03](../M03_potreby_vyziva/M03_potreby_vyziva.md), t1306u). Pravidlo „inteligence nikdy pod 2“ (t1306u) a výjimka pro tvory s inteligencí ≤ 2, kterým únava inteligenci nesnižuje vůbec (t1307u), patří do výpočtu výsledné hodnoty; kam přesně, je otevřená otázka 5.
+Postihy z únavy se odečítají od **bonusu** atributu (tabulka únavy v [M03](../M03_potreby_vyziva/M03_potreby_vyziva.md), t1306u). Pravidlo „inteligence nikdy pod 2“ (t1306u) a výjimka pro tvory s inteligencí ≤ 2, kterým únava inteligenci nesnižuje vůbec (t1307u), patří do výpočtu výsledné hodnoty. Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M02): **únava snižuje atributy přes fasádu entity, ne přímou závislostí** `atributy` na `potreby`; výslednou hodnotu skládá fasáda (základ a bonus z `atributy`, postih z `potreby`).
 
 ## Co z M02 odchází a co přichází
 
@@ -167,11 +177,12 @@ Z M01 odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve s
 
 **Přichází do M02 (návrh, čeká na potvrzení):**
 
-- Z M01 `InteligenceDruhu` (`Low` / `Medium` / `High`) → atribut `Intelligence` v `atributy` (číselná hodnota místo tří hodnot enumu). Převod `Low` / `Medium` / `High` na číslo zatím není určený (spadá do otevřené otázky 2).
+- Z M01 `InteligenceDruhu` (`Low` / `Medium` / `High`) → atribut `Intelligence` v `atributy` (číselná hodnota místo tří hodnot enumu). Převod `Low` / `Medium` / `High` na číslo na škále 1 až 40 zatím není určený (návrh se doplní s hodnotami tvorů).
 
 **Odchází z M02 (návrh, čeká na potvrzení):**
 
-- `CarryCapacityKg` (nosnost): M17 `inventar` počítá nosnost ze síly (odsouhlaseno 2026-12-05, Jan, t1294u). Pole zůstane v M02 jen jako případný přepis druhu (jezdecká a tažná zvířata), jinak se z M02 vyřadí (otevřená otázka 6).
+- `CarryCapacityKg` (nosnost): Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M02): v M02 není, počítá se ze Síly v M17 `inventar` (t1294u).
+- Šířka těla (`WidthM`): jen grafika (Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M02)).
 - Stopa v buňkách: dopočte svět nebo grafika (viz BodyMetrics).
 
 Z M02 čtou jiné moduly: odolnost jako vytrvalost čtou `potreby` (odsouhlaseno t1306u), atributy čtou `boj` (útok, obrana, iniciativa) a `uroven_vitalita` (životy upravené odolností, t1288u).
@@ -182,7 +193,7 @@ Princip (odsouhlaseno 2026-12-05, Jan, t1303u; viz [Organismus.md](../Organismus
 
 **Návrh, čeká na potvrzení** (popis bez kódu; jména typů doplní implementace, pracovně `IAnatomie` a `IAtributy`):
 
-- `anatomie` nabízí: rozměry a hmotnost jedince, velikostní třídu, (později) části těla.
+- `anatomie` nabízí: herní rozměry a reálnou hmotnost jedince a dopočtenou velikostní třídu; části těla a růst až v dalších verzích.
 - `atributy` nabízí: základní hodnotu atributu, bonus atributu, výslednou hodnotu atributu s postihy; změnu základní hodnoty smí provést jen tento modul (jiné moduly přes definovanou operaci, např. pozdější růst nebo trénink).
 
 ## Závislosti a časování
@@ -192,16 +203,26 @@ Princip (odsouhlaseno 2026-12-05, Jan, t1303u; viz [Organismus.md](../Organismus
 | Modul | Povinné | Volitelné | Poznámka |
 | --- | --- | --- | --- |
 | `anatomie` | `identita` | — | věk a pohlaví pro pozdější růst a dimorfismus; na `uroven_vitalita` nezávisí, aby nevznikl cyklus |
-| `atributy` | `identita` | — | druhové rozsahy a štítky; na `potreby` formálně nezávisí (postihy z únavy se dosadí při dotazu, otevřená otázka 5) |
+| `atributy` | `identita` | — | sada atributů podle štítků druhu; na `potreby` nezávisí, postihy z únavy dosadí fasáda (odsouhlaseno 2026-12-06) |
 
 Kdo na M02 závisí (návrh): `atributy` vyžadují `potreby`, `uroven_vitalita`, `dovednosti`, `inventar`, `boj`, `magie`; `anatomie` vyžadují `vnimani`, `pohyb`, `boj`, `zdravi`, `korist`. Cyklus přes volitelnou závislost je chyba (odsouhlaseno 2026-12-06), proto modul `atributy` nesmí mít formální závislost na `potreby`, když `potreby` vyžadují `atributy`.
 
 Kadence podle `ModuleCadence` (úrovně odsouhlasené 2026-12-05, Jan, t1321u; pomalá úroveň `Slow` ≈ 10 herních minut = 100 tiků odsouhlasena 2026-12-06; čísla jsou pracovní):
 
 - `atributy`: **návrh, čeká na potvrzení:** `CadenceKind.Event` (základ se mění zřídka; výsledná hodnota se počítá při dotazu, není periodický tik).
-- `anatomie`: **návrh, čeká na potvrzení:** `CadenceKind.GameHourToDay` jen pokud bude růst (`GrowthCurve`); bez růstu je modul statický, kadence `Event`.
+- `anatomie`: **návrh, čeká na potvrzení:** první verze je bez růstu (odsouhlaseno 2026-12-06), modul je statický, kadence `Event`; `CadenceKind.GameHourToDay` až s `GrowthCurve`.
 
 ## Odsouhlasená rozhodnutí
+
+- **Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M02):**
+  1. Šest atributů: Síla, Obratnost, Odolnost, Inteligence, Charisma, Vzhled.
+  2. Škála atributů je 1 až 40 (pro všechny druhy). Zvířata mají jen čtyři atributy: Sílu, Obratnost, Odolnost a Inteligenci.
+  3. Výška a délka jsou herní hodnoty, reálné jen jako reference. Hmotnost je reálná, šířka jen v grafice. Délka u humanoidů je hloubka těla.
+  4. `SizeClass` se dopočítá z herních rozměrů (neukládá se ručně).
+  5. Únava snižuje atributy přes fasádu, ne přímou závislostí.
+  6. Nosnost není v M02, počítá se ze Síly v M17.
+  7. První verze anatomie má jen rozměry a `SizeClass`, bez částí těla a růstu.
+  8. Tabulka bonusů je potvrzená pro stupně 1 až 32. Hodnoty 33 až 40 se teď nenavrhují.
 
 Z `Moduly_navrh.md`:
 
@@ -220,16 +241,12 @@ Z `TODODodo.md` (odškrtnuté položky):
 
 ## Otevřené otázky
 
-Podrobné znění, varianty a doporučení: `organismus-build/m02_otevrene_body.md` (pracovní soubor Willage-ideas).
+Body 1 až 8 dávky M02 Jan rozhodl 2026-12-06 (viz „Odsouhlasená rozhodnutí“). Zbývá:
 
-- [ ] 1. Počet atributů a jejich id (pět, nebo šest; pracovní anglická id)
-- [ ] 2. Rozsah atributů **zvířat** (humanoid 1–21, nestvůra 1–40, zvíře chybí) a zda mají zvířata všech šest atributů; kotvy významu kromě Síly (vzor DD kůň: Odolnost 10, Inteligence 1; laň bojový řádek **nemá**)
-- [ ] 3. Dva sloupce `BodyMetrics` v kódu: co čte simulace (herní), co je jen reference (reálné); hmotnost skutečná, nebo zkrácená; význam `LengthM` u humanoidů; šířka a stopa jen v grafice
-- [ ] 4. `SizeClass`: ukládat per druh, nebo dopočítat (z herních, nebo z reálných rozměrů)
-- [ ] 5. Jak `atributy` dostanou postihy z únavy bez cyklu závislostí; kde se aplikuje pravidlo „inteligence nikdy pod 2“
-- [ ] 6. Nosnost: `CarryCapacityKg` v M02, nebo jen z Síly v M17; sémantika síla → nosnost
-- [ ] 7. Rozsah první verze `anatomie` (jen `BodyMetrics`; `AnatomyPart` a `GrowthCurve` později) a povinnost modulu
-- [ ] 8. Tabulka bonusů: potvrdit 1–32 a návrh 33–40 (+1 za 2 stupně)
+- [ ] Bonus pro stupně 33 až 40 (škála sahá do 40, tabulka bonusů je potvrzená do 32; teď se nenavrhuje)
+- [ ] Potvrdit hodnoty atributů pěti referenčních tvorů (návrh výše) a převod `InteligenceDruhu` na číslo
+- [ ] Povinnost modulu `anatomie` (entita bez těla)
+- [ ] Pravidlo dopočtu `SizeClass` (největší herní rozměr vůči horní mezi třídy, návrh výše)
 
 ## Chybějící parametry (historické, mimo první verzi)
 
@@ -278,7 +295,7 @@ Katalog: [katalog níže](../Spolecne.md#katalog-parametrů) — Atributy, Fyzio
 | Objekt | Owner | Obsah |
 | --- | --- | --- |
 | `BodyMetrics` | Species (+ Instance přepis) | velikostní třída, výška, délka, hmotnost |
-| `AttributeBaseline` | Species | výchozí hodnota atributů druhu (rozsah zvířat **doplnit**) |
+| `AttributeBaseline` | Species | výchozí hodnota atributů druhu (škála 1 až 40, zvířata čtyři atributy; Jan, 2026-12-06) |
 | `AttributeGenes` | Genetics | vrozený potenciál (`Innate`) |
 | `AttributeState` | Instance | aktuální hodnota; `Bonus` = **computed** z tabulky postihů |
 | `AnatomyPart` | Species | položka `Casti` — viz níže + `AnatomyCatalog` |
@@ -310,12 +327,11 @@ Jednotky: **metr** a **kg**. Přepočet z DD: **1 sáh = 1 m**, **1 coul = 1 cm*
 
 | Id | Name | DataType | Owner | Storage | Unit | Description |
 | --- | --- | --- | --- | --- | --- | --- |
-| `SizeClass` | Třída velikosti | Enum | Species | stored | `SizeClass` | A0…E; viz [Číselníky](../Spolecne.md#číselníky) |
-| `HeightM` | Výška | Float | Species | stored | m | Typicky kohoutek / výška v kohoutku; u ptáků upřesnit |
-| `LengthM` | Délka těla | Float | Species | stored | m | Bez ocasu, pokud zdroj říká jinak — poznamenat |
-| `MassKgMin` / `MassKgMax` | Hmotnost | Float | Species | stored | kg | Rozsah dospělce, případně podle pohlaví |
+| `SizeClass` | Třída velikosti | Enum | Species | **computed** | `SizeClass` | A0…E; dopočet z herních rozměrů, ručně se neukládá (Jan, 2026-12-06); viz [Číselníky](../Spolecne.md#číselníky) |
+| `HeightM` | Výška | Float | Species | stored | m | **herní** hodnota, reálná jen reference (Jan, 2026-12-06); kohoutek u čtyřnožců |
+| `LengthM` | Délka těla | Float | Species | stored | m | **herní** hodnota (Jan, 2026-12-06); u čtyřnožců bez ocasu, u humanoidů hloubka těla |
+| `MassKgMin` / `MassKgMax` | Hmotnost | Float | Species | stored | kg | **reálná** hmotnost (Jan, 2026-12-06); rozsah dospělce |
 | `HeightMMin` / `HeightMMax` | Výška (rozsah) | Float? | Species | stored | m | Volitelné, pokud druh silně kolísá |
-| `CarryCapacityKg` | Nosnost | Float? | Species | stored | kg | U jezdeckých / tažných; vztah k Síle **doplnit** |
 
 Mapování Resources: `HmotnostKg`, `VyskaKohoutkuM`, `DelkaTelaM`.
 
@@ -326,24 +342,22 @@ Mapování Resources: `HmotnostKg`, `VyskaKohoutkuM`, `DelkaTelaM`.
 | `HeightM` | Float | stored | aktuální výška; default z druhu ± genetika / věk |
 | `LengthM` | Float | stored | aktuální délka |
 | `MassKg` | Float | stored | aktuální hmotnost (mění se výživou, věkem) |
-| `SizeClass` | Enum | computed nebo stored | obvykle z druhu; výjimečný jedinec může přepsat |
+| `SizeClass` | Enum | **computed** | dopočet z herních rozměrů jedince, ručně se nepřepisuje (Jan, 2026-12-06) |
 
-`SizeClass` by měl odpovídat největšímu relevantnímu rozměru jedince vůči horní mezi třídy. Automatický výpočet z `HeightM`/`LengthM` — **doplnit pravidlo**.
+`SizeClass` se dopočítá z herních rozměrů (Jan, 2026-12-06). Pravidlo (návrh, čeká na potvrzení): největší z `HeightM` a `LengthM` vůči horní mezi třídy, hodnota přesně na mezi patří do nižší třídy (viz sekce „SizeClass u pěti tvorů“ nahoře). Nosnost (`CarryCapacityKg`) v M02 není, počítá ji M17 ze Síly (Jan, 2026-12-06).
 
 ### Čísla (uložená vs dopočet) (výřez pro tento modul)
 
 | Parametr | Typ | Rozsah | Storage |
 | --- | --- | --- | --- |
-| Atribut hodnota | Integer | zvíře: doplnit; škála 1 = dítě, 21 = Herkules | stored |
-| Atribut bonus | Integer | tabulka v katalogu | computed |
-| Výška / délka | Float | m | stored |
-| Hmotnost | Float | kg | stored |
+| Atribut hodnota | Integer | 1 až 40 pro všechny druhy (0 jen u inteligence); zvířata jen Síla, Obratnost, Odolnost, Inteligence (Jan, 2026-12-06) | stored |
+| Atribut bonus | Integer | tabulka v katalogu, potvrzená pro 1 až 32 (Jan, 2026-12-06) | computed |
+| Výška / délka | Float | m, herní hodnota | stored |
+| Hmotnost | Float | kg, reálná | stored |
 
 ### Doplnit (výřez pro tento modul)
 
-- Strop atributů u zvířat; další kotvy kromě Síly (kůň: Odolnost 10, Inteligence 1)
-
-- Automatický výpočet `SizeClass` z výšky/délky; nosnost ↔ Síla
+- *(Historické, vyřešeno 2026-12-06 Janem: škála 1 až 40 pro všechny, zvířata čtyři atributy; `SizeClass` se dopočítá z herních rozměrů; nosnost počítá M17 ze Síly. Zbývá jen bonus pro 33 až 40, viz Otevřené otázky.)*
 
 #### SizeClass (třída velikosti)
 
@@ -393,22 +407,18 @@ Každý atribut má:
 
 ##### Rozsah hodnoty podle druhu entity
 
-| Druh entity | Default rozsah **hodnoty** |
-| --- | --- |
-| Humanoid (postava, NPC, …) | **1–21** |
-| Nestvůra | **1–40** |
-| Zvíře | **doplnit** |
-
-Stejná významová škála napříč druhy — nestvůra může přesáhnout lidský strop.
+Odsouhlaseno (Jan, 2026-12-06): **škála 1 až 40 pro všechny druhy**; zvířata mají jen Sílu, Obratnost, Odolnost a Inteligenci; stupeň 0 jen u inteligence (t1290u–t1291u). Dřívější rozdělení humanoid 1–21, nestvůra 1–40, zvíře „doplnit“ je zrušené.
 
 ##### Orientace škály (Síla — referenční)
+
+Kotvy jsou jen orientační (historické), nejsou rozhodnutím.
 
 | Hodnota | Reprezentace |
 | --- | --- |
 | **1** | malé dítě |
-| **21** | Herkules (humanoidní strop default) |
+| **21** | Herkules (historická kotva ze staré škály; strop 21 už neplatí) |
 | **~30** | drak (orientačně) |
-| 40 | horní default nestvůr |
+| 40 | horní mez škály pro všechny (2026-12-06) |
 
 Ostatní atributy: stejný numerický rozsah; kotvy významu **doplnit**.
 
@@ -444,6 +454,6 @@ Inspirace DD — platí pro každý atribut stejně. Bonus se **neukládá**, po
 | 31–32 | +10 |
 
 Od 22 dál: krok **+1 bonus za 2 stupně** (sudé páry).  
-33–40: **dopočítat stejným krokem** (návrh: 33–34 → +11 … 39–40 → +14), dokud nebude oficiální tabulka doplněna.
+33–40: Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage, dávka M02): tabulka je potvrzená jen pro 1 až 32, hodnoty 33 až 40 se teď **nenavrhují** (dřívější návrh +11 až +14 je stažen).
 
 Poznámka: stupeň **21 i 22** dávají **+5** (přechod tabulek).
