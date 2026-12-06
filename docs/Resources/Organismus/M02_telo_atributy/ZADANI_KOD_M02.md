@@ -92,7 +92,7 @@ Vzor M01: druh drží sdílený neměnný objekt, jedinec na něj odkazuje, `Com
 - `Compose` z definice: `IAttributes` ukazuje na tentýž `SpeciesAttributes`; je-li `anatomie` přítomná, `IAnatomy` ukazuje na tentýž `SpeciesAnatomy`. Shodu objektu druhu řeš jako u `IIdentity.Species` (klidně stejný `SpeciesMismatch` s jasným hlášením, nebo jeden nový kód, pokud by se tím hlášení kazilo).
 - Na `OrganismFacade` přidej skládání výsledného atributu (název anglicky, XML česky), např. `GetEffectiveAttributeBonus(AttributeId, int fatiguePenalty = 0)` (případně i hodnotu, pokud to bez nejednoznačnosti jde). Bez `potreby` je výchozí postih 0, výsledný bonus = základní bonus. Postih se **předává argumentem** (testy ho zadají synteticky); fasáda v M02 **nevytváří** modul `potreby` ani na něj nenavazuje. Pravidla inteligence (t1306u, t1307u) aplikuj tady, ne v `AttributesModule`.
 
-### Pravidlo `SizeClass` (návrh v docs, implementuj přesně tak)
+### Pravidlo `SizeClass` (návrh v docs; meze A0 až C z docs, D a E provizorium)
 
 Vezmi **maximum** z herních `HeightM` a `LengthM` a zařaď ho vůči horní mezi třídy. Hodnota **přesně na mezi patří do nižší třídy**:
 
@@ -102,8 +102,10 @@ Vezmi **maximum** z herních `HeightM` a `LengthM` a zařaď ho vůči horní me
 | `A` | 1,5 m | 0,25 &lt; x ≤ 1,5 |
 | `B` | 2 m | 1,5 &lt; x ≤ 2 |
 | `C` | 3 m | 2 &lt; x ≤ 3 |
-| `D` | 20 m | 3 &lt; x ≤ 20 |
-| `E` | bez horní meze | x &gt; 20 |
+| `D` | 20 m (**provizorium**, v docs chybí) | 3 &lt; x ≤ 20 |
+| `E` | bez horní meze (**provizorium**) | x &gt; 20 |
+
+Meze `A0`, `A`, `B` a `C` jsou v docs (M02, `Spolecne.md`: „C do 3 m“). Horní mez `D` (20 m) a třída `E` v docs nejsou, viz bod 4 v sekci „Otevřené / rozhodnutí v kódu“.
 
 Jedna čistá funkce (např. `SizeClassRules.FromGameDimensions(heightM, lengthM)`), použitá u druhu i u jedince. Žádné ruční zadání třídy, žádné tvrdé větve podle druhu.
 
@@ -169,7 +171,7 @@ Podklady mimo repo (jen reference, do klienta je nekopíruj): `mechaniky/organis
 Nový soubor (např. `AnatomyTests.cs`, `AttributesTests.cs`), zapoj do `Program.cs`. Konkrétní případy:
 
 1. Pět tvorů: herní rozměry, hmotnost, dopočtená `SizeClass`, sada atributů, hodnoty a bonusy přesně podle tabulky výše. Laň, zajíc a vlk **nemají** Charisma ani Appearance (dotaz i pokus o zadání selže). Tomáš a Grak mají všech šest.
-2. Hranice `SizeClass`: 0,25 → A0; těsně nad 0,25 → A; 1,5 → A; těsně nad 1,5 → B; 2 → B; těsně nad 2 → C; 3 → C; těsně nad 3 → D; 20 → D; těsně nad 20 → E. Stejný výsledek z druhu i z jedince. Člověk 1,75 → B, skřet 1,25 → A.
+2. Hranice `SizeClass`: 0,25 → A0; těsně nad 0,25 → A; 1,5 → A; těsně nad 1,5 → B; 2 → B; těsně nad 2 → C; 3 → C. Provizorium (test pojmenuj jako test provizoria, ne odsouhlaseného pravidla): těsně nad 3 → D; 20 → D; těsně nad 20 → E. Stejný výsledek z druhu i z jedince. Člověk 1,75 → B, skřet 1,25 → A.
 3. Validace 33–40: 32 projde (bonus +10), 33, 40 i 41 u kteréhokoli atributu selže; hlášení zmiňuje provizorium / chybějící tabulku do 40. Inteligence 0 projde (bonus −10), síla 0 selže, inteligence −1 selže.
 4. Zvíře bez Charisma/Appearance a humanoid s nimi (bod 1). Pokus dát lani Charisma nebo člověku vynechat Vzhled selže.
 5. Pravidlo zápisu vlastníkem: `OwnerOf` klíčů atributů je `atributy`, klíčů rozměrů `anatomie`. `CanWrite` / `EnsureCanWrite` cizímu modulu (třeba zkušební `potreby`) zápis zakáže. `SizeClass` nemá vlastníka jako uložená hodnota.
@@ -208,6 +210,7 @@ V docs zůstává otevřené. V kódu z toho udělej jen tohle (a v README to po
 2. **Povinnost `anatomie`** není odsouhlasená → modul je volitelný. **Povinnost `atributy`** je odsouhlasená → `MissingAttributes` v grafu modulů.
 3. **Závislost obou modulů na `identita`** a **kadence `Event`** jsou návrh → v této verzi platí (tabulka výše). Až Jan rozhodne jinak, změní se deklarace, ne rozhraní.
 4. **Pravidlo `SizeClass`** je návrh → implementuj podle tabulky v docs (mez patří nižší třídě). V tabulce „SizeClass u pěti tvorů“ je u vlka text „1,1 m (výška i délka)“, přitom herní výška je 0,8 m a délka 1,1 m; v kódu ber `max(0,8; 1,1) = 1,1` → A (výsledek v tabulce sedí).
+   **Mez `D` = 20 m a třída `E` nad 20 m jsou provizorium:** docs dávají meze jen pro A0, A, B a C. Implementuj je jako jednu pojmenovanou konstantu, v README je uveď jako otevřené (chybí hodnota v docs, čeká na Jana) a testy hranice 20 m označ jako testy provizoria. Pět referenčních tvorů se tím nemění (všichni jsou A nebo B).
 5. **`HeightMMin` / `HeightMMax`:** v BodyMetrics jsou u tvorů reálné rozsahy, ale výška je herní. V testovacích datech je nevyplňuj, dokud docs nedají herní rozsah.
 6. **Hodnoty atributů pěti tvorů** čekají na potvrzení → jen `ReferenceCreatures`, ne produkční kód.
 7. **Bonus 33–40** čeká na Jana → validace hodnoty odmítne (provizorium, jasné české hlášení). Až bude tabulka, validace se povolí; nehádej +11 až +14.
