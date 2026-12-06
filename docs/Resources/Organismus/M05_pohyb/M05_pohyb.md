@@ -23,7 +23,7 @@ Pravidlo kontroly povinných závislostí při načtení druhu je odsouhlasené 
 | skupina pohybu | štítek z katalogu `MovementGroupCatalog` (zvěř, humanoid, letec, vodní, …); nese jen to, co se ve hře liší mezi skupinami | `MovementGroup` |
 | rychlosti způsobů pohybu | m / s v **reálné** sekundě (t1273u): plížení, chůze, běh; dále sprint jako násobek běhu (měřítko t13u, bod M05-2; čísla rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)) | `SneakSpeedMS`, `WalkSpeedMS`, `RunSpeedMS`, `SprintSpeedMult` |
 | nabízené způsoby | které způsoby druh má (vlk: chůze a běh; laň: chůze a útěk, což je v logice `Run`), případně doplněné logické způsoby poklus a plazení | `AvailableModes` |
-| násobiče logických způsobů | rychlost poklusu a plazení jako násobek chůze, když druh nemá vlastní animaci (viz „Způsoby pohybu a animace“) | `TrotSpeedMult`, `CrawlSpeedMult` |
+| násobiče logických způsobů | poklus jako násobek chůze; plazení jako násobek plížení (`SneakSpeedMS × CrawlSpeedMult`, pracovní hodnota 0,5; viz „Způsoby pohybu a animace“) | `TrotSpeedMult`, `CrawlSpeedMult` |
 | pohyblivost, manévrování | jen kde se použije: pohyblivost ve smyslu DrD (stupeň) a manévrování letce a vodního tvora; **v první verzi nejsou** (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-1 A) | `Mobility`, `Maneuvering` |
 
 **Vytrvalost (`Endurance`) z původního `MovementConfig` odpadá** (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-1 A): vytrvalost je odsouhlaseně stupeň Odolnosti v M02 (t1306u) a krátkou výdrž při sprintu drží sprintový zásobník v M03 (t1292u, otevřená otázka 7 v M03). Druhá „vytrvalost pohybu“ by byla duplicita; proto není v definici.
@@ -77,7 +77,7 @@ Stupně únavy v t1306u ([M03](../M03_potreby_vyziva/M03_potreby_vyziva.md)) pou
 | plížení `Sneak` | vesničan a skřet: vlastní klip; zvířata: zpomalená chůze se sníženým tělem | `SneakSpeedMS` (stav jádra: 0,6 až 0,8 m/s) | tišší zvuk a nižší viditelnost řeší M04 |
 | chůze `Walk` | chůze (zajíc: skok) | `WalkSpeedMS` | základní způsob |
 | poklus `Trot` | chůze, zrychlená | `WalkSpeedMS` × `TrotSpeedMult` | bez vlastní animace; sazba únavy v M03 (1 bod / 20 kol nebo 3 body / směnu, stínová) |
-| plazení `Crawl` | vesničan a skřet: animace plazení; zvířata: pomalá chůze se sníženým tělem | `WalkSpeedMS` × `CrawlSpeedMult` („chůze s postihem −1“ z t1306u; v [D4] „procházka s postihem −1“) | jen pokud zůstane stupeň úplně vyčerpaná |
+| plazení `Crawl` | vesničan a skřet: animace plazení; zvířata: pomalá chůze se sníženým tělem | `SneakSpeedMS` × `CrawlSpeedMult` (nejpomalejší způsob, pod plížením; rozhodnutí Jana 2026-12-06). **Pracovní hodnota** `CrawlSpeedMult` = 0,5; později se rychlosti odvodí z pohyblivosti (základ druhu + 2 × bonus za sílu + bonus za obratnost). Starší odkaz „chůze s postihem −1“ (t1306u, [D4]) je jen inspirace, ne vzorec v kódu. | jen pokud zůstane stupeň úplně vyčerpaná |
 | běh `Run` | běh (laň: útěk) | `RunSpeedMS` | tvory, kteří nemají běh, mají aspoň chůzi |
 | sprint `Sprint` | běh, zrychlený | `RunSpeedMS` × `SprintSpeedMult` | spotřebovává sprintový zásobník (M03); **velké naložení sprint zakazuje** ([D4, s. 77], návrh) |
 
@@ -98,8 +98,8 @@ Odsouhlaseno (Jan, t1292u, t1306u; [M03](../M03_potreby_vyziva/M03_potreby_vyziv
 **Kdo co volá (návrh, čeká na potvrzení):**
 
 - Povolené způsoby podle stupně nabízí `potreby` (M03: „povolené způsoby pohybu podle stupně“); `pohyb` je čte jako volitelnou závislost. Bez `potreby` jsou povoleny všechny způsoby.
-- Sprintový zásobník: `pohyb` volá operaci `UseSprint` v M03 při začátku a konci sprintu (odpovídá doporučení M03, otevřená otázka 7). Při prázdném zásobníku `potreby` vrátí zákaz sprintu a `pohyb` přejde na běh.
-- Úroveň činnosti `A` (klid, chůze, běh, těžká práce) hlásí operací `ReportActivity` **tentýž volající, který nastavuje způsob pohybu** (M06 `cinnosti` nebo vstup hráče), ne `pohyb`. Důvod: `A` nezahrnuje jen pohyb (těžká práce, spánek), takže jediný hlásitel je jednodušší a `pohyb` nemusí volat ven nic kromě `UseSprint` (M03, otevřená otázka 6).
+- Sprintový zásobník: v implementaci `pohyb` volá existující `IPotreby.BeginSprint` / `EndSprint` (pracovní jméno v tomto dokumentu bylo `UseSprint`). Při prázdném zásobníku `potreby` zakáže sprint a `pohyb` přejde na běh. **`Step` nevolá `IPotreby.Update`** — přepočet potřeb včetně zásobníku sprintu řídí volající (simulace / test), stejně jako u ostatních modulů s oddělenou kadencí.
+- Úroveň činnosti `A` (klid, chůze, běh, těžká práce) hlásí operací `ReportActivity` **tentýž volající, který nastavuje způsob pohybu** (M06 `cinnosti` nebo vstup hráče), ne `pohyb`. Důvod: `A` nezahrnuje jen pohyb (těžká práce, spánek), takže jediný hlásitel je jednodušší a `pohyb` volá ven jen `BeginSprint` / `EndSprint`.
 
 ## Stav jádra simulace
 
@@ -204,17 +204,17 @@ Dráha celého sprintu (sprint × zásobník z M03): laň 279 m (30 s), zajíc 2
 
 ### Poklus (`TrotSpeedMult`) a plazení (`CrawlSpeedMult`)
 
-Hodnota v závorce je výsledná rychlost v m/s (násobič × chůze).
+Hodnota v závorce je výsledná rychlost v m/s (poklus = násobič × chůze, plazení = násobič × plížení). `CrawlSpeedMult` = 0,5 je **pracovní hodnota**; Jan chce později rychlosti odvozovat z pohyblivosti (základ druhu + 2 × bonus za sílu + bonus za obratnost).
 
 | Tvor | Herní poklus | Herní plazení | Reálná hodnota (reference) |
 | --- | --- | --- | --- |
-| laň | × 2,2 (3,1 m/s) | × 0,5 (0,7 m/s) | pásmo klusu z Froudeova čísla (dopočet z odhadu výšky kyčle): laň 2,3 až 5,2 m/s (Alexander & Jayes 1983, abstrakt) |
-| zajíc | × 2,25 (1,8 m/s) | × 0,5 (0,4 m/s) | Froude 1,1 až 2,5 m/s |
-| vlk | × 1,7 (2,4 m/s) | × 0,5 (0,7 m/s) | Froude 1,9 až 4,3 m/s; vlk 2,4 m/s (Mech 1994) |
-| člověk | × 1,45 (2,0 m/s) | × 0,5 (0,7 m/s) | DrD poklus / chůze = 2,88 [D4, s. 77–78]; plazení v DrD je procházka s b − 1, násobič 0,53 [D4, s. 78] |
-| skřet | × 1,4 (1,8 m/s) | × 0,5 (0,65 m/s) | **chybí** (herní, bez zdroje; plazení 0,5 je stejné pravidlo jako u ostatních) |
+| laň | × 2,2 (3,1 m/s) | × 0,5 (0,3 m/s) | pásmo klusu z Froudeova čísla (dopočet z odhadu výšky kyčle): laň 2,3 až 5,2 m/s (Alexander & Jayes 1983, abstrakt) |
+| zajíc | × 2,25 (1,8 m/s) | × 0,5 (0,25 m/s) | Froude 1,1 až 2,5 m/s |
+| vlk | × 1,7 (2,4 m/s) | × 0,5 (0,3 m/s) | Froude 1,9 až 4,3 m/s; vlk 2,4 m/s (Mech 1994) |
+| člověk | × 1,45 (2,0 m/s) | × 0,5 (0,3 m/s) | DrD poklus / chůze = 2,88 [D4, s. 77–78]; plazení v DrD je procházka s b − 1, násobič 0,53 [D4, s. 78] (jen reference; herní plazení je polovina plížení, ne chůze) |
+| skřet | × 1,4 (1,8 m/s) | × 0,5 (0,3 m/s) | **chybí** (herní, bez zdroje; plazení 0,5 vůči plížení je stejné pravidlo jako u ostatních) |
 
-Poklus je vždy mezi chůzí a během. U člověka a skřeta je těsně pod během, protože k_v zploštil běh. Plazení zvířat je **neověřeno**; poměr herní/DrD u plazení člověka je 0,94. Stupeň M03 „úplně vyčerpaná“ se jen plazí.
+Poklus je vždy mezi chůzí a během. U člověka a skřeta je těsně pod během, protože k_v zploštil běh. Plazení zvířat je **neověřeno**. Stupeň M03 „úplně vyčerpaná“ se jen plazí.
 
 ### Ostatní (zůstává návrh, nebo mimo tato čísla)
 

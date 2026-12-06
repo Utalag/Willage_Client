@@ -81,7 +81,7 @@ Rychlosti:
 - plížení = `SneakSpeedMS`;
 - chůze = `WalkSpeedMS`;
 - poklus = `WalkSpeedMS × TrotSpeedMult`;
-- plazení = `SneakSpeedMS × CrawlSpeedMult` (rozhodnutí Jana 2026-12-06: plazení je nejpomalejší, pod plížením);
+- plazení = `SneakSpeedMS × CrawlSpeedMult` (rozhodnutí Jana 2026-12-06: plazení je nejpomalejší, pod plížením). `CrawlSpeedMult` = 0,5 je **pracovní hodnota**; později se rychlosti odvodí z pohyblivosti (základ druhu + 2 × bonus za sílu + bonus za obratnost).
 - běh = `RunSpeedMS`;
 - sprint = `RunSpeedMS × SprintSpeedMult`.
 
@@ -125,7 +125,7 @@ Dráha sprintu uvedená v docs (zásobník M03 × rychlost sprintu: laň 279 m /
 
 ## `pohyb.instance` — `MovementModule`
 
-Konstruktor: `SpeciesMovement`, `IIdentity`, `IAnatomy`, volitelně `IPotreby?`, výchozí poloha a směr. `Update` / `Step(tick, terrain)` posune entitu, je-li zadán cíl a způsob není stání / `Collapsed`.
+Konstruktor: `SpeciesMovement`, `IIdentity`, `IAnatomy`, volitelně `IPotreby?`, výchozí poloha a směr. `Step(tick, terrain)` posune entitu, je-li zadán cíl a způsob není stání / `Collapsed`. **`Step` nevolá `IPotreby.Update`** — přepočet potřeb (včetně zásobníku sprintu) řídí volající.
 
 - `MoveToward(target)` / `MoveAway(from)` uloží cíl (bod X, Z; případně id entity nech jako bod, který test aktualizuje — sledování živé entity patří volajícímu / M06, v1 stačí bod).
 - Cíl a způsob se nastaví při změně záměru; každý tik jeden krok.
@@ -182,13 +182,14 @@ Minimální sada:
 V docs je část věcí pořád označená „návrh, čeká na potvrzení“. **Pracovní id, graf, kadence a povinnost Jan potvrdil k použití** — drž se jich. V kódu zbytek udělej jen takto (a v README to pojmenuj):
 
 1. **Sprintové API:** docs mluví o `UseSprint`. **Rozhodnutí v kódu:** použij už existující `IPotreby.BeginSprint` / `EndSprint`. Novou operaci v M03 nepřidávej.
-2. **`ReportActivity`:** volá nastavovatel způsobu, ne `pohyb`.
-3. **Bez `potreby`:** všechny `AvailableModes` včetně sprintu, bez zásobníku.
-4. **`SetMode` nad strop únavy:** snížení na nejrychlejší dovolený, ne tichý no-op bez změny.
-5. **Cíl entity:** v1 je bod (X, Z); sledování živého cíle aktualizuje volající.
-6. **Konvence `Heading8`:** 0 = +Z (nebo jak zvolíš), nárůst po směru hodin po 45°; stejnou konvenci popiš v README (ať ji M04 testy mohou sdílet jako čísla).
-7. **`MovementGroup`:** stringový štítek (`zver`, `humanoid`), bez vlivu na výpočet.
-8. Grafika, vzdání honu a bezpečné vzdálenosti: mimo rozsah, jak je výše.
+2. **`Step` a potřeby:** `Step` nevolá `IPotreby.Update`; Update potřeb řídí volající.
+3. **`ReportActivity`:** volá nastavovatel způsobu, ne `pohyb`.
+4. **Bez `potreby`:** všechny `AvailableModes` včetně sprintu, bez zásobníku.
+5. **`SetMode` nad strop únavy:** snížení na nejrychlejší dovolený, ne tichý no-op bez změny.
+6. **Cíl entity:** v1 je bod (X, Z); sledování živého cíle aktualizuje volající.
+7. **Konvence `Heading8`:** 0 = +Z (nebo jak zvolíš), nárůst po směru hodin po 45°; stejnou konvenci popiš v README (ať ji M04 testy mohou sdílet jako čísla).
+8. **`MovementGroup`:** stringový štítek (`zver`, `humanoid`), bez vlivu na výpočet.
+9. Grafika, vzdání honu a bezpečné vzdálenosti: mimo rozsah, jak je výše.
 
 ## Otevřené body pro Jana
 

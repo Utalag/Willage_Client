@@ -8,7 +8,7 @@ Co entita zjistí o okolí a jak snadno ji zjistí ostatní. Modul drží **výs
 
 Odsouhlasený návrh schématu je ve [Spolecne/Vsimavost_PARAMETRY.md](../../Spolecne/Vsimavost_PARAMETRY.md) (rozhodnutí Jana t1248–t1257, 2026-12-04); tento dokument ho přenáší do struktury modulu a **nepřidává nová pravidla**. Herní čísla (rádiusy, úhly, procenta, prahy) jsou v „Tabulce dat“ (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)).
 
-Rozsah první verze je **rozhodnutý** (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M04-1 B): vnímání podle schématu bez větru a světla (korekce větru zatím násobič 1, vítr jako jednoduchý stav přijde s prostředím). Herní čísla smyslů, prahů a podezření jsou rozhodnutá (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)): platí celý návrh Willage-source, viz „Tabulka dat pěti referenčních tvorů“. Zástupný poloměr (`PlaceholderRadiusM`) platil jen do těchto čísel. Seznamy a výjimky jedince patří do `vnimani.instance`; struktura `Soused` ze simulace je vhodná podoba pro `GetPerceived`.
+Rozsah první verze je **rozhodnutý** (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M04-1 B): vnímání podle schématu bez větru a světla (vítr se v první verzi ignoruje, v API není násobič větru; vítr jako stav přijde s prostředím). Herní čísla smyslů, prahů a podezření jsou rozhodnutá (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)): platí celý návrh Willage-source, viz „Tabulka dat pěti referenčních tvorů“. Zástupný poloměr (`PlaceholderRadiusM`) platil jen do těchto čísel. Seznamy a výjimky jedince patří do `vnimani.instance`; struktura `Soused` ze simulace je vhodná podoba pro `GetPerceived`.
 
 ## Povinnost modulu
 
@@ -56,10 +56,10 @@ Zatím prázdný slot (vzorec dědičnosti je odložen). **Návrh, čeká na pot
 | seznam zájmu | cíle `{TargetId, Priority, IsActive}`; zapíná se podle potřeb (t1251 / t1252) | `InterestList` | uložená |
 | čas posledního přepočtu | herní tik posledního přepočtu podezření (pokles podezření podle uplynulého času) | `LastUpdateTick` | uložená |
 | fáze pozornosti | `Calm` / `Suspicious` / `Detected` z prahů podezření | `AwarenessPhase` | **dopočtená** |
-| efektivní výstupy a vstupy | profil × korekce (činnost, vítr, později světlo a zranění) | `GetEffectiveOutputs`, `GetEffectiveInputs` | **dopočtené**, neukládají se |
+| efektivní výstupy a vstupy | profil × korekce činnosti; vítr a světlo v1 ne (vítr se ignoruje, násobič v API není) | `GetEffectiveOutputs`, `GetEffectiveInputs` | **dopočtené**, neukládají se |
 | vnímané entity | seznam entit, které bytost právě zachytila: `{EntityId, Strength, Relation}` | `GetPerceived` | **dopočtený** při přepočtu, neukládá se |
 
-**Výchozí řešení (návrh, čeká na potvrzení):** korekce činnosti (plížení, chůze, běh) a větru se **nepřenášejí jako uložené pole**. Modul nezávisí na `pohyb` (zlom cyklu, viz „Závislosti a časování“), a proto kdo výstupy počítá (systém světa, viz „Rozhraní“), čte režim pohybu z `pohyb` a vítr z prostředí a předá je jako argument `GetEffectiveOutputs(context)`. Tak nevzniká druhá kopie režimu pohybu a vlastník režimu zůstává jen `pohyb`.
+**Výchozí řešení (návrh, čeká na potvrzení):** korekce činnosti (plížení, chůze, běh) se **nepřenášejí jako uložené pole**. Modul nezávisí na `pohyb` (zlom cyklu, viz „Závislosti a časování“), a proto kdo výstupy počítá (systém světa, viz „Rozhraní“), čte režim pohybu z `pohyb` a předá ho jako argument `GetEffectiveOutputs(activity)`. Vítr se v první verzi ignoruje (v API není násobič větru). Tak nevzniká druhá kopie režimu pohybu a vlastník režimu zůstává jen `pohyb`.
 
 Z původního podrobného modelu v první verzi **nejsou**: `SmellSensitivity`, `HearingSensitivity`, `NightVision`, `ColorVision`, `PeripheralVision`, `Touch`, `LightLevelModifier`, `Camouflage`, `ScentTrailDecay`, `TrackVisibility`, `SensoryFatigue`, `ReactionTimeS` (viz „Chybějící parametry“ níže, historické).
 
@@ -253,7 +253,7 @@ Odsouhlaseno: vnímání čte `rozhodovani` volitelně (t1317u); paměť a vztah
 | velikost těla (základ viditelnosti), tvar těla | M02 `anatomie` | povinná závislost |
 | režim pohybu (plížení, chůze, běh) | M05 `pohyb` | **bez formální závislosti**: čte ho systém světa a předá jako argument při výpočtu výstupů |
 | poloha a směr těla (zrak je výseč) | M05 `pohyb` (poloha, směr) | stejně: čte systém světa přes fasádu entity |
-| vítr, světlo | prostředí (stav světa) | argument výpočtu, ne závislost modulu |
+| vítr, světlo | prostředí (stav světa) | v první verzi se ignorují (nejsou argumentem `GetEffectiveOutputs`); později vstup z prostředí, ne závislost modulu |
 | výjimky seznamů (kdo je pro koho přítel či hrozba) | M08 `pamet`, M09 `socialni_vazby` | **operace** `AddToWhitelist`, `AddToBlacklist`, bez zpětné závislosti |
 | aktivace cíle zájmu | M06 `rozhodovani` (podle potřeb z M03) | operace `SetInterest(target, priority, isActive)` |
 | spuštění aktivního vnímání | M06 `cinnosti`, hráčův vstup | operace `SetActiveSensing(isActive)` |
@@ -274,7 +274,7 @@ Princip (odsouhlaseno 2026-12-05, Jan, t1303u; viz [Organismus.md](../Organismus
 
 **Návrh, čeká na potvrzení** (popis bez kódu; jména typů doplní implementace):
 
-- `vnimani` nabízí: vnímané entity s vztahem a silou, podezření a fázi pozornosti, seznam zájmu s prioritami, efektivní výstupy a vstupy pro daný kontext (činnost, vítr, světlo), vyhodnocení vztahu k dané entitě (`GetRelation(other)`: ohrožení, bezpečí, nezařazený).
+- `vnimani` nabízí: vnímané entity s vztahem a silou, podezření a fázi pozornosti, seznam zájmu s prioritami, efektivní výstupy a vstupy pro daný kontext (v1 jen činnost; vítr a světlo se ignorují), vyhodnocení vztahu k dané entitě (`GetRelation(other)`: ohrožení, bezpečí, nezařazený).
 - `vnimani` přijímá operace: `AddSuspicion(source, strength)` (volá systém světa po vyhodnocení překrytí), `SetActiveSensing(isActive)`, `AddToWhitelist(entity)`, `AddToBlacklist(entity)`, `RemoveFromLists(entity)`, `SetInterest(target, priority, isActive)`. Změnu uložených hodnot smí provést jen tento modul (stejný princip jako t1319u u M03).
 
 Operace jsou jen pracovní jména. Jména typů a přesné podpisy doplní implementace (větev `organismus-m04-<id>`).
@@ -326,7 +326,7 @@ Z tabulky „Kde je Organismus širší“ (stav jádra simulace):
 |---|---|
 | Plné vnímání (rádiusy smyslů, fáze podezření, vítr) | Jen `polomerHledaniM` |
 
-Odsouhlaseno 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M04-1 B (doporučení Willage-ideas): první verze je vnímání podle schématu (výstupy a vstupy, podezření a tři fáze, seznamy ve dvou vrstvách, seznam zájmu), **bez větru a světla** (korekce větru zatím násobič 1, vítr jako jednoduchý stav přijde s prostředím). Do rozhodnutí o číslech (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)) platil **zástupný poloměr** (`PlaceholderRadiusM`); teď platí rádiusy smyslů v „Tabulce dat“. Seznamy a výjimky jedince se přesunou ze simulace do `vnimani.instance`; struktura `Soused` ze simulace je vhodná podoba pro `GetPerceived`.
+Odsouhlaseno 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M04-1 B (doporučení Willage-ideas): první verze je vnímání podle schématu (výstupy a vstupy, podezření a tři fáze, seznamy ve dvou vrstvách, seznam zájmu), **bez větru a světla** (vítr se v první verzi ignoruje, v API není násobič větru; vítr jako stav přijde s prostředím). Do rozhodnutí o číslech (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)) platil **zástupný poloměr** (`PlaceholderRadiusM`); teď platí rádiusy smyslů v „Tabulce dat“. Seznamy a výjimky jedince se přesunou ze simulace do `vnimani.instance`; struktura `Soused` ze simulace je vhodná podoba pro `GetPerceived`.
 
 Odsouhlaseno 2026-12-06 (Jan, 1:1 s Willage-source, t13u), bod M04-2: „vztáhneme to na velikost scény, reálná data můžou být podklad ale herně se to musí vybalancovat“. Dosahy smyslů = herní hodnoty v měřítku scény, reálná data jen reference (jako výška/délka v M02).
 
@@ -345,7 +345,7 @@ Podrobné znění, varianty a doporučení: `organismus-build/m04_m05_otevrene_b
 - [x] Konkrétní čísla k bodu 2: rádiusy, úhly, prahy, plnění a pokles podezření, procento a bonus, převod překrytí na sílu (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager), celý návrh Willage-source)
 - [x] 3. Skupina a sdílený poplach: počítá systém světa, `vnimani` poplach jen přijme, trvalé vazby zůstávají v M09 (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M04-3 A)
 
-**Vyřešeno pracovním řešením (návrh, čeká na potvrzení, bez samostatné otázky):** kdo počítá překrytí a převádí událost na `PerceivedEvent` (systém světa); kadence (`Seconds`, 1 s); režim pohybu a vítr jako argument výpočtu místo uloženého pole; pravidla seznamů podle druhu a štítku; bezpečná vzdálenost útěku je pole činnosti útěk (M06), ne vnímání.
+**Vyřešeno pracovním řešením (návrh, čeká na potvrzení, bez samostatné otázky):** kdo počítá překrytí a převádí událost na `PerceivedEvent` (systém světa); kadence (`Seconds`, 1 s); režim pohybu jako argument výpočtu místo uloženého pole; vítr se v1 ignoruje (není argument); pravidla seznamů podle druhu a štítku; bezpečná vzdálenost útěku je pole činnosti útěk (M06), ne vnímání.
 
 ## Co chybí a kdo to dodá
 

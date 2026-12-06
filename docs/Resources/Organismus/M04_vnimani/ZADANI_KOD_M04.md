@@ -27,8 +27,8 @@ Výsledek musí jít složit s M01 a M02 (a volitelně M03) přes `OrganismFacad
 - Profil druhu se všemi odsouhlasenými poli a herními čísly z tabulky dat (včetně šesti odchylek od lineárního pravidla).
 - Stav jedince: `Suspicion` 0–100, dopočtená `AwarenessPhase` (`Calm` / `Suspicious` / `Detected`) s hysterezí, `IsActiveSensing`, dvě vrstvy seznamů (výchozí pravidla druhu + výjimky jedince), seznam zájmu.
 - Čisté funkce (např. `StimulusRules`): `s = 1 − d / R_eff`, `R_eff` podle smyslu, `dS/dt`, výseč zraku proti úhlu směru těla, vztah `GetRelation`. Systém světa je v této knihovně **zastoupený testem**, který tyto funkce volá; mřížku entit 8 m a seskupování stáda **neimplementuj**.
-- Operace: `AddSuspicion`, `SetActiveSensing`, `AddToWhitelist`, `AddToBlacklist`, `RemoveFromLists`, `SetInterest`. Dotazy: `GetPerceived`, `GetEffectiveOutputs(context)`, `GetEffectiveInputs`, `AwarenessPhase`, `Suspicion`, `SuspicionSource`, `GetRelation`.
-- Kontext výpočtu výstupů (činnost; vítr jako násobič **1**, viz M04-1 B) jako argument, **ne** jako formální závislost na `pohyb`.
+- Operace: `AddSuspicion`, `SetActiveSensing`, `AddToWhitelist`, `AddToBlacklist`, `RemoveFromLists`, `SetInterest`. Dotazy: `GetPerceived`, `GetEffectiveOutputs(activity)`, `GetEffectiveInputs`, `AwarenessPhase`, `Suspicion`, `SuspicionSource`, `GetRelation`.
+- Kontext výpočtu výstupů je činnost (`PerceptionActivity`) jako argument, **ne** jako formální závislost na `pohyb`. Vítr se v první verzi **ignoruje** (v API není násobič větru).
 - Úprava `OrganismDefinition` / `ModuleIds` / `OrganismFacade` jen tam, kde je to nutné (stejný vzor jako u `SpeciesNeeds`).
 - Testovací data pěti tvorů v `ReferenceCreatures` (identita, anatomie, atributy a potřeby z `1a525f2` beze změny; k tomu profil vnímání).
 - Aktualizace `cs/Willage.Organism/README.md` a XML komentářů (česky).
@@ -36,7 +36,7 @@ Výsledek musí jít složit s M01 a M02 (a volitelně M03) přes `OrganismFacad
 ### Mimo rozsah
 
 - **Systém světa:** prostorová mřížka, výběr dvojic v dosahu, výpočet skupin a sdíleného poplachu (M04-3 A). Knihovna jen přijme poplach jako `AddSuspicion`. Vzorec nebezpečnosti skupiny a rádiusy soudržnosti patří do M09 / systému světa, čísla čekají — nic z toho zde neimplementuj a nevymýšlej.
-- **Vítr a světlo** v první verzi nejsou (M04-1 B): korekce větru je násobič 1, `LightLevelModifier`, infravidění skřeta, kamufláž a krytí se nezavádějí.
+- **Vítr a světlo** v první verzi nejsou (M04-1 B): vítr se ignoruje (žádný násobič v API), `LightLevelModifier`, infravidění skřeta, kamufláž a krytí se nezavádějí.
 - **Bezpečná vzdálenost útěku** není pole M04 (patří do M06). Čísla ze simulace (laň 30 m, zajíc 25 m, vlk 30 m, člověk 35 m) ani návrh Willage-source (zajíc 20 m, skřet 30 m) do tohoto modulu **nedávej**.
 - **Vzdání honu** patří do M06. V M04 není.
 - Zástupný poloměr `PlaceholderRadiusM` / `polomerHledaniM` **končí**; první verze používá rádiusy smyslů. Pole nezaváděj.
@@ -49,7 +49,7 @@ Výsledek musí jít složit s M01 a M02 (a volitelně M03) přes `OrganismFacad
 
 ## Závazná rozhodnutí (Jan, 2026-12-04 až 2026-12-06)
 
-1. **M04-1 B** (2026-12-06, 04:23 Europe/Prague): první verze je vnímání podle schématu (výstupy a vstupy, podezření a tři fáze, seznamy ve dvou vrstvách, seznam zájmu), **bez větru a světla**. Vítr = násobič 1.
+1. **M04-1 B** (2026-12-06, 04:23 Europe/Prague): první verze je vnímání podle schématu (výstupy a vstupy, podezření a tři fáze, seznamy ve dvou vrstvách, seznam zájmu), **bez větru a světla**. Vítr se v1 ignoruje (v API není násobič větru).
 2. **M04-2** a herní čísla (2026-12-06, 06:21 Europe/Prague): dosahy jsou herní hodnoty v měřítku scény; platí **celý** herní návrh Willage-source. Dosahy smyslů × 0,25, čich (vstup) × 0,125, včetně šesti odchylek (zrak laně 40 m a zajíce 35 m, zrak vlka 150 m, čich zajíce 18 m, čich člověka 3 m a skřeta 4 m). Čísla skřeta jsou herní, bez zdroje. Reálná data a DrD jsou jen reference, do vzorců je neber.
 3. **M04-3 A** (2026-12-06, 04:23): skupinu a sdílený poplach počítá **systém světa**; `vnimani` poplach jen přijme (`AddSuspicion`). Trvalé vazby zůstávají v M09.
 4. **Otáčení 8 směrů (2D)** (2026-12-06, 04:23): výseč zraku se ladí podle směru těla. 8 směrů je zobrazení / diskretizace `Heading`, **ne** omezení úhlu zorného pole (člověk 200° zůstává 200°).
@@ -79,7 +79,7 @@ Aby nevznikla formální závislost na `pohyb`, kontext je z primitiv a typů to
 
 - vzdálenost `d` v metrech, úhel směru pozorovatele v stupních (0–360, 0 = +Z nebo jak zvolíš v rozhodnutí v kódu — uveď to v README), azimut cíle;
 - činnost výstupů: enum v tomto modulu, např. `PerceptionActivity` (`Standing`, `Sneaking`, `Walking`, `Trotting`, `Running`, `Sprinting`); mapování z M05 dělá volající (test / budoucí systém světa), ne tento modul;
-- vítr: v první verzi ignoruj nebo násob 1.
+- vítr: v první verzi se ignoruje; parametr násobiče větru nezaváděj.
 
 ## `vnimani.definice` — `SpeciesPerception`
 
@@ -144,7 +144,7 @@ Konstruktor bere `SpeciesPerception` a `IIdentity` (plus přístup k anatomii dr
 - `s = 1 − d / R_eff`, ohraničeno 0–1; při `d ≥ R_eff` podnět tohoto smyslu nevznikne (`s = 0`).
 - `R_eff` zrak = `VisionRange(pozorovatel) × VisibilityBase(cíl) × násobič viditelnosti činnosti cíle`.
 - `R_eff` sluch = `HearingInputRadius(pozorovatel) + SoundOutputRadius(cíl) × násobič zvuku činnosti cíle`.
-- `R_eff` čich = `SmellInputRadius(pozorovatel) + SmellOutputRadius(cíl)` (pach se činností v1 nemění, násobič 1; vítr 1).
+- `R_eff` čich = `SmellInputRadius(pozorovatel) + SmellOutputRadius(cíl)` (pach se činností v1 nemění; vítr se ignoruje).
 - Zrak navíc: cíl musí ležet ve výseči `VisionAngleDeg` kolem směru těla pozorovatele; **za zády nevidí**. Mimo výseč je `s` zraku 0, i když `d < R_eff`.
 - Zdroj podezření je smysl / entita s nejsilnějším `s`.
 - `dS/dt = FillRate × s × (PassiveAwareness + (IsActiveSensing ? ActiveAwarenessBonus : 0)) / 100 × L − DecayRate`.
@@ -178,7 +178,7 @@ Minimální sada:
 5. Seznamy: whitelist neplní (`L = 0`, jen pokles), blacklist `L = 2`, štítek `dravec` u vlka; výjimka jedince přebije druh.
 6. Aktivní vnímání přičte bonus (+20 pp).
 7. Násobiče činnosti: stání ztiší zvuk (0,3), plížení sníží viditelnost (0,5), běh 2,5× zvuk; pach v1 beze změny.
-8. Vítr v1 nemění `R_eff` čichu (násobič 1).
+8. Vítr se v1 ignoruje; `R_eff` čichu je jen součet rádiusů (žádný násobič větru).
 9. `GetPerceived` / `GetRelation` / `SetInterest` ukládá a vrací, bez výpočtu vah z potřeb.
 10. `AddSuspicion` jako poplach od „systému světa“ zvedne podezření i bez lokálního překrytí (M04-3 A: modul poplach jen přijímá).
 11. Dva běhy se stejným Δt dají stejné `Suspicion` (determinismus).
