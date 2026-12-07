@@ -39,6 +39,10 @@ V editoru: **Projekt → Spustit** s touto scénou jako aktivní, nebo ji otevř
 4. **Pozornost** — kruh u nohou: Calm / Suspicious / Detected (zelená / oranžová / červená)
 5. **Směr** — šipka podle `CompassHeading8` (8 směrů kompasu)
 
+## Konvence směru (stejná jako M05)
+
+`CompassHeading8.North = 0` směřuje **+Z**; index roste po směru hodinových ručiček (pohled shora). Východ je +X, jih −Z, západ −X. Šipka, výseč zraku i `BodyYawRad` / `VisionYawRad` z toho vycházejí. Godot točí `Rotation.Y` proti směru hodin, proto je yaw = −úhel M05 (`HeadingToGodotYawRad`).
+
 ## Rozhraní pro napojení po M06
 
 Soubor `OrganismDebugViewData.cs`:

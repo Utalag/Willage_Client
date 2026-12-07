@@ -33,8 +33,9 @@ public static class OrganismusMeshUtil
             float a0 = -half + (i / (float)arcSegments) * (2f * half);
             float a1 = -half + ((i + 1) / (float)arcSegments) * (2f * half);
             Vector3 o = new(0, y, 0);
-            Vector3 p0 = new(Mathf.Sin(a0) * range, y, -Mathf.Cos(a0) * range);
-            Vector3 p1 = new(Mathf.Sin(a1) * range, y, -Mathf.Cos(a1) * range);
+            // Místní 0° = +Z (sever M05); kladný úhel roste po směru hodin k +X (východ).
+            Vector3 p0 = new(Mathf.Sin(a0) * range, y, Mathf.Cos(a0) * range);
+            Vector3 p1 = new(Mathf.Sin(a1) * range, y, Mathf.Cos(a1) * range);
             st.AddVertex(o);
             st.AddVertex(p0);
             st.AddVertex(p1);
@@ -55,18 +56,39 @@ public static class OrganismusMeshUtil
         return m;
     }
 
+    /// <summary>
+    /// Jednotkový směr v rovině XZ podle konvence M05: North = +Z, East = +X, South = −Z, West = −X.
+    /// </summary>
     public static Vector3 HeadingToVector(CompassHeading8 h) => h switch
     {
-        CompassHeading8.North => new Vector3(0, 0, -1),
-        CompassHeading8.NorthEast => new Vector3(1, 0, -1).Normalized(),
+        CompassHeading8.North => new Vector3(0, 0, 1),
+        CompassHeading8.NorthEast => new Vector3(1, 0, 1).Normalized(),
         CompassHeading8.East => new Vector3(1, 0, 0),
-        CompassHeading8.SouthEast => new Vector3(1, 0, 1).Normalized(),
-        CompassHeading8.South => new Vector3(0, 0, 1),
-        CompassHeading8.SouthWest => new Vector3(-1, 0, 1).Normalized(),
+        CompassHeading8.SouthEast => new Vector3(1, 0, -1).Normalized(),
+        CompassHeading8.South => new Vector3(0, 0, -1),
+        CompassHeading8.SouthWest => new Vector3(-1, 0, -1).Normalized(),
         CompassHeading8.West => new Vector3(-1, 0, 0),
-        CompassHeading8.NorthWest => new Vector3(-1, 0, -1).Normalized(),
-        _ => Vector3.Forward
+        CompassHeading8.NorthWest => new Vector3(-1, 0, 1).Normalized(),
+        _ => new Vector3(0, 0, 1)
     };
+
+    /// <summary>
+    /// Godot <c>Rotation.Y</c> pro daný směr. Úhel M05 roste po směru hodin (0 = +Z),
+    /// Godot točí osu Y proti směru hodin, proto je výsledkem záporný úhel M05.
+    /// Platí pro meshe, jejichž místní 0° směřuje +Z (výseč z <see cref="MakeVisionSector"/>).
+    /// </summary>
+    public static float HeadingToGodotYawRad(CompassHeading8 h) =>
+        -(int)h * (Mathf.Pi / 4f);
+
+    /// <summary>
+    /// Báze, která zarovná osu +Y (výchozí osa <see cref="CylinderMesh"/>) do vodorovného směru <paramref name="dir"/>.
+    /// </summary>
+    public static Basis BasisWithYAlong(Vector3 dir)
+    {
+        var d = dir.Normalized();
+        // LookingAt směřuje −Z na cíl; nejdřív mapujeme +Y → −Z, pak na dir.
+        return Basis.LookingAt(d, Vector3.Up) * new Basis(Vector3.Right, -Mathf.Pi / 2f);
+    }
 
     public static Color AttentionColor(AttentionPhase phase) => phase switch
     {

@@ -111,13 +111,14 @@ public partial class OrganismusDebugOverlay : Node3D
             _attentionRoot!.AddChild(attention);
 
             var dir = OrganismusMeshUtil.HeadingToVector(s.Heading);
+            var along = OrganismusMeshUtil.BasisWithYAlong(dir);
             var arrowRoot = new Node3D { Position = pos with { Y = pos.Y + 0.5f } };
             var shaft = new MeshInstance3D
             {
                 Mesh = new CylinderMesh { TopRadius = 0.04f, BottomRadius = 0.04f, Height = 0.7f },
                 MaterialOverride = OrganismusMeshUtil.MakeUnshaded(Colors.White, 0.9f),
                 Position = dir * 0.35f + Vector3.Up * 0.35f,
-                Rotation = new Vector3(0f, Mathf.Atan2(dir.X, -dir.Z), Mathf.Pi / 2f)
+                Basis = along
             };
             arrowRoot.AddChild(shaft);
             var tip = new MeshInstance3D
@@ -125,7 +126,7 @@ public partial class OrganismusDebugOverlay : Node3D
                 Mesh = new CylinderMesh { TopRadius = 0f, BottomRadius = 0.12f, Height = 0.22f },
                 MaterialOverride = OrganismusMeshUtil.MakeUnshaded(Colors.White, 0.9f),
                 Position = dir * 0.7f + Vector3.Up * 0.35f,
-                Rotation = shaft.Rotation
+                Basis = along
             };
             arrowRoot.AddChild(tip);
             _headingRoot!.AddChild(arrowRoot);

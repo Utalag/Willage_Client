@@ -11,17 +11,29 @@ public enum AttentionPhase
     Detected
 }
 
-/// <summary>Osm směrů kompasu (2D vodorovná rovina, sever = −Z ve scéně).</summary>
+/// <summary>
+/// Osm směrů kompasu (2D vodorovná rovina). Stejná konvence jako M05 <c>Heading8</c>:
+/// <see cref="North"/> = 0 směřuje +Z; index roste po směru hodinových ručiček (pohled shora).
+/// Východ = +X, jih = −Z, západ = −X.
+/// </summary>
 public enum CompassHeading8
 {
-    North,
-    NorthEast,
-    East,
-    SouthEast,
-    South,
-    SouthWest,
-    West,
-    NorthWest
+    /// <summary>+Z (sever).</summary>
+    North = 0,
+    /// <summary>+X +Z.</summary>
+    NorthEast = 1,
+    /// <summary>+X (východ).</summary>
+    East = 2,
+    /// <summary>+X −Z.</summary>
+    SouthEast = 3,
+    /// <summary>−Z (jih).</summary>
+    South = 4,
+    /// <summary>−X −Z.</summary>
+    SouthWest = 5,
+    /// <summary>−X (západ).</summary>
+    West = 6,
+    /// <summary>−X +Z.</summary>
+    NorthWest = 7
 }
 
 /// <summary>Jedna bytost jako kapsle s popiskem — pouze vizuální náhled, bez logiky simulace.</summary>
@@ -76,7 +88,7 @@ public sealed class HardcodedOrganismDebugSample : IOrganismDebugViewSource
                 SpeciesKey = "doe",
                 DisplayNameCs = "laň",
                 Position = new Vector3(-6f, 0f, -4f),
-                BodyYawRad = 0.4f,
+                BodyYawRad = OrganismusMeshUtil.HeadingToGodotYawRad(CompassHeading8.NorthEast),
                 Albedo = new Color("c9a66b"),
                 Radius = 0.35f,
                 Height = 1.1f
@@ -86,7 +98,7 @@ public sealed class HardcodedOrganismDebugSample : IOrganismDebugViewSource
                 SpeciesKey = "hare",
                 DisplayNameCs = "zajíc",
                 Position = new Vector3(-2f, 0f, 5f),
-                BodyYawRad = -1.2f,
+                BodyYawRad = OrganismusMeshUtil.HeadingToGodotYawRad(CompassHeading8.West),
                 Albedo = new Color("b8b0a8"),
                 Radius = 0.22f,
                 Height = 0.55f
@@ -96,7 +108,7 @@ public sealed class HardcodedOrganismDebugSample : IOrganismDebugViewSource
                 SpeciesKey = "wolf",
                 DisplayNameCs = "vlk",
                 Position = new Vector3(7f, 0f, 2f),
-                BodyYawRad = 2.1f,
+                BodyYawRad = OrganismusMeshUtil.HeadingToGodotYawRad(CompassHeading8.South),
                 Albedo = new Color("5c5f66"),
                 Radius = 0.4f,
                 Height = 1.15f
@@ -106,7 +118,7 @@ public sealed class HardcodedOrganismDebugSample : IOrganismDebugViewSource
                 SpeciesKey = "human",
                 DisplayNameCs = "člověk",
                 Position = new Vector3(3f, 0f, -6f),
-                BodyYawRad = 0.9f,
+                BodyYawRad = OrganismusMeshUtil.HeadingToGodotYawRad(CompassHeading8.North),
                 Albedo = new Color("6b8fbd"),
                 Radius = 0.32f,
                 Height = 1.5f
@@ -116,7 +128,7 @@ public sealed class HardcodedOrganismDebugSample : IOrganismDebugViewSource
                 SpeciesKey = "goblin",
                 DisplayNameCs = "skřet",
                 Position = new Vector3(-5f, 0f, 7f),
-                BodyYawRad = -0.5f,
+                BodyYawRad = OrganismusMeshUtil.HeadingToGodotYawRad(CompassHeading8.SouthWest),
                 Albedo = new Color("6a9e5c"),
                 Radius = 0.28f,
                 Height = 0.95f
@@ -146,7 +158,7 @@ public sealed class HardcodedOrganismDebugSample : IOrganismDebugViewSource
             Position = c.Position,
             VisionRange = visionRange,
             VisionHalfAngleDeg = visionHalfAngle,
-            VisionYawRad = c.BodyYawRad,
+            VisionYawRad = OrganismusMeshUtil.HeadingToGodotYawRad(heading),
             HearingRadius = hearing,
             SmellRadius = smell,
             Attention = phase,
