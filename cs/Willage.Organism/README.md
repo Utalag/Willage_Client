@@ -25,6 +25,8 @@ Spánek: `FullSleepBaseHours` (8) ± polovina bonusu odolnosti; účinek odečte
 
 Modul M05: Id `pohyb`. Povinné závislosti `identita`, `anatomie`; volitelné `potreby`, `atributy`, `zdravi`, `inventar`. Bez `potreby` jsou povoleny všechny `AvailableModes` včetně sprintu bez zásobníku. S `potreby` se čte `FastestAllowedMovement`, `IsSprinting` a při sprintu volá existující `BeginSprint` / `EndSprint` — **`Step` nevolá `IPotreby.Update`**; přepočet potřeb (včetně zásobníku sprintu) řídí volající simulace, stejně jako u ostatních modulů s oddělenou kadencí. Ne volá `ReportActivity` (tu volá nastavovatel způsobu, typicky M06 nebo hráč). Rychlosti jsou v m/s v **reálné** sekundě; v intervalu Δ tiků modul provede Δ kroků po `1/10` s (ekvivalentně `rychlost × (Δ / 10)` m). `TimeScale` na pohyb neplatí. Terén jde argumentem `ITerrainSurface.IsPassable`; modul nehledá trasu ani neřeší kolize mezi tvory.
 
+**Pohyblivost jedince (násobič *k*):** v `SpeciesMovement.BaseMobility` (pracovní hodnoty referenčních tvorů). *P* = `BaseMobility` + 2 × surový bonus Síly + surový bonus Obratnosti (`IAttributes.GetBonus`, ne fasáda po únavě). Před čtením tabulky se *P* ořeže na 1–32 (`AttributeBonusTable.BonusForMobilityDegree`) — **platí, potvrzeno Janem 2026-12-06 20:49 (R-2026-12-06-29); variantou bylo rozšíření tabulky** (nahrazuje dřívější výjimku u *P* mimo rozsah). *b* a *b_ref* z tabulky k ořezanému *P* a *P_ref* typického jedince druhu (`SpeciesAttributes.Baseline`); *k* = clamp(1 + (*b* − *b_ref*) / `MobilityRules.SlopeDivisor`, `MinMultiplier`, `MaxMultiplier`). `GetEffectiveSpeed` násobí tabulkovou rychlost × *k*. Bez `IAttributes` je *k* = 1; ve složeném organismu shoda objektů atributů v `OrganismFacade.Compose`. M03 beze změny. Bod 3 z 17:33 (Obratnost + zásobník) **zrušen Janem 2026-12-06 17:50** — obratnost je jen v *P*.
+
 ### Konvence `Heading8`
 
 `North = 0` směřuje **+Z**; index roste po směru hodinových ručiček (pohled shora). `HeadingDegrees = index × 45`. Po každém kroku se směr přichytí na nejbližší výseč; při přesně polovičním úhlu (např. 112,5° mezi 90° a 135°) platí zaokrouhlení na sudou výseč (`MidpointRounding.ToEven`, tedy 112,5° → index 2).
@@ -56,17 +58,20 @@ Modul M05: Id `pohyb`. Povinné závislosti `identita`, `anatomie`; volitelné `
 6. **`MovementGroup`:** stringový štítek bez vlivu na výpočet.
 7. **Vlastněné klíče cíle:** `move_target_x` / `move_target_z` (logická dvojice pro `move_target` z docs).
 8. **Grafika, vzdání honu, bezpečné vzdálenosti:** mimo rozsah M05 (M06 / Game Art).
-9. **Plazení (Jan, 2026-12-06):** nejpomalejší způsob; rychlost = `SneakSpeedMS × CrawlSpeedMult` (násobič vůči plížení, ne chůzi). Referenční `CrawlSpeedMult` = 0,5 u pěti tvorů v testech. **Pracovní hodnota:** Jan chce později rychlosti odvozovat z pohyblivosti (základ druhu + 2 × bonus za sílu + bonus za obratnost); tabulku a návrh připraví Willage-source a napojí se jako další krok po merge M05.
+9. **Plazení (Jan, 2026-12-06):** nejpomalejší způsob; rychlost = `SneakSpeedMS × CrawlSpeedMult` (násobič vůči plížení, ne chůzi). Referenční `CrawlSpeedMult` = 0,5 u pěti tvorů v testech; na všechny způsoby včetně plazení se pak uplatní násobič pohyblivosti *k*.
+10. **Pohyblivost:** výpočet v `MobilityRules`; `b_ref` se nikdy neukládá natvrdo — vždy z baseline druhu.
 
 ### Tabulka rychlostí M05 (testovací data pěti tvorů, m/s)
 
-| Druh | Sneak | Walk | Run | Sprint (×) | Trot (×) | Crawl (× Sneak) |
+| Druh | `BaseMobility` | Sneak | Walk | Run | Sprint (×) | Trot (×) | Crawl (× Sneak) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| laň `jelen_evropsky` | 0,6 | 1,4 | 6,0 | ×1,55 → 9,3 | ×2,2 → 3,1 | ×0,5 → **0,3** |
-| zajíc `zajic_polni` | 0,5 | 0,8 | 8,4 | ×1,43 → 12,0 | ×2,25 → 1,8 | ×0,5 → **0,25** |
-| vlk `vlk_obecny` | 0,6 | 1,4 | 6,5 | ×1,6 → 10,4 | ×1,7 → 2,4 | ×0,5 → **0,3** |
-| člověk `clovek` | 0,6 | 1,4 | 2,7 | ×1,7 → 4,6 | ×1,45 → 2,0 | ×0,5 → **0,3** |
-| skřet `skret` | 0,6 | 1,3 | 2,5 | ×1,7 → 4,3 | ×1,4 → 1,8 | ×0,5 → **0,3** |
+| laň `jelen_evropsky` | 12 | 0,6 | 1,4 | 6,0 | ×1,55 → 9,3 | ×2,2 → 3,1 | ×0,5 → **0,3** |
+| zajíc `zajic_polni` | 25 | 0,5 | 0,8 | 8,4 | ×1,43 → 12,0 | ×2,25 → 1,8 | ×0,5 → **0,25** |
+| vlk `vlk_obecny` | 15 | 0,6 | 1,4 | 6,5 | ×1,6 → 10,4 | ×1,7 → 2,4 | ×0,5 → **0,3** |
+| člověk `clovek` | 11 | 0,6 | 1,4 | 2,7 | ×1,7 → 4,6 | ×1,45 → 2,0 | ×0,5 → **0,3** |
+| skřet `skret` | 9 | 0,6 | 1,3 | 2,5 | ×1,7 → 4,3 | ×1,4 → 1,8 | ×0,5 → **0,3** |
+
+Tabulkové sloupce rychlostí platí pro **průměrného jedince** (*k* = 1).
 
 ## Otevřené / rozhodnutí v kódu
 
@@ -78,7 +83,8 @@ Modul M05: Id `pohyb`. Povinné závislosti `identita`, `anatomie`; volitelné `
 6. Odložené do M06/M07: limit spánků za den; po 24 h bez spánku „nicnedělání“ = procházka.
 7. Safety / SocialContact automatické sazby v datech null — jen operace.
 8. M05: násobiče povrchu, svahu, počasí, nákladu a zranění později (výchozí 1,0); zákaz sprintu při velkém naložení až s `inventar` (M17).
-9. M05: plavání, šplhání, skoky, `Mobility`, `Maneuvering` — mimo první verzi.
+9. M05: plavání, šplhání, skoky, `Maneuvering` — mimo první verzi.
+10. M05: **P mimo 1–32** se ořeže na 1–32 v `BonusForMobilityDegree` — **platí, potvrzeno Janem 2026-12-06 20:49 (R-2026-12-06-29); variantou bylo rozšíření tabulky**. Výjimka pro stupně 33–40 v `BonusFor` je provizorium, které zatím není rozhodnuté; Jan potvrdil jen ořez pohyblivosti na 1–32.
 
 `DailyWaterNeedMl` laně, zajíce a vlka (12 000 / 1 000 / 2 400 ml) je odsouhlaseno Janem 2026-12-06.
 

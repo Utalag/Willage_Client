@@ -35,6 +35,16 @@ public static class MovementTests
     HumanSprintStep300EqualsManyTicks();
     MovementGroupNoEffect();
     IsSprintingFlag();
+    MobilityAverageIndividualAllSpecies();
+    MobilityWeakAndStrong();
+    MobilityClampEnds();
+    MobilityLiteralExpectedK();
+    MobilitySpeedOrder();
+    MobilityDeterminismWithAttributes();
+    MobilityMultiplierWithoutAttributes();
+    MobilityComposeAttributesMismatch();
+    MobilityClampDegreeBoundaries();
+    MobilityExtremeCreaturesNoThrow();
   }
 
   static void DefinitionAndCompose()
@@ -53,7 +63,7 @@ public static class MovementTests
       ReferenceCreatures.WolfAnatomyModule(),
       needs,
       new VyzivaModule(ReferenceCreatures.WolfNutrition, needs),
-      new MovementModule(ReferenceCreatures.WolfMovement, ReferenceCreatures.Wolf1(), ReferenceCreatures.WolfAnatomyModule(), needs),
+      new MovementModule(ReferenceCreatures.WolfMovement, ReferenceCreatures.Wolf1(), ReferenceCreatures.WolfAnatomyModule(), needs, attrs),
     });
     T.Is(facade.Has(ModuleIds.Movement), "compose s pohybem");
     T.Throws(() => OrganismDefinition.Load("vlk_obecny", ReferenceCreatures.Wolf, ReferenceCreatures.WolfAttributes,
@@ -65,7 +75,7 @@ public static class MovementTests
       ComposeError.InvalidModule, "deklarace bez SpeciesMovement");
     var needsB = new PotrebyModule(ReferenceCreatures.WolfNeeds, attrs, 0);
     var movementMismatch = new MovementModule(ReferenceCreatures.WolfMovement, ReferenceCreatures.Wolf1(),
-      ReferenceCreatures.WolfAnatomyModule(), needsB);
+      ReferenceCreatures.WolfAnatomyModule(), needsB, attrs);
     T.Throws(() => def.Compose(new IOrganismModule[]
     {
       ReferenceCreatures.Wolf1(),
@@ -86,14 +96,25 @@ public static class MovementTests
       new VyzivaModule(ReferenceCreatures.WolfNutrition, needs),
       movementNoNeeds,
     }), ComposeError.ModuleMismatch, "pohyb bez propojení na potreby v sadě");
+    var movementNoAttrs = new MovementModule(ReferenceCreatures.WolfMovement, ReferenceCreatures.Wolf1(),
+      ReferenceCreatures.WolfAnatomyModule(), needs, attributes: null);
+    T.Throws(() => def.Compose(new IOrganismModule[]
+    {
+      ReferenceCreatures.Wolf1(),
+      attrs,
+      ReferenceCreatures.WolfAnatomyModule(),
+      needs,
+      new VyzivaModule(ReferenceCreatures.WolfNutrition, needs),
+      movementNoAttrs,
+    }), ComposeError.ModuleMismatch, "pohyb bez propojení na atributy v sadě");
   }
 
   static void SpeciesMovementValidation()
   {
     T.Section("M05 SpeciesMovement validace");
     var modes = ReferenceCreatures.AllMovementModes;
-    T.Is(ThrowsArg(() => new SpeciesMovement("x", 1.5, 1.4, 6, 1.6, 2, 0.5, modes)), "Sneak > Walk");
-    T.Is(ThrowsArg(() => new SpeciesMovement("x", 0.5, 1.4, 6, 1.6, 2, 0.5, new[] { MovementMode.Walk, (MovementMode)99 })), "neplatný enum");
+    T.Is(ThrowsArg(() => new SpeciesMovement("x", 12, 1.5, 1.4, 6, 1.6, 2, 0.5, modes)), "Sneak > Walk");
+    T.Is(ThrowsArg(() => new SpeciesMovement("x", 12, 0.5, 1.4, 6, 1.6, 2, 0.5, new[] { MovementMode.Walk, (MovementMode)99 })), "neplatný enum");
   }
 
   static void FiveCreatureSpeeds()
@@ -287,13 +308,13 @@ public static class MovementTests
     var terrain = new OpenTerrain();
     var deerAttrs = ReferenceCreatures.HindAttributes();
     var deerNeeds = new PotrebyModule(ReferenceCreatures.DeerNeeds, deerAttrs, 0);
-    var deer = new MovementModule(ReferenceCreatures.DeerMovement, ReferenceCreatures.Hind(), ReferenceCreatures.HindAnatomy(), deerNeeds,
+    var deer = new MovementModule(ReferenceCreatures.DeerMovement, ReferenceCreatures.Hind(), ReferenceCreatures.HindAnatomy(), deerNeeds, deerAttrs,
       positionX: 40, positionZ: 0, initialTick: 0);
     deer.SetMode(0, MovementMode.Run);
     deer.MoveToward(new MoveTarget(200, 0));
     var wolfAttrs = ReferenceCreatures.WolfAttributesModule();
     var wolfNeeds = new PotrebyModule(ReferenceCreatures.WolfNeeds, wolfAttrs, 0);
-    var wolf = new MovementModule(ReferenceCreatures.WolfMovement, ReferenceCreatures.Wolf1(), ReferenceCreatures.WolfAnatomyModule(), wolfNeeds,
+    var wolf = new MovementModule(ReferenceCreatures.WolfMovement, ReferenceCreatures.Wolf1(), ReferenceCreatures.WolfAnatomyModule(), wolfNeeds, wolfAttrs,
       positionX: 0, positionZ: 0, initialTick: 0);
     wolf.SetMode(0, MovementMode.Sprint);
     wolf.MoveToward(new MoveTarget(deer.PositionX, deer.PositionZ));
@@ -475,6 +496,309 @@ public static class MovementTests
     needs.BeginSprint(0);
     for (var t = 1; t <= 220; t++) needs.Update(t);
     T.Is(!needs.IsSprinting, "vyčerpání ukončí sprint");
+  }
+
+  static void MobilityAverageIndividualAllSpecies()
+  {
+    T.Section("M05 pohyblivost: průměrný jedinec k=1");
+    CheckAverageSpecies(ReferenceCreatures.DeerMovement, ReferenceCreatures.DeerAttributes, ReferenceCreatures.Animal(14, 15, 12, 1),
+      ReferenceCreatures.Hind(), ReferenceCreatures.HindAnatomy(), ReferenceCreatures.DeerNeeds);
+    CheckAverageSpecies(ReferenceCreatures.HareMovement, ReferenceCreatures.HareAttributes, ReferenceCreatures.Animal(3, 17, 6, 1),
+      ReferenceCreatures.Hare1(), ReferenceCreatures.HareAnatomyModule(), ReferenceCreatures.HareNeeds);
+    CheckAverageSpecies(ReferenceCreatures.WolfMovement, ReferenceCreatures.WolfAttributes, ReferenceCreatures.Animal(12, 15, 10, 1),
+      ReferenceCreatures.Wolf1(), ReferenceCreatures.WolfAnatomyModule(), ReferenceCreatures.WolfNeeds);
+    CheckAverageSpecies(ReferenceCreatures.HumanMovement, ReferenceCreatures.HumanAttributes, ReferenceCreatures.Humanoid(11, 11, 11, 12, 10, 10),
+      ReferenceCreatures.Villager(), ReferenceCreatures.VillagerAnatomy(), ReferenceCreatures.HumanNeeds);
+    CheckAverageSpecies(ReferenceCreatures.GoblinMovement, ReferenceCreatures.GoblinAttributes, ReferenceCreatures.Humanoid(9, 11, 8, 4, 3, 3),
+      ReferenceCreatures.Grak(), ReferenceCreatures.GrakAnatomy(), ReferenceCreatures.GoblinNeeds);
+  }
+
+  static void CheckAverageSpecies(
+    SpeciesMovement species,
+    SpeciesAttributes speciesAttrs,
+    IReadOnlyDictionary<AttributeId, int> typical,
+    IIdentity identity,
+    IAnatomy anatomy,
+    SpeciesNeeds needsDef)
+  {
+    var attrs = new AttributesModule(speciesAttrs, typical);
+    T.Is(Math.Abs(MobilityRules.ComputeMultiplier(attrs, species) - 1) < 1e-9, species.MovementGroup + " k=1");
+  var m = new MovementModule(species, identity, anatomy, new PotrebyModule(needsDef, attrs, 0), attrs);
+    foreach (var mode in species.AvailableModes)
+    {
+      var table = TableSpeed(species, mode);
+      T.Is(Math.Abs(m.GetEffectiveSpeed(mode) - table) < SpeedTol, $"{species.MovementGroup} {mode}");
+    }
+
+    var needs = new PotrebyModule(needsDef, attrs, 0);
+    var facade = OrganismFacade.Compose(new IOrganismModule[]
+    {
+      identity, attrs, anatomy, needs,
+      new MovementModule(species, identity, anatomy, needs, attrs),
+    });
+    var composed = facade.Get<IMovement>();
+    foreach (var mode in species.AvailableModes)
+      T.Is(Math.Abs(composed.GetEffectiveSpeed(mode) - TableSpeed(species, mode)) < SpeedTol, $"compose {species.MovementGroup} {mode}");
+  }
+
+  static void MobilityWeakAndStrong()
+  {
+    T.Section("M05 pohyblivost: slabý a silný jedinec");
+    CheckWeakStrong(ReferenceCreatures.DeerMovement, ReferenceCreatures.DeerAttributes, ReferenceCreatures.Animal(8, 8, 12, 1),
+      ReferenceCreatures.Animal(20, 20, 12, 1), ReferenceCreatures.Hind(), ReferenceCreatures.HindAnatomy());
+    CheckWeakStrong(ReferenceCreatures.HareMovement, ReferenceCreatures.HareAttributes, ReferenceCreatures.Animal(1, 1, 6, 1),
+      ReferenceCreatures.Animal(15, 18, 6, 1), ReferenceCreatures.Hare1(), ReferenceCreatures.HareAnatomyModule());
+    CheckWeakStrong(ReferenceCreatures.WolfMovement, ReferenceCreatures.WolfAttributes, ReferenceCreatures.Animal(6, 6, 10, 1),
+      ReferenceCreatures.Animal(22, 22, 10, 1), ReferenceCreatures.Wolf1(), ReferenceCreatures.WolfAnatomyModule());
+    CheckWeakStrong(ReferenceCreatures.HumanMovement, ReferenceCreatures.HumanAttributes, ReferenceCreatures.Humanoid(6, 6, 11, 12, 10, 10),
+      ReferenceCreatures.Humanoid(16, 16, 11, 12, 10, 10), ReferenceCreatures.Villager(), ReferenceCreatures.VillagerAnatomy());
+    CheckWeakStrong(ReferenceCreatures.GoblinMovement, ReferenceCreatures.GoblinAttributes, ReferenceCreatures.Humanoid(6, 6, 8, 4, 3, 3),
+      ReferenceCreatures.Humanoid(14, 14, 8, 4, 3, 3), ReferenceCreatures.Grak(), ReferenceCreatures.GrakAnatomy());
+
+    var humanTypical = new AttributesModule(ReferenceCreatures.HumanAttributes, ReferenceCreatures.Humanoid(11, 11, 11, 12, 10, 10));
+    var humanWeakStr = new AttributesModule(ReferenceCreatures.HumanAttributes, ReferenceCreatures.Humanoid(6, 11, 11, 12, 10, 10));
+    var sprintTypical = humanTypical.GetBonus(AttributeId.Dexterity);
+    var sprintWeak = humanWeakStr.GetBonus(AttributeId.Dexterity);
+    T.Is(sprintTypical == sprintWeak, "jen síla: bonus obratnosti a zásobník M03 beze změny");
+    T.Is(MobilityRules.ComputeMultiplier(humanWeakStr, ReferenceCreatures.HumanMovement)
+        < MobilityRules.ComputeMultiplier(humanTypical, ReferenceCreatures.HumanMovement),
+      "slabší síla → menší k");
+  }
+
+  static void CheckWeakStrong(
+    SpeciesMovement species,
+    SpeciesAttributes speciesAttrs,
+    IReadOnlyDictionary<AttributeId, int> weak,
+    IReadOnlyDictionary<AttributeId, int> strong,
+    IIdentity identity,
+    IAnatomy anatomy)
+  {
+    var weakAttrs = new AttributesModule(speciesAttrs, weak);
+    var strongAttrs = new AttributesModule(speciesAttrs, strong);
+    var kWeak = MobilityRules.ComputeMultiplier(weakAttrs, species);
+    var kStrong = MobilityRules.ComputeMultiplier(strongAttrs, species);
+    T.Is(kWeak < 1 && kStrong > 1, species.MovementGroup + " k pod/nad 1");
+    var mWeak = new MovementModule(species, identity, anatomy, attributes: weakAttrs);
+    var mStrong = new MovementModule(species, identity, anatomy, attributes: strongAttrs);
+    T.Is(mWeak.GetEffectiveSpeed(MovementMode.Run) < mStrong.GetEffectiveSpeed(MovementMode.Run), species.MovementGroup + " běh slabý < silný");
+    T.Is(Math.Abs(kWeak - ExpectedK(weakAttrs, species)) < 1e-9, species.MovementGroup + " k slabý");
+    T.Is(Math.Abs(kStrong - ExpectedK(strongAttrs, species)) < 1e-9, species.MovementGroup + " k silný");
+  }
+
+  static void MobilityClampEnds()
+  {
+    T.Section("M05 pohyblivost: clamp k");
+    var humanAttrs = ReferenceCreatures.HumanAttributes;
+    var low = new AttributesModule(humanAttrs, ReferenceCreatures.Humanoid(1, 10, 11, 12, 10, 10));
+    T.Is(Math.Abs(MobilityRules.ComputeMultiplier(low, ReferenceCreatures.HumanMovement) - MobilityRules.MinMultiplier) < 1e-9, "člověk dolní clamp 0,5");
+    var high = new AttributesModule(humanAttrs, ReferenceCreatures.Humanoid(17, 21, 11, 12, 10, 10));
+    T.Is(Math.Abs(MobilityRules.ComputeMultiplier(high, ReferenceCreatures.HumanMovement) - MobilityRules.MaxMultiplier) < 1e-9, "člověk horní clamp 1,5");
+    var hareHigh = new AttributesModule(ReferenceCreatures.HareAttributes, ReferenceCreatures.Animal(15, 18, 6, 1));
+    T.Is(Math.Abs(MobilityRules.ComputeMultiplier(hareHigh, ReferenceCreatures.HareMovement) - MobilityRules.MaxMultiplier) < 1e-9, "zajíc horní clamp");
+    var hareLow = new AttributesModule(ReferenceCreatures.HareAttributes, ReferenceCreatures.Animal(1, 1, 6, 1));
+    T.Is(MobilityRules.ComputeMultiplier(hareLow, ReferenceCreatures.HareMovement) > MobilityRules.MinMultiplier + 1e-9, "zajíc bez dolního clampu v 1–32");
+    var mLow = new MovementModule(ReferenceCreatures.HumanMovement, ReferenceCreatures.Villager(), ReferenceCreatures.VillagerAnatomy(), attributes: low);
+    T.Is(Math.Abs(mLow.GetEffectiveSpeed(MovementMode.Walk) - ReferenceCreatures.HumanMovement.WalkSpeedMS * 0.5) < SpeedTol, "rychlost × 0,5");
+  }
+
+  static void MobilitySpeedOrder()
+  {
+    T.Section("M05 pohyblivost: pořadí způsobů");
+    var cases = new (SpeciesMovement sp, SpeciesAttributes sa, IReadOnlyDictionary<AttributeId, int> vals)[]
+    {
+      (ReferenceCreatures.DeerMovement, ReferenceCreatures.DeerAttributes, ReferenceCreatures.Animal(14, 15, 12, 1)),
+      (ReferenceCreatures.DeerMovement, ReferenceCreatures.DeerAttributes, ReferenceCreatures.Animal(8, 8, 12, 1)),
+      (ReferenceCreatures.DeerMovement, ReferenceCreatures.DeerAttributes, ReferenceCreatures.Animal(20, 20, 12, 1)),
+      (ReferenceCreatures.HareMovement, ReferenceCreatures.HareAttributes, ReferenceCreatures.Animal(3, 17, 6, 1)),
+      (ReferenceCreatures.HareMovement, ReferenceCreatures.HareAttributes, ReferenceCreatures.Animal(15, 18, 6, 1)),
+      (ReferenceCreatures.WolfMovement, ReferenceCreatures.WolfAttributes, ReferenceCreatures.Animal(12, 15, 10, 1)),
+      (ReferenceCreatures.WolfMovement, ReferenceCreatures.WolfAttributes, ReferenceCreatures.Animal(6, 6, 10, 1)),
+      (ReferenceCreatures.HumanMovement, ReferenceCreatures.HumanAttributes, ReferenceCreatures.Humanoid(11, 11, 11, 12, 10, 10)),
+      (ReferenceCreatures.HumanMovement, ReferenceCreatures.HumanAttributes, ReferenceCreatures.Humanoid(1, 10, 11, 12, 10, 10)),
+      (ReferenceCreatures.HumanMovement, ReferenceCreatures.HumanAttributes, ReferenceCreatures.Humanoid(17, 21, 11, 12, 10, 10)),
+      (ReferenceCreatures.GoblinMovement, ReferenceCreatures.GoblinAttributes, ReferenceCreatures.Humanoid(9, 11, 8, 4, 3, 3)),
+      (ReferenceCreatures.GoblinMovement, ReferenceCreatures.GoblinAttributes, ReferenceCreatures.Humanoid(6, 6, 8, 4, 3, 3)),
+      (ReferenceCreatures.GoblinMovement, ReferenceCreatures.GoblinAttributes, ReferenceCreatures.Humanoid(14, 14, 8, 4, 3, 3)),
+    };
+    foreach (var (sp, sa, vals) in cases)
+    {
+      var attrs = new AttributesModule(sa, vals);
+      var m = new MovementModule(sp, ReferenceCreatures.Wolf1(), ReferenceCreatures.WolfAnatomyModule(), attributes: attrs);
+      AssertSpeedOrder(m, sp.MovementGroup);
+    }
+  }
+
+  static void AssertSpeedOrder(MovementModule m, string label)
+  {
+    var modes = m.Species.AvailableModes.OrderBy(ModeRank).ToList();
+    for (var i = 1; i < modes.Count; i++)
+    {
+      var prev = m.GetEffectiveSpeed(modes[i - 1]);
+      var next = m.GetEffectiveSpeed(modes[i]);
+      T.Is(prev < next - 1e-9, $"{label}: {modes[i - 1]} {prev} < {modes[i]} {next}");
+    }
+  }
+
+  static int ModeRank(MovementMode mode) => mode switch
+  {
+    MovementMode.Crawl => 0,
+    MovementMode.Sneak => 1,
+    MovementMode.Walk => 2,
+    MovementMode.Trot => 3,
+    MovementMode.Run => 4,
+    MovementMode.Sprint => 5,
+    _ => 99,
+  };
+
+  static void MobilityDeterminismWithAttributes()
+  {
+    T.Section("M05 pohyblivost: determinismus s k");
+    var terrain = new OpenTerrain();
+    var attrs = ReferenceCreatures.VillagerAttributes();
+    WalkManyVsBigWithAttrs(out var xWalkMany, out var xWalkBig, attrs);
+    T.Is(Math.Abs(xWalkMany - xWalkBig) < PosTol, "chůze s atributy: Step(300) = 300× Step(1)");
+    var mMany = new MovementModule(ReferenceCreatures.HumanMovement, ReferenceCreatures.Villager(), ReferenceCreatures.VillagerAnatomy(),
+      attributes: attrs, positionX: 0, positionZ: 0, initialTick: 0);
+    mMany.SetMode(0, MovementMode.Sprint);
+    mMany.MoveToward(new MoveTarget(500, 0));
+    for (var t = 1; t <= 300; t++) mMany.Step(t, terrain);
+    var mBig = new MovementModule(ReferenceCreatures.HumanMovement, ReferenceCreatures.Villager(), ReferenceCreatures.VillagerAnatomy(),
+      attributes: attrs, positionX: 0, positionZ: 0, initialTick: 0);
+    mBig.SetMode(0, MovementMode.Sprint);
+    mBig.MoveToward(new MoveTarget(500, 0));
+    mBig.Step(300, terrain);
+    T.Is(Math.Abs(mMany.PositionX - mBig.PositionX) < PosTol, "sprint s atributy: Step(300) = 300× Step(1)");
+  }
+
+  static void WalkManyVsBigWithAttrs(out double many, out double big, AttributesModule attrs)
+  {
+    var terrain = new OpenTerrain();
+    var mMany = new MovementModule(ReferenceCreatures.HumanMovement, ReferenceCreatures.Villager(), ReferenceCreatures.VillagerAnatomy(),
+      attributes: attrs, positionX: 0, positionZ: 0, initialTick: 0);
+    mMany.SetMode(0, MovementMode.Walk);
+    mMany.MoveToward(new MoveTarget(500, 0));
+    for (var t = 1; t <= 300; t++) mMany.Step(t, terrain);
+    many = mMany.PositionX;
+    var mBig = new MovementModule(ReferenceCreatures.HumanMovement, ReferenceCreatures.Villager(), ReferenceCreatures.VillagerAnatomy(),
+      attributes: attrs, positionX: 0, positionZ: 0, initialTick: 0);
+    mBig.SetMode(0, MovementMode.Walk);
+    mBig.MoveToward(new MoveTarget(500, 0));
+    mBig.Step(300, terrain);
+    big = mBig.PositionX;
+  }
+
+  static void MobilityMultiplierWithoutAttributes()
+  {
+    T.Section("M05 pohyblivost: bez atributů k=1");
+    var m = new MovementModule(ReferenceCreatures.HumanMovement, ReferenceCreatures.Villager(), ReferenceCreatures.VillagerAnatomy());
+    T.Is(Math.Abs(MobilityRules.ComputeMultiplier(null, ReferenceCreatures.HumanMovement) - 1) < 1e-9, "MobilityRules null");
+    T.Is(Math.Abs(m.GetEffectiveSpeed(MovementMode.Walk) - ReferenceCreatures.HumanMovement.WalkSpeedMS) < SpeedTol, "tabulková chůze");
+  }
+
+  static void MobilityComposeAttributesMismatch()
+  {
+    T.Section("M05 pohyblivost: compose atributy");
+    var attrs = ReferenceCreatures.WolfAttributesModule();
+    var attrsB = ReferenceCreatures.WolfAttributesModule();
+    var movement = new MovementModule(ReferenceCreatures.WolfMovement, ReferenceCreatures.Wolf1(),
+      ReferenceCreatures.WolfAnatomyModule(), attributes: attrsB);
+    T.Throws(() => OrganismFacade.Compose(new IOrganismModule[]
+    {
+      ReferenceCreatures.Wolf1(), attrs, ReferenceCreatures.WolfAnatomyModule(), movement,
+    }), ComposeError.ModuleMismatch, "jiný objekt IAttributes");
+  }
+
+  static double TableSpeed(SpeciesMovement species, MovementMode mode) => mode switch
+  {
+    MovementMode.Sneak => species.SneakSpeedMS,
+    MovementMode.Walk => species.WalkSpeedMS,
+    MovementMode.Trot => species.WalkSpeedMS * species.TrotSpeedMult,
+    MovementMode.Crawl => species.SneakSpeedMS * species.CrawlSpeedMult,
+    MovementMode.Run => species.RunSpeedMS,
+    MovementMode.Sprint => species.RunSpeedMS * species.SprintSpeedMult,
+    _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, null),
+  };
+
+  static void MobilityClampDegreeBoundaries()
+  {
+    T.Section("M05 pohyblivost: ořez P na 1–32");
+    var b1 = AttributeBonusTable.BonusFor(1, AttributeId.Strength);
+    var b32 = AttributeBonusTable.BonusFor(32, AttributeId.Strength);
+    T.Is(b1 == -5, "bonus stupně 1");
+    T.Is(b32 == 10, "bonus stupně 32");
+    foreach (var p in new[] { -6, 0 })
+      T.Is(AttributeBonusTable.BonusForMobilityDegree(p) == b1, $"P={p} → bonus 1");
+    T.Is(AttributeBonusTable.BonusForMobilityDegree(1) == b1, "P=1");
+    T.Is(AttributeBonusTable.BonusForMobilityDegree(32) == b32, "P=32");
+    foreach (var p in new[] { 33, 55 })
+      T.Is(AttributeBonusTable.BonusForMobilityDegree(p) == b32, $"P={p} → bonus 32");
+    T.Is(MobilityRules.ClampMobilityDegree(-6) == 1 && MobilityRules.ClampMobilityDegree(55) == 32, "ClampMobilityDegree");
+  }
+
+  static void MobilityExtremeCreaturesNoThrow()
+  {
+    T.Section("M05 pohyblivost: extrémní P bez výjimky");
+    var terrain = new OpenTerrain();
+    var hareHigh = new AttributesModule(ReferenceCreatures.HareAttributes, ReferenceCreatures.Animal(32, 32, 6, 1));
+    T.Is(MobilityRules.ComputeP(ReferenceCreatures.HareMovement.BaseMobility,
+        hareHigh.GetBonus(AttributeId.Strength), hareHigh.GetBonus(AttributeId.Dexterity)) > 32, "zajíc P>32");
+    var hareM = new MovementModule(ReferenceCreatures.HareMovement, ReferenceCreatures.Hare1(),
+      ReferenceCreatures.HareAnatomyModule(), attributes: hareHigh);
+    _ = hareM.GetEffectiveSpeed(MovementMode.Sprint);
+    AssertSpeedOrder(hareM, "zajíc vysoké atributy");
+    var hareBig = new MovementModule(ReferenceCreatures.HareMovement, ReferenceCreatures.Hare1(),
+      ReferenceCreatures.HareAnatomyModule(), attributes: hareHigh, positionX: 0, positionZ: 0, initialTick: 0);
+    hareBig.SetMode(0, MovementMode.Walk);
+    hareBig.MoveToward(new MoveTarget(500, 0));
+    hareBig.Step(100, terrain);
+    var hareMany = new MovementModule(ReferenceCreatures.HareMovement, ReferenceCreatures.Hare1(),
+      ReferenceCreatures.HareAnatomyModule(), attributes: hareHigh, positionX: 0, positionZ: 0, initialTick: 0);
+    hareMany.SetMode(0, MovementMode.Walk);
+    hareMany.MoveToward(new MoveTarget(500, 0));
+    for (var t = 1; t <= 100; t++) hareMany.Step(t, terrain);
+    T.Is(Math.Abs(hareMany.PositionX - hareBig.PositionX) < PosTol, "zajíc determinismus při P>32");
+
+    var goblinLow = new AttributesModule(ReferenceCreatures.GoblinAttributes, ReferenceCreatures.Humanoid(1, 1, 8, 4, 3, 3));
+    T.Is(MobilityRules.ComputeP(ReferenceCreatures.GoblinMovement.BaseMobility,
+        goblinLow.GetBonus(AttributeId.Strength), goblinLow.GetBonus(AttributeId.Dexterity)) < 1, "skřet P<1");
+    var goblinM = new MovementModule(ReferenceCreatures.GoblinMovement, ReferenceCreatures.Grak(),
+      ReferenceCreatures.GrakAnatomy(), attributes: goblinLow);
+    _ = goblinM.GetEffectiveSpeed(MovementMode.Walk);
+    AssertSpeedOrder(goblinM, "skřet nízké atributy");
+    var goblinBig = new MovementModule(ReferenceCreatures.GoblinMovement, ReferenceCreatures.Grak(),
+      ReferenceCreatures.GrakAnatomy(), attributes: goblinLow, positionX: 0, positionZ: 0, initialTick: 0);
+    goblinBig.SetMode(0, MovementMode.Walk);
+    goblinBig.MoveToward(new MoveTarget(500, 0));
+    goblinBig.Step(50, terrain);
+    var goblinMany = new MovementModule(ReferenceCreatures.GoblinMovement, ReferenceCreatures.Grak(),
+      ReferenceCreatures.GrakAnatomy(), attributes: goblinLow, positionX: 0, positionZ: 0, initialTick: 0);
+    goblinMany.SetMode(0, MovementMode.Walk);
+    goblinMany.MoveToward(new MoveTarget(500, 0));
+    for (var t = 1; t <= 50; t++) goblinMany.Step(t, terrain);
+    T.Is(Math.Abs(goblinMany.PositionX - goblinBig.PositionX) < PosTol, "skřet determinismus při P<1");
+  }
+
+  static void MobilityLiteralExpectedK()
+  {
+    T.Section("M05 pohyblivost: k z dosazeného vzorce (literal, ne SlopeDivisor)");
+    // Člověk: BaseMobility 11, Síla 17 (bonus +3), Obratnost 11 (bonus 0).
+    // P = 11 + 2×3 + 0 = 17, b = BonusFor(17) = +3.
+    // Průměrný člověk: P_ref = 11, b_ref = 0.
+    // k = 1 + (3 − 0)/9 = 4/3 (přesně 1,333…).
+    var attrs = new AttributesModule(ReferenceCreatures.HumanAttributes, ReferenceCreatures.Humanoid(17, 11, 11, 12, 10, 10));
+    var k = MobilityRules.ComputeMultiplier(attrs, ReferenceCreatures.HumanMovement);
+    const double expected = 1.0 + 3.0 / 9.0;
+    T.Is(Math.Abs(k - expected) < 1e-12, $"člověk Síla 17 Obratnost 11: k={k}, očekáváno {expected}");
+  }
+
+  static double ExpectedK(AttributesModule attrs, SpeciesMovement species)
+  {
+    var p = MobilityRules.ComputeP(species.BaseMobility, attrs.GetBonus(AttributeId.Strength), attrs.GetBonus(AttributeId.Dexterity));
+    var b = AttributeBonusTable.BonusForMobilityDegree(p);
+    var pRef = MobilityRules.ComputeSpeciesReferenceP(species, attrs.Species);
+    var bRef = AttributeBonusTable.BonusForMobilityDegree(pRef);
+    var raw = 1.0 + (b - bRef) / MobilityRules.SlopeDivisor;
+    return Math.Clamp(raw, MobilityRules.MinMultiplier, MobilityRules.MaxMultiplier);
   }
 
   static void MoveOnce(ITerrainSurface terrain, out double x, out double z)

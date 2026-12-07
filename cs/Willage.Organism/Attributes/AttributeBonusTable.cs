@@ -1,7 +1,7 @@
 namespace Willage.Organism.Attributes;
 
 /// <summary>
-/// Tabulka bonusů atributů pro stupně 0 (jen inteligence) a 1–32. Stupně 33–40 tabulku nemají (provizorium).
+/// Tabulka bonusů atributů pro stupně 0 (jen inteligence) a 1–32. Výjimka pro stupně 33–40 v <see cref="BonusFor"/> je provizorium, které zatím není rozhodnuté; Jan potvrdil jen ořez pohyblivosti na 1–32 (2026-12-06 20:49, R-2026-12-06-29).
 /// </summary>
 public static class AttributeBonusTable
 {
@@ -42,6 +42,16 @@ public static class AttributeBonusTable
         };
     }
 
+    /// <summary>
+    /// Bonus k hodnotě stupně pohyblivosti <c>P</c> (stejná tabulka jako u atributů M02, ne jde o <see cref="AttributeId"/>).
+    /// <paramref name="mobilityDegree"/> se před čtením tabulky ořeže na 1–<see cref="MaxConfirmedDegree"/> (platí, potvrzeno Janem 2026-12-06 20:49, R-2026-12-06-29; variantou bylo rozšíření tabulky).
+    /// </summary>
+    public static int BonusForMobilityDegree(int mobilityDegree)
+    {
+        var clamped = Math.Clamp(mobilityDegree, 1, MaxConfirmedDegree);
+        return BonusFor(clamped, AttributeId.Strength);
+    }
+
     /// <summary>Ověří, že stupeň je v povoleném rozsahu pro daný atribut (hodí výjimku při neplatnosti).</summary>
     public static void ValidateDegree(int degree, AttributeId attribute)
     {
@@ -49,7 +59,7 @@ public static class AttributeBonusTable
             throw new ArgumentOutOfRangeException(nameof(degree), degree, "Stupeň atributu musí být v rozsahu 0 až 40.");
         if (degree is >= 33 and <= 40)
             throw new ArgumentOutOfRangeException(nameof(degree), degree,
-                "Stupeň 33–40 zatím není povolený: tabulka bonusů je potvrzená jen do 32 (provizorium, čeká na Jana).");
+                "Stupeň 33–40 zatím není povolený: tabulka bonusů je potvrzená jen do 32 (provizorium, které zatím není rozhodnuté; Jan potvrdil jen ořez pohyblivosti na 1–32, 2026-12-06 20:49, R-2026-12-06-29).");
         if (degree == 0 && attribute != AttributeId.Intelligence)
             throw new ArgumentOutOfRangeException(nameof(degree), degree, "Stupeň 0 je povolen jen u inteligence.");
         if (degree >= 1 && degree <= MaxConfirmedDegree) return;

@@ -1,4 +1,5 @@
 using Willage.Organism.Anatomy;
+using Willage.Organism.Attributes;
 using Willage.Organism.Identity;
 using Willage.Organism.Needs;
 
@@ -15,6 +16,8 @@ public interface IMovement : IOrganismModule
     IAnatomy Anatomy { get; }
     /// <summary>Potřeby jedince, pokud jsou v sadě (únava, sprint).</summary>
     IPotreby? Needs { get; }
+    /// <summary>Atributy jedince pro násobič pohyblivosti; bez propojení je <c>k</c> = 1.</summary>
+    IAttributes? Attributes { get; }
     /// <summary>Poloha X (m).</summary>
     double PositionX { get; }
     /// <summary>Poloha Z (m).</summary>

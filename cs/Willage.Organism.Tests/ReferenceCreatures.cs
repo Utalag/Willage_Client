@@ -83,11 +83,11 @@ public static class ReferenceCreatures
 
   public static SpeciesPerception GoblinPerception { get; } = CommonPerception(200, 100, 10, 4, 6, 9, 0.9, 12);
 
-  public static SpeciesMovement DeerMovement { get; } = new("zver", 0.6, 1.4, 6.0, 1.55, 2.2, 0.5, AllMovementModes);
-  public static SpeciesMovement HareMovement { get; } = new("zver", 0.5, 0.8, 8.4, 1.43, 2.25, 0.5, AllMovementModes);
-  public static SpeciesMovement WolfMovement { get; } = new("zver", 0.6, 1.4, 6.5, 1.6, 1.7, 0.5, AllMovementModes);
-  public static SpeciesMovement HumanMovement { get; } = new("humanoid", 0.6, 1.4, 2.7, 1.7, 1.45, 0.5, AllMovementModes);
-  public static SpeciesMovement GoblinMovement { get; } = new("humanoid", 0.6, 1.3, 2.5, 1.7, 1.4, 0.5, AllMovementModes);
+  public static SpeciesMovement DeerMovement { get; } = new("zver", 12, 0.6, 1.4, 6.0, 1.55, 2.2, 0.5, AllMovementModes);
+  public static SpeciesMovement HareMovement { get; } = new("zver", 25, 0.5, 0.8, 8.4, 1.43, 2.25, 0.5, AllMovementModes);
+  public static SpeciesMovement WolfMovement { get; } = new("zver", 15, 0.6, 1.4, 6.5, 1.6, 1.7, 0.5, AllMovementModes);
+  public static SpeciesMovement HumanMovement { get; } = new("humanoid", 11, 0.6, 1.4, 2.7, 1.7, 1.45, 0.5, AllMovementModes);
+  public static SpeciesMovement GoblinMovement { get; } = new("humanoid", 9, 0.6, 1.3, 2.5, 1.7, 1.4, 0.5, AllMovementModes);
 
   /// <summary>Minimální atributy zvířete pro obecné testy (ne konkrétní druh).</summary>
   public static SpeciesAttributes MinimalAnimalAttributes { get; } = new(AttributeSet.Animal, Animal(10, 10, 10, 10));
@@ -97,35 +97,35 @@ public static class ReferenceCreatures
   public static AttributesModule HindAttributes() => new(DeerAttributes, Animal(14, 15, 12, 1));
   public static PotrebyModule HindNeeds() => new(DeerNeeds, HindAttributes(), 0);
   public static VyzivaModule HindNutrition() => new(DeerNutrition, HindNeeds());
-  public static MovementModule HindMovement() => new(DeerMovement, Hind(), HindAnatomy(), HindNeeds());
+  public static MovementModule HindMovement() => new(DeerMovement, Hind(), HindAnatomy(), HindNeeds(), HindAttributes());
 
   public static IdentityModule Hare1() => new(Hare, "", Sex.Male, 365);
   public static AnatomyModule HareAnatomyModule() => new(HareAnatomy, 0.35, 0.5, 4.0);
   public static AttributesModule HareAttributesModule() => new(HareAttributes, Animal(3, 17, 6, 1));
   public static PotrebyModule HareNeedsModule() => new(HareNeeds, HareAttributesModule(), 0);
   public static VyzivaModule HareNutritionModule() => new(HareNutrition, HareNeedsModule());
-  public static MovementModule HareMovementModule() => new(HareMovement, Hare1(), HareAnatomyModule(), HareNeedsModule());
+  public static MovementModule HareMovementModule() => new(HareMovement, Hare1(), HareAnatomyModule(), HareNeedsModule(), HareAttributesModule());
 
   public static IdentityModule Wolf1() => new(Wolf, "", Sex.Female, 1460);
   public static AnatomyModule WolfAnatomyModule() => new(WolfAnatomy, 0.8, 1.1, 30);
   public static AttributesModule WolfAttributesModule() => new(WolfAttributes, Animal(12, 15, 10, 1));
   public static PotrebyModule WolfNeedsModule() => new(WolfNeeds, WolfAttributesModule(), 0);
   public static VyzivaModule WolfNutritionModule() => new(WolfNutrition, WolfNeedsModule());
-  public static MovementModule WolfMovementModule() => new(WolfMovement, Wolf1(), WolfAnatomyModule(), WolfNeedsModule());
+  public static MovementModule WolfMovementModule() => new(WolfMovement, Wolf1(), WolfAnatomyModule(), WolfNeedsModule(), WolfAttributesModule());
 
   public static IdentityModule Villager() => new(Human, "Tomáš", Sex.Male, 10950);
   public static AnatomyModule VillagerAnatomy() => new(HumanAnatomy, 1.75, 0.5, 81);
   public static AttributesModule VillagerAttributes() => new(HumanAttributes, Humanoid(11, 11, 11, 12, 10, 10));
   public static PotrebyModule VillagerNeeds() => new(HumanNeeds, VillagerAttributes(), 0);
   public static VyzivaModule VillagerNutrition() => new(HumanNutrition, VillagerNeeds());
-  public static MovementModule VillagerMovement() => new(HumanMovement, Villager(), VillagerAnatomy(), VillagerNeeds());
+  public static MovementModule VillagerMovement() => new(HumanMovement, Villager(), VillagerAnatomy(), VillagerNeeds(), VillagerAttributes());
 
   public static IdentityModule Grak() => new(Goblin, "Grak", Sex.Male, 5475);
   public static AnatomyModule GrakAnatomy() => new(GoblinAnatomy, 1.25, 0.4, 70);
   public static AttributesModule GrakAttributes() => new(GoblinAttributes, Humanoid(9, 11, 8, 4, 3, 3));
   public static PotrebyModule GrakNeeds() => new(GoblinNeeds, GrakAttributes(), 0);
   public static VyzivaModule GrakNutrition() => new(GoblinNutrition, GrakNeeds());
-  public static MovementModule GrakMovement() => new(GoblinMovement, Grak(), GrakAnatomy(), GrakNeeds());
+  public static MovementModule GrakMovement() => new(GoblinMovement, Grak(), GrakAnatomy(), GrakNeeds(), GrakAttributes());
 
   public static PerceptionModule HindPerception() => new(DeerPerception, Hind(), "jelen_evropsky", 0);
   public static PerceptionModule HarePerceptionModule() => new(HarePerception, Hare1(), "zajic_polni", 0);

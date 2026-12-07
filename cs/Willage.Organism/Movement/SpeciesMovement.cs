@@ -7,6 +7,8 @@ public sealed class SpeciesMovement
 
     /// <summary>Štítek skupiny pohybu bez herní váhy (např. <c>zver</c>, <c>humanoid</c>).</summary>
     public string MovementGroup { get; }
+    /// <summary>Základ pohyblivosti druhu pro výpočet <c>P</c> (pracovní hodnoty referenčních tvorů).</summary>
+    public int BaseMobility { get; }
     /// <summary>Rychlost plížení (m/s, reálná sekunda).</summary>
     public double SneakSpeedMS { get; }
     /// <summary>Rychlost chůze (m/s).</summary>
@@ -27,6 +29,7 @@ public sealed class SpeciesMovement
     /// <summary>Vytvoří definici pohybu druhu.</summary>
     public SpeciesMovement(
         string movementGroup,
+        int baseMobility,
         double sneakSpeedMs,
         double walkSpeedMs,
         double runSpeedMs,
@@ -37,6 +40,7 @@ public sealed class SpeciesMovement
     {
         if (string.IsNullOrWhiteSpace(movementGroup)) throw new ArgumentException("Skupina pohybu nesmí být prázdná.", nameof(movementGroup));
         MovementGroup = movementGroup;
+        BaseMobility = baseMobility;
         SneakSpeedMS = ValidateSpeed(sneakSpeedMs, nameof(sneakSpeedMs));
         WalkSpeedMS = ValidateSpeed(walkSpeedMs, nameof(walkSpeedMs));
         RunSpeedMS = ValidateSpeed(runSpeedMs, nameof(runSpeedMs));
