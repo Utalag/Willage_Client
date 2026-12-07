@@ -660,7 +660,7 @@ Tento soubor **nic nového nerozhoduje**. Jen přepisuje to, co už je zapsané 
 ### R-2026-12-06-30
 
 - **Datum a čas:** 2026-12-06 20:41 (Europe/Prague) (Jan v DM Willage-backend, předáno Willage-managerem)
-- **Co se rozhodlo:** Výpočet pohyblivosti je v pořádku, doladit se musí zdrojová data. Základ zajíce 25 je podle Jana špatně, odhad 13–14; člověk 10–12, dnešních 11 sedí. Druhové základy zůstávají pracovní a v kódu se teď nemění. Poznámka: při 13–14 zmizí u zajíce P > 32 (dnes 51 % kombinací).
+- **Co se rozhodlo:** Výpočet pohyblivosti je v pořádku, doladit se musí zdrojová data. Základ zajíce 25 je podle Jana špatně, odhad 13–14; člověk 10–12, dnešních 11 sedí. Druhové základy zůstávají pracovní a v kódu se teď nemění. Poznámka: ~~při 13–14 zmizí u zajíce P > 32 (dnes 51 % kombinací).~~ **Vyvráceno**, viz [R-2026-12-07-01](#r-2026-12-07-01).
 - **Varianty:** neuvedeno
 - **Proč:** neuvedeno
 - **Čeho se týká:** M05 pohyblivost (výpočet a druhové základy)
@@ -685,7 +685,7 @@ Tento soubor **nic nového nerozhoduje**. Jen přepisuje to, co už je zapsané 
 ### R-2026-12-07-01
 
 - **Datum a čas:** 2026-12-07 13:09 (Europe/Prague) (Jan, odpověď na kartu v DM Willage-backend)
-- **Co se rozhodlo:** Základ pohyblivosti zajíce se mění z 25 na 13 jako **pracovní hodnota**. Typické atributy zajíce (Síla 3, Obratnost 17) se nemění; průměrné *P* je proto 8 a *b_ref* −1, průměrný jedinec zůstává na tabulkových rychlostech (*k* = 1).
+- **Co se rozhodlo:** Základ pohyblivosti zajíce se mění z 25 na 13 jako **pracovní hodnota**. Typické atributy zajíce (Síla 3, Obratnost 17) se nemění; průměrné *P* je proto 8 a *b_ref* −1, průměrný jedinec zůstává na tabulkových rychlostech (*k* = 1). Při základu 13 u zajíce *P* > 32 **nezmizí**: nastane v 146 z 1024 kombinací Síla 1–32 × Obratnost 1–32 (14,3 %, poprvé při Síle 21 / Obratnosti 31); *P* < 1 v 7 kombinacích (0,7 %); rozsah je −2 až 43. Ořez na 1–32 to pokrývá.
 - **Varianty:** 13 (zvoleno); 14; nechat Willage-source základ přepočítat
 - **Proč:** Jan považoval základ 25 za špatný ([R-2026-12-06-30](#r-2026-12-06-30)).
 - **Čeho se týká:** M05 data (`BaseMobility` zajíce) a dokumentace
