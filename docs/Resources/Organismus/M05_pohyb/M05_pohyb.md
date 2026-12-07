@@ -26,7 +26,7 @@ Pravidlo kontroly povinných závislostí při načtení druhu je odsouhlasené 
 | rychlosti způsobů pohybu | m / s v **reálné** sekundě (t1273u): plížení, chůze, běh; dále sprint jako násobek běhu (měřítko t13u, bod M05-2; čísla rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)) | `SneakSpeedMS`, `WalkSpeedMS`, `RunSpeedMS`, `SprintSpeedMult` |
 | nabízené způsoby | které způsoby druh má (vlk: chůze a běh; laň: chůze a útěk, což je v logice `Run`), případně doplněné logické způsoby poklus a plazení | `AvailableModes` |
 | násobiče logických způsobů | poklus jako násobek chůze; plazení jako násobek plížení (`SneakSpeedMS × CrawlSpeedMult`, pracovní hodnota 0,5; viz „Způsoby pohybu a animace“) | `TrotSpeedMult`, `CrawlSpeedMult` |
-| základ pohyblivosti druhu | stupeň, ze kterého se počítá pohyblivost jedince; **pracovní hodnoty** (návrh Willage-source, 2026-12-06): laň 12, zajíc 25, vlk 15, člověk 11, skřet 9 | `BaseMobility` |
+| základ pohyblivosti druhu | stupeň, ze kterého se počítá pohyblivost jedince; **pracovní hodnoty**: laň 12, zajíc 13 (Jan, 2026-12-07 13:09 Europe/Prague; dříve návrh Willage-source 25), vlk 15, člověk 11, skřet 9 | `BaseMobility` |
 | manévrování | manévrování letce a vodního tvora; **v první verzi není** (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-1 A; 17:33 se týká jen pohyblivosti, ne manévrování) | `Maneuvering` |
 
 **Vytrvalost (`Endurance`) z původního `MovementConfig` odpadá** (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-1 A): vytrvalost je odsouhlaseně stupeň Odolnosti v M02 (t1306u) a krátkou výdrž při sprintu drží sprintový zásobník v M03 (t1292u, otevřená otázka 7 v M03). Druhá „vytrvalost pohybu“ by byla duplicita; proto není v definici.
@@ -56,7 +56,7 @@ Bonus Síly a Obratnosti je surový bonus jedince (`IAttributes.GetBonus`), ne e
 | Druh | `BaseMobility` | typická Síla / Obratnost (M02, `ReferenceCreatures`) | *P_ref* | *b_ref* |
 | --- | ---: | --- | ---: | ---: |
 | laň `jelen_evropsky` | 12 | 14 / 15 | 16 | +2 |
-| zajíc `zajic_polni` | 25 | 3 / 17 | 20 | +4 |
+| zajíc `zajic_polni` | 13 | 3 / 17 | 8 | −1 |
 | vlk `vlk_obecny` | 15 | 12 / 15 | 17 | +3 |
 | člověk `clovek` | 11 | 11 / 11 | 11 | 0 |
 | skřet `skret` | 9 | 9 / 11 | 7 | −2 |
@@ -354,7 +354,7 @@ Odsouhlaseno 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-4 A (do
 
 Odsouhlaseno 2026-12-06 (Jan, DM přes Willage-managera, 04:23): otáčení tvorů má **8 směrů (2D)**. Pole `Heading` a výseč zraku v M04 se podle toho ladí.
 
-Odsouhlaseno 2026-12-06, 17:33 Europe/Prague (Jan): (1) pohyblivost se zavádí teď jako individuální násobič všech rychlostí jedince — nahrazuje z M05-1 A „`Mobility` v první verzi není“ a z M05-2 výklad, že rychlosti se z atributů nepočítají; tabulkové rychlosti zůstávají pro průměrného jedince; (2) sklon asi 11 % za bod bonusu podle návrhu Willage-source; (3) ~~Obratnost zvedá rychlost i sprintový zásobník~~ **zrušeno Janem 2026-12-06 17:50** – obratnost už je započtená v pohyblivosti; M03 zůstává beze změny. Vzorec: *P* = základ druhu + 2 × bonus Síly + bonus Obratnosti; *b* = bonus z `AttributeBonusTable` k *P* (po ořezu *P* na 1–32 — platí, potvrzeno Janem 2026-12-06 20:49, R-2026-12-06-29; variantou bylo rozšíření tabulky); *b_ref* = bonus k *P* průměrného jedince druhu; *k* = clamp(1 + (*b* − *b_ref*) / 9, 0,5, 1,5). Základy druhů (laň 12, zajíc 25, vlk 15, člověk 11, skřet 9), sklon 9 a clamp 0,5–1,5 jsou **pracovní hodnoty**.
+Odsouhlaseno 2026-12-06, 17:33 Europe/Prague (Jan): (1) pohyblivost se zavádí teď jako individuální násobič všech rychlostí jedince — nahrazuje z M05-1 A „`Mobility` v první verzi není“ a z M05-2 výklad, že rychlosti se z atributů nepočítají; tabulkové rychlosti zůstávají pro průměrného jedince; (2) sklon asi 11 % za bod bonusu podle návrhu Willage-source; (3) ~~Obratnost zvedá rychlost i sprintový zásobník~~ **zrušeno Janem 2026-12-06 17:50** – obratnost už je započtená v pohyblivosti; M03 zůstává beze změny. Vzorec: *P* = základ druhu + 2 × bonus Síly + bonus Obratnosti; *b* = bonus z `AttributeBonusTable` k *P* (po ořezu *P* na 1–32 — platí, potvrzeno Janem 2026-12-06 20:49, R-2026-12-06-29; variantou bylo rozšíření tabulky); *b_ref* = bonus k *P* průměrného jedince druhu; *k* = clamp(1 + (*b* − *b_ref*) / 9, 0,5, 1,5). Základy druhů (laň 12, zajíc 13 — Jan, 2026-12-07 13:09 Europe/Prague, dříve návrh 25 —, vlk 15, člověk 11, skřet 9), sklon 9 a clamp 0,5–1,5 jsou **pracovní hodnoty**.
 
 ## Otevřené otázky
 

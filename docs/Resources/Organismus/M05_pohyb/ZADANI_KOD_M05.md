@@ -43,12 +43,12 @@ Označ je v kódu / XML / README jako pracovní. Neměň je bez nového rozhodnu
 | Druh | klíč | `BaseMobility` | typická Síla / Obratnost | *P_ref* | *b_ref* (jen kontrola) |
 | --- | --- | ---: | --- | ---: | ---: |
 | laň | `jelen_evropsky` | 12 | 14 / 15 | 16 | +2 |
-| zajíc | `zajic_polni` | 25 | 3 / 17 | 20 | +4 |
+| zajíc | `zajic_polni` | 13 | 3 / 17 | 8 | −1 |
 | vlk | `vlk_obecny` | 15 | 12 / 15 | 17 | +3 |
 | člověk | `clovek` | 11 | 11 / 11 | 11 | 0 |
 | skřet | `skret` | 9 | 9 / 11 | 7 | −2 |
 
-Typické stupně jsou data z `ReferenceCreatures` (`DeerAttributes` atd.; totéž je v tabulce typických hodnot v `M02_telo_atributy.md`). Sklon **9** a clamp **0,5–1,5** jsou rovněž pracovní hodnoty (návrh Willage-source, varianta A). Drž je na jednom místě (např. `MobilityRules`), ne jako magické konstanty rozseté ve výpočtu a v testech; v testu je smíš číst z téhož místa.
+Základ zajíce 13 je **pracovní hodnota** (Jan, 2026-12-07 13:09 Europe/Prague); dříve byl v návrhu Willage-source 25. Typické stupně jsou data z `ReferenceCreatures` (`DeerAttributes` atd.; totéž je v tabulce typických hodnot v `M02_telo_atributy.md`). Sklon **9** a clamp **0,5–1,5** jsou rovněž pracovní hodnoty (návrh Willage-source, varianta A). Drž je na jednom místě (např. `MobilityRules`), ne jako magické konstanty rozseté ve výpočtu a v testech; v testu je smíš číst z téhož místa.
 
 ## Sprintový zásobník (M03) — zjištění, bez změny M03
 
@@ -91,7 +91,7 @@ Minimální nová sada:
 
 1. **Průměrný jedinec, všech pět druhů:** jedinec s typickými atributy druhu (`ReferenceCreatures` Síla / Obratnost) má *k* = 1 a `GetEffectiveSpeed` u všech nabízených způsobů shodné s dnešní tabulkou (tolerance jako dosud, např. 0,05 m/s). Ověř i přes `Compose` (atributy v sadě, ne jen `MovementModule` bez `IAttributes`).
 2. **Slabý a silný jedinec:** u každého z pěti druhů aspoň jedna kombinace pod typickým *P* a jedna nad ním (stupně Síly / Obratnosti v 1–32 a výsledné *P* také v 1–32). Slabý je pomalejší, silný rychlejší; *k* sedí na vzorec. Vhodné je oddělit změnu jen Síly (zásobník M03 se nemění) od změny Obratnosti (mění se *k* i zásobník — zásobník jen čti, M03 neměň).
-3. **Clamp na obou koncích:** sestav kombinace s *P* v 1–32, kde surové 1 + (*b* − *b_ref*) / 9 klesne pod 0,5 a kde stoupne nad 1,5; výsledné *k* je 0,5, resp. 1,5, a rychlosti jsou tabulka × clamp. Příklad v rozsahu 1–32: člověk Síla 1, Obratnost 10 → *P* = 1, *b* = −5, *b_ref* = 0, surové *k* ≈ 0,444 → 0,5; člověk Síla 17, Obratnost 21 → *P* = 22, *b* = +5, surové *k* ≈ 1,556 → 1,5. U zajíce dolní clamp při *P* v 1–32 nenastane (minimum *P* = 10, *b* = 0, *b_ref* = +4, surové *k* ≈ 0,556); horní ano (např. *P* = 32, *b* = +10). *P* mimo 1–32 se ořeže (platí, potvrzeno Janem 2026-12-06 20:49, R-2026-12-06-29); do těchto testů clampu *k* ale dávej kombinace, kde už surové *P* leží v 1–32.
+3. **Clamp na obou koncích:** sestav kombinace s *P* v 1–32, kde surové 1 + (*b* − *b_ref*) / 9 klesne pod 0,5 a kde stoupne nad 1,5; výsledné *k* je 0,5, resp. 1,5, a rychlosti jsou tabulka × clamp. Příklad v rozsahu 1–32: člověk Síla 1, Obratnost 10 → *P* = 1, *b* = −5, *b_ref* = 0, surové *k* ≈ 0,444 → 0,5; člověk Síla 17, Obratnost 21 → *P* = 22, *b* = +5, surové *k* ≈ 1,556 → 1,5. U zajíce dolní clamp *k* při surovém *P* v 1–32 nenastane (minimum v tomto intervalu *P* = 1, *b* = −5, *b_ref* = −1, surové *k* ≈ 0,556); horní ano (např. *P* = 32, *b* = +10, surové *k* ≈ 2,222 → 1,5). Část kombinací Síla/Obratnost 1–32 teď dá *P* < 1 (ořez na 1, *k* stejně ≈ 0,556). *P* mimo 1–32 se ořeže (platí, potvrzeno Janem 2026-12-06 20:49, R-2026-12-06-29); do těchto testů clampu *k* ale dávej kombinace, kde už surové *P* leží v 1–32.
 4. **Pořadí způsobů:** pro všechny druhy × relevantní kombinace atributů (průměr, slabý, silný, oba clamy tam, kde jdou sestavit s *P* v 1–32) platí Crawl < Sneak < Walk < Trot < Run < Sprint u nabízených způsobů (stejné pořadí jako dnešní `SpeedOrder`). *k* je společný, takže pořadí se nesmí zlomit.
 5. **Determinismus:** jeden velký `Step` (velké Δt, volající mezitím případně posune potřeby stejně) dá stejnou polohu jako stejný čas na mnoho malých kroků (stejný terén, stejný cíl, stejný způsob). Alespoň chůze a sprint u jednoho tvora; typické atributy stačí. Čísla z existujících testů (např. člověk `Step(300)` vs. 300× `Step(1)` při sprintu) musí zůstat v platnosti u průměrného jedince.
 
@@ -143,12 +143,12 @@ Spočitatelný prostor pro *P* je proto **Síla 1–32 × Obratnost 1–32 = 102
 | Druh | *P* průměrného jedince | *P* min (Síla 1, Obratnost 1) | *P* max (Síla 32, Obratnost 32) | *P* < 1 | *P* > 32 | podíl *P* > 32 z 1024 | *P* v 1–32 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | laň | 16 | −3 | 42 | 13 | 120 | 11,72 % | 891 |
-| zajíc | 20 | 10 | 55 | 0 | 524 | 51,17 % | 500 |
+| zajíc | 8 | −2 | 43 | 7 | 146 | 14,26 % | 871 |
 | vlk | 17 | 0 | 45 | 1 | 200 | 19,53 % | 823 |
 | člověk | 11 | −4 | 41 | 21 | 100 | 9,77 % | 903 |
 | skřet | 7 | −6 | 39 | 44 | 64 | 6,25 % | 916 |
 
-První kombinace s *P* = 33 v uspořádání (Síla 1…32, uvnitř Obratnost 1…32): laň Síla 23 / Obratnost 29; zajíc Síla 8 / Obratnost 31; vlk Síla 19 / Obratnost 31; člověk Síla 23 / Obratnost 31; skřet Síla 25 / Obratnost 31. Zajíc pod 1 nikdy nepadne (minimum 10). Vlk pod 1 padne jen v jediné dvojici (1, 1) → *P* = 0.
+První kombinace s *P* = 33 v uspořádání (Síla 1…32, uvnitř Obratnost 1…32): laň Síla 23 / Obratnost 29; zajíc Síla 21 / Obratnost 31; vlk Síla 19 / Obratnost 31; člověk Síla 23 / Obratnost 31; skřet Síla 25 / Obratnost 31. Zajíc pod 1 padne v 7 dvojicích (minimum *P* = −2: Síla 1 a Obratnost 1, 2, 3, 4, 5; Síla 2 nebo 3 a Obratnost 1). Vlk pod 1 padne jen v jediné dvojici (1, 1) → *P* = 0.
 
 Implementace používá `clamp(P, 1, 32)` před tabulkou (viz výše). Bonusy 33–40 pro atributy se nevymýšlejí.
 
