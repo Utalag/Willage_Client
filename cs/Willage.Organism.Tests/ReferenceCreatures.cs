@@ -84,7 +84,7 @@ public static class ReferenceCreatures
   public static SpeciesPerception GoblinPerception { get; } = CommonPerception(200, 100, 10, 4, 6, 9, 0.9, 12);
 
   public static SpeciesMovement DeerMovement { get; } = new("zver", 12, 0.6, 1.4, 6.0, 1.55, 2.2, 0.5, AllMovementModes);
-  public static SpeciesMovement HareMovement { get; } = new("zver", 25, 0.5, 0.8, 8.4, 1.43, 2.25, 0.5, AllMovementModes);
+  public static SpeciesMovement HareMovement { get; } = new("zver", 13, 0.5, 0.8, 8.4, 1.43, 2.25, 0.5, AllMovementModes);
   public static SpeciesMovement WolfMovement { get; } = new("zver", 15, 0.6, 1.4, 6.5, 1.6, 1.7, 0.5, AllMovementModes);
   public static SpeciesMovement HumanMovement { get; } = new("humanoid", 11, 0.6, 1.4, 2.7, 1.7, 1.45, 0.5, AllMovementModes);
   public static SpeciesMovement GoblinMovement { get; } = new("humanoid", 9, 0.6, 1.3, 2.5, 1.7, 1.4, 0.5, AllMovementModes);

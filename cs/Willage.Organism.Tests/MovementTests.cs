@@ -595,7 +595,9 @@ public static class MovementTests
     T.Is(Math.Abs(MobilityRules.ComputeMultiplier(high, ReferenceCreatures.HumanMovement) - MobilityRules.MaxMultiplier) < 1e-9, "člověk horní clamp 1,5");
     var hareHigh = new AttributesModule(ReferenceCreatures.HareAttributes, ReferenceCreatures.Animal(15, 18, 6, 1));
     T.Is(Math.Abs(MobilityRules.ComputeMultiplier(hareHigh, ReferenceCreatures.HareMovement) - MobilityRules.MaxMultiplier) < 1e-9, "zajíc horní clamp");
-    var hareLow = new AttributesModule(ReferenceCreatures.HareAttributes, ReferenceCreatures.Animal(1, 1, 6, 1));
+    var hareLow = new AttributesModule(ReferenceCreatures.HareAttributes, ReferenceCreatures.Animal(2, 2, 6, 1));
+    T.Is(MobilityRules.ComputeP(ReferenceCreatures.HareMovement.BaseMobility,
+        hareLow.GetBonus(AttributeId.Strength), hareLow.GetBonus(AttributeId.Dexterity)) == 1, "zajíc P=1 v 1–32");
     T.Is(MobilityRules.ComputeMultiplier(hareLow, ReferenceCreatures.HareMovement) > MobilityRules.MinMultiplier + 1e-9, "zajíc bez dolního clampu v 1–32");
     var mLow = new MovementModule(ReferenceCreatures.HumanMovement, ReferenceCreatures.Villager(), ReferenceCreatures.VillagerAnatomy(), attributes: low);
     T.Is(Math.Abs(mLow.GetEffectiveSpeed(MovementMode.Walk) - ReferenceCreatures.HumanMovement.WalkSpeedMS * 0.5) < SpeedTol, "rychlost × 0,5");
@@ -739,24 +741,25 @@ public static class MovementTests
   {
     T.Section("M05 pohyblivost: extrémní P bez výjimky");
     var terrain = new OpenTerrain();
-    var hareHigh = new AttributesModule(ReferenceCreatures.HareAttributes, ReferenceCreatures.Animal(32, 32, 6, 1));
-    T.Is(MobilityRules.ComputeP(ReferenceCreatures.HareMovement.BaseMobility,
-        hareHigh.GetBonus(AttributeId.Strength), hareHigh.GetBonus(AttributeId.Dexterity)) > 32, "zajíc P>32");
-    var hareM = new MovementModule(ReferenceCreatures.HareMovement, ReferenceCreatures.Hare1(),
-      ReferenceCreatures.HareAnatomyModule(), attributes: hareHigh);
-    _ = hareM.GetEffectiveSpeed(MovementMode.Sprint);
-    AssertSpeedOrder(hareM, "zajíc vysoké atributy");
-    var hareBig = new MovementModule(ReferenceCreatures.HareMovement, ReferenceCreatures.Hare1(),
-      ReferenceCreatures.HareAnatomyModule(), attributes: hareHigh, positionX: 0, positionZ: 0, initialTick: 0);
-    hareBig.SetMode(0, MovementMode.Walk);
-    hareBig.MoveToward(new MoveTarget(500, 0));
-    hareBig.Step(100, terrain);
-    var hareMany = new MovementModule(ReferenceCreatures.HareMovement, ReferenceCreatures.Hare1(),
-      ReferenceCreatures.HareAnatomyModule(), attributes: hareHigh, positionX: 0, positionZ: 0, initialTick: 0);
-    hareMany.SetMode(0, MovementMode.Walk);
-    hareMany.MoveToward(new MoveTarget(500, 0));
-    for (var t = 1; t <= 100; t++) hareMany.Step(t, terrain);
-    T.Is(Math.Abs(hareMany.PositionX - hareBig.PositionX) < PosTol, "zajíc determinismus při P>32");
+    // Základ zajíce 13 už není nejvyšší; laň se Sílou 32 a Obratností 32 má P = 42 (> 32).
+    var deerHigh = new AttributesModule(ReferenceCreatures.DeerAttributes, ReferenceCreatures.Animal(32, 32, 12, 1));
+    T.Is(MobilityRules.ComputeP(ReferenceCreatures.DeerMovement.BaseMobility,
+        deerHigh.GetBonus(AttributeId.Strength), deerHigh.GetBonus(AttributeId.Dexterity)) > 32, "laň P>32");
+    var deerM = new MovementModule(ReferenceCreatures.DeerMovement, ReferenceCreatures.Hind(),
+      ReferenceCreatures.HindAnatomy(), attributes: deerHigh);
+    _ = deerM.GetEffectiveSpeed(MovementMode.Sprint);
+    AssertSpeedOrder(deerM, "laň vysoké atributy");
+    var deerBig = new MovementModule(ReferenceCreatures.DeerMovement, ReferenceCreatures.Hind(),
+      ReferenceCreatures.HindAnatomy(), attributes: deerHigh, positionX: 0, positionZ: 0, initialTick: 0);
+    deerBig.SetMode(0, MovementMode.Walk);
+    deerBig.MoveToward(new MoveTarget(500, 0));
+    deerBig.Step(100, terrain);
+    var deerMany = new MovementModule(ReferenceCreatures.DeerMovement, ReferenceCreatures.Hind(),
+      ReferenceCreatures.HindAnatomy(), attributes: deerHigh, positionX: 0, positionZ: 0, initialTick: 0);
+    deerMany.SetMode(0, MovementMode.Walk);
+    deerMany.MoveToward(new MoveTarget(500, 0));
+    for (var t = 1; t <= 100; t++) deerMany.Step(t, terrain);
+    T.Is(Math.Abs(deerMany.PositionX - deerBig.PositionX) < PosTol, "laň determinismus při P>32");
 
     var goblinLow = new AttributesModule(ReferenceCreatures.GoblinAttributes, ReferenceCreatures.Humanoid(1, 1, 8, 4, 3, 3));
     T.Is(MobilityRules.ComputeP(ReferenceCreatures.GoblinMovement.BaseMobility,

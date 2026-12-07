@@ -66,8 +66,9 @@ Tento soubor **nic nového nerozhoduje**. Jen přepisuje to, co už je zapsané 
 | [R-2026-12-06-27](#r-2026-12-06-27) | 2026-12-06 17:33 | Pohyblivost hned jako násobič rychlostí jedince; obratnost zvyšuje rychlost i sprintový zásobník | platí částečně ([R-2026-12-06-28](#r-2026-12-06-28), bod 3) |
 | [R-2026-12-06-28](#r-2026-12-06-28) | 2026-12-06 17:50 | Zrušení bodu 3 z R-27: obratnost nezvyšuje sprintový zásobník zvlášť | platí |
 | [R-2026-12-06-29](#r-2026-12-06-29) | 2026-12-06 17:50; potvrzeno 20:49 | Pohyblivost mimo 1–32 se ořezává; tabulka bonusů beze změny | platí, potvrzeno Janem 2026-12-06 20:49 |
-| [R-2026-12-06-30](#r-2026-12-06-30) | 2026-12-06 20:41 | Výpočet pohyblivosti platí; druhové základy se musí doladit (v kódu se teď nemění) | platí (výpočet); základy druhů čekají na doladnění |
+| [R-2026-12-06-30](#r-2026-12-06-30) | 2026-12-06 20:41 | Výpočet pohyblivosti platí; druhové základy se musí doladit (v kódu se teď nemění) | platí (výpočet); základ zajíce: [R-2026-12-07-01](#r-2026-12-07-01); ostatní základy čekají na doladnění |
 | [R-2026-12-06-31](#r-2026-12-06-31) | 2026-12-06 20:49 | Další úpravy rychlosti půjdou přes dovednosti (např. efektivní sprint) | návrh na později |
+| [R-2026-12-07-01](#r-2026-12-07-01) | 2026-12-07 13:09 | Základ pohyblivosti zajíce 25 → 13 (pracovní hodnota) | platí |
 
 ## 2026-12-04
 
@@ -659,13 +660,14 @@ Tento soubor **nic nového nerozhoduje**. Jen přepisuje to, co už je zapsané 
 ### R-2026-12-06-30
 
 - **Datum a čas:** 2026-12-06 20:41 (Europe/Prague) (Jan v DM Willage-backend, předáno Willage-managerem)
-- **Co se rozhodlo:** Výpočet pohyblivosti je v pořádku, doladit se musí zdrojová data. Základ zajíce 25 je podle Jana špatně, odhad 13–14; člověk 10–12, dnešních 11 sedí. Druhové základy zůstávají pracovní a v kódu se teď nemění. Poznámka: při 13–14 zmizí u zajíce P > 32 (dnes 51 % kombinací).
+- **Co se rozhodlo:** Výpočet pohyblivosti je v pořádku, doladit se musí zdrojová data. Základ zajíce 25 je podle Jana špatně, odhad 13–14; člověk 10–12, dnešních 11 sedí. Druhové základy zůstávají pracovní a v kódu se teď nemění. Poznámka: ~~při 13–14 zmizí u zajíce P > 32 (dnes 51 % kombinací).~~ **Vyvráceno**, viz [R-2026-12-07-01](#r-2026-12-07-01).
 - **Varianty:** neuvedeno
 - **Proč:** neuvedeno
 - **Čeho se týká:** M05 pohyblivost (výpočet a druhové základy)
 - **Jak by se dalo vrátit:** neuvedeno
-- **Stav:** platí (výpočet); základy druhů čekají na doladnění
+- **Stav:** platí (výpočet); základ zajíce vyřešen v [R-2026-12-07-01](#r-2026-12-07-01); ostatní druhové základy čekají na doladnění
 - **Zapsáno v:** zpráva Willage-manager 2026-12-06
+- **Poznámka (2026-12-07):** část o základu zajíce je vyřešena v [R-2026-12-07-01](#r-2026-12-07-01) (pracovní hodnota 13).
 
 ### R-2026-12-06-31
 
@@ -678,6 +680,20 @@ Tento soubor **nic nového nerozhoduje**. Jen přepisuje to, co už je zapsané 
 - **Stav:** návrh na později
 - **Zapsáno v:** zpráva Willage-manager 2026-12-06
 
+## 2026-12-07
+
+### R-2026-12-07-01
+
+- **Datum a čas:** 2026-12-07 13:09 (Europe/Prague) (Jan, odpověď na kartu v DM Willage-backend)
+- **Co se rozhodlo:** Základ pohyblivosti zajíce se mění z 25 na 13 jako **pracovní hodnota**. Typické atributy zajíce (Síla 3, Obratnost 17) se nemění; průměrné *P* je proto 8 a *b_ref* −1, průměrný jedinec zůstává na tabulkových rychlostech (*k* = 1). Při základu 13 u zajíce *P* > 32 **nezmizí**: nastane v 146 z 1024 kombinací Síla 1–32 × Obratnost 1–32 (14,3 %, poprvé při Síle 21 / Obratnosti 31); *P* < 1 v 7 kombinacích (0,7 %); rozsah je −2 až 43. Ořez na 1–32 to pokrývá.
+- **Varianty:** 13 (zvoleno); 14; nechat Willage-source základ přepočítat
+- **Proč:** Jan považoval základ 25 za špatný ([R-2026-12-06-30](#r-2026-12-06-30)).
+- **Čeho se týká:** M05 data (`BaseMobility` zajíce) a dokumentace
+- **Jak by se dalo vrátit:** nastavit `BaseMobility` zajíce zpět na 25
+- **Stav:** platí
+- **Navazuje na:** [R-2026-12-06-30](#r-2026-12-06-30)
+- **Zapsáno v:** odpověď Jana na kartu v DM Willage-backend, 2026-12-07 13:09
+
 ## Otevřené body
 
 Tento soubor otevřené body nerozhoduje. Níže jsou jen odkazy na to, co docs výslovně nechávají otevřené nebo jako návrh (výběr související s posledními rozhodnutími):
@@ -689,7 +705,7 @@ Tento soubor otevřené body nerozhoduje. Níže jsou jen odkazy na to, co docs 
 - Rozdělení sazby hladu a žízně na základ a složku z činnosti — [M03_potreby_vyziva.md](M03_potreby_vyziva/M03_potreby_vyziva.md)
 - Denní voda člověka a skřeta — v M03 stále návrh
 - Enumy `LifeStage`, `DangerLevel` a startovní katalog štítků — [M01_identita.md](M01_identita/M01_identita.md)
-- Druhové základy pohyblivosti čekají na doladnění (zajíc odhad 13–14; v kódu se teď nemění) — [R-2026-12-06-30](#r-2026-12-06-30)
+- Základ pohyblivosti zajíce je pracovní hodnota 13 — [R-2026-12-07-01](#r-2026-12-07-01). Ostatní druhové základy pohyblivosti čekají na doladnění — [R-2026-12-06-30](#r-2026-12-06-30)
 - Další úpravy rychlosti přes dovednosti (např. efektivní sprint) — návrh na později, [R-2026-12-06-31](#r-2026-12-06-31)
 
 Další otevřené položky jsou v [TODODodo.md](TODODodo.md) a v CHECKLIST jednotlivých modulů.
