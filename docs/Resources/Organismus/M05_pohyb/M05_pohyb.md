@@ -12,13 +12,13 @@ Rozhodnuto 2026-12-06, 17:33 Europe/Prague (Jan): **pohyblivost se zavádí teď
 
 ## Povinnost modulu
 
-- `pohyb`: **návrh, čeká na potvrzení:** povinný pro tvory, kteří se přesouvají (všechny první entity: laň, zajíc, vlk, vesničan; v `Organismus.md` je ve sloupci „První“ **ano**). Entita bez pohybu (příklad: kámen, strom) ho mít nemusí; moduly, které ho vyžadují, by se pak neskládaly. Pro `cinnosti` je `pohyb` **volitelná** závislost (činnosti, které se bez pohybu obejdou, například spánek).
+- `pohyb`: **potvrzeno jako pracovní řešení (Jan 2026-12-06 06:53):** povinný pro tvory, kteří se přesouvají (všechny první entity: laň, zajíc, vlk, vesničan; v `Organismus.md` je ve sloupci „První“ **ano**). Entita bez pohybu (příklad: kámen, strom) ho mít nemusí; moduly, které ho vyžadují, by se pak neskládaly. Pro `cinnosti` je `pohyb` **volitelná** závislost (činnosti, které se bez pohybu obejdou, například spánek).
 
 Pravidlo kontroly povinných závislostí při načtení druhu je odsouhlasené (2026-12-06, Jan, rozhodnutí předané Willage-managerem ve skupině Willage); co přesně je povinné pro tento modul, viz „Závislosti a časování“.
 
 ## Definice (druh) — `pohyb.definice`
 
-**Pracovní id jsou návrh, čeká na potvrzení** (z podrobného modelu `MovementConfig`, doplněno o rychlosti; jednotky pracovní). Rozsah první verze je rozhodnutý (bod M05-1 A). Měřítko i **herní čísla a násobiče** jsou rozhodnuté (bod M05-2; rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)): herní hodnoty v měřítku scény, reálná data jen reference:
+**Pracovní id jsou potvrzena jako pracovní řešení (Jan 2026-12-06 06:53)** (z podrobného modelu `MovementConfig`, doplněno o rychlosti; jednotky pracovní). Rozsah první verze je rozhodnutý (bod M05-1 A). Měřítko i **herní čísla a násobiče** jsou rozhodnuté (bod M05-2; rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)): herní hodnoty v měřítku scény, reálná data jen reference:
 
 | Pole | Význam | Pracovní id v kódu |
 | --- | --- | --- |
@@ -71,7 +71,7 @@ Zatím prázdný slot (vzorec dědičnosti je odložen). Násobič pohyblivosti 
 
 ## Instance (herní data jedince) — `pohyb.instance`
 
-**Návrh, čeká na potvrzení** (pracovní id; poloha podle stavu jádra simulace `PolohaKomponenta`):
+**Návrh, čeká na potvrzení** (poloha podle stavu jádra simulace `PolohaKomponenta`). Pracovní id jsou potvrzena jako pracovní řešení (Jan 2026-12-06 06:53):
 
 | Pole | Význam | Pracovní id v kódu | Uložení |
 | --- | --- | --- | --- |
@@ -189,7 +189,7 @@ Odsouhlaseno 2026-12-06 (Jan, DM 06:21, přes Willage-manager): platí **celý**
 - **Herní hodnota:** rozhodnuté číslo pro první scénu (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)).
 - **Reálná hodnota:** reference se zdrojem z návrhu Willage-source; není herní číslo. Kde zdroj přesného čísla chybí, je to v návrhu **reálný řád** (odhad) a je to tak označené.
 - U **skřeta** reálná data neexistují (fantasy tvor). Jeho čísla jsou **herní, bez zdroje** (Jan je potvrdil jako herní bez zdroje). Kde návrh uvádí DrD (b = −2), je to jen inspirace, ne zdroj.
-- Pracovní id polí zůstávají **návrh, čeká na potvrzení**.
+- Pracovní id polí jsou **potvrzena jako pracovní řešení (Jan 2026-12-06 06:53)**.
 - „**neověřeno**“ = zdroj je slabý nebo jde o odhad.
 - Stav jádra simulace (laň 1,0 / 7,0 / 0,6, zajíc 1,2 / 8,0 / 0,6, vlk 1,4 / 9,0 / 0,6, vesničan 1,4 / 4,2 / 0,8 m/s, skřet chybí) je jen původní provizorium, ne rozhodnuté herní číslo.
 
@@ -309,7 +309,7 @@ Operace jsou jen pracovní jména. Jména typů a přesné podpisy doplní imple
 
 ## Závislosti a časování
 
-**Návrh, čeká na potvrzení** (zdroj: pracovní návrh závislostí po Id Willage-ideas, `organismus-build/zavislosti_navrh.md`, mimo repo; pravidla závislostí jsou odsouhlasená 2026-12-05 a 2026-12-06, samotný graf po Id Jan neschválil):
+**Potvrzeno jako pracovní řešení (Jan 2026-12-06 06:53)** (zdroj: pracovní návrh závislostí po Id Willage-ideas, `organismus-build/zavislosti_navrh.md`, mimo repo; pravidla závislostí jsou odsouhlasená 2026-12-05 a 2026-12-06):
 
 | Modul | Povinné | Volitelné | Poznámka |
 | --- | --- | --- | --- |
@@ -321,7 +321,7 @@ Pravidla (odsouhlaseno 2026-12-06, Jan, rozhodnutí předané Willage-managerem 
 
 Kadence podle `ModuleCadence` (úrovně odsouhlasené 2026-12-05, Jan, t1321u; pomalá úroveň `Slow` ≈ 10 herních minut = 100 tiků odsouhlasena 2026-12-06):
 
-- `pohyb`: **návrh, čeká na potvrzení:** `CadenceKind.EveryTick` (krok je v metrech za reálnou sekundu, každý tik 0,1 s); změna cíle a způsobu jde jako událost. Podle zavislosti_navrh je pohyb v úrovni „každý tik“.
+- `pohyb`: **potvrzeno jako pracovní řešení (Jan 2026-12-06 06:53):** `CadenceKind.EveryTick` (krok je v metrech za reálnou sekundu, každý tik 0,1 s); změna cíle a způsobu jde jako událost. Podle zavislosti_navrh je pohyb v úrovni „každý tik“.
 
 Časová škála (odsouhlaseno, [TODODodo.md](../TODODodo.md)): 1 herní den = 24 reálných minut, `TimeScale = 60`; při tiku 10 Hz je herní minuta 10 tiků. Pohyb běží v **reálné** sekundě (t1273u), potřeby a činnosti v herním čase (podle `HerniKrok`).
 
@@ -370,7 +370,7 @@ Podrobné znění, varianty a doporučení: `organismus-build/m04_m05_otevrene_b
 - [x] 3. Modifikátory rychlosti: v první verzi jen binární průchodnost + únava a zákaz sprintu při velkém naložení, až bude náklad; násobiče povrchu, svahu, počasí, nákladu a zranění později (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-3 A)
 - [x] 4. Dostižení kořisti: fyzika rychlostí a sprintového zásobníku; skupiny pohybu jsou štítky bez herní váhy (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M05-4 A)
 
-**Vyřešeno pracovním řešením (návrh, čeká na potvrzení, bez samostatné otázky):** logické způsoby s mapováním na dostupné animace (poklus na chůzi; plazení u zvířat pomalá chůze se sníženým tělem, u vesničana a skřeta vlastní animace, pokud stupeň zůstane); kdo hlásí aktivitu `A` do M03 (volající, který nastavuje způsob); `UseSprint` volá `pohyb`; kadence `EveryTick`; cíl a způsob se nastavují při změně a krok dělá modul; stopa těla je jen grafika, včetně všech ležících stavů.
+**Kadence** `EveryTick` je potvrzena jako pracovní řešení (Jan 2026-12-06 06:53). **Vyřešeno pracovním řešením (návrh, čeká na potvrzení, bez samostatné otázky):** logické způsoby s mapováním na dostupné animace (poklus na chůzi; plazení u zvířat pomalá chůze se sníženým tělem, u vesničana a skřeta vlastní animace, pokud stupeň zůstane); kdo hlásí aktivitu `A` do M03 (volající, který nastavuje způsob); `UseSprint` volá `pohyb`; cíl a způsob se nastavují při změně a krok dělá modul; stopa těla je jen grafika, včetně všech ležících stavů.
 
 ## Co chybí a kdo to dodá
 
@@ -380,7 +380,7 @@ Podrobné znění, varianty a doporučení: `organismus-build/m04_m05_otevrene_b
 
 - potvrdit, že laň a zajíc u plížení použijí stejný princip jako vlk (zpomalená chůze se sníženým tělem).
 
-**Jan** (herní čísla, ne zdroje): měřítko, dostižení, 8 směrů (2D) i konkrétní rychlosti a násobiče jsou rozhodnuté (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)). Zbývá potvrdit pracovní id polí, graf závislostí, kadenci a povinnost modulu. Pravidlo vzdání honu patří do M06.
+**Jan** (herní čísla, ne zdroje): měřítko, dostižení, 8 směrů (2D) i konkrétní rychlosti a násobiče jsou rozhodnuté (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)). Pracovní id polí, graf závislostí, kadence a povinnost modulu jsou potvrzeny jako pracovní řešení (Jan 2026-12-06 06:53). Pravidlo vzdání honu patří do M06.
 
 ## Chybějící parametry (historické, mimo první verzi)
 

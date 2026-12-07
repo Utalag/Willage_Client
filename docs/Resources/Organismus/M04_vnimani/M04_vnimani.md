@@ -12,14 +12,14 @@ Rozsah první verze je **rozhodnutý** (rozhodnuto 2026-12-06 (Jan, DM přes Wil
 
 ## Povinnost modulu
 
-- `vnimani`: **návrh, čeká na potvrzení:** povinné pro tvory, kteří reagují na okolí (všechny první entity: laň, zajíc, vlk, vesničan; v `Organismus.md` je ve sloupci „První“ **ano**; Jan 2026-12-04, t1250: všímavost patří už do prvního prototypu vesnice). Entita bez smyslů (příklad: kámen) ho mít nemusí; modul, který ho vyžaduje, by se pak neskládal. Pro `rozhodovani` je `vnimani` **volitelná** závislost (odsouhlasený příklad t1317u: bez ní rozhodování nevidí hrozby).
+- `vnimani`: **potvrzeno jako pracovní řešení (Jan 2026-12-06 06:53):** povinné pro tvory, kteří reagují na okolí (všechny první entity: laň, zajíc, vlk, vesničan; v `Organismus.md` je ve sloupci „První“ **ano**; Jan 2026-12-04, t1250: všímavost patří už do prvního prototypu vesnice). Entita bez smyslů (příklad: kámen) ho mít nemusí; modul, který ho vyžaduje, by se pak neskládal. Pro `rozhodovani` je `vnimani` **volitelná** závislost (odsouhlasený příklad t1317u: bez ní rozhodování nevidí hrozby).
 - Hráčova postava má **stejné jádro** vnímání jako ostatní živé bytosti, rozhoduje se sama a modul `rozhodovani` se u ní nepoužije (odsouhlaseno t1253).
 
 Pravidlo kontroly povinných závislostí při načtení druhu je odsouhlasené (2026-12-06, Jan, rozhodnutí předané Willage-managerem ve skupině Willage); co přesně je povinné pro tento modul, viz „Závislosti a časování“.
 
 ## Definice (druh) — `vnimani.definice`
 
-**Pracovní id jsou návrh, čeká na potvrzení** (z podrobného modelu `PerceptionProfile`; jednotky jsou pracovní). Rozsah první verze je rozhodnutý (bod M04-1 B). Měřítko i **herní čísla** jsou rozhodnutá (bod M04-2; rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)): herní hodnoty v měřítku scény, reálná data jen reference (jako výška/délka v M02):
+**Pracovní id jsou potvrzena jako pracovní řešení (Jan 2026-12-06 06:53)** (z podrobného modelu `PerceptionProfile`; jednotky jsou pracovní). Rozsah první verze je rozhodnutý (bod M04-1 B). Měřítko i **herní čísla** jsou rozhodnutá (bod M04-2; rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)): herní hodnoty v měřítku scény, reálná data jen reference (jako výška/délka v M02):
 
 | Pole | Význam | Pracovní id v kódu |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ Zatím prázdný slot (vzorec dědičnosti je odložen). **Návrh, čeká na pot
 
 ## Instance (herní data jedince) — `vnimani.instance`
 
-**Návrh, čeká na potvrzení** (pracovní id z podrobného modelu `PerceptionState`, doplněno o dva zdůvodněné záznamy):
+**Návrh, čeká na potvrzení** (doplněno o dva zdůvodněné záznamy). Pracovní id z podrobného modelu `PerceptionState` jsou potvrzena jako pracovní řešení (Jan 2026-12-06 06:53):
 
 | Pole | Význam | Pracovní id v kódu | Uložení |
 | --- | --- | --- | --- |
@@ -117,7 +117,7 @@ Odsouhlaseno 2026-12-06 (Jan, DM 06:21, přes Willage-manager): platí **celý**
 - **Herní hodnota:** rozhodnuté číslo pro první scénu (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)).
 - **Reálná hodnota:** reference se zdrojem z návrhu Willage-source (podklad R); není herní číslo. Číselný maximální dosah smyslů v literatuře často neexistuje, „reálná“ je u dosahů **odhad nebo dopočet, ne měření**, kde je to v návrhu tak označené.
 - U **skřeta** reálná data neexistují (fantasy tvor). Jeho čísla jsou **herní, bez zdroje** (Jan je potvrdil jako herní bez zdroje).
-- Pracovní id polí zůstávají **návrh, čeká na potvrzení**.
+- Pracovní id polí jsou **potvrzena jako pracovní řešení (Jan 2026-12-06 06:53)**.
 - „**neověřeno**“ = zdroj je slabý nebo jde o odhad; číslo se jako reálný fakt nevydává.
 - Stav jádra simulace (`polomerHledaniM` 40 / 35 / 40 / 40 m, skřet chybí) je jen původní zástupný poloměr, ne herní číslo smyslů.
 
@@ -184,7 +184,7 @@ Násobiče výstupů podle činnosti (společné, čistě herní odhad, bez reá
 | běh | 2,5 | 1,3 | 1,0 |
 | sprint | 3,5 | 1,5 | 1,0 |
 
-Pracovní id těchto násobičů jsou návrh. DrD dává jen pořadí šepot < chůze < hovor < křik ([Z s. 110]).
+Pracovní id těchto násobičů jsou potvrzena jako pracovní řešení (Jan 2026-12-06 06:53). DrD dává jen pořadí šepot < chůze < hovor < křik ([Z s. 110]).
 
 ### Základ viditelnosti (`VisibilityBase`)
 
@@ -224,7 +224,7 @@ Podezření je 0 až 100 bodů, stejné pro všechny tvory (rozhodnuto 2026-12-0
 | `DecayRate` | 5 b/s | Zjištěno (70) → Klid za 14 s |
 | násobič seznamů `L` | blacklist 2, nezařazený 1, whitelist 0 | t1256 |
 
-Převod překrytí na sílu (společný, rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)): síla podnětu `s = 1 − d / R_eff` (0 až 1) pro každý smysl zvlášť, zdroj podezření je nejsilnější. `R_eff` pro zrak = `VisionRange(pozorovatel) × VisibilityBase(cíl) × násobič činnosti`, pro sluch = `HearingInputRadius + SoundOutputRadius × násobič`, pro čich = `SmellInputRadius + SmellOutputRadius`. Změna za sekundu: `dS/dt = FillRate × s × (Passive + Active při aktivním vnímání) / 100 × L − DecayRate`, `S` ohraničeno 0 až 100. Pracovní id prahů (`SuspicionThresholds`, `FillRate`, `DecayRate`) jsou návrh.
+Převod překrytí na sílu (společný, rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)): síla podnětu `s = 1 − d / R_eff` (0 až 1) pro každý smysl zvlášť, zdroj podezření je nejsilnější. `R_eff` pro zrak = `VisionRange(pozorovatel) × VisibilityBase(cíl) × násobič činnosti`, pro sluch = `HearingInputRadius + SoundOutputRadius × násobič`, pro čich = `SmellInputRadius + SmellOutputRadius`. Změna za sekundu: `dS/dt = FillRate × s × (Passive + Active při aktivním vnímání) / 100 × L − DecayRate`, `S` ohraničeno 0 až 100. Pracovní id prahů (`SuspicionThresholds`, `FillRate`, `DecayRate`) jsou potvrzena jako pracovní řešení (Jan 2026-12-06 06:53).
 
 ### Ostatní (zůstává návrh, nebo patří jinam)
 
@@ -281,7 +281,7 @@ Operace jsou jen pracovní jména. Jména typů a přesné podpisy doplní imple
 
 ## Závislosti a časování
 
-**Návrh, čeká na potvrzení** (zdroj: pracovní návrh závislostí po Id Willage-ideas, `organismus-build/zavislosti_navrh.md`, mimo repo; pravidla závislostí jsou odsouhlasená 2026-12-05 a 2026-12-06, samotný graf po Id Jan neschválil):
+**Potvrzeno jako pracovní řešení (Jan 2026-12-06 06:53)** (zdroj: pracovní návrh závislostí po Id Willage-ideas, `organismus-build/zavislosti_navrh.md`, mimo repo; pravidla závislostí jsou odsouhlasená 2026-12-05 a 2026-12-06):
 
 | Modul | Povinné | Volitelné | Poznámka |
 | --- | --- | --- | --- |
@@ -293,7 +293,7 @@ Pravidla (odsouhlaseno 2026-12-06, Jan, rozhodnutí předané Willage-managerem 
 
 Kadence podle `ModuleCadence` (úrovně odsouhlasené 2026-12-05, Jan, t1321u; pomalá úroveň `Slow` ≈ 10 herních minut = 100 tiků odsouhlasena 2026-12-06):
 
-- `vnimani`: **návrh, čeká na potvrzení:** `CadenceKind.Seconds` (1 s), shodně s přepočtem skupin „zhruba jednou za vteřinu“ (t1256) a se střídaným přepočtem v jádru simulace (10 tiků). Pokles podezření se počítá podle uplynulého herního času (`LastUpdateTick`), takže přepočet nemusí běžet každý tik; operace a `PerceivedEvent` jdou jako událost. Tím se zodpovídá bod „dvě frekvence v jednom Id“ ze závislostí pro `vnimani` pracovním řešením; zda je to rozhodnuté, ukáže potvrzení grafu.
+- `vnimani`: **potvrzeno jako pracovní řešení (Jan 2026-12-06 06:53):** `CadenceKind.Seconds` (1 s), shodně s přepočtem skupin „zhruba jednou za vteřinu“ (t1256) a se střídaným přepočtem v jádru simulace (10 tiků). Pokles podezření se počítá podle uplynulého herního času (`LastUpdateTick`), takže přepočet nemusí běžet každý tik; operace a `PerceivedEvent` jdou jako událost. Tím se zodpovídá bod „dvě frekvence v jednom Id“ ze závislostí pro `vnimani` pracovním řešením.
 
 Časová škála (odsouhlaseno, [TODODodo.md](../TODODodo.md)): 1 herní den = 24 reálných minut, `TimeScale = 60`; při tiku 10 Hz je herní minuta 10 tiků. Simulace běží podle uplynulého **herního času**, ne podle FPS.
 
@@ -345,7 +345,7 @@ Podrobné znění, varianty a doporučení: `organismus-build/m04_m05_otevrene_b
 - [x] Konkrétní čísla k bodu 2: rádiusy, úhly, prahy, plnění a pokles podezření, procento a bonus, převod překrytí na sílu (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager), celý návrh Willage-source)
 - [x] 3. Skupina a sdílený poplach: počítá systém světa, `vnimani` poplach jen přijme, trvalé vazby zůstávají v M09 (rozhodnuto 2026-12-06 (Jan, DM přes Willage-managera, 04:23), bod M04-3 A)
 
-**Vyřešeno pracovním řešením (návrh, čeká na potvrzení, bez samostatné otázky):** kdo počítá překrytí a převádí událost na `PerceivedEvent` (systém světa); kadence (`Seconds`, 1 s); režim pohybu jako argument výpočtu místo uloženého pole; vítr se v1 ignoruje (není argument); pravidla seznamů podle druhu a štítku; bezpečná vzdálenost útěku je pole činnosti útěk (M06), ne vnímání.
+**Kadence** (`Seconds`, 1 s) je potvrzena jako pracovní řešení (Jan 2026-12-06 06:53). **Vyřešeno pracovním řešením (návrh, čeká na potvrzení, bez samostatné otázky):** kdo počítá překrytí a převádí událost na `PerceivedEvent` (systém světa); režim pohybu jako argument výpočtu místo uloženého pole; vítr se v1 ignoruje (není argument); pravidla seznamů podle druhu a štítku; bezpečná vzdálenost útěku je pole činnosti útěk (M06), ne vnímání.
 
 ## Co chybí a kdo to dodá
 
@@ -358,7 +358,7 @@ Podrobné znění, varianty a doporučení: `organismus-build/m04_m05_otevrene_b
 - výseč zraku se ladí na 8 směrů (2D) podle `Heading` v M05;
 - jak má vypadat hranice vnímání při ladění (kružnice, výseč) a zda ji hra kreslí, stále není rozhodnuté.
 
-**Jan** (herní čísla, ne zdroje): měřítko i konkrétní čísla smyslů, prahů a podezření jsou rozhodnutá (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)). Zbývá potvrdit pracovní id polí, graf závislostí, kadenci a povinnost modulu a čísla nebezpečnosti skupiny laní (patří i do M09).
+**Jan** (herní čísla, ne zdroje): měřítko i konkrétní čísla smyslů, prahů a podezření jsou rozhodnutá (rozhodnuto 2026-12-06 (Jan, DM 06:21, přes Willage-manager)). Pracovní id polí, graf závislostí, kadence a povinnost modulu jsou potvrzeny jako pracovní řešení (Jan 2026-12-06 06:53). Zbývá potvrdit čísla nebezpečnosti skupiny laní (patří i do M09).
 
 ## Chybějící parametry (historické, mimo první verzi)
 
