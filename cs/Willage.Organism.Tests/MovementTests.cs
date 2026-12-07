@@ -38,6 +38,7 @@ public static class MovementTests
     MobilityAverageIndividualAllSpecies();
     MobilityWeakAndStrong();
     MobilityClampEnds();
+    MobilityLiteralExpectedK();
     MobilitySpeedOrder();
     MobilityDeterminismWithAttributes();
     MobilityMultiplierWithoutAttributes();
@@ -775,6 +776,19 @@ public static class MovementTests
     goblinMany.MoveToward(new MoveTarget(500, 0));
     for (var t = 1; t <= 50; t++) goblinMany.Step(t, terrain);
     T.Is(Math.Abs(goblinMany.PositionX - goblinBig.PositionX) < PosTol, "skřet determinismus při P<1");
+  }
+
+  static void MobilityLiteralExpectedK()
+  {
+    T.Section("M05 pohyblivost: k z dosazeného vzorce (literal, ne SlopeDivisor)");
+    // Člověk: BaseMobility 11, Síla 17 (bonus +3), Obratnost 11 (bonus 0).
+    // P = 11 + 2×3 + 0 = 17, b = BonusFor(17) = +3.
+    // Průměrný člověk: P_ref = 11, b_ref = 0.
+    // k = 1 + (3 − 0)/9 = 4/3 (přesně 1,333…).
+    var attrs = new AttributesModule(ReferenceCreatures.HumanAttributes, ReferenceCreatures.Humanoid(17, 11, 11, 12, 10, 10));
+    var k = MobilityRules.ComputeMultiplier(attrs, ReferenceCreatures.HumanMovement);
+    const double expected = 1.0 + 3.0 / 9.0;
+    T.Is(Math.Abs(k - expected) < 1e-12, $"člověk Síla 17 Obratnost 11: k={k}, očekáváno {expected}");
   }
 
   static double ExpectedK(AttributesModule attrs, SpeciesMovement species)

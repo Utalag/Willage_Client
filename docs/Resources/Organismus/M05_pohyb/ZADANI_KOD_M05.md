@@ -81,7 +81,6 @@ Existující API znovu použij, nerozbij ho zbytečně.
 - `Maneuvering`, plavání, šplhání, skoky, trasa, kolize mezi tvory.
 - Zpomalení z únavy, povrchu, nákladu, zranění, počasí (M05-3 A beze změny, kromě už rozhodnutého omezení způsobů).
 - Genetický násobič (`pohyb.genetika` zůstává prázdný slot; *k* z atributů není genetika).
-- Trvalé rozhodnutí o ořezu *P* vs rozšíření tabulky (pracovní ořez v kódu, čeká na Jana — viz níže).
 - Merge do `main`, GitHub Actions, spouštění dalších cloud agentů.
 
 ## Testy, které přidej
@@ -92,7 +91,7 @@ Minimální nová sada:
 
 1. **Průměrný jedinec, všech pět druhů:** jedinec s typickými atributy druhu (`ReferenceCreatures` Síla / Obratnost) má *k* = 1 a `GetEffectiveSpeed` u všech nabízených způsobů shodné s dnešní tabulkou (tolerance jako dosud, např. 0,05 m/s). Ověř i přes `Compose` (atributy v sadě, ne jen `MovementModule` bez `IAttributes`).
 2. **Slabý a silný jedinec:** u každého z pěti druhů aspoň jedna kombinace pod typickým *P* a jedna nad ním (stupně Síly / Obratnosti v 1–32 a výsledné *P* také v 1–32). Slabý je pomalejší, silný rychlejší; *k* sedí na vzorec. Vhodné je oddělit změnu jen Síly (zásobník M03 se nemění) od změny Obratnosti (mění se *k* i zásobník — zásobník jen čti, M03 neměň).
-3. **Clamp na obou koncích:** sestav kombinace s *P* v 1–32, kde surové 1 + (*b* − *b_ref*) / 9 klesne pod 0,5 a kde stoupne nad 1,5; výsledné *k* je 0,5, resp. 1,5, a rychlosti jsou tabulka × clamp. Příklad v rozsahu 1–32: člověk Síla 1, Obratnost 10 → *P* = 1, *b* = −5, *b_ref* = 0, surové *k* ≈ 0,444 → 0,5; člověk Síla 17, Obratnost 21 → *P* = 22, *b* = +5, surové *k* ≈ 1,556 → 1,5. U zajíce dolní clamp při *P* v 1–32 nenastane (minimum *P* = 10, *b* = 0, *b_ref* = +4, surové *k* ≈ 0,556); horní ano (např. *P* = 32, *b* = +10). Kombinace s *P* mimo 1–32 do těchto testů nedávej (otevřený bod).
+3. **Clamp na obou koncích:** sestav kombinace s *P* v 1–32, kde surové 1 + (*b* − *b_ref*) / 9 klesne pod 0,5 a kde stoupne nad 1,5; výsledné *k* je 0,5, resp. 1,5, a rychlosti jsou tabulka × clamp. Příklad v rozsahu 1–32: člověk Síla 1, Obratnost 10 → *P* = 1, *b* = −5, *b_ref* = 0, surové *k* ≈ 0,444 → 0,5; člověk Síla 17, Obratnost 21 → *P* = 22, *b* = +5, surové *k* ≈ 1,556 → 1,5. U zajíce dolní clamp při *P* v 1–32 nenastane (minimum *P* = 10, *b* = 0, *b_ref* = +4, surové *k* ≈ 0,556); horní ano (např. *P* = 32, *b* = +10). *P* mimo 1–32 se ořeže (platí, potvrzeno Janem 2026-12-06 20:49, R-2026-12-06-29); do těchto testů clampu *k* ale dávej kombinace, kde už surové *P* leží v 1–32.
 4. **Pořadí způsobů:** pro všechny druhy × relevantní kombinace atributů (průměr, slabý, silný, oba clamy tam, kde jdou sestavit s *P* v 1–32) platí Crawl < Sneak < Walk < Trot < Run < Sprint u nabízených způsobů (stejné pořadí jako dnešní `SpeedOrder`). *k* je společný, takže pořadí se nesmí zlomit.
 5. **Determinismus:** jeden velký `Step` (velké Δt, volající mezitím případně posune potřeby stejně) dá stejnou polohu jako stejný čas na mnoho malých kroků (stejný terén, stejný cíl, stejný způsob). Alespoň chůze a sprint u jednoho tvora; typické atributy stačí. Čísla z existujících testů (např. člověk `Step(300)` vs. 300× `Step(1)` při sprintu) musí zůstat v platnosti u průměrného jedince.
 
@@ -103,7 +102,7 @@ Pomocné konstrukce jedince s jinou Sílou / Obratností stav na existujícím A
 - `dotnet run -c Release --project cs/Willage.Organism.Tests` je zelené.
 - `dotnet run -c Release --project cs/Willage.Gen.Testy` je zelené (Organism nepoužívá, ale nesmí se nic rozbít; test G-4 `ZrusVse` je občas flaky — při jediném selhání spusť znovu, viz AGENTS.md).
 - Testy pusť lokálně na VM, ani jedno nepotřebuje Godot. Žádné GitHub Actions ani CI.
-- `cs/Willage.Organism/README.md` popisuje násobič pohyblivosti (*P*, *k*, `BaseMobility`, ořez *P* 1–32 — pracovní rozhodnutí 17:50) a nemaže stávající popis M05.
+- `cs/Willage.Organism/README.md` popisuje násobič pohyblivosti (*P*, *k*, `BaseMobility`, ořez *P* 1–32 — platí, potvrzeno Janem 2026-12-06 20:49, R-2026-12-06-29) a nemaže stávající popis M05.
 - XML dokumentace česky, bez „TODO“ záplat a bez dočasných hacků.
 - Práce jen na větvi `organismus-m05-pohyblivost`; nemergeuj, nepushuj na `main`, žádný force push, žádné mazání větví. M03 veřejné API neměň.
 
@@ -116,7 +115,7 @@ Pomocné konstrukce jedince s jinou Sílou / Obratností stav na existujícím A
 - Nemergeuj, nepushuj na `main`.
 - Žádná zalogovaná větev podle druhu, žádné magické konstanty pěti tvorů v produkční logice; `BaseMobility` a rychlosti jsou data.
 - Na `vnimani` se typově nenavažuj.
-- Produktová rozhodnutí nevymýšlej; nejasnosti z docs zapiš do README jako otevřené a drž se sekcí níže. Zejména nevymýšlej bonusy 33–40 ani ořez *P*.
+- Produktová rozhodnutí nevymýšlej; nejasnosti z docs zapiš do README jako otevřené a drž se sekcí níže. Zejména nevymýšlej bonusy 33–40 (výjimka v `BonusFor` je provizorium, které zatím není rozhodnuté). Ořez *P* na 1–32 platí (potvrzeno Janem 2026-12-06 20:49, R-2026-12-06-29; variantou bylo rozšíření tabulky).
 
 ## Otevřené / rozhodnutí v kódu
 
@@ -126,16 +125,16 @@ Pracovní id, graf, kadence a povinnost Jan potvrdil k použití — drž se jic
 2. **`Step` a potřeby:** `Step` nevolá `IPotreby.Update`; Update potřeb řídí volající.
 3. **Bez `IAttributes` u `MovementModule`:** *k* = 1. Ve složeném organismu se atributy musí navázat na tentýž objekt.
 4. **`b_ref`:** vždy z typického baseline druhu a `BaseMobility`, ne hardcoded tabulka pěti bonusů.
-5. **P mimo 1–32:** před `AttributeBonusTable.BonusForMobilityDegree` ořez *P* na 1–32 (**pracovní rozhodnutí Willage-manager 2026-12-06 17:50, čeká na potvrzení Jana; varianta: rozšířit tabulku**). Bonusy 33–40 pro atributy nevymýšlej; tabulka atributů 33–40 dál hází výjimku.
+5. **P mimo 1–32:** před `AttributeBonusTable.BonusForMobilityDegree` ořez *P* na 1–32 — **platí, potvrzeno Janem 2026-12-06 20:49 (R-2026-12-06-29); variantou bylo rozšíření tabulky**. Bonusy 33–40 pro atributy nevymýšlej; výjimka v `BonusFor` je provizorium, které zatím není rozhodnuté.
 6. Ostatní rozhodnutí v kódu z původního M05 (Heading8, MovementGroup jako štítek, cíl je bod, `SetMode` nad strop únavy snižuje způsob, `ReportActivity` nevolá pohyb) zůstávají v platnosti.
 
 ## Otevřené body pro Jana
 
-### *P* mimo 1–32 a tabulka bonusů 33–40
+### Ořez *P* na 1–32 (rozhodnuto) a výjimka `BonusFor` 33–40 (zatím nerozhodnuto)
 
-**Pracovní rozhodnutí Willage-manager 2026-12-06 17:50, čeká na potvrzení Jana; varianta: rozšířit tabulku:** v M05 se *P* před čtením tabulky **ořeže** na 1–32; dřívější záměr házet výjimku u *P* mimo rozsah je **nahrazen** tímto ořezem v kódu.
+**Platí, potvrzeno Janem 2026-12-06 20:49 (R-2026-12-06-29); variantou bylo rozšíření tabulky:** v M05 se *P* před čtením tabulky **ořeže** na 1–32; dřívější záměr házet výjimku u *P* mimo rozsah je **nahrazen** tímto ořezem v kódu.
 
-`AttributeBonusTable.BonusFor` / `ValidateDegree` (`cs/Willage.Organism/Attributes/AttributeBonusTable.cs`) potvrzuje bonusy jen pro stupně 1–32 u **atributů** (inteligence navíc 0). Stupně 33–40 u atributů hodí výjimku (provizorium schválené Janem). Validace atributů jedince proto **Sílu ani Obratnost 33–40 dnes neumožní**.
+`AttributeBonusTable.BonusFor` / `ValidateDegree` (`cs/Willage.Organism/Attributes/AttributeBonusTable.cs`) potvrzuje bonusy jen pro stupně 1–32 u **atributů** (inteligence navíc 0). Výjimka pro stupně 33–40 v `BonusFor` je provizorium, které zatím není rozhodnuté; Jan potvrdil jen ořez pohyblivosti na 1–32 (2026-12-06 20:49, R-2026-12-06-29). Validace atributů jedince proto **Sílu ani Obratnost 33–40 dnes neumožní**.
 
 `SpeciesAttributes` má jen typický `Baseline`, **nemá** min/max ani generační rozsah druhu (`cs/Willage.Organism/Attributes/SpeciesAttributes.cs`). Genetika je prázdný slot. Dokumentace M02 (`M02_telo_atributy.md`) odsouhlasuje škálu atributů 1–40 pro všechny druhy a stupeň 0 jen u inteligence; druhově vázané rozsahy generace v kódu ani v definici druhu nejsou. Rozsahy rasy člověk z DrD (síla 6–16, obratnost 9–14) jsou v M02 uvedené jen jako zdroj typické hodnoty vesničana, **ne** jako vynucené min/max.
 
