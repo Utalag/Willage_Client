@@ -5,6 +5,8 @@ using Willage.Organism.Needs;
 using Willage.Organism.Movement;
 using Willage.Organism.Nutrition;
 using Willage.Organism.Perception;
+using Willage.Organism.Preferences;
+using Willage.Organism.Schedule;
 
 namespace Willage.Organism.Tests;
 
@@ -82,6 +84,44 @@ public static class ReferenceCreatures
     black: new[] { new PerceptionListRule("vlk_obecny"), new PerceptionListRule("dravec") });
 
   public static SpeciesPerception GoblinPerception { get; } = CommonPerception(200, 100, 10, 4, 6, 9, 0.9, 12);
+
+  /// <summary>Pracovní rozvrhy pěti tvorů (okna bdělosti jsou návrh, ne rozhodnutá data).</summary>
+  public static SpeciesSchedule DeerSchedule { get; } = new(ActivityPeriod.Crepuscular);
+  public static SpeciesSchedule HareSchedule { get; } = new(ActivityPeriod.Nocturnal);
+  public static SpeciesSchedule WolfSchedule { get; } = new(ActivityPeriod.Nocturnal);
+  public static SpeciesSchedule HumanSchedule { get; } = new(ActivityPeriod.Diurnal);
+  public static SpeciesSchedule GoblinSchedule { get; } = new(ActivityPeriod.Cathemeral);
+
+  /// <summary>Pracovní preference člověka: oblíbené jídlo, úkryt, spánek a vyměšování.</summary>
+  public static SpeciesPreferences HumanPreferences { get; } = new(
+    entries: new[]
+    {
+      new PreferenceEntry("jidlo_jablko", PreferenceDomainCatalog.Food, 40, 1.0, PreferenceSource.Innate, targetId: "jablko"),
+      new PreferenceEntry("cinnost_pastva", PreferenceDomainCatalog.Activity, 20, 1.0, PreferenceSource.Innate, targetId: "pastva"),
+    },
+    shelter: new ShelterPreference("staj", cover: 0.8, view: 0.4, escape: 0.6, group: true),
+    sleep: new SleepPreferences(6, 9, continuous: true, noiseSensitivity: 0.6, lightSensitivity: 0.5, group: true),
+    elimination: new EliminationPreferences("trava", preferredCover: 0.6, preferredDistanceFromHomeM: 15, scentMarking: false));
+
+  /// <summary>Pracovní preference vlka: maso.</summary>
+  public static SpeciesPreferences WolfPreferences { get; } = new(
+    entries: new[]
+    {
+      new PreferenceEntry("jidlo_maso", PreferenceDomainCatalog.Food, 60, 1.0, PreferenceSource.Innate, targetId: "srnec"),
+    },
+    shelter: new ShelterPreference("jeskyne", cover: 0.9, view: 0.3, escape: 0.7, group: true),
+    sleep: new SleepPreferences(4, 8, continuous: false, noiseSensitivity: 0.4, lightSensitivity: 0.3, group: true),
+    elimination: new EliminationPreferences("trava", preferredDistanceFromHomeM: 30, scentMarking: true));
+
+  /// <summary>Pracovní preference laně: býložravec s úkrytem na louce.</summary>
+  public static SpeciesPreferences DeerPreferences { get; } = new(
+    entries: new[]
+    {
+      new PreferenceEntry("jidlo_trava", PreferenceDomainCatalog.Food, 30, 1.0, PreferenceSource.Innate, targetId: "trava"),
+    },
+    shelter: new ShelterPreference("louka", cover: 0.2, view: 0.9, escape: 0.9, group: true),
+    sleep: new SleepPreferences(2, 5, continuous: false, noiseSensitivity: 0.8, lightSensitivity: 0.4, group: true),
+    elimination: new EliminationPreferences("trava", preferredDistanceFromHomeM: 20));
 
   public static SpeciesMovement DeerMovement { get; } = new("zver", 12, 0.6, 1.4, 6.0, 1.55, 2.2, 0.5, AllMovementModes);
   public static SpeciesMovement HareMovement { get; } = new("zver", 13, 0.5, 0.8, 8.4, 1.43, 2.25, 0.5, AllMovementModes);

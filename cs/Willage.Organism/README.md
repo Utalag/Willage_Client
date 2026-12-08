@@ -136,3 +136,49 @@ Kandidáty na akci (`ActionOption`: činnost, cíl, volitelná hodnota cíle) do
 Systém světa (mřížka, sdílený poplach skupiny kromě přijetí `AddSuspicion`), vítr/světlo v1, bezpečná vzdálenost útěku a vzdání honu (M06), grafika výseče, genetika `vnimani`, event bus `PerceivedEvent`, váhy zájmu z potřeb (M06).
 
 Testy: `dotnet run -c Release --project cs/Willage.Organism.Tests`. Referenční tvory v `ReferenceCreatures.cs` (pracovní data včetně profilů vnímání a rychlostí pěti tvorů).
+
+## M07 — `preference` a `rozvrh` (preference, návyky a denní rytmus)
+
+| Typ | Role |
+| --- | --- |
+| `IPreference` / `PreferenceModule` | vrstvy druh / genetika / zkušenost, návyky, domovské místo; kadence na událost |
+| `SpeciesPreferences`, `GeneticPreferences` (prázdný slot), `AcquiredPreferences` | definice / genetika / instance preferencí |
+| `PreferenceEntry`, `PreferenceContext`, `PreferenceDomainCatalog`, `PreferenceSource` | společná položka preference, kontext (část dne, pásmo hladu), katalog domén |
+| `ShelterPreference`, `SleepPreferences`, `EliminationPreferences`, `HomeSite` | úkryt, spánek, vyměšování, domovské místo jedince nebo skupiny |
+| `HabitState`, `HabitEntry`, `HabitCatalog` | návyky oddělené od preferencí; vznikají opakováním |
+| `FoodCandidate`, `FoodKind`, `FoodKnowledge`, `FoodAcceptance` | posouzení jídla: biologie má přednost před chutí |
+| `IRozvrh` / `RozvrhModule` | denní rytmus, okna bdělosti, pravidla spánku; kadence pomalá (10 herních minut) |
+| `SpeciesSchedule`, `ActivityPeriod`, `CircadianProfile`, `CircadianWindow`, `DayPart` | definice rozvrhu druhu, hrubý rytmus, okna bdělosti, části dne |
+
+`preference` (slot) a `rozvrh` (ano) jsou dva moduly; `ActivityPeriod` je v `SpeciesSchedule` (`rozvrh.definice`), i když ho tabulka v docs M07 uvádí u definice druhu — **rozhodnutí v kódu**. Čas dne dodává simulace přes `RozvrhModule.Update(tick, gameHour)`; modul si ho nevymýšlí. `OrganismDefinition.Load` má volitelné `preferences` a `schedule` a hlídá soulad dat a deklarací; `OrganismFacade.Compose` hlídá, že `preference` i `rozvrh` používají tentýž objekt `IPotreby` (a `preference` i `IVyziva`) jako moduly v sadě.
+
+**Rozhodování preference jen čte** (R-2026-12-05-10): `RozhodovaniModule` má volitelné `IPreference` a `IRozvrh`. S preferencemi se hodnota cíle násobí `GetActivityWeight` (1 = neutrální); mimo okno bdělosti se hodnota činnosti násobí `InactiveValueFactor`, ale ne u reakce na hrozbu, u činnosti s potřebou únavy a u činnosti druhu `Rest` (spánek a odpočinek v okně odpočinku jsou naopak žádoucí). Bez obou modulů se skóre nemění.
+
+**Pravidla odložená z M03** (docs M03, odsouhlaseno Janem; R-2026-12-06-10 bod 5) jsou implementovaná v `rozvrh`: „spát jednou denně, je-li aspoň unavená, dvakrát“ (`CanSleep` / `RegisterSleep`, stupeň únavy z `IPotreby`) a „po 24 hodinách bez spánku se nicnedělání počítá jako procházka“ (`GetIdleActivityKind`).
+
+### Pracovní hodnoty – nerozhodnuto Janem (M07)
+
+1. Rozdělení závislostí: `preference` volitelně `potreby`, `vyziva`, `pamet`; `rozvrh` volitelně `potreby` (docs M07: „M3 (jídlo), M8 (získané)“ bez rozdělení).
+2. Kadence: `preference` na událost, `rozvrh` pomalá úroveň (10 herních minut).
+3. Výchozí okna bdělosti `CircadianProfile.ForPeriod`: denní 6–20, noční 20–6, soumračný 4–8 a 18–22, celodenní 0–24 (docs: „Čísla oken doplnit“).
+4. Hranice částí dne `DayPart`: noc 20–4, svítání 4–6, den 6–18, soumrak 18–20.
+5. `InactiveValueFactor` = 0,5 (násobič hodnoty činnosti mimo bdělost).
+6. `ToxicityLimit` = 0 — jídlo s toxicitou nad limitem se nebere, i když je oblíbené (`Jed*` je v M03 mimo rozsah).
+7. `HungerOverridesPreferenceUrgency` = 0,9 — od této naléhavosti hladu se záporná chuť zvedne na 0 a dříve odmítnuté jídlo se přijme.
+8. `UnknownFoodScore` = 0 — neznámé jídlo je neutrální (`Neophobia` / `Neophilia` v docs chybí).
+9. `HabitRepetitionsForFullStrength` = 5 — po pěti opakováních má návyk plnou sílu (`RoutineStrictness` v docs chybí).
+10. Váha činnosti pro rozhodování: 1 + efektivní hodnota / 100, ořezaná na 0–2 (`ActivityWeightPerPoint` = 0,01).
+11. `FoodKind.Other` zatím nepřijme žádný druh; bez modulu `vyziva` se strava druhu nekontroluje a bez `potreby` hlad nepřebíjí chuť.
+12. Definice herního dne pro pravidla spánku = 24 herních hodin od absolutní herní hodiny; „nicnedělání“ = `ActivityKind.Rest` bez spánku (po 24 h bez spánku `Walk`). Čísla 1 / 2 / 24 h jsou z docs M03 odsouhlasená, definice dne a nicnedělání ne.
+
+### Otevřené body M07
+
+1. Čísla vah a příklady preferencí pro vlka a jelena; okna bdělosti pro denní / noční / soumračný druh (otevřené otázky v docs M07) — v kódu jsou jen pracovní hodnoty výše.
+2. `Cathemeral` vs Resources `Aktivita` — v Resources zatím není.
+3. Chybějící parametry z docs: `SeasonalActivityShift`, `MoonLightSensitivity`, `ComfortPreference`, `Neophobia` / `Neophilia`, `AversionLearning`, `RoutineStrictness` — neimplementováno; kontext preference proto zná jen část dne a pásmo hladu, ne sezónu.
+4. `ShelterPreference`, `SleepPreferences`, `EliminationPreferences` a `HomeSite` jsou zatím data — nikdo je nečte (M06, M09 a systém světa).
+5. Genetika `preference` je prázdný slot; dědičnost je odložená.
+6. Ukládání a načítání (`AcquiredPreferences`, `HabitState`, `HomeSite`, stav rozvrhu) přes JSON / `IEntityStore` — mimo tuto verzi.
+7. Zda `rozvrh` nesloučit s `preference` a zda preference není součást M06 (otevřené otázky v docs M07).
+8. `Sleep` ≠ `Rest`: deficit spánku řeší M03, `rozvrh` jen hlídá limit spánků za den a pravidlo nicnedělání.
+

@@ -7,6 +7,8 @@ using Willage.Organism.Needs;
 using Willage.Organism.Movement;
 using Willage.Organism.Nutrition;
 using Willage.Organism.Perception;
+using Willage.Organism.Preferences;
+using Willage.Organism.Schedule;
 
 namespace Willage.Organism;
 
@@ -37,12 +39,16 @@ public sealed class OrganismDefinition
     public SpeciesDecision? Decision { get; }
     /// <summary>Provádění činností druhu (M06); null, pokud druh nemá modul cinnosti.</summary>
     public SpeciesActivities? Activities { get; }
+    /// <summary>Preference druhu (M07); null, pokud druh nemá modul preference.</summary>
+    public SpeciesPreferences? Preferences { get; }
+    /// <summary>Rozvrh druhu (M07); null, pokud druh nemá modul rozvrh.</summary>
+    public SpeciesSchedule? Schedule { get; }
     /// <summary>Deklarace modulů druhu v pořadí výpočtu odvozeném ze závislostí.</summary>
     public IReadOnlyList<ModuleDescriptor> Modules { get; }
 
-    OrganismDefinition(string speciesId, SpeciesIdentity identity, SpeciesAttributes attributes, SpeciesAnatomy? anatomy, SpeciesNeeds? needs, SpeciesNutrition? nutrition, SpeciesPerception? perception, SpeciesMovement? movement, SpeciesDecision? decision, SpeciesActivities? activities, IReadOnlyList<ModuleDescriptor> modules)
+    OrganismDefinition(string speciesId, SpeciesIdentity identity, SpeciesAttributes attributes, SpeciesAnatomy? anatomy, SpeciesNeeds? needs, SpeciesNutrition? nutrition, SpeciesPerception? perception, SpeciesMovement? movement, SpeciesDecision? decision, SpeciesActivities? activities, SpeciesPreferences? preferences, SpeciesSchedule? schedule, IReadOnlyList<ModuleDescriptor> modules)
     {
-        SpeciesId = speciesId; Identity = identity; Attributes = attributes; Anatomy = anatomy; Needs = needs; Nutrition = nutrition; Perception = perception; Movement = movement; Decision = decision; Activities = activities; Modules = modules;
+        SpeciesId = speciesId; Identity = identity; Attributes = attributes; Anatomy = anatomy; Needs = needs; Nutrition = nutrition; Perception = perception; Movement = movement; Decision = decision; Activities = activities; Preferences = preferences; Schedule = schedule; Modules = modules;
     }
 
     /// <summary>Načte a ověří definici druhu.</summary>
@@ -52,7 +58,7 @@ public sealed class OrganismDefinition
     /// <param name="modules">Deklarace modulů; musí obsahovat <see cref="ModuleIds.Identity"/> a <see cref="ModuleIds.Attributes"/>.</param>
     /// <param name="anatomy">Anatomie druhu (M02); null, pokud druh nemá tělo — pak nesmí být v <paramref name="modules"/> deklarace <see cref="ModuleIds.Anatomy"/>.</param>
     /// <exception cref="ComposeException">Sada modulů je neplatná nebo je nesoulad anatomie a deklarací.</exception>
-    public static OrganismDefinition Load(string speciesId, SpeciesIdentity identity, SpeciesAttributes attributes, IEnumerable<ModuleDescriptor> modules, SpeciesAnatomy? anatomy = null, SpeciesNeeds? needs = null, SpeciesNutrition? nutrition = null, SpeciesPerception? perception = null, SpeciesMovement? movement = null, SpeciesDecision? decision = null, SpeciesActivities? activities = null)
+    public static OrganismDefinition Load(string speciesId, SpeciesIdentity identity, SpeciesAttributes attributes, IEnumerable<ModuleDescriptor> modules, SpeciesAnatomy? anatomy = null, SpeciesNeeds? needs = null, SpeciesNutrition? nutrition = null, SpeciesPerception? perception = null, SpeciesMovement? movement = null, SpeciesDecision? decision = null, SpeciesActivities? activities = null, SpeciesPreferences? preferences = null, SpeciesSchedule? schedule = null)
     {
         ArgumentNullException.ThrowIfNull(identity);
         ArgumentNullException.ThrowIfNull(attributes);
@@ -99,6 +105,18 @@ public sealed class OrganismDefinition
         if (activities is not null && decision is null)
             throw new ComposeException(ComposeError.InvalidModule,
                 $"Druh „{speciesId}“ má {nameof(SpeciesActivities)}, ale chybí {nameof(SpeciesDecision)}.", ModuleIds.Activities);
+        if (preferences is not null && !moduleIds.Contains(ModuleIds.Preferences))
+            throw new ComposeException(ComposeError.InvalidModule,
+                $"Druh „{speciesId}“ má data pro modul „{ModuleIds.Preferences}“, ale v deklaracích chybí.", ModuleIds.Preferences);
+        if (preferences is null && moduleIds.Contains(ModuleIds.Preferences))
+            throw new ComposeException(ComposeError.InvalidModule,
+                $"Druh „{speciesId}“ deklaruje modul „{ModuleIds.Preferences}“ bez definice {nameof(SpeciesPreferences)}.", ModuleIds.Preferences);
+        if (schedule is not null && !moduleIds.Contains(ModuleIds.Schedule))
+            throw new ComposeException(ComposeError.InvalidModule,
+                $"Druh „{speciesId}“ má data pro modul „{ModuleIds.Schedule}“, ale v deklaracích chybí.", ModuleIds.Schedule);
+        if (schedule is null && moduleIds.Contains(ModuleIds.Schedule))
+            throw new ComposeException(ComposeError.InvalidModule,
+                $"Druh „{speciesId}“ deklaruje modul „{ModuleIds.Schedule}“ bez definice {nameof(SpeciesSchedule)}.", ModuleIds.Schedule);
         var attributesDecl = graph.Order.FirstOrDefault(m => m.Id == ModuleIds.Attributes);
         if (attributesDecl is not null)
         {
@@ -108,7 +126,7 @@ public sealed class OrganismDefinition
                     $"Deklarace modulu „{ModuleIds.Attributes}“ neodpovídá sadě atributů druhu „{speciesId}“.",
                     ModuleIds.Attributes);
         }
-        return new OrganismDefinition(speciesId, identity, attributes, anatomy, needs, nutrition, perception, movement, decision, activities, graph.Order);
+        return new OrganismDefinition(speciesId, identity, attributes, anatomy, needs, nutrition, perception, movement, decision, activities, preferences, schedule, graph.Order);
     }
 
     static void ValidateOptionalModule(string speciesId, string moduleId, bool hasSpecies, bool hasDecl, bool requireDeclWhenData = true)

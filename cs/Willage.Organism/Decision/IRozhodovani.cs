@@ -1,6 +1,8 @@
 using Willage.Organism.Movement;
 using Willage.Organism.Needs;
 using Willage.Organism.Perception;
+using Willage.Organism.Preferences;
+using Willage.Organism.Schedule;
 
 namespace Willage.Organism.Decision;
 
@@ -18,6 +20,10 @@ public interface IRozhodovani : IOrganismModule
     IPerception? Perception { get; }
     /// <summary>Pohyb téhož jedince, pokud je v sadě; bez něj se vzdálenost k cíli nepočítá (faktor 1).</summary>
     IMovement? Movement { get; }
+    /// <summary>Preference téhož jedince, pokud jsou v sadě; rozhodování je jen čte (R-2026-12-05-10).</summary>
+    IPreference? Preferences { get; }
+    /// <summary>Rozvrh téhož jedince, pokud je v sadě; mimo okno bdělosti se hodnota činnosti snižuje.</summary>
+    IRozvrh? Schedule { get; }
     /// <summary>Aktuální záměr; null, pokud jedinec nic nedělá.</summary>
     ActionState? CurrentAction { get; }
     /// <summary>Odložený hlavní záměr, ke kterému se jedinec vrátí po krátké činnosti; null, pokud žádný není.</summary>

@@ -5,6 +5,8 @@ using Willage.Organism.Movement;
 using Willage.Organism.Needs;
 using Willage.Organism.Nutrition;
 using Willage.Organism.Perception;
+using Willage.Organism.Preferences;
+using Willage.Organism.Schedule;
 
 namespace Willage.Organism;
 
@@ -85,6 +87,21 @@ public sealed class OrganismFacade
             throw new ComposeException(ComposeError.ModuleMismatch,
                 "Modul cinnosti musí používat tentýž objekt IPerception jako modul vnimani v sadě, je-li modul vnimani přítomen.",
                 ModuleIds.Activities);
+        if (set.Find<IPreference>() is { } preferences && set.Find<IPotreby>() is { } preferencesNeeds
+            && (preferences.Needs is null || !ReferenceEquals(preferences.Needs, preferencesNeeds)))
+            throw new ComposeException(ComposeError.ModuleMismatch,
+                "Modul preference musí používat tentýž objekt IPotreby jako modul potreby v sadě, je-li modul potreby přítomen.",
+                ModuleIds.Preferences);
+        if (set.Find<IPreference>() is { } preferencesWithNutrition && set.Find<IVyziva>() is { } linkedNutrition
+            && (preferencesWithNutrition.Nutrition is null || !ReferenceEquals(preferencesWithNutrition.Nutrition, linkedNutrition)))
+            throw new ComposeException(ComposeError.ModuleMismatch,
+                "Modul preference musí používat tentýž objekt IVyziva jako modul vyziva v sadě, je-li modul vyziva přítomen.",
+                ModuleIds.Preferences);
+        if (set.Find<IRozvrh>() is { } schedule && set.Find<IPotreby>() is { } scheduleNeeds
+            && (schedule.Needs is null || !ReferenceEquals(schedule.Needs, scheduleNeeds)))
+            throw new ComposeException(ComposeError.ModuleMismatch,
+                "Modul rozvrh musí používat tentýž objekt IPotreby jako modul potreby v sadě, je-li modul potreby přítomen.",
+                ModuleIds.Schedule);
         return new OrganismFacade(set);
     }
 

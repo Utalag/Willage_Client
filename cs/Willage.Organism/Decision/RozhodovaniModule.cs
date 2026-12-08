@@ -1,6 +1,8 @@
 using Willage.Organism.Movement;
 using Willage.Organism.Needs;
 using Willage.Organism.Perception;
+using Willage.Organism.Preferences;
+using Willage.Organism.Schedule;
 
 namespace Willage.Organism.Decision;
 
@@ -27,7 +29,7 @@ public sealed class RozhodovaniModule : IRozhodovani
     static readonly string[] RequiredDeps = { ModuleIds.Needs };
     static readonly string[] OptionalDeps =
     {
-        ModuleIds.Perception, ModuleIds.Movement, ModuleIds.Nutrition, "preference", "rozvrh", "pamet", "emoce_nalada",
+        ModuleIds.Perception, ModuleIds.Movement, ModuleIds.Nutrition, ModuleIds.Preferences, ModuleIds.Schedule, "pamet", "emoce_nalada",
     };
     static readonly string[] Owned =
     {
@@ -51,7 +53,9 @@ public sealed class RozhodovaniModule : IRozhodovani
         IPotreby needs,
         IPerception? perception = null,
         IMovement? movement = null,
-        long initialTick = 0)
+        long initialTick = 0,
+        IPreference? preferences = null,
+        IRozvrh? schedule = null)
     {
         ArgumentNullException.ThrowIfNull(species);
         ArgumentNullException.ThrowIfNull(needs);
@@ -60,6 +64,8 @@ public sealed class RozhodovaniModule : IRozhodovani
         Needs = needs;
         Perception = perception;
         Movement = movement;
+        Preferences = preferences;
+        Schedule = schedule;
         _lastDecisionTick = initialTick;
     }
 
@@ -81,6 +87,10 @@ public sealed class RozhodovaniModule : IRozhodovani
     public IPerception? Perception { get; }
     /// <inheritdoc />
     public IMovement? Movement { get; }
+    /// <inheritdoc />
+    public IPreference? Preferences { get; }
+    /// <inheritdoc />
+    public IRozvrh? Schedule { get; }
     /// <inheritdoc />
     public ActionState? CurrentAction => _current;
     /// <inheritdoc />
@@ -247,9 +257,20 @@ public sealed class RozhodovaniModule : IRozhodovani
         else needStrength = 1.0;   // PRACOVNÍ HODNOTA – nerozhodnuto Janem: činnost bez potřeby má sílu 1
 
         value *= Species.GetInstinctWeight(definition.Instinct);
+
+        // M07: preference jen čtou (R-2026-12-05-10); mimo okno bdělosti se hodnota činnosti snižuje
+        if (Preferences is not null) value *= Preferences.GetActivityWeight(definition.Id, target.TargetId, PreferenceContextOf());
+        if (Schedule is not null && !definition.RequiresThreat && !Schedule.IsAwake
+            && definition.Need != NeedId.Fatigue && definition.ActivityKind != ActivityKind.Rest)
+            value *= Schedule.Species.InactiveValueFactor;
+
         var factor = DistanceFactor(target);
         return new ActionCandidate(definition.Id, target, needStrength * value * factor, needStrength, value, factor, definition.RequiresThreat);
     }
+
+    /// <summary>Kontext pro čtení preferencí: část dne z rozvrhu a pásmo hladu z potřeb.</summary>
+    PreferenceContext PreferenceContextOf()
+        => new(Schedule?.DayPart, Needs.HungerLevel);
 
     double DistanceFactor(ActivityTarget target)
     {

@@ -21,4 +21,8 @@ public static class ModuleIds
     public const string Decision = "rozhodovani";
     /// <summary>Modul M06 <c>cinnosti</c>; vyžaduje <see cref="Decision"/>, pohyb, potřeby a vnímání má volitelné.</summary>
     public const string Activities = "cinnosti";
+    /// <summary>Modul M07 <c>preference</c>; potřeby, výživu a paměť má volitelné (docs M07: „M3 (jídlo), M8 (získané)“).</summary>
+    public const string Preferences = "preference";
+    /// <summary>Modul M07 <c>rozvrh</c>; potřeby má volitelné.</summary>
+    public const string Schedule = "rozvrh";
 }
