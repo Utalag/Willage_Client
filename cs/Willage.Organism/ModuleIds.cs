@@ -27,4 +27,10 @@ public static class ModuleIds
     public const string Schedule = "rozvrh";
     /// <summary>Modul M08 <c>pamet</c>; vyžaduje <see cref="Attributes"/>, vnímání, vztahy a emoce má volitelné.</summary>
     public const string Memory = "pamet";
+    /// <summary>Modul M10 <c>povaha_rysy</c> (rysy osobnosti); vnímání, vztahy, potřeby a paměť má volitelné.</summary>
+    public const string Personality = "povaha_rysy";
+    /// <summary>Modul M10 <c>emoce_nalada</c> (emoce, nálada, stres); vnímání, vztahy a potřeby má volitelné.</summary>
+    public const string Emotions = "emoce_nalada";
+    /// <summary>Modul M10 <c>presvedceni</c> (přesvědčení); bez závislostí.</summary>
+    public const string Conviction = "presvedceni";
 }

@@ -195,7 +195,7 @@ Testy: `dotnet run -c Release --project cs/Willage.Organism.Tests`. Referenční
 | `AcquiredTraitDelta` | získaná změna osobnostního rysu (jen evidence; součet a ořez na rozsah rysu dělá psychika M10) |
 | `MemoryRules` | efektivní kapacita (druh + genetika + bonus inteligence) a úbytek síly záznamu |
 
-**Rozhodnuté Janem (t1299u):** krátkodobá a dlouhodobá paměť, kapacita z druhu upravená inteligencí, silné zážitky (strach, zranění) mizí pomalu, jako první paměť míst (voda, potrava, nebezpečí, úkryt). Závislosti: povinně `atributy` (úprava kapacity inteligencí), volitelně `vnimani`, `socialni_vazby`, `emoce_nalada` — moduly M09 a M10 v kódu zatím nejsou, modul je v první verzi nečte. `OrganismDefinition.Load` má volitelné `memory`; deklarace bez dat druhu projde (jako u M06) a chybu dá až `Compose`. `OrganismFacade.Compose` hlídá, že `pamet` používá tentýž objekt `IAttributes` jako modul atributy. Vlastněné klíče: `memory_short_term`, `memory_long_term`, `learned_responses`, `acquired_trait_deltas`, `memory_last_update_tick`.
+**Rozhodnuté Janem (t1299u):** krátkodobá a dlouhodobá paměť, kapacita z druhu upravená inteligencí, silné zážitky (strach, zranění) mizí pomalu, jako první paměť míst (voda, potrava, nebezpečí, úkryt). Závislosti: povinně `atributy` (úprava kapacity inteligencí), volitelně `vnimani`, `socialni_vazby`, `emoce_nalada` — modul M09 v kódu není a modul M10 (psychika) paměť nečte; modul je v první verzi nečte. `OrganismDefinition.Load` má volitelné `memory`; deklarace bez dat druhu projde (jako u M06) a chybu dá až `Compose`. `OrganismFacade.Compose` hlídá, že `pamet` používá tentýž objekt `IAttributes` jako modul atributy. Vlastněné klíče: `memory_short_term`, `memory_long_term`, `learned_responses`, `acquired_trait_deltas`, `memory_last_update_tick`.
 
 ### Pracovní hodnoty – nerozhodnuto Janem (M08)
 
@@ -218,11 +218,62 @@ Testy: `dotnet run -c Release --project cs/Willage.Organism.Tests`. Referenční
 
 1. Kapacita, tvar úložiště (kruhový buffer vs volný seznam), sazby a práh zapomínání — v docs otevřené otázky; v kódu jsou jen pracovní hodnoty výše.
 2. Posun jedince mezi whitelist / blacklist přes paměť a náklonnost (docs M08 „Doplnit“) — neimplementováno; modul `vnimani` jen jako volitelná závislost.
-3. `AcquiredTraitDelta` nikdo nečte: modul psychiky (M10) v kódu není, takže `Effective = clamp(Innate + Acquired)` (Jan, t1299u) se tu nepočítá.
+3. `AcquiredTraitDelta` uložené v paměti nikdo nečte: modul psychiky (M10) už v kódu je a počítá `Effective = clamp(Innate + Acquired)` (Jan, t1299u) z vlastního seznamu změn, ale změny z `pamet` do něj automaticky nepřebírá.
 4. `LearnedResponse` zatím nikdo nečte (rozhodování M06 ani činnosti na paměť nesahají); zda `LearnedResponse` v první verzi vůbec má být, je otevřená otázka docs.
 5. Chybějící parametry z docs M08: `SpatialMemory` (mimo paměť míst), `IndividualRecognition`, `TraumaMemory`, `LearningRate` / `Teachability`, `SocialLearning` — neimplementováno.
 6. Ukládání a načítání paměti přes JSON / `IEntityStore` — mimo tuto verzi.
 7. Zda mládě dědí `LearnedResponse` (docs: ne, default jen genetika) — v kódu se nedědí nic, genetika je prázdný slot.
-8. Vazba vzpomínky na emoci a konflikt je jen id (`EmotionId`, `ConflictId`); moduly M09 a M10 v kódu nejsou.
+8. Vazba vzpomínky na emoci a konflikt je jen id (`EmotionId`, `ConflictId`); modul M09 v kódu není a modul M10 emoce z paměti nečte.
+
+## M10 — `povaha_rysy`, `emoce_nalada`, `presvedceni` (psychika)
+
+| Typ | Role |
+| --- | --- |
+| `IPersonality` / `PersonalityModule` | modul `povaha_rysy`: rysy osobnosti; `GetInnate` / `GetAcquired` / `GetEffective`; kadence pomalá (10 herních minut) |
+| `SpeciesPersonality` | definice druhu: výchozí skóre rysů 0–100 a hrubý štítek temperamentu |
+| `PersonalityGenes` | korekce vrozeného skóre rysu (návrh z docs M10; jinak prázdný slot) |
+| `PersonalityTraitCatalog` | katalog rysů (data): `sociability`, `aggression`, `curiosity`, `courage`, `fearfulness`, `patience`, `activity`, `adaptability`, `intelligence`, `empathy`, `dominance`, `loyalty` |
+| `IEmotions` / `EmotionsModule` | modul `emoce_nalada`: emoce z událostí, faktory nálady, cílová nálada, stav nálady a stres; kadence ~1 s |
+| `SpeciesEmotions` | definice druhu: profil emocí (kategorie), profily faktorů (váha, citlivost), sazby úbytku a přibližování |
+| `EmotionalState` | emoce: kategorie, volitelně id z katalogu, síla 0–100, trvání v herních hodinách, spouštěč, původce |
+| `MoodFactorInstance` / `MoodFactorProfile` | vliv faktoru −100…+100 + trend; váha a citlivost z profilu druhu |
+| `MoodRules` | `M_target = Σ(F·W·S) / Σ(W·S)`, `M_{t+Δt} = M_t + (M_target − M_t)·(1 − e^{−k·Δt})`, cílový stres, dopočítaný `MoodType` |
+| `EmotionCatalog` / `MoodFactorCatalog` | katalogy (data, otevřené): doplňkové emoce a faktory nálady |
+| `IConviction` / `ConvictionModule` | modul `presvedceni`: přesvědčení −100…+100 a dopočítané pásmo; kadence jen na událost |
+| `SpeciesConviction` | definice druhu: výchozí přesvědčení (zvěř 0) a příznak, zda druh přesvědčení zapojuje |
+
+**Rozhodnuté Janem:** rys = vrozená část (genetika) + získaná část (zážitky), omezená na rozsah rysu; vzorec `Effective = clamp(Innate + Acquired)` (t1299u / R-2026-12-05-17). Emoce (strach), náladu (stres) a rysy (bázlivost) vlastní jen psychika (t1319u); potřeba `Bezpeci` z emoce jen roste v M03. Pásma `ConvictionBand` jsou z docs M10 (hranice Spolecne Tvor, t1216); u zvěře je výchozí `Conviction` 0. Osm kategorií `EmotionCategory`, devět štítků `MoodType` (dopočítaných) a vzorec nálady jsou z docs M10. `AcquiredTraitDelta` se přebírá z modulu `pamet` (M08) — nic se neduplikuje. `OrganismDefinition.Load` má volitelné `personality`, `emotions`, `conviction`; deklarace bez dat druhu projde (jako u M06 a M08) a chybu dá až `Compose`. `Compose` hlídá, že modul jedince používá tentýž objekt definice druhu. Vlastněné klíče: `personality_acquired`, `personality_temperament`, `emotion_states`, `mood_factors`, `mood_state`, `emotions_last_update_tick`, `conviction`.
+
+### Pracovní hodnoty – nerozhodnuto Janem (M10)
+
+1. Závislosti: docs M10 uvádějí „M4, M9; volitelně M3“. Modul `socialni_vazby` (M09) v kódu není, proto jsou všechny závislosti deklarované jako **volitelné** a modul je v první verzi nečte (stejně jako M08). Kdyby M4 a M9 byly povinné, entita s psychikou by se bez M09 nesestavila.
+2. Kadence: `povaha_rysy` pomalá úroveň (10 herních minut), `emoce_nalada` ~1 s, `presvedceni` jen na událost. Docs M10 kadenci neuvádějí; emoce patří do úrovně ~1 s a nálada do pomalé úrovně (Jan, t1321u), ale modul má jednu kadenci.
+3. Genetika `PersonalityGenes` (korekce vrozeného skóre rysu, rozsah −100…+100) — docs M10 ji uvádějí jako návrh čekající na potvrzení; jinak je genetika prázdný slot a vzorec dědičnosti odložen. Moduly `emoce_nalada` a `presvedceni` genetiku nemají (docs ji pro ně neuvádějí).
+4. Časová jednotka modulu `emoce_nalada` je **herní hodina** (600 tiků): úbytek síly emoce, trvání emoce, konstanty `k` nálady a stresu.
+5. Sazby: úbytek síly emoce 120 bodů za herní hodinu (výchozí), trvání ubývá 1:1 s časem; `k` nálady 0,5 / herní hodinu, `k` stresu 1,0 / herní hodinu.
+6. Výpočet stresu: `cíl = max(0, −M_target) × 1,0 + síla strachu × 0,5`, ořez na 0–100. Docs M10 uvádějí `Stres` jako složku `MoodState`, ale ne jeho výpočet.
+7. Prahy `MoodType`: stres ≥ 80 `Stressed`, ≥ 50 `Tense`; štěstí ≤ −60 `Depressed`, ≤ −25 `Sad`, ≤ −10 `Apathetic`, ≥ 60 `Excited`, ≥ 25 `Happy`, (0, 25) `Calm`, jinak `Neutral`. Pořadí: stres má přednost před štěstím.
+8. Škála štěstí: `Happiness` −100…+100 (podle vzorce nálady z docs M10). Docs mají otevřenou otázku „sjednotit škálu `Stesti` 0–100 vs −100…100“; zvoleno −100…+100.
+9. Sčítání emocí: stejná kategorie + stejné id emoce + stejný původce → síla se sčítá (ořez na 100), trvání se prodlužuje na maximum, spouštěč se přepíše posledním.
+10. Katalog `EmotionCatalog` a zařazení do kategorií: `curiosity`→Surprise, `frustration`→Anger, `grief`→Sadness, `jealousy`→Anger, `gratitude`→Affection, `shame`→Sadness, `guilt`→Sadness. Docs M10 uvádějí jen příklady.
+11. Startovní sada `MoodFactorCatalog` (34 faktorů v osmi kategoriích) vychází z výčtu u kategorií v docs M10; katalog je otevřený.
+12. `SpeciesEmotions.Default`: všech osm kategorií emocí a všechny faktory katalogu s váhou 1 a citlivostí 1.
+13. `SpeciesConviction.IsActive` (zda druh přesvědčení zapojuje) — otevřená otázka docs M10; výchozí `true`, neaktivní druh přesvědčení jen drží výchozí hodnotu a změna skončí výjimkou.
+14. `Courage` (`Statecnost`) je v kódu rys `courage` (výsledný rys 0–100), ne samostatné pole instance.
+
+### Otevřené body M10
+
+1. Vazba `EventReactionProfile` → `MoodFactorCatalog` → nálada není implementována: události (`PredatorDetected` apod.) do psychiky předává volající systém přes `AddEmotion` / `SetMoodFactor`. Emoce tedy vznikají z událostí, ale bez automatického vyhodnocení (nebezpečí, osobnost, zkušenost, stádo, hlad).
+2. Psychika nečte `vnimani` (M04), `socialni_vazby` (M09, v kódu není) ani `potreby` (M03): stres z hladu, vliv stáda a zkušenosti z paměti se nepočítají. Modul `potreby` naopak nečte strach z psychiky (potřeba `Bezpeci` z emoce jen roste — zatím ji nikdo nenapájí).
+3. `AcquiredTraitDelta` z modulu `pamet` se do rysů automaticky nepřebírá: `povaha_rysy` drží vlastní seznam změn (`AddAcquired`). Sloučení obou zdrojů je otevřené.
+4. Rysy neovlivňují emoce ani náladu (docs M10: „silnější vliv Personality na decay/amplifikaci“ je odložený).
+5. `TraitFlags` (`Vlastnosti`), `Aptitudes` (`Vlohy`), `DexterityDerived` (`Zrucnost`), `OptionalAffects` (`Frustrace`, `Stud`) a `MentalHealthState` nejsou implementovány.
+6. `MoodFactorInstance.Duration` není implementováno: faktor platí, dokud ho volající nezmění nebo neodstraní.
+7. Nálada nemá Behavior Modifiers (`MoodEffects`): štítek `MoodType` je jen k dispozici čtecím systémům, sám nic neřídí (nálada nenařizuje útěk — to je `Action` v M06).
+8. Chybějící parametry z docs M10: `Morale`, `StressThreshold` / `BreakdownType`, `Traits` s opozicí, `Mourning`, `Boredom` / `Stimulation`, `Addiction` / `Craving`, `Beliefs` / `Values`, `MoodMemory` / `Thoughts` — neimplementováno.
+9. Ilustrace v docs M10 („jídlo +80, práce +65, únava −45, počasí +35, přátelé +75, nízký status −40 → orientačně M_target ≈ +38“) neodpovídá prostému průměru se stejnými váhami (+28,3). Kód počítá vzorec `Σ(F·W·S)/Σ(W·S)` přesně.
+10. Ukládání a načítání psychiky přes JSON / `IEntityStore` — mimo tuto verzi.
+11. `CHECKLIST.md` M10: pole definice / genetiky / instance nejsou Janem odsouhlasená, takže celý modul stojí na návrzích z docs M10 a na pracovních hodnotách výše.
+
 
 

@@ -18,5 +18,6 @@ ActivitiesTests.Run();
 ScheduleTests.Run();
 PreferencesTests.Run();
 MemoryTests.Run();
+PsychologyTests.Run();
 Console.WriteLine($"OK {T.Ok}, chyb {T.Errors}");
 return T.Errors == 0 ? 0 : 1;
