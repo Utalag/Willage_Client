@@ -694,6 +694,20 @@ Tento soubor **nic nového nerozhoduje**. Jen přepisuje to, co už je zapsané 
 - **Navazuje na:** [R-2026-12-06-30](#r-2026-12-06-30)
 - **Zapsáno v:** odpověď Jana na kartu v DM Willage-backend, 2026-12-07 13:09
 
+## 2026-12-08
+
+### R-2026-12-08-01
+
+- **Datum a čas:** 2026-12-08 01:55 (Europe/Prague) (Jan, DM Willage-manager)
+- **Co se rozhodlo:** MiniMax Code CLI (`mcode`) se zkouší jako další dělník na kód vedle composer-2.5. Spouští se **jen oficiální příkazová řádka** (`mcode exec` na boxu, v samostatném klonu `/workspace/minimax`), ne integrace do jiných IDE. Přihlášení je účtem MiniMax (bez API klíče). Spouští ho Willage-backend, review dělá KontrolBot jako u Composeru, zadání a měření srovnání má Willage-manager. Pilot proběhne na M06 se srovnáním s composer-2.5 podle výsledku testů, nálezů review, počtu kol oprav a ceny. Merge do main jen na Janovo slovo.
+- **Varianty:** oficiální CLI (zvoleno); integrace M4 do jiných IDE (OpenCode, Claude Code) — zamítnuto, Jan s nimi má špatnou zkušenost se spotřebou limitů
+- **Proč:** ověřit, jestli je MiniMax levnější nebo potřebuje méně oprav než composer-2.5
+- **Čeho se týká:** postup vývoje (kdo píše kód), ne herní pravidla
+- **Jak by se dalo vrátit:** přestat `mcode` používat a vrátit se jen ke composer-2.5
+- **Stav:** platí (zkušební)
+- **Navazuje na:** —
+- **Zapsáno v:** zpráva Jana v DM Willage-manager, 2026-12-08 01:55
+
 ## Otevřené body
 
 Tento soubor otevřené body nerozhoduje. Níže jsou jen odkazy na to, co docs výslovně nechávají otevřené nebo jako návrh (výběr související s posledními rozhodnutími):
