@@ -141,7 +141,7 @@ public sealed class HardcodedOrganismDebugSample : IOrganismDebugViewSource
             {
                 SpeciesKey = "fox",
                 DisplayNameCs = "liška",
-                Position = new Vector3(-10f, 0f, 4f),
+                Position = new Vector3(-10f, 0f, -5f),
                 BodyYawRad = OrganismusMeshUtil.HeadingToGodotYawRad(CompassHeading8.East),
                 Albedo = new Color("e08a4b"),
                 Radius = 0.26f,
