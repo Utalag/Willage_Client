@@ -1,6 +1,7 @@
 using Willage.Organism.Activities;
 using Willage.Organism.Anatomy;
 using Willage.Organism.Attributes;
+using Willage.Organism.Combat;
 using Willage.Organism.Decision;
 using Willage.Organism.Identity;
 using Willage.Organism.Needs;
@@ -53,12 +54,14 @@ public sealed class OrganismDefinition
     public SpeciesEmotions? Emotions { get; }
     /// <summary>Přesvědčení druhu (M10); null, pokud druh nemá modul presvedceni.</summary>
     public SpeciesConviction? Conviction { get; }
+    /// <summary>Boj druhu (M11); null, pokud druh nemá modul boj.</summary>
+    public SpeciesCombat? Combat { get; }
     /// <summary>Deklarace modulů druhu v pořadí výpočtu odvozeném ze závislostí.</summary>
     public IReadOnlyList<ModuleDescriptor> Modules { get; }
 
-    OrganismDefinition(string speciesId, SpeciesIdentity identity, SpeciesAttributes attributes, SpeciesAnatomy? anatomy, SpeciesNeeds? needs, SpeciesNutrition? nutrition, SpeciesPerception? perception, SpeciesMovement? movement, SpeciesDecision? decision, SpeciesActivities? activities, SpeciesPreferences? preferences, SpeciesSchedule? schedule, SpeciesMemory? memory, SpeciesPersonality? personality, SpeciesEmotions? emotions, SpeciesConviction? conviction, IReadOnlyList<ModuleDescriptor> modules)
+    OrganismDefinition(string speciesId, SpeciesIdentity identity, SpeciesAttributes attributes, SpeciesAnatomy? anatomy, SpeciesNeeds? needs, SpeciesNutrition? nutrition, SpeciesPerception? perception, SpeciesMovement? movement, SpeciesDecision? decision, SpeciesActivities? activities, SpeciesPreferences? preferences, SpeciesSchedule? schedule, SpeciesMemory? memory, SpeciesPersonality? personality, SpeciesEmotions? emotions, SpeciesConviction? conviction, SpeciesCombat? combat, IReadOnlyList<ModuleDescriptor> modules)
     {
-        SpeciesId = speciesId; Identity = identity; Attributes = attributes; Anatomy = anatomy; Needs = needs; Nutrition = nutrition; Perception = perception; Movement = movement; Decision = decision; Activities = activities; Preferences = preferences; Schedule = schedule; Memory = memory; Personality = personality; Emotions = emotions; Conviction = conviction; Modules = modules;
+        SpeciesId = speciesId; Identity = identity; Attributes = attributes; Anatomy = anatomy; Needs = needs; Nutrition = nutrition; Perception = perception; Movement = movement; Decision = decision; Activities = activities; Preferences = preferences; Schedule = schedule; Memory = memory; Personality = personality; Emotions = emotions; Conviction = conviction; Combat = combat; Modules = modules;
     }
 
     /// <summary>Načte a ověří definici druhu.</summary>
@@ -66,9 +69,10 @@ public sealed class OrganismDefinition
     /// <param name="identity">Identita druhu (M01).</param>
     /// <param name="attributes">Atributy druhu (M02); povinné.</param>
     /// <param name="modules">Deklarace modulů; musí obsahovat <see cref="ModuleIds.Identity"/> a <see cref="ModuleIds.Attributes"/>.</param>
+    /// <param name="combat">Boj druhu (M11); null, pokud druh nemá modul boj.</param>
     /// <param name="anatomy">Anatomie druhu (M02); null, pokud druh nemá tělo — pak nesmí být v <paramref name="modules"/> deklarace <see cref="ModuleIds.Anatomy"/>.</param>
     /// <exception cref="ComposeException">Sada modulů je neplatná nebo je nesoulad anatomie a deklarací.</exception>
-    public static OrganismDefinition Load(string speciesId, SpeciesIdentity identity, SpeciesAttributes attributes, IEnumerable<ModuleDescriptor> modules, SpeciesAnatomy? anatomy = null, SpeciesNeeds? needs = null, SpeciesNutrition? nutrition = null, SpeciesPerception? perception = null, SpeciesMovement? movement = null, SpeciesDecision? decision = null, SpeciesActivities? activities = null, SpeciesPreferences? preferences = null, SpeciesSchedule? schedule = null, SpeciesMemory? memory = null, SpeciesPersonality? personality = null, SpeciesEmotions? emotions = null, SpeciesConviction? conviction = null)
+    public static OrganismDefinition Load(string speciesId, SpeciesIdentity identity, SpeciesAttributes attributes, IEnumerable<ModuleDescriptor> modules, SpeciesAnatomy? anatomy = null, SpeciesNeeds? needs = null, SpeciesNutrition? nutrition = null, SpeciesPerception? perception = null, SpeciesMovement? movement = null, SpeciesDecision? decision = null, SpeciesActivities? activities = null, SpeciesPreferences? preferences = null, SpeciesSchedule? schedule = null, SpeciesMemory? memory = null, SpeciesPersonality? personality = null, SpeciesEmotions? emotions = null, SpeciesConviction? conviction = null, SpeciesCombat? combat = null)
     {
         ArgumentNullException.ThrowIfNull(identity);
         ArgumentNullException.ThrowIfNull(attributes);
@@ -140,6 +144,10 @@ public sealed class OrganismDefinition
         if (conviction is not null && !moduleIds.Contains(ModuleIds.Conviction))
             throw new ComposeException(ComposeError.InvalidModule,
                 $"Druh „{speciesId}“ má data pro modul „{ModuleIds.Conviction}“, ale v deklaracích chybí.", ModuleIds.Conviction);
+        if (combat is not null && !moduleIds.Contains(ModuleIds.Combat))
+            throw new ComposeException(ComposeError.InvalidModule,
+                $"Druh „{speciesId}“ má data pro modul „{ModuleIds.Combat}“, ale v deklaracích chybí.", ModuleIds.Combat);
+        // deklarace modulu bez dat druhu u M11 nevadí (stejně jako u M06, M08 a M10); že jedinec modul má, se ověří až v Compose
         var attributesDecl = graph.Order.FirstOrDefault(m => m.Id == ModuleIds.Attributes);
         if (attributesDecl is not null)
         {
@@ -149,7 +157,7 @@ public sealed class OrganismDefinition
                     $"Deklarace modulu „{ModuleIds.Attributes}“ neodpovídá sadě atributů druhu „{speciesId}“.",
                     ModuleIds.Attributes);
         }
-        return new OrganismDefinition(speciesId, identity, attributes, anatomy, needs, nutrition, perception, movement, decision, activities, preferences, schedule, memory, personality, emotions, conviction, graph.Order);
+        return new OrganismDefinition(speciesId, identity, attributes, anatomy, needs, nutrition, perception, movement, decision, activities, preferences, schedule, memory, personality, emotions, conviction, combat, graph.Order);
     }
 
     static void ValidateOptionalModule(string speciesId, string moduleId, bool hasSpecies, bool hasDecl, bool requireDeclWhenData = true)
@@ -349,6 +357,17 @@ public sealed class OrganismDefinition
         else if (facade.Find<IConviction>() is not null)
             throw new ComposeException(ComposeError.InvalidModule,
                 $"Druh „{SpeciesId}“ nemá přesvědčení, ale jedinec modul „{ModuleIds.Conviction}“ obsahuje.", ModuleIds.Conviction);
+
+        if (Combat is not null)
+        {
+            if (facade.Find<ICombat>() is not { } boj || !ReferenceEquals(boj.Species, Combat))
+                throw new ComposeException(ComposeError.SpeciesMismatch,
+                    $"Boj jedince nepatří k druhu „{SpeciesId}“ (ICombat.Species musí být tentýž objekt jako definice).",
+                    ModuleIds.Combat, new[] { SpeciesId });
+        }
+        else if (facade.Find<ICombat>() is not null)
+            throw new ComposeException(ComposeError.InvalidModule,
+                $"Druh „{SpeciesId}“ nemá boj, ale jedinec modul „{ModuleIds.Combat}“ obsahuje.", ModuleIds.Combat);
 
         return facade;
     }

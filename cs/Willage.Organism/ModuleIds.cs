@@ -33,4 +33,6 @@ public static class ModuleIds
     public const string Emotions = "emoce_nalada";
     /// <summary>Modul M10 <c>presvedceni</c> (přesvědčení); bez závislostí.</summary>
     public const string Conviction = "presvedceni";
+    /// <summary>Modul M11 <c>boj</c> (útok, obrana, iniciativa, zranitelnost); vyžaduje <see cref="Attributes"/>, potřeby, psychiku, anatomii a zdraví má volitelné.</summary>
+    public const string Combat = "boj";
 }

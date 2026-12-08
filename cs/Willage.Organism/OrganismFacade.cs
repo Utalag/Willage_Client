@@ -1,9 +1,11 @@
 using Willage.Organism.Activities;
 using Willage.Organism.Attributes;
+using Willage.Organism.Combat;
 using Willage.Organism.Decision;
 using Willage.Organism.Memory;
 using Willage.Organism.Movement;
 using Willage.Organism.Needs;
+using Willage.Organism.Psychology;
 using Willage.Organism.Nutrition;
 using Willage.Organism.Perception;
 using Willage.Organism.Preferences;
@@ -103,6 +105,21 @@ public sealed class OrganismFacade
             throw new ComposeException(ComposeError.ModuleMismatch,
                 "Modul pamet musí používat tentýž objekt IAttributes jako modul atributy v sadě.",
                 ModuleIds.Memory);
+        if (set.Find<ICombat>() is { } combat && set.Find<IAttributes>() is { } combatAttributes
+            && !ReferenceEquals(combat.Attributes, combatAttributes))
+            throw new ComposeException(ComposeError.ModuleMismatch,
+                "Modul boj musí používat tentýž objekt IAttributes jako modul atributy v sadě.",
+                ModuleIds.Combat);
+        if (set.Find<ICombat>() is { } combatWithNeeds && set.Find<IPotreby>() is { } combatNeeds
+            && (combatWithNeeds.Needs is null || !ReferenceEquals(combatWithNeeds.Needs, combatNeeds)))
+            throw new ComposeException(ComposeError.ModuleMismatch,
+                "Modul boj musí používat tentýž objekt IPotreby jako modul potreby v sadě, je-li modul potreby přítomen.",
+                ModuleIds.Combat);
+        if (set.Find<ICombat>() is { } combatWithEmotions && set.Find<IEmotions>() is { } combatEmotions
+            && (combatWithEmotions.Emotions is null || !ReferenceEquals(combatWithEmotions.Emotions, combatEmotions)))
+            throw new ComposeException(ComposeError.ModuleMismatch,
+                "Modul boj musí používat tentýž objekt IEmotions jako modul emoce_nalada v sadě, je-li modul emoce_nalada přítomen.",
+                ModuleIds.Combat);
         if (set.Find<IRozvrh>() is { } schedule && set.Find<IPotreby>() is { } scheduleNeeds
             && (schedule.Needs is null || !ReferenceEquals(schedule.Needs, scheduleNeeds)))
             throw new ComposeException(ComposeError.ModuleMismatch,
