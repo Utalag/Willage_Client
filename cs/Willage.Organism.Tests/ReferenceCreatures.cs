@@ -2,6 +2,7 @@ using Willage.Organism.Anatomy;
 using Willage.Organism.Attributes;
 using Willage.Organism.Identity;
 using Willage.Organism.Needs;
+using Willage.Organism.Memory;
 using Willage.Organism.Movement;
 using Willage.Organism.Nutrition;
 using Willage.Organism.Perception;
@@ -122,6 +123,15 @@ public static class ReferenceCreatures
     shelter: new ShelterPreference("louka", cover: 0.2, view: 0.9, escape: 0.9, group: true),
     sleep: new SleepPreferences(2, 5, continuous: false, noiseSensitivity: 0.8, lightSensitivity: 0.4, group: true),
     elimination: new EliminationPreferences("trava", preferredDistanceFromHomeM: 20));
+
+  /// <summary>Pracovní paměť člověka (čísla kapacit a zapomínání jsou návrh, ne rozhodnutá data).</summary>
+  public static SpeciesMemory HumanMemory { get; } = new(shortTermCapacity: 8, longTermCapacity: 24);
+
+  /// <summary>Pracovní paměť vlka (menší kapacita než u člověka).</summary>
+  public static SpeciesMemory WolfMemory { get; } = new(shortTermCapacity: 6, longTermCapacity: 16);
+
+  /// <summary>Pracovní paměť laně.</summary>
+  public static SpeciesMemory DeerMemory { get; } = new(shortTermCapacity: 6, longTermCapacity: 12);
 
   public static SpeciesMovement DeerMovement { get; } = new("zver", 12, 0.6, 1.4, 6.0, 1.55, 2.2, 0.5, AllMovementModes);
   public static SpeciesMovement HareMovement { get; } = new("zver", 13, 0.5, 0.8, 8.4, 1.43, 2.25, 0.5, AllMovementModes);

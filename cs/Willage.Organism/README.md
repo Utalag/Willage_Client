@@ -182,3 +182,47 @@ Testy: `dotnet run -c Release --project cs/Willage.Organism.Tests`. Referenční
 7. Zda `rozvrh` nesloučit s `preference` a zda preference není součást M06 (otevřené otázky v docs M07).
 8. `Sleep` ≠ `Rest`: deficit spánku řeší M03, `rozvrh` jen hlídá limit spánků za den a pravidlo nicnedělání.
 
+## M08 — `pamet` (paměť)
+
+| Typ | Role |
+| --- | --- |
+| `IMemory` / `MemoryModule` | krátkodobá a dlouhodobá paměť, zapomínání, naučené reakce a získané změny rysů; kadence pomalá (10 herních minut) |
+| `SpeciesMemory` | definice druhu: kapacity, sazby zapomínání, násobič silného zážitku, práh zapomenutí, síla pro vstup do dlouhodobé paměti |
+| `GeneticMemory` | korekce kapacity (docs M08: návrh čekající na potvrzení); výchozí prázdný slot |
+| `MemoryRecord` | záznam vzpomínky: druh, předmět, původce, vazba na emoci a konflikt, poloha, tik, síla 0–100, příznak silného zážitku |
+| `MemoryKindCatalog` | katalog druhů vzpomínek (data, ne enum): místa (voda, potrava, nebezpečí, úkryt), útok, spojenec, zranění |
+| `LearnedResponse` | podnět → preferovaná aktivita, síla 0–1 podle počtu opakování |
+| `AcquiredTraitDelta` | získaná změna osobnostního rysu (jen evidence; součet a ořez na rozsah rysu dělá psychika M10) |
+| `MemoryRules` | efektivní kapacita (druh + genetika + bonus inteligence) a úbytek síly záznamu |
+
+**Rozhodnuté Janem (t1299u):** krátkodobá a dlouhodobá paměť, kapacita z druhu upravená inteligencí, silné zážitky (strach, zranění) mizí pomalu, jako první paměť míst (voda, potrava, nebezpečí, úkryt). Závislosti: povinně `atributy` (úprava kapacity inteligencí), volitelně `vnimani`, `socialni_vazby`, `emoce_nalada` — moduly M09 a M10 v kódu zatím nejsou, modul je v první verzi nečte. `OrganismDefinition.Load` má volitelné `memory`; deklarace bez dat druhu projde (jako u M06) a chybu dá až `Compose`. `OrganismFacade.Compose` hlídá, že `pamet` používá tentýž objekt `IAttributes` jako modul atributy. Vlastněné klíče: `memory_short_term`, `memory_long_term`, `learned_responses`, `acquired_trait_deltas`, `memory_last_update_tick`.
+
+### Pracovní hodnoty – nerozhodnuto Janem (M08)
+
+1. Rozdělení závislostí: povinné `atributy`, volitelné `vnimani`, `socialni_vazby`, `emoce_nalada` (docs M08: „M4, M9, M10“ bez rozdělení).
+2. Kadence: pomalá úroveň (10 herních minut) — zapomínání je v seznamu pomalé úrovně (Jan, t1321u), ale docs M08 ji neuvádějí.
+3. Kapacity: krátkodobá 8 záznamů (návrh v docs), dlouhodobá 24 záznamů (docs číslo neuvádějí).
+4. Sazby zapomínání: krátkodobá 20 bodů síly za herní hodinu, dlouhodobá 2 body za herní hodinu.
+5. Násobič úbytku u silného zážitku 0,25; práh zapomenutí 5; síla pro přímý vstup do dlouhodobé paměti 80.
+6. Vzorec kapacity: kapacita druhu + korekce genetiky + `CapacityPerIntelligenceBonusPoint` (1) × bonus inteligence z tabulky atributů, nejméně 1 záznam.
+7. Tvar úložiště: krátkodobá paměť je buffer pevné kapacity (přetečení vyhodí nejstarší), dlouhodobá má pevnou kapacitu a přetečení vyhodí nejslabší záznam (při shodě nejstarší). Kruhový buffer z návrhu docs je v tomto tvaru jen obsahově, ne jako pole.
+8. Pravidlo přesunu do dlouhodobé paměti: opakování stejného klíče (druh, předmět, původce) záznam posílí o `RepetitionStrengthBonus` (10) a přesune; nový záznam nad `LongTermPromotionStrength` jde rovnou tam.
+9. Síla vzpomínky 0–100 (stejná škála jako podezření v M04); `LearnedResponse` má sílu 0–1.
+10. `RepetitionsForFullStrength` = 5 opakování pro plnou sílu naučené reakce; jiná aktivita pro tentýž podnět reakci nahradí (počet opakování od 1).
+11. Rozsah `AcquiredTraitDelta` −100…+100; modul změny jen sčítá (`GetTraitDelta`), neořezává je na rozsah rysu.
+12. Čas zapomínání se počítá z tiků (`ModuleCadence.TicksPerGameHour` = 600); `MemoryRecord.Tick` je čas události zadaný volajícím a nemusí být rovný tiku zápisu.
+13. Katalog `MemoryKindCatalog`: startovní sada `place_water`, `place_food`, `place_danger`, `place_shelter`, `attack`, `ally`, `injury`; katalog je otevřený (libovolné `snake_case` id).
+14. Genetika `GeneticMemory.CapacityBonus` — docs M08 ji uvádějí jako návrh čekající na potvrzení.
+
+### Otevřené body M08
+
+1. Kapacita, tvar úložiště (kruhový buffer vs volný seznam), sazby a práh zapomínání — v docs otevřené otázky; v kódu jsou jen pracovní hodnoty výše.
+2. Posun jedince mezi whitelist / blacklist přes paměť a náklonnost (docs M08 „Doplnit“) — neimplementováno; modul `vnimani` jen jako volitelná závislost.
+3. `AcquiredTraitDelta` nikdo nečte: modul psychiky (M10) v kódu není, takže `Effective = clamp(Innate + Acquired)` (Jan, t1299u) se tu nepočítá.
+4. `LearnedResponse` zatím nikdo nečte (rozhodování M06 ani činnosti na paměť nesahají); zda `LearnedResponse` v první verzi vůbec má být, je otevřená otázka docs.
+5. Chybějící parametry z docs M08: `SpatialMemory` (mimo paměť míst), `IndividualRecognition`, `TraumaMemory`, `LearningRate` / `Teachability`, `SocialLearning` — neimplementováno.
+6. Ukládání a načítání paměti přes JSON / `IEntityStore` — mimo tuto verzi.
+7. Zda mládě dědí `LearnedResponse` (docs: ne, default jen genetika) — v kódu se nedědí nic, genetika je prázdný slot.
+8. Vazba vzpomínky na emoci a konflikt je jen id (`EmotionId`, `ConflictId`); moduly M09 a M10 v kódu nejsou.
+
+

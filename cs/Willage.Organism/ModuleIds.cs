@@ -25,4 +25,6 @@ public static class ModuleIds
     public const string Preferences = "preference";
     /// <summary>Modul M07 <c>rozvrh</c>; potřeby má volitelné.</summary>
     public const string Schedule = "rozvrh";
+    /// <summary>Modul M08 <c>pamet</c>; vyžaduje <see cref="Attributes"/>, vnímání, vztahy a emoce má volitelné.</summary>
+    public const string Memory = "pamet";
 }

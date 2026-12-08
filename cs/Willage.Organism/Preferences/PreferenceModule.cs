@@ -19,7 +19,7 @@ public sealed class PreferenceModule : IPreference
     // PRACOVNÍ HODNOTA – nerozhodnuto Janem: docs M07 uvádějí závislosti „M3 (jídlo), M8 (získané)“ bez rozdělení
     // na povinné a volitelné; potreby a vyziva jsou tu volitelné, pamet (M08) zatím neexistuje.
     static readonly string[] RequiredDeps = Array.Empty<string>();
-    static readonly string[] OptionalDeps = { ModuleIds.Needs, ModuleIds.Nutrition, "pamet" };
+    static readonly string[] OptionalDeps = { ModuleIds.Needs, ModuleIds.Nutrition, ModuleIds.Memory };
     static readonly string[] Owned = { AcquiredPreferencesKey, HabitStateKey, HomeSiteKey };
 
     /// <summary>

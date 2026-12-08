@@ -1,6 +1,7 @@
 using Willage.Organism.Activities;
 using Willage.Organism.Attributes;
 using Willage.Organism.Decision;
+using Willage.Organism.Memory;
 using Willage.Organism.Movement;
 using Willage.Organism.Needs;
 using Willage.Organism.Nutrition;
@@ -97,6 +98,11 @@ public sealed class OrganismFacade
             throw new ComposeException(ComposeError.ModuleMismatch,
                 "Modul preference musí používat tentýž objekt IVyziva jako modul vyziva v sadě, je-li modul vyziva přítomen.",
                 ModuleIds.Preferences);
+        if (set.Find<IMemory>() is { } memory && set.Find<IAttributes>() is { } memoryAttributes
+            && !ReferenceEquals(memory.Attributes, memoryAttributes))
+            throw new ComposeException(ComposeError.ModuleMismatch,
+                "Modul pamet musí používat tentýž objekt IAttributes jako modul atributy v sadě.",
+                ModuleIds.Memory);
         if (set.Find<IRozvrh>() is { } schedule && set.Find<IPotreby>() is { } scheduleNeeds
             && (schedule.Needs is null || !ReferenceEquals(schedule.Needs, scheduleNeeds)))
             throw new ComposeException(ComposeError.ModuleMismatch,
