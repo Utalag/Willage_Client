@@ -1,7 +1,10 @@
+using Willage.Organism.Activities;
 using Willage.Organism.Attributes;
+using Willage.Organism.Decision;
 using Willage.Organism.Movement;
 using Willage.Organism.Needs;
 using Willage.Organism.Nutrition;
+using Willage.Organism.Perception;
 
 namespace Willage.Organism;
 
@@ -47,6 +50,41 @@ public sealed class OrganismFacade
             throw new ComposeException(ComposeError.ModuleMismatch,
                 "Modul pohyb musí používat tentýž objekt IAttributes jako modul atributy v sadě, je-li modul atributy přítomen.",
                 ModuleIds.Movement);
+        if (set.Find<IRozhodovani>() is { } decision && set.Find<IPotreby>() is { } decisionNeeds
+            && !ReferenceEquals(decision.Needs, decisionNeeds))
+            throw new ComposeException(ComposeError.ModuleMismatch,
+                "Modul rozhodovani musí používat tentýž objekt IPotreby jako modul potreby v sadě.",
+                ModuleIds.Decision);
+        if (set.Find<IRozhodovani>() is { } decisionWithPerception && set.Find<IPerception>() is { } linkedPerception
+            && (decisionWithPerception.Perception is null || !ReferenceEquals(decisionWithPerception.Perception, linkedPerception)))
+            throw new ComposeException(ComposeError.ModuleMismatch,
+                "Modul rozhodovani musí používat tentýž objekt IPerception jako modul vnimani v sadě, je-li modul vnimani přítomen.",
+                ModuleIds.Decision);
+        if (set.Find<IRozhodovani>() is { } decisionWithMovement && set.Find<IMovement>() is { } linkedMovement
+            && (decisionWithMovement.Movement is null || !ReferenceEquals(decisionWithMovement.Movement, linkedMovement)))
+            throw new ComposeException(ComposeError.ModuleMismatch,
+                "Modul rozhodovani musí používat tentýž objekt IMovement jako modul pohyb v sadě, je-li modul pohyb přítomen.",
+                ModuleIds.Decision);
+        if (set.Find<ICinnosti>() is { } activities && set.Find<IRozhodovani>() is { } linkedDecision
+            && !ReferenceEquals(activities.Decision, linkedDecision))
+            throw new ComposeException(ComposeError.ModuleMismatch,
+                "Modul cinnosti musí používat tentýž objekt IRozhodovani jako modul rozhodovani v sadě.",
+                ModuleIds.Activities);
+        if (set.Find<ICinnosti>() is { } activitiesWithMovement && set.Find<IMovement>() is { } activitiesMovement
+            && (activitiesWithMovement.Movement is null || !ReferenceEquals(activitiesWithMovement.Movement, activitiesMovement)))
+            throw new ComposeException(ComposeError.ModuleMismatch,
+                "Modul cinnosti musí používat tentýž objekt IMovement jako modul pohyb v sadě, je-li modul pohyb přítomen.",
+                ModuleIds.Activities);
+        if (set.Find<ICinnosti>() is { } activitiesWithNeeds && set.Find<IPotreby>() is { } activitiesNeeds
+            && (activitiesWithNeeds.Needs is null || !ReferenceEquals(activitiesWithNeeds.Needs, activitiesNeeds)))
+            throw new ComposeException(ComposeError.ModuleMismatch,
+                "Modul cinnosti musí používat tentýž objekt IPotreby jako modul potreby v sadě, je-li modul potreby přítomen.",
+                ModuleIds.Activities);
+        if (set.Find<ICinnosti>() is { } activitiesWithPerception && set.Find<IPerception>() is { } activitiesPerception
+            && (activitiesWithPerception.Perception is null || !ReferenceEquals(activitiesWithPerception.Perception, activitiesPerception)))
+            throw new ComposeException(ComposeError.ModuleMismatch,
+                "Modul cinnosti musí používat tentýž objekt IPerception jako modul vnimani v sadě, je-li modul vnimani přítomen.",
+                ModuleIds.Activities);
         return new OrganismFacade(set);
     }
 

@@ -73,6 +73,43 @@ Modul M05: Id `pohyb`. Povinné závislosti `identita`, `anatomie`; volitelné `
 
 Tabulkové sloupce rychlostí platí pro **průměrného jedince** (*k* = 1).
 
+## M06 — `rozhodovani` a `cinnosti` (rozhodování a provádění činností)
+
+| Typ | Role |
+| --- | --- |
+| `IRozhodovani` / `RozhodovaniModule` | z potřeb, vnímání a kandidátů ze světa vybere záměr (jedna `Action` — kontrakt odsouhlasený Janem); kadence 1 s |
+| `ICinnosti` / `CinnostiModule` | každý tik záměr provede: pohyb k cíli, účinky na potřeby, útěk, vyhodnocení honu; kadence každý tik |
+| `SpeciesDecision` | definice druhu: seznam činností, váhy instinktů (`InstinctProfile`), `HalfDistanceM` (d½), doba závazku |
+| `SpeciesActivities` | definice druhu: bezpečná vzdálenost útěku, tolerance příchodu, vzdálenost dostižení, poloměr a doba vzdání honu, pauza po neúspěchu |
+| `BehaviorCatalog`, `InstinctCatalog` | katalogy jako data (id řetězce), ne enumy; druh si může přidat vlastní činnost |
+| `ActionState` | `BehaviorState`: činnost, cíl, skóre při zvolení, tik zvolení, plánovaná délka, přerušitelnost |
+
+**Priorita (schváleno t1270u):** síla potřeby (lineární 0–1 z `IPotreby.GetUrgency`) × hodnota cíle × `1 / (1 + d / d½)`. **Závazek a hystereze (ověřeno v simulaci):** skóre při zvolení se uloží, aktuální cíl zůstává kandidátem, záměr se drží, dokud vlastní skóre neklesne; odložený hlavní záměr se po krátké činnosti vrací. **Hrozby:** bez modulu `vnimani` se činnost s `RequiresThreat` nenabídne (rozhodnuto Janem); hrozba musí být vnímaná, nesmí být na whitelistu, smí přerušit záměr i bez poklesu vlastního skóre. **Hon (M05-4 A):** dostižení je fyzika — `EvaluateChase` dostane rychlosti a zbývající sprint; hash se nepoužívá.
+
+Kandidáty na akci (`ActionOption`: činnost, cíl, volitelná hodnota cíle) dodává svět; modul si je nevymýšlí. Vzdálenost k cíli se počítá z `IMovement`, je-li modul `pohyb` v sadě. `cinnosti` hlásí činnost modulu `potreby` přes `ReportActivity` (M05 ji nevolá).
+
+### Pracovní hodnoty – nerozhodnuto Janem (M06)
+
+1. Rozdělení závislostí: `rozhodovani` vyžaduje `potreby`, volitelně `vnimani`, `pohyb`, `vyziva`, `preference`, `rozvrh`, `pamet`, `emoce_nalada`; `cinnosti` vyžaduje `rozhodovani`, volitelně `pohyb`, `potreby`, `vnimani`, `vyziva`.
+2. Síla potřeby se násobí `Importance` z profilu potřeb druhu; `Sensitivity` se zatím nepoužívá.
+3. Činnost bez potřeby má sílu potřeby 1; bez modulu `pohyb` je faktor vzdálenosti 1.
+4. `ThreatUrgencyFloor` (spodní hranice síly potřeby u reakce na hrozbu) a `DefaultInstinctWeight`; hodnota cíle u hrozby se násobí sílou vnímaného podnětu.
+5. `CommitmentTicks` (minimální doba závazku) — docs ji vedou jako návrh `CommitmentStrength`.
+6. Tvar `SpeciesActivities` a všechna jeho čísla: bezpečná vzdálenost útěku, tolerance příchodu, vzdálenost dostižení, poloměr a doba vzdání honu, pauza po neúspěchu (jádro simulace: vlk 600 herních s). Pravidlo vzdání honu i bezpečné vzdálenosti patří do M06 (R-2026-12-06-19), čísla ne.
+7. Tvar účinků činnosti (`ActivityEffect`): body potřeby a herní hodiny za reálnou sekundu.
+8. `TargetType` (entita / bod / skupina) a porovnání cílů; odložený záměr se ukládá jen při přechodu na krátkou činnost, která není reakcí na hrozbu.
+9. V testovacích datech: bezpečná vzdálenost útěku 35 m (člověk), 100 tiků pauzy po neúspěchu honu.
+
+### Otevřené body M06
+
+1. **Kolize vlastněných hodnot:** moduly `potreby` a `vnimani` si oba nárokují `last_update_tick`, takže je nelze složit do jedné entity (`Compose` selže na `DuplicateOwnedValue`). Dokud se klíč nerozdělí, nejde `rozhodovani` propojit s vnímáním v ostré sadě. Testy M06 proto skládají sadu bez `vnimani`.
+2. Pořadí činností při konfliktu potřeb, minimální sada činností zvěře a číselné váhy (docs: „až po scénáři samotný jelen“).
+3. Pravidlo vzdání honu (poloměr, doba, únava) a bezpečné vzdálenosti útěku pěti tvorů — návrh Willage-source (zajíc 20 m, skřet 30 m) čeká na rozhodnutí.
+4. `RiskTolerance` / `Boldness`, `DecisionNoise`, `ActivityBudget`, `TerritoryRadius`, `ForagingStrategy`, `PlayTendency` — v docs jen návrh, neimplementováno.
+5. Genetika `rozhodovani` (korekce vah) — prázdný slot.
+6. Pravidla „spát jednou denně“ a „po 24 h bez spánku nicnedělání = procházka“ (odloženo do M06/M07 z M03).
+7. Kořist, smrt a hlad lovce po dostižení řeší svět / M11, M14 — `cinnosti` jen hlásí `Caught`.
+
 ## Otevřené / rozhodnutí v kódu
 
 1. `Endurance` v M02 `SpeciesAttributes` (1–32).
