@@ -71,7 +71,10 @@ public interface IOrganismDebugViewSource
     IReadOnlyList<OrganismSenseDebugView> Senses { get; }
 }
 
-/// <summary>Pevná ukázková data pro ladění scény před napojením simulace.</summary>
+/// <summary>
+/// Pevná ukázková data pro ladění scény před napojením simulace.
+/// Vzorek pokrývá všech 8 směrů kompasu — směr těla i vnímání každé bytosti sedí na jednom směru.
+/// </summary>
 public sealed class HardcodedOrganismDebugSample : IOrganismDebugViewSource
 {
     public static HardcodedOrganismDebugSample Shared { get; } = new();
@@ -132,6 +135,37 @@ public sealed class HardcodedOrganismDebugSample : IOrganismDebugViewSource
                 Albedo = new Color("6a9e5c"),
                 Radius = 0.28f,
                 Height = 0.95f
+            },
+            // Doplněné směry East, SouthEast a NorthWest — vzorek pokrývá všech 8 směrů kompasu.
+            new CreatureDebugView
+            {
+                SpeciesKey = "fox",
+                DisplayNameCs = "liška",
+                Position = new Vector3(-10f, 0f, 4f),
+                BodyYawRad = OrganismusMeshUtil.HeadingToGodotYawRad(CompassHeading8.East),
+                Albedo = new Color("e08a4b"),
+                Radius = 0.26f,
+                Height = 0.7f
+            },
+            new CreatureDebugView
+            {
+                SpeciesKey = "owl",
+                DisplayNameCs = "sova",
+                Position = new Vector3(-9f, 0f, 0f),
+                BodyYawRad = OrganismusMeshUtil.HeadingToGodotYawRad(CompassHeading8.SouthEast),
+                Albedo = new Color("9b8ac4"),
+                Radius = 0.24f,
+                Height = 0.6f
+            },
+            new CreatureDebugView
+            {
+                SpeciesKey = "bear",
+                DisplayNameCs = "medvěd",
+                Position = new Vector3(8f, 0f, -8f),
+                BodyYawRad = OrganismusMeshUtil.HeadingToGodotYawRad(CompassHeading8.NorthWest),
+                Albedo = new Color("7a5230"),
+                Radius = 0.45f,
+                Height = 1.3f
             }
         ];
 
@@ -141,7 +175,10 @@ public sealed class HardcodedOrganismDebugSample : IOrganismDebugViewSource
             SenseAt(_creatures[1], 6f, 25f, 4f, 5f, AttentionPhase.Suspicious, CompassHeading8.West),
             SenseAt(_creatures[2], 18f, 45f, 12f, 15f, AttentionPhase.Detected, CompassHeading8.South),
             SenseAt(_creatures[3], 10f, 30f, 7f, 6f, AttentionPhase.Calm, CompassHeading8.North),
-            SenseAt(_creatures[4], 8f, 40f, 5f, 9f, AttentionPhase.Suspicious, CompassHeading8.SouthWest)
+            SenseAt(_creatures[4], 8f, 40f, 5f, 9f, AttentionPhase.Suspicious, CompassHeading8.SouthWest),
+            SenseAt(_creatures[5], 9f, 30f, 6f, 8f, AttentionPhase.Calm, CompassHeading8.East),
+            SenseAt(_creatures[6], 7f, 35f, 5f, 4f, AttentionPhase.Suspicious, CompassHeading8.SouthEast),
+            SenseAt(_creatures[7], 16f, 40f, 11f, 13f, AttentionPhase.Detected, CompassHeading8.NorthWest)
         ];
     }
 

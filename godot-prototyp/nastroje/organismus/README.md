@@ -26,7 +26,7 @@ V editoru: **Projekt → Spustit** s touto scénou jako aktivní, nebo ji otevř
 
 | Prvek | Popis |
 |-------|--------|
-| Bytosti | Kapsle: laň, zajíc, vlk, člověk, skřet — odlišná barva a `Label3D` |
+| Bytosti | Kapsle: laň, zajíc, vlk, člověk, skřet, liška, sova, medvěd — odlišná barva a `Label3D`; každá nese jiný ze 8 směrů kompasu |
 | Terén | Čtyři dílčí plochy (tráva, hlína, kámen, voda/bahno) |
 | Kamera | Orbit, zoom kolečkem, posun WASD / tažením |
 | Vrstvy | Zapínání v panelu vlevo nahoře |
@@ -37,7 +37,7 @@ V editoru: **Projekt → Spustit** s touto scénou jako aktivní, nebo ji otevř
 2. **Sluch** — fialový kruh (`HearingRadius`)
 3. **Čich** — hnědý kruh (`SmellRadius`)
 4. **Pozornost** — kruh u nohou: Calm / Suspicious / Detected (zelená / oranžová / červená)
-5. **Směr** — šipka podle `CompassHeading8` (8 směrů kompasu)
+5. **Směr** — šipka podle `CompassHeading8` (8 směrů kompasu; ukázkový vzorek pokrývá všech 8)
 
 ## Konvence směru (stejná jako M05)
 
@@ -50,7 +50,7 @@ Soubor `OrganismDebugViewData.cs`:
 - `CreatureDebugView`, `OrganismSenseDebugView` — struktury pro vykreslení
 - `AttentionPhase`, `CompassHeading8` — výčty stavů
 - `IOrganismDebugViewSource` — zdroj dat pro `OrganismusDebugOverlay.Refresh(...)`
-- `HardcodedOrganismDebugSample` — dnešní pevná data
+- `HardcodedOrganismDebugSample` — dnešní pevná data (8 bytostí, záznam vnímání na každý ze 8 směrů kompasu)
 
 Po modulu M06 stačí dodat implementaci `IOrganismDebugViewSource` (most z facade organismu), v kořeni scény nebo autoloadu volat `GetNode<OrganismusDebugOverlay>("DebugOverlay").Refresh(zdroj)` každý snímek nebo po změně stavu. Kód organismu do této složky netahat.
 
