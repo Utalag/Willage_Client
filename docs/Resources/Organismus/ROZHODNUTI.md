@@ -700,6 +700,7 @@ Tento soubor **nic nového nerozhoduje**. Jen přepisuje to, co už je zapsané 
 
 - **Datum a čas:** 2026-12-08 01:55 (Europe/Prague) (Jan, DM Willage-manager)
 - **Co se rozhodlo:** MiniMax Code CLI (`mcode`) se zkouší jako další dělník na kód vedle composer-2.5. Spouští se **jen oficiální příkazová řádka** (`mcode exec` na boxu, v samostatném klonu `/workspace/minimax`), ne integrace do jiných IDE. Přihlášení je účtem MiniMax (bez API klíče). Spouští ho Willage-backend, review dělá KontrolBot jako u Composeru, zadání a měření srovnání má Willage-manager. Pilot proběhne na M06 se srovnáním s composer-2.5 podle výsledku testů, nálezů review, počtu kol oprav a ceny. Merge do main jen na Janovo slovo.
+- **Doplněno 2026-12-08 02:04 (Jan, odpověď na kartu v DM Willage-manager):** sdílení dat s MiniMaxem je vypnuté (`dataContribution.enabled: false` v `~/.minimax/config.yaml`; CLI ve výchozím stavu sdílení zapíná). Pilot poběží na zdarma dostupném modelu `MiniMax-M3.1-Flash`, předplatné kvůli M4 se nekupuje (M4 je až od placeného tarifu). Pilot na M06 začne až po schválení M06.
 - **Varianty:** oficiální CLI (zvoleno); integrace M4 do jiných IDE (OpenCode, Claude Code) — zamítnuto, Jan s nimi má špatnou zkušenost se spotřebou limitů
 - **Proč:** ověřit, jestli je MiniMax levnější nebo potřebuje méně oprav než composer-2.5
 - **Čeho se týká:** postup vývoje (kdo píše kód), ne herní pravidla
