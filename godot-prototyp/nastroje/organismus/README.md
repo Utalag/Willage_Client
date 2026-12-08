@@ -41,7 +41,7 @@ V editoru: **Projekt → Spustit** s touto scénou jako aktivní, nebo ji otevř
 
 ## Konvence směru (stejná jako M05)
 
-`CompassHeading8.North = 0` směřuje **+Z**; index roste po směru hodinových ručiček (pohled shora). Východ je +X, jih −Z, západ −X. Šipka, výseč zraku i `BodyYawRad` / `VisionYawRad` z toho vycházejí. Godot točí `Rotation.Y` proti směru hodin, proto je yaw = −úhel M05 (`HeadingToGodotYawRad`).
+`CompassHeading8.North = 0` směřuje **+Z**; index roste po směru hodinových ručiček (pohled shora). Východ je +X, jih −Z, západ −X. Šipka, výseč zraku i `BodyYawRad` / `VisionYawRad` z toho vycházejí. Kladný `Rotation.Y` v Godotu otáčí +Z směrem k +X, což odpovídá směru hodinových ručiček v konvenci M05 (sever = +Z, východ = +X), takže yaw = +úhel M05 (`HeadingToGodotYawRad`).
 
 ## Rozhraní pro napojení po M06
 

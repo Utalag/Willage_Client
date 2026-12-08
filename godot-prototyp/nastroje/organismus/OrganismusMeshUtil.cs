@@ -73,12 +73,13 @@ public static class OrganismusMeshUtil
     };
 
     /// <summary>
-    /// Godot <c>Rotation.Y</c> pro daný směr. Úhel M05 roste po směru hodin (0 = +Z),
-    /// Godot točí osu Y proti směru hodin, proto je výsledkem záporný úhel M05.
+    /// Godot <c>Rotation.Y</c> pro daný směr. Úhel M05 roste po směru hodin (0 = +Z).
+    /// Kladný <c>Rotation.Y</c> v Godotu otáčí +Z směrem k +X, což odpovídá směru hodinových
+    /// ručiček v konvenci M05 (sever = +Z, východ = +X), proto je yaw = +úhel M05.
     /// Platí pro meshe, jejichž místní 0° směřuje +Z (výseč z <see cref="MakeVisionSector"/>).
     /// </summary>
     public static float HeadingToGodotYawRad(CompassHeading8 h) =>
-        -(int)h * (Mathf.Pi / 4f);
+        (int)h * (Mathf.Pi / 4f);
 
     /// <summary>
     /// Báze, která zarovná osu +Y (výchozí osa <see cref="CylinderMesh"/>) do vodorovného směru <paramref name="dir"/>.
