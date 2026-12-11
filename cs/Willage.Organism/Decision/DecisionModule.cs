@@ -186,8 +186,10 @@ public sealed class DecisionModule : IDecision
                     };
             }
         }
-        // L2 přerušuje cokoli kromě Escape (X6, TR.Prehled.16); práh je FullyExhausted a výše (OPEN.02, TR.Prehled.12).
-        if (fatigue >= FatigueStage.FullyExhausted && _currentAction != ActivityIds.Escape)
+        // L2 přerušuje cokoli kromě Escape (X6, TR.Prehled.16); běžící Escape s hrozbou
+        // kryje přednost L1 výše, po zmizení hrozby už Escape není oprávněný a L2 platí.
+        // Práh je FullyExhausted a výše (OPEN.02, TR.Prehled.12).
+        if (fatigue >= FatigueStage.FullyExhausted)
             return new LayerCheck
             {
                 Layer = DecisionLayer.Layer2ForcedRest,
