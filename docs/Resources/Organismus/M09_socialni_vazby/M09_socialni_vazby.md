@@ -1,431 +1,158 @@
-# M09 Sociální vztahy — `socialni_vazby`
+## M09 Sociální vazby | ids=socialni_vazby | v1=pozdeji
+
+### M09.S1 Účel
+
+Modul M09 vlastní vztahy mezi jedinci, členství ve skupinách, postavení ve skupině a konflikty. Vztah má tři složky: typ vazby, hodnocení třemi skóre a konflikt. Skupina je kontext, ne stav činnosti. Modul nevlastní emoce (ty vlastní M10), nevlastní vzpomínky (ty vlastní M08), nevlastní potřeby (ty vlastní M03) ani rozhodnutí o činnosti (to vlastní M06). Kód modulu neexistuje, proto je celá tato specifikace odvozena z docs M09 a z konceptu (src=doc nebo src=koncept nebo src=new) a žádný výrok tu nemá src=kod.
+
+### M09.S2 Vlastněné stavové klíče
+
+- KEY.socialni_vazby.relationships | owner=socialni_vazby | type=list | unit=položky RelationshipState, hrana A do B | v1=pozdeji | src=doc
+- KEY.socialni_vazby.group_memberships | owner=socialni_vazby | type=list | unit=položky GroupMembership | v1=pozdeji | src=doc
+- KEY.socialni_vazby.hierarchy_scores | owner=socialni_vazby | type=list | unit=položky HierarchyScores na skupinu | v1=pozdeji | src=doc
+- KEY.socialni_vazby.conflicts | owner=socialni_vazby | type=list | unit=položky Conflict | v1=pozdeji | src=doc
+- KEY.socialni_vazby.shared_alarm | owner=socialni_vazby | type=record | unit=SharedAlarm nebo null | v1=pozdeji | src=doc
+
+Vztah je evidovaný oběma směry a hodnoty nemusí být symetrické (A do B se nerovná B do A). Skupina sama (Group) žije ve světě, ne uvnitř jedince; jedinec vlastní jen své členství. Soudržnost stáda (HerdCohesion) a nebezpečnost skupiny (GroupDanger) jsou dopočítané hodnoty, ne uložený stav (viz DEV.60).
+
+### M09.S3 Závislosti
+
+- DEP.socialni_vazby.identita | kind=req | via=read | uses=M01.OP.GetEntityId
+- DEP.socialni_vazby.vnimani | kind=opt | via=read | uses=M04.OP.GetPerceived
+- DEP.socialni_vazby.pamet | kind=event | via=event | uses=M08.EV.MemoryRecorded
+- DEP.socialni_vazby.povaha_rysy | kind=event | via=event | uses=M10.EV.EmotionAdded
+- DEP.socialni_vazby.emoce_nalada | kind=event | via=event | uses=M10.EV.FearRaised
+
+Závislosti na pamet, povaha_rysy a emoce_nalada jsou jen událostní, aby nevznikl cyklus (viz DEV.50 a OPEN.05). Čtení stavu vnímání je volitelné: bez vnímání modul nevidí nové jedince a vztahy se nemění pozorováním. Identita je povinná, protože hrana vztahu potřebuje id zdroje i cíle.
+
+### M09.S4 Operace a události
 
-> Přesunuto z `Organismus.md` (stav `faaac03`) a `Moduly_navrh.md` dne 2026-12-05 (Willage-ideas). V „Odsouhlasená rozhodnutí“ je jen to, co Jan odsouhlasil (s datem a zprávou). Vše ostatní je označeno „návrh, čeká na potvrzení“. Jména typů jsou už obecná (`Organism*`).
-
-## Účel
-
-Vztahy mezi jedinci, skupiny, stádo / smečka, konflikty.
-
-## Definice (druh) — `socialni_vazby.definice`
-
-`SocialStructure`, `InteractionProfile`.
-
-## Genetika (individuální korekce) — `socialni_vazby.genetika`
-
-Zatím prázdný slot (vzorec dědičnosti je odložen). Navržená korekce, čeká na potvrzení: korekce sklonů.
-
-## Instance (herní data jedince) — `socialni_vazby.instance`
-
-`RelationshipState`, `GroupMembership`, `HierarchyScores`.
-
-## Rozhraní
-
-Princip (odsouhlaseno 2026-12-05, Jan, t1303u; viz [Organismus.md](../Organismus.md)): modul má v C# vlastní rozhraní pro definici, genetiku, instanci a výpočet výsledných hodnot. Ostatní systémy s modulem pracují jen přes něj a přes fasádu entity, nikdy přímo s jeho daty.
-
-Co modul nabízí ostatním (jen popis, bez kódu; **návrh, čeká na potvrzení**): vztahy k jiným jedincům (náklonnost, důvěra, strach), členství a postavení ve skupině, příbuznost.
-
-## Závislosti
-
-M1, M4, M8, M10. **První:** slot (stádo až později).
-
-## Odsouhlasená rozhodnutí
-
-Z `Moduly_navrh.md`:
-
-- **Odsouhlaseno 2026-12-05 (Jan, t1299u):** M9 — vztah k jedinci má tři skóre: náklonnost, důvěra, strach; postavení ve skupině je samostatná jedna osa.
-- **Odsouhlaseno 2026-12-05 (Jan, t1322u):** vztah = **typ vazby** (více najednou: rodič, potomek, sourozenec, partner, člen smečky/stáda, známý, pán) + **hodnocení** (tři skóre náklonnost, důvěra, strach; postavení ve skupině samostatná osa) + **konflikt** (žádný, rivalita, nepřátelství, otevřený konflikt), kombinovatelný s jakoukoli vazbou. `RelationshipType` se tím přepisuje. `Bond` z M19 je hrana v M09 typu „pán“ (vysoká náklonnost a důvěra); M19 při dosažení hranice tuto vazbu vytvoří.
-- **Odsouhlaseno 2026-12-05 (Jan, t1319u):** tento modul vlastní náklonnost, důvěru a strach vůči jedinci. Jen on je ukládá a mění; ostatní čtou přes rozhraní. Strach vůči jedinci zde není totéž co emoce strach v M10.
-
-Z `TODODodo.md` (odškrtnuté položky):
-
-- [x] `HerdCohesion` / `GroupDanger` / `SharedAlarm` — objekty v Social (čísla práhů chybí)
-- [x] `InteractionProfile` a kategorie `InteractionCatalog`
-
-Z `Principy_ze_simulace.md` (ověřeno v simulaci, schváleno):
-
-
-Z tabulky „Kde je Organismus širší“ (stav jádra simulace):
-
-| Oblast v Organismu | Stav v jádru |
-|---|---|
-| Paměť, vztahy, nálada, emoce, osobnost, konflikty, reprodukce, genetika | Připravují se kroky `sim-pamet`, `sim-vsimavost`, `sim-stadovost`; zbytek později |
-
-## Návrhy čekající na potvrzení
-
-Zatím žádné samostatné návrhy mimo „Chybějící parametry“ (také návrh, čeká na potvrzení). (Starší doporučení „2–3 hodnoty (náklonnost, strach, hněv)“ je zrušené; platí tři skóre z t1299u / t1322u.)
-
-## Chybějící parametry
-
-**Návrh, čeká na potvrzení.** Parametry, které skutečný organismus potřebuje a které nejsou ani v Organismu, ani ve `Spolecne` (inspirace: biologie, etologie, DrD, RimWorld, Dwarf Fortress, Crusader Kings; názvy pracovní).
-
-- `TerritorialAggression` a `TerritoryOverlapTolerance` — nový; vztah k cizím jedincům v teritoriu.
-- `DominanceRank` (jedna osa) a `RankStability` — nový; zjednodušená hierarchie pro zvěř, Organismus má šest os.
-- `HerdSize` rozsah (min, optimum, max) — nový; stádo pod minimum je nervózní, nad maximum se dělí.
-- `SocialNeed` jako uložená hodnota (osamělost) — nový; u lidí i stádních druhů, dnes je potřeba jen v katalogu.
-- `Reputation` (jak mě vidí skupina jako celek, ne jednotlivec) — nový; CK / DF-styl postavení; `Trust` už je skóre vztahu.
-- `Kinship` (příbuznost, rodokmen) — nový; vazba na rodinu, partnera a dědičnost.
-- `GroupMorale` — nový; sdílený strach a útěk celého stáda.
-
-## Otevřené otázky
-
-- kdy zapojit hierarchii; Friendship a Love (zda skóre, typ, nebo obojí). Typ vazby, tři skóre a konflikt jsou odsouhlasené (t1299u, t1322u).
-- [ ] `tlupa` → `SocialStructure` (Family vs Herd)
-- [x] Rozdělit `RelationshipType` (typ vazby zvlášť, rivalita / nepřátelství zvlášť) — **odsouhlaseno 2026-12-05 (Jan, t1322u):** typ vazby + hodnocení + konflikt, viz „Odsouhlasená rozhodnutí“.
-- [ ] Friendship a Love: skóre, typ, nebo obojí
-- [x] Kolik vztahových skóre na hranu v první verzi — odsouhlaseno 2026-12-05 (Jan, t1299u, t1322u): tři skóre náklonnost, důvěra, strach; postavení ve skupině je samostatná osa
-- [ ] Které osy hierarchie platí u samotáře
-- [ ] Signály komunikace (`CommunicationSignalCatalog`) — prázdné
-- [ ] Čísla rádiusu soudržnosti a vzorec nebezpečnosti skupiny
-- [ ] `ThreatSensitivity` nesplést s rysem strachu — ověřit na příkladu
-- [ ] Konkrétní signály (varovný křik) nechat zavřené
-
-## Podrobný model (přesunuto z Organismu.md)
-
-Původní řádky `Organismus.md` @ `faaac03`: 227–230, 238, 854–896, 898, 1293–1318, 1320, 1414–1428, 1465–1481, 1549–1554, 1563, 1567, 1573, 2251–2473. Vlastnictví polí (`Owner`: Species / Genetics / Instance) je v tabulkách u každého pole.
-
-### OrganismDefinition — identita druhu (výřez pro tento modul)
-
-| Id | Name | DataType | Owner | Storage | Unit / Allowed | Description |
-| --- | --- | --- | --- | --- | --- | --- |
-| `SocialStructure` | Sociální uspořádání | Enum | Species | stored | `SocialStructure` | Výchozí; konkrétní smečka = Group |
-
-### Social — datový model
-
-Stav: **kostra**. Katalog: [katalog níže](../Spolecne.md#katalog-parametrů) — Relationships, Hierarchy, Groups, Conflict System.
-
-Tři oddělené věci: vztah ke konkrétnímu jedinci ≠ postavení ve skupině ≠ členství.
-
-### Objekty
-
-| Objekt | Owner | Obsah |
-| --- | --- | --- |
-| `RelationshipState` | Instance (hrana A→B) | `SourceId`, `TargetId`, skóre, `RelationshipType` |
-| `Group` | svět (ne uvnitř jedince) | identita skupiny, typ |
-| `GroupMembership` | Instance | `GroupId`, role |
-| `HierarchyScores` | Instance × Group | Authority, Dominance, Prestige, Power, Experience, Wealth |
-| `HerdCohesion` | svět / computed | dočasná skupina v rádiusu (Všímavost t1254–t1256); řetěz přes vzájemný whitelist |
-| `GroupDanger` | computed | nebezpečnost skupiny z lokálních bonusů členů; predátor vs hlad |
-| `SharedAlarm` | Group | sdílený poplach — jeden člen detekoval hrozbu |
-| `Conflict` | svět | typ, příčina, fáze, účastníci, intenzita |
-
-Vztah je evidovaný oběma směry; hodnoty **nemusí** být symetrické (A→B ≠ B→A).
-
-Na hraně jsou odsouhlasená tři skóre (t1299u, t1322u): náklonnost, důvěra, strach. Starší katalog deseti os (Affection, Friendship, Love, Trust, Respect, Fear, Loyalty, Attachment, Rivalry, Hostility) zůstává historickým náčrtem, ne cílovým modelem první verze.
-
-### Enum vs katalog
-
-| | |
-| --- | --- |
-| Typ vazby (více najednou, t1322u) | rodič, potomek, sourozenec, partner, člen smečky/stáda, známý, pán |
-| Konflikt na hraně (t1322u) | žádný, rivalita, nepřátelství, otevřený konflikt — kombinovatelný s jakoukoli vazbou |
-| Původní enum `RelationshipType` | Stranger, Acquaintance, Friend, CloseFriend, Mate, Family, Rival, Enemy — **nahrazený** rozdělením typ / hodnocení / konflikt (t1322u) |
-| Enum | `ConflictPhase`, `ConflictResolution`, `ConflictCharacter` (Destructive / Constructive / Competitive / Survival) |
-| Katalog | `ConflictCauseCatalog`, `CommunicationSignalCatalog`, typ skupiny může začít jako enum `SocialStructure` a konkrétní skupina je instance |
-| Číslo | skóre vztahu, hierarchie, `Intensity` konfliktu |
-
-`Conflict` nevybírá vítěze. Jednání řeší [Behavior](../M06_rozhodovani_cinnosti/M06_rozhodovani_cinnosti.md#behavior--datový-model).
-
-Sociální potřeby (Companionship, …) jsou `NeedCatalog`, ne kopie Relationship.
-
-### Doplnit
-
-- `RelationshipType` je rozdělený (t1322u): typ vazby, tři skóre, konflikt.
-- Zda Friendship/Love jsou skóre, typ, nebo obojí — stále otevřené
-- Hierarchie: které osy platí pro samotářský druh
-- Communication zatím bez signálového modelu
-
-### Interakce
-
-Stav: **kostra**. Žádná nová vztahová skóre — interakce mění ta stávající.
-
-#### `InteractionProfile`
-
-| Id | Význam |
-| --- | --- |
-| `SocialInitiative` | ochota zahájit kontakt |
-| `ApproachTolerance` | tolerance přiblížení |
-| `PreferredDistance` | sociální vzdálenost |
-| `TouchTolerance` | fyzický kontakt |
-| `RecognitionAbility` | rozpoznání jedinců |
-| `ThreatSensitivity` | citlivost na hrozbu — **není** kopie Fearfulness |
-| `SocialResponsiveness` | odezva na sociální podnět |
-| `CommunicationRange` | dosah |
-| `CommunicationChannels` | zvuk, postoj, pach, dotyk |
-
-Část na druhu, část na jedinci.
-
-#### `InteractionCatalog`
-
-Kategorie: sociální, fyzické, skupinové, potravní, reprodukční, komunikační, herní. Záznam: účastníci, podmínky, výsledek, následky jako událost.
-
-Konkrétní volání (varovný křik jelena) se do katalogu signálů **zatím nevypisují** — jen kanály.
-
-#### SocialStructure
-
-| Enum | Resources `StadniChovani` (přibližně) |
-| --- | --- |
-| `Solitary` | `samotar` |
-| `Pair` | pár — doplnit |
-| `Family` | rodina |
-| `Pack` | `smecka` |
-| `Herd` | `stadni` / stádo |
-| `Flock` | `hejno` |
-| `Colony` | kolonie |
-| `Swarm` | `roj` |
-
-`tlupa` z Resources nemá samostatnou hodnotu — dočasně `Family` nebo `Herd`; rozhodnutí v [TODODodo.md](../TODODodo.md).
-
-#### RelationshipType
-
-Odsouhlaseno 2026-12-05 (Jan, t1322u). Původní dočasný enum (Stranger, Acquaintance, Friend, CloseFriend, Mate, Family, Rival, Enemy) míchal typ vazby a valenci a je **nahrazený**. Vztah má tři složky, které se kombinují:
-
-1. **Typ vazby** — jedinec může mít vůči druhému více typů najednou: rodič, potomek, sourozenec, partner, člen smečky/stáda, známý, pán.
-2. **Hodnocení** — tři skóre: náklonnost, důvěra, strach. Postavení ve skupině je samostatná osa (t1299u).
-3. **Konflikt** — žádný, rivalita, nepřátelství, otevřený konflikt; kombinovatelný s jakoukoli vazbou.
-
-`Bond` z ochočení je hrana typu „pán“ s vysokou náklonností a důvěrou (vytváří ji M19 při dosažení hranice).
-
-#### ConflictPhase
-
-`Initiation`, `Escalation`, `Confrontation`, `Resolution`, `DeEscalation`, `Aftermath`, `Closed`.
-
-#### ConflictResolution
-
-`Withdrawal`, `Negotiation`, `Compromise`, `Intimidation`, `Submission`, `Combat`, `Mediation`, `Reconciliation`, `Separation`, `Expulsion`.
-
-#### ConflictCharacter
-
-`Destructive`, `Constructive`, `Competitive`, `Survival`.
-
-### Katalogy (ne enumy) (výřez pro tento modul)
-
-Nové položky se přidávají v datech.
-
-| Katalog | Příklady | Poznámka |
-| --- | --- | --- |
-| `ConflictCauseCatalog` | ResourceScarcity, Fear, Dominance, Jealousy | |
-| `CommunicationSignalCatalog` | WarningCall, MatingCall, ThreatDisplay | |
-| `InteractionCatalog` | Approach, Groom, AlarmCall, … | kanály ano, konkrétní volání později |
-
-#### Social Behavior
-
-Samostatný systém (`Social`): spolupracuje s Physiology a Psychology, není jejich součástí.
-Výstupní jednání je `Behavior` (po DecisionMaking).
-Příklad: hladový vlk vs. vazba ke smečce; rys nemusí hledat kontakt (nízká Sociability).
-
-##### Oddělení vrstev (Social × Psychology)
-
-| Věc | Systém | Význam |
-| --- | --- | --- |
-| **Needs** | Social | co *potřebuje* (drive) |
-| **Relationships** | Social | *ke komu* jaký vztah (A→B) |
-| **Hierarchy** | Social | *jaké postavení* ve skupině |
-| **Groups** | Social | *kam patřím* |
-| **Emotions** | Psychology | co právě *prožívá* |
-
-##### Instance u entity (zatím)
-
-- Cíl zájmu
-- Domov: nora / stáj / salaš / dům
-- Členství ve Groups (viz níže); typ života (samotář / smečka…) → GroupIdentity / profil druhu
-- *(Agresivita → Personality.Aggression)*
-- Directed vztahy: seznam RelationshipState (Source → Target)
-- Hierarchy skóre per Group (ne jedno globální číslo)
-
-##### Podsystémy Social
-
-1. **Relationships** — individuální vazby  
-2. **Hierarchy** — postavení a pravomoci  
-3. **Groups** — rodiny, smečky, vesnice, …  
-4. **Communication** — signály, řeč  
-5. **Conflicts** — Conflict System (nejen fyzický boj)  
-6. **Cooperation** — spolupráce  
-7. **Reproduction (sociální vrstva)** — partnerské / rodičovské *chování*  
-   *(biologické stavy v `Biology.Reproduction`; drive v Needs)*  
-
-Sociální *potřeby* (Companionship…) → [Needs System](../M03_potreby_vyziva/M03_potreby_vyziva.md#needs-system) (kategorie Social), ne duplicitní podsystém.
-
-##### Relationships — vztahy
-
-Vztah dvou entit: evidovaný **obousměrně** (A→B i B→A), hodnoty **nemusí být symetrické** (A miluje B, B jen přátelství).
-
-Vznikají, rostou, mění se, zanikají — ne pevně přidělené.
-
-| Parametr | Význam | Dynamika (příklady) |
-| --- | --- | --- |
-| Affection | náklonnost | společné zážitky |
-| Friendship | přátelství | čas spolu, podpora |
-| Love | láska | dlouhodobá partnerská vazba |
-| Trust | důvěra | dodržování slibů |
-| Respect | respekt | uznání dovedností / činu |
-| Fear | strach z druhého | hrozba, dominance |
-| Loyalty | oddanost | věrnost vztahu / skupině |
-| Attachment | citová vazba | bezpečí při přítomnosti |
-| Rivalry | rivalita | soutěž |
-| Hostility | nepřátelství | konflikt |
-
-Datový model:
-
-| Pole | Význam |
-| --- | --- |
-| SourceId / TargetId | kdo → ke komu |
-| skóre výše | 0–100 (nebo −100…100 u Hostility/Rivalry dle potřeby) |
-| Type | Stranger → Acquaintance → Friend → CloseFriend → RomanticPartner / Family / Rival / Enemy |
-
-##### Social Hierarchy — sociální hierarchie
-
-Postavení entity **vůči členům skupiny**. Ne jedna osa — více dimenzí najednou.
-
-| Typ | EN | Příklad |
-| --- | --- | --- |
-| Autorita | Authority | starosta, vůdce |
-| Dominance | Dominance | dominantní jedinec (smečka) |
-| Prestiž | Prestige | uznávaný řemeslník |
-| Moc | Power | vlivný člen komunity |
-| Zkušenost | Experience | respektovaný veterán |
-| Ekonomické postavení | Wealth | bohatý obchodník |
-| Sociální role | Social Role | lovec, strážce, léčitel |
-
-Stejný vesničan: vysoká Authority, nízké Wealth, vysoká Prestige, nízká fyzická Dominance.  
-Zvířata: spíš Dominance, Experience, reprodukční postavení, přístup ke zdrojům.
-
-Hierarchie je **vázaná na Group** (jiná role ve vesnici vs. v lovecké skupině).
-
-##### Groups — skupiny
-
-Členství oddělené od vztahu i hierarchie. Entita může být ve **více skupinách**; každá má vlastní Hierarchy / Leadership.
-
-Příklady: rodina, přátelská skupina, pracovní skupina, lovecká smečka, vesnice, kmen, cech, armáda; u zvířat smečka / stádo / hejno / roj.
-
-| Podsystém | Význam |
-| --- | --- |
-| Membership | kdo je člen |
-| GroupIdentity | typ a cíle skupiny |
-| GroupDynamics | vnitřní dynamika |
-| Leadership | vedení (napojení na Hierarchy) |
-
-Instance „Sociální chování“ (samotář / rodina / smečka…) = výchozí sklon druhu / GroupIdentity, ne náhrada Membership.
-
-##### Spolupráce Relationships × Hierarchy × Groups
-
-| Entita | Vztah k vůdci | Postavení (Hierarchy) |
-| --- | --- | --- |
-| Lovec A | Trust 90 | vysoký Respect |
-| Lovec B | Trust 30 | nízký Respect |
-| Řemeslník | Respect 95 | vysoká Prestige |
-| Strážce | Loyalty 90 | vysoká Authority v obraně |
-
-Relationships = jak jedinec vnímá ostatní. Hierarchy = pravomoci a možnosti ve skupině. Groups = sdílené cíle a příslušnost.
-
-##### Affection & Emotional Bonds (Náklonnost a citové vazby)
-
-Podoblast Relationships (+ emoce v Psychology). Detail kategorií a typů vazeb.
-
-###### Kategorie náklonnosti
-
-| Kategorie | EN | Význam | Vrstva |
-| --- | --- | --- | --- |
-| Náklonnost | Affection | Obecný pozitivní cit k jedinci | Relationship |
-| Láska | Love | Hluboká citová vazba | Relationship (+ Emotion) |
-| Přátelství | Friendship | Vzájemná pozitivní vazba | Relationship |
-| Důvěra | Trust | Očekávání spolehlivosti | Relationship |
-| Oddanost | Loyalty | Věrnost vztahu / skupině | Relationship |
-| Empatie | Empathy | Vnímat stav druhého | Personality / schopnost |
-| Soucit | Compassion | Motivace pomoci | Need / Emotion |
-| Respekt | Respect | Uznání hodnoty druhého | Relationship |
-| Žárlivost | Jealousy | Ohrožení důležitého vztahu | Emotion |
-| Smutek ze ztráty | Grief | Ztráta blízkého | Emotion |
-| Osamělost | Loneliness | Nedostatek žádoucích vazeb | Emotion (← Needs) |
-
-###### Typy vztahu (kvalitativní)
-
-| Typ | Význam |
-| --- | --- |
-| Friendship | důvěra, společnost, podpora |
-| RomanticLove | blízkost, intimita, partnerství |
-| FamilyBond | rodičovská / sourozenecká vazba |
-| Attachment | připoutání; bezpečí při přítomnosti |
-
-##### Conflict System
-
-Samostatný systém v `Social.Conflicts`. Konflikt = situace mezi jedinci / ve skupině / mezi skupinami / mezi druhy / organismus↔prostředí / **vnitřní** konflikt motivací.  
-Nemusí = fyzický boj — často soupeření, spor, psychologické napětí.
-
-Conflict System **nerozhoduje vítěze sám** — vyhodnotí příčinu, účastníky, Personality, Relationships, Hierarchy, Needs, Fear/Motivation; jednání převezme Behavior / DecisionMaking.
-
-###### Druhy (typ průběhu)
-
-| Kategorie | EN | Příklad |
-| --- | --- | --- |
-| Fyzický | Physical | rvačka, útok, obrana |
-| Verbální | Verbal | hádka, urážky |
-| Psychologický | Psychological | zastrašování, manipulace |
-| Sociální | Social | vyloučení, odmítnutí |
-| Majetkový | Property | spor o vlastnictví |
-| Územní | Territorial | boj o teritorium |
-| Hierarchický | Hierarchical | spor o postavení |
-| Ekonomický | Economic | zdroje, obchod |
-| Partnerský | Relationship | žárlivost, rozchod |
-| Rodinný | Family | generační spory |
-| Skupinový | Group | mezi skupinami |
-| Mezidruhový | Interspecies | predátor–kořist |
-
-###### Příčiny (proč vznikl ≠ jak probíhá)
-
-Resource Scarcity, Competition, Dominance, Jealousy, Fear, Distrust, Goal Conflict, Injustice, Territoriality, Revenge, Cultural Differences, …
-
-###### Účastníci
-
-| Typ | Příklad |
-| --- | --- |
-| Individual | dva lovci o kořist |
-| Internal Group | dominance ve smečce |
-| Intergroup | dvě vesnice o území |
-| Interspecies | vlk × ovce |
-| Internal | hlad vs. strach opustit úkryt |
-
-###### Životní cyklus (fáze)
-
-Initiation → Escalation → Confrontation → Resolution → De-escalation → Aftermath → Closed.  
-Nemusí dojít k Confrontation (ústup po výhružném signálu).
-
-###### Resolution (způsoby řešení)
-
-Withdrawal, Negotiation, Compromise, Intimidation, Submission, Combat, Mediation, Reconciliation, Separation, Expulsion.
-
-###### Character konfliktu
-
-| | Význam |
-| --- | --- |
-| Destructive | ničí vztahy / zdraví / zdroje |
-| Constructive | lepší rozhodnutí, nové pravidlo |
-| Competitive | soutěž, růst schopností |
-| Survival | konflikt o přežití |
-
-###### Datový model (Conflict)
-
-| Pole | Význam |
-| --- | --- |
-| Id | identifikátor |
-| Type / Cause | typ průběhu / příčina |
-| Phase | aktuální fáze |
-| Participants | seznam Id |
-| Intensity / Duration | síla a trvání |
-| LocationId | volitelně místo |
-
-Podsystémy: ConflictDetection, Causes, Types, Participants, Escalation, Resolution, Consequences, History.
-
-###### Dopady (Aftermath) na jiné systémy
-
-| Systém | Dopad |
-| --- | --- |
-| Relationships | ↓ Trust, Rivalry, Hostility |
-| Emotions | vztek, strach, smutek |
-| Mood | stres, frustrace |
-| Personality | možné Acquired změny |
-| Hierarchy | změna postavení |
-| Groups | rozpad / vznik / vyhnání |
-| Health | zranění, vyčerpání |
-| Memory | vzpomínka na konflikt |
-| Needs | ↑ Safety |
-| Economy / Resources | ztráta majetku |
+- M09.OP.GetRelationship | in=targetId | out=RelationshipState nebo null | pre=cíl je platné id entity | err=neplatné id cíle | mutates=ne | v1=pozdeji
+- M09.OP.SetRelationshipScores | in=targetId;affection;trust;fear | out=RelationshipState | pre=skóre jsou v rozsahu 0 až 100 | err=skóre mimo rozsah nebo neplatný cíl | mutates=ano | v1=pozdeji
+- M09.OP.AddBondType | in=targetId;bondType | out=RelationshipState | pre=typ vazby je z katalogu typů | err=neplatný typ vazby | mutates=ano | v1=pozdeji
+- M09.OP.RemoveBondType | in=targetId;bondType | out=RelationshipState | pre=typ vazby je na hraně | err=typ vazby na hraně není | mutates=ano | v1=pozdeji
+- M09.OP.SetConflict | in=targetId;conflict;phase;intensity | out=RelationshipState | pre=konflikt je z katalogu, fáze je platná | err=neplatný konflikt nebo fáze | mutates=ano | v1=pozdeji
+- M09.OP.GetGroupPresence | in=zadny | out=pocet clenu skupiny v dosahu vnimani a zda je jedinec ve skupine | pre=nic | err=zadna | mutates=ne | v1=pozdeji
+- M09.OP.GetGroupContext | in=zadny | out=prislusnost ke skupine; clenove v dosahu; postaveni v hierarchii | pre=nic | err=zadna | mutates=ne | v1=pozdeji
+- M09.OP.GetGroupMembership | in=groupId | out=GroupMembership nebo null | pre=skupina je platné id | err=neplatné id skupiny | mutates=ne | v1=pozdeji
+- M09.OP.JoinGroup | in=groupId;role | out=GroupMembership | pre=skupina existuje ve světě | err=skupina neexistuje | mutates=ano | v1=pozdeji
+- M09.OP.LeaveGroup | in=groupId | out=žádný | pre=jedinec je členem skupiny | err=jedinec není členem | mutates=ano | v1=pozdeji
+- M09.OP.GetHierarchyScore | in=groupId;axis | out=skóre 0 až 100 nebo null | pre=osa je platná osa hierarchie | err=neplatná osa | mutates=ne | v1=pozdeji
+- M09.OP.SetHierarchyScore | in=groupId;axis;value | out=žádný | pre=hodnota je v rozsahu 0 až 100 | err=hodnota mimo rozsah nebo neplatná osa | mutates=ano | v1=pozdeji
+- M09.OP.CreateBond | in=targetId;bondType | out=RelationshipState | pre=typ vazby je pán a volající je M19 po dosažení hranice ochočení | err=volající není M19 nebo hranice nebyla dosažena | mutates=ano | v1=pozdeji
+- M09.OP.RaiseSharedAlarm | in=threatId | out=SharedAlarm | pre=hrozba je vnímaná | err=hrozba není vnímaná | mutates=ano | v1=pozdeji
+- M09.OP.GetGroupDanger | in=groupId | out=nebezpečnost skupiny 0 až 100 | pre=skupina je platné id | err=neplatné id skupiny | mutates=ne | v1=pozdeji
+- M09.OP.EvaluateCohesion | in=groupId;radius | out=soudržnost skupiny 0 až 100 | pre=skupina je platné id; poloměr je kladný | err=neplatné id skupiny nebo poloměr | mutates=ne | v1=pozdeji
+- M09.EV.RelationshipChanged | producer=socialni_vazby | consumers=pamet,rozhodovani | payload=targetId;affection;trust;fear | interrupts=none | v1=pozdeji
+- M09.EV.BondCreated | producer=socialni_vazby | consumers=ochoceni,rozhodovani | payload=targetId;bondType | interrupts=none | v1=pozdeji
+- M09.EV.GroupJoined | producer=socialni_vazby | consumers=rozhodovani | payload=groupId;role | interrupts=none | v1=pozdeji
+- M09.EV.GroupLeft | producer=socialni_vazby | consumers=rozhodovani | payload=groupId | interrupts=none | v1=pozdeji
+- M09.EV.ConflictStarted | producer=socialni_vazby | consumers=rozhodovani,pamet | payload=targetId;conflictType;cause | interrupts=none | v1=pozdeji
+- M09.EV.ConflictResolved | producer=socialni_vazby | consumers=rozhodovani,pamet | payload=targetId;resolution | interrupts=none | v1=pozdeji
+- M09.EV.SharedAlarm | producer=socialni_vazby | consumers=rozhodovani,vnimani | payload=threatId;sourceId | interrupts=any | v1=pozdeji
+
+Událost SharedAlarm přerušuje činnost jen přes M06: poplach sám o sobě nic nepřikazuje, M06 ho vyhodnotí v první vrstvě, když je hrozba ve fázi Detected. Konflikt nevybírá vítěze, jednání řeší M06.
+
+### M09.S5 Parametry
+
+- PAR.M09.relationship_score_min | unit=skóre | default=0 | range=0 až 100 | status=navrh | src=doc | code=žádný
+- PAR.M09.relationship_score_max | unit=skóre | default=100 | range=0 až 100 | status=navrh | src=doc | code=žádný
+- PAR.M09.bond_affection_threshold | unit=skóre náklonnosti | default=70 | range=0 až 100 | status=navrh | src=new | code=žádný
+- PAR.M09.bond_trust_threshold | unit=skóre důvěry | default=70 | range=0 až 100 | status=navrh | src=new | code=žádný
+- PAR.M09.hierarchy_score_min | unit=skóre | default=0 | range=0 až 100 | status=navrh | src=doc | code=žádný
+- PAR.M09.hierarchy_score_max | unit=skóre | default=100 | range=0 až 100 | status=navrh | src=doc | code=žádný
+- PAR.M09.conflict_intensity_min | unit=intenzita | default=0 | range=0 až 100 | status=navrh | src=doc | code=žádný
+- PAR.M09.conflict_intensity_max | unit=intenzita | default=100 | range=0 až 100 | status=navrh | src=doc | code=žádný
+
+Rozhodnuté je jen to, že vztah má tři skóre (náklonnost, důvěra, strach) a postavení ve skupině je samostatná jedna osa (Jan, t1299u). Prahy vazby pán (70 a 70) jsou návrh, docs říkají jen vysoká náklonnost a důvěra bez čísel. Čísla poloměru soudržnosti a vzorce nebezpečnosti skupiny v docs chybí a jsou otevřená.
+
+### M09.S6 Pravidla a vzorce
+
+Všechny výroky jsou odvozené z docs a konceptu, žádný z kódu (kód M09 neexistuje):
+
+- RULE.M09.RelationshipStructure | formula=vztah = typ vazby (více najednou: rodič, potomek, sourozenec, partner, člen smečky nebo stáda, známý, pán) plus hodnocení (náklonnost, důvěra, strach, každé 0 až 100) plus konflikt (žádný, rivalita, nepřátelství, otevřený konflikt), kombinovatelný s jakoukoli vazbou | inputs=targetId; bondType; scores; conflict | status=rozhodnuto | src=doc
+- RULE.M09.BondMaster | formula=vazba typu pán vznikne jen voláním M09.OP.CreateBond z M19 po dosažení hranice ochočení; hrana má vysokou náklonnost a důvěru nad prahy PAR.M09.bond_affection_threshold a PAR.M09.bond_trust_threshold | inputs=M19 TamingProgress; prahy vazby | status=rozhodnuto | src=doc
+- RULE.M09.HierarchyOneAxis | formula=postavení ve skupině je jedna osa na skupinu (rank 0 až 100); ostatní osy z docs (Authority, Dominance, Prestige, Power, Experience, Wealth) jsou později jako data, ne jako samostatné uložené osy ve v1 | inputs=groupId; rank | status=rozhodnuto | src=doc
+- RULE.M09.GroupIsContext | formula=skupina je kontext, ne stav činnosti; členství nemění činnost přímo, jen dodává kontext rozhodování (kdo je člen, jaké je postavení, zda je poplach) | inputs=group_memberships; hierarchy_scores; shared_alarm | status=rozhodnuto | src=koncept
+- RULE.M09.ConflictLifecycle | formula=konflikt prochází fázemi Initiation, Escalation, Confrontation, Resolution, DeEscalation, Aftermath, Closed; fáze Confrontation není povinná (ústup po výhružném signálu je možné řešení) | inputs=conflict; phase | status=navrh | src=doc
+- RULE.M09.RelationshipScoresOnly | formula=interakce nemění nic jiného než stávající tři skóre a konflikt; žádná nová vztahová skóre interakce nevytváří | inputs=InteractionCatalog; scores | status=navrh | src=doc
+- RULE.M09.FearIsNotEmotion | formula=strach vůči jedinci v M09 není totéž co emoce strach v M10; skóre strachu ve vztahu se mění zkušeností s jedincem, emoce strach vzniká z události a mizí časem | inputs=RelationshipState.fear; EmotionalState Fear | status=rozhodnuto | src=doc
+
+Odchylky od docs a konceptu:
+
+- DEVREF.DEV.49 | note=M09.S4 OP CreateBond; plny zaznam v CROSS
+- DEVREF.DEV.50 | note=M09.S3 DEP.socialni_vazby.pamet a DEP.socialni_vazby.povaha_rysy a DEP.socialni_vazby.emoce_nalada; plny zaznam v CROSS
+- DEVREF.DEV.51 | note=M09.S2 KEY.socialni_vazby.hierarchy_scores a RULE.M09.HierarchyOneAxis; plny zaznam v CROSS
+- DEVREF.DEV.52 | note=M09.S6 RULE.M09.RelationshipStructure; plny zaznam v CROSS
+- DEVREF.DEV.60 | note=M09.S2 HerdCohesion a GroupDanger; plny zaznam v CROSS
+
+### M09.S7 Činnosti
+
+- ACTREF.SocialContact | role=owner
+- ACTREF.Reproduce | role=participant
+- ACTREF.Fight | role=participant
+- ACTREF.Escape | role=participant
+- ACTREF.Play | role=participant
+
+M09 vlastní jen činnost SocialContact (skupinová činnost, ve v1 později). U Reproduce dodává partnerské a rodičovské chování, u Fight a Escape sociální kontext (konflikt, poplach, členství), u Play sociální interakci. Následování stáda není činnost ani stav, skupina je kontext.
+
+### M09.S8 Interakce s ostatními moduly
+
+- socialni_vazby čte id entit z identita přes M01.OP.GetEntityId pro hrany vztahů.
+- socialni_vazby čte vnímané jedince z vnimani přes M04.OP.GetPerceived pro vznik vztahů pozorováním.
+- socialni_vazby přijímá událost M08.EV.MemoryRecorded a může podle ní upravit skóre vztahu, stav pamet nečte.
+- socialni_vazby přijímá události M10.EV.EmotionAdded a M10.EV.FearRaised a může podle nich upravit skóre strachu ve vztahu, stav M10 nečte.
+- socialni_vazby posílá události M09.EV.RelationshipChanged do pamet a rozhodovani, M09.EV.BondCreated do ochoceni a rozhodovani, M09.EV.SharedAlarm do rozhodovani a vnimani.
+- ochoceni (M19) volá M09.OP.CreateBond po dosažení hranice ochočení, viz DEV.49. Žádný jiný modul nezapisuje do stavu socialni_vazby.
+- Strach vůči jedinci v M09 není emoce strach v M10, viz RULE.M09.FearIsNotEmotion. Bezpečí jako potřeba M03, whitelist v M04 a faktor nálady safety v M10 jsou tři různé významy slova Safety, viz C30; M09 používá přesné názvy skóre (náklonnost, důvěra, strach), ne slovo Safety.
+
+### M09.S9 Scénáře
+
+- SCNREF.SCN.WD.03 | note=rozhodnutí vlka, vztahový kontext zatím ve v1 není
+- SCNREF.SCN.WD.08 | note=útěk jelena, ve v1 bez společného útěku stáda
+
+Vlastní test: vstup jsou dva vlci A a B, A nastaví vůči B skóre náklonnost 80, důvěra 75, strach 10 a typ vazby člen smečky. Očekávaný výsledek je GetRelationship vrátí tytéž hodnoty pro hranu A do B a GetRelationship na straně B vrátí null, dokud B hranu sám nevytvoří, protože hrany nejsou symetrické. Druhý vstup je M19 volá CreateBond pro vlka a člověka s typem pán po dosažení hranice. Očekávaný výsledek je hrana typu pán s náklonností a důvěrou nad prahy 70 a 70 a událost BondCreated.
+
+### M09.S10 Otevřené body
+
+- OPENREF.OPEN.01 | note=sociální osa ve v1, poslední potvrzený stav je samotářský vlk
+- OPENREF.OPEN.05 | note=lámání cyklů M08, M09, M10, plný záznam je v M08.S10
+- OPENREF.OPEN.K11 | note=sociální osa ve v1, viz OPEN.01
+- OPENREF.OPEN.K12 | note=jak se M09 zapojuje do M06, zda bude volitelnou závislostí
+- OPENREF.OPEN.26 | note=zda Friendship a Love jsou skóre, typ vazby, nebo obojí; plny zaznam v CROSS
+- OPENREF.OPEN.27 | note=ktere osy hierarchie platí u samotáře; plny zaznam v CROSS
+
+### M09.S11 Štítek v1
+
+- V1.M09 | v1=pozdeji | items=žádné ve v1; kompletní model mimo v1: relationships, group_memberships, hierarchy_scores, conflicts, shared_alarm, GetRelationship, SetRelationshipScores, AddBondType, RemoveBondType, SetConflict, GetGroupMembership, JoinGroup, LeaveGroup, GetHierarchyScore, SetHierarchyScore, CreateBond, RaiseSharedAlarm, GetGroupDanger, EvaluateCohesion
+
+Modul M09 je ve v1 později (docs M09: První slot, stádo až později; poslední potvrzený stav je samotářský vlk, viz OPEN.01). Kompletní model je popsán celý, jen označený štítkem později.
+
+Štítky po položkách (návrh OPEN.67): každá položka modelu s vlastním štítkem v1.
+- V1.M09.01 | item=KEY.socialni_vazby.relationships | v1=pozdeji
+- V1.M09.02 | item=KEY.socialni_vazby.group_memberships | v1=pozdeji
+- V1.M09.03 | item=KEY.socialni_vazby.hierarchy_scores | v1=pozdeji
+- V1.M09.04 | item=KEY.socialni_vazby.conflicts | v1=pozdeji
+- V1.M09.05 | item=KEY.socialni_vazby.shared_alarm | v1=pozdeji
+- V1.M09.06 | item=M09.OP.GetRelationship | v1=pozdeji
+- V1.M09.07 | item=M09.OP.SetRelationshipScores | v1=pozdeji
+- V1.M09.08 | item=M09.OP.AddBondType | v1=pozdeji
+- V1.M09.09 | item=M09.OP.RemoveBondType | v1=pozdeji
+- V1.M09.10 | item=M09.OP.SetConflict | v1=pozdeji
+- V1.M09.11 | item=M09.OP.GetGroupPresence | v1=pozdeji
+- V1.M09.12 | item=M09.OP.GetGroupContext | v1=pozdeji
+- V1.M09.13 | item=M09.OP.GetGroupMembership | v1=pozdeji
+- V1.M09.14 | item=M09.OP.JoinGroup | v1=pozdeji
+- V1.M09.15 | item=M09.OP.LeaveGroup | v1=pozdeji
+- V1.M09.16 | item=M09.OP.GetHierarchyScore | v1=pozdeji
+- V1.M09.17 | item=M09.OP.SetHierarchyScore | v1=pozdeji
+- V1.M09.18 | item=M09.OP.CreateBond | v1=pozdeji
+- V1.M09.19 | item=M09.OP.RaiseSharedAlarm | v1=pozdeji
+- V1.M09.20 | item=M09.OP.GetGroupDanger | v1=pozdeji
+- V1.M09.21 | item=M09.OP.EvaluateCohesion | v1=pozdeji
+- V1.M09.22 | item=M09.EV.RelationshipChanged | v1=pozdeji
+- V1.M09.23 | item=M09.EV.BondCreated | v1=pozdeji
+- V1.M09.24 | item=M09.EV.GroupJoined | v1=pozdeji
+- V1.M09.25 | item=M09.EV.GroupLeft | v1=pozdeji
+- V1.M09.26 | item=M09.EV.ConflictStarted | v1=pozdeji
+- V1.M09.27 | item=M09.EV.ConflictResolved | v1=pozdeji
+- V1.M09.28 | item=M09.EV.SharedAlarm | v1=pozdeji
