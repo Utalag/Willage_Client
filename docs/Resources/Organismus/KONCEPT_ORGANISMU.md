@@ -249,13 +249,13 @@ Kdy se zapisuje: při každém SelectIntent, při každém vynuceném výběru L
 
 ## X8 Workflow: stavy a přechody
 
-Workflow je detailní diagram činnosti s tabulkou přechodů. Stav běžícího workflow je v BehaviorState v M06 (klíče current_workflow a workflow_step). Každý stav kromě end má výstup a každý end se vrací do M06. Přechody z přehledu chování (prechody.yaml) a z lovu (lov_v2) jsou převzaty doslova, včetně id přechodů z yaml. Přechody ze skupiny AnyActivity platí pro všechny její podstavy. Stavy Eat, Drink, SocialContact, Reproduce, Explore, Groom a Migrate dostaly explicitní návrat do M06 jako TR.Prehled.36 až TR.Prehled.42 podle skupinového přechodu o_Any_m06, aby každý stav měl výstup i bez znalosti dědičnosti. V1 štítky přechodů Escape a vynuceného Rest jsou opraveny podle rozhodnutí Jana z 11. 12. 2026 (DEV.32, DEV.106), yaml je má s v1=false. Stav vyr_end neměl v yaml výstup a dostal end s návratem do M06 (DEV.108). Podstavy skupiny stopovani (naslepo, cilene) a vedlejší účinek uceni_side neměly v yaml výstup a dostaly přechod podle přechodu skupiny (DEV.107). Stav groom_osetreni neměl výstup a dostal přechod do M06 podle doporučené varianty A z OPEN.08 (DEV.109). Podmínka přechodu e_ulov v yaml zmiňuje pokles hladu při ulovení, specifikace říká pokles hladu až krmením (DEV.110).
+Workflow je detailní diagram činnosti s tabulkou přechodů. Stav běžícího workflow je v BehaviorState v M06 (klíče current_workflow a workflow_step). Každý stav kromě end má výstup a každý end se vrací do M06. Přechody z přehledu chování (prechody.yaml) a z lovu (lov_v2) jsou převzaty doslova, včetně id přechodů z yaml. Přechody ze skupiny AnyActivity platí pro všechny její podstavy. Stavy Eat, Drink, SocialContact, Reproduce, Explore, Groom a Migrate dostaly explicitní návrat do M06 jako TR.Prehled.36 až TR.Prehled.42 podle skupinového přechodu o_Any_m06, aby každý stav měl výstup i bez znalosti dědičnosti. Workflow WF.Eat a WF.Drink se stavy ST.Eat.*, ST.Drink.* a přechody TR.Eat.*, TR.Drink.* a jejich přehledové protějšky ST.Prehled.Eat, ST.Prehled.Drink, TR.Prehled.04, TR.Prehled.05, TR.Prehled.36 a TR.Prehled.37 mají od 2026-12-12 štítek v1=v1: jelen i vlk mají ve v1 hlad, žízeň i únavu a pasou se, pijí a odpočívají (OPEN.09, rozhodnuto Janem 2026-12-11), takže X8 odpovídá ACT.Eat a ACT.Drink v X5. Krmení vlka z mrtvoly zůstává WF.Feed, přechod TR.Prehled.21 (Hunt do Eat) a hledání zdroje SeekFood a SeekWater zůstávají v1=pozdeji. V1 štítky přechodů Escape a vynuceného Rest jsou opraveny podle rozhodnutí Jana z 11. 12. 2026 (DEV.32, DEV.106), yaml je má s v1=false. Stav vyr_end neměl v yaml výstup a dostal end s návratem do M06 (DEV.108). Podstavy skupiny stopovani (naslepo, cilene) a vedlejší účinek uceni_side neměly v yaml výstup a dostaly přechod podle přechodu skupiny (DEV.107). Stav groom_osetreni neměl výstup a dostal přechod do M06 podle doporučené varianty A z OPEN.08 (DEV.109). Podmínka přechodu e_ulov v yaml zmiňuje pokles hladu při ulovení, specifikace říká pokles hladu až krmením (DEV.110).
 
 - WF.Carry | start=ST.Carry.Start | ends=ST.Carry.PutDown | states=4 | v1=pozdeji | src=prechody.yaml
 - WF.CastSpell | start=ST.CastSpell.Start | ends=ST.CastSpell.Effect | states=4 | v1=pozdeji | src=prechody.yaml
 - WF.CollectProduct | start=ST.CollectProduct.Start | ends=ST.CollectProduct.Store | states=4 | v1=pozdeji | src=prechody.yaml
-- WF.Drink | start=ST.Drink.Start | ends=ST.Drink.Done | states=5 | v1=pozdeji | src=prechody.yaml
-- WF.Eat | start=ST.Eat.Start | ends=ST.Eat.Done | states=5 | v1=pozdeji | src=prechody.yaml
+- WF.Drink | start=ST.Drink.Start | ends=ST.Drink.Done | states=5 | v1=v1 | src=prechody.yaml
+- WF.Eat | start=ST.Eat.Start | ends=ST.Eat.Done | states=5 | v1=v1 | src=prechody.yaml
 - WF.Escape | start=ST.Escape.Start | ends=ST.Escape.SafeReached | states=5 | v1=v1 | src=prechody.yaml
 - WF.Explore | start=ST.Explore.Start | ends=ST.Explore.Record | states=4 | v1=pozdeji | src=prechody.yaml
 - WF.Feed | start=ST.Feed.Start | ends=ST.Feed.Done | states=4 | v1=v1 | src=prechody.yaml
@@ -286,8 +286,8 @@ Workflow je detailní diagram činnosti s tabulkou přechodů. Stav běžícího
 - ST.Prehled.Learn | type=step | desc=Learn , učení (nácvik) mimo matici; v lovu · detail: zatím nenakreslen | v1=pozdeji
 - ST.Prehled.Play | type=step | desc=Play , zábava (hra) mimo minimální sadu · detail: zatím nenakreslen | v1=pozdeji
 - ST.Prehled.Hunt | type=step | desc=Hunt , lovit vlk · detail: lov_v2.drawio | v1=v1
-- ST.Prehled.Eat | type=step | desc=Eat , jíst / pást se laň, zajíc · detail: zatím nenakreslen | v1=pozdeji
-- ST.Prehled.Drink | type=step | desc=Drink , pít laň, zajíc, vlk · detail: zatím nenakreslen | v1=pozdeji
+- ST.Prehled.Eat | type=step | desc=Eat , jíst / pást se laň, zajíc · detail: zatím nenakreslen | v1=v1
+- ST.Prehled.Drink | type=step | desc=Drink , pít laň, zajíc, vlk · detail: zatím nenakreslen | v1=v1
 - ST.Prehled.SocialContact | type=step | desc=SocialContact , sociální kontakt jen člen skupiny (M03 slot SocialContact) · detail: zatím | v1=pozdeji
 - ST.Prehled.Reproduce | type=step | desc=Reproduce , rozmnožování jen ve skupině (M13) · detail: zatím nenakreslen | v1=pozdeji
 - ST.Prehled.Explore | type=step | desc=Explore , prozkoumávat mimo minimální sadu · detail: zatím nenakreslen | v1=pozdeji
@@ -350,8 +350,8 @@ Workflow je detailní diagram činnosti s tabulkou přechodů. Stav běžícího
 - TR.Prehled.01 | from=ST.Prehled.m06_decide | cond=M06 vybere učení (nácvik); potřeba v M03 není → otevreno | to=ST.Prehled.Learn | layer=L3 | event=none | v1=pozdeji | src=o_m06_Learn
 - TR.Prehled.02 | from=ST.Prehled.m06_decide | cond=M06 vybere zábavu (hra); potřeba v M03 není → otevreno; mimo minimální sadu zvěře [M06 souhrn, bod 3 | to=ST.Prehled.Play | layer=L3 | event=none | v1=pozdeji | src=o_m06_Play
 - TR.Prehled.03 | from=ST.Prehled.m06_decide | cond=M03.GetUrgency(Hunger) × hodnota cíle (kořist, Entita) × 1/(1+d/d½) je nejvyšší; jen vlk [M06 souhrn | to=ST.Prehled.Hunt | layer=L3 | event=none | v1=v1 | src=o_m06_Hunt
-- TR.Prehled.04 | from=ST.Prehled.m06_decide | cond=M03.GetUrgency(Hunger) × hodnota cíle (zdroj potravy, Bod) × 1/(1+d/d½) je nejvyšší; laň, zajíc; vlk | to=ST.Prehled.Eat | layer=L3 | event=none | v1=pozdeji | src=o_m06_Eat
-- TR.Prehled.05 | from=ST.Prehled.m06_decide | cond=M03.GetUrgency(Thirst) × hodnota cíle (zdroj vody, Bod) × 1/(1+d/d½) je nejvyšší; laň, zajíc, vlk | to=ST.Prehled.Drink | layer=L3 | event=none | v1=pozdeji | src=o_m06_Drink
+- TR.Prehled.04 | from=ST.Prehled.m06_decide | cond=M03.GetUrgency(Hunger) × hodnota cíle (zdroj potravy, Bod) × 1/(1+d/d½) je nejvyšší; laň, zajíc; vlk | to=ST.Prehled.Eat | layer=L3 | event=none | v1=v1 | src=o_m06_Eat
+- TR.Prehled.05 | from=ST.Prehled.m06_decide | cond=M03.GetUrgency(Thirst) × hodnota cíle (zdroj vody, Bod) × 1/(1+d/d½) je nejvyšší; laň, zajíc, vlk | to=ST.Prehled.Drink | layer=L3 | event=none | v1=v1 | src=o_m06_Drink
 - TR.Prehled.06 | from=ST.Prehled.m06_decide | cond=skupina = clen (příslušnost ke skupině) a M03.SocialContact (naléhavost) × hodnota cíle je nejvyšší; | to=ST.Prehled.SocialContact | layer=L3 | event=none | v1=pozdeji | src=o_m06_SocialContact
 - TR.Prehled.07 | from=ST.Prehled.m06_decide | cond=skupina = clen a M06 užitek nejvyšší (rozmnožování, M13); jen člen skupiny [ROZHODNUTO Jan 2026-12-1 | to=ST.Prehled.Reproduce | layer=L3 | event=none | v1=pozdeji | src=o_m06_Reproduce
 - TR.Prehled.08 | from=ST.Prehled.m06_decide | cond=M06 vybere prozkoumávání; mimo minimální sadu, potřeba otevreno | to=ST.Prehled.Explore | layer=L3 | event=none | v1=pozdeji | src=o_m06_Explore
@@ -459,8 +459,8 @@ Workflow je detailní diagram činnosti s tabulkou přechodů. Stav běžícího
 Doplněné přechody bez slepých uliček:
 
 - TR.Prehled.35 | from=ST.Prehled.groom_osetreni | cond=ošetření dokončeno, návrat do rozhodování | to=ST.Prehled.m06_decide | layer=L3 | event=none | v1=pozdeji | src=new
-- TR.Prehled.36 | from=ST.Prehled.Eat | cond=činnost hotová, návrat do rozhodování podle skupinového přechodu o_Any_m06 | to=ST.Prehled.m06_decide | layer=L3 | event=none | v1=pozdeji | src=o_Any_m06
-- TR.Prehled.37 | from=ST.Prehled.Drink | cond=činnost hotová, návrat do rozhodování podle skupinového přechodu o_Any_m06 | to=ST.Prehled.m06_decide | layer=L3 | event=none | v1=pozdeji | src=o_Any_m06
+- TR.Prehled.36 | from=ST.Prehled.Eat | cond=činnost hotová, návrat do rozhodování podle skupinového přechodu o_Any_m06 | to=ST.Prehled.m06_decide | layer=L3 | event=none | v1=v1 | src=o_Any_m06
+- TR.Prehled.37 | from=ST.Prehled.Drink | cond=činnost hotová, návrat do rozhodování podle skupinového přechodu o_Any_m06 | to=ST.Prehled.m06_decide | layer=L3 | event=none | v1=v1 | src=o_Any_m06
 - TR.Prehled.38 | from=ST.Prehled.SocialContact | cond=činnost hotová, návrat do rozhodování podle skupinového přechodu o_Any_m06 | to=ST.Prehled.m06_decide | layer=L3 | event=none | v1=pozdeji | src=o_Any_m06
 - TR.Prehled.39 | from=ST.Prehled.Reproduce | cond=činnost hotová, návrat do rozhodování podle skupinového přechodu o_Any_m06 | to=ST.Prehled.m06_decide | layer=L3 | event=none | v1=pozdeji | src=o_Any_m06
 - TR.Prehled.40 | from=ST.Prehled.Explore | cond=činnost hotová, návrat do rozhodování podle skupinového přechodu o_Any_m06 | to=ST.Prehled.m06_decide | layer=L3 | event=none | v1=pozdeji | src=o_Any_m06
@@ -493,25 +493,25 @@ Workflow popsaná v M06 (stavy a přechody odvozené z popisů v M06 S6, každý
 - TR.Rest.03 | from=ST.Rest.LieDown | cond=tvor ulehl | to=ST.Rest.Resting | layer=none | event=none | v1=castecne
 - TR.Rest.04 | from=ST.Rest.Resting | cond=únava klesla pod práh | to=ST.Rest.WakeUp | layer=none | event=none | v1=castecne
 
-- ST.Eat.Start | type=start | desc=začátek jídla | v1=pozdeji
-- ST.Eat.FindSource | type=step | desc=najít nebo dojít ke zdroji | v1=pozdeji
-- ST.Eat.ChooseFood | type=step | desc=vybrat potravu | v1=pozdeji
-- ST.Eat.Eating | type=step | desc=přijímat potravu | v1=pozdeji
-- ST.Eat.Done | type=end | desc=nasycení nebo zdroj zmizel | v1=pozdeji | returns=M06
-- TR.Eat.01 | from=ST.Eat.Start | cond=zdroj hledán | to=ST.Eat.FindSource | layer=none | event=none | v1=pozdeji
-- TR.Eat.02 | from=ST.Eat.FindSource | cond=zdroj nalezen | to=ST.Eat.ChooseFood | layer=none | event=none | v1=pozdeji
-- TR.Eat.03 | from=ST.Eat.ChooseFood | cond=potrava vybrána | to=ST.Eat.Eating | layer=none | event=none | v1=pozdeji
-- TR.Eat.04 | from=ST.Eat.Eating | cond=nasycení nebo zdroj zmizel | to=ST.Eat.Done | layer=none | event=none | v1=pozdeji
+- ST.Eat.Start | type=start | desc=začátek jídla | v1=v1
+- ST.Eat.FindSource | type=step | desc=najít nebo dojít ke zdroji | v1=v1
+- ST.Eat.ChooseFood | type=step | desc=vybrat potravu | v1=v1
+- ST.Eat.Eating | type=step | desc=přijímat potravu | v1=v1
+- ST.Eat.Done | type=end | desc=nasycení nebo zdroj zmizel | v1=v1 | returns=M06
+- TR.Eat.01 | from=ST.Eat.Start | cond=zdroj hledán | to=ST.Eat.FindSource | layer=none | event=none | v1=v1
+- TR.Eat.02 | from=ST.Eat.FindSource | cond=zdroj nalezen | to=ST.Eat.ChooseFood | layer=none | event=none | v1=v1
+- TR.Eat.03 | from=ST.Eat.ChooseFood | cond=potrava vybrána | to=ST.Eat.Eating | layer=none | event=none | v1=v1
+- TR.Eat.04 | from=ST.Eat.Eating | cond=nasycení nebo zdroj zmizel | to=ST.Eat.Done | layer=none | event=none | v1=v1
 
-- ST.Drink.Start | type=start | desc=začátek pití | v1=pozdeji
-- ST.Drink.FindSource | type=step | desc=najít nebo dojít ke zdroji | v1=pozdeji
-- ST.Drink.CheckSafety | type=step | desc=ověřit bezpečnost místa | v1=pozdeji
-- ST.Drink.Drinking | type=step | desc=pít | v1=pozdeji
-- ST.Drink.Done | type=end | desc=nasycení nebo zdroj nedostupný | v1=pozdeji | returns=M06
-- TR.Drink.01 | from=ST.Drink.Start | cond=zdroj hledán | to=ST.Drink.FindSource | layer=none | event=none | v1=pozdeji
-- TR.Drink.02 | from=ST.Drink.FindSource | cond=zdroj nalezen | to=ST.Drink.CheckSafety | layer=none | event=none | v1=pozdeji
-- TR.Drink.03 | from=ST.Drink.CheckSafety | cond=místo bezpečné | to=ST.Drink.Drinking | layer=none | event=none | v1=pozdeji
-- TR.Drink.04 | from=ST.Drink.Drinking | cond=nasycení nebo zdroj nedostupný | to=ST.Drink.Done | layer=none | event=none | v1=pozdeji
+- ST.Drink.Start | type=start | desc=začátek pití | v1=v1
+- ST.Drink.FindSource | type=step | desc=najít nebo dojít ke zdroji | v1=v1
+- ST.Drink.CheckSafety | type=step | desc=ověřit bezpečnost místa | v1=v1
+- ST.Drink.Drinking | type=step | desc=pít | v1=v1
+- ST.Drink.Done | type=end | desc=nasycení nebo zdroj nedostupný | v1=v1 | returns=M06
+- TR.Drink.01 | from=ST.Drink.Start | cond=zdroj hledán | to=ST.Drink.FindSource | layer=none | event=none | v1=v1
+- TR.Drink.02 | from=ST.Drink.FindSource | cond=zdroj nalezen | to=ST.Drink.CheckSafety | layer=none | event=none | v1=v1
+- TR.Drink.03 | from=ST.Drink.CheckSafety | cond=místo bezpečné | to=ST.Drink.Drinking | layer=none | event=none | v1=v1
+- TR.Drink.04 | from=ST.Drink.Drinking | cond=nasycení nebo zdroj nedostupný | to=ST.Drink.Done | layer=none | event=none | v1=v1
 
 - ST.Groom.Start | type=start | desc=potřeba Péče o tělo | v1=pozdeji
 - ST.Groom.Cleanse | type=step | desc=Očista | v1=pozdeji
