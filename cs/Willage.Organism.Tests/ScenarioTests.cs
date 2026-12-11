@@ -125,6 +125,7 @@ public static partial class ScenarioTests
         T.Section("SCN.04 okamžitý přepočet a determinismus (řez 1)");
         Determinism("SCN.04", Scn04);
         StateAndCompose();
+        RealPerceptionComposition();
         EventPathsAndLogMemory();
         AllocationsAndPerformance();
     }
