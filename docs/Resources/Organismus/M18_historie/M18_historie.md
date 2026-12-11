@@ -1,61 +1,127 @@
-# M18 Rodokmen a osobní historie — `historie`
+## M18 Historie | ids=historie | v1=pozdeji
 
-> Přesunuto z `Organismus.md` (stav `faaac03`) a `Moduly_navrh.md` dne 2026-12-05 (Willage-ideas). V „Odsouhlasená rozhodnutí“ je jen to, co Jan odsouhlasil (s datem a zprávou). Vše ostatní je označeno „návrh, čeká na potvrzení“. Jména typů jsou už obecná (`Organism*`).
+### M18.S1 Účel
 
-## Účel
+Modul M18 vlastní rodokmen a osobní historii jedince: rodiče, potomky, generaci, rod a smečku původu a objektivní záznam klíčových událostí života (narození a místo, zranění, uloveno nebo přežitý útok, povolání, vztahy, příčina smrti). KÓD NEEXISTUJE: žádný kód modulu historie není v main ani v MiniMaxu, podrobná pole rodokmenu jsou v docs nespecifikovaná. Modul nevlastní paměť jedince (M08), vztahy (M09), rozmnožování a dědičnost (M13), zdraví a příčinu smrti jako stav (M12) ani povolání (M15). Rozdíl od paměti je odsouhlasený: historie je to, co se objektivně stalo, a nezapomíná se; paměť je to, co si jedinec pamatuje, může zkreslit a zapomenout a odkazuje na záznamy historie. Historie je ve v1 celá odložená, specifikace je plná šablona na úrovni kontraktů se štítkem později.
 
-Rodokmen a osobní historie jedince; podrobnosti v „Odsouhlasená rozhodnutí“.
+### M18.S2 Vlastněné stavové klíče
 
-## Definice (druh) — `historie.definice`
+- KEY.historie.generation | owner=historie | type=int | unit=generace 0 a vice | v1=pozdeji | src=doc
+- KEY.historie.parent_a | owner=historie | type=ref | unit=odkaz na rodice nebo prazdne | v1=pozdeji | src=doc
+- KEY.historie.parent_b | owner=historie | type=ref | unit=odkaz na rodice nebo prazdne | v1=pozdeji | src=doc
+- KEY.historie.children | owner=historie | type=list | unit=seznam odkazu na potomky | v1=pozdeji | src=doc
+- KEY.historie.origin_group | owner=historie | type=ref | unit=odkaz na rod nebo smecku puvodu | v1=pozdeji | src=doc
+- KEY.historie.birth_place | owner=historie | type=ref | unit=odkaz na misto narozeni ve svete | v1=pozdeji | src=doc
+- KEY.historie.life_events | owner=historie | type=list | unit=seznam zaznamu udalosti zivota | v1=pozdeji | src=doc
+- KEY.historie.cause_of_death | owner=historie | type=string | unit=text priciny smrti nebo prazdne | v1=pozdeji | src=doc
+- KEY.historie.occupation_record | owner=historie | type=string | unit=text povolani nebo prazdne | v1=pozdeji | src=doc
 
-Zatím nespecifikováno (návrh polí čeká na diskusi).
+Poznámka: klíč generation je přesunut z M01 do M18 rozhodnutím t1300u (R-2026-12-05-16); vlastníkem je historie, ne identita (viz DEV.89). Klíče parent_a, parent_b, children, origin_group a birth_place jsou nové, protože docs rodokmen bez polí jen popisují. Klíč cause_of_death je záznam, ne stav zdraví: zdraví vlastní M12, historie jen zapisuje příčinu (viz DEV.98).
 
-## Genetika (individuální korekce) — `historie.genetika`
+### M18.S3 Závislosti
 
-Zatím prázdný slot — nic se nekoriguje.
+- DEP.historie.identita | kind=req | via=read | uses=M01.OP.GetEntityId
+- DEP.historie.rozmnozovani | kind=event | via=event | uses=M13.EV.Birth
+- DEP.historie.socialni_vazby | kind=opt | via=read | uses=M09.OP.GetRelationship
+- DEP.historie.zdravi | kind=event | via=event | uses=M12.EV.Death
+- DEP.historie.povolani | kind=opt | via=read | uses=M15.OP.GetProfession
 
-## Instance (herní data jedince) — `historie.instance`
+Poznámka: na paměť (M08) tento modul nezávisí, závislost vede opačně: M08 odkazuje na záznamy historie, historie paměť nečte. Tím se nevytváří cyklus M08 a M18. Vazba na povolání je jen čtení pro záznam povolání do události, ne závislost na rozhodování (viz DEV.93).
 
-`Generation` (přesunuto z M1, t1300u); rodokmen a záznam událostí života — podrobná pole zatím nespecifikována.
+### M18.S4 Operace a události
 
-## Rozhraní
+- M18.OP.GetGeneration | in=entity | out=generace | pre=modul pritomen | err=modul chybi | mutates=ne | v1=pozdeji
+- M18.OP.GetParents | in=entity | out=rodic A;rodic B | pre=modul pritomen | err=modul chybi | mutates=ne | v1=pozdeji
+- M18.OP.GetChildren | in=entity | out=seznam potomku | pre=modul pritomen | err=modul chybi | mutates=ne | v1=pozdeji
+- M18.OP.AddHistoryRecord | in=entity;kind;time;place;detail | out=id zaznamu | pre=modul pritomen;druh udalosti znamy | err=modul chybi;neznamy druh udalosti | mutates=ano | v1=pozdeji
+- M18.OP.GetHistory | in=entity;kind_filter | out=seznam zaznamu | pre=modul pritomen | err=modul chybi | mutates=ne | v1=pozdeji
+- M18.OP.GetCauseOfDeath | in=entity | out=pricina smrti nebo prazdne | pre=modul pritomen | err=modul chybi | mutates=ne | v1=pozdeji
+- M18.EV.HistoryRecordAdded | producer=historie | consumers=pamet,svet | payload=entity;record_id;kind;time | interrupts=none | v1=pozdeji
+- M18.EV.BirthRecorded | producer=historie | consumers=rozmnozovani,svet | payload=child;parent_a;parent_b;generation;place | interrupts=none | v1=pozdeji
+- M18.EV.DeathRecorded | producer=historie | consumers=svet,korist | payload=entity;cause;time | interrupts=none | v1=pozdeji
 
-Princip (odsouhlaseno 2026-12-05, Jan, t1303u; viz [Organismus.md](../Organismus.md)): modul má v C# vlastní rozhraní pro definici, genetiku, instanci a výpočet výsledných hodnot. Ostatní systémy s modulem pracují jen přes něj a přes fasádu entity, nikdy přímo s jeho daty.
+Poznámka: operace AddHistoryRecord jen připojuje záznam, nikdy nemění ani nemaže starší záznamy; historie nezapomíná. Událost HistoryRecordAdded je jediný kanál, kterým se o novém záznamu dozví paměť (M08) a svět.
 
-Co modul nabízí ostatním (jen popis, bez kódu; **návrh, čeká na potvrzení**): rodokmen (rodiče, potomci, rod původu) a objektivní záznam klíčových událostí života.
+### M18.S5 Parametry
 
-## Závislosti
+- PAR.M18.max_life_events | unit=pocet zaznamu | default=neuvedeno | range=0 az 10000 | status=navrh | src=new | code=
+- PAR.M18.key_event_kinds | unit=seznam druhu udalosti | default=neuvedeno | range=narozeni;zraneni;uloveno;prezity utok;povolani;vztah;smrt | status=navrh | src=doc | code=
+- PAR.M18.generation_base | unit=generace | default=0 | range=0 az 1000 | status=navrh | src=doc | code=
 
-Vazby (z odsouhlaseného rozhodnutí): M13 (rodiče → genetika), M9 (příbuzenství jako vazba), M12 (příčina smrti), M15 (povolání); od M8 (paměť) se liší tím, že odkazuje na záznamy historie.
+Poznámka: žádná hodnota není rozhodnutá a žádný kód neexistuje, proto je každé code prázdné. Kapacita záznamu není v docs dána a je otevřená (viz OPEN.45).
 
-## Odsouhlasená rozhodnutí
+### M18.S6 Pravidla a vzorce
 
-Z `Moduly_navrh.md`:
+- RULE.M18.Generation | formula=generace potomka = max(generace rodice A, generace rodice B) + 1, bez rodicu 0 | inputs=generation rodice A;generation rodice B | status=navrh | src=new
+- RULE.M18.AppendOnly | formula=novy zaznam se pripoji na konec life_events, stary zaznam se nemeni ani nemaze | inputs=life_events;novy zaznam | status=rozhodnuto | src=doc
+- RULE.M18.ObjectiveRecord | formula=zaznam obsahuje cas, misto, druh a detail tak, jak se stalo, bez hodnoceni jedince | inputs=kind;time;place;detail | status=rozhodnuto | src=doc
+- RULE.M18.MemoryReference | formula=pamet drzi jen id zaznamu historie, obsah cte z historie pres GetHistory | inputs=record_id | status=navrh | src=doc
 
-- **Odsouhlaseno 2026-12-05 (Jan, t1295u):** jeden modul — **rodokmen** (rodiče, potomci, generace, rod / smečka původu) a **osobní historie** (objektivní záznam klíčových událostí života: narození a místo, zranění, uloveno / přežitý útok, povolání, vztahy, příčina smrti).
-- Rozdíl od paměti (M8): historie = co se objektivně stalo, nezapomíná se; paměť = co si jedinec pamatuje, může zkreslit a zapomenout a odkazuje na záznamy historie.
-- Vazby: M13 (rodiče → genetika), M9 (příbuzenství jako vazba), M12 (příčina smrti), M15 (povolání).
+Poznámka: pravidla AppendOnly a ObjectiveRecord jsou odsouhlasená v docs M18 (historie je objektivní a nezapomíná se). Pravidlo Generation je návrh: docs říkají jen, že Generation je celé číslo 0 a více, výpočet z rodičů není dán.
 
-## Návrhy čekající na potvrzení
+### M18.S7 Činnosti
 
-Zatím žádné samostatné návrhy (viz „Chybějící parametry“ — také návrh, čeká na potvrzení).
+- ACTREF.Reproduce | role=participant
 
-## Chybějící parametry
+Poznámka: modul nevlastní žádnou činnost. Jediná účastnická role je Reproduce: narození potomka je událost, kterou tento modul zapíše jako záznam (rodiče, generace, místo). Plný záznam ACT.Reproduce vytváří CROSS v X5. Zranění, přežitý útok ani smrt nejsou činnosti tohoto modulu, jen druhy záznamu.
 
-**Návrh, čeká na potvrzení.** Parametry, které skutečný organismus potřebuje a které nejsou ani v Organismu, ani ve `Spolecne` (inspirace: biologie, etologie, DrD, RimWorld, Dwarf Fortress, Crusader Kings; názvy pracovní).
+### M18.S8 Interakce s ostatními moduly
 
-Zatím nezapsány.
+| Kdo | Komu | Jak | Co |
+| --- | --- | --- | --- |
+| historie | rozmnozovani | přijímá M18.EV.BirthRecorded | vznik potomka, rodiče, generace |
+| historie | socialni_vazby | čte přes M18.OP.GetParents | příbuzenství jako vazba pro rodokmen |
+| historie | zdravi | přijímá M18.EV.DeathRecorded | příčina smrti jako záznam |
+| historie | povolani | čte přes M18.OP.AddHistoryRecord | povolání pro záznam události |
+| historie | pamet | posílá M18.EV.HistoryRecordAdded | nový záznam, na který paměť odkazuje |
+| historie | svet | posílá M18.EV.BirthRecorded a M18.EV.DeathRecorded | narození a smrt jako události světa |
+| historie | korist | posílá M18.EV.DeathRecorded | smrt jako vstup pro stav těla po smrti |
+| pamet | historie | čte přes M18.OP.GetHistory | obsah záznamu podle id, paměť sama nic nepřepisuje |
+| rozmnozovani | historie | volá M18.OP.AddHistoryRecord | zápis narození do historie |
 
-## Otevřené otázky
+Žádný přímý zápis do cizího stavu: historie nikdy nezapisuje do paměti, vztahů ani zdraví; ostatní moduly zapisují do historie jen operací AddHistoryRecord a jen svůj vlastní druh události. Paměť nikdy nemění záznam historie, jen na něj odkazuje.
 
-Žádné zapsané.
+### M18.S9 Scénáře
 
-## Podrobný model (přesunuto z Organismu.md)
+Žádný scénář SCN.WD modul nepoužívá: scénář vlk loví jelena je bez rodokmenu a bez dlouhé historie a historie je celá mimo v1. Důvod: první scénář řeší jeden lov, ne život jedince ani rod.
 
-Původní řádky `Organismus.md` @ `faaac03`: 248–251, 256. Vlastnictví polí (`Owner`: Species / Genetics / Instance) je v tabulkách u každého pole.
+Vlastní test: vstup je potomek s rodiči generace 2 a 3, bez záznamů. Očekávaný výsledek: GetGeneration vrátí 4; po AddHistoryRecord s druhem narozeni je v life_events jeden záznam a HistoryRecordAdded nese jeho id; opakované GetHistory vrátí stejný záznam beze změny; smazání záznamu není možné.
 
-### OrganismIdentity — jedinec (výřez pro tento modul)
+### M18.S10 Otevřené body
 
-| Id | Name | DataType | Owner | Storage | Unit / Allowed | Description |
-| --- | --- | --- | --- | --- | --- | --- |
-| `Generation` | Generace | Integer | Instance | stored | ≥ 0 | |
+- OPENREF.OPEN.K14 | topic=naucena preference, navyk a naucena reakce v M07 a M08 | reason=historie je objektivni zaznam, navyk a preference patri M07 a M08, hranice se resi tam
+- OPENREF.OPEN.K16 | topic=geneticka korekce odlozena | reason=rodokmen neni dedicny model, genetika je prazdny slot
+- OPENREF.OPEN.45 | note=kapacita a retence zaznamu historie; plny zaznam v CROSS
+- OPENREF.OPEN.46 | note=kdo zapisuje odkaz z pameti na historii a co se stane pri zapomenuti; plny zaznam v CROSS
+
+Odchylky od docs a konceptu:
+- DEVREF.DEV.84 | note=M18.S1; plny zaznam v CROSS
+- DEVREF.DEV.89 | note=M18.S2; plny zaznam v CROSS
+- DEVREF.DEV.93 | note=M18.S3; plny zaznam v CROSS
+- DEVREF.DEV.98 | note=M18.S2; plny zaznam v CROSS
+
+### M18.S11 Štítek v1
+
+- V1.M18 | v1=pozdeji | items=zadne | reason=historie je cela mimo v1, prvni scenar rodokmen ani zaznam zivota nepotrebuje a podrobná pole nejsou specifikovana
+
+Všechny klíče, operace, události, parametry a pravidla tohoto modulu mají v1=pozdeji. Kompletní model je výše celý, výřez v1 je prázdný.
+
+Štítky po položkách (návrh OPEN.67): každá položka modelu s vlastním štítkem v1.
+- V1.M18.01 | item=KEY.historie.generation | v1=pozdeji
+- V1.M18.02 | item=KEY.historie.parent_a | v1=pozdeji
+- V1.M18.03 | item=KEY.historie.parent_b | v1=pozdeji
+- V1.M18.04 | item=KEY.historie.children | v1=pozdeji
+- V1.M18.05 | item=KEY.historie.origin_group | v1=pozdeji
+- V1.M18.06 | item=KEY.historie.birth_place | v1=pozdeji
+- V1.M18.07 | item=KEY.historie.life_events | v1=pozdeji
+- V1.M18.08 | item=KEY.historie.cause_of_death | v1=pozdeji
+- V1.M18.09 | item=KEY.historie.occupation_record | v1=pozdeji
+- V1.M18.10 | item=M18.OP.GetGeneration | v1=pozdeji
+- V1.M18.11 | item=M18.OP.GetParents | v1=pozdeji
+- V1.M18.12 | item=M18.OP.GetChildren | v1=pozdeji
+- V1.M18.13 | item=M18.OP.AddHistoryRecord | v1=pozdeji
+- V1.M18.14 | item=M18.OP.GetHistory | v1=pozdeji
+- V1.M18.15 | item=M18.OP.GetCauseOfDeath | v1=pozdeji
+- V1.M18.16 | item=M18.EV.HistoryRecordAdded | v1=pozdeji
+- V1.M18.17 | item=M18.EV.BirthRecorded | v1=pozdeji
+- V1.M18.18 | item=M18.EV.DeathRecorded | v1=pozdeji
