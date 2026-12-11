@@ -1,4 +1,6 @@
+using Willage.Organism.Activities;
 using Willage.Organism.Attributes;
+using Willage.Organism.Decision;
 using Willage.Organism.Movement;
 using Willage.Organism.Needs;
 using Willage.Organism.Nutrition;
@@ -47,6 +49,16 @@ public sealed class OrganismFacade
             throw new ComposeException(ComposeError.ModuleMismatch,
                 "Modul pohyb musí používat tentýž objekt IAttributes jako modul atributy v sadě, je-li modul atributy přítomen.",
                 ModuleIds.Movement);
+        if (set.Find<IDecision>() is { } decision && set.Find<IPotreby>() is { } decisionNeeds
+            && !ReferenceEquals(decision.Needs, decisionNeeds))
+            throw new ComposeException(ComposeError.ModuleMismatch,
+                "Modul rozhodovani musí používat tentýž objekt IPotreby jako modul potreby v sadě.",
+                ModuleIds.Decision);
+        if (set.Find<IActivities>() is { } activities && set.Find<IDecision>() is { } activitiesDecision
+            && !ReferenceEquals(activities.Decision, activitiesDecision))
+            throw new ComposeException(ComposeError.ModuleMismatch,
+                "Modul cinnosti musí používat tentýž objekt IDecision jako modul rozhodovani v sadě.",
+                ModuleIds.Activities);
         return new OrganismFacade(set);
     }
 
