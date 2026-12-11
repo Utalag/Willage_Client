@@ -1,0 +1,677 @@
+using Willage.Organism.Movement;
+using Willage.Organism.Needs;
+using Willage.Organism.Perception;
+
+namespace Willage.Organism.Decision;
+
+/// <summary>
+/// Modul <c>rozhodovani</c> (M06), řez 1: kostra rozhodování. Vybírá záměr ve třech
+/// vrstvách (L1 Escape při Detected, L2 vynucený Rest při FullyExhausted, L3 utilita),
+/// v kadenci cca 1 s plus okamžitý přepočet při události (OPEN.17). Kandidáty v řezu 1
+/// tvoří vynucené záměry vrstev, odložený záměr a fallback Idle; sestavování kandidátů
+/// z katalogu, potřeb, spouštěčů a vnímání patří řezu 2 (OPEN.64).
+/// </summary>
+public sealed class DecisionModule : IDecision
+{
+    /// <summary>Klíč KEY.rozhodovani.current_action.</summary>
+    public const string CurrentActionKey = "current_action";
+    /// <summary>Klíč KEY.rozhodovani.current_target.</summary>
+    public const string CurrentTargetKey = "current_target";
+    /// <summary>Klíč KEY.rozhodovani.score_at_selection.</summary>
+    public const string ScoreAtSelectionKey = "score_at_selection";
+    /// <summary>Klíč KEY.rozhodovani.action_started_tick.</summary>
+    public const string ActionStartedTickKey = "action_started_tick";
+    /// <summary>Klíč KEY.rozhodovani.planned_ticks.</summary>
+    public const string PlannedTicksKey = "planned_ticks";
+    /// <summary>Klíč KEY.rozhodovani.action_interruptible.</summary>
+    public const string ActionInterruptibleKey = "action_interruptible";
+    /// <summary>Klíč KEY.rozhodovani.deferred_action.</summary>
+    public const string DeferredActionKey = "deferred_action";
+    /// <summary>Klíč KEY.rozhodovani.deferred_target.</summary>
+    public const string DeferredTargetKey = "deferred_target";
+    /// <summary>Klíč KEY.rozhodovani.deferred_score.</summary>
+    public const string DeferredScoreKey = "deferred_score";
+    /// <summary>Klíč KEY.rozhodovani.last_decision_tick.</summary>
+    public const string LastDecisionTickKey = "last_decision_tick";
+    /// <summary>Klíč KEY.rozhodovani.decision_trace.</summary>
+    public const string DecisionTraceKey = "decision_trace";
+    /// <summary>Klíč KEY.rozhodovani.workflow_step.</summary>
+    public const string WorkflowStepKey = "workflow_step";
+    /// <summary>Klíč KEY.rozhodovani.current_workflow.</summary>
+    public const string CurrentWorkflowKey = "current_workflow";
+
+    static readonly string[] RequiredDeps = { ModuleIds.Needs };
+    static readonly string[] OptionalDeps = { ModuleIds.Perception, ModuleIds.Movement };
+    static readonly string[] Owned =
+    {
+        CurrentActionKey, CurrentTargetKey, ScoreAtSelectionKey, ActionStartedTickKey, PlannedTicksKey,
+        ActionInterruptibleKey, DeferredActionKey, DeferredTargetKey, DeferredScoreKey, LastDecisionTickKey,
+        DecisionTraceKey, WorkflowStepKey, CurrentWorkflowKey,
+    };
+
+    readonly ModuleCadence _cadence;
+    readonly IntentOption[] _options = new IntentOption[16];
+    readonly IntentCandidate[] _testCandidates = new IntentCandidate[DecisionTrace.MaxCandidates];
+    int _testCandidateCount;
+
+    string _currentAction = "";
+    IntentTarget _currentTarget = IntentTarget.None;
+    double _scoreAtSelection;
+    long _actionStartedTick;
+    int _plannedTicks;
+    bool _actionInterruptible = true;
+    string _deferredAction = "";
+    IntentTarget _deferredTarget = IntentTarget.None;
+    double _deferredScore;
+    long _lastDecisionTick = -1;
+    DecisionTrace _trace = DecisionTrace.None;
+    string _workflowStep = "";
+    string _currentWorkflow = "";
+    long _lastTickSeen;
+    long _sequence;
+
+    /// <summary>Deklarace modulu pro druh; kadence podle parametrů.</summary>
+    /// <param name="parameters">Parametry modulu; null znamená výchozí pracovní hodnoty.</param>
+    public static ModuleDescriptor DescriptorFor(DecisionParameters? parameters = null)
+    {
+        var p = parameters ?? new DecisionParameters();
+        return new ModuleDescriptor(ModuleIds.Decision,
+            ModuleCadence.EverySeconds(p.DecisionCadenceSeconds, p.Phase), RequiredDeps, OptionalDeps, Owned);
+    }
+
+    /// <summary>Vytvoří modul rozhodování jedince.</summary>
+    /// <param name="needs">Potřeby téhož jedince (povinná závislost).</param>
+    /// <param name="perception">Vnímání téhož jedince; null bez modulu vnimani.</param>
+    /// <param name="movement">Pohyb téhož jedince; null bez modulu pohyb.</param>
+    /// <param name="entityId">Id entity pro záznamy logu.</param>
+    /// <param name="parameters">Parametry modulu jako data; null znamená výchozí pracovní hodnoty.</param>
+    /// <param name="logSink">Sink logu; null znamená vypnuté logování.</param>
+    /// <param name="initialTick">Počáteční tik jedince.</param>
+    public DecisionModule(IPotreby needs, IPerception? perception = null, IMovement? movement = null,
+        string entityId = "", DecisionParameters? parameters = null, IDecisionLogSink? logSink = null,
+        long initialTick = 0)
+    {
+        ArgumentNullException.ThrowIfNull(needs);
+        Needs = needs;
+        Perception = perception;
+        Movement = movement;
+        EntityId = entityId ?? throw new ArgumentNullException(nameof(entityId));
+        Parameters = parameters ?? new DecisionParameters();
+        ValidateParameters(Parameters);
+        LogSink = logSink ?? NullDecisionLogSink.Instance;
+        _cadence = ModuleCadence.EverySeconds(Parameters.DecisionCadenceSeconds, Parameters.Phase);
+        if (initialTick < 0) throw new ArgumentOutOfRangeException(nameof(initialTick), initialTick, "Počáteční tik musí být ≥ 0.");
+        _lastTickSeen = initialTick;
+    }
+
+    static void ValidateParameters(DecisionParameters p)
+    {
+        if (p.DecisionCadenceSeconds is < 1 or > 10)
+            throw new ArgumentOutOfRangeException(nameof(p), p.DecisionCadenceSeconds, "PAR.M06.decision_cadence_s má rozsah 1 až 10 s.");
+        if (p.Phase < 0 || p.Phase >= p.DecisionCadenceSeconds * ModuleCadence.TickHz)
+            throw new ArgumentOutOfRangeException(nameof(p), p.Phase, "Fáze kadence musí být v rozsahu 0 až interval−1.");
+        if (p.ThreatUrgencyFloor is < 0 or > 1 || !double.IsFinite(p.ThreatUrgencyFloor))
+            throw new ArgumentOutOfRangeException(nameof(p), p.ThreatUrgencyFloor, "PAR.M06.threat_urgency_floor má rozsah 0 až 1.");
+        if (p.NoNeedStrength is < 0 or > 1 || !double.IsFinite(p.NoNeedStrength))
+            throw new ArgumentOutOfRangeException(nameof(p), p.NoNeedStrength, "PAR.M06.no_need_strength má rozsah 0 až 1.");
+        if (p.NoMovementDistanceFactor != 1.0)
+            throw new ArgumentOutOfRangeException(nameof(p), p.NoMovementDistanceFactor, "PAR.M06.no_movement_distance_factor má rozsah 1 až 1.");
+        if (p.CommitmentTicks is < 0 or > 1000)
+            throw new ArgumentOutOfRangeException(nameof(p), p.CommitmentTicks, "PAR.M06.commitment_ticks má rozsah 0 až 1000 tiků.");
+    }
+
+    /// <inheritdoc />
+    public string Id => ModuleIds.Decision;
+    /// <inheritdoc />
+    public IReadOnlyCollection<string> RequiredDependencies => RequiredDeps;
+    /// <inheritdoc />
+    public IReadOnlyCollection<string> OptionalDependencies => OptionalDeps;
+    /// <inheritdoc />
+    public IReadOnlyCollection<string> OwnedValues => Owned;
+    /// <inheritdoc />
+    public ModuleCadence Cadence => _cadence;
+    /// <inheritdoc />
+    public IPotreby Needs { get; }
+    /// <inheritdoc />
+    public IPerception? Perception { get; }
+    /// <inheritdoc />
+    public IMovement? Movement { get; }
+    /// <inheritdoc />
+    public string EntityId { get; }
+    /// <inheritdoc />
+    public DecisionParameters Parameters { get; }
+    /// <inheritdoc />
+    public IDecisionLogSink LogSink { get; }
+
+    /// <summary>
+    /// Testovací šev řezu 1: vloží kandidáty pro scénáře SCN.02 až SCN.04. Je internal,
+    /// mimo veřejné rozhraní modulu, a v řezu 2 ho nahradí sestavování kandidátů v M06.
+    /// </summary>
+    /// <param name="candidates">Kandidáti ve tvaru řezu 2; nad kapacitu se oříznou.</param>
+    internal void SetTestCandidates(ReadOnlySpan<IntentCandidate> candidates)
+    {
+        _testCandidateCount = Math.Min(candidates.Length, _testCandidates.Length);
+        candidates[.._testCandidateCount].CopyTo(_testCandidates);
+    }
+
+    /// <summary>Zruší kandidáty testovacího švu.</summary>
+    internal void ClearTestCandidates() => _testCandidateCount = 0;
+
+    /// <inheritdoc />
+    public bool Update(long tick)
+    {
+        ValidateTick(tick);
+        if (!_cadence.ShouldRun(tick)) return false;
+        SelectIntent(tick, RecalculationReason.Cadence);
+        return true;
+    }
+
+    /// <inheritdoc />
+    public LayerCheck CheckLayers(long tick)
+    {
+        var fatigue = Needs.FatigueStage;
+        if (Perception is { AwarenessPhase: AwarenessPhase.Detected } perception)
+        {
+            var perceived = perception.GetPerceived();
+            for (var i = 0; i < perceived.Count; i++)
+            {
+                var entity = perceived[i];
+                if (entity.Relation != RelationKind.Safety && entity.Strength > 0)
+                    return new LayerCheck
+                    {
+                        Layer = DecisionLayer.Layer1Escape,
+                        ForcedActivityId = ActivityIds.Escape,
+                        Threat = IntentTarget.Entity(entity.EntityId),
+                        FatigueStage = fatigue,
+                    };
+            }
+        }
+        // L2 přerušuje cokoli kromě Escape (X6, TR.Prehled.16); běžící Escape s hrozbou
+        // kryje přednost L1 výše, po zmizení hrozby už Escape není oprávněný a L2 platí.
+        // Práh je FullyExhausted a výše (OPEN.02, TR.Prehled.12).
+        if (fatigue >= FatigueStage.FullyExhausted)
+            return new LayerCheck
+            {
+                Layer = DecisionLayer.Layer2ForcedRest,
+                ForcedActivityId = ActivityIds.Rest,
+                Threat = IntentTarget.None,
+                FatigueStage = fatigue,
+            };
+        return new LayerCheck
+        {
+            Layer = DecisionLayer.Layer3Utility,
+            ForcedActivityId = "",
+            Threat = IntentTarget.None,
+            FatigueStage = fatigue,
+        };
+    }
+
+    /// <inheritdoc />
+    public IntentState? SelectIntent(long tick, RecalculationReason reason = RecalculationReason.Cadence)
+    {
+        ValidateTick(tick);
+        var check = CheckLayers(tick);
+        var optionCount = BuildOptions(check);
+        var selectedIndex = SelectWinner(optionCount);
+        for (var i = 0; i < optionCount; i++)
+        {
+            var option = _options[i];
+            var rejection = option.Rejection;
+            if (option.Admissible && i != selectedIndex && rejection == RejectionReason.None)
+                rejection = RejectionReason.LowerScore;
+            _options[i] = option with { Selected = i == selectedIndex, Rejection = i == selectedIndex ? RejectionReason.None : rejection };
+        }
+        var selected = _options[selectedIndex];
+        RecordDecision(tick, check.Layer, reason, optionCount, selected);
+        ApplySelection(tick, check, selected);
+        return GetCurrentIntent(tick);
+    }
+
+    int BuildOptions(LayerCheck check)
+    {
+        var count = 0;
+        if (check.Layer == DecisionLayer.Layer1Escape)
+        {
+            var strength = Math.Max(Needs.GetUrgency(NeedId.Safety), Parameters.ThreatUrgencyFloor);
+            _options[count++] = Evaluate(new IntentCandidate(ActivityIds.Escape, check.Threat,
+                CandidateOrigin.Forced, TriggerKind.Need, "NEED.Safety", NeedId.Safety, strength));
+            count = AddRejectedByLayer(count);
+            return count;
+        }
+        if (check.Layer == DecisionLayer.Layer2ForcedRest)
+        {
+            var target = Movement is { } movement
+                ? IntentTarget.Point(movement.PositionX, movement.PositionZ)
+                : IntentTarget.None;
+            _options[count++] = Evaluate(new IntentCandidate(ActivityIds.Rest, target,
+                CandidateOrigin.Forced, TriggerKind.Need, "NEED.Fatigue", NeedId.Fatigue,
+                Needs.GetUrgency(NeedId.Fatigue)));
+            count = AddRejectedByLayer(count);
+            return count;
+        }
+        if (_deferredAction.Length > 0 && !HasTestCandidate(_deferredAction))
+            _options[count++] = Evaluate(new IntentCandidate(_deferredAction, _deferredTarget,
+                CandidateOrigin.Deferred, TriggerKind.Need, "", null, _deferredScore));
+        for (var i = 0; i < _testCandidateCount && count < _options.Length; i++)
+            _options[count++] = Evaluate(_testCandidates[i]);
+        var anyAdmissible = false;
+        for (var i = 0; i < count; i++) anyAdmissible |= _options[i].Admissible;
+        if (!anyAdmissible)
+            _options[count++] = Evaluate(new IntentCandidate(ActivityIds.Idle, IntentTarget.None,
+                CandidateOrigin.Fallback, TriggerKind.Fallback, "zadny pripustny kandidat", null,
+                Parameters.NoNeedStrength));
+        return count;
+    }
+
+    int AddRejectedByLayer(int count)
+    {
+        if (_deferredAction.Length > 0 && !HasTestCandidate(_deferredAction) && count < _options.Length)
+            _options[count++] = Evaluate(new IntentCandidate(_deferredAction, _deferredTarget,
+                CandidateOrigin.Deferred, TriggerKind.Need, "", null, _deferredScore)) with
+            { Admissible = false, Rejection = RejectionReason.LayerOverride };
+        for (var i = 0; i < _testCandidateCount && count < _options.Length; i++)
+            _options[count++] = Evaluate(_testCandidates[i]) with
+            { Admissible = false, Rejection = RejectionReason.LayerOverride };
+        return count;
+    }
+
+    bool HasTestCandidate(string activityId)
+    {
+        for (var i = 0; i < _testCandidateCount; i++)
+            if (_testCandidates[i].ActivityId == activityId) return true;
+        return false;
+    }
+
+    static IntentOption Evaluate(IntentCandidate candidate)
+    {
+        var known = ActivityCatalog.IsKnown(candidate.ActivityId);
+        var priority = candidate.NeedStrength * candidate.TargetValue * candidate.DistanceFactor
+            * candidate.Weight * candidate.Multiplier;
+        // Cena se od skóre odečítá jako samostatný člen (OPEN.15); převodní váhy patří řezu 2.
+        var score = priority - (candidate.CostTime + candidate.CostFatigue + candidate.CostMaterial);
+        return new IntentOption
+        {
+            Candidate = candidate,
+            Admissible = known,
+            Rejection = known ? RejectionReason.None : RejectionReason.UnknownActivity,
+            Score = score,
+        };
+    }
+
+    int SelectWinner(int optionCount)
+    {
+        var best = 0;
+        for (var i = 1; i < optionCount; i++)
+        {
+            if (!_options[i].Admissible) continue;
+            if (!_options[best].Admissible || _options[i].Score > _options[best].Score) best = i;
+        }
+        return best;
+    }
+
+    void ApplySelection(long tick, LayerCheck check, IntentOption selected)
+    {
+        var candidate = selected.Candidate;
+        var previousAction = _currentAction;
+        var previousTarget = _currentTarget;
+        var previousWorkflow = _currentWorkflow;
+        var previousStep = _workflowStep;
+        var changed = candidate.ActivityId != previousAction || !candidate.Target.Equals(previousTarget);
+        if (!changed)
+        {
+            _scoreAtSelection = selected.Score;
+            return;
+        }
+        if (previousAction.Length > 0 && check.Layer != DecisionLayer.Layer3Utility
+            && previousAction is not (ActivityIds.Escape or ActivityIds.Rest or ActivityIds.Idle))
+        {
+            // Odložený záměr je hlavní záměr přerušený vrstvou (INT.06, INT.11);
+            // vynucené činnosti Escape a Rest se jako odložené neukládají.
+            _deferredAction = previousAction;
+            _deferredTarget = previousTarget;
+            _deferredScore = _scoreAtSelection;
+        }
+        if (previousAction.Length > 0)
+        {
+            if (check.Layer != DecisionLayer.Layer3Utility)
+                WriteEvent(tick, DecisionEvents.IntentInterrupted, ModuleIds.Decision, previousAction,
+                    previousTarget, 0, 0,
+                    check.Layer == DecisionLayer.Layer1Escape ? InterruptReason.Layer1Escape : InterruptReason.Layer2ForcedRest,
+                    check.FatigueStage);
+            WriteTransition(tick, previousWorkflow, previousStep, "",
+                ExitTransitionId(previousAction, check.Layer), previousAction);
+        }
+        _currentAction = candidate.ActivityId;
+        _currentTarget = candidate.Target;
+        _scoreAtSelection = selected.Score;
+        _actionStartedTick = tick;
+        _plannedTicks = candidate.PlannedTicks;
+        _actionInterruptible = candidate.Interruptible;
+        _currentWorkflow = ActivityCatalog.WorkflowFor(candidate.ActivityId);
+        _workflowStep = ActivityCatalog.StartStepFor(_currentWorkflow);
+        if (_deferredAction == candidate.ActivityId)
+        {
+            _deferredAction = "";
+            _deferredTarget = IntentTarget.None;
+            _deferredScore = 0;
+        }
+        WriteTransition(tick, _currentWorkflow, "", _workflowStep,
+            EnterTransitionId(previousAction, check.Layer), candidate.ActivityId);
+        if (check.Layer == DecisionLayer.Layer2ForcedRest)
+            WriteEvent(tick, DecisionEvents.ForcedRestTriggered, ModuleIds.Decision, candidate.ActivityId,
+                candidate.Target, selected.Score, candidate.PlannedTicks, InterruptReason.None, check.FatigueStage);
+        WriteEvent(tick, DecisionEvents.IntentSelected, ModuleIds.Decision, candidate.ActivityId,
+            candidate.Target, selected.Score, candidate.PlannedTicks, InterruptReason.None, check.FatigueStage);
+    }
+
+    static string EnterTransitionId(string previousAction, DecisionLayer layer) => layer switch
+    {
+        DecisionLayer.Layer1Escape => previousAction == ActivityIds.Rest ? "TR.Prehled.17"
+            : previousAction.Length > 0 && previousAction != ActivityIds.Idle ? "TR.Prehled.14" : "TR.Prehled.11",
+        DecisionLayer.Layer2ForcedRest => previousAction.Length > 0 && previousAction != ActivityIds.Idle
+            ? "TR.Prehled.16" : "TR.Prehled.12",
+        _ => "",
+    };
+
+    static string ExitTransitionId(string previousAction, DecisionLayer layer) => layer switch
+    {
+        DecisionLayer.Layer1Escape => previousAction == ActivityIds.Rest ? "TR.Prehled.17" : "TR.Prehled.14",
+        DecisionLayer.Layer2ForcedRest => "TR.Prehled.16",
+        _ => previousAction switch
+        {
+            ActivityIds.Escape => "TR.Prehled.18",
+            ActivityIds.Rest => "TR.Prehled.19",
+            _ => "TR.Prehled.20",
+        },
+    };
+
+    /// <summary>
+    /// M06.OP.RecordDecision: zapíše rozhodnutí do klíče decision_trace, do proudu logu
+    /// a událostí DecisionRecorded ze stejných dat. Volá ji SelectIntent; veřejný kontrakt
+    /// řezu 1 je atomické rozhodnutí přes SelectIntent.
+    /// </summary>
+    void RecordDecision(long tick, DecisionLayer layer, RecalculationReason reason, int optionCount, in IntentOption selected)
+    {
+        var selectedActivityId = selected.Candidate.ActivityId;
+        var buffer = new TraceCandidateBuffer();
+        var stored = Math.Min(optionCount, DecisionTrace.MaxCandidates);
+        for (var i = 0; i < stored; i++)
+        {
+            var option = _options[i];
+            var c = option.Candidate;
+            buffer[i] = new TraceCandidate
+            {
+                ActivityId = c.ActivityId,
+                Target = c.Target,
+                Origin = c.Origin,
+                Trigger = c.Trigger,
+                TriggerSource = c.TriggerSource,
+                Admissible = option.Admissible,
+                Rejection = option.Rejection,
+                NeedStrength = c.NeedStrength,
+                TargetValue = c.TargetValue,
+                DistanceFactor = c.DistanceFactor,
+                CostTime = c.CostTime,
+                CostFatigue = c.CostFatigue,
+                CostMaterial = c.CostMaterial,
+                Weight = c.Weight,
+                Multiplier = c.Multiplier,
+                Score = option.Score,
+                Selected = option.Selected,
+            };
+        }
+        _trace = new DecisionTrace
+        {
+            Tick = tick,
+            Layer = layer,
+            Reason = reason,
+            EntityId = EntityId,
+            SelectedActivityId = selectedActivityId,
+            CandidateCount = stored,
+            DroppedCandidates = optionCount - stored,
+            Candidates = buffer,
+        };
+        _lastDecisionTick = tick;
+        // Do logu jde jen hlavička a skutečný počet kandidátů; sink si je zkopíruje
+        // do plochého bufferu, takže záznam nenese celý fixní buffer DecisionTrace.
+        ReadOnlySpan<TraceCandidate> candidates = buffer;
+        LogSink.WriteDecision(new DecisionLogEntry
+        {
+            Tick = tick,
+            Sequence = _sequence++,
+            EntityId = EntityId,
+            Layer = layer,
+            Reason = reason,
+            SelectedActivityId = selectedActivityId,
+            SelectedTarget = selected.Candidate.Target,
+            SelectedScore = selected.Score,
+            CandidateCount = stored,
+            DroppedCandidates = optionCount - stored,
+        }, candidates[..stored]);
+        WriteEvent(tick, DecisionEvents.DecisionRecorded, ModuleIds.Decision, selectedActivityId,
+            IntentTarget.None, 0, 0, InterruptReason.None, Needs.FatigueStage);
+    }
+
+    void WriteTransition(long tick, string workflowId, string fromStep, string toStep, string transitionId, string activityId)
+        => LogSink.WriteTransition(new WorkflowTransitionLogEntry
+        {
+            Tick = tick,
+            Sequence = _sequence++,
+            EntityId = EntityId,
+            WorkflowId = workflowId,
+            FromStep = fromStep,
+            ToStep = toStep,
+            TransitionId = transitionId,
+            ActivityId = activityId,
+        });
+
+    void WriteEvent(long tick, string eventId, string producer, string activityId, IntentTarget target,
+        double score, int plannedTicks, InterruptReason interruptReason, FatigueStage fatigueStage)
+        => LogSink.WriteEvent(new DecisionEventLogEntry
+        {
+            Tick = tick,
+            Sequence = _sequence++,
+            EntityId = EntityId,
+            EventId = eventId,
+            Producer = producer,
+            ActivityId = activityId,
+            Target = target,
+            Score = score,
+            PlannedTicks = plannedTicks,
+            InterruptReason = interruptReason,
+            FatigueStage = fatigueStage,
+        });
+
+    /// <inheritdoc />
+    public IntentState? GetCurrentIntent(long tick)
+    {
+        if (_currentAction.Length == 0) return null;
+        return new IntentState
+        {
+            ActivityId = _currentAction,
+            Target = _currentTarget,
+            ScoreAtSelection = _scoreAtSelection,
+            StartedTick = _actionStartedTick,
+            PlannedTicks = _plannedTicks,
+            Interruptible = _actionInterruptible,
+            WorkflowId = _currentWorkflow,
+            WorkflowStep = _workflowStep,
+        };
+    }
+
+    /// <inheritdoc />
+    public DecisionTrace? GetDecisionTrace(long tick) => _trace.HasDecision ? _trace : null;
+
+    /// <inheritdoc />
+    public IntentState? CompleteIntent(long tick)
+    {
+        ValidateTick(tick);
+        if (!FinishCurrent(tick)) return null;
+        if (_deferredAction.Length == 0) return null;
+        _currentAction = _deferredAction;
+        _currentTarget = _deferredTarget;
+        _scoreAtSelection = _deferredScore;
+        _actionStartedTick = tick;
+        _plannedTicks = 0;
+        _actionInterruptible = true;
+        _currentWorkflow = ActivityCatalog.WorkflowFor(_currentAction);
+        _workflowStep = ActivityCatalog.StartStepFor(_currentWorkflow);
+        _deferredAction = "";
+        _deferredTarget = IntentTarget.None;
+        _deferredScore = 0;
+        WriteTransition(tick, _currentWorkflow, "", _workflowStep, "", _currentAction);
+        WriteEvent(tick, DecisionEvents.IntentSelected, ModuleIds.Decision, _currentAction,
+            _currentTarget, _scoreAtSelection, _plannedTicks, InterruptReason.None, Needs.FatigueStage);
+        return GetCurrentIntent(tick);
+    }
+
+    /// <summary>
+    /// Ukončí doběhlý záměr: událost IntentCompleted, přechod ven z workflow a vyčištění
+    /// aktuálního záměru. Odložený záměr nechá beze změny.
+    /// </summary>
+    /// <returns>True, když běžel záměr k ukončení.</returns>
+    bool FinishCurrent(long tick)
+    {
+        if (_currentAction.Length == 0) return false;
+        WriteEvent(tick, DecisionEvents.IntentCompleted, ModuleIds.Activities, _currentAction,
+            _currentTarget, _scoreAtSelection, _plannedTicks, InterruptReason.None, Needs.FatigueStage);
+        WriteTransition(tick, _currentWorkflow, _workflowStep, "",
+            ExitTransitionId(_currentAction, DecisionLayer.Layer3Utility), _currentAction);
+        ClearCurrent();
+        return true;
+    }
+
+    /// <inheritdoc />
+    public void CancelIntent(long tick)
+    {
+        ValidateTick(tick);
+        if (_currentAction.Length > 0)
+        {
+            WriteEvent(tick, DecisionEvents.IntentInterrupted, ModuleIds.Decision, _currentAction,
+                _currentTarget, 0, 0, InterruptReason.Cancelled, Needs.FatigueStage);
+            WriteTransition(tick, _currentWorkflow, _workflowStep, "",
+                ExitTransitionId(_currentAction, DecisionLayer.Layer3Utility), _currentAction);
+        }
+        ClearCurrent();
+        _deferredAction = "";
+        _deferredTarget = IntentTarget.None;
+        _deferredScore = 0;
+    }
+
+    void ClearCurrent()
+    {
+        _currentAction = "";
+        _currentTarget = IntentTarget.None;
+        _scoreAtSelection = 0;
+        _plannedTicks = 0;
+        _actionInterruptible = true;
+        _currentWorkflow = "";
+        _workflowStep = "";
+    }
+
+    /// <inheritdoc />
+    public void UpdateTarget(long tick, IntentTarget target)
+    {
+        ValidateTick(tick);
+        if (_currentAction.Length == 0)
+            throw new InvalidOperationException("Bez běžícího záměru nelze aktualizovat cíl.");
+        if (target.Kind != _currentTarget.Kind)
+            throw new ArgumentException("Typ cíle záměru se nesmí změnit.", nameof(target));
+        _currentTarget = target;
+    }
+
+    /// <inheritdoc />
+    public void NotifyEvent(long tick, DecisionEventKind kind, string? targetId = null)
+    {
+        ValidateTick(tick);
+        switch (kind)
+        {
+            case DecisionEventKind.Detected:
+                SelectIntent(tick, RecalculationReason.Detected);
+                break;
+            case DecisionEventKind.CombatStarted:
+                // Řez 1: okamžitý přepočet; vlastní přerušení bojem včetně Rest a Escape je řez 6 (INT.33).
+                WriteEvent(tick, DecisionEvents.CombatStarted, "boj", _currentAction, _currentTarget,
+                    0, 0, InterruptReason.CombatStarted, Needs.FatigueStage);
+                SelectIntent(tick, RecalculationReason.CombatStarted);
+                break;
+            case DecisionEventKind.TargetLost:
+                WriteEvent(tick, DecisionEvents.TargetLost, ModuleIds.Activities, _currentAction,
+                    _currentTarget, 0, 0, InterruptReason.TargetLost, Needs.FatigueStage);
+                if (_currentAction.Length > 0
+                    && (targetId is null || _currentTarget.Id == targetId))
+                {
+                    // Ztráta cíle ukončí workflow stejně jako selhání: přechod ven se zaloguje
+                    // před vyčištěním záměru.
+                    WriteTransition(tick, _currentWorkflow, _workflowStep, "",
+                        ExitTransitionId(_currentAction, DecisionLayer.Layer3Utility), _currentAction);
+                    ClearCurrent();
+                }
+                SelectIntent(tick, RecalculationReason.TargetLost);
+                break;
+            case DecisionEventKind.WorkflowCompleted:
+                // Dokončení bez přímé obnovy: odložený záměr vstupuje do následného rozhodnutí
+                // jako kandidát s původem Deferred (pracovní obnova před OPEN.14), takže se
+                // neobnoví a vzápětí nezahodí a log nese jediný výběr s důvodem v trace.
+                FinishCurrent(tick);
+                SelectIntent(tick, RecalculationReason.WorkflowCompleted);
+                break;
+            case DecisionEventKind.WorkflowFailed:
+                if (_currentAction.Length > 0)
+                {
+                    WriteTransition(tick, _currentWorkflow, _workflowStep, "",
+                        ExitTransitionId(_currentAction, DecisionLayer.Layer3Utility), _currentAction);
+                    ClearCurrent();
+                }
+                SelectIntent(tick, RecalculationReason.WorkflowFailed);
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(kind), kind, "Neznámá událost rozhodování.");
+        }
+    }
+
+    /// <inheritdoc />
+    public BehaviorState ExportState() => new()
+    {
+        CurrentAction = _currentAction,
+        CurrentTarget = _currentTarget,
+        ScoreAtSelection = _scoreAtSelection,
+        ActionStartedTick = _actionStartedTick,
+        PlannedTicks = _plannedTicks,
+        ActionInterruptible = _actionInterruptible,
+        DeferredAction = _deferredAction,
+        DeferredTarget = _deferredTarget,
+        DeferredScore = _deferredScore,
+        LastDecisionTick = _lastDecisionTick,
+        DecisionTrace = _trace,
+        WorkflowStep = _workflowStep,
+        CurrentWorkflow = _currentWorkflow,
+    };
+
+    /// <inheritdoc />
+    public void ImportState(in BehaviorState state)
+    {
+        _currentAction = state.CurrentAction ?? "";
+        _currentTarget = state.CurrentTarget;
+        _scoreAtSelection = state.ScoreAtSelection;
+        _actionStartedTick = state.ActionStartedTick;
+        _plannedTicks = state.PlannedTicks;
+        _actionInterruptible = state.ActionInterruptible;
+        _deferredAction = state.DeferredAction ?? "";
+        _deferredTarget = state.DeferredTarget;
+        _deferredScore = state.DeferredScore;
+        _lastDecisionTick = state.LastDecisionTick;
+        _trace = state.DecisionTrace;
+        _workflowStep = state.WorkflowStep ?? "";
+        _currentWorkflow = state.CurrentWorkflow ?? "";
+        _lastTickSeen = Math.Max(state.LastDecisionTick, state.ActionStartedTick);
+        ClearTestCandidates();
+    }
+
+    void ValidateTick(long tick)
+    {
+        if (tick < _lastTickSeen)
+            throw new ArgumentOutOfRangeException(nameof(tick), tick, "Tik nesmí běžet zpět v čase.");
+        _lastTickSeen = tick;
+    }
+}

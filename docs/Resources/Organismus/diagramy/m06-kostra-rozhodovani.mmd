@@ -1,0 +1,24 @@
+%% Generovano nastrojem generuj_diagramy.py, rucne neupravovat.
+%% Zdroj pravdy: KONCEPT_ORGANISMU.md X8 a kod cs/Willage.Organism/Decision.
+flowchart TD
+    Trigger("Kadence cca 1 s, nebo událost<br/>Detected, boj, ztráta cíle,<br/>konec workflow (OPEN.17)")
+    m06_decide{"M06 rozhodování<br/>vrstvy L1, L2, L3<br/>ST.Prehled.m06_decide"}
+    Escape["Escape, vrstva L1<br/>WF.Escape<br/>ST.Prehled.Escape"]
+    Rest["Rest, vrstva L2 vynucený<br/>WF.Rest<br/>ST.Prehled.Rest"]
+    AnyActivity["Činnost vrstvy L3, utilita<br/>ST.Prehled.AnyActivity"]
+    Idle["Idle, fallback<br/>WF.Idle, ST.Idle.Waiting"]
+    Deferred("Odložený záměr<br/>deferred_action, target, score<br/>INT.06, INT.11")
+    Trigger -->|"SelectIntent, důvod přepočtu v logu"| m06_decide
+    m06_decide -->|"TR.Prehled.11: L1: Detected a hrozba mimo whitelist"| Escape
+    AnyActivity -->|"TR.Prehled.14: L1 přerušení, M06.EV.IntentInterrupted"| Escape
+    Rest -->|"TR.Prehled.17: L1 přerušení odpočinku"| Escape
+    m06_decide -->|"TR.Prehled.12: L2: FullyExhausted a výše, M06.EV.ForcedRestTriggered"| Rest
+    AnyActivity -->|"TR.Prehled.16: L2 přerušení činnosti"| Rest
+    m06_decide -->|"L3: utilita, cena odečtená od skóre"| AnyActivity
+    m06_decide -->|"L3: žádný přípustný kandidát"| Idle
+    Escape -->|"TR.Prehled.18: bezpečná vzdálenost, návrat do M06"| m06_decide
+    Rest -->|"TR.Prehled.19: únava pod prahem, návrat do M06"| m06_decide
+    AnyActivity -->|"TR.Prehled.20: hotovo, selhání, ztráta cíle"| m06_decide
+    AnyActivity -.->|"přerušení vrstvou uloží záměr"| Deferred
+    Deferred -.->|"obnova po přerušení, pracovní chování OPEN.14"| m06_decide
+    %% Kazde rozhodnuti zapisuje DecisionTrace a udalost M06.EV.DecisionRecorded.

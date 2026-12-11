@@ -17,4 +17,8 @@ public static class ModuleIds
     public const string Perception = "vnimani";
     /// <summary>Modul M05 <c>pohyb</c>; volitelný pro entity bez přesunu, jinak očekáván u tvorů.</summary>
     public const string Movement = "pohyb";
+    /// <summary>Modul M06 <c>rozhodovani</c>; vybírá záměr, vyžaduje <see cref="Needs"/>.</summary>
+    public const string Decision = "rozhodovani";
+    /// <summary>Modul M06 <c>cinnosti</c>; provádí záměr, vyžaduje <see cref="Decision"/>.</summary>
+    public const string Activities = "cinnosti";
 }

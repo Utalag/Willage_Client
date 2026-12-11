@@ -1,0 +1,86 @@
+using Willage.Organism.Movement;
+using Willage.Organism.Needs;
+using Willage.Organism.Perception;
+
+namespace Willage.Organism.Decision;
+
+/// <summary>
+/// Veřejné rozhraní modulu <c>rozhodovani</c> (M06): kostra rozhodování ve třech
+/// vrstvách, kadence s okamžitým přepočtem, záznam rozhodnutí a log. Sestavování
+/// kandidátů a plná utilita patří řezu 2; řez 1 pracuje s vynucenými záměry vrstev,
+/// odloženým záměrem a fallbackem Idle.
+/// </summary>
+public interface IDecision : IOrganismModule
+{
+    /// <summary>Potřeby téhož jedince (povinná závislost potreby).</summary>
+    IPotreby Needs { get; }
+    /// <summary>Vnímání téhož jedince; null bez modulu vnimani, pak vrstva L1 nikdy nenastane.</summary>
+    IPerception? Perception { get; }
+    /// <summary>Pohyb téhož jedince; null bez modulu pohyb, pak je faktor vzdálenosti pracovní hodnota 1.</summary>
+    IMovement? Movement { get; }
+    /// <summary>Id entity pro záznamy logu.</summary>
+    string EntityId { get; }
+    /// <summary>Parametry modulu jako data.</summary>
+    DecisionParameters Parameters { get; }
+    /// <summary>Sink logu rozhodování.</summary>
+    IDecisionLogSink LogSink { get; }
+
+    /// <summary>
+    /// Tik kostry: v kadenci rozhodování provede rozhodnutí a vrátí true, jinak false.
+    /// Okamžitý přepočet při události jde přes <see cref="NotifyEvent"/>.
+    /// </summary>
+    /// <param name="tick">Aktuální tik; nesmí běžet zpět.</param>
+    bool Update(long tick);
+
+    /// <summary>
+    /// M06.OP.SelectIntent: vybere záměr podle vrstev L1, L2 a L3, zaznamená rozhodnutí
+    /// do trace i logu a vrátí běžící záměr. Žádný kandidát znamená fallback Idle.
+    /// </summary>
+    /// <param name="tick">Aktuální tik; nesmí běžet zpět.</param>
+    /// <param name="reason">Důvod přepočtu pro záznam rozhodnutí.</param>
+    IntentState? SelectIntent(long tick, RecalculationReason reason = RecalculationReason.Cadence);
+
+    /// <summary>M06.OP.CheckLayers: platná vrstva a vynucený záměr; nemění stav.</summary>
+    /// <param name="tick">Aktuální tik.</param>
+    LayerCheck CheckLayers(long tick);
+
+    /// <summary>M06.OP.GetCurrentIntent: aktuální záměr, nebo null bez záměru.</summary>
+    /// <param name="tick">Aktuální tik.</param>
+    IntentState? GetCurrentIntent(long tick);
+
+    /// <summary>M06.OP.GetDecisionTrace: poslední záznam rozhodnutí, nebo null bez rozhodnutí.</summary>
+    /// <param name="tick">Aktuální tik.</param>
+    DecisionTrace? GetDecisionTrace(long tick);
+
+    /// <summary>
+    /// M06.OP.CompleteIntent: aktuální záměr doběhl; obnoví odložený záměr, když existuje,
+    /// jinak žádný záměr. Nové rozhodnutí po dokončení dělá volající přes kadenci nebo událost.
+    /// </summary>
+    /// <param name="tick">Aktuální tik; nesmí běžet zpět.</param>
+    IntentState? CompleteIntent(long tick);
+
+    /// <summary>M06.OP.CancelIntent: zruší aktuální záměr; odložený záměr se nevrací.</summary>
+    /// <param name="tick">Aktuální tik; nesmí běžet zpět.</param>
+    void CancelIntent(long tick);
+
+    /// <summary>M06.OP.UpdateTarget: aktualizuje cíl záměru; typ cíle se nesmí změnit.</summary>
+    /// <param name="tick">Aktuální tik; nesmí běžet zpět.</param>
+    /// <param name="target">Nový cíl stejného typu.</param>
+    void UpdateTarget(long tick, IntentTarget target);
+
+    /// <summary>
+    /// Událost pro okamžitý přepočet v témže tiku (OPEN.17): Detected, začátek boje,
+    /// ztráta cíle, dokončení nebo selhání workflow.
+    /// </summary>
+    /// <param name="tick">Aktuální tik; nesmí běžet zpět.</param>
+    /// <param name="kind">Druh události.</param>
+    /// <param name="targetId">Id ztraceného cíle u ztráty cíle; jinak null.</param>
+    void NotifyEvent(long tick, DecisionEventKind kind, string? targetId = null);
+
+    /// <summary>Uloží BehaviorState (klíče řezu 1 z M06.S2) k pozdějšímu obnovení.</summary>
+    BehaviorState ExportState();
+
+    /// <summary>Obnoví BehaviorState uložený přes <see cref="ExportState"/>.</summary>
+    /// <param name="state">Uložený stav.</param>
+    void ImportState(in BehaviorState state);
+}
