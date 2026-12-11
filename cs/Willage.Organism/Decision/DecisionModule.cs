@@ -600,11 +600,20 @@ public sealed class DecisionModule : IDecision
                     _currentTarget, 0, 0, InterruptReason.TargetLost, Needs.FatigueStage);
                 if (_currentAction.Length > 0
                     && (targetId is null || _currentTarget.Id == targetId))
+                {
+                    // Ztráta cíle ukončí workflow stejně jako selhání: přechod ven se zaloguje
+                    // před vyčištěním záměru.
+                    WriteTransition(tick, _currentWorkflow, _workflowStep, "",
+                        ExitTransitionId(_currentAction, DecisionLayer.Layer3Utility), _currentAction);
                     ClearCurrent();
+                }
                 SelectIntent(tick, RecalculationReason.TargetLost);
                 break;
             case DecisionEventKind.WorkflowCompleted:
-                CompleteIntent(tick);
+                // Dokončení bez přímé obnovy: odložený záměr vstupuje do následného rozhodnutí
+                // jako kandidát s původem Deferred (pracovní obnova před OPEN.14), takže se
+                // neobnoví a vzápětí nezahodí a log nese jediný výběr s důvodem v trace.
+                FinishCurrent(tick);
                 SelectIntent(tick, RecalculationReason.WorkflowCompleted);
                 break;
             case DecisionEventKind.WorkflowFailed:
