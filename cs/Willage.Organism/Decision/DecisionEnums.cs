@@ -1,0 +1,123 @@
+namespace Willage.Organism.Decision;
+
+/// <summary>Vrstva rozhodování M06 (RULE.M06.ThreeLayers): L1 přebíjí L2, L2 přebíjí L3.</summary>
+public enum DecisionLayer
+{
+    /// <summary>Žádná vrstva (nesestavená hodnota).</summary>
+    None = 0,
+    /// <summary>L1: Escape při fázi Detected a hrozbě mimo whitelist.</summary>
+    Layer1Escape = 1,
+    /// <summary>L2: vynucený Rest při stupni únavy FullyExhausted a výše (OPEN.02).</summary>
+    Layer2ForcedRest = 2,
+    /// <summary>L3: utilita kandidátů.</summary>
+    Layer3Utility = 3,
+}
+
+/// <summary>Důvod přepočtu rozhodnutí (OPEN.17): kadence, nebo okamžitý přepočet při události.</summary>
+public enum RecalculationReason
+{
+    /// <summary>Pravidelné rozhodnutí podle kadence.</summary>
+    Cadence,
+    /// <summary>Okamžitý přepočet: vnímání přešlo na Detected.</summary>
+    Detected,
+    /// <summary>Okamžitý přepočet: začal boj (M11.EV.CombatStarted); vlastní přerušení bojem je řez 6.</summary>
+    CombatStarted,
+    /// <summary>Okamžitý přepočet: cíl záměru se ztratil (M06.EV.TargetLost).</summary>
+    TargetLost,
+    /// <summary>Okamžitý přepočet: workflow doběhlo do konce.</summary>
+    WorkflowCompleted,
+    /// <summary>Okamžitý přepočet: workflow selhalo.</summary>
+    WorkflowFailed,
+}
+
+/// <summary>Události, na které M06 reaguje okamžitým přepočtem v témže tiku (OPEN.17).</summary>
+public enum DecisionEventKind
+{
+    /// <summary>Vnímání přešlo na Detected.</summary>
+    Detected,
+    /// <summary>Začal boj (M11.EV.CombatStarted).</summary>
+    CombatStarted,
+    /// <summary>Cíl záměru se ztratil (M06.EV.TargetLost).</summary>
+    TargetLost,
+    /// <summary>Workflow doběhlo do konce.</summary>
+    WorkflowCompleted,
+    /// <summary>Workflow selhalo.</summary>
+    WorkflowFailed,
+}
+
+/// <summary>Původ kandidáta v záznamu rozhodnutí (TRACEFIELD.candidate_origin).</summary>
+public enum CandidateOrigin
+{
+    /// <summary>Ze světa přes dotaz prostředí (řez 2).</summary>
+    World,
+    /// <summary>Z naléhavosti potřeby.</summary>
+    Need,
+    /// <summary>Z události.</summary>
+    Event,
+    /// <summary>Odložený záměr po přerušení.</summary>
+    Deferred,
+    /// <summary>Vynucený záměr vrstvy L1 nebo L2.</summary>
+    Forced,
+    /// <summary>Fallback Idle, když není žádný přípustný kandidát.</summary>
+    Fallback,
+}
+
+/// <summary>Spouštěč kandidáta (TERM.Trigger, OPEN.66); právě jedna hodnota u každé činnosti katalogu.</summary>
+public enum TriggerKind
+{
+    /// <summary>Kandidát vzniká z naléhavosti potřeby.</summary>
+    Need,
+    /// <summary>Kandidát vzniká událostí uvedenou ve zdroji spouštěče.</summary>
+    Event,
+    /// <summary>Kandidát vzniká, když platí podmínka nad stavem uvedená ve zdroji spouštěče.</summary>
+    Threshold,
+    /// <summary>Kandidát vzniká příkazem zvenku.</summary>
+    Command,
+    /// <summary>Činnost není samostatný záměr, vzniká jen jako krok workflow nadřazené činnosti.</summary>
+    Parent,
+    /// <summary>Idle, jen když není žádný přípustný kandidát.</summary>
+    Fallback,
+}
+
+/// <summary>Důvod vyřazení kandidáta v záznamu rozhodnutí (TRACEFIELD.rejection_reason).</summary>
+public enum RejectionReason
+{
+    /// <summary>Kandidát nebyl vyřazen.</summary>
+    None,
+    /// <summary>Neznámá činnost mimo katalog řezu.</summary>
+    UnknownActivity,
+    /// <summary>Kandidáta přebila vyšší vrstva L1 nebo L2.</summary>
+    LayerOverride,
+    /// <summary>Kandidát prohrál na skóre utility.</summary>
+    LowerScore,
+}
+
+/// <summary>Důvod přerušení záměru (payload M06.EV.IntentInterrupted).</summary>
+public enum InterruptReason
+{
+    /// <summary>Bez přerušení.</summary>
+    None,
+    /// <summary>Přerušení vrstvou L1 (Escape).</summary>
+    Layer1Escape,
+    /// <summary>Přerušení vrstvou L2 (vynucený Rest).</summary>
+    Layer2ForcedRest,
+    /// <summary>Přerušení začátkem boje (řez 6).</summary>
+    CombatStarted,
+    /// <summary>Záměr zrušen ztrátou cíle.</summary>
+    TargetLost,
+    /// <summary>Záměr zrušen voláním CancelIntent.</summary>
+    Cancelled,
+}
+
+/// <summary>Typ cíle záměru (RULE.M06.TargetTypes); Idle má <see cref="None"/>.</summary>
+public enum TargetKind
+{
+    /// <summary>Bez cíle (Idle).</summary>
+    None,
+    /// <summary>Cíl je entita.</summary>
+    Entity,
+    /// <summary>Cíl je bod v prostoru.</summary>
+    Point,
+    /// <summary>Cíl je skupina.</summary>
+    Group,
+}
