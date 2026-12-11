@@ -222,7 +222,7 @@ public sealed class DecisionModule : IDecision
             _options[i] = option with { Selected = i == selectedIndex, Rejection = i == selectedIndex ? RejectionReason.None : rejection };
         }
         var selected = _options[selectedIndex];
-        RecordDecision(tick, check.Layer, reason, optionCount, selected.Candidate.ActivityId);
+        RecordDecision(tick, check.Layer, reason, optionCount, selected);
         ApplySelection(tick, check, selected);
         return GetCurrentIntent(tick);
     }
@@ -390,8 +390,9 @@ public sealed class DecisionModule : IDecision
     /// a událostí DecisionRecorded ze stejných dat. Volá ji SelectIntent; veřejný kontrakt
     /// řezu 1 je atomické rozhodnutí přes SelectIntent.
     /// </summary>
-    void RecordDecision(long tick, DecisionLayer layer, RecalculationReason reason, int optionCount, string selectedActivityId)
+    void RecordDecision(long tick, DecisionLayer layer, RecalculationReason reason, int optionCount, in IntentOption selected)
     {
+        var selectedActivityId = selected.Candidate.ActivityId;
         var buffer = new TraceCandidateBuffer();
         var stored = Math.Min(optionCount, DecisionTrace.MaxCandidates);
         for (var i = 0; i < stored; i++)
@@ -431,59 +432,46 @@ public sealed class DecisionModule : IDecision
             Candidates = buffer,
         };
         _lastDecisionTick = tick;
-        LogSink.Write(new DecisionLogRecord
+        // Do logu jde jen hlavička a skutečný počet kandidátů; sink si je zkopíruje
+        // do plochého bufferu, takže záznam nenese celý fixní buffer DecisionTrace.
+        ReadOnlySpan<TraceCandidate> candidates = buffer;
+        LogSink.WriteDecision(new DecisionLogEntry
         {
-            Kind = DecisionLogKind.Decision,
             Tick = tick,
             Sequence = _sequence++,
             EntityId = EntityId,
             Layer = layer,
             Reason = reason,
-            Trace = _trace,
-            WorkflowId = "",
-            FromStep = "",
-            ToStep = "",
-            TransitionId = "",
-            EventId = "",
-            Producer = ModuleIds.Decision,
-            ActivityId = selectedActivityId,
-            Target = IntentTarget.None,
-        });
+            SelectedActivityId = selectedActivityId,
+            SelectedTarget = selected.Candidate.Target,
+            SelectedScore = selected.Score,
+            CandidateCount = stored,
+            DroppedCandidates = optionCount - stored,
+        }, candidates[..stored]);
         WriteEvent(tick, DecisionEvents.DecisionRecorded, ModuleIds.Decision, selectedActivityId,
             IntentTarget.None, 0, 0, InterruptReason.None, Needs.FatigueStage);
     }
 
     void WriteTransition(long tick, string workflowId, string fromStep, string toStep, string transitionId, string activityId)
-        => LogSink.Write(new DecisionLogRecord
+        => LogSink.WriteTransition(new WorkflowTransitionLogEntry
         {
-            Kind = DecisionLogKind.WorkflowTransition,
             Tick = tick,
             Sequence = _sequence++,
             EntityId = EntityId,
-            Trace = DecisionTrace.None,
             WorkflowId = workflowId,
             FromStep = fromStep,
             ToStep = toStep,
             TransitionId = transitionId,
-            EventId = "",
-            Producer = ModuleIds.Decision,
             ActivityId = activityId,
-            Target = IntentTarget.None,
         });
 
     void WriteEvent(long tick, string eventId, string producer, string activityId, IntentTarget target,
         double score, int plannedTicks, InterruptReason interruptReason, FatigueStage fatigueStage)
-        => LogSink.Write(new DecisionLogRecord
+        => LogSink.WriteEvent(new DecisionEventLogEntry
         {
-            Kind = DecisionLogKind.Event,
             Tick = tick,
             Sequence = _sequence++,
             EntityId = EntityId,
-            Trace = DecisionTrace.None,
-            WorkflowId = "",
-            FromStep = "",
-            ToStep = "",
-            TransitionId = "",
             EventId = eventId,
             Producer = producer,
             ActivityId = activityId,
@@ -518,12 +506,7 @@ public sealed class DecisionModule : IDecision
     public IntentState? CompleteIntent(long tick)
     {
         ValidateTick(tick);
-        if (_currentAction.Length == 0) return null;
-        WriteEvent(tick, DecisionEvents.IntentCompleted, ModuleIds.Activities, _currentAction,
-            _currentTarget, _scoreAtSelection, _plannedTicks, InterruptReason.None, Needs.FatigueStage);
-        WriteTransition(tick, _currentWorkflow, _workflowStep, "",
-            ExitTransitionId(_currentAction, DecisionLayer.Layer3Utility), _currentAction);
-        ClearCurrent();
+        if (!FinishCurrent(tick)) return null;
         if (_deferredAction.Length == 0) return null;
         _currentAction = _deferredAction;
         _currentTarget = _deferredTarget;
@@ -540,6 +523,22 @@ public sealed class DecisionModule : IDecision
         WriteEvent(tick, DecisionEvents.IntentSelected, ModuleIds.Decision, _currentAction,
             _currentTarget, _scoreAtSelection, _plannedTicks, InterruptReason.None, Needs.FatigueStage);
         return GetCurrentIntent(tick);
+    }
+
+    /// <summary>
+    /// Ukončí doběhlý záměr: událost IntentCompleted, přechod ven z workflow a vyčištění
+    /// aktuálního záměru. Odložený záměr nechá beze změny.
+    /// </summary>
+    /// <returns>True, když běžel záměr k ukončení.</returns>
+    bool FinishCurrent(long tick)
+    {
+        if (_currentAction.Length == 0) return false;
+        WriteEvent(tick, DecisionEvents.IntentCompleted, ModuleIds.Activities, _currentAction,
+            _currentTarget, _scoreAtSelection, _plannedTicks, InterruptReason.None, Needs.FatigueStage);
+        WriteTransition(tick, _currentWorkflow, _workflowStep, "",
+            ExitTransitionId(_currentAction, DecisionLayer.Layer3Utility), _currentAction);
+        ClearCurrent();
+        return true;
     }
 
     /// <inheritdoc />

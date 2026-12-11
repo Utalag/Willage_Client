@@ -12,7 +12,7 @@ namespace Willage.Organism.Tests;
 /// nad logem a determinismem hashem celého logu ze dvou běhů. Hodnoty nastavení
 /// jsou pracovní, pokud nejsou rozhodnuté.
 /// </summary>
-public static class ScenarioTests
+public static partial class ScenarioTests
 {
     static bool _assert = true;
 
@@ -91,62 +91,17 @@ public static class ScenarioTests
     static IntentCandidate EatCandidate() => new(ActivityIds.Eat, IntentTarget.Point(10, 0),
         CandidateOrigin.Need, TriggerKind.Need, "NEED.Hunger", NeedId.Hunger, 0.8);
 
-    static List<DecisionLogRecord> Records(BufferedDecisionLogSink sink, DecisionLogKind kind)
-    {
-        var list = new List<DecisionLogRecord>();
-        for (var i = 0; i < sink.Count; i++)
-            if (sink[i].Kind == kind) list.Add(sink[i]);
-        return list;
-    }
+    static List<DecisionLogEntry> Decisions(BufferedDecisionLogSink sink) => sink.Decisions.ToArray().ToList();
+
+    static List<DecisionEventLogEntry> Events(BufferedDecisionLogSink sink) => sink.Events.ToArray().ToList();
+
+    static List<WorkflowTransitionLogEntry> Transitions(BufferedDecisionLogSink sink) => sink.Transitions.ToArray().ToList();
 
     static bool HasEvent(BufferedDecisionLogSink sink, string eventId)
-        => Records(sink, DecisionLogKind.Event).Any(r => r.EventId == eventId);
+        => Events(sink).Any(r => r.EventId == eventId);
 
-    /// <summary>Deterministický hash celého logu (FNV-1a přes pole záznamů včetně kandidátů).</summary>
-    static ulong HashLog(BufferedDecisionLogSink sink)
-    {
-        var hash = 14695981039346656037UL;
-        void Mix(ulong value)
-        {
-            for (var i = 0; i < 8; i++)
-            {
-                hash ^= (byte)(value >> (i * 8));
-                hash *= 1099511628211UL;
-            }
-        }
-        void MixString(string s)
-        {
-            Mix((ulong)s.Length);
-            foreach (var c in s) Mix(c);
-        }
-        void MixDouble(double d) => Mix((ulong)BitConverter.DoubleToInt64Bits(d));
-
-        for (var i = 0; i < sink.Count; i++)
-        {
-            var r = sink[i];
-            Mix((ulong)r.Kind); Mix((ulong)r.Tick); Mix((ulong)r.Sequence);
-            MixString(r.EntityId); Mix((ulong)r.Layer); Mix((ulong)r.Reason);
-            MixString(r.WorkflowId); MixString(r.FromStep); MixString(r.ToStep); MixString(r.TransitionId);
-            MixString(r.EventId); MixString(r.Producer); MixString(r.ActivityId);
-            Mix((ulong)r.Target.Kind); MixString(r.Target.Id); MixDouble(r.Target.X); MixDouble(r.Target.Z);
-            MixDouble(r.Score); Mix((ulong)r.PlannedTicks); Mix((ulong)r.InterruptReason); Mix((ulong)r.FatigueStage);
-            var trace = r.Trace;
-            Mix((ulong)trace.Tick); Mix((ulong)trace.Layer); Mix((ulong)trace.Reason);
-            MixString(trace.SelectedActivityId); Mix((ulong)trace.CandidateCount); Mix((ulong)trace.DroppedCandidates);
-            for (var j = 0; j < trace.CandidateCount; j++)
-            {
-                var c = trace.GetCandidate(j);
-                MixString(c.ActivityId); Mix((ulong)c.Target.Kind); MixString(c.Target.Id);
-                Mix((ulong)c.Origin); Mix((ulong)c.Trigger); MixString(c.TriggerSource);
-                Mix(c.Admissible ? 1UL : 0UL); Mix((ulong)c.Rejection);
-                MixDouble(c.NeedStrength); MixDouble(c.TargetValue); MixDouble(c.DistanceFactor);
-                MixDouble(c.CostTime); MixDouble(c.CostFatigue); MixDouble(c.CostMaterial);
-                MixDouble(c.Weight); MixDouble(c.Multiplier); MixDouble(c.Score);
-                Mix(c.Selected ? 1UL : 0UL);
-            }
-        }
-        return hash;
-    }
+    /// <summary>Kapacita bufferu logu scénářů: stovky záznamů, desítky kB paměti.</summary>
+    const int ScenarioLogCapacity = 1024;
 
     static void Determinism(string name, Func<BufferedDecisionLogSink> scenario)
     {
@@ -155,7 +110,7 @@ public static class ScenarioTests
         _assert = false;
         var second = scenario();
         _assert = true;
-        T.Is(first.Count == second.Count && HashLog(first) == HashLog(second),
+        T.Is(first.Count == second.Count && first.ComputeHash() == second.ComputeHash(),
             $"{name}: hash celého logu totožný ve dvou bězích ({first.Count} záznamů)");
     }
 
@@ -175,14 +130,14 @@ public static class ScenarioTests
 
     static BufferedDecisionLogSink Scn01()
     {
-        var sink = new BufferedDecisionLogSink(4096);
+        var sink = new BufferedDecisionLogSink(ScenarioLogCapacity);
         var (_, decision, _) = BuildWolf(sink);
         for (long tick = 0; tick < 100; tick++) decision.Update(tick);
-        var decisions = Records(sink, DecisionLogKind.Decision);
+        var decisions = Decisions(sink);
         Is(decisions.Count == 10, $"SCN.01 rozhodnutí v kadenci 1 s: {decisions.Count} místo 10");
         Is(decisions.All(r => r.Layer == DecisionLayer.Layer3Utility
                 && r.Reason == RecalculationReason.Cadence
-                && r.Trace.SelectedActivityId == ActivityIds.Idle),
+                && r.SelectedActivityId == ActivityIds.Idle),
             "SCN.01 každé rozhodnutí L3, důvod kadence, záměr Idle");
         Is(decisions.Select(r => r.Tick).SequenceEqual(new long[] { 0, 10, 20, 30, 40, 50, 60, 70, 80, 90 }),
             "SCN.01 tiky rozhodnutí po 10 ticích");
@@ -200,29 +155,29 @@ public static class ScenarioTests
 
     static BufferedDecisionLogSink Scn02()
     {
-        var sink = new BufferedDecisionLogSink(4096);
+        var sink = new BufferedDecisionLogSink(ScenarioLogCapacity);
         // Vlk: vytrvalost 18, únava 54 = Exhausted (těsně pod FullyExhausted).
         var (_, decision, needs) = BuildWolf(sink, fatiguePoints: 54);
         decision.SetTestCandidates(new[] { EatCandidate() });
         decision.Update(0);
         Is(decision.GetCurrentIntent(0)?.ActivityId == ActivityIds.Eat, "SCN.02 před prahem záměr Eat");
-        Is(Records(sink, DecisionLogKind.Decision)[^1].Layer == DecisionLayer.Layer3Utility,
+        Is(Decisions(sink)[^1].Layer == DecisionLayer.Layer3Utility,
             "SCN.02 před prahem vrstva L3");
         needs.AddFatigue(1, 18);
         Is(needs.FatigueStage == FatigueStage.FullyExhausted, "SCN.02 stupeň FullyExhausted, ne Collapsed");
         for (long tick = 1; tick <= 10; tick++) decision.Update(tick);
         Is(decision.GetCurrentIntent(10)?.ActivityId == ActivityIds.Rest, "SCN.02 na prahu záměr Rest");
-        Is(Records(sink, DecisionLogKind.Decision)[^1].Layer == DecisionLayer.Layer2ForcedRest,
+        Is(Decisions(sink)[^1].Layer == DecisionLayer.Layer2ForcedRest,
             "SCN.02 na prahu vrstva L2");
         Is(HasEvent(sink, DecisionEvents.ForcedRestTriggered), "SCN.02 událost ForcedRestTriggered");
-        Is(Records(sink, DecisionLogKind.Event).Any(r => r.EventId == DecisionEvents.IntentInterrupted
+        Is(Events(sink).Any(r => r.EventId == DecisionEvents.IntentInterrupted
                 && r.InterruptReason == InterruptReason.Layer2ForcedRest),
             "SCN.02 přerušení Eat vrstvou L2");
         Is(decision.ExportState().DeferredAction == ActivityIds.Eat, "SCN.02 odložený záměr Eat uložený");
         needs.Sleep(11, 24);
         Is(needs.FatigueStage < FatigueStage.FullyExhausted, "SCN.02 únava klesla pod práh");
         for (long tick = 11; tick <= 20; tick++) decision.Update(tick);
-        Is(Records(sink, DecisionLogKind.Decision)[^1].Layer == DecisionLayer.Layer3Utility,
+        Is(Decisions(sink)[^1].Layer == DecisionLayer.Layer3Utility,
             "SCN.02 po poklesu únavy nové rozhodnutí v L3");
         Is(decision.GetCurrentIntent(20)?.ActivityId == ActivityIds.Eat, "SCN.02 obnova záměru Eat");
         Is(decision.ExportState().DeferredAction == "", "SCN.02 odložený záměr po obnově prázdný");
@@ -231,7 +186,7 @@ public static class ScenarioTests
 
     static BufferedDecisionLogSink Scn03()
     {
-        var sink = new BufferedDecisionLogSink(4096);
+        var sink = new BufferedDecisionLogSink(ScenarioLogCapacity);
         var perception = new StubPerception();
         // Jelen: vytrvalost 13, únava 39 = Exhausted; záměr Eat.
         var (_, decision, needs) = BuildDeer(sink, perception, fatiguePoints: 39);
@@ -241,22 +196,22 @@ public static class ScenarioTests
         perception.Phase = AwarenessPhase.Suspicious;
         perception.Perceived = new[] { new PerceivedEntity("vlk-1", 0.9, RelationKind.Threat) };
         decision.SelectIntent(2);
-        Is(Records(sink, DecisionLogKind.Decision)[^1].Layer == DecisionLayer.Layer3Utility,
+        Is(Decisions(sink)[^1].Layer == DecisionLayer.Layer3Utility,
             "SCN.03 bez Detected (jen podezření) L1 nenastane");
         perception.Phase = AwarenessPhase.Detected;
         perception.Perceived = new[] { new PerceivedEntity("jelen-2", 0.9, RelationKind.Safety) };
         decision.SelectIntent(3);
-        Is(Records(sink, DecisionLogKind.Decision)[^1].Layer == DecisionLayer.Layer3Utility,
+        Is(Decisions(sink)[^1].Layer == DecisionLayer.Layer3Utility,
             "SCN.03 hrozba na whitelistu L1 nespustí");
         needs.AddFatigue(4, 13);
         Is(needs.FatigueStage == FatigueStage.FullyExhausted, "SCN.03 zároveň únava FullyExhausted");
         perception.Perceived = new[] { new PerceivedEntity("vlk-1", 0.9, RelationKind.Threat) };
         decision.NotifyEvent(5, DecisionEventKind.Detected);
         Is(decision.GetCurrentIntent(5)?.ActivityId == ActivityIds.Escape, "SCN.03 L1 přebije L2 i L3, záměr Escape");
-        var last = Records(sink, DecisionLogKind.Decision)[^1];
+        var last = Decisions(sink)[^1];
         Is(last.Layer == DecisionLayer.Layer1Escape && last.Reason == RecalculationReason.Detected,
             "SCN.03 trace ukazuje vrstvu L1 a důvod Detected");
-        Is(Records(sink, DecisionLogKind.Event).Any(r => r.EventId == DecisionEvents.IntentInterrupted
+        Is(Events(sink).Any(r => r.EventId == DecisionEvents.IntentInterrupted
                 && r.InterruptReason == InterruptReason.Layer1Escape),
             "SCN.03 událost IntentInterrupted s důvodem L1");
         Is(decision.ExportState().DeferredAction == ActivityIds.Eat, "SCN.03 odložený záměr Eat uložený");
@@ -275,7 +230,7 @@ public static class ScenarioTests
 
     static BufferedDecisionLogSink Scn04()
     {
-        var sink = new BufferedDecisionLogSink(4096);
+        var sink = new BufferedDecisionLogSink(ScenarioLogCapacity);
         var perception = new StubPerception();
         var (_, decision, _) = BuildDeer(sink, perception);
         decision.SetTestCandidates(new[] { EatCandidate() });
@@ -283,18 +238,25 @@ public static class ScenarioTests
         perception.Phase = AwarenessPhase.Detected;
         perception.Perceived = new[] { new PerceivedEntity("vlk-1", 0.9, RelationKind.Threat) };
         decision.NotifyEvent(13, DecisionEventKind.Detected);
-        var decisions = Records(sink, DecisionLogKind.Decision);
+        var decisions = Decisions(sink);
         Is(decisions[^1].Tick == 13 && decisions[^1].Reason == RecalculationReason.Detected,
             "SCN.04 přepočet v témže tiku jako událost, důvod událost, ne kadence");
         Is(decisions[^1].Layer == DecisionLayer.Layer1Escape, "SCN.04 vrstva L1 po Detected");
-        var ordered = true;
-        long lastTick = -1, lastSequence = -1;
-        for (var i = 0; i < sink.Count; i++)
+        // Společné pořadové číslo napříč třemi proudy: sloučené pořadí podle (tik, entita,
+        // pořadové číslo) dává souvislou řadu 0..n-1 a tiky v ní neklesají.
+        var merged = sink.GetMergedOrder();
+        var ordered = merged.Length == sink.Count;
+        long lastTick = -1;
+        for (var i = 0; i < merged.Length && ordered; i++)
         {
-            var r = sink[i];
-            if (r.Tick < lastTick || r.Sequence <= lastSequence) ordered = false;
-            lastTick = r.Tick;
-            lastSequence = r.Sequence;
+            var (tick, sequence) = merged[i].Kind switch
+            {
+                DecisionLogKind.Decision => (sink.Decisions[merged[i].Index].Tick, sink.Decisions[merged[i].Index].Sequence),
+                DecisionLogKind.WorkflowTransition => (sink.Transitions[merged[i].Index].Tick, sink.Transitions[merged[i].Index].Sequence),
+                _ => (sink.Events[merged[i].Index].Tick, sink.Events[merged[i].Index].Sequence),
+            };
+            if (sequence != i || tick < lastTick) ordered = false;
+            lastTick = tick;
         }
         Is(ordered, "SCN.04 pořadí záznamů tik, entita, pořadové číslo");
         return sink;
@@ -303,7 +265,7 @@ public static class ScenarioTests
     static void StateAndCompose()
     {
         T.Section("M06 řez 1: BehaviorState, klíče a sestavení přes fasádu");
-        var sink = new BufferedDecisionLogSink(4096);
+        var sink = new BufferedDecisionLogSink(ScenarioLogCapacity);
         var (facade, decision, _) = BuildWolf(sink, fatiguePoints: 54);
         T.Is(facade.Find<IDecision>() is not null && facade.Find<IActivities>() is not null,
             "moduly rozhodovani a cinnosti jdou sestavit přes OrganismFacade");
@@ -365,12 +327,21 @@ public static class ScenarioTests
         return entities;
     }
 
+    /// <summary>
+    /// Sink pro měření: kapacity podle skutečného objemu běhu (desítky tisíc záznamů,
+    /// jednotky MB), aby test na Windows nepadal na paměť. Přetečení se jen počítá.
+    /// </summary>
+    static BufferedDecisionLogSink MeasurementSink(int decisions, int transitions, int events, int candidates)
+        => new(decisions, transitions, events, candidates);
+
     static void AllocationsAndPerformance()
     {
         T.Section("M06 řez 1: nulové alokace a čas tiku při 1 000 entitách");
         foreach (var buffered in new[] { false, true })
         {
-            var sink = buffered ? new BufferedDecisionLogSink(1_000_000) : (IDecisionLogSink)NullDecisionLogSink.Instance;
+            // 100 entit x 1 200 tiků v kadenci 1 s = 12 000 rozhodnutí a 12 100 událostí.
+            var bufferedSink = buffered ? MeasurementSink(16_384, 1_024, 16_384, 16_384) : null;
+            var sink = bufferedSink ?? (IDecisionLogSink)NullDecisionLogSink.Instance;
             var entities = BuildEntities(100, sink);
             for (long tick = 0; tick < 200; tick++)
                 foreach (var e in entities) e.Update(tick);
@@ -380,10 +351,18 @@ public static class ScenarioTests
             var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
             T.Is(allocated == 0,
                 $"ustálený tik nealokuje ({(buffered ? "zapnutý bufferovaný" : "vypnutý")} sink): {allocated} B");
+            if (bufferedSink is not null)
+            {
+                T.Is(bufferedSink.DroppedCount == 0 && bufferedSink.DroppedCandidates == 0,
+                    $"buffer alokačního testu nepřetekl, všechny zápisy proběhly ({bufferedSink.Count} záznamů)");
+                Console.WriteLine($"  buffer alokačního testu: {bufferedSink.AllocatedBytes / 1024.0 / 1024.0:F2} MiB");
+            }
         }
         foreach (var buffered in new[] { false, true })
         {
-            var sink = buffered ? new BufferedDecisionLogSink(4_000_000) : (IDecisionLogSink)NullDecisionLogSink.Instance;
+            // 1 000 entit x 300 tiků = 30 000 rozhodnutí, 31 000 událostí, 1 000 přechodů.
+            var bufferedSink = buffered ? MeasurementSink(32_768, 2_048, 36_864, 32_768) : null;
+            var sink = bufferedSink ?? (IDecisionLogSink)NullDecisionLogSink.Instance;
             var entities = BuildEntities(1000, sink);
             for (long tick = 0; tick < 100; tick++)
                 foreach (var e in entities) e.Update(tick);
@@ -395,6 +374,12 @@ public static class ScenarioTests
             var msPerTick = watch.Elapsed.TotalMilliseconds / ticks;
             Console.WriteLine($"  M06 tik 1 000 entit, logování {(buffered ? "zapnuté" : "vypnuté")}: {msPerTick:F3} ms/tik");
             T.Is(msPerTick < 2.5, $"čas tiku pod 2,5 ms při 1 000 entitách ({msPerTick:F3} ms)");
+            if (bufferedSink is not null)
+            {
+                T.Is(bufferedSink.DroppedCount == 0 && bufferedSink.DroppedCandidates == 0,
+                    $"buffer výkonového testu nepřetekl ({bufferedSink.Count} záznamů)");
+                Console.WriteLine($"  buffer výkonového testu: {bufferedSink.AllocatedBytes / 1024.0 / 1024.0:F2} MiB");
+            }
         }
     }
 }
