@@ -7,7 +7,7 @@ public sealed class PerceptionModule : IPerception
 {
     public const string SuspicionKey = "suspicion";
     public const string IsActiveSensingKey = "is_active_sensing";
-    public const string LastUpdateTickKey = "last_update_tick";
+    public const string LastUpdateTickKey = "last_update_tick_vnimani";
     public const string WhitelistOverridesKey = "whitelist_overrides";
     public const string BlacklistOverridesKey = "blacklist_overrides";
     public const string InterestListKey = "interest_list";

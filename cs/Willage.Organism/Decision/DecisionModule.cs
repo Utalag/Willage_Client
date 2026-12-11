@@ -322,10 +322,17 @@ public sealed class DecisionModule : IDecision
             _scoreAtSelection = selected.Score;
             return;
         }
-        if (previousAction.Length > 0 && check.Layer != DecisionLayer.Layer3Utility
+        if (check.Layer == DecisionLayer.Layer1Escape)
+        {
+            // OPEN.14 varianta B (rozhodnuto Janem 2026-12-12): útěk odložený záměr ruší.
+            // Přerušený záměr se neukládá a stávající odložený záměr z dřívějšího L2 Restu
+            // se zahodí; po útěku rozhoduje M06 znovu z aktuální situace.
+            ClearDeferred();
+        }
+        else if (previousAction.Length > 0 && check.Layer != DecisionLayer.Layer3Utility
             && previousAction is not (ActivityIds.Escape or ActivityIds.Rest or ActivityIds.Idle))
         {
-            // Odložený záměr je hlavní záměr přerušený vrstvou (INT.06, INT.11);
+            // Odložený záměr je hlavní záměr přerušený vrstvou L2 (INT.11);
             // vynucené činnosti Escape a Rest se jako odložené neukládají.
             _deferredAction = previousAction;
             _deferredTarget = previousTarget;
@@ -351,9 +358,7 @@ public sealed class DecisionModule : IDecision
         _workflowStep = ActivityCatalog.StartStepFor(_currentWorkflow);
         if (_deferredAction == candidate.ActivityId)
         {
-            _deferredAction = "";
-            _deferredTarget = IntentTarget.None;
-            _deferredScore = 0;
+            ClearDeferred();
         }
         WriteTransition(tick, _currentWorkflow, "", _workflowStep,
             EnterTransitionId(previousAction, check.Layer), candidate.ActivityId);
@@ -516,9 +521,7 @@ public sealed class DecisionModule : IDecision
         _actionInterruptible = true;
         _currentWorkflow = ActivityCatalog.WorkflowFor(_currentAction);
         _workflowStep = ActivityCatalog.StartStepFor(_currentWorkflow);
-        _deferredAction = "";
-        _deferredTarget = IntentTarget.None;
-        _deferredScore = 0;
+        ClearDeferred();
         WriteTransition(tick, _currentWorkflow, "", _workflowStep, "", _currentAction);
         WriteEvent(tick, DecisionEvents.IntentSelected, ModuleIds.Decision, _currentAction,
             _currentTarget, _scoreAtSelection, _plannedTicks, InterruptReason.None, Needs.FatigueStage);
@@ -553,6 +556,11 @@ public sealed class DecisionModule : IDecision
                 ExitTransitionId(_currentAction, DecisionLayer.Layer3Utility), _currentAction);
         }
         ClearCurrent();
+        ClearDeferred();
+    }
+
+    void ClearDeferred()
+    {
         _deferredAction = "";
         _deferredTarget = IntentTarget.None;
         _deferredScore = 0;
@@ -611,7 +619,7 @@ public sealed class DecisionModule : IDecision
                 break;
             case DecisionEventKind.WorkflowCompleted:
                 // Dokončení bez přímé obnovy: odložený záměr vstupuje do následného rozhodnutí
-                // jako kandidát s původem Deferred (pracovní obnova před OPEN.14), takže se
+                // jako kandidát s původem Deferred (odložený záměr po L2 Restu; útěk ho ruší, OPEN.14 B), takže se
                 // neobnoví a vzápětí nezahodí a log nese jediný výběr s důvodem v trace.
                 FinishCurrent(tick);
                 SelectIntent(tick, RecalculationReason.WorkflowCompleted);

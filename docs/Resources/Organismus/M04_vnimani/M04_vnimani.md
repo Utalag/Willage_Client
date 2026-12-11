@@ -6,7 +6,7 @@ Modul `vnimani` říká, co entita zjistí o okolí a jak snadno ji zjistí osta
 
 ### M04.S2 Vlastněné stavové klíče
 
-Klíče jsou snake_case a globálně jedinečné v celém modelu; sjednocení pravidla pojmenování dělá CROSS (X2). Klíč pro čas posledního přepočtu byl v kódu `last_update_tick` a kolidoval s klíčem M03; v této specifikaci se přejmenovává na `last_update_tick_vnimani`, viz DEV.09. Dopočtené hodnoty se neukládají: fáze pozornosti, efektivní vstupy a výstupy a vnímané entity.
+Klíče jsou snake_case a globálně jedinečné v celém modelu; sjednocení pravidla pojmenování dělá CROSS (X2). Klíč pro čas posledního přepočtu byl v kódu `last_update_tick` a kolidoval s klíčem M03; v této specifikaci se přejmenovává na `last_update_tick_vnimani`, viz DEV.09 (rozhodnuto Janem 2026-12-12, přejmenování je provedeno i v kódu). Dopočtené hodnoty se neukládají: fáze pozornosti, efektivní vstupy a výstupy a vnímané entity.
 
 - KEY.vnimani.suspicion | owner=vnimani | type=float | unit=body 0 az 100 | v1=v1 | src=kod
 - KEY.vnimani.is_active_sensing | owner=vnimani | type=bool | unit=aktivni vnimani ano nebo ne | v1=v1 | src=kod

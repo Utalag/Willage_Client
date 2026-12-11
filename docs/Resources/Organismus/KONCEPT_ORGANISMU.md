@@ -39,7 +39,7 @@ Každý pojem je definován právě jednou. Pole not uvádí výslovný zákaz d
 
 Pravidlo pojmenování klíčů: klíč je snake_case, globálně jedinečný v celém modelu, má právě jednoho vlastníka a owner v ID klíče se rovná id vlastníka (KEY.<id_modulu>.<nazev>). Klíč z kódu se zachovává beze změny názvu; kolize se řeší přejmenováním a zápisem KEYFIX. Klíč posledního tiku nese prefix svého modulu (memory_last_update_tick v M08, emotions_last_update_tick v M10); výjimkou je historický klíč last_update_tick, který si ponechává M03. Dopočtené hodnoty se neukládají jako klíče. Ověřeno strojově: 178 klíčů, všechny názvy jedinečné, žádný owner se neshoduje s jiným id.
 
-- KEYFIX.01 | old=last_update_tick | new=last_update_tick_vnimani | module=M04 | reason=klíč last_update_tick vlastnily v kódu main potreby i vnimani, sestavení padá na DuplicateOwnedValue | refs=C02, DEV.09, M03.md, M04.md
+- KEYFIX.01 | old=last_update_tick | new=last_update_tick_vnimani | module=M04 | reason=klíč last_update_tick vlastnily v kódu main potreby i vnimani, sestavení padá na DuplicateOwnedValue; rozhodnuto Janem 2026-12-12, přejmenování provedeno i v kódu (PerceptionModule) | refs=C02, DEV.09, M03.md, M04.md
 - KEYFIX.02 | old=KEY.uroven_vitalita.age_days | new=KEY.identita.age_days | module=M12 | reason=vek vlastnily M01 i M12 (DOD.02); vlastnik je jen M01, M12 cte pres M01.OP.GetAgeDays | refs=DEV.121, M01.md, M12.md
 
 Po KEYFIX.02 nemá žádný klíč víc vlastníků, ověřeno skriptem porovnani-check.py (DOD.02). Klíč hunt_pause_until_tick vlastní jen M06 cinnosti. Klíče care_state a last_care_tick z MiniMax M4 se do sloučené specifikace nepřebírají (M20 a M19 mají vlastní jednoznačné klíče), takže jejich kolize zde nevzniká. Klíče is_night a is_sprinting v M03 jsou jen zrcadla posledně nahlášené hodnoty, jediný zdroj pravdy je M07 rozvrh pro noc a M05 movement_mode Sprint pro sprint (C04, DEV.05). Klíč acquired_trait_deltas v M08 je jen evidence, výsledný rys smí měnit jen M10 (C03, RULE.M08.TraitDeltaEvidence).
@@ -164,7 +164,7 @@ Katalog událostí jako pravidla INT: co událost přeruší, co se uloží, co 
 - INT.03 | event=M04.EV.Perceived | interrupts=none | saves=nic | after=příjemci zaznamenají vnímanou entitu | owner=svet
 - INT.04 | event=M04.EV.Alarm | interrupts=none | saves=nic | after=vnímání zvedne podezření, při Detected vrstva L1 přeruší činnost | owner=svet
 - INT.05 | event=M06.EV.IntentSelected | interrupts=none | saves=nic, činnost běží dál | after=jen záznam, žádná změna běhu | owner=rozhodovani
-- INT.06 | event=M06.EV.IntentInterrupted | interrupts=any | saves=odložený záměr (deferred_action, deferred_target, deferred_score) | after=přerušující činnost běží, pak obnova podle OPEN.07 nebo nové rozhodnutí | owner=rozhodovani
+- INT.06 | event=M06.EV.IntentInterrupted | interrupts=any | saves=odložený záměr (deferred_action, deferred_target, deferred_score) jen při přerušení vrstvou L2 nebo bojem; při přerušení vrstvou L1 Escape se neukládá a stávající odložený záměr se ruší (OPEN.14, varianta B, rozhodnuto Janem 2026-12-12) | after=přerušující činnost běží, pak obnova podle OPEN.07 nebo nové rozhodnutí; po útěku vždy nové rozhodnutí v M06 bez obnovy | owner=rozhodovani
 - INT.07 | event=M06.EV.IntentCompleted | interrupts=none | saves=nic, činnost běží dál | after=jen záznam, žádná změna běhu | owner=cinnosti
 - INT.08 | event=M06.EV.HuntGivenUp | interrupts=none | saves=nic | after=pauza 600 s, Hunt je během pauzy nepřípustný | owner=cinnosti
 - INT.09 | event=M06.EV.HuntPaused | interrupts=none | saves=nic | after=Hunt nepřípustný do until_tick | owner=cinnosti
@@ -249,13 +249,13 @@ Kdy se zapisuje: při každém SelectIntent, při každém vynuceném výběru L
 
 ## X8 Workflow: stavy a přechody
 
-Workflow je detailní diagram činnosti s tabulkou přechodů. Stav běžícího workflow je v BehaviorState v M06 (klíče current_workflow a workflow_step). Každý stav kromě end má výstup a každý end se vrací do M06. Přechody z přehledu chování (prechody.yaml) a z lovu (lov_v2) jsou převzaty doslova, včetně id přechodů z yaml. Přechody ze skupiny AnyActivity platí pro všechny její podstavy. Stavy Eat, Drink, SocialContact, Reproduce, Explore, Groom a Migrate dostaly explicitní návrat do M06 jako TR.Prehled.36 až TR.Prehled.42 podle skupinového přechodu o_Any_m06, aby každý stav měl výstup i bez znalosti dědičnosti. V1 štítky přechodů Escape a vynuceného Rest jsou opraveny podle rozhodnutí Jana z 11. 12. 2026 (DEV.32, DEV.106), yaml je má s v1=false. Stav vyr_end neměl v yaml výstup a dostal end s návratem do M06 (DEV.108). Podstavy skupiny stopovani (naslepo, cilene) a vedlejší účinek uceni_side neměly v yaml výstup a dostaly přechod podle přechodu skupiny (DEV.107). Stav groom_osetreni neměl výstup a dostal přechod do M06 podle doporučené varianty A z OPEN.08 (DEV.109). Podmínka přechodu e_ulov v yaml zmiňuje pokles hladu při ulovení, specifikace říká pokles hladu až krmením (DEV.110).
+Workflow je detailní diagram činnosti s tabulkou přechodů. Stav běžícího workflow je v BehaviorState v M06 (klíče current_workflow a workflow_step). Každý stav kromě end má výstup a každý end se vrací do M06. Přechody z přehledu chování (prechody.yaml) a z lovu (lov_v2) jsou převzaty doslova, včetně id přechodů z yaml. Přechody ze skupiny AnyActivity platí pro všechny její podstavy. Stavy Eat, Drink, SocialContact, Reproduce, Explore, Groom a Migrate dostaly explicitní návrat do M06 jako TR.Prehled.36 až TR.Prehled.42 podle skupinového přechodu o_Any_m06, aby každý stav měl výstup i bez znalosti dědičnosti. Workflow WF.Eat a WF.Drink se stavy ST.Eat.*, ST.Drink.* a přechody TR.Eat.*, TR.Drink.* a jejich přehledové protějšky ST.Prehled.Eat, ST.Prehled.Drink, TR.Prehled.04, TR.Prehled.05, TR.Prehled.36 a TR.Prehled.37 mají od 2026-12-12 štítek v1=v1: jelen i vlk mají ve v1 hlad, žízeň i únavu a pasou se, pijí a odpočívají (OPEN.09, rozhodnuto Janem 2026-12-11), takže X8 odpovídá ACT.Eat a ACT.Drink v X5. Krmení vlka z mrtvoly zůstává WF.Feed, přechod TR.Prehled.21 (Hunt do Eat) a hledání zdroje SeekFood a SeekWater zůstávají v1=pozdeji. V1 štítky přechodů Escape a vynuceného Rest jsou opraveny podle rozhodnutí Jana z 11. 12. 2026 (DEV.32, DEV.106), yaml je má s v1=false. Stav vyr_end neměl v yaml výstup a dostal end s návratem do M06 (DEV.108). Podstavy skupiny stopovani (naslepo, cilene) a vedlejší účinek uceni_side neměly v yaml výstup a dostaly přechod podle přechodu skupiny (DEV.107). Stav groom_osetreni neměl výstup a dostal přechod do M06 podle doporučené varianty A z OPEN.08 (DEV.109). Podmínka přechodu e_ulov v yaml zmiňuje pokles hladu při ulovení, specifikace říká pokles hladu až krmením (DEV.110).
 
 - WF.Carry | start=ST.Carry.Start | ends=ST.Carry.PutDown | states=4 | v1=pozdeji | src=prechody.yaml
 - WF.CastSpell | start=ST.CastSpell.Start | ends=ST.CastSpell.Effect | states=4 | v1=pozdeji | src=prechody.yaml
 - WF.CollectProduct | start=ST.CollectProduct.Start | ends=ST.CollectProduct.Store | states=4 | v1=pozdeji | src=prechody.yaml
-- WF.Drink | start=ST.Drink.Start | ends=ST.Drink.Done | states=5 | v1=pozdeji | src=prechody.yaml
-- WF.Eat | start=ST.Eat.Start | ends=ST.Eat.Done | states=5 | v1=pozdeji | src=prechody.yaml
+- WF.Drink | start=ST.Drink.Start | ends=ST.Drink.Done | states=5 | v1=v1 | src=prechody.yaml
+- WF.Eat | start=ST.Eat.Start | ends=ST.Eat.Done | states=5 | v1=v1 | src=prechody.yaml
 - WF.Escape | start=ST.Escape.Start | ends=ST.Escape.SafeReached | states=5 | v1=v1 | src=prechody.yaml
 - WF.Explore | start=ST.Explore.Start | ends=ST.Explore.Record | states=4 | v1=pozdeji | src=prechody.yaml
 - WF.Feed | start=ST.Feed.Start | ends=ST.Feed.Done | states=4 | v1=v1 | src=prechody.yaml
@@ -286,8 +286,8 @@ Workflow je detailní diagram činnosti s tabulkou přechodů. Stav běžícího
 - ST.Prehled.Learn | type=step | desc=Learn , učení (nácvik) mimo matici; v lovu · detail: zatím nenakreslen | v1=pozdeji
 - ST.Prehled.Play | type=step | desc=Play , zábava (hra) mimo minimální sadu · detail: zatím nenakreslen | v1=pozdeji
 - ST.Prehled.Hunt | type=step | desc=Hunt , lovit vlk · detail: lov_v2.drawio | v1=v1
-- ST.Prehled.Eat | type=step | desc=Eat , jíst / pást se laň, zajíc · detail: zatím nenakreslen | v1=pozdeji
-- ST.Prehled.Drink | type=step | desc=Drink , pít laň, zajíc, vlk · detail: zatím nenakreslen | v1=pozdeji
+- ST.Prehled.Eat | type=step | desc=Eat , jíst / pást se laň, zajíc · detail: zatím nenakreslen | v1=v1
+- ST.Prehled.Drink | type=step | desc=Drink , pít laň, zajíc, vlk · detail: zatím nenakreslen | v1=v1
 - ST.Prehled.SocialContact | type=step | desc=SocialContact , sociální kontakt jen člen skupiny (M03 slot SocialContact) · detail: zatím | v1=pozdeji
 - ST.Prehled.Reproduce | type=step | desc=Reproduce , rozmnožování jen ve skupině (M13) · detail: zatím nenakreslen | v1=pozdeji
 - ST.Prehled.Explore | type=step | desc=Explore , prozkoumávat mimo minimální sadu · detail: zatím nenakreslen | v1=pozdeji
@@ -350,8 +350,8 @@ Workflow je detailní diagram činnosti s tabulkou přechodů. Stav běžícího
 - TR.Prehled.01 | from=ST.Prehled.m06_decide | cond=M06 vybere učení (nácvik); potřeba v M03 není → otevreno | to=ST.Prehled.Learn | layer=L3 | event=none | v1=pozdeji | src=o_m06_Learn
 - TR.Prehled.02 | from=ST.Prehled.m06_decide | cond=M06 vybere zábavu (hra); potřeba v M03 není → otevreno; mimo minimální sadu zvěře [M06 souhrn, bod 3 | to=ST.Prehled.Play | layer=L3 | event=none | v1=pozdeji | src=o_m06_Play
 - TR.Prehled.03 | from=ST.Prehled.m06_decide | cond=M03.GetUrgency(Hunger) × hodnota cíle (kořist, Entita) × 1/(1+d/d½) je nejvyšší; jen vlk [M06 souhrn | to=ST.Prehled.Hunt | layer=L3 | event=none | v1=v1 | src=o_m06_Hunt
-- TR.Prehled.04 | from=ST.Prehled.m06_decide | cond=M03.GetUrgency(Hunger) × hodnota cíle (zdroj potravy, Bod) × 1/(1+d/d½) je nejvyšší; laň, zajíc; vlk | to=ST.Prehled.Eat | layer=L3 | event=none | v1=pozdeji | src=o_m06_Eat
-- TR.Prehled.05 | from=ST.Prehled.m06_decide | cond=M03.GetUrgency(Thirst) × hodnota cíle (zdroj vody, Bod) × 1/(1+d/d½) je nejvyšší; laň, zajíc, vlk | to=ST.Prehled.Drink | layer=L3 | event=none | v1=pozdeji | src=o_m06_Drink
+- TR.Prehled.04 | from=ST.Prehled.m06_decide | cond=M03.GetUrgency(Hunger) × hodnota cíle (zdroj potravy, Bod) × 1/(1+d/d½) je nejvyšší; laň, zajíc; vlk | to=ST.Prehled.Eat | layer=L3 | event=none | v1=v1 | src=o_m06_Eat
+- TR.Prehled.05 | from=ST.Prehled.m06_decide | cond=M03.GetUrgency(Thirst) × hodnota cíle (zdroj vody, Bod) × 1/(1+d/d½) je nejvyšší; laň, zajíc, vlk | to=ST.Prehled.Drink | layer=L3 | event=none | v1=v1 | src=o_m06_Drink
 - TR.Prehled.06 | from=ST.Prehled.m06_decide | cond=skupina = clen (příslušnost ke skupině) a M03.SocialContact (naléhavost) × hodnota cíle je nejvyšší; | to=ST.Prehled.SocialContact | layer=L3 | event=none | v1=pozdeji | src=o_m06_SocialContact
 - TR.Prehled.07 | from=ST.Prehled.m06_decide | cond=skupina = clen a M06 užitek nejvyšší (rozmnožování, M13); jen člen skupiny [ROZHODNUTO Jan 2026-12-1 | to=ST.Prehled.Reproduce | layer=L3 | event=none | v1=pozdeji | src=o_m06_Reproduce
 - TR.Prehled.08 | from=ST.Prehled.m06_decide | cond=M06 vybere prozkoumávání; mimo minimální sadu, potřeba otevreno | to=ST.Prehled.Explore | layer=L3 | event=none | v1=pozdeji | src=o_m06_Explore
@@ -459,8 +459,8 @@ Workflow je detailní diagram činnosti s tabulkou přechodů. Stav běžícího
 Doplněné přechody bez slepých uliček:
 
 - TR.Prehled.35 | from=ST.Prehled.groom_osetreni | cond=ošetření dokončeno, návrat do rozhodování | to=ST.Prehled.m06_decide | layer=L3 | event=none | v1=pozdeji | src=new
-- TR.Prehled.36 | from=ST.Prehled.Eat | cond=činnost hotová, návrat do rozhodování podle skupinového přechodu o_Any_m06 | to=ST.Prehled.m06_decide | layer=L3 | event=none | v1=pozdeji | src=o_Any_m06
-- TR.Prehled.37 | from=ST.Prehled.Drink | cond=činnost hotová, návrat do rozhodování podle skupinového přechodu o_Any_m06 | to=ST.Prehled.m06_decide | layer=L3 | event=none | v1=pozdeji | src=o_Any_m06
+- TR.Prehled.36 | from=ST.Prehled.Eat | cond=činnost hotová, návrat do rozhodování podle skupinového přechodu o_Any_m06 | to=ST.Prehled.m06_decide | layer=L3 | event=none | v1=v1 | src=o_Any_m06
+- TR.Prehled.37 | from=ST.Prehled.Drink | cond=činnost hotová, návrat do rozhodování podle skupinového přechodu o_Any_m06 | to=ST.Prehled.m06_decide | layer=L3 | event=none | v1=v1 | src=o_Any_m06
 - TR.Prehled.38 | from=ST.Prehled.SocialContact | cond=činnost hotová, návrat do rozhodování podle skupinového přechodu o_Any_m06 | to=ST.Prehled.m06_decide | layer=L3 | event=none | v1=pozdeji | src=o_Any_m06
 - TR.Prehled.39 | from=ST.Prehled.Reproduce | cond=činnost hotová, návrat do rozhodování podle skupinového přechodu o_Any_m06 | to=ST.Prehled.m06_decide | layer=L3 | event=none | v1=pozdeji | src=o_Any_m06
 - TR.Prehled.40 | from=ST.Prehled.Explore | cond=činnost hotová, návrat do rozhodování podle skupinového přechodu o_Any_m06 | to=ST.Prehled.m06_decide | layer=L3 | event=none | v1=pozdeji | src=o_Any_m06
@@ -493,25 +493,25 @@ Workflow popsaná v M06 (stavy a přechody odvozené z popisů v M06 S6, každý
 - TR.Rest.03 | from=ST.Rest.LieDown | cond=tvor ulehl | to=ST.Rest.Resting | layer=none | event=none | v1=castecne
 - TR.Rest.04 | from=ST.Rest.Resting | cond=únava klesla pod práh | to=ST.Rest.WakeUp | layer=none | event=none | v1=castecne
 
-- ST.Eat.Start | type=start | desc=začátek jídla | v1=pozdeji
-- ST.Eat.FindSource | type=step | desc=najít nebo dojít ke zdroji | v1=pozdeji
-- ST.Eat.ChooseFood | type=step | desc=vybrat potravu | v1=pozdeji
-- ST.Eat.Eating | type=step | desc=přijímat potravu | v1=pozdeji
-- ST.Eat.Done | type=end | desc=nasycení nebo zdroj zmizel | v1=pozdeji | returns=M06
-- TR.Eat.01 | from=ST.Eat.Start | cond=zdroj hledán | to=ST.Eat.FindSource | layer=none | event=none | v1=pozdeji
-- TR.Eat.02 | from=ST.Eat.FindSource | cond=zdroj nalezen | to=ST.Eat.ChooseFood | layer=none | event=none | v1=pozdeji
-- TR.Eat.03 | from=ST.Eat.ChooseFood | cond=potrava vybrána | to=ST.Eat.Eating | layer=none | event=none | v1=pozdeji
-- TR.Eat.04 | from=ST.Eat.Eating | cond=nasycení nebo zdroj zmizel | to=ST.Eat.Done | layer=none | event=none | v1=pozdeji
+- ST.Eat.Start | type=start | desc=začátek jídla | v1=v1
+- ST.Eat.FindSource | type=step | desc=najít nebo dojít ke zdroji | v1=v1
+- ST.Eat.ChooseFood | type=step | desc=vybrat potravu | v1=v1
+- ST.Eat.Eating | type=step | desc=přijímat potravu | v1=v1
+- ST.Eat.Done | type=end | desc=nasycení nebo zdroj zmizel | v1=v1 | returns=M06
+- TR.Eat.01 | from=ST.Eat.Start | cond=zdroj hledán | to=ST.Eat.FindSource | layer=none | event=none | v1=v1
+- TR.Eat.02 | from=ST.Eat.FindSource | cond=zdroj nalezen | to=ST.Eat.ChooseFood | layer=none | event=none | v1=v1
+- TR.Eat.03 | from=ST.Eat.ChooseFood | cond=potrava vybrána | to=ST.Eat.Eating | layer=none | event=none | v1=v1
+- TR.Eat.04 | from=ST.Eat.Eating | cond=nasycení nebo zdroj zmizel | to=ST.Eat.Done | layer=none | event=none | v1=v1
 
-- ST.Drink.Start | type=start | desc=začátek pití | v1=pozdeji
-- ST.Drink.FindSource | type=step | desc=najít nebo dojít ke zdroji | v1=pozdeji
-- ST.Drink.CheckSafety | type=step | desc=ověřit bezpečnost místa | v1=pozdeji
-- ST.Drink.Drinking | type=step | desc=pít | v1=pozdeji
-- ST.Drink.Done | type=end | desc=nasycení nebo zdroj nedostupný | v1=pozdeji | returns=M06
-- TR.Drink.01 | from=ST.Drink.Start | cond=zdroj hledán | to=ST.Drink.FindSource | layer=none | event=none | v1=pozdeji
-- TR.Drink.02 | from=ST.Drink.FindSource | cond=zdroj nalezen | to=ST.Drink.CheckSafety | layer=none | event=none | v1=pozdeji
-- TR.Drink.03 | from=ST.Drink.CheckSafety | cond=místo bezpečné | to=ST.Drink.Drinking | layer=none | event=none | v1=pozdeji
-- TR.Drink.04 | from=ST.Drink.Drinking | cond=nasycení nebo zdroj nedostupný | to=ST.Drink.Done | layer=none | event=none | v1=pozdeji
+- ST.Drink.Start | type=start | desc=začátek pití | v1=v1
+- ST.Drink.FindSource | type=step | desc=najít nebo dojít ke zdroji | v1=v1
+- ST.Drink.CheckSafety | type=step | desc=ověřit bezpečnost místa | v1=v1
+- ST.Drink.Drinking | type=step | desc=pít | v1=v1
+- ST.Drink.Done | type=end | desc=nasycení nebo zdroj nedostupný | v1=v1 | returns=M06
+- TR.Drink.01 | from=ST.Drink.Start | cond=zdroj hledán | to=ST.Drink.FindSource | layer=none | event=none | v1=v1
+- TR.Drink.02 | from=ST.Drink.FindSource | cond=zdroj nalezen | to=ST.Drink.CheckSafety | layer=none | event=none | v1=v1
+- TR.Drink.03 | from=ST.Drink.CheckSafety | cond=místo bezpečné | to=ST.Drink.Drinking | layer=none | event=none | v1=v1
+- TR.Drink.04 | from=ST.Drink.Drinking | cond=nasycení nebo zdroj nedostupný | to=ST.Drink.Done | layer=none | event=none | v1=v1
 
 - ST.Groom.Start | type=start | desc=potřeba Péče o tělo | v1=pozdeji
 - ST.Groom.Cleanse | type=step | desc=Očista | v1=pozdeji
@@ -729,7 +729,7 @@ Povinný scénář podle sekce 8 zadání. Každý krok má pole actor, at, tr, 
 Pro každé C01 až C38 z přílohy A zadání je záznam RES.Cnn. status=resolved znamená vyřešeno: basis=jan (opírá se o potvrzené rozhodnutí Jana ze sekce 4 zadání, jan_decision=yes) nebo basis=fakt (ověřený fakt ve vstupech, jan_decision=none). status=proposed znamená, že řešení je jen pracovní návrh této specifikace (basis=navrh, jan_decision=none) a Jan ho musí potvrdit. status=open znamená, že řešení je otevřený bod OPEN pro Jana.
 
 - RES.C01 | status=proposed | basis=navrh | jan_decision=none | where=CYC.01,CYC.02,OPEN.05 | how=cykly M08, M09, M10 a M03 proti M10 jsou lámány variantou A (události místo čtení), DEP graf req a opt je acyklický
-- RES.C02 | status=proposed | basis=navrh | jan_decision=none | where=KEYFIX.01,DEV.09 | how=klíč last_update_tick si ponechává M03, M04 používá last_update_tick_vnimani
+- RES.C02 | status=resolved | basis=jan | jan_decision=yes | where=KEYFIX.01,DEV.09 | how=klíč last_update_tick si ponechává M03, M04 používá last_update_tick_vnimani; rozhodnuto Janem 2026-12-12, přejmenování provedeno i v kódu a ověřeno testem sestavení reálných modulů potreby a vnimani
 - RES.C03 | status=proposed | basis=navrh | jan_decision=none | where=RULE.M08.TraitDeltaEvidence,RULE.M10.EffectiveTrait | how=M08 ukládá acquired_trait_deltas jen jako evidenci, rysy smí měnit jen M10
 - RES.C04 | status=proposed | basis=navrh | jan_decision=none | where=DEV.05 | how=is_night má jediný zdroj pravdy v M07 rozvrh, is_sprinting v M05 movement_mode Sprint, M03 je jen zrcadlí
 - RES.C05 | status=open | basis=otevreno | jan_decision=none | where=OPEN.03,TERM.Action | how=význam slova Action je sjednocen ve slovníku (akce je 4. úroveň), přejmenování v kódu, rozhraní a docs je rozhodnutí Jana v OPEN.03
@@ -792,7 +792,7 @@ Všechny OPEN jako záznamová řádka. Každý má nejméně dvě varianty, dop
 - OPEN.11 | topic=sila cinnosti bez potreby | variants=A zustane pracovni hodnota 1,0; B sila se odvozuje od vahy instinktu nebo drive; C cinnost bez potreby ma silu 0 a vznikne jen spoustecem nebo udalosti | recommendation=doporučení: varianta B, protoze instinkt a drive jsou presne ten duvod, proc cinnost bez potreby vznikne, a hodnota 1,0 je jen pracovni | status=navrh | impact=A zadna zmena, ale cinnosti bez potreby biji silne potreby; B vyzaduje definici drive v M03; C vyzaduje spoustec pro kazdou takovou cinnost | jan_decision=none | refs=PAR.M06.no_need_strength, C15
 - OPEN.12 | topic=dosah vypadku a dostizeni koristi | variants=A jeden parametr catch_distance_m pro vypad i dostizeni; B dva parametry, dosah vypadku a dosah dostizeni zvlast | recommendation=doporučení: varianta B, protoze vypad je utok z plizeni a dostizeni je konec stihani a muze mit jinou vzdalenost | status=navrh | impact=A jednodussi, ale mene presny; B dva parametry ke kalibraci ve scenari | jan_decision=none | refs=PAR.M06.catch_distance_m, prechody.yaml blizko a dosazeno
 - OPEN.13 | topic=prahove hodnoty nebezpecnosti lovce, tri pasma | variants=A jedno cislo nebezpecnosti s dvema prahy, prijatelna a prilis nebezpecna a zivot ohrozujici; B kvalitativni hodnoceni z M14 a M11 bez cisla, jen kategorie | recommendation=doporučení: varianta A, protoze tri pasma z diagramu potrebuji dva prahy a cislo se da kalibrovat | status=navrh | impact=A vyzaduje definici nebezpecnosti v M14; B staci kategorie, ale rozhodovani je mene presne | jan_decision=none | refs=prechody.yaml nebezpecnost a nebezp_hon, M14
-- OPEN.14 | topic=odlozeny zamer po preruseni vrstvou L1 Escape | variants=A odlozeny zamer prezije utek a po navratu do M06 se obnovi; B utek odlozeny zamer rusi a rozhodovani vybere znovu; C odlozeny zamer prezije jen kratky utek do daneho casu | recommendation=doporučení: varianta B, protoze po uteku je situace nova a navrat ke staremu zameru muze byt nebezpecny | status=navrh | impact=A vyzaduje uchovani odlozeneho zameru pres Escape; B jednodussi a bezpecnejsi; C potrebuje parametr casu | jan_decision=none | refs=M06.OP.CompleteIntent, RULE.M06.DeferredIntent
+- OPEN.14 | topic=odlozeny zamer po preruseni vrstvou L1 Escape | variants=A odlozeny zamer prezije utek a po navratu do M06 se obnovi; B utek odlozeny zamer rusi a rozhodovani vybere znovu; C odlozeny zamer prezije jen kratky utek do daneho casu | recommendation=doporučení: varianta B, protoze po uteku je situace nova a navrat ke staremu zameru muze byt nebezpecny; rozhodnuto Janem 2026-12-12: varianta B, utek odlozeny zamer rusi a po skonceni uteku probehne nove rozhodnuti v M06 | status=rozhodnuto | impact=A vyzaduje uchovani odlozeneho zameru pres Escape; B jednodussi a bezpecnejsi; C potrebuje parametr casu | jan_decision=yes | refs=M06.OP.CompleteIntent, RULE.M06.DeferredIntent, INT.06, INT.11
 - OPEN.15 | topic=zpusob zapocteni ceny do skore uzitku | variants=A cena se odecte od skore jako samostatny clen; B cena deli skore, drazsi cinnost ma nizsi skore; C cena je jen lexikograficka, pri stejnem skore vyhraje levnejsi | recommendation=doporučení: varianta A, odecet, protoze cena ma stejne jednotky jako uzitek po prevodu a je pruhledna pri ladeni; rozhodnuto Janem 2026-12-11: varianta A, cena se od skore uzitku odecita jako samostatny clen; prevodni vahy casu, unavy a materialu jsou parametry | status=rozhodnuto | impact=A vyzaduje prevod casu, unavy a materialu na spolecne jednotky; B nepotrebuje prevod, ale meni tvar vzorce; C je jednoducha, ale cena nerozhoduje, jen rozlisuje remizu | jan_decision=yes | refs=RULE.M06.PriorityWithCost, RULE.M06.CostDefinition
 - OPEN.16 | topic=rozsah a limit vysledku dotazu WorldQuery pri sestavovani kandidatu v M06 | variants=A svet doda vsechny kandidaty v dosahu vnimani; B svet doda jen nejlepsich N kandidatu na cinnost podle vzdalenosti; C svet doda kandidaty jen na vyzadani podle aktivnich potreb | recommendation=doporučení: varianta C, protoze omezuje pocet hodnoceni a odpovida toku od potreby k dotazu | status=navrh | impact=A nejvice hodnoceni a nejvetsi zatez; B potrebuje parametr N; C vyzaduje, aby M06 reklo svetu, ktere potreby jsou aktivni | jan_decision=none | refs=RULE.M06.CandidateAssembly, KONCEPT vykonnostni odhad
 - OPEN.17 | topic=kadence rozhodovani a spoustace prepoctu | variants=A pevna kadence cca 1 s; B kadence cca 1 s plus okamzity prepočet pri udalosti Detected, boji nebo ztrate cile; C jen udalostni prepočet bez pevne kadence | recommendation=doporučení: varianta B, protoze L1 musi reagovat hned a bezny vyber staci po sekunde; rozhodnuto Janem 2026-12-11: varianta B, kadence rozhodovani cca 1 s plus okamzity prepocet pri udalosti (Detected, boj, ztrata cile, dokonceni nebo selhani workflow) | status=rozhodnuto | impact=A jednoducha, ale pomala reakce na hrozbu; B vyzaduje seznam udalosti pro prepočet; C setri vypocet, ale hrozi zastaraly zamer | jan_decision=yes | refs=PAR.M06.decision_cadence_s, Organismus.md casovani
@@ -873,7 +873,7 @@ DEV záznamy posbírané z modulů (DEV.01 až DEV.100) a vlastní odchylky a sj
 - DEV.07 | where=M03.S6, RULE.M03.ShadowFatigue | from=docs M03: po smene bez cinnosti zbude ctvrtina stinovych bodu | to=kod rika, ze zbyla ctvrtina prestane byt stinova a odpocinek ubira nejdriv stinove body | reason=docs poradi a dalsi osud zbylych bodu neuvadeji | authority=kod, ZADANI_KOD_M03 krok 2
 - DEV.08 | where=M03.S6, RULE.M03.FatiguePenalty | from=docs M03: stupen Collapsed ma jen omdleni, postihy neuvadi | to=kod ponechava postihy FullyExhausted i na Collapsed a FastestAllowedMovement je None | reason=stupen Collapsed neni lepsi nez predchozi, udalost a hod 1k6 patri M12 | authority=kod, ZADANI_KOD_M03 bod 8
 - DEV.14 | where=M03.S5, PAR.M03.daily_water_need_decided | from=kod: ReferenceCreatures maji celkovou vodu lane 8000 ml a zajice 400 ml jako provizorium | to=docs M03: Jan odsouhlasil 2026-12-06 03:33 celkovou vodu lan 12000 ml, zajic 1000 ml a vlk 2400 ml | reason=docs jsou novejsi a vyssi autorita nez testovaci data v kodu | authority=M03 docs, tabulka dat
-- DEV.09 | where=M04.S2, KEY.vnimani.last_update_tick_vnimani | from=kod: klic last_update_tick vlastni potreby i vnimani, sestaveni pada na DuplicateOwnedValue | to=specifikace prejmenovava klic M04 na last_update_tick_vnimani, M03 si last_update_tick ponechava | reason=koordinovane rozhodnuti C02, nazev klice musi byt globalne jedinecny | authority=zadani, koordinovane rozhodnuti C02, priloha A C02
+- DEV.09 | where=M04.S2, KEY.vnimani.last_update_tick_vnimani | from=kod: klic last_update_tick vlastni potreby i vnimani, sestaveni pada na DuplicateOwnedValue | to=specifikace prejmenovava klic M04 na last_update_tick_vnimani, M03 si last_update_tick ponechava | reason=koordinovane rozhodnuti C02, nazev klice musi byt globalne jedinecny | authority=zadani, koordinovane rozhodnuti C02, priloha A C02, rozhodnuto Janem 2026-12-12
 - DEV.10 | where=M04.S6, RULE.M04.SuspicionRate | from=docs M04: kadence mluvi o hernim case | to=kod pocita sazby podezreni v realnych sekundach, 10 tiku je 1 s, stejne jako sprint v M03 a pohyb v M05 | reason=tabulka ma FillRate a DecayRate v bodech za sekundu a priklad 70 az klid za 14 s je v realnych sekundach | authority=kod, ZADANI_KOD_M04 bod 1
 - DEV.11 | where=M04.S6, RULE.M04.Relation | from=docs M04: konflikt seznamu na stejne vrstve neni urcen | to=kod rika, ze vyjimka jedince prebiji druh a na stejne vrstve vyhrava blacklist | reason=bez pravidla prednosti by byl vztah neurceny | authority=kod, ZADANI_KOD_M04 bod 3
 - DEV.12 | where=M05.S1 a M05.S6, RULE.M05.MobilityK | from=docs M05 bod M05-1 A: Mobility v prvni verzi neni a herni rychlosti se z atributu nepocitaji | to=rozhodnuti Jana 2026-12-06 17:33: pohyblivost se zavadi ted jako nasobic k vsech rychlosti jedince, tabulkove rychlosti zustavaji pro prumerneho jedince | reason=rozhodnuti Jana prepisuje puvodni vyklad M05-1 A a M05-2 | authority=M05 docs, rozhodnuti 2026-12-06 17:33
@@ -1003,11 +1003,11 @@ DEV záznamy posbírané z modulů (DEV.01 až DEV.100) a vlastní odchylky a sj
 - DOD.09 | status=pass | evidence=skript: čisté; řádky s citací názvů z kódu odkazují na TERM.Action
 - DOD.10 | status=pass | evidence=skript: 14 kroků, všechna ID existují; časy kroků striktně rostou (ověřeno zvlášť)
 - DOD.11 | status=na | evidence=ruční kontrola: OPEN, RES a nová pravidla mají štítky; 169 záznamů má status=rozhodnuto a nebyly všechny ověřeny jednotlivě proti zdroji
-- DOD.12 | status=pass | evidence=85 OPEN (OPEN.01 až OPEN.69 a OPEN.K01 až OPEN.K16, čísla nejsou souvislá), všechny mají aspoň dvě varianty a doporučení. Jan 2026-12-11 rozhodl 6 bodů (OPEN.01, OPEN.02, OPEN.09, OPEN.K11, OPEN.64, OPEN.66; status=rozhodnuto, jan_decision=yes), zbylých 79 má status=navrh a jan_decision=none. Kontrolní skript hlásí u OPEN právě těchto 6 jan_decision=yes, což je očekávaný nález, ne chyba dat
+- DOD.12 | status=pass | evidence=85 OPEN (OPEN.01 až OPEN.69 a OPEN.K01 až OPEN.K16, čísla nejsou souvislá), všechny mají aspoň dvě varianty a doporučení. Jan 2026-12-11 rozhodl 6 bodů (OPEN.01, OPEN.02, OPEN.09, OPEN.K11, OPEN.64, OPEN.66; status=rozhodnuto, jan_decision=yes), zbylých 79 má status=navrh a jan_decision=none. Kontrolní skript hlásí u OPEN právě těchto 6 jan_decision=yes, což je očekávaný nález, ne chyba dat Po tomto zápisu Jan rozhodl 2026-12-12 také OPEN.14 (varianta B, status=rozhodnuto, jan_decision=yes), kontrolní skript to hlásí jako očekávaný nález.
 - DOD.13 | status=na | evidence=ruční zkouška jen namátkou (M06.OP.SelectIntent, M03.OP.Eat, M11.OP.ResolveRound); úplná zkouška všech OP neproběhla
 - DOD.14 | status=pass | evidence=výřez v1 je seznam ID: souhrn V1.Mxx a 440 štítků po položkách V1.Mxx.nn (návrh OPEN.67), bez nových pravidel
 
-(b) Tabulka všech OPEN (id, téma, doporučení). Plné záznamy jsou v X11. Doporučení jsou návrhy s jan_decision=none, kromě 6 bodů, které Jan 2026-12-11 rozhodl (OPEN.01, OPEN.02, OPEN.09, OPEN.K11, OPEN.64, OPEN.66).
+(b) Tabulka všech OPEN (id, téma, doporučení). Plné záznamy jsou v X11. Doporučení jsou návrhy s jan_decision=none, kromě 6 bodů, které Jan 2026-12-11 rozhodl (OPEN.01, OPEN.02, OPEN.09, OPEN.K11, OPEN.64, OPEN.66). Dále Jan 2026-12-12 rozhodl OPEN.14.
 
 | id | téma | doporučení |
 | --- | --- | --- |
@@ -1024,7 +1024,7 @@ DEV záznamy posbírané z modulů (DEV.01 až DEV.100) a vlastní odchylky a sj
 | OPEN.11 | sila cinnosti bez potreby | varianta B, protoze instinkt a drive jsou presne ten duvod, proc cinnost bez potreby vznikne, a hodnota 1,0 je |
 | OPEN.12 | dosah vypadku a dostizeni koristi | varianta B, protoze vypad je utok z plizeni a dostizeni je konec stihani a muze mit jinou vzdalenost |
 | OPEN.13 | prahove hodnoty nebezpecnosti lovce, tri pasma | varianta A, protoze tri pasma z diagramu potrebuji dva prahy a cislo se da kalibrovat |
-| OPEN.14 | odlozeny zamer po preruseni vrstvou L1 Escape | varianta B, protoze po uteku je situace nova a navrat ke staremu zameru muze byt nebezpecny |
+| OPEN.14 | odlozeny zamer po preruseni vrstvou L1 Escape | ROZHODNUTO Janem 2026-12-12: varianta B, utek odlozeny zamer rusi a po skonceni uteku probehne nove rozhodnuti v M06 |
 | OPEN.15 | zpusob zapocteni ceny do skore uzitku | varianta A, odecet, protoze cena ma stejne jednotky jako uzitek po prevodu a je pruhledna pri ladeni |
 | OPEN.16 | rozsah a limit vysledku dotazu WorldQuery pri sestavovani kandidatu v M06 | varianta C, protoze omezuje pocet hodnoceni a odpovida toku od potreby k dotazu |
 | OPEN.17 | kadence rozhodovani a spoustace prepoctu | varianta B, protoze L1 musi reagovat hned a bezny vyber staci po sekunde |
