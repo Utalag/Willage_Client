@@ -131,7 +131,7 @@ K5. Kód nemá vrstvu L2 (vynucený Rest při vyčerpání); Decide je čistý u
 
 K6. Závazek a hystereze: při zvolení se uloží skóre; nový záměr musí překonat skóre aktuálního; minimální doba závazku je CommitmentTicks; aktuální cíl zůstává kandidátem; nepřerušitelný záměr drží do plánovaného konce. Zdroj: RozhodovaniModule.Decide a ActionState.IsPlannedEndReached. Porovnání: match, ověřeno v simulaci.
 
-K7. Odložený hlavní záměr: přerušený záměr se uloží a po krátké činnosti se vrátí, když je potřeba pořád naléhavá. Zdroj: RozhodovaniModule.Decide a CompleteCurrent, IsStillWanted. Porovnání: match.
+K7. Odložený hlavní záměr: přerušený záměr se uloží a po krátké činnosti se vrátí, když je potřeba pořád naléhavá. Zdroj: RozhodovaniModule.Decide a CompleteCurrent, IsStillWanted. Porovnání: match; pro přerušení vrstvou L1 Escape platí od 2026-12-12 OPEN.14 varianta B, odložený záměr se neukládá a stávající se ruší.
 
 K8. Činnost bez potřeby má sílu potřeby 1,0. Zdroj: RozhodovaniModule.Score, pracovní hodnota. Porovnání: conflict jako pracovní hodnota (C15), řešeno v PAR.M06.no_need_strength a OPEN.11, DEV.28.
 
@@ -166,7 +166,7 @@ K20. Zvolený záměr se v kódu jmenuje Action (ActionState, ActionCandidate, A
 - RULE.M06.Admissibility | formula=kandidat je pripustny jen kdyz projde vsemi tvrdymi podminkami, jinak je vyrazen bez ohledu na skore | inputs=existence predmetu;dostupnost materialu;stav tela;dieta;platnost cile;pauza po honu | status=rozhodnuto | src=koncept
 - RULE.M06.ThreeLayers | formula=L1 Escape pri Detected, jinak L2 vynuceny Rest pri vycerpani, jinak L3 uzitek | inputs=faze vnimani;stupen unavy;kandidati | status=rozhodnuto | src=koncept
 - RULE.M06.CommitmentHysteresis | formula=novy zamer musi prekonat skore aktualniho a uplynout musi CommitmentTicks, jinak aktualni zamer drzi | inputs=aktualni skore;skore pri zvoleni;uplynuly tiky | status=rozhodnuto | src=kod
-- RULE.M06.DeferredIntent | formula=preruseny hlavni zamer se ulozi a po kratke cinnosti se vrati, kdyz je potreba porad naléhavá | inputs=odlozeny zamer;naléhavost potreby | status=navrh | src=kod
+- RULE.M06.DeferredIntent | formula=hlavni zamer preruseny vrstvou L2 (vynuceny Rest) nebo bojem se ulozi a po kratke cinnosti se vrati, kdyz je potreba porad naléhavá; preruseni vrstvou L1 Escape zamer neuklada a stavajici odlozeny zamer rusi, po uteku rozhoduje M06 znovu (OPEN.14 varianta B, rozhodnuto Janem 2026-12-12) | inputs=odlozeny zamer;naléhavost potreby | status=navrh | src=kod
 - RULE.M06.ThreatResponseL1 | formula=reakce na hrozbu jen kdyz M04.AwarenessPhase je Detected a hrozba je vnimana a neni na whitelistu | inputs=faze vnimani;vnimana hrozba;whitelist | status=rozhodnuto | src=koncept
 - RULE.M06.HuntGiveUp | formula=hon se vzda pri prvnim z: ztrata z vnimani, unava Tired nebo prazdny sprint, cas nad HuntMaxChaseS; pak pauza 600 s | inputs=vnimani koristi;stupen unavy;sprint;doba honu | status=rozhodnuto | src=koncept
 - RULE.M06.FleeSafeDistance | formula=bezpecna vzdalenost je mensi nez dosah zraku druhu a meri se z pohledu utikajiciho | inputs=bezpecna vzdalenost;dosah zraku | status=rozhodnuto | src=koncept
@@ -209,7 +209,7 @@ Stav běžícího workflow je v BehaviorState v M06 (klíče current_workflow a 
 
 WF.Hunt (Lov kořisti, z prechody.yaml lov_v2, v1 výřez): stavy hlad (start, v1), zabava (start, později), uceni (start, později), hledani (v1), vnimana (rozhodnutí, v1), poznana (později), cilena (později), vicestop (později), vybrat (později), utika (rozhodnutí, v1), pronasledovat (později), stopovani s naslepo a cilene (později), stopovat_dal (později), cihani (později), zvedavost (konec, později), nebezpecnost (později, ve v1 přeskočeno), plizeni (v1), blizko (rozhodnutí, v1), vsimla (rozhodnutí, v1), ztrata (rozhodnutí, v1), dobit (později), vypad (v1), dostizeni (v1), boj (v1), boj_vysl (rozhodnutí, v1), uloveni (v1), ulovek (konec, v1), nebezp_hon (později), stihani (v1), dosazeno (rozhodnutí, v1), vz_vnimani (rozhodnutí, v1), unava (rozhodnutí, v1), vz_cas (rozhodnutí, v1), vzdani (v1), pauza 600 s (v1), vyr_start a vyruseni (později), utek a bezpecna (později, v lovu nahrazeno odkazem na WF.Escape), m06 (výstup, v1), hledani_konec (rozhodnutí, v1), zranen_pece (výstup, později). Klíčové přechody ve v1: hlad do hledani, hledani do vnimana, vnimana zrak do utika a nevnimani do hledani_konec, utika do stihani nebo do plizeni, plizeni do blizko, blizko do vypad nebo do vsimla, vsimla do stihani nebo do ztrata, ztrata do vzdani nebo do plizeni, vypad do boj, boj do boj_vysl, boj_vysl do uloveni nebo do pauza, uloveni do ulovek, stihani do dosazeno, dosazeno do dostizeni nebo do vz_vnimani, vz_vnimani do vzdani nebo do unava, unava do vzdani nebo do vz_cas, vz_cas do vzdani nebo do stihani, vzdani do pauza, pauza do m06, hledani_konec do hledani nebo do m06.
 
-WF.Escape (Útěk): stavy start Detected, vyhodnotit hrozbu a směr, zvolit bezpečný bod, utíkat, dosažena bezpečná vzdálenost (end, návrat do M06). Cíl je Bod, směr od hrozby krát bezpečná vzdálenost. Vrstva L1.
+WF.Escape (Útěk): stavy start Detected, vyhodnotit hrozbu a směr, zvolit bezpečný bod, utíkat, dosažena bezpečná vzdálenost (end, návrat do M06). Cíl je Bod, směr od hrozby krát bezpečná vzdálenost. Vrstva L1. Útěk ruší odložený záměr (OPEN.14, varianta B, rozhodnuto Janem 2026-12-12): přerušený záměr se neukládá a po skončení útěku rozhoduje M06 znovu.
 
 WF.Rest (Odpočinek): stavy start, najít místo odpočinku, ulehnout, odpočívat nebo spát, probudit se (end, návrat do M06). Cíl je Bod, úkryt nebo HomeSite, jinak aktuální pozice. Vrstva L2 při vyčerpání, jinak L3.
 
@@ -331,7 +331,7 @@ Povinné OPEN s plnými záznamy: OPEN.01, OPEN.02, OPEN.06, OPEN.08, OPEN.09. N
 - OPENREF.OPEN.11 | note=sila cinnosti bez potreby; plny zaznam v CROSS
 - OPENREF.OPEN.12 | note=dosah vypadku a dostizeni koristi; plny zaznam v CROSS
 - OPENREF.OPEN.13 | note=prahove hodnoty nebezpecnosti lovce, tri pasma; plny zaznam v CROSS
-- OPENREF.OPEN.14 | note=odlozeny zamer po preruseni vrstvou L1 Escape; plny zaznam v CROSS
+- OPENREF.OPEN.14 | note=odlozeny zamer po preruseni vrstvou L1 Escape, rozhodnuto Janem 2026-12-12 (varianta B, utek zamer rusi); plny zaznam v CROSS
 - OPENREF.OPEN.15 | note=zpusob zapocteni ceny do skore uzitku; plny zaznam v CROSS
 - OPENREF.OPEN.16 | note=rozsah a limit kandidatu ze sveta; plny zaznam v CROSS
 - OPENREF.OPEN.17 | note=kadence rozhodovani a spoustace prepoctu; plny zaznam v CROSS

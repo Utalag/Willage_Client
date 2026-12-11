@@ -127,6 +127,7 @@ public static partial class ScenarioTests
         StateAndCompose();
         RealPerceptionComposition();
         EventPathsAndLogMemory();
+        EscapeCancelsDeferredIntent();
         AllocationsAndPerformance();
     }
 
@@ -216,17 +217,24 @@ public static partial class ScenarioTests
         Is(Events(sink).Any(r => r.EventId == DecisionEvents.IntentInterrupted
                 && r.InterruptReason == InterruptReason.Layer1Escape),
             "SCN.03 událost IntentInterrupted s důvodem L1");
-        Is(decision.ExportState().DeferredAction == ActivityIds.Eat, "SCN.03 odložený záměr Eat uložený");
+        Is(decision.ExportState().DeferredAction == "",
+            "SCN.03 útěk odložený záměr neukládá (OPEN.14 varianta B)");
         perception.Phase = AwarenessPhase.Calm;
         perception.Perceived = Array.Empty<PerceivedEntity>();
         for (long tick = 6; tick <= 10; tick++) decision.Update(tick);
         Is(decision.GetCurrentIntent(10)?.ActivityId == ActivityIds.Rest,
             "SCN.03 po zmizení hrozby L2 vynucený Rest");
-        Is(decision.ExportState().DeferredAction == ActivityIds.Eat,
-            "SCN.03 odložený Eat přežije i Rest");
+        Is(decision.ExportState().DeferredAction == "",
+            "SCN.03 po útěku a Restu žádný odložený záměr");
         needs.Sleep(11, 24);
         for (long tick = 11; tick <= 20; tick++) decision.Update(tick);
-        Is(decision.GetCurrentIntent(20)?.ActivityId == ActivityIds.Eat, "SCN.03 návrat k odloženému Eat");
+        Is(decision.GetCurrentIntent(20)?.ActivityId == ActivityIds.Eat,
+            "SCN.03 po Restu nové rozhodnutí v M06 zvolí Eat z kandidátů");
+        var afterRest = decision.GetDecisionTrace(20);
+        var anyDeferred = false;
+        for (var i = 0; afterRest is not null && i < afterRest.Value.CandidateCount; i++)
+            anyDeferred |= afterRest.Value.GetCandidate(i).Origin == CandidateOrigin.Deferred;
+        Is(afterRest is not null && !anyDeferred, "SCN.03 trace po útěku neobsahuje kandidáta s původem Deferred");
         return sink;
     }
 

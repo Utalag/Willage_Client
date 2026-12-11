@@ -7,7 +7,8 @@ flowchart TD
     Rest["Rest, vrstva L2 vynucený<br/>WF.Rest<br/>ST.Prehled.Rest"]
     AnyActivity["Činnost vrstvy L3, utilita<br/>ST.Prehled.AnyActivity"]
     Idle["Idle, fallback<br/>WF.Idle, ST.Idle.Waiting"]
-    Deferred("Odložený záměr<br/>deferred_action, target, score<br/>INT.06, INT.11")
+    Deferred("Odložený záměr po L2<br/>deferred_action, target, score<br/>INT.11")
+    DeferredDropped("Odložený záměr zrušen<br/>útěk ho neukládá a ruší<br/>OPEN.14 varianta B")
     Trigger -->|"SelectIntent, důvod přepočtu v logu"| m06_decide
     m06_decide -->|"TR.Prehled.11: L1: Detected a hrozba mimo whitelist"| Escape
     AnyActivity -->|"TR.Prehled.14: L1 přerušení, M06.EV.IntentInterrupted"| Escape
@@ -19,6 +20,7 @@ flowchart TD
     Escape -->|"TR.Prehled.18: bezpečná vzdálenost, návrat do M06"| m06_decide
     Rest -->|"TR.Prehled.19: únava pod prahem, návrat do M06"| m06_decide
     AnyActivity -->|"TR.Prehled.20: hotovo, selhání, ztráta cíle"| m06_decide
-    AnyActivity -.->|"přerušení vrstvou uloží záměr"| Deferred
-    Deferred -.->|"obnova po přerušení, pracovní chování OPEN.14"| m06_decide
+    AnyActivity -.->|"L2 přerušení uloží záměr, INT.11"| Deferred
+    Deferred -.->|"obnova po L2 Restu jako kandidát Deferred"| m06_decide
+    Escape -.->|"L1 útěk ruší odložený záměr, po útěku rozhoduje M06 znovu"| DeferredDropped
     %% Kazde rozhodnuti zapisuje DecisionTrace a udalost M06.EV.DecisionRecorded.

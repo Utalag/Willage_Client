@@ -22,7 +22,8 @@ NODES = {
     "Rest": ("Rest, vrstva L2 vynucený<br/>WF.Rest<br/>ST.Prehled.Rest", "box"),
     "AnyActivity": ("Činnost vrstvy L3, utilita<br/>ST.Prehled.AnyActivity", "box"),
     "Idle": ("Idle, fallback<br/>WF.Idle, ST.Idle.Waiting", "box"),
-    "Deferred": ("Odložený záměr<br/>deferred_action, target, score<br/>INT.06, INT.11", "round"),
+    "Deferred": ("Odložený záměr po L2<br/>deferred_action, target, score<br/>INT.11", "round"),
+    "DeferredDropped": ("Odložený záměr zrušen<br/>útěk ho neukládá a ruší<br/>OPEN.14 varianta B", "round"),
 }
 
 # Přechody: (z uzlu, do uzlu, popisek, id TR z X8 nebo prázdné, čárkovaně).
@@ -39,8 +40,9 @@ EDGES = [
     ("Escape", "m06_decide", "bezpečná vzdálenost, návrat do M06", "TR.Prehled.18", False),
     ("Rest", "m06_decide", "únava pod prahem, návrat do M06", "TR.Prehled.19", False),
     ("AnyActivity", "m06_decide", "hotovo, selhání, ztráta cíle", "TR.Prehled.20", False),
-    ("AnyActivity", "Deferred", "přerušení vrstvou uloží záměr", "", True),
-    ("Deferred", "m06_decide", "obnova po přerušení, pracovní chování OPEN.14", "", True),
+    ("AnyActivity", "Deferred", "L2 přerušení uloží záměr, INT.11", "", True),
+    ("Deferred", "m06_decide", "obnova po L2 Restu jako kandidát Deferred", "", True),
+    ("Escape", "DeferredDropped", "L1 útěk ruší odložený záměr, po útěku rozhoduje M06 znovu", "", True),
 ]
 
 
