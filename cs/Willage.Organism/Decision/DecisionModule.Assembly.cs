@@ -314,7 +314,8 @@ public sealed partial class DecisionModule
     /// <summary>
     /// M06.OP.CheckAdmissibility jako vnitřní krok sestavování: tvrdá kontrola před
     /// skóre. Pořadí důvodů: neznámá činnost, nesplněný spouštěč, pauza po honu,
-    /// chybějící prostředek, neplatný cíl. Dieta a podmínka dravce se v řezu 2
+    /// chybějící prostředek, neplatný cíl, cíl v nebezpečné zóně hrozby při Detected
+    /// (rozhodnutí Jana 13. 12. 2026). Dieta a podmínka dravce se v řezu 2
     /// nekontrolují (výslovný odklad, rozhodnutí Jana 12. 12. 2026).
     /// </summary>
     RejectionReason CheckAdmissibility(long tick, in ActivityDefinition definition, bool inConfiguration,
@@ -334,6 +335,7 @@ public sealed partial class DecisionModule
         if (definition.TargetKind != TargetKind.None && target.Kind != TargetKind.None
             && target.Kind != definition.TargetKind)
             return RejectionReason.TargetInvalid;
+        if (IsTargetInDanger(target)) return RejectionReason.TargetInDanger;
         return RejectionReason.None;
     }
 

@@ -8,8 +8,12 @@ patří do zdroje a do dat generátoru.
 - `m06-kostra-rozhodovani.mmd` — graf rozhodování po řezu 2: vrstvy
   L1, L2, L3, kadence a okamžitý přepočet, přerušení a odložený záměr,
   sestavování kandidátů v M06, přípustnost, skóre s odečtenou cenou,
-  závazek a hystereze. Navazující grafy (lov, přehled chování) přijdou
-  s řezy 3 až 6.
+  závazek a hystereze.
+- `m06-workflow-jelen.mmd` — graf workflow strany jelena po řezu 3:
+  WF.Escape, WF.Rest, WF.Idle, WF.Eat a WF.Drink se stavy a TR přechody
+  podle X8; kontrola shody ověřuje i tabulku přechodů v `ActivityCatalog`
+  a kroky v kódu činností. Navazující grafy (lov, přehled chování)
+  přijdou s řezy 4 až 6.
 - `generuj_diagramy.py` — offline generátor grafů v Pythonu.
   Použití: `python3 generuj_diagramy.py`
 - `kontrola_shody.py` — automatická kontrola shody grafu s X8 a kódem.
