@@ -22,6 +22,7 @@ public static partial class ActivitiesTests
         EatWorkflow();
         DrinkWorkflow();
         EatDrinkTargetLost();
+        StateMidWorkflow();
         Scenario07();
         Slice3BAllocationsAndPerformance();
     }
@@ -331,6 +332,40 @@ public static partial class ActivitiesTests
         T.Is(lostUnavailable.Outcome == ActivityOutcome.Failed
             && Events(unavailable).Any(e => e.EventId == DecisionEvents.TargetLost),
             "nedostupny zdroj pri dorazeni: Failed a TargetLost");
+    }
+
+    static void StateMidWorkflow()
+    {
+        T.Section("M06 rez 3B: ulozeni a obnoveni uprostred Eating a Escape");
+        var eat = Build(new[] { ActivityIds.Eat, ActivityIds.Idle },
+            new[] { ActivityIds.Eat }, hunger: 80);
+        eat.World.AddResource(ResourceKind.Food, "pastvina", 0, 0);
+        eat.Decision.SelectIntent(0);
+        eat.Activities.StepActivity(0, Terrain);
+        eat.Activities.StepActivity(600, Terrain);
+        var eatState = eat.Activities.ExportState();
+        var hungerBefore = eat.Needs.Hunger;
+        eat.Activities.ImportState(eatState);
+        var repeat = eat.Activities.StepActivity(600, Terrain);
+        T.Is(repeat.Outcome == ActivityOutcome.InProgress
+            && Math.Abs(eat.Needs.Hunger - hungerBefore) < 1e-12,
+            "obnoveni uprostred Eating nezdvoji ucinek");
+        var continued = eat.Activities.StepActivity(1200, Terrain);
+        T.Is(continued.WorkflowStep == "ST.Eat.Eating" && eat.Needs.Hunger < hungerBefore - 18,
+            "po obnoveni Eating pokracuje z arrived a elapsed");
+
+        var flee = EscapeRig(threatX: 10);
+        flee.Activities.StepActivity(0, Terrain);
+        flee.Activities.StepActivity(10, Terrain);
+        var fleeState = flee.Activities.ExportState();
+        var xBefore = flee.Movement.PositionX;
+        flee.Activities.ImportState(fleeState);
+        var fleeRepeat = flee.Activities.StepActivity(10, Terrain);
+        T.Is(fleeRepeat.Outcome == ActivityOutcome.InProgress
+            && flee.Movement.PositionX == xBefore,
+            "obnoveni uprostred Escape nezdvoji krok pohybu");
+        flee.Activities.StepActivity(11, Terrain);
+        T.Is(flee.Movement.PositionX < xBefore, "po obnoveni Escape pokracuje v uteku");
     }
 
     /// <summary>
