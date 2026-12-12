@@ -26,6 +26,7 @@ public static class DecisionAssemblyTests
         AssemblyAndAdmissibility();
         IdleReserveRegression();
         MovingTargetRegression();
+        NoMovementResourceRegression();
         AssemblyAllocationsAndPerformance();
     }
 
@@ -574,6 +575,25 @@ public static class DecisionAssemblyTests
         T.Is(current is { } c && c.Candidate.Origin == CandidateOrigin.Current && c.Candidate.Target.X == 50
             && Math.Abs(c.Candidate.DistanceFactor - 1 / (1 + 50.0 / 25)) < 1e-9,
             "aktualni zamer bez vnimani nese aktualni polohu cile a faktor vzdalenosti");
+    }
+
+    /// <summary>Regrese auditu 2A: bez modulu pohybu se svět na zdroj neptá od bodu (0, 0).</summary>
+    static void NoMovementResourceRegression()
+    {
+        T.Section("M06 rez 2A: zdrojove cinnosti bez modulu pohybu");
+        var world = new WorldQueryStub();
+        world.AddResource(ResourceKind.Food, "pastvina", 1, 1);
+        world.AddResource(ResourceKind.Water, "potok", 2, 2);
+        var decision = new DecisionModule(WolfNeeds(hunger: 80, thirst: 50), null, null,
+            entityId: "vlk-1", worldQuery: world);
+        Span<IntentOption> buffer = new IntentOption[DecisionTrace.MaxCandidates];
+        var count = decision.AssembleCandidates(0, buffer, out _);
+        T.Is(Find(buffer, count, ActivityIds.Eat) is { Admissible: false, Rejection: RejectionReason.MissingMeans }
+            && Find(buffer, count, ActivityIds.Drink) is { Admissible: false, Rejection: RejectionReason.MissingMeans }
+            && world.ResourceQueries == 0,
+            $"bez pohybu Eat a Drink vyrazeny MissingMeans a svet se nepta ({world.ResourceQueries} dotazu)");
+        T.Is(Find(buffer, count, ActivityIds.Idle) is { Admissible: true },
+            "bez pohybu a bez pripustneho kandidata zbyva fallback Idle");
     }
 
     static void AssemblyAllocationsAndPerformance()

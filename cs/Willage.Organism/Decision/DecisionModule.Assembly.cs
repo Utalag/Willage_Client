@@ -119,12 +119,15 @@ public sealed partial class DecisionModule
         {
             // Dotaz na svět jen pro činnost s aktivní potřebou (pracovní chování
             // podle doporučené varianty C z OPEN.16); jinak kandidáta vyřadí
-            // nesplněný spouštěč a svět se neptá.
+            // nesplněný spouštěč a svět se neptá. Nejbližší zdroj se hledá od
+            // vlastní polohy; bez modulu pohybu poloha není známá, proto se svět
+            // neptá a kandidáta vyřadí MissingMeans (definované chování volitelné
+            // závislosti, oprava auditu 2A).
             meansAvailable = false;
-            if (triggerMet && _worldQuery is not null)
+            if (triggerMet && _worldQuery is not null && Movement is { } movement)
             {
-                var (x, z) = OwnPosition();
-                if (_worldQuery.TryGetNearestResource(resource, x, z, out var source) && source.Available)
+                if (_worldQuery.TryGetNearestResource(resource, movement.PositionX, movement.PositionZ,
+                        out var source) && source.Available)
                 {
                     candidateTarget = IntentTarget.Point(source.X, source.Z);
                     meansAvailable = true;
@@ -353,9 +356,6 @@ public sealed partial class DecisionModule
             dropped++;
         }
     }
-
-    (double X, double Z) OwnPosition()
-        => Movement is { } movement ? (movement.PositionX, movement.PositionZ) : (0, 0);
 
     double DistanceFactorFor(IntentTarget target)
     {
