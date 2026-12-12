@@ -15,6 +15,7 @@ public static class DecisionAssemblyTests
     {
         NeedsProfileAccess();
         WorldQueryContract();
+        ActivityCatalogData();
     }
 
     /// <summary>Profil potřeb s různou důležitostí, neaktivním Safety a bez sociálního kontaktu.</summary>
@@ -87,5 +88,72 @@ public static class DecisionAssemblyTests
         }
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
         T.Is(allocated == 0 && hits == 20_000, $"dotazy stubu WorldQuery nealokují ({allocated} B)");
+    }
+
+    static void ActivityCatalogData()
+    {
+        T.Section("M06 rez 2A: katalog cinnosti jako data konfigurace");
+        var hunt = ActivityCatalog.DefinitionFor(ActivityIds.Hunt);
+        T.Is(hunt.Need == NeedId.Hunger && hunt.Trigger == TriggerKind.Need
+            && hunt.TriggerSource == "NEED.Hunger" && hunt.WorkflowId == "WF.Hunt"
+            && hunt.TargetKind == TargetKind.Entity && hunt.TargetEntityKind == WorldEntityKind.Prey
+            && hunt.Resource is null,
+            "definice ACT.Hunt nese potrebu, spoustec, workflow, cil a druh cile");
+        var eat = ActivityCatalog.DefinitionFor(ActivityIds.Eat);
+        var drink = ActivityCatalog.DefinitionFor(ActivityIds.Drink);
+        T.Is(eat.Resource == ResourceKind.Food && eat.TargetKind == TargetKind.Point
+            && drink.Resource == ResourceKind.Water && drink.Need == NeedId.Thirst,
+            "ACT.Eat a ACT.Drink nesou druh prostredku a cil Bod");
+        var rest = ActivityCatalog.DefinitionFor(ActivityIds.Rest);
+        T.Is(rest.CostFatigue == 0 && rest.Need == NeedId.Fatigue,
+            "ACT.Rest ma cost_fatigue 0 (rozhodnuti Jana)");
+        var idle = ActivityCatalog.DefinitionFor(ActivityIds.Idle);
+        T.Is(idle.Need is null && idle.Trigger == TriggerKind.Fallback && idle.TargetKind == TargetKind.None,
+            "ACT.Idle je fallback bez potreby a bez cile");
+        T.Is(ActivityCatalog.DefinitionFor(ActivityIds.Search).Trigger == TriggerKind.Parent
+            && ActivityCatalog.DefinitionFor(ActivityIds.Pursue).Trigger == TriggerKind.Parent
+            && ActivityCatalog.DefinitionFor(ActivityIds.Fight).Trigger == TriggerKind.Event
+            && ActivityCatalog.DefinitionFor(ActivityIds.Feed).WorkflowId == "WF.Feed",
+            "Search a Pursue maji trigger parent, Fight event, Feed definice existuje");
+        var costsInRange = true;
+        for (var i = 0; i < ActivityCatalog.Definitions.Count; i++)
+        {
+            var d = ActivityCatalog.Definitions[i];
+            costsInRange &= d.CostTime is >= 0 and <= 1 && d.CostFatigue is >= 0 and <= 1
+                && d.CostMaterial is >= 0 and <= 1;
+        }
+        T.Is(costsInRange && ActivityCatalog.Definitions.Count == 10,
+            "slozky ceny vsech definic jsou normalizovane 0 az 1");
+        T.Is(ActivityCatalog.IsKnown(ActivityIds.Hunt) && !ActivityCatalog.IsKnown("ACT.Neexistuje")
+            && ActivityCatalog.WorkflowFor(ActivityIds.Eat) == "WF.Eat"
+            && ActivityCatalog.WorkflowFor("ACT.Neexistuje") == ""
+            && ActivityCatalog.StartStepFor("WF.Hunt") == "ST.Hunt.hlad",
+            "mapovani cinnosti na workflow a pocatecni krok zustava");
+        var badCost = false;
+        try
+        {
+            _ = new ActivityDefinition("ACT.Test", NeedId.Hunger, TriggerKind.Need, "NEED.Hunger",
+                "WF.Eat", TargetKind.Point, ResourceKind.Food, costTime: 1.5);
+        }
+        catch (ArgumentOutOfRangeException) { badCost = true; }
+        T.Is(badCost, "slozka ceny mimo rozsah 0 az 1 se odmitne vyjimkou");
+        var config = DecisionConfiguration.Default;
+        T.Is(config.Activities.Count == 5
+            && config.TryGetActivity(ActivityIds.Hunt, out _)
+            && config.TryGetActivity(ActivityIds.Idle, out _)
+            && !config.TryGetActivity(ActivityIds.Feed, out _)
+            && !config.TryGetActivity(ActivityIds.Escape, out _),
+            "vychozi konfigurace vybira Hunt, Eat, Drink, Rest a Idle");
+        T.Is(config.CostWeightTime == 1 && config.CostWeightFatigue == 1 && config.CostWeightMaterial == 1
+            && config.HalfDistanceM is >= 1 and <= 500,
+            "prevodni vahy ceny a half_distance jsou data konfigurace");
+        var duplicate = false;
+        try { _ = new DecisionConfiguration(new[] { hunt, hunt }); }
+        catch (ArgumentException) { duplicate = true; }
+        T.Is(duplicate, "duplicitni cinnost v konfiguraci se odmitne");
+        var badHalf = false;
+        try { _ = new DecisionConfiguration(new[] { hunt }, halfDistanceM: 0); }
+        catch (ArgumentOutOfRangeException) { badHalf = true; }
+        T.Is(badHalf, "half_distance mimo rozsah 1 az 500 se odmitne");
     }
 }
