@@ -174,11 +174,13 @@ public sealed partial class DecisionModule : IDecision
         // Držení Escape a vynuceného Restu proti L3 (rozhodnutí Jana 12. 12. 2026,
         // plán řezu 3 sekce 4.8): držený záměr běží do konce svého workflow, kadence
         // nepřepočítává a nezapíše záznam rozhodnutí. L1 držení přeruší stávající
-        // cestou SelectIntent, L2 nepřerušuje běžící Escape (X6).
+        // cestou SelectIntent, L2 nepřerušuje běžící Escape (X6), kromě kolapsu:
+        // Collapsed přeruší i držený Escape a vynutí Rest (rozhodnutí Jana 12. 12. 2026).
         var check = CheckLayers(tick);
         if (IsHeldIntent()
             && (check.Layer == DecisionLayer.Layer3Utility
-                || (check.Layer == DecisionLayer.Layer2ForcedRest && _currentAction == ActivityIds.Escape)))
+                || (check.Layer == DecisionLayer.Layer2ForcedRest && _currentAction == ActivityIds.Escape
+                    && check.FatigueStage != FatigueStage.Collapsed)))
             return false;
         SelectIntent(tick, RecalculationReason.Cadence);
         return true;
@@ -202,6 +204,18 @@ public sealed partial class DecisionModule : IDecision
     public LayerCheck CheckLayers(long tick)
     {
         var fatigue = Needs.FatigueStage;
+        // Kolaps (Collapsed) fyzicky vylučuje pohyb: L2 vynucený Rest má přednost i před
+        // L1 Escape a přeruší i běžící útěk (X6 „kolaps přerušuje vše“, rozhodnutí Jana
+        // 12. 12. 2026). Od Rested po FullyExhausted má organismus kapacitu na pohyb
+        // a L1 Escape dál přebíjí nenucený i vynucený odpočinek.
+        if (fatigue == FatigueStage.Collapsed)
+            return new LayerCheck
+            {
+                Layer = DecisionLayer.Layer2ForcedRest,
+                ForcedActivityId = ActivityIds.Rest,
+                Threat = IntentTarget.None,
+                FatigueStage = fatigue,
+            };
         if (Perception is { AwarenessPhase: AwarenessPhase.Detected } perception)
         {
             var perceived = perception.GetPerceived();
@@ -219,8 +233,9 @@ public sealed partial class DecisionModule : IDecision
             }
         }
         // L2 přerušuje cokoli kromě Escape (X6, TR.Prehled.16); běžící Escape s hrozbou
-        // kryje přednost L1 výše, po zmizení hrozby už Escape není oprávněný a L2 platí.
-        // Práh je FullyExhausted a výše (OPEN.02, TR.Prehled.12).
+        // kryje přednost L1 výše, po zmizení hrozby už Escape není oprávněný a L2 platí
+        // (držený Escape chrání Update). Práh je FullyExhausted a výše (OPEN.02,
+        // TR.Prehled.12); Collapsed je ošetřen výše s předností před L1.
         if (fatigue >= FatigueStage.FullyExhausted)
             return new LayerCheck
             {
@@ -720,6 +735,12 @@ public sealed partial class DecisionModule : IDecision
     /// <inheritdoc />
     public void ImportState(in BehaviorState state)
     {
+        if (state.IntentSequence < 0)
+            throw new ArgumentOutOfRangeException(nameof(state), state.IntentSequence,
+                "Pořadové číslo záměru nesmí být záporné.");
+        if (!Enum.IsDefined(state.CurrentSelectionLayer))
+            throw new ArgumentOutOfRangeException(nameof(state), state.CurrentSelectionLayer,
+                "Neznámá vrstva zvolení záměru.");
         _currentAction = state.CurrentAction ?? "";
         _currentTarget = state.CurrentTarget;
         _scoreAtSelection = state.ScoreAtSelection;
