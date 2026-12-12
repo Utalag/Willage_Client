@@ -27,6 +27,7 @@ public static class DecisionAssemblyTests
         IdleReserveRegression();
         MovingTargetRegression();
         NoMovementResourceRegression();
+        ForcedEscapeAndSurfaceRegression();
         AssemblyAllocationsAndPerformance();
     }
 
@@ -610,6 +611,63 @@ public static class DecisionAssemblyTests
             $"bez pohybu Eat a Drink vyrazeny MissingMeans a svet se nepta ({world.ResourceQueries} dotazu)");
         T.Is(Find(buffer, count, ActivityIds.Idle) is { Admissible: true },
             "bez pohybu a bez pripustneho kandidata zbyva fallback Idle");
+    }
+
+    /// <summary>
+    /// Regrese auditu 2A: aktuální Escape netvoří kandidáta L3, konfigurace nejde
+    /// měnit přetypováním a konfigurace se světem nejsou veřejné na třídě modulu.
+    /// </summary>
+    static void ForcedEscapeAndSurfaceRegression()
+    {
+        T.Section("M06 rez 2A: vynuceny Escape mimo L3 a verejny povrch konfigurace");
+        var movement = ReferenceCreatures.WolfMovementModule();
+        var world = new WorldQueryStub();
+        var withEscape = new DecisionConfiguration(new[]
+        {
+            ActivityCatalog.DefinitionFor(ActivityIds.Escape),
+            ActivityCatalog.DefinitionFor(ActivityIds.Rest),
+            ActivityCatalog.DefinitionFor(ActivityIds.Idle),
+        });
+        Span<IntentOption> buffer = new IntentOption[DecisionTrace.MaxCandidates];
+        var escaping = new DecisionModule(
+            new PotrebyModule(ReferenceCreatures.WolfNeeds, ReferenceCreatures.WolfAttributesModule(), 0, safety: 80),
+            null, movement, entityId: "vlk-1", configuration: withEscape, worldQuery: world);
+        escaping.ImportState(escaping.ExportState() with
+        {
+            CurrentAction = ActivityIds.Escape,
+            CurrentTarget = IntentTarget.Point(100, 0),
+        });
+        var count = escaping.AssembleCandidates(0, buffer, out _);
+        T.Is(Find(buffer, count, ActivityIds.Escape) is null && Find(buffer, count, ActivityIds.Idle) is not null,
+            "aktualni Escape s aktivni potrebou Safety netvori kandidata L3");
+        var defaultConfig = new DecisionModule(WolfNeeds(hunger: 80), null, movement,
+            entityId: "vlk-1", worldQuery: world);
+        defaultConfig.ImportState(defaultConfig.ExportState() with
+        {
+            CurrentAction = ActivityIds.Escape,
+            CurrentTarget = IntentTarget.Point(100, 0),
+        });
+        count = defaultConfig.AssembleCandidates(0, buffer, out _);
+        var unknownEscape = false;
+        for (var i = 0; i < count; i++)
+            unknownEscape |= buffer[i].Rejection == RejectionReason.UnknownActivity;
+        T.Is(Find(buffer, count, ActivityIds.Escape) is null && !unknownEscape,
+            "aktualni Escape mimo konfiguraci nevznika jako UnknownActivity");
+
+        var config = DecisionConfiguration.Default;
+        T.Is(config.Activities is not ActivityDefinition[] && config.Activities.Count == 5
+            && ReferenceEquals(config.Activities, config.Activities),
+            "Activities je pohled jen pro cteni vytvoreny jednou, nejde pretypovat na pole");
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var n = 0;
+        for (var i = 0; i < 10_000; i++) n += config.Activities[i % 5].ActivityId.Length;
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        T.Is(allocated == 0 && n > 0, $"cteni Activities nealokuje ({allocated} B)");
+        var flags = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance;
+        T.Is(typeof(DecisionModule).GetProperty("Configuration", flags) is null
+            && typeof(DecisionModule).GetProperty("WorldQuery", flags) is null
+            && ReferenceEquals(escaping.Configuration, withEscape) && ReferenceEquals(escaping.WorldQuery, world),
+            "Configuration a WorldQuery jsou internal a testy k nim maji pristup pres InternalsVisibleTo");
     }
 
     static void AssemblyAllocationsAndPerformance()

@@ -160,10 +160,10 @@ public sealed partial class DecisionModule : IDecision
     public DecisionParameters Parameters { get; }
     /// <inheritdoc />
     public IDecisionLogSink LogSink { get; }
-    /// <summary>Konfigurace činností organismu jako data.</summary>
-    public DecisionConfiguration Configuration => _configuration;
-    /// <summary>Dotaz na svět (OPEN.64); null bez světa.</summary>
-    public IWorldQuery? WorldQuery => _worldQuery;
+    /// <summary>Konfigurace činností organismu jako data; internal, veřejný povrch je IDecision (zásady API).</summary>
+    internal DecisionConfiguration Configuration => _configuration;
+    /// <summary>Dotaz na svět (OPEN.64); null bez světa; internal, veřejný povrch je IDecision (zásady API).</summary>
+    internal IWorldQuery? WorldQuery => _worldQuery;
 
     /// <summary>
     /// Testovací šev řezu 1: vloží kandidáty pro scénáře SCN.02 až SCN.04. Je internal,

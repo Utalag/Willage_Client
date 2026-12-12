@@ -106,9 +106,17 @@ public readonly record struct ActivityDefinition
 public sealed class DecisionConfiguration
 {
     readonly ActivityDefinition[] _activities;
+    readonly System.Collections.ObjectModel.ReadOnlyCollection<ActivityDefinition> _activitiesView;
 
-    /// <summary>Činnosti, které organismus má, v deterministickém pořadí sestavování.</summary>
-    public IReadOnlyList<ActivityDefinition> Activities => _activities;
+    /// <summary>
+    /// Činnosti, které organismus má, v deterministickém pořadí sestavování. Pohled
+    /// jen pro čtení vytvořený jednou v konstruktoru: nejde přetypovat na pole
+    /// a měnit, čtení nealokuje.
+    /// </summary>
+    public IReadOnlyList<ActivityDefinition> Activities => _activitiesView;
+
+    /// <summary>Činnosti jako span pro bezalokační průchod při sestavování.</summary>
+    internal ReadOnlySpan<ActivityDefinition> ActivitySpan => _activities;
     /// <summary>PAR.M06.half_distance_m: vzdálenost polovičního faktoru vzdálenosti (m), rozsah 1 až 500, hodnota pracovní.</summary>
     public double HalfDistanceM { get; }
     /// <summary>Převodní váha ceny v čase; pracovní hodnota 1,0, nový parametr převodu ceny (OPEN.15).</summary>
@@ -138,6 +146,7 @@ public sealed class DecisionConfiguration
                     throw new ArgumentException($"Duplicitní činnost „{definition.ActivityId}“ v konfiguraci.", nameof(activities));
             _activities[i] = definition;
         }
+        _activitiesView = Array.AsReadOnly(_activities);
         if (!double.IsFinite(halfDistanceM) || halfDistanceM < 1 || halfDistanceM > 500)
             throw new ArgumentOutOfRangeException(nameof(halfDistanceM), halfDistanceM, "PAR.M06.half_distance_m má rozsah 1 až 500 m.");
         HalfDistanceM = halfDistanceM;

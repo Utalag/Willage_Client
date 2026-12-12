@@ -33,8 +33,8 @@ public sealed partial class DecisionModule
         var count = 0;
         var dropped = 0;
 
-        var activities = _configuration.Activities;
-        for (var a = 0; a < activities.Count; a++)
+        var activities = _configuration.ActivitySpan;
+        for (var a = 0; a < activities.Length; a++)
         {
             var definition = activities[a];
             // Činnosti, které řez 2 nesestavuje: Escape jen vynuceně vrstvou L1,
@@ -49,13 +49,16 @@ public sealed partial class DecisionModule
         }
 
         // Aktuální a odložený záměr jsou kandidáti také (K6, odložený záměr po L2).
+        // Vynucená činnost vrstvy L1 (Escape) do L3 nepatří: nevzniká z ní běžný
+        // kandidát ani UnknownActivity; její držení řeší vrstvy a provádění.
         if (_currentAction.Length > 0 && _currentAction != ActivityIds.Idle
+            && !IsForcedOnly(_currentAction)
             && !AlreadyAssembled(destination, count, _currentAction, _currentTarget))
         {
             var option = ExistingIntentOption(tick, _currentAction, _currentTarget, CandidateOrigin.Current);
             AddRegular(destination, regularCap, count, option, ref count, ref dropped);
         }
-        if (_deferredAction.Length > 0
+        if (_deferredAction.Length > 0 && !IsForcedOnly(_deferredAction)
             && !AlreadyAssembled(destination, count, _deferredAction, _deferredTarget))
         {
             var option = ExistingIntentOption(tick, _deferredAction, _deferredTarget, CandidateOrigin.Deferred);
@@ -272,6 +275,9 @@ public sealed partial class DecisionModule
             Selected = false,
         };
     }
+
+    /// <summary>Činnost, která vzniká jen vynuceně vrstvou L1 a mezi kandidáty L3 nepatří.</summary>
+    static bool IsForcedOnly(string activityId) => activityId == ActivityIds.Escape;
 
     IntentOption IdleOption()
     {
