@@ -70,11 +70,11 @@ public static partial class ScenarioTests
         ActivityCatalog.DefinitionFor(ActivityIds.Idle),
     });
 
-    /// <summary>Svět se zdrojem potravy 1 m od jedince; Eat má při hladu 80 kladné skóre.</summary>
-    static WorldQueryStub FoodWorld()
+    /// <summary>Svět se zdrojem potravy (výchozí 10 m) od jedince; Eat má při hladu 80 kladné skóre (výchozí vyrovnané váhy ceny).</summary>
+    static WorldQueryStub FoodWorld(double distance = 10)
     {
         var world = new WorldQueryStub();
-        world.AddResource(ResourceKind.Food, "pastvina", 1, 0);
+        world.AddResource(ResourceKind.Food, "pastvina", distance, 0);
         return world;
     }
 

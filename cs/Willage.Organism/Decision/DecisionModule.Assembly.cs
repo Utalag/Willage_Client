@@ -128,8 +128,10 @@ public sealed partial class DecisionModule
 
     /// <summary>
     /// M06.OP.ComputeScore jako vnitřní krok hodnocení: priorita podle
-    /// RULE.M06.Priority minus cena odečtená jako samostatný člen s převodními
-    /// vahami konfigurace (OPEN.15). Nepřípustný kandidát má skóre pevně 0,0,
+    /// RULE.M06.Priority minus cena odečtená jako samostatný člen (OPEN.15).
+    /// Cena je vážený průměr složek času, únavy a materiálu s převodními vahami
+    /// konfigurace (součet vah v čitateli dělený součtem vah), takže při složkách
+    /// 0 až 1 leží v rozsahu 0 až 1 a nepřeteče přes 1,0 (rozhodnutí Jana 12. 12. 2026). Nepřípustný kandidát má skóre pevně 0,0,
     /// fallback Idle má skóre 0. Odložený záměr bez známé potřeby nese uložené
     /// deferred_score přímo jako výsledné skóre, cena se neodečítá podruhé.
     /// </summary>
@@ -155,9 +157,7 @@ public sealed partial class DecisionModule
             return _deferredScore;
         var priority = candidate.NeedStrength * candidate.TargetValue * candidate.DistanceFactor
             * candidate.Weight * candidate.Multiplier;
-        var cost = _configuration.CostWeightTime * candidate.CostTime
-            + _configuration.CostWeightFatigue * candidate.CostFatigue
-            + _configuration.CostWeightMaterial * candidate.CostMaterial;
+        var cost = _configuration.WeightedCost(candidate.CostTime, candidate.CostFatigue, candidate.CostMaterial);
         return priority - cost;
     }
 

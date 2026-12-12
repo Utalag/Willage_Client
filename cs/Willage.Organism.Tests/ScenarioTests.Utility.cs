@@ -14,7 +14,8 @@ public static partial class ScenarioTests
 {
     /// <summary>
     /// Konfigurace dravce pro SCN.05 a SCN.06: Hunt, Drink, Rest, Idle,
-    /// převodní váhy ceny 0,1 a half_distance 25 m jako pracovní data.
+    /// výchozí vyrovnané váhy ceny a half_distance 100 m jako pracovní data
+    /// (Hunt s cenou 1/3 vyhraje na 50 m jen při dostatečně velkém dosahu).
     /// </summary>
     static DecisionConfiguration PredatorConfig => new(new[]
     {
@@ -22,7 +23,7 @@ public static partial class ScenarioTests
         ActivityCatalog.DefinitionFor(ActivityIds.Drink),
         ActivityCatalog.DefinitionFor(ActivityIds.Rest),
         ActivityCatalog.DefinitionFor(ActivityIds.Idle),
-    }, halfDistanceM: 25, costWeightTime: 0.1, costWeightFatigue: 0.1, costWeightMaterial: 0.1);
+    }, halfDistanceM: 100);
 
     static TraceCandidate? TraceFind(DecisionTrace trace, string activityId)
     {
@@ -54,15 +55,15 @@ public static partial class ScenarioTests
         Is(drink is { Admissible: true, Selected: false, Rejection: RejectionReason.LowerScore, TriggerSource: "NEED.Thirst" }
             && drink.Value.Target.ResourceId == "potok",
             "SCN.05 Drink prohrál na nižší skóre, cíl nese id zdroje vody");
-        Is(hunt is { } h && Math.Abs(h.DistanceFactor - 1 / (1 + 50.0 / 25)) < 1e-9
-            && drink is { } d && Math.Abs(d.DistanceFactor - 1 / (1 + 10.0 / 25)) < 1e-9,
+        Is(hunt is { } h && Math.Abs(h.DistanceFactor - 1 / (1 + 50.0 / 100)) < 1e-9
+            && drink is { } d && Math.Abs(d.DistanceFactor - 1 / (1 + 10.0 / 100)) < 1e-9,
             "SCN.05 faktory vzdálenosti ze skutečných vzdáleností 50 m a 10 m");
-        var huntScore = 0.8 * (1 / (1 + 50.0 / 25)) - 0.1 * (0.5 + 0.5);
-        var drinkScore = 0.2 * (1 / (1 + 10.0 / 25)) - 0.1 * (0.1 + 0.05 + 0.1);
+        var huntScore = 0.8 * (1 / (1 + 50.0 / 100)) - (0.5 + 0.5 + 0) / 3;
+        var drinkScore = 0.2 * (1 / (1 + 10.0 / 100)) - (0.1 + 0.05 + 0.1) / 3;
         Is(hunt is { } h2 && Math.Abs(h2.Score - huntScore) < 1e-9
-            && h2.CostTime == 0.5 && h2.CostFatigue == 0.5 && h2.CostWeightTime == 0.1
+            && h2.CostTime == 0.5 && h2.CostFatigue == 0.5 && h2.CostWeightTime == 1
             && drink is { } d2 && Math.Abs(d2.Score - drinkScore) < 1e-9 && huntScore > drinkScore,
-            "SCN.05 skóre má složky a odečtenou cenu s vahami v záznamu");
+            "SCN.05 skóre má složky a cenu jako vážený průměr s vahami v záznamu");
         var intent = decision.GetCurrentIntent(0);
         Is(intent?.ActivityId == ActivityIds.Hunt && intent.Value.Target.Id == "jelen-1"
             && intent.Value.WorkflowId == "WF.Hunt" && intent.Value.WorkflowStep == "ST.Hunt.hlad",
@@ -134,7 +135,7 @@ public static partial class ScenarioTests
         // Hystereze: konkurent lepší než aktuální skóre, ale nepřekoná
         // score_at_selection, záměr drží; po překonání prahu se vymění.
         {
-            var world = FoodWorld();
+            var world = FoodWorld(1);
             world.AddResource(ResourceKind.Water, "potok", 100, 0);
             var eatDrink = new DecisionConfiguration(new[]
             {
@@ -151,6 +152,8 @@ public static partial class ScenarioTests
                 "SCN.06 hystereze: výchozí záměr Eat se score_at_selection");
             world.RemoveResource("pastvina");
             world.AddResource(ResourceKind.Food, "pastvina", 5, 0);
+            world.RemoveResource("potok");
+            world.AddResource(ResourceKind.Water, "potok", 15, 0);
             decision.SelectIntent(10);
             var trace = decision.GetDecisionTrace(10)!.Value;
             var drink = TraceFind(trace, ActivityIds.Drink);
@@ -169,7 +172,7 @@ public static partial class ScenarioTests
 
         // Remíza: aktuální záměr drží proti stejně dobrému konkurentovi.
         {
-            var world = FoodWorld();
+            var world = FoodWorld(1);
             world.AddResource(ResourceKind.Water, "potok", 1, 0);
             var noCost = new DecisionConfiguration(new[]
             {
@@ -263,5 +266,6 @@ public static partial class ScenarioTests
         T.Is(deferred is { Admissible: true, Selected: true } && deferred.Value.Score == 0.7,
             "odložený záměr bez známé potřeby: deferred_score bez druhého odečtu ceny");
         Audit2BTests();
+        WeightedCostTests();
     }
 }

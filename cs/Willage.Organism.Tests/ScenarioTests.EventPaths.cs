@@ -121,7 +121,7 @@ public static partial class ScenarioTests
             {
                 ActivityCatalog.DefinitionFor(ActivityIds.Hunt),
                 ActivityCatalog.DefinitionFor(ActivityIds.Idle),
-            }, costWeightTime: 0.1, costWeightFatigue: 0.1, costWeightMaterial: 0.1);
+            });
             var (_, decision, _) = BuildWolf(sink, perception: perception, hunger: 80,
                 world: world, configuration: huntConfig);
             decision.Update(0);

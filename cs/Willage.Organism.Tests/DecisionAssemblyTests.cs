@@ -249,14 +249,14 @@ public static class DecisionAssemblyTests
             worldClose.AddEntity(id, i + 1, 0, WorldEntityKind.Prey);
             perceivedClose[i] = new PerceivedEntity(id, 0.9, RelationKind.Unlisted);
         }
-        var cheapHunt = new DecisionConfiguration(new[]
+        var huntDefaultWeights = new DecisionConfiguration(new[]
         {
             ActivityCatalog.DefinitionFor(ActivityIds.Hunt),
             ActivityCatalog.DefinitionFor(ActivityIds.Idle),
-        }, costWeightTime: 0.1, costWeightFatigue: 0.1, costWeightMaterial: 0.1);
+        });
         var decision3 = new DecisionModule(WolfNeeds(hunger: 100),
             new StubPerception { Perceived = perceivedClose }, movement,
-            entityId: "vlk-1", configuration: cheapHunt, worldQuery: worldClose);
+            entityId: "vlk-1", configuration: huntDefaultWeights, worldQuery: worldClose);
         decision3.SelectIntent(0);
         var trace3 = decision3.GetDecisionTrace(0)!.Value;
         var selectedInTrace = false;
@@ -477,14 +477,12 @@ public static class DecisionAssemblyTests
         var many = new DecisionModule(WolfNeeds(hunger: 80), manyPerception, movement,
             entityId: "vlk-1", configuration: huntOnly, worldQuery: manyWorld);
         count = many.AssembleCandidates(0, buffer, out dropped);
-        // Skóre všech Hunt je po odečtu ceny záporné, proto se přidá fallback Idle
-        // do vyhrazeného slotu a Hunt prohrávají důvodem NonPositiveScore (2B).
-        T.Is(count == 16 && dropped == 5
+        // Cena je vážený průměr 1/3, skóre Hunt na 10 až 24 m je kladné, Idle se nepřidává.
+        T.Is(count == 15 && dropped == 5
             && buffer[0].Candidate.Target.Id == "jelen-00"
             && buffer[14].Candidate.Target.Id == "jelen-14"
-            && buffer[15].Candidate.ActivityId == ActivityIds.Idle && buffer[15].Selected
-            && buffer[0].Rejection == RejectionReason.NonPositiveScore,
-            $"limit 15 beznych kandidatu plus Idle pri nekladnem skore, zbytek zahozeni ({count} zapsano, {dropped} zahozeno)");
+            && buffer[0].Score > 0 && Find(buffer, count, ActivityIds.Idle) is null,
+            $"limit 15 beznych kandidatu, zbytek zahozeni, Idle se nepridava ({count} zapsano, {dropped} zahozeno)");
         // Determinismus sestaveni: dva behy davaji stejne poradi a duvody.
         Span<IntentOption> buffer2 = new IntentOption[DecisionTrace.MaxCandidates];
         var count2 = many.AssembleCandidates(0, buffer2, out var dropped2);
@@ -557,10 +555,8 @@ public static class DecisionAssemblyTests
             entityId: "vlk-1", configuration: huntOnly, worldQuery: worldR);
         Span<IntentOption> small = new IntentOption[3];
         count = displacing.AssembleCandidates(0, small, out dropped);
-        // Skóre Hunt je po odečtu ceny záporné, poslední slot patří fallbacku Idle (2B).
-        T.Is(count == 3 && dropped == 3 && small[0].Candidate.Target.Id == "jelen-00"
-            && small[1].Candidate.Target.Id == "jelen-01" && small[0].Admissible && small[1].Admissible
-            && small[2].Candidate.ActivityId == ActivityIds.Idle && small[2].Selected,
+        T.Is(count == 2 && dropped == 3 && small[0].Candidate.Target.Id == "jelen-00"
+            && small[1].Candidate.Target.Id == "jelen-01" && small[0].Admissible && small[1].Admissible,
             $"vytlaceni posledniho kandidata drzi poradi podle id a pocita zahozeni ({count}, {dropped})");
         displacing.SetHuntPauseUntil(6000);
         count = displacing.AssembleCandidates(100, small, out dropped);

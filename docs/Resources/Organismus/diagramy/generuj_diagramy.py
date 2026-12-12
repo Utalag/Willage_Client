@@ -25,7 +25,7 @@ NODES = {
     "Deferred": ("Odložený záměr po L2<br/>deferred_action, target, score<br/>INT.11", "round"),
     "Assembly": ("Sestavování kandidátů v M06<br/>katalog konfigurace, potřeby,<br/>spouštěče, vnímání, IWorldQuery<br/>OPEN.64, OPEN.66, EvaluateCandidates", "box"),
     "Admissibility": ("Přípustnost kandidátů<br/>UnknownActivity, TriggerNotMet,<br/>HuntPaused, MissingMeans, TargetInvalid", "box"),
-    "Score": ("Skóre utility<br/>priorita minus odečtená cena<br/>s převodními vahami, OPEN.15", "box"),
+    "Score": ("Skóre utility<br/>priorita minus cena<br/>(vážený průměr složek), OPEN.15", "box"),
     "Commitment": ("Závazek a hystereze<br/>CommitmentTicks, score_at_selection<br/>CommitmentHeld, remíza drží aktuální", "diamond"),
     "DeferredDropped": ("Odložený záměr zrušen<br/>útěk ho neukládá a ruší<br/>OPEN.14 varianta B", "round"),
 }
