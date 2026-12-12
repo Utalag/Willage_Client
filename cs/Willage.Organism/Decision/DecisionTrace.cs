@@ -19,7 +19,7 @@ public readonly record struct TraceCandidate
     public bool Admissible { get; init; }
     /// <summary>Důvod vyřazení; prázdný význam má <see cref="RejectionReason.None"/>.</summary>
     public RejectionReason Rejection { get; init; }
-    /// <summary>Síla potřeby 0 až 1.</summary>
+    /// <summary>Síla potřeby 0 až 1: naléhavost krát důležitost z profilu druhu, oříznutá na 0 až 1.</summary>
     public double NeedStrength { get; init; }
     /// <summary>Hodnota cíle.</summary>
     public double TargetValue { get; init; }

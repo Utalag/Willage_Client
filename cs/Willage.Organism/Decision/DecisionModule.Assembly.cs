@@ -169,6 +169,13 @@ public sealed partial class DecisionModule
         return RejectionReason.None;
     }
 
+    /// <summary>
+    /// Spouštěč potřeby a síla kandidáta. Síla je naléhavost (0 až 1) krát důležitost
+    /// potřeby z profilu druhu (≥ 0), oříznutá na rozsah 0 až 1, aby seděla
+    /// s IntentCandidate.NeedStrength a byla porovnatelná napříč druhy (rozhodnutí
+    /// Jana 12. 12. 2026). Důležitost nad 1 tak zesiluje slabou potřebu, ale silná
+    /// potřeba se zastaví na 1.
+    /// </summary>
     bool TriggerMet(in ActivityDefinition definition, out double strength)
     {
         if (definition.Need is not { } need)
@@ -178,7 +185,7 @@ public sealed partial class DecisionModule
         }
         var urgency = Needs.GetUrgency(need);
         // Síla kandidáta je naléhavost upravená důležitostí potřeby z profilu druhu.
-        strength = urgency * Needs.GetImportance(need);
+        strength = Math.Clamp(urgency * Needs.GetImportance(need), 0, 1);
         return Needs.HasNeed(need) && urgency > 0;
     }
 
@@ -238,7 +245,7 @@ public sealed partial class DecisionModule
         {
             // Bez známé potřeby nese odložený záměr uložené skóre; oprava dvojího
             // odečtu ceny při hodnocení patří větvi 2B.
-            strength = _deferredScore;
+            strength = Math.Clamp(_deferredScore, 0, 1);
             triggerMet = true;
         }
         var candidate = new IntentCandidate(activityId, target, origin,

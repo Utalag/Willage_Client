@@ -401,6 +401,22 @@ public static class DecisionAssemblyTests
         T.Is(customWorld.ResourceQueries == 1,
             "dotaz na zdroj jen pro cinnost s aktivni potrebou");
 
+        // Normalizace síly: důležitost 2 a naléhavost 0,8 dává 1,6, oříznuto na 1;
+        // důležitost 0,5 a naléhavost 0,6 dává 0,3 beze změny.
+        var strongNeeds = new PotrebyModule(CustomNeeds(), ReferenceCreatures.WolfAttributesModule(), 0,
+            hunger: 80, thirst: 60);
+        var strongWorld = new WorldQueryStub();
+        strongWorld.AddResource(ResourceKind.Food, "pastvina", 10, 0);
+        strongWorld.AddResource(ResourceKind.Water, "potok", 0, 10);
+        var strong = new DecisionModule(strongNeeds, null, movement, entityId: "vlk-1",
+            configuration: customConfig, worldQuery: strongWorld);
+        count = strong.AssembleCandidates(0, buffer, out dropped);
+        var strongEat = Find(buffer, count, ActivityIds.Eat);
+        var weakDrink = Find(buffer, count, ActivityIds.Drink);
+        T.Is(strongEat is { } se && se.Candidate.NeedStrength == 1
+            && weakDrink is { } wd && Math.Abs(wd.Candidate.NeedStrength - 0.3) < 1e-9,
+            "sila kandidata je oriznuta na 0 az 1 (1,6 -> 1; 0,3 beze zmeny)");
+
         // Neznama cinnost aktualniho zameru a neplatny cil odlozeneho zameru.
         var stateDecision = new DecisionModule(WolfNeeds(hunger: 80), perception, movement,
             entityId: "vlk-1", worldQuery: world);
