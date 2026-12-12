@@ -1,3 +1,4 @@
+using Willage.Organism.Activities;
 using Willage.Organism.Decision;
 using Willage.Organism.Needs;
 
@@ -16,6 +17,7 @@ public static class DecisionAssemblyTests
         NeedsProfileAccess();
         WorldQueryContract();
         ActivityCatalogData();
+        HuntPauseState();
     }
 
     /// <summary>Profil potřeb s různou důležitostí, neaktivním Safety a bez sociálního kontaktu.</summary>
@@ -155,5 +157,41 @@ public static class DecisionAssemblyTests
         try { _ = new DecisionConfiguration(new[] { hunt }, halfDistanceM: 0); }
         catch (ArgumentOutOfRangeException) { badHalf = true; }
         T.Is(badHalf, "half_distance mimo rozsah 1 az 500 se odmitne");
+    }
+
+    static DecisionModule BuildDecision(IPotreby? needs = null)
+        => new(needs ?? new PotrebyModule(ReferenceCreatures.WolfNeeds,
+            ReferenceCreatures.WolfAttributesModule(), 0), entityId: "vlk-1");
+
+    static void HuntPauseState()
+    {
+        T.Section("M06 rez 2A: hunt_pause_until_tick v DecisionModule");
+        var decision = BuildDecision();
+        T.Is(decision.ExportState().HuntPauseUntilTick == -1 && !decision.IsHuntPaused(0),
+            "vychozi stav bez pauzy po honu");
+        decision.SetHuntPauseUntil(6000);
+        T.Is(decision.IsHuntPaused(0) && decision.IsHuntPaused(5999) && !decision.IsHuntPaused(6000)
+            && !decision.IsHuntPaused(6001),
+            "pauza plati, dokud je tik mensi nez hunt_pause_until_tick");
+        var state = decision.ExportState();
+        var restored = BuildDecision();
+        restored.ImportState(state);
+        T.Is(restored.ExportState().HuntPauseUntilTick == 6000 && restored.IsHuntPaused(100),
+            "pauza se uklada a obnovuje pres ExportState a ImportState");
+        T.Is(decision.OwnedValues.Contains(DecisionModule.HuntPauseUntilTickKey),
+            "klic hunt_pause_until_tick je v OwnedValues modulu rozhodovani");
+        T.Is(!decision.RequiredDependencies.Contains(ModuleIds.Activities)
+            && !decision.OptionalDependencies.Contains(ModuleIds.Activities),
+            "DecisionModule nezavisi na modulu cinnosti");
+        var attrs = ReferenceCreatures.WolfAttributesModule();
+        var needs = new PotrebyModule(ReferenceCreatures.WolfNeeds, attrs, 0);
+        var decisionInSet = new DecisionModule(needs, entityId: "vlk-1");
+        var facade = OrganismFacade.Compose(new IOrganismModule[]
+        {
+            ReferenceCreatures.Wolf1(), attrs, needs, decisionInSet, new ActivitiesModule(decisionInSet),
+        });
+        T.Is(facade.Find<IDecision>() is not null && facade.Find<IActivities>() is not null
+            && facade.Get<IActivities>().OwnedValues.Count == 0,
+            "slozeni realnych modulu s pauzou v rozhodovani nepadá na cyklus ani duplicitni klic");
     }
 }

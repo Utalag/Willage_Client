@@ -39,6 +39,12 @@ public sealed class DecisionModule : IDecision
     public const string WorkflowStepKey = "workflow_step";
     /// <summary>Klíč KEY.rozhodovani.current_workflow.</summary>
     public const string CurrentWorkflowKey = "current_workflow";
+    /// <summary>
+    /// Klíč hunt_pause_until_tick pauzy po honu. Ve specifikaci ho vlastní cinnosti,
+    /// drží ho modul rozhodovani podle rozhodnutí Jana 12. 12. 2026, aby nevznikl
+    /// cyklus závislostí (cinnosti povinně závisí na rozhodovani).
+    /// </summary>
+    public const string HuntPauseUntilTickKey = "hunt_pause_until_tick";
 
     static readonly string[] RequiredDeps = { ModuleIds.Needs };
     static readonly string[] OptionalDeps = { ModuleIds.Perception, ModuleIds.Movement };
@@ -46,7 +52,7 @@ public sealed class DecisionModule : IDecision
     {
         CurrentActionKey, CurrentTargetKey, ScoreAtSelectionKey, ActionStartedTickKey, PlannedTicksKey,
         ActionInterruptibleKey, DeferredActionKey, DeferredTargetKey, DeferredScoreKey, LastDecisionTickKey,
-        DecisionTraceKey, WorkflowStepKey, CurrentWorkflowKey,
+        DecisionTraceKey, WorkflowStepKey, CurrentWorkflowKey, HuntPauseUntilTickKey,
     };
 
     readonly ModuleCadence _cadence;
@@ -67,6 +73,7 @@ public sealed class DecisionModule : IDecision
     DecisionTrace _trace = DecisionTrace.None;
     string _workflowStep = "";
     string _currentWorkflow = "";
+    long _huntPauseUntilTick = -1;
     long _lastTickSeen;
     long _sequence;
 
@@ -639,6 +646,17 @@ public sealed class DecisionModule : IDecision
     }
 
     /// <inheritdoc />
+    public void SetHuntPauseUntil(long tick) => _huntPauseUntilTick = tick;
+
+    /// <summary>
+    /// M06.OP.IsHuntPaused jako vnitřní čtení stavu v DecisionModule: pauza platí,
+    /// dokud je aktuální tik menší než hunt_pause_until_tick. Na veřejné IActivities
+    /// se operace nepřidává (rozhodnutí Jana 12. 12. 2026).
+    /// </summary>
+    /// <param name="tick">Aktuální tik.</param>
+    internal bool IsHuntPaused(long tick) => tick < _huntPauseUntilTick;
+
+    /// <inheritdoc />
     public BehaviorState ExportState() => new()
     {
         CurrentAction = _currentAction,
@@ -654,6 +672,7 @@ public sealed class DecisionModule : IDecision
         DecisionTrace = _trace,
         WorkflowStep = _workflowStep,
         CurrentWorkflow = _currentWorkflow,
+        HuntPauseUntilTick = _huntPauseUntilTick,
     };
 
     /// <inheritdoc />
@@ -672,6 +691,7 @@ public sealed class DecisionModule : IDecision
         _trace = state.DecisionTrace;
         _workflowStep = state.WorkflowStep ?? "";
         _currentWorkflow = state.CurrentWorkflow ?? "";
+        _huntPauseUntilTick = state.HuntPauseUntilTick;
         _lastTickSeen = Math.Max(state.LastDecisionTick, state.ActionStartedTick);
         ClearTestCandidates();
     }
