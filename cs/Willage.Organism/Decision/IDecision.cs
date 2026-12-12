@@ -118,7 +118,10 @@ public interface IDecision : IOrganismModule
     /// <summary>Uloží BehaviorState (klíče z M06.S2) k pozdějšímu obnovení.</summary>
     BehaviorState ExportState();
 
-    /// <summary>Obnoví BehaviorState uložený přes <see cref="ExportState"/>.</summary>
+    /// <summary>
+    /// Obnoví BehaviorState uložený přes <see cref="ExportState"/>. Záporné pořadové číslo
+    /// záměru nebo neznámou vrstvu zvolení odmítne výjimkou, ne tiše opraví.
+    /// </summary>
     /// <param name="state">Uložený stav.</param>
     void ImportState(in BehaviorState state);
 }

@@ -5,6 +5,7 @@
 > - Z 2B je v `main` hotové: `ResourceId` v `IntentTarget`, `EvaluateCandidates`, odstraněný testovací šev a vážený průměr ceny (`DecisionConfiguration.WeightedCost`, výchozí váhy `1, 1, 1`).
 > - Závazné zásady API jsou přímo v repu: `docs/Resources/Organismus/ZASADY_API.md`.
 > - Rozsah této větve: implementace **řezu 3A** (začíná refaktorem `MovementModule.GetAllowedModesCore`), následný skeptický audit přímo na této větvi a po souhlasu Jana merge `--no-ff` do `main`.
+> - **Po auditu 3A (12. 12. 2026):** opravy B1 (konec Restu), kolaps nad Escape, validace obnovy stavu a sladění `Interrupted` jsou popsané v sekci 13.
 
 # Plán řezu 3 modulu M06: krok workflow, strana jelena (opraveno)
 
@@ -524,7 +525,7 @@ public readonly record struct ActivityProgress(
 | Eat, Drink před dorazením | 0 |
 | Eat, Drink po dorazení | `clamp(1 − hodnota potřeby / 100, 0, 1)` |
 | Rest před dorazením | 0 |
-| Rest po dorazení | `clamp((4 − r) / (4 − h), 0, 1)`, kde r je poměr bodů únavy k výdrži a h horní mez poměru stupně `RestCompleteStage` (Tired: 2, Rested: 1) |
+| Rest po dorazení | `clamp((4 − r) / (4 − h), 0, 1)`, kde r je poměr bodů únavy k výdrži a h horní mez poměru cílového stupně (Tired: 2, Rested: 1, Exhausted: 3); cílový stupeň je `RestCompleteStage`, nejvýš o stupeň lepší než stupeň při zahájení (oprava B1, sekce 13), při zahájení v Rested je to Rested |
 | Escape | `clamp(vzdálenost k hrozbě / FleeSafeDistanceM, 0, 1)`; hrozba ve světě není: 1 |
 | Idle | 0 |
 
@@ -659,7 +660,8 @@ public readonly record struct ActivitiesState(
     bool Arrived,
     long ElapsedTicks,
     long LastStepTick,
-    long SteppedIntentSequence);
+    long SteppedIntentSequence,
+    FatigueStage StartFatigueStage = FatigueStage.Rested); // oprava B1, sekce 13
 ```
 
   `LastStepTick` a `SteppedIntentSequence` jsou vnitřní účetnictví
@@ -806,10 +808,13 @@ nejbližší kadenci, jakmile skončí `Detected` nebo `FullyExhausted`
   - Události ukončení drženého záměru (WorkflowCompleted, WorkflowFailed,
     TargetLost) záměr nejdřív ukončí, takže následný výběr už není držený.
 - Běžný Rest zvolený L3 držený není; platí závazek a hystereze z 2B.
-- Kolaps během Escape: pohyb je zakázaný, krok vrací `InProgress` bez
-  pokroku a Escape zůstává držený, dokud hrozba nezmizí ze světa
-  (SafeReached), pak L2 vynutí Rest. Napětí s X6 („kolaps přerušuje
-  vše“) je v sekci 11 k potvrzení.
+- **Kolaps během Escape [rozhodnutí Jana 12. 12. 2026, audit 3A]:**
+  při `Collapsed` organismus fyzicky nemá kapacitu na pohyb, proto L2
+  vynucený Rest má přednost i před L1 (`CheckLayers` vrací L2 i při
+  Detected) a přeruší i držený Escape (X6 „kolaps přerušuje vše“, přechod
+  TR.Prehled.16, IntentInterrupted s důvodem Layer2ForcedRest). Od Rested
+  po FullyExhausted má organismus kapacitu na pohyb a L1 Escape dál
+  přeruší nenucený (L3) i vynucený (L2) Rest okamžitě.
 - Testy: Escape drží přes ztrátu `Detected` až do 30 m; vynucený Rest drží
   přes konec `FullyExhausted` až do Tired; L1 vynucený Rest přeruší; běžný
   Rest L3 držený není; bez provádění se chování řezu 1 nemění; stav
@@ -868,8 +873,12 @@ kroku je chyba implementace a test ho ověří počtem záznamů logu.
   1.1). Test ověří přesnou změnu bodů únavy za známý počet tiků proti
   vzorci M03 (`RestEffectFactor`).
 - Ukončení Rest: WakeUp a dokončení (sekce 4.2), když stupeň únavy klesne
-  na `RestCompleteStage` (výchozí **Tired**, rozhodnutí Jana) nebo lepší,
-  nebo když uplyne `PlannedTicks > 0`. Vynucený Rest L2 a běžný Rest se
+  na `RestCompleteStage` (výchozí **Tired**, rozhodnutí Jana) nebo lepší
+  **a zároveň je lepší než stupeň při zahájení záměru** (oprava B1,
+  rozhodnutí Jana 12. 12. 2026: Rest zvolený při Tired končí až na Rested,
+  zvolený při Rested se únavou nedokončí), nebo když uplyne
+  `PlannedTicks > 0`. Stupeň při zahájení se ukládá v
+  `ActivitiesState.StartFatigueStage`. Vynucený Rest L2 a běžný Rest se
   prováděním neliší; vynucený je ale držený proti L3 (sekce 4.8). Po
   dokončení rozhoduje M06 znovu přes `NotifyEvent(WorkflowCompleted)` a
   odložený záměr se hodnotí jako kandidát (OPEN.14), ne naslepo obnoví.
@@ -904,7 +913,7 @@ kroku je chyba implementace a test ho ověří počtem záznamů logu.
 - Terénem zablokovaný útěk: pohyb řeší alternativy v modulu pohyb; když
   se vzdálenost nezvětšuje, útěk v řezu 3 nemá časový limit a běží dál
   (otevřený bod 3 v sekci 11).
-- Kolaps během útěku: viz sekce 4.8.
+- Kolaps během útěku: L2 přeruší Escape a vynutí Rest (sekce 4.8).
 - **Bez WorldQuery nebo bez pohybu se Escape nespustí:** konfigurace
   provádění s Escape bez nich se odmítne při sestavení (sekce 4.1)
   **[rozhodnutí Jana 12. 12. 2026]**. Původní chování „Failed a znovu
@@ -944,8 +953,10 @@ kroku je chyba implementace a test ho ověří počtem záznamů logu.
 | Hrozba zmizela ze světa | Escape dokončen jako bezpečný (SafeReached) |
 | Konec `Detected` během Escape | Escape pokračuje (držení) do bezpečné vzdálenosti |
 | Zdroj nedostupný nebo jiné `ResourceId` | `Failed`, TargetLost, přepočet |
-| Kolaps mimo Rest a Escape | `InProgress` bez pokroku, L2 zasáhne v kadenci |
-| Záměr přerušen L1/L2 mezi kroky | `TryAdvanceWorkflow` vrátí false, `Interrupted`, žádný zápis přechodu |
+| Kolaps mimo Rest a Escape | `InProgress` bez pokroku, `ReportActivity(Rest, 0)`, L2 zasáhne v kadenci |
+| Kolaps během Escape | L2 přeruší i držený Escape a vynutí Rest (sekce 4.8) |
+| Záměr přerušen L1/L2 nebo událostí mezi kroky | rozhodování záměr přepíše před krokem (pořadí sekce 5.1); krok převezme nový záměr s novým pořadovým číslem jako nový (`InProgress`), přerušení nese log rozhodování (IntentInterrupted, přechod ven) |
+| Záměr se změní uvnitř kroku | `TryAdvanceWorkflow` vrátí false, `Interrupted`, žádný zápis přechodu (obranná větev, v jednovláknovém pořadí tiku nedosažitelná) |
 | Přechod mimo tabulku X8 | `ArgumentException` (programová chyba), nic se nezapíše |
 | `PlannedTicks` uplynul | dokončení, i když potřeba není na 0; Escape plánované tiky ignoruje, končí SafeReached |
 | Obnovení stavu uprostřed účinku | pokračuje z `action_arrived` a elapsed, účinek se nezdvojí |
@@ -1152,7 +1163,7 @@ a návrh zápisu do specifikace se předloží Janovi zvlášť:
    pohybu, `ExecutedActivities`; `arrival_tolerance_m` existuje) zatím nejsou
    PAR záznamy; návrh zápisu do M06.S5.
 5. **Vnitřní účetnictví v uloženém stavu bez klíče specifikace:**
-   `LastStepTick`, `SteppedIntentSequence` v činnostech;
+   `LastStepTick`, `SteppedIntentSequence`, `StartFatigueStage` v činnostech;
    `IntentSequence`, `CurrentSelectionLayer` v rozhodování.
 6. **Pravidlo držení Escape a vynuceného Restu** (sekce 4.8) zpřesňuje
    X6 a M06.S11; návrh zápisu do X6.
@@ -1163,6 +1174,13 @@ a návrh zápisu do specifikace se předloží Janovi zvlášť:
 9. **Známá nekonzistence:** `CompleteIntent` naslepo obnovuje odložený záměr
    (rozpor s OPEN.14). Provádění ho nepoužívá; oprava veřejného API
    řezu 1 je samostatný návrh.
+10. **Kolaps nad Escape** (rozhodnutí Jana 12. 12. 2026, sekce 4.8): X8
+    TR.Prehled.12 („a není Detected“) a TR.Prehled.16 („kromě Escape“)
+    platí od FullyExhausted; při Collapsed kód dává L2 přednost i před L1
+    a přeruší Escape podle X6. Návrh zápisu: doplnit výjimku Collapsed do
+    podmínek TR.Prehled.12 a TR.Prehled.16.
+11. **Konec Restu zlepšením proti stupni při zahájení** (oprava B1) zpřesňuje
+    TR.Prehled.19 a M06.S11; návrh zápisu do X8.
 
 ## 11. Otevřené body
 
@@ -1172,9 +1190,8 @@ v 2B, jednotky Eat/Drink, Escape bez WorldQuery jako chyba sestavení,
 držení Escape a Restu, díry kontraktů. **Start 3A neblokuje žádný bod.**
 Zbývá:
 
-1. **Kolaps během Escape** (sekce 4.8): plán drží Escape až do zmizení
-   hrozby; X6 říká „kolaps přerušuje vše“. K potvrzení Janem při auditu
-   3A, neblokuje.
+1. **Kolaps během Escape:** rozhodnuto Janem 12. 12. 2026 při auditu 3A,
+   kolaps přeruší Escape a vynutí Rest (sekce 4.8).
 2. **Sdílená instance WorldQuery** mezi rozhodováním a činnostmi se
    fasádou ověřit nedá; zatím konvence volajícího a test scénáře.
 3. **Limit zablokovaného útěku** (sekce 5.4): v řezu 3 bez limitu, návrh
@@ -1242,3 +1259,39 @@ Jako v plánu řezu 2 sekce 11 a `AGENTS.md` repa:
   navrženými dalšími kroky.
 - Organismus je obecný model; jelen je konfigurace, ne zvláštní kód.
 
+## 13. Stav po auditu 3A (12. 12. 2026)
+
+Skeptický audit větve `m06-rez-3a` a opravy schválené Janem téhož dne:
+
+1. **B1, konec Restu (oprava):** Rest se dokončí, až stupeň únavy klesne
+   na `RestCompleteStage` nebo lepší a zároveň je lepší než stupeň při
+   zahájení záměru. Bez toho se L3 Rest zvolený při Tired dokončil
+   v témže tiku a výběr a dokončení se opakovaly každý tik (6 záznamů
+   logu za tik). Stupeň při zahájení se ukládá v
+   `ActivitiesState.StartFatigueStage`; starší uložený stav bez něj má
+   výchozí Rested, Rest se pak únavou nedokončí a smyčka nevzniká.
+2. **Kolaps nad Escape (rozhodnutí Jana):** při Collapsed má L2 přednost
+   i před L1 a přeruší i držený Escape; od Rested po FullyExhausted L1
+   Escape přeruší jakýkoli Rest včetně drženého L2 (sekce 4.8, odchylka
+   10 v sekci 10). Žádný existující test opak nečekal.
+3. **`ActivityOutcome.Interrupted`:** rozhodování přepisuje záměr před
+   krokem činností (pořadí tiku sekce 5.1), takže krok přerušení mezi
+   kroky nehlásí, ale rovnou převezme nový záměr s novým pořadovým
+   číslem. Přerušení zaznamenává log rozhodování (IntentInterrupted
+   a přechod ven). `Interrupted` zůstává pro změnu záměru uvnitř kroku
+   (`TryAdvanceWorkflow` vrátí false); tabulka 5.6 a XML dokumentace
+   jsou sladěné. Odložit krok nového záměru o tik jen kvůli hlášení
+   `Interrupted` by bylo proti pravidlu, že nově zvolený záměr se provádí
+   od dalšího kroku.
+4. **Přechodný stav Escape v 3A:** WF.Escape provádí až větev 3B. Do té
+   doby krok Escape skončí `Failed` a `NotifyEvent(WorkflowFailed)` při
+   trvajícím Detected v témže tiku znovu zvolí Escape, takže každý tik
+   vznikne nový výběr (smyčka Failed a znovu L1). Ta je vědomě přijatá
+   jen do 3B, která ji odstraní skutečným prováděním útěku (sekce 5.4).
+5. **Další opravy:** validace `DecisionModule.ImportState` (záporné
+   `IntentSequence` a neplatná `CurrentSelectionLayer` se odmítnou),
+   kolaps ve FindPlace hlásí `ReportActivity(Rest, 0)` bez přesunu, Idle
+   předává terén volajícího, alokační testy měří až po zahřátí a pauze
+   na dokončení kompilace JIT (dřív občas zachytily alokace běhového
+   prostředí i na nezměněném kódu) a výkonový test má neměřený zahřívací
+   průchod.
