@@ -1,3 +1,5 @@
+using Willage.Organism.Needs;
+
 namespace Willage.Organism.Activities;
 
 /// <summary>
@@ -13,7 +15,14 @@ public enum ActivityOutcome
     InProgress,
     /// <summary>Workflow doběhlo do koncového kroku.</summary>
     Completed,
-    /// <summary>Záměr byl mezitím přerušen jinou vrstvou nebo událostí.</summary>
+    /// <summary>
+    /// Záměr se změnil uvnitř kroku provádění: posun workflow
+    /// (<see cref="Willage.Organism.Decision.IDecision.TryAdvanceWorkflow"/>) vrátil false.
+    /// Přerušení vrstvou L1/L2 nebo událostí mezi kroky se takto nehlásí: rozhodování
+    /// záměr přepíše před krokem (pořadí tiku, plán řezu 3 sekce 5.1) a krok rovnou
+    /// převezme nový záměr s novým pořadovým číslem. Přerušení zaznamenává log
+    /// rozhodování (IntentInterrupted a přechod ven).
+    /// </summary>
     Interrupted,
     /// <summary>Provádění selhalo (neznámá nebo neprováděná činnost, ztráta cíle).</summary>
     Failed,
@@ -73,9 +82,14 @@ public readonly record struct ActivityProgress(
 /// <param name="ElapsedTicks">Klíč action_elapsed_ticks.</param>
 /// <param name="LastStepTick">Poslední krokovaný tik; vnitřní účetnictví.</param>
 /// <param name="SteppedIntentSequence">Pořadové číslo naposledy krokovaného záměru; 0 žádné.</param>
+/// <param name="StartFatigueStage">
+/// Stupeň únavy na začátku provádění krokovaného záměru; Rest se dokončí až zlepšením
+/// proti němu (oprava B1 auditu 3A). Vnitřní účetnictví, ne klíč specifikace.
+/// </param>
 public readonly record struct ActivitiesState(
     ActivityOutcome Outcome,
     bool Arrived,
     long ElapsedTicks,
     long LastStepTick,
-    long SteppedIntentSequence);
+    long SteppedIntentSequence,
+    FatigueStage StartFatigueStage = FatigueStage.Rested);

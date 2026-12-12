@@ -35,6 +35,7 @@ public sealed class ActivitiesModule : IActivities
     long _elapsedTicks;
     long _lastStepTick = long.MinValue;
     long _steppedIntentSequence;
+    FatigueStage _startFatigueStage;
     ActivityStepResult _lastResult;
     bool _hasLastResult;
 
@@ -154,6 +155,10 @@ public sealed class ActivitiesModule : IActivities
             _arrived = false;
             _outcome = ActivityOutcome.InProgress;
             _steppedIntentSequence = current.Sequence;
+            // Stupeň únavy na začátku provádění záměru: Rest končí až zlepšením proti
+            // němu (oprava B1 auditu 3A), jinak by Rest zvolený při Tired skončil
+            // v témže tiku a smyčka dokončení a nového výběru by běžela každý tik.
+            _startFatigueStage = Decision.Needs.FatigueStage;
         }
         else
         {
@@ -164,7 +169,7 @@ public sealed class ActivitiesModule : IActivities
 
         var result = current.ActivityId switch
         {
-            ActivityIds.Idle => StepIdle(tick, current),
+            ActivityIds.Idle => StepIdle(tick, terrain, current),
             ActivityIds.Rest when _configuration.Executes(ActivityIds.Rest) => StepRest(tick, terrain, current, deltaTicks),
             _ => Fail(tick, current),
         };
@@ -173,7 +178,7 @@ public sealed class ActivitiesModule : IActivities
         return result;
     }
 
-    ActivityStepResult StepIdle(long tick, IntentState intent)
+    ActivityStepResult StepIdle(long tick, ITerrainSurface terrain, IntentState intent)
     {
         var step = intent.WorkflowStep;
         if (step == "ST.Idle.Start")
@@ -190,7 +195,7 @@ public sealed class ActivitiesModule : IActivities
         }
         _arrived = true;
         _outcome = ActivityOutcome.InProgress;
-        Decision.Movement?.Step(tick, OpenTerrain.Instance);
+        Decision.Movement?.Step(tick, terrain);
         return ResultFor(intent, _outcome, step);
     }
 
@@ -213,6 +218,12 @@ public sealed class ActivitiesModule : IActivities
             {
                 _arrived = true;
                 movement?.Stop();
+            }
+            else if (Decision.Needs.FatigueStage == FatigueStage.Collapsed)
+            {
+                // Kolaps zakazuje pohyb: druh činnosti Rest s úrovní 0 (tabulka plánu 4.5),
+                // přesun se nenastavuje; L2 vynucený Rest zasáhne v rozhodování.
+                Decision.Needs.ReportActivity(tick, ActivityKind.Rest, 0);
             }
             else
             {
@@ -257,7 +268,12 @@ public sealed class ActivitiesModule : IActivities
         if (deltaTicks > 0)
             Decision.Needs.Rest(tick, deltaTicks / (double)ModuleCadence.TicksPerGameHour);
         var plannedElapsed = intent.PlannedTicks > 0 && _elapsedTicks >= intent.PlannedTicks;
-        if (Decision.Needs.FatigueStage <= configuration.RestCompleteStage || plannedElapsed)
+        // Dokončení: stupeň únavy klesl na RestCompleteStage nebo lepší a zároveň je lepší
+        // než stupeň při zahájení záměru (Rest zvolený při Tired končí až na Rested;
+        // zvolený při Rested se únavou nedokončí a končí plánem nebo novým rozhodnutím).
+        var stage = Decision.Needs.FatigueStage;
+        var rested = stage <= configuration.RestCompleteStage && stage < _startFatigueStage;
+        if (rested || plannedElapsed)
         {
             if (!Decision.TryAdvanceWorkflow(tick, intent.Sequence, step, "ST.Rest.WakeUp", "TR.Rest.04"))
                 return Interrupted(intent);
@@ -320,7 +336,13 @@ public sealed class ActivitiesModule : IActivities
         var endurance = Decision.Needs.Attributes.GetEndurance();
         if (endurance <= 0) return 0;
         var ratio = Decision.Needs.FatiguePoints / endurance;
-        var limit = _configuration!.RestCompleteStage switch
+        // Cílový stupeň: RestCompleteStage, nejvýš o stupeň lepší než stupeň při zahájení
+        // (oprava B1); h je horní mez poměru cílového stupně (Rested 1, Tired 2, Exhausted 3).
+        var target = _configuration!.RestCompleteStage;
+        if (_startFatigueStage > FatigueStage.Rested && target >= _startFatigueStage)
+            target = _startFatigueStage - 1;
+        if (_startFatigueStage == FatigueStage.Rested) target = FatigueStage.Rested;
+        var limit = target switch
         {
             FatigueStage.Rested => 1.0,
             FatigueStage.Tired => 2.0,
@@ -362,7 +384,7 @@ public sealed class ActivitiesModule : IActivities
 
     /// <inheritdoc />
     public ActivitiesState ExportState() => new(_outcome, _arrived, _elapsedTicks,
-        _lastStepTick, _steppedIntentSequence);
+        _lastStepTick, _steppedIntentSequence, _startFatigueStage);
 
     /// <inheritdoc />
     public void ImportState(in ActivitiesState state)
@@ -375,6 +397,9 @@ public sealed class ActivitiesModule : IActivities
         if (state.SteppedIntentSequence < 0)
             throw new ArgumentOutOfRangeException(nameof(state), state.SteppedIntentSequence,
                 "Pořadové číslo krokovaného záměru nesmí být záporné.");
+        if (!Enum.IsDefined(state.StartFatigueStage))
+            throw new ArgumentOutOfRangeException(nameof(state), state.StartFatigueStage,
+                "Neznámý stupeň únavy při zahájení záměru.");
         var issuedSequence = Decision is DecisionModule decisionModule
             ? decisionModule.IntentSequence
             : Decision.GetCurrentIntent(long.MaxValue)?.Sequence ?? 0;
@@ -386,16 +411,7 @@ public sealed class ActivitiesModule : IActivities
         _elapsedTicks = state.ElapsedTicks;
         _lastStepTick = state.LastStepTick;
         _steppedIntentSequence = state.SteppedIntentSequence;
+        _startFatigueStage = state.StartFatigueStage;
         _hasLastResult = false;
-    }
-
-    /// <summary>
-    /// Terén pro krok pohybu bez cíle u WF.Idle: průchodnost se neuplatní, krok jen
-    /// posune účetnictví tiků pohybu. Sdílená instance, bez alokací.
-    /// </summary>
-    sealed class OpenTerrain : ITerrainSurface
-    {
-        public static readonly OpenTerrain Instance = new();
-        public bool IsPassable(double x, double z) => true;
     }
 }
