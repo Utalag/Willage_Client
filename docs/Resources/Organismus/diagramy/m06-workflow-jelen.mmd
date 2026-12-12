@@ -1,0 +1,43 @@
+%% Generovano nastrojem generuj_diagramy.py, rucne neupravovat.
+%% Zdroj pravdy: KONCEPT_ORGANISMU.md X8 a tabulka prechodu v ActivityCatalog.
+flowchart TD
+    EscapeStart["ST.Escape.Start<br/>WF.Escape"]
+    EscapeEvaluateThreat["ST.Escape.EvaluateThreat<br/>poloha hrozby z IWorldQuery"]
+    EscapeChooseSafePoint["ST.Escape.ChooseSafePoint<br/>smer pryc od hrozby, MoveAway"]
+    EscapeRunning["ST.Escape.Running<br/>drzeny utek, bezpecna vzdalenost 30 m"]
+    EscapeSafeReached("ST.Escape.SafeReached<br/>navrat do M06")
+    RestStart["ST.Rest.Start<br/>WF.Rest"]
+    RestFindPlace["ST.Rest.FindPlace<br/>presun k bodu odpocinku"]
+    RestLieDown["ST.Rest.LieDown"]
+    RestResting["ST.Rest.Resting<br/>ucinek Rest v hernich hodinach"]
+    RestWakeUp("ST.Rest.WakeUp<br/>navrat do M06")
+    EatStart["ST.Eat.Start<br/>WF.Eat"]
+    EatFindSource["ST.Eat.FindSource<br/>presun ke zdroji podle ResourceId"]
+    EatChooseFood["ST.Eat.ChooseFood<br/>prevalidovani zdroje"]
+    EatEating["ST.Eat.Eating<br/>ucinek v bodech za herni hodinu"]
+    EatDone("ST.Eat.Done<br/>navrat do M06")
+    DrinkStart["ST.Drink.Start<br/>WF.Drink"]
+    DrinkFindSource["ST.Drink.FindSource<br/>presun ke zdroji podle ResourceId"]
+    DrinkCheckSafety["ST.Drink.CheckSafety<br/>prevalidovani zdroje"]
+    DrinkDrinking["ST.Drink.Drinking<br/>ucinek v bodech za herni hodinu"]
+    DrinkDone("ST.Drink.Done<br/>navrat do M06")
+    IdleStart["ST.Idle.Start<br/>WF.Idle"]
+    IdleWaiting("ST.Idle.Waiting<br/>cekani na nove rozhodnuti")
+    EscapeStart -->|"TR.Escape.01: hrozba Detected, vrstva L1"| EscapeEvaluateThreat
+    EscapeEvaluateThreat -->|"TR.Escape.02: smer od hrozby urcen"| EscapeChooseSafePoint
+    EscapeChooseSafePoint -->|"TR.Escape.03: bezpecny bod zvolen"| EscapeRunning
+    EscapeRunning -->|"TR.Escape.04: bezpecna vzdalenost dosazena, hrozba mimo svet, nebo za dosahem videni"| EscapeSafeReached
+    RestStart -->|"TR.Rest.01: misto hledano"| RestFindPlace
+    RestFindPlace -->|"TR.Rest.02: misto nalezeno nebo aktualni pozice"| RestLieDown
+    RestLieDown -->|"TR.Rest.03: tvor ulehl"| RestResting
+    RestResting -->|"TR.Rest.04: unava klesla pod prah, nebo uplynuly planovane tiky"| RestWakeUp
+    EatStart -->|"TR.Eat.01: zdroj hledan"| EatFindSource
+    EatFindSource -->|"TR.Eat.02: zdroj nalezen, dorazeni v toleranci"| EatChooseFood
+    EatChooseFood -->|"TR.Eat.03: potrava vybrana, zdroj prevalidovan"| EatEating
+    EatEating -->|"TR.Eat.04: hlad na 0, nebo uplynuly planovane tiky"| EatDone
+    DrinkStart -->|"TR.Drink.01: zdroj hledan"| DrinkFindSource
+    DrinkFindSource -->|"TR.Drink.02: zdroj nalezen, dorazeni v toleranci"| DrinkCheckSafety
+    DrinkCheckSafety -->|"TR.Drink.03: misto bezpecne, zdroj prevalidovan"| DrinkDrinking
+    DrinkDrinking -->|"TR.Drink.04: zizen na 0, nebo uplynuly planovane tiky"| DrinkDone
+    IdleStart -->|"TR.Idle.01: cekani"| IdleWaiting
+    %% Dokonceni, selhani a ztrata cile jdou jen pres NotifyEvent do M06.

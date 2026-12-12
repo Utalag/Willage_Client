@@ -54,6 +54,71 @@ EDGES = [
 ]
 
 
+# Graf workflow strany jelena (rez 3B): stavy a prechody podle X8,
+# tabulka prechodu v ActivityCatalog.WorkflowTransitions.
+WORKFLOW_NODES = {
+    "EscapeStart": ("ST.Escape.Start<br/>WF.Escape", "box"),
+    "EscapeEvaluateThreat": ("ST.Escape.EvaluateThreat<br/>poloha hrozby z IWorldQuery", "box"),
+    "EscapeChooseSafePoint": ("ST.Escape.ChooseSafePoint<br/>smer pryc od hrozby, MoveAway", "box"),
+    "EscapeRunning": ("ST.Escape.Running<br/>drzeny utek, bezpecna vzdalenost 30 m", "box"),
+    "EscapeSafeReached": ("ST.Escape.SafeReached<br/>navrat do M06", "round"),
+    "RestStart": ("ST.Rest.Start<br/>WF.Rest", "box"),
+    "RestFindPlace": ("ST.Rest.FindPlace<br/>presun k bodu odpocinku", "box"),
+    "RestLieDown": ("ST.Rest.LieDown", "box"),
+    "RestResting": ("ST.Rest.Resting<br/>ucinek Rest v hernich hodinach", "box"),
+    "RestWakeUp": ("ST.Rest.WakeUp<br/>navrat do M06", "round"),
+    "EatStart": ("ST.Eat.Start<br/>WF.Eat", "box"),
+    "EatFindSource": ("ST.Eat.FindSource<br/>presun ke zdroji podle ResourceId", "box"),
+    "EatChooseFood": ("ST.Eat.ChooseFood<br/>prevalidovani zdroje", "box"),
+    "EatEating": ("ST.Eat.Eating<br/>ucinek v bodech za herni hodinu", "box"),
+    "EatDone": ("ST.Eat.Done<br/>navrat do M06", "round"),
+    "DrinkStart": ("ST.Drink.Start<br/>WF.Drink", "box"),
+    "DrinkFindSource": ("ST.Drink.FindSource<br/>presun ke zdroji podle ResourceId", "box"),
+    "DrinkCheckSafety": ("ST.Drink.CheckSafety<br/>prevalidovani zdroje", "box"),
+    "DrinkDrinking": ("ST.Drink.Drinking<br/>ucinek v bodech za herni hodinu", "box"),
+    "DrinkDone": ("ST.Drink.Done<br/>navrat do M06", "round"),
+    "IdleStart": ("ST.Idle.Start<br/>WF.Idle", "box"),
+    "IdleWaiting": ("ST.Idle.Waiting<br/>cekani na nove rozhodnuti", "round"),
+}
+
+WORKFLOW_EDGES = [
+    ("EscapeStart", "EscapeEvaluateThreat", "hrozba Detected, vrstva L1", "TR.Escape.01"),
+    ("EscapeEvaluateThreat", "EscapeChooseSafePoint", "smer od hrozby urcen", "TR.Escape.02"),
+    ("EscapeChooseSafePoint", "EscapeRunning", "bezpecny bod zvolen", "TR.Escape.03"),
+    ("EscapeRunning", "EscapeSafeReached", "bezpecna vzdalenost dosazena, hrozba mimo svet, nebo za dosahem videni", "TR.Escape.04"),
+    ("RestStart", "RestFindPlace", "misto hledano", "TR.Rest.01"),
+    ("RestFindPlace", "RestLieDown", "misto nalezeno nebo aktualni pozice", "TR.Rest.02"),
+    ("RestLieDown", "RestResting", "tvor ulehl", "TR.Rest.03"),
+    ("RestResting", "RestWakeUp", "unava klesla pod prah, nebo uplynuly planovane tiky", "TR.Rest.04"),
+    ("EatStart", "EatFindSource", "zdroj hledan", "TR.Eat.01"),
+    ("EatFindSource", "EatChooseFood", "zdroj nalezen, dorazeni v toleranci", "TR.Eat.02"),
+    ("EatChooseFood", "EatEating", "potrava vybrana, zdroj prevalidovan", "TR.Eat.03"),
+    ("EatEating", "EatDone", "hlad na 0, nebo uplynuly planovane tiky", "TR.Eat.04"),
+    ("DrinkStart", "DrinkFindSource", "zdroj hledan", "TR.Drink.01"),
+    ("DrinkFindSource", "DrinkCheckSafety", "zdroj nalezen, dorazeni v toleranci", "TR.Drink.02"),
+    ("DrinkCheckSafety", "DrinkDrinking", "misto bezpecne, zdroj prevalidovan", "TR.Drink.03"),
+    ("DrinkDrinking", "DrinkDone", "zizen na 0, nebo uplynuly planovane tiky", "TR.Drink.04"),
+    ("IdleStart", "IdleWaiting", "cekani", "TR.Idle.01"),
+]
+
+
+def render_workflow() -> str:
+    lines = [
+        "%% Generovano nastrojem generuj_diagramy.py, rucne neupravovat.",
+        "%% Zdroj pravdy: KONCEPT_ORGANISMU.md X8 a tabulka prechodu v ActivityCatalog.",
+        "flowchart TD",
+    ]
+    for node_id, (label, shape) in WORKFLOW_NODES.items():
+        if shape == "round":
+            lines.append(f'    {node_id}("{label}")')
+        else:
+            lines.append(f'    {node_id}["{label}"]')
+    for source, target, label, transition_id in WORKFLOW_EDGES:
+        lines.append(f'    {source} -->|"{transition_id}: {label}"| {target}')
+    lines.append("    %% Dokonceni, selhani a ztrata cile jdou jen pres NotifyEvent do M06.")
+    return "\n".join(lines) + "\n"
+
+
 def render() -> str:
     lines = [
         "%% Generovano nastrojem generuj_diagramy.py, rucne neupravovat.",
@@ -79,6 +144,9 @@ def main() -> None:
     output = HERE / "m06-kostra-rozhodovani.mmd"
     output.write_text(render(), encoding="utf-8")
     print(f"zapsano {output.name}: {len(NODES)} uzlu, {len(EDGES)} prechodu")
+    workflow = HERE / "m06-workflow-jelen.mmd"
+    workflow.write_text(render_workflow(), encoding="utf-8")
+    print(f"zapsano {workflow.name}: {len(WORKFLOW_NODES)} uzlu, {len(WORKFLOW_EDGES)} prechodu")
 
 
 if __name__ == "__main__":
