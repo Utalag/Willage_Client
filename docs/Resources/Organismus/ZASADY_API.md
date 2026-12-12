@@ -39,7 +39,7 @@ změně povrchu se aktualizuje.
 ### 1.2 Rozhraní modulů (dědí z `IOrganismModule`)
 
 `IIdentity`, `IAnatomy`, `IAttributes`, `IPotreby`, `IVyziva`, `IPerception`,
-`IMovement`, `IDecision`, `IActivities`.
+`IMovement`, `IDecision` (od auditu 3B volitelný parametr `completionReason` v `NotifyEvent`), `IActivities`.
 
 ### 1.3 Konkrétní moduly
 
@@ -69,7 +69,9 @@ Potřeby a výživa: `SpeciesNeeds`, `NeedProfileEntry`, `ReferenceNeedRates`,
 Vnímání: `SpeciesPerception`, `PerceptionActivityMultipliers`,
 `PerceptionActivityTables`, `PerceptionListRule`.
 Pohyb: `SpeciesMovement`.
-Rozhodování: `DecisionParameters`, `DecisionConfiguration`, `ActivityDefinition`.
+Rozhodování: `DecisionParameters`, `DecisionConfiguration` (od auditu 3B navíc
+`FleeSafeDistanceM` a `FleeTriggerDistanceM`, parametry konstruktoru
+`fleeSafeDistanceM = 30` a `fleeTriggerDistanceM = 25`), `ActivityDefinition`.
 Provádění: `ActivitiesConfiguration`.
 
 ### 1.6 Katalogy a identifikátory
@@ -91,7 +93,7 @@ konfigurace, ne vlastnost modulu (sekce 2).
 
 ### 1.8 Záznamy logu
 
-`DecisionLogEntry`, `DecisionLogKind`, `DecisionLogRef`, `DecisionEventLogEntry`,
+`DecisionLogEntry`, `DecisionLogKind`, `DecisionLogRef`, `DecisionEventLogEntry` (od auditu 3B pole `CompletionReason`),
 `DecisionEventKind`, `WorkflowTransitionLogEntry`.
 
 ### 1.9 Výčty
@@ -100,7 +102,7 @@ konfigurace, ne vlastnost modulu (sekce 2).
 `CompletionReason` (od auditu 3B, důvod dokončení v IntentCompleted), `DangerLevel`,
 `DecisionLayer`, `DietType`, `FatigueStage`, `Heading8`, `HungerLevel`,
 `InterruptReason`, `MovementMode`, `NeedId`, `PerceptionActivity`,
-`RecalculationReason`, `RejectionReason`, `RelationKind`, `SenseKind`, `Sex`,
+`RecalculationReason`, `RejectionReason` (od auditu 3B i člen `TargetInDanger`), `RelationKind`, `SenseKind`, `Sex`,
 `SizeClass`, `SpeciesRarity`, `TargetKind`, `ThirstLevel`, `TriggerKind`.
 
 ### 1.10 Pravidla povrchu

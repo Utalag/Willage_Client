@@ -3,7 +3,7 @@
 > - Větev vychází z `origin/main` na commitu `ef5c34e` (`Merge branch 'm06-rez-3a' into main`). Řezy 1, 2A, 2B i 3A jsou už v `main`.
 > - Výchozí testy na `main`: **OK 1 162, chyb 0**, 0 B alokací (`ConcurrentGarbageCollection=false` v test runneru), `kontrola_shody.py` OK, 116 veřejných typů sedí na `docs/Resources/Organismus/ZASADY_API.md`.
 > - Z 3A je v `main` hotové: `MovementModule.GetAllowedModesCore` (0 B), provádění `Idle` a `Rest` (včetně opravy B1 a `StartFatigueStage`), `Collapsed` nad `Escape` (X6), držení `Escape` a vynuceného `Rest`, validace `TryAdvanceWorkflow` (X8) i `ImportState`, `IntentState.Sequence`.
-> - **Po auditu 3B (13. 12. 2026):** L1 jen pro hrozbu blíž než bezpečná vzdálenost (B1 varianta A), důvod dokončení útěku v `IntentCompleted` (D2) a potvrzený přísnější konec útěku podle dosahu vidění (D3) popisuje sekce 14.
+> - **Po auditu 3B (13. 12. 2026):** L1 jen pro hrozbu blíž než bezpečná vzdálenost (B1 varianta A) s prostorovou hysterezí a vyřazením nebezpečných cílů L3 proti kmitání (A + B), důvod dokončení útěku v `IntentCompleted` (D2) a potvrzený přísnější konec útěku podle dosahu vidění (D3) popisuje sekce 14.
 > - Rozsah této větve: implementace **řezu 3B** (provádění `Escape`, `Eat`, `Drink`, čímž zmizí i přechodná smyčka `Escape` z 3A, a ověření bezpečné vzdálenosti vs dosah vidění pod 30 m), následný skeptický audit přímo na této větvi a po souhlasu Jana merge `--no-ff` do `main`.
 
 # Plán řezu 3 modulu M06: krok workflow, strana jelena (opraveno)
@@ -801,7 +801,8 @@ nejbližší kadenci, jakmile skončí `Detected` nebo `FullyExhausted`
   držený, **nepřepočítává**: nezapíše záznam rozhodnutí ani událost,
   trace zůstává z posledního rozhodnutí a `Update` vrátí false.
 - **Co držení přeruší:**
-  - L1 (`Detected` s hrozbou blíž než bezpečná vzdálenost, sekce 14):
+  - L1 (`Detected` s hrozbou blíž než vzdálenost spuštění, u běžícího
+    útěku blíž než bezpečná vzdálenost, sekce 14):
     vynucený Rest přeruší Escape (stávající
     přechod TR.Prehled.17, odložený záměr podle OPEN.14 B); běžící Escape
     se při L1 znovu zvolí s aktuální hrozbou jako dnes.
@@ -959,6 +960,8 @@ kroku je chyba implementace a test ho ověří počtem záznamů logu.
 | Konfigurace s Eat/Drink bez WorldQuery nebo pohybu | výjimka při sestavení |
 | Hrozba zmizela ze světa | Escape dokončen jako bezpečný (SafeReached, `ThreatGone` v IntentCompleted); L1 ji dál nevynutí ani při trvajícím `Detected` |
 | Hrozba v bezpečné vzdálenosti nebo dál při `Detected` | L1 Escape nevynutí, platí L3 (B1 varianta A, sekce 14) |
+| Hrozba v pásmu `FleeTriggerDistanceM` až `FleeSafeDistanceM` při `Detected` | běžící Escape pokračuje do bezpečné vzdálenosti; neutíkající jedinec L1 nespustí (hystereze B, sekce 14) |
+| Cíl L3 blíž k `Detected` hrozbě než `FleeSafeDistanceM` | kandidát nepřípustný, `RejectionReason.TargetInDanger` (varianta A, sekce 14) |
 | Konec `Detected` během Escape | Escape pokračuje (držení) do bezpečné vzdálenosti |
 | Zdroj nedostupný nebo jiné `ResourceId` | `Failed`, TargetLost, přepočet |
 | Kolaps mimo Rest a Escape | `InProgress` bez pokroku, `ReportActivity(Rest, 0)`, L2 zasáhne v kadenci |
@@ -1328,13 +1331,30 @@ Skeptický audit větve `m06-rez-3b` a rozhodnutí Jana téhož dne:
      nad Escape) mají hrozbu nově ve stubu světa do 30 m; jejich aserce se
      nezměnily. Test 3A „hrozba mimo svět dokončí Escape“ odebere hrozbu
      ze světa až po zvolení Escape.
-   - **Známé chování k posouzení:** když L3 zvolí cíl uvnitř nebezpečné
-     zóny (např. Eat u zdroje 9 m od trvale `Detected` hrozby), jedinec po
-     dokončení útěku jde zpět, při další kadenci je pod 30 m a L1 znovu
-     zvolí Escape. Nejde o smyčku v jednom tiku, ale o kmitání na hranici
-     zhruba jednou za kadenci rozhodování (cca 1 s), dokud `Detected` trvá.
-     Řešení (nepřípustnost cílů L3 uvnitř bezpečné vzdálenosti od hrozby
-     při `Detected`, nebo hystereze meze L1) je otevřený bod pro Jana.
+   - **Kmitání na hranici útěku (uzavřeno, rozhodnutí Jana 13. 12. 2026,
+     kombinace A + B):** dřív L3 po útěku volila cíl uvnitř nebezpečné zóny
+     (např. Eat u zdroje 9 m od trvale `Detected` hrozby), jedinec se vrátil
+     pod 30 m a L1 znovu zvolila Escape zhruba jednou za kadenci. Řešení:
+     - **B, prostorová hystereze L1:** `DecisionConfiguration.FleeTriggerDistanceM`
+       (parametr `fleeTriggerDistanceM = 25`, pracovní; konečné číslo > 0
+       a nejvýš `FleeSafeDistanceM`, rovnost povolena, jinak výjimka).
+       Neutíkající jedinec spustí L1 jen pro hrozbu blíž než vzdálenost
+       spuštění (< 25 m). Běžící Escape drží L1 s mezí `FleeSafeDistanceM`
+       (< 30 m), takže útěk zahájený na 15 m doběhne přes pásmo 25 až 30 m
+       až na 30 m. Po dokončení útěk neběží a hrozba v pásmu 25 až 30 m L1
+       nespustí, až pod 25 m.
+     - **A, nebezpečné cíle L3:** při `Detected` je kandidát (L3 i běžící
+       nebo odložený záměr v přípustnosti), jehož cíl s polohou (bod nebo
+       entita) leží blíž k některé vnímané hrozbě se známou polohou ve světě
+       než `FleeSafeDistanceM`, nepřípustný s novým důvodem
+       `RejectionReason.TargetInDanger` (poslední v pořadí kontrol
+       přípustnosti). Hrozba je jako u L1 vnímaná entita mimo whitelist se
+       silou > 0. Idle bez cíle zůstává vždy přípustný; Rest na místě uvnitř
+       nebezpečné zóny se vyřadí, mimo ni zůstává. Po konci `Detected` jsou
+       cíle znovu přípustné. Vynucené záměry L1 a L2 se kontrolou nevyřazují.
+     - **Časový debounce v M06 je odložen** (rozhodnutí Jana 13. 12. 2026);
+       A + B kmitání v testech odstraňují bez něj (300+ tiků bez nového
+       zvolení Escape i cíle v nebezpečné zóně).
 2. **D2, důvod dokončení útěku:** nový výčet `CompletionReason` (None,
    SafeDistanceReached, ThreatGone, ThreatOutOfSight), pole
    `DecisionEventLogEntry.CompletionReason` (součást hashe logu) a volitelný
