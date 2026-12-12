@@ -25,8 +25,8 @@ API proto popisuje mechanismy a kontrakty, ne vlastnosti druhů.
 ## 1. Povrch API
 
 Veřejné API jádra `Willage.Organism` je **přesně množina veřejných typů**
-vyjmenovaná níže. Stav odpovídá větvi `audit-m06-rez-2a` (main `7ea2fbd` plus
-11 commitů řezu 2A a jeho oprav): 110 veřejných typů. Zařazení do skupin je
+vyjmenovaná níže. Stav odpovídá větvi `m06-rez-3a` (main `01441ae` po merge
+řezu 2B plus řez 3A): 116 veřejných typů. Zařazení do skupin je
 podle účelu; seznam se generuje z kódu příkazem v sekci 1.10 a při každé
 změně povrchu se aktualizuje.
 
@@ -70,10 +70,12 @@ Vnímání: `SpeciesPerception`, `PerceptionActivityMultipliers`,
 `PerceptionActivityTables`, `PerceptionListRule`.
 Pohyb: `SpeciesMovement`.
 Rozhodování: `DecisionParameters`, `DecisionConfiguration`, `ActivityDefinition`.
+Provádění: `ActivitiesConfiguration`.
 
 ### 1.6 Katalogy a identifikátory
 
-`ActivityCatalog`, `ActivityIds`, `DecisionEvents`, `NeedIdExtensions`.
+`ActivityCatalog` (včetně tabulky přechodů X8 `WorkflowTransition`),
+`ActivityIds`, `DecisionEvents`, `NeedIdExtensions`.
 Statická pravidla a tabulky: `AttributeBonusTable`, `SizeClassRules`,
 `StimulusRules`, `MobilityRules`.
 Výchozí hodnoty v katalogu (ceny, `half_distance_m`) jsou pracovní preset
@@ -84,7 +86,8 @@ konfigurace, ne vlastnost modulu (sekce 2).
 `BehaviorState`, `IntentTarget`, `IntentState`, `IntentCandidate`, `IntentOption`,
 `DecisionTrace`, `TraceCandidate`, `TraceCandidateBuffer`, `LayerCheck`,
 `PerceivedEntity`, `PerceptionInputs`, `PerceptionOutputs`, `PerceptionTargetInfo`,
-`InterestEntry`, `SuspicionSource`, `MoveTarget`.
+`InterestEntry`, `SuspicionSource`, `MoveTarget`, `ActivityStepResult`,
+`ActivityProgress`, `ActivitiesState`.
 
 ### 1.8 Záznamy logu
 
@@ -93,7 +96,7 @@ konfigurace, ne vlastnost modulu (sekce 2).
 
 ### 1.9 Výčty
 
-`ActivityKind`, `AllowedMovement`, `AttributeId`, `AwarenessPhase`, `CandidateOrigin`, `DangerLevel`,
+`ActivityKind`, `ActivityOutcome`, `AllowedMovement`, `AttributeId`, `AwarenessPhase`, `CandidateOrigin`, `DangerLevel`,
 `DecisionLayer`, `DietType`, `FatigueStage`, `Heading8`, `HungerLevel`,
 `InterruptReason`, `MovementMode`, `NeedId`, `PerceptionActivity`,
 `RecalculationReason`, `RejectionReason`, `RelationKind`, `SenseKind`, `Sex`,
@@ -261,14 +264,12 @@ spoléhá:
 - Názvy `IPotreby` a `IVyziva` jsou české, novější rozhraní anglická.
   Přejmenování je rozhodnutí Jana, do té doby se nové české názvy typů
   nezavádějí.
-- Velikost povrchu: 110 veřejných typů včetně konkrétních modulů
+- Velikost povrchu: 116 veřejných typů včetně konkrétních modulů
   a pomocných tabulek. Zúžení se řeší u fasády pro Godot (rozhodnutí Jana
   12. 12. 2026).
-- **Dluh uložení stavu:** `ExportState`/`ImportState` má jen
-  `DecisionModule`. Identita, anatomie, atributy, potřeby, výživa, vnímání,
-  pohyb a činnosti uložení stavu nemají. Činnosti dostanou
-  `ExportState`/`ImportState` v řezu 3 (plán řezu 3); ostatní moduly jsou
-  otevřený dluh bez termínu.
+- **Dluh uložení stavu:** `ExportState`/`ImportState` má `DecisionModule`
+  a od řezu 3A i `ActivitiesModule`. Identita, anatomie, atributy, potřeby,
+  výživa, vnímání a pohyb uložení stavu nemají; jsou otevřený dluh bez termínu.
 - Umístění konfigurace rozhodování: slot v `OrganismDefinition` zatím
   neexistuje, konfigurace se předává konstruktoru modulu.
 - Sdílená instance `IWorldQuery` pro víc modulů se fasádou ověřit

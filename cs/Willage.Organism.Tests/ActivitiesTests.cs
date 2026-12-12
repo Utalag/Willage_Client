@@ -148,6 +148,8 @@ public static class ActivitiesTests
         TryAdvanceAndSequence();
         StateExportImport();
         ProgressFormulas();
+        FailurePathsAndMapping();
+        Determinism();
         AllocationsAndPerformance();
     }
 
@@ -485,6 +487,87 @@ public static class ActivitiesTests
         T.Is(plannedProgress is not null && Math.Abs(plannedProgress.Value.Fraction - 0.25) < 1e-12
             && !double.IsNaN(plannedProgress.Value.Fraction),
             "postup s PlannedTicks je elapsed/planned, nikdy NaN");
+    }
+
+    static void FailurePathsAndMapping()
+    {
+        T.Section("M06 rez 3A: selhani kroku a mapovani ActivityKind");
+        T.Is(ActivitiesModule.KindForMode(MovementMode.Sneak) == Needs.ActivityKind.Walk
+            && ActivitiesModule.KindForMode(MovementMode.Walk) == Needs.ActivityKind.Walk
+            && ActivitiesModule.KindForMode(MovementMode.Crawl) == Needs.ActivityKind.Walk
+            && ActivitiesModule.KindForMode(MovementMode.Trot) == Needs.ActivityKind.Trot
+            && ActivitiesModule.KindForMode(MovementMode.Run) == Needs.ActivityKind.Run
+            && ActivitiesModule.KindForMode(MovementMode.Sprint) == Needs.ActivityKind.Run,
+            "mapovani rezimu pohybu na ActivityKind podle tabulky planu 4.5");
+
+        // Cinnost mimo ExecutedActivities: zamer obnoveny ze stavu, provadeni jen Idle.
+        var rig = Build(new[] { ActivityIds.Idle }, Array.Empty<string>(), fatiguePoints: 30);
+        var state = BehaviorState.Empty with
+        {
+            CurrentAction = ActivityIds.Rest,
+            CurrentTarget = IntentTarget.Point(0, 0),
+            CurrentWorkflow = "WF.Rest",
+            WorkflowStep = "ST.Rest.Start",
+            IntentSequence = 1,
+        };
+        rig.Decision.ImportState(state);
+        var failed = rig.Activities.StepActivity(0, Terrain);
+        T.Is(failed.Outcome == ActivityOutcome.Failed
+            && Events(rig).Any(e => e.EventId == DecisionEvents.IntentSelected),
+            "cinnost mimo ExecutedActivities skonci Failed a prepoctem pres NotifyEvent");
+
+        // Neznama cinnost mimo katalog.
+        var unknown = Build(new[] { ActivityIds.Idle }, Array.Empty<string>());
+        unknown.Decision.ImportState(BehaviorState.Empty with
+        {
+            CurrentAction = "ACT.Neexistuje",
+            CurrentWorkflow = "WF.Neexistuje",
+            WorkflowStep = "ST.Neexistuje.Start",
+            IntentSequence = 1,
+        });
+        T.Is(unknown.Activities.StepActivity(0, Terrain).Outcome == ActivityOutcome.Failed,
+            "neznama cinnost skonci Failed");
+
+        // WF.Escape provadi az vetev 3B: krok v 3A je Failed, ne tiche stani.
+        var flee = Build(new[] { ActivityIds.Rest, ActivityIds.Idle },
+            new[] { ActivityIds.Escape, ActivityIds.Rest }, withPerception: true);
+        flee.Perception!.Phase = AwarenessPhase.Detected;
+        flee.Perception.Perceived = new[] { new PerceivedEntity("vlk-1", 0.9, RelationKind.Unlisted) };
+        flee.Decision.SelectIntent(0);
+        T.Is(flee.Activities.StepActivity(0, Terrain).Outcome == ActivityOutcome.Failed,
+            "WF.Escape v rezu 3A jeste nebezi, krok je Failed (provadeni je vetev 3B)");
+        var escapeProgress = flee.Activities.GetProgress(0);
+        T.Is(escapeProgress is not null && escapeProgress.Value.Fraction == 1,
+            "postup Escape bez hrozby ve svete je 1 podle vzorce planu 4.1");
+    }
+
+    static void Determinism()
+    {
+        T.Section("M06 rez 3A: determinismus logu vynuceneho Restu");
+        static string RunScenario()
+        {
+            var rig = Build(new[] { ActivityIds.Eat, ActivityIds.Rest, ActivityIds.Idle },
+                new[] { ActivityIds.Eat, ActivityIds.Rest }, hunger: 80, fatiguePoints: 45);
+            rig.World.AddResource(ResourceKind.Food, "pastvina", 1, 0);
+            rig.Decision.SelectIntent(0);
+            var tick = 0L;
+            rig.Activities.StepActivity(tick, Terrain);
+            ActivityStepResult result;
+            var guard = 0;
+            do
+            {
+                tick += 6000;
+                result = rig.Activities.StepActivity(tick, Terrain);
+            } while (result.Outcome == ActivityOutcome.InProgress && ++guard < 20);
+            var transitions = rig.Sink.Transitions.ToArray()
+                .Select(t => $"{t.Tick}:{t.Sequence}:{t.TransitionId}:{t.FromStep}->{t.ToStep}");
+            var events = rig.Sink.Events.ToArray()
+                .Select(e => $"{e.Tick}:{e.Sequence}:{e.EventId}:{e.ActivityId}");
+            var decisions = rig.Sink.Decisions.ToArray()
+                .Select(d => $"{d.Tick}:{d.Sequence}:{d.Layer}:{d.SelectedActivityId}");
+            return string.Join("|", transitions.Concat(events).Concat(decisions));
+        }
+        T.Is(RunScenario() == RunScenario(), "dva behy tehoz vstupu daji stejny log ve vsech trech proudech");
     }
 
     static void AllocationsAndPerformance()
