@@ -159,6 +159,7 @@ public static partial class ActivitiesTests
         Determinism();
         Audit3A();
         Slice3B();
+        Audit3B();
         AllocationsAndPerformance();
     }
 
