@@ -16,6 +16,7 @@ public static partial class ActivitiesTests
         SafeDistanceGate();
         CompletionReasonInLog();
         FleeSafeDistanceConfiguration();
+        AntiOscillation();
     }
 
     static int EscapeSelections(Rig rig) => Events(rig).Count(e => e.EventId == DecisionEvents.IntentSelected
