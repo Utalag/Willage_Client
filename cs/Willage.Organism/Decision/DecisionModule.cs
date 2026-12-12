@@ -304,13 +304,10 @@ public sealed partial class DecisionModule : IDecision
         return false;
     }
 
-    static IntentOption Evaluate(IntentCandidate candidate)
+    IntentOption Evaluate(IntentCandidate candidate)
     {
         var known = ActivityCatalog.IsKnown(candidate.ActivityId);
-        var priority = candidate.NeedStrength * candidate.TargetValue * candidate.DistanceFactor
-            * candidate.Weight * candidate.Multiplier;
-        // Cena se od skóre odečítá jako samostatný člen (OPEN.15); převodní váhy patří řezu 2.
-        var score = priority - (candidate.CostTime + candidate.CostFatigue + candidate.CostMaterial);
+        var score = known ? ComputeScore(candidate) : 0;
         return new IntentOption
         {
             Candidate = candidate,
@@ -341,7 +338,8 @@ public sealed partial class DecisionModule : IDecision
         var changed = candidate.ActivityId != previousAction || !candidate.Target.Equals(previousTarget);
         if (!changed)
         {
-            _scoreAtSelection = selected.Score;
+            // score_at_selection se drží jako hodnota při zvolení (hystereze K6);
+            // podržení téhož záměru ho nepřepisuje aktuálním skóre.
             return;
         }
         if (check.Layer == DecisionLayer.Layer1Escape)
@@ -441,6 +439,9 @@ public sealed partial class DecisionModule : IDecision
                 CostTime = c.CostTime,
                 CostFatigue = c.CostFatigue,
                 CostMaterial = c.CostMaterial,
+                CostWeightTime = _configuration.CostWeightTime,
+                CostWeightFatigue = _configuration.CostWeightFatigue,
+                CostWeightMaterial = _configuration.CostWeightMaterial,
                 Weight = c.Weight,
                 Multiplier = c.Multiplier,
                 Score = option.Score,

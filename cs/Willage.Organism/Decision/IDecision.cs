@@ -6,9 +6,9 @@ namespace Willage.Organism.Decision;
 
 /// <summary>
 /// Veřejné rozhraní modulu <c>rozhodovani</c> (M06): kostra rozhodování ve třech
-/// vrstvách, kadence s okamžitým přepočtem, záznam rozhodnutí a log. Sestavování
-/// kandidátů a plná utilita patří řezu 2; řez 1 pracuje s vynucenými záměry vrstev,
-/// odloženým záměrem a fallbackem Idle.
+/// vrstvách, kadence s okamžitým přepočtem, záznam rozhodnutí a log. Kandidáty
+/// sestavuje M06 z katalogu, potřeb, spouštěčů a vnímání (OPEN.64) a hodnotí
+/// utilitou s odečtenou cenou (OPEN.15).
 /// </summary>
 public interface IDecision : IOrganismModule
 {
@@ -39,6 +39,18 @@ public interface IDecision : IOrganismModule
     /// <param name="tick">Aktuální tik; nesmí běžet zpět.</param>
     /// <param name="reason">Důvod přepočtu pro záznam rozhodnutí.</param>
     IntentState? SelectIntent(long tick, RecalculationReason reason = RecalculationReason.Cadence);
+
+    /// <summary>
+    /// M06.OP.EvaluateCandidates: sestaví kandidáty vrstvy L3 z katalogu, potřeb,
+    /// spouštěčů a vnímání, zkontroluje přípustnost, spočítá skóre a označí vítěze
+    /// podle prahu proti Idle, závazku a hystereze do předaného bufferu; nemění
+    /// stav rozhodnutí. Bez alokací; kandidáti nad kapacitu bufferu se nezapíšou
+    /// a počítají se jako zahození v záznamu rozhodnutí přes SelectIntent.
+    /// </summary>
+    /// <param name="tick">Aktuální tik (pauza po honu a závazek).</param>
+    /// <param name="destination">Buffer voleb; kapacita 16 dává 15 běžných kandidátů plus Idle.</param>
+    /// <returns>Počet zapsaných voleb včetně případného Idle.</returns>
+    int EvaluateCandidates(long tick, Span<IntentOption> destination);
 
     /// <summary>M06.OP.CheckLayers: platná vrstva a vynucený záměr; nemění stav.</summary>
     /// <param name="tick">Aktuální tik.</param>

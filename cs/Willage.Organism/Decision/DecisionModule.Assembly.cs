@@ -4,29 +4,38 @@ using Willage.Organism.Perception;
 namespace Willage.Organism.Decision;
 
 /// <summary>
-/// Sestavování kandidátů a přípustnost (větev 2A řezu 2): M06 sestavuje kandidáty
-/// z katalogu činností konfigurace organismu, potřeb, spouštěčů a vnímání, svět
-/// odpovídá přes WorldQuery (OPEN.64, OPEN.66). Sestavování zatím není zapojené
-/// do SelectIntent, dokud existuje testovací šev řezu 1; zapojení a odstranění
-/// ševu patří větvi 2B. Skóre utility počítá větev 2B, proto mají ohodnocení
-/// v 2A skóre 0 a přípustnost je tvrdá kontrola před skóre. Vše bez alokací:
-/// fixní limity, indexovaný for, žádné IEnumerable, List ani LINQ.
+/// Sestavování kandidátů, přípustnost a skóre utility (řez 2): M06 sestavuje
+/// kandidáty z katalogu činností konfigurace organismu, potřeb, spouštěčů
+/// a vnímání, svět odpovídá přes WorldQuery (OPEN.64, OPEN.66). Přípustnost je
+/// tvrdá kontrola před skóre; skóre je priorita minus cena odečtená jako
+/// samostatný člen s převodními vahami (OPEN.15), práh proti Idle, závazek
+/// a hystereze podle K6. Vše bez alokací: fixní limity, indexovaný for,
+/// žádné IEnumerable, List ani LINQ.
 /// </summary>
 public sealed partial class DecisionModule
 {
     /// <summary>
-    /// Sestaví kandidáty vrstvy L3 a zkontroluje jejich přípustnost do předaného
+    /// <inheritdoc />
+    public int EvaluateCandidates(long tick, Span<IntentOption> destination)
+        => AssembleCandidates(tick, destination, out _);
+
+    /// <summary>
+    /// Sestaví kandidáty vrstvy L3, zkontroluje přípustnost, spočítá skóre
+    /// a označí vítěze podle prahu proti Idle, závazku a hystereze do předaného
     /// bufferu; nemění stav rozhodnutí. Běžných kandidátů je nejvýše 15, poslední
-    /// slot bufferu je vyhrazený pro fallback Idle, který se přidá, když není žádný
-    /// přípustný kandidát. Kandidáti nad limit se počítají jako zahození.
-    /// Pořadí je deterministické: pořadí činností v konfiguraci, pak cíle podle id;
-    /// aktuální a odložený záměr, které se znovu nesestavily, jdou na konec.
+    /// slot bufferu je vyhrazený pro fallback Idle, který se přidá, když žádný
+    /// přípustný kandidát nemá skóre větší než 0 a aktuální záměr nedrží závazek.
+    /// Kandidáti nad limit se počítají jako zahození. Pořadí je deterministické:
+    /// pořadí činností v konfiguraci, pak cíle podle id; aktuální a odložený
+    /// záměr, které se znovu nesestavily, jdou na konec.
     /// </summary>
-    /// <param name="tick">Aktuální tik (pauza po honu).</param>
+    /// <param name="tick">Aktuální tik (pauza po honu a závazek).</param>
     /// <param name="destination">Buffer voleb; kapacita 16 dává 15 běžných kandidátů plus Idle.</param>
     /// <param name="droppedCandidates">Počet sestavitelných kandidátů nad limit bufferu.</param>
+    /// <param name="includeIdleFallback">Přidat fallback Idle; ve vrstvách L1 a L2 ne, vítěz je vynucený.</param>
     /// <returns>Počet zapsaných voleb včetně případného Idle.</returns>
-    internal int AssembleCandidates(long tick, Span<IntentOption> destination, out int droppedCandidates)
+    internal int AssembleCandidates(long tick, Span<IntentOption> destination, out int droppedCandidates,
+        bool includeIdleFallback = true)
     {
         var regularCap = destination.Length == 0 ? 0
             : Math.Min(MaxRegularCandidates, destination.Length - 1);
@@ -65,25 +74,166 @@ public sealed partial class DecisionModule
             AddRegular(destination, regularCap, count, option, ref count, ref dropped);
         }
 
-        // Přípustnost se počítá až ze skutečného obsahu bufferu (nejvýše 15 prvků,
-        // bez alokací): zahozený nebo vytlačený přípustný kandidát Idle nenahradí.
-        var anyAdmissible = false;
-        for (var i = 0; i < count; i++)
-        {
-            if (destination[i].Admissible)
-            {
-                anyAdmissible = true;
-                break;
-            }
-        }
-        if (!anyAdmissible)
+        MarkExistingOrigins(destination, count);
+        ScoreOptions(destination, count);
+        // Fallback Idle se řídí skutečným obsahem bufferu (nejvýše 15 prvků, bez
+        // alokací): zahozený nebo vytlačený přípustný kandidát Idle nenahradí.
+        // Idle se přidá, když žádný přípustný kandidát nemá skóre větší než 0
+        // a aktuální záměr nedrží závazek (práh proti Idle, rozhodnutí Jana).
+        if (includeIdleFallback && !AnyPositiveScore(destination, count)
+            && !CommitmentHolds(tick, destination, count))
         {
             var idle = IdleOption();
             if (count < destination.Length) destination[count++] = idle;
             else dropped++;
         }
+        MarkWinner(tick, destination, count);
         droppedCandidates = dropped;
         return count;
+    }
+
+    /// <summary>
+    /// Sestavený kandidát totožný s aktuálním nebo odloženým záměrem nese jeho
+    /// původ, aby závazek, hystereze a trace poznaly tentýž záměr (K6).
+    /// </summary>
+    void MarkExistingOrigins(Span<IntentOption> destination, int count)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            var candidate = destination[i].Candidate;
+            if (candidate.Origin is CandidateOrigin.Current or CandidateOrigin.Deferred) continue;
+            if (_currentAction.Length > 0 && candidate.ActivityId == _currentAction
+                && SameTarget(candidate.Target, _currentTarget))
+                destination[i] = destination[i] with { Candidate = candidate with { Origin = CandidateOrigin.Current } };
+            else if (_deferredAction.Length > 0 && candidate.ActivityId == _deferredAction
+                && SameTarget(candidate.Target, _deferredTarget))
+                destination[i] = destination[i] with { Candidate = candidate with { Origin = CandidateOrigin.Deferred } };
+        }
+    }
+
+    /// <summary>
+    /// M06.OP.ComputeScore jako vnitřní krok hodnocení: priorita podle
+    /// RULE.M06.Priority minus cena odečtená jako samostatný člen s převodními
+    /// vahami konfigurace (OPEN.15). Nepřípustný kandidát má skóre pevně 0,0,
+    /// fallback Idle má skóre 0. Odložený záměr bez známé potřeby nese uložené
+    /// deferred_score přímo jako výsledné skóre, cena se neodečítá podruhé.
+    /// </summary>
+    void ScoreOptions(Span<IntentOption> destination, int count)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            var option = destination[i];
+            if (!option.Admissible)
+            {
+                destination[i] = option with { Score = 0 };
+                continue;
+            }
+            destination[i] = option with { Score = ComputeScore(option.Candidate) };
+        }
+    }
+
+    double ComputeScore(in IntentCandidate candidate)
+    {
+        if (candidate.Origin == CandidateOrigin.Fallback) return 0;
+        if (candidate.Origin == CandidateOrigin.Deferred
+            && (candidate.Need is not { } need || !Needs.HasNeed(need)))
+            return _deferredScore;
+        var priority = candidate.NeedStrength * candidate.TargetValue * candidate.DistanceFactor
+            * candidate.Weight * candidate.Multiplier;
+        var cost = _configuration.CostWeightTime * candidate.CostTime
+            + _configuration.CostWeightFatigue * candidate.CostFatigue
+            + _configuration.CostWeightMaterial * candidate.CostMaterial;
+        return priority - cost;
+    }
+
+    static bool AnyPositiveScore(Span<IntentOption> destination, int count)
+    {
+        for (var i = 0; i < count; i++)
+            if (destination[i].Admissible && destination[i].Score > 0) return true;
+        return false;
+    }
+
+    int CurrentIndex(Span<IntentOption> destination, int count)
+    {
+        for (var i = 0; i < count; i++)
+            if (destination[i].Candidate.Origin == CandidateOrigin.Current) return i;
+        return -1;
+    }
+
+    /// <summary>
+    /// Drží aktuální záměr závazek: minimální doba závazku neuplynula, nebo
+    /// nepřerušitelný záměr nedoběhl do plánovaného konce. Vynucené činnosti
+    /// Escape a Rest a fallback Idle závazek nedrží, jejich držení řeší vrstvy.
+    /// </summary>
+    bool CommitmentHolds(long tick, Span<IntentOption> destination, int count)
+    {
+        var current = CurrentIndex(destination, count);
+        if (current < 0 || !destination[current].Admissible) return false;
+        if (_currentAction is ActivityIds.Escape or ActivityIds.Rest or ActivityIds.Idle) return false;
+        if (tick - _actionStartedTick < Parameters.CommitmentTicks) return true;
+        return !_actionInterruptible && _plannedTicks > 0
+            && tick < _actionStartedTick + _plannedTicks;
+    }
+
+    /// <summary>
+    /// Označí vítěze hodnocení a důvody vyřazení přípustných poražených: práh
+    /// proti Idle (NonPositiveScore), závazek a hystereze (CommitmentHeld),
+    /// jinak nižší skóre (LowerScore). Při remíze vyhrává aktuální záměr,
+    /// mezi ostatními dřívější v deterministickém pořadí. Nemění stav.
+    /// </summary>
+    void MarkWinner(long tick, Span<IntentOption> destination, int count)
+    {
+        var current = CurrentIndex(destination, count);
+        var best = -1;
+        for (var i = 0; i < count; i++)
+        {
+            var option = destination[i];
+            if (!option.Admissible || option.Score <= 0
+                || option.Candidate.Origin == CandidateOrigin.Fallback) continue;
+            if (best < 0 || option.Score > destination[best].Score
+                || (option.Score == destination[best].Score && i == current))
+                best = i;
+        }
+        var winner = -1;
+        if (CommitmentHolds(tick, destination, count))
+        {
+            winner = current;
+        }
+        else if (best >= 0)
+        {
+            // Hystereze: nový záměr musí překonat score_at_selection aktuálního
+            // záměru; aktuální záměr se skóre menším nebo rovným 0 práh proti
+            // Idle ani kladnému konkurentovi nedrží.
+            winner = current >= 0 && best != current && destination[current].Admissible
+                && destination[current].Score > 0 && destination[best].Score <= _scoreAtSelection
+                ? current
+                : best;
+        }
+        else
+        {
+            for (var i = 0; i < count; i++)
+                if (destination[i].Candidate.Origin == CandidateOrigin.Fallback
+                    && destination[i].Admissible)
+                    winner = i;
+        }
+        for (var i = 0; i < count; i++)
+        {
+            var option = destination[i];
+            if (!option.Admissible) continue;
+            if (i == winner)
+            {
+                destination[i] = option with { Selected = true, Rejection = RejectionReason.None };
+                continue;
+            }
+            var rejection = winner >= 0
+                    && destination[winner].Candidate.Origin == CandidateOrigin.Fallback
+                    && option.Score <= 0
+                ? RejectionReason.NonPositiveScore
+                : winner == current && current >= 0 && option.Score >= destination[winner].Score
+                    ? RejectionReason.CommitmentHeld
+                    : RejectionReason.LowerScore;
+            destination[i] = option with { Selected = false, Rejection = rejection };
+        }
     }
 
     void AssembleActivity(long tick, in ActivityDefinition definition, Span<IntentOption> destination,
@@ -215,7 +365,7 @@ public sealed partial class DecisionModule
             Candidate = candidate,
             Admissible = rejection == RejectionReason.None,
             Rejection = rejection,
-            // Skóre počítá větev 2B; nepřípustný kandidát má skóre pevně 0,0, nikdy NaN.
+            // Skóre spočítá ScoreOptions; nepřípustný kandidát má skóre pevně 0,0, nikdy NaN.
             Score = 0,
             Selected = false,
         };
@@ -246,8 +396,8 @@ public sealed partial class DecisionModule
         if (origin == CandidateOrigin.Deferred
             && (definition.Need is not { } need || !Needs.HasNeed(need)))
         {
-            // Bez známé potřeby nese odložený záměr uložené skóre; oprava dvojího
-            // odečtu ceny při hodnocení patří větvi 2B.
+            // Bez známé potřeby nese odložený záměr uložené deferred_score;
+            // ComputeScore ho použije přímo, cena se neodečítá podruhé.
             strength = Math.Clamp(_deferredScore, 0, 1);
             triggerMet = true;
         }

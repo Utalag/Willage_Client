@@ -458,10 +458,14 @@ public static class DecisionAssemblyTests
         var many = new DecisionModule(WolfNeeds(hunger: 80), manyPerception, movement,
             entityId: "vlk-1", configuration: huntOnly, worldQuery: manyWorld);
         count = many.AssembleCandidates(0, buffer, out dropped);
-        T.Is(count == 15 && dropped == 5
+        // Skóre všech Hunt je po odečtu ceny záporné, proto se přidá fallback Idle
+        // do vyhrazeného slotu a Hunt prohrávají důvodem NonPositiveScore (2B).
+        T.Is(count == 16 && dropped == 5
             && buffer[0].Candidate.Target.Id == "jelen-00"
-            && buffer[14].Candidate.Target.Id == "jelen-14",
-            $"limit 15 beznych kandidatu, zbytek zahozeni ({count} zapsano, {dropped} zahozeno)");
+            && buffer[14].Candidate.Target.Id == "jelen-14"
+            && buffer[15].Candidate.ActivityId == ActivityIds.Idle && buffer[15].Selected
+            && buffer[0].Rejection == RejectionReason.NonPositiveScore,
+            $"limit 15 beznych kandidatu plus Idle pri nekladnem skore, zbytek zahozeni ({count} zapsano, {dropped} zahozeno)");
         // Determinismus sestaveni: dva behy davaji stejne poradi a duvody.
         Span<IntentOption> buffer2 = new IntentOption[DecisionTrace.MaxCandidates];
         var count2 = many.AssembleCandidates(0, buffer2, out var dropped2);
@@ -534,8 +538,10 @@ public static class DecisionAssemblyTests
             entityId: "vlk-1", configuration: huntOnly, worldQuery: worldR);
         Span<IntentOption> small = new IntentOption[3];
         count = displacing.AssembleCandidates(0, small, out dropped);
-        T.Is(count == 2 && dropped == 3 && small[0].Candidate.Target.Id == "jelen-00"
-            && small[1].Candidate.Target.Id == "jelen-01" && small[0].Admissible && small[1].Admissible,
+        // Skóre Hunt je po odečtu ceny záporné, poslední slot patří fallbacku Idle (2B).
+        T.Is(count == 3 && dropped == 3 && small[0].Candidate.Target.Id == "jelen-00"
+            && small[1].Candidate.Target.Id == "jelen-01" && small[0].Admissible && small[1].Admissible
+            && small[2].Candidate.ActivityId == ActivityIds.Idle && small[2].Selected,
             $"vytlaceni posledniho kandidata drzi poradi podle id a pocita zahozeni ({count}, {dropped})");
         displacing.SetHuntPauseUntil(6000);
         count = displacing.AssembleCandidates(100, small, out dropped);
