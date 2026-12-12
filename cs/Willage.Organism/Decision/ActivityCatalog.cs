@@ -72,6 +72,54 @@ public static class ActivityCatalog
     public static string WorkflowFor(string activityId)
         => TryGetDefinition(activityId, out var definition) ? definition.WorkflowId : "";
 
+    static readonly WorkflowTransition[] TransitionsArray =
+    {
+        new("WF.Escape", "ST.Escape.Start", "ST.Escape.EvaluateThreat", "TR.Escape.01"),
+        new("WF.Escape", "ST.Escape.EvaluateThreat", "ST.Escape.ChooseSafePoint", "TR.Escape.02"),
+        new("WF.Escape", "ST.Escape.ChooseSafePoint", "ST.Escape.Running", "TR.Escape.03"),
+        new("WF.Escape", "ST.Escape.Running", "ST.Escape.SafeReached", "TR.Escape.04"),
+        new("WF.Rest", "ST.Rest.Start", "ST.Rest.FindPlace", "TR.Rest.01"),
+        new("WF.Rest", "ST.Rest.FindPlace", "ST.Rest.LieDown", "TR.Rest.02"),
+        new("WF.Rest", "ST.Rest.LieDown", "ST.Rest.Resting", "TR.Rest.03"),
+        new("WF.Rest", "ST.Rest.Resting", "ST.Rest.WakeUp", "TR.Rest.04"),
+        new("WF.Eat", "ST.Eat.Start", "ST.Eat.FindSource", "TR.Eat.01"),
+        new("WF.Eat", "ST.Eat.FindSource", "ST.Eat.ChooseFood", "TR.Eat.02"),
+        new("WF.Eat", "ST.Eat.ChooseFood", "ST.Eat.Eating", "TR.Eat.03"),
+        new("WF.Eat", "ST.Eat.Eating", "ST.Eat.Done", "TR.Eat.04"),
+        new("WF.Drink", "ST.Drink.Start", "ST.Drink.FindSource", "TR.Drink.01"),
+        new("WF.Drink", "ST.Drink.FindSource", "ST.Drink.CheckSafety", "TR.Drink.02"),
+        new("WF.Drink", "ST.Drink.CheckSafety", "ST.Drink.Drinking", "TR.Drink.03"),
+        new("WF.Drink", "ST.Drink.Drinking", "ST.Drink.Done", "TR.Drink.04"),
+        new("WF.Idle", "ST.Idle.Start", "ST.Idle.Waiting", "TR.Idle.01"),
+    };
+
+    static readonly System.Collections.ObjectModel.ReadOnlyCollection<WorkflowTransition> TransitionsView =
+        Array.AsReadOnly(TransitionsArray);
+
+    /// <summary>
+    /// Tabulka přechodů workflow strany jelena podle X8 jako data (WF.Escape, WF.Rest,
+    /// WF.Eat, WF.Drink, WF.Idle). Zdvojuje X8 vědomě; shodu hlídá kontrola shody
+    /// diagramů a testy řezu 3. Pohled jen pro čtení, čtení nealokuje.
+    /// </summary>
+    public static IReadOnlyList<WorkflowTransition> WorkflowTransitions => TransitionsView;
+
+    /// <summary>Je čtveřice řádkem tabulky přechodů X8? Bez alokací, indexovaný průchod polem.</summary>
+    /// <param name="workflowId">Id workflow, např. WF.Rest.</param>
+    /// <param name="fromStep">Krok, ze kterého se přechází.</param>
+    /// <param name="toStep">Krok, do kterého se přechází.</param>
+    /// <param name="transitionId">Id přechodu z X8, např. TR.Rest.01.</param>
+    public static bool IsWorkflowTransition(string workflowId, string fromStep, string toStep, string transitionId)
+    {
+        for (var i = 0; i < TransitionsArray.Length; i++)
+        {
+            var t = TransitionsArray[i];
+            if (t.WorkflowId == workflowId && t.FromStep == fromStep && t.ToStep == toStep
+                && t.TransitionId == transitionId)
+                return true;
+        }
+        return false;
+    }
+
     /// <summary>Počáteční krok workflow podle X8; prázdné pro neznámé workflow.</summary>
     /// <param name="workflowId">Id workflow, např. WF.Escape.</param>
     public static string StartStepFor(string workflowId) => workflowId switch
@@ -87,3 +135,13 @@ public static class ActivityCatalog
         _ => "",
     };
 }
+
+/// <summary>
+/// Řádek tabulky přechodů workflow podle X8: workflow, krok z, krok do a id přechodu.
+/// Id jsou data ze specifikace, nepřekládají se.
+/// </summary>
+/// <param name="WorkflowId">Id workflow, např. WF.Rest.</param>
+/// <param name="FromStep">Krok, ze kterého se přechází.</param>
+/// <param name="ToStep">Krok, do kterého se přechází.</param>
+/// <param name="TransitionId">Id přechodu z X8, např. TR.Rest.01.</param>
+public readonly record struct WorkflowTransition(string WorkflowId, string FromStep, string ToStep, string TransitionId);

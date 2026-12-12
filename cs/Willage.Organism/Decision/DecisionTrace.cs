@@ -143,6 +143,16 @@ public readonly record struct BehaviorState
     /// modul rozhodovani podle rozhodnutí Jana 12. 12. 2026 (odchylka, plán řezu 2 sekce 9).
     /// </summary>
     public long HuntPauseUntilTick { get; init; }
+    /// <summary>
+    /// Poslední vydané pořadové číslo záměru (viz <see cref="IntentState.Sequence"/>).
+    /// Vnitřní účetnictví řezu 3A, ne klíč specifikace; do OwnedValues se nedeklaruje.
+    /// </summary>
+    public long IntentSequence { get; init; }
+    /// <summary>
+    /// Vrstva, která zvolila běžící záměr; odlišuje vynucený Rest vrstvy L2 od běžného
+    /// Restu L3 pro pravidlo držení (řez 3A). Vnitřní účetnictví, ne klíč specifikace.
+    /// </summary>
+    public DecisionLayer CurrentSelectionLayer { get; init; }
 
     /// <summary>Prázdný stav bez záměru a bez rozhodnutí.</summary>
     public static BehaviorState Empty => new()
