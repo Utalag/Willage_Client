@@ -649,7 +649,8 @@ public sealed partial class DecisionModule : IDecision
                 WriteEvent(tick, DecisionEvents.TargetLost, ModuleIds.Activities, _currentAction,
                     _currentTarget, 0, 0, InterruptReason.TargetLost, Needs.FatigueStage);
                 if (_currentAction.Length > 0
-                    && (targetId is null || _currentTarget.Id == targetId))
+                    && (targetId is null || _currentTarget.Id == targetId
+                        || _currentTarget.ResourceId == targetId))
                 {
                     // Ztráta cíle ukončí workflow stejně jako selhání: přechod ven se zaloguje
                     // před vyčištěním záměru.

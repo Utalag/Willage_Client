@@ -6,8 +6,8 @@ namespace Willage.Organism.Activities;
 
 /// <summary>
 /// Modul <c>cinnosti</c> (M06): provádí zvolený záměr krok za krokem podle
-/// workflow X8. Řez 3A provádí WF.Idle a WF.Rest; WF.Escape, WF.Eat a WF.Drink
-/// patří větvi 3B a krok pro ně v 3A skončí Failed. Bez konfigurace je
+/// workflow X8. Řez 3 provádí WF.Escape, WF.Rest, WF.Idle, WF.Eat a WF.Drink
+/// (strana jelena); lov a krmení patří řezům 4 a 5 a krok pro ně skončí Failed. Bez konfigurace je
 /// provádění vypnuté a chování řezů 1 a 2 se nemění. Dokončení, selhání
 /// a ztráta cíle jdou jen přes NotifyEvent rozhodování, nikdy přes
 /// CompleteIntent nebo CancelIntent (rozhodnutí Jana 12. 12. 2026).
@@ -171,6 +171,9 @@ public sealed class ActivitiesModule : IActivities
         {
             ActivityIds.Idle => StepIdle(tick, terrain, current),
             ActivityIds.Rest when _configuration.Executes(ActivityIds.Rest) => StepRest(tick, terrain, current, deltaTicks),
+            ActivityIds.Escape when _configuration.Executes(ActivityIds.Escape) => StepEscape(tick, terrain, current),
+            ActivityIds.Eat when _configuration.Executes(ActivityIds.Eat) => StepEatDrink(tick, terrain, current, deltaTicks, isEat: true),
+            ActivityIds.Drink when _configuration.Executes(ActivityIds.Drink) => StepEatDrink(tick, terrain, current, deltaTicks, isEat: false),
             _ => Fail(tick, current),
         };
         _lastResult = result;
@@ -286,11 +289,257 @@ public sealed class ActivitiesModule : IActivities
         return ResultFor(intent, _outcome, step);
     }
 
+    ActivityStepResult StepEscape(long tick, ITerrainSurface terrain, IntentState intent)
+    {
+        var configuration = _configuration!;
+        var movement = Decision.Movement!;
+        var step = intent.WorkflowStep;
+        // Řetěz Start-stavů v jednom kroku (plán řezu 3 sekce 5.2): bezpečný bod se
+        // v řezu 3 nepočítá jako bod světa, směr útěku je pryč od polohy hrozby.
+        if (step == "ST.Escape.Start")
+        {
+            if (!Decision.TryAdvanceWorkflow(tick, intent.Sequence, step,
+                    "ST.Escape.EvaluateThreat", "TR.Escape.01"))
+                return Interrupted(intent);
+            step = "ST.Escape.EvaluateThreat";
+        }
+        if (step == "ST.Escape.EvaluateThreat")
+        {
+            if (!Decision.TryAdvanceWorkflow(tick, intent.Sequence, step,
+                    "ST.Escape.ChooseSafePoint", "TR.Escape.02"))
+                return Interrupted(intent);
+            step = "ST.Escape.ChooseSafePoint";
+        }
+        if (step == "ST.Escape.ChooseSafePoint")
+        {
+            if (!Decision.TryAdvanceWorkflow(tick, intent.Sequence, step,
+                    "ST.Escape.Running", "TR.Escape.03"))
+                return Interrupted(intent);
+            step = "ST.Escape.Running";
+        }
+        if (step != "ST.Escape.Running")
+        {
+            _outcome = ActivityOutcome.InProgress;
+            return ResultFor(intent, _outcome, step);
+        }
+
+        if (Decision.Needs.FatigueStage == FatigueStage.Collapsed)
+        {
+            // Kolaps zakazuje pohyb; L2 vynucený Rest přeruší i držený Escape
+            // v rozhodování (rozhodnutí Jana 12. 12. 2026, plán sekce 4.8 a 5.6).
+            Decision.Needs.ReportActivity(tick, ActivityKind.Rest, 0);
+            movement.Step(tick, terrain);
+            _outcome = ActivityOutcome.InProgress;
+            return ResultFor(intent, _outcome, step);
+        }
+
+        if (!_worldQuery!.TryGetEntity(intent.Target.Id, out var threat))
+            return CompleteEscape(tick, intent);
+        var distance = DistanceTo(movement, threat.X, threat.Z);
+        if (distance >= configuration.FleeSafeDistanceM || SafeByVision(intent, distance))
+            return CompleteEscape(tick, intent);
+
+        if (movement.MovementMode != configuration.EscapeMode)
+            movement.SetMode(tick, configuration.EscapeMode);
+        if (distance > 0)
+        {
+            movement.MoveAway(new MoveTarget(threat.X, threat.Z));
+        }
+        else if (movement.HasMoveTarget)
+        {
+            // Přesně na poloze hrozby: směr útěku je aktuální směr pohybu
+            // (pracovní pravidlo plánu sekce 5.4). Aktivní cíl pohybu se nechá
+            // být: buď je to pohyb před útěkem, nebo směr útěku nastavený
+            // v předchozím kroku, kdy pohyb v tiku zvolení ještě nestál.
+        }
+        else
+        {
+            // Stojící jedinec na poloze hrozby utíká ve směru kladné osy x.
+            movement.MoveAway(new MoveTarget(movement.PositionX - 1, movement.PositionZ));
+        }
+        Decision.Needs.ReportActivity(tick, KindForMode(movement.MovementMode),
+            configuration.MovingActivityLevel);
+        movement.Step(tick, terrain);
+
+        // Kontrola bezpečné vzdálenosti až po kroku pohybu podle výsledné polohy
+        // (plán sekce 5.1); hrozba se může pohybovat, další krok ji dotáže znovu.
+        distance = DistanceTo(movement, threat.X, threat.Z);
+        if (distance >= configuration.FleeSafeDistanceM || SafeByVision(intent, distance))
+            return CompleteEscape(tick, intent);
+        _outcome = ActivityOutcome.InProgress;
+        return ResultFor(intent, _outcome, step);
+    }
+
+    bool SafeByVision(IntentState intent, double distance)
+    {
+        // Pracovní výklad rozhodnutí Jana z 10. 12. 2026: bezpečná vzdálenost se
+        // porovnává s dosahem vidění. Když je dosah vidění menší než bezpečná
+        // vzdálenost a hrozba už není mezi vnímanými entitami, útěk končí.
+        var perception = Decision.Perception;
+        if (perception is null || distance < perception.Species.VisionRangeM)
+            return false;
+        if (perception.Species.VisionRangeM >= _configuration!.FleeSafeDistanceM)
+            return false;
+        var perceived = perception.GetPerceived();
+        for (var i = 0; i < perceived.Count; i++)
+            if (perceived[i].EntityId == intent.Target.Id)
+                return false;
+        return true;
+    }
+
+    ActivityStepResult CompleteEscape(long tick, IntentState intent)
+    {
+        Decision.Movement?.Stop();
+        if (!Decision.TryAdvanceWorkflow(tick, intent.Sequence, "ST.Escape.Running",
+                "ST.Escape.SafeReached", "TR.Escape.04"))
+            return Interrupted(intent);
+        _arrived = true;
+        _outcome = ActivityOutcome.Completed;
+        var result = ResultFor(intent, _outcome, "ST.Escape.SafeReached");
+        Decision.NotifyEvent(tick, DecisionEventKind.WorkflowCompleted);
+        return result;
+    }
+
+    ActivityStepResult StepEatDrink(long tick, ITerrainSurface terrain, IntentState intent,
+        long deltaTicks, bool isEat)
+    {
+        var configuration = _configuration!;
+        var movement = Decision.Movement!;
+        var kind = isEat ? ResourceKind.Food : ResourceKind.Water;
+        var startStep = isEat ? "ST.Eat.Start" : "ST.Drink.Start";
+        var findStep = isEat ? "ST.Eat.FindSource" : "ST.Drink.FindSource";
+        var chooseStep = isEat ? "ST.Eat.ChooseFood" : "ST.Drink.CheckSafety";
+        var effectStep = isEat ? "ST.Eat.Eating" : "ST.Drink.Drinking";
+        var doneStep = isEat ? "ST.Eat.Done" : "ST.Drink.Done";
+        var trPrefix = isEat ? "TR.Eat" : "TR.Drink";
+        var step = intent.WorkflowStep;
+        if (step == startStep)
+        {
+            if (!Decision.TryAdvanceWorkflow(tick, intent.Sequence, step, findStep, trPrefix + ".01"))
+                return Interrupted(intent);
+            step = findStep;
+        }
+
+        var collapsed = Decision.Needs.FatigueStage == FatigueStage.Collapsed;
+        if (step == findStep && !_arrived)
+        {
+            if (DistanceTo(movement, intent.Target) <= configuration.ArrivalToleranceM)
+            {
+                _arrived = true;
+                movement.Stop();
+            }
+            else if (collapsed)
+            {
+                // Kolaps mimo Rest a Escape: bez pokroku, druh činnosti Rest
+                // s úrovní 0, L2 zasáhne v kadenci (plán sekce 5.6).
+                Decision.Needs.ReportActivity(tick, ActivityKind.Rest, 0);
+            }
+            else
+            {
+                // Zdroj zmizel před dorazením a žádný jiný zdroj druhu ve světě
+                // není: ztráta cíle hned, ne až po přesunu k prázdnému bodu.
+                // Převalidování podle ResourceId patří dorazení a účinku (sekce 4.4),
+                // při přesunu může být nejbližší jiný zdroj než cílový.
+                if (!_worldQuery!.TryGetNearestResource(kind, movement.PositionX, movement.PositionZ, out _))
+                    return LoseTarget(tick, intent);
+                if (movement.MovementMode != configuration.TravelMode)
+                    movement.SetMode(tick, configuration.TravelMode);
+                movement.MoveToward(new MoveTarget(intent.Target.X, intent.Target.Z));
+                Decision.Needs.ReportActivity(tick, KindForMode(movement.MovementMode),
+                    configuration.MovingActivityLevel);
+            }
+        }
+        movement.Step(tick, terrain);
+        if (step == findStep && !_arrived
+            && DistanceTo(movement, intent.Target) <= configuration.ArrivalToleranceM)
+        {
+            _arrived = true;
+            movement.Stop();
+        }
+
+        if (step == findStep && _arrived)
+        {
+            // Převalidování zdroje při dorazení podle ResourceId (plán sekce 4.4);
+            // CheckSafety u Drink znamená v řezu 3 jen toto převalidování.
+            if (!SourceValid(kind, intent))
+                return LoseTarget(tick, intent);
+            if (!Decision.TryAdvanceWorkflow(tick, intent.Sequence, step, chooseStep, trPrefix + ".02"))
+                return Interrupted(intent);
+            step = chooseStep;
+        }
+        if (step == chooseStep)
+        {
+            if (!Decision.TryAdvanceWorkflow(tick, intent.Sequence, step, effectStep, trPrefix + ".03"))
+                return Interrupted(intent);
+            step = effectStep;
+        }
+        if (step != effectStep)
+        {
+            _outcome = ActivityOutcome.InProgress;
+            return ResultFor(intent, _outcome, step);
+        }
+
+        if (collapsed)
+        {
+            Decision.Needs.ReportActivity(tick, ActivityKind.Rest, 0);
+            _outcome = ActivityOutcome.InProgress;
+            return ResultFor(intent, _outcome, step);
+        }
+        // Zdroj se převaliduje v každém kroku účinku (plán sekce 4.4): zmizení,
+        // vyčerpání nebo jiné id je ztráta cíle, ne dokončení.
+        if (!SourceValid(kind, intent))
+            return LoseTarget(tick, intent);
+        Decision.Needs.ReportActivity(tick, ActivityKind.Walk, configuration.FeedingActivityLevel);
+        if (deltaTicks > 0)
+        {
+            var rate = isEat
+                ? configuration.EatEffectPointsPerGameHour
+                : configuration.DrinkEffectPointsPerGameHour;
+            Decision.Needs.SatisfyNeed(tick, isEat ? NeedId.Hunger : NeedId.Thirst,
+                rate * deltaTicks / ModuleCadence.TicksPerGameHour);
+        }
+        var needValue = isEat ? Decision.Needs.Hunger : Decision.Needs.Thirst;
+        var plannedElapsed = intent.PlannedTicks > 0 && _elapsedTicks >= intent.PlannedTicks;
+        if (needValue <= 0 || plannedElapsed)
+        {
+            movement.Stop();
+            if (!Decision.TryAdvanceWorkflow(tick, intent.Sequence, step, doneStep, trPrefix + ".04"))
+                return Interrupted(intent);
+            _outcome = ActivityOutcome.Completed;
+            var result = ResultFor(intent, _outcome, doneStep);
+            Decision.NotifyEvent(tick, DecisionEventKind.WorkflowCompleted);
+            return result;
+        }
+        _outcome = ActivityOutcome.InProgress;
+        return ResultFor(intent, _outcome, step);
+    }
+
+    bool SourceValid(ResourceKind kind, IntentState intent)
+    {
+        var movement = Decision.Movement!;
+        return _worldQuery!.TryGetNearestResource(kind, movement.PositionX, movement.PositionZ,
+                   out var resource)
+               && resource.Available
+               && resource.ResourceId == intent.Target.ResourceId;
+    }
+
+    ActivityStepResult LoseTarget(long tick, IntentState intent)
+    {
+        // Ztráta cíle jen přes NotifyEvent (plán sekce 4.2): rozhodování zapíše
+        // TargetLost od cinnosti, ukončí workflow a okamžitě přepočítá.
+        Decision.Movement?.Stop();
+        _outcome = ActivityOutcome.Failed;
+        var result = ResultFor(intent, _outcome);
+        Decision.NotifyEvent(tick, DecisionEventKind.TargetLost,
+            intent.Target.ResourceId.Length > 0 ? intent.Target.ResourceId : intent.Target.Id);
+        return result;
+    }
+
     ActivityStepResult Fail(long tick, IntentState intent)
     {
-        // Neznámá činnost, činnost mimo ExecutedActivities a v řezu 3A i workflow
-        // větve 3B (Escape, Eat, Drink) a pozdějších řezů: Failed přes NotifyEvent,
-        // odložený záměr zůstává kandidátem (plán řezu 3 sekce 4.2 a 5.6).
+        // Neznámá činnost, činnost mimo ExecutedActivities a workflow pozdějších
+        // řezů (lov, krmení, boj): Failed přes NotifyEvent, odložený záměr zůstává
+        // kandidátem (plán řezu 3 sekce 4.2 a 5.6).
         _outcome = ActivityOutcome.Failed;
         var result = ResultFor(intent, _outcome);
         Decision.NotifyEvent(tick, DecisionEventKind.WorkflowFailed);
@@ -354,9 +603,12 @@ public sealed class ActivitiesModule : IActivities
     static double Clamp01(double value) => double.IsFinite(value) ? Math.Clamp(value, 0, 1) : 0;
 
     static double DistanceTo(IMovement movement, IntentTarget target)
+        => DistanceTo(movement, target.X, target.Z);
+
+    static double DistanceTo(IMovement movement, double x, double z)
     {
-        var dx = movement.PositionX - target.X;
-        var dz = movement.PositionZ - target.Z;
+        var dx = movement.PositionX - x;
+        var dz = movement.PositionZ - z;
         return Math.Sqrt(dx * dx + dz * dz);
     }
 
