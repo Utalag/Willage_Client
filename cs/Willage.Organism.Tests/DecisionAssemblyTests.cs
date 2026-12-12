@@ -9,10 +9,9 @@ using Willage.Organism.Perception;
 namespace Willage.Organism.Tests;
 
 /// <summary>
-/// Jednotkové testy větve 2A řezu 2 M06: katalog činností jako data konfigurace,
+/// Jednotkové testy řezu 2 M06: katalog činností jako data konfigurace,
 /// kontrakt WorldQuery, rozšíření IPotreby, pauza po honu, kapacita 16 a rezerva
-/// Idle, sestavování kandidátů a přípustnost. Testovací šev řezu 1 v 2A zůstává
-/// a scénáře SCN.01 až SCN.04 se nemění.
+/// Idle, sestavování kandidátů a přípustnost.
 /// </summary>
 public static class DecisionAssemblyTests
 {
@@ -206,18 +205,23 @@ public static class DecisionAssemblyTests
             "slozeni realnych modulu s pauzou v rozhodovani nepadá na cyklus ani duplicitni klic");
     }
 
-    static IntentCandidate UnknownCandidate(int i) => new("ACT.Neexistuje" + i, IntentTarget.None,
-        CandidateOrigin.Need, TriggerKind.Need, "NEED.Hunger", NeedId.Hunger, 0.5);
-
     static void CandidateCapacity()
     {
-        T.Section("M06 rez 2A: kapacita kandidatu 16 a rezerva Idle");
+        T.Section("M06 rez 2B: kapacita kandidatu 16 a rezerva Idle pres SelectIntent");
         T.Is(DecisionTrace.MaxCandidates == 16, "DecisionTrace.MaxCandidates je 16");
-        // Presne 15 beznych kandidatu plus Idle: Idle ma vyhrazeny posledni slot.
-        var decision = BuildDecision();
-        var fifteen = new IntentCandidate[15];
-        for (var i = 0; i < fifteen.Length; i++) fifteen[i] = UnknownCandidate(i);
-        decision.SetTestCandidates(fifteen);
+        var movement = ReferenceCreatures.WolfMovementModule();
+        movement.SetPosition(0, 0);
+        var huntOnly = new DecisionConfiguration(new[]
+        {
+            ActivityCatalog.DefinitionFor(ActivityIds.Hunt),
+            ActivityCatalog.DefinitionFor(ActivityIds.Idle),
+        });
+        // Presne 15 beznych kandidatu plus Idle: pauza po honu vyradi vsechny Hunt,
+        // Idle ma vyhrazeny posledni slot a zvitezi.
+        var (world15, perception15) = ManyPrey(15);
+        var decision = new DecisionModule(WolfNeeds(hunger: 80), perception15, movement,
+            entityId: "vlk-1", configuration: huntOnly, worldQuery: world15);
+        decision.SetHuntPauseUntil(6000);
         decision.SelectIntent(0);
         var trace = decision.GetDecisionTrace(0)!.Value;
         T.Is(trace.CandidateCount == 16 && trace.DroppedCandidates == 0
@@ -226,30 +230,45 @@ public static class DecisionAssemblyTests
             && decision.GetCurrentIntent(0)?.ActivityId == ActivityIds.Idle,
             "15 beznych kandidatu plus Idle v poslednim slotu, vitez v trace");
         // 16 a vice sestavitelnych kandidatu: Idle nesmi zpusobit IndexOutOfRange.
-        var decision2 = BuildDecision();
-        var twenty = new IntentCandidate[20];
-        for (var i = 0; i < twenty.Length; i++) twenty[i] = UnknownCandidate(i);
-        decision2.SetTestCandidates(twenty);
+        var (world20, perception20) = ManyPrey(20);
+        var decision2 = new DecisionModule(WolfNeeds(hunger: 80), perception20, movement,
+            entityId: "vlk-1", configuration: huntOnly, worldQuery: world20);
+        decision2.SetHuntPauseUntil(6000);
         decision2.SelectIntent(0);
         var trace2 = decision2.GetDecisionTrace(0)!.Value;
-        T.Is(trace2.CandidateCount == 16
+        T.Is(trace2.CandidateCount == 16 && trace2.DroppedCandidates == 5
             && trace2.GetCandidate(15).ActivityId == ActivityIds.Idle
             && decision2.GetCurrentIntent(0)?.ActivityId == ActivityIds.Idle,
             "plny buffer bez pripustneho kandidata konci Idle bez IndexOutOfRange");
-        // 15 pripustnych kandidatu: vitez je v trace a Idle se nepridava.
-        var decision3 = BuildDecision();
-        var admissible = new IntentCandidate[15];
-        for (var i = 0; i < admissible.Length; i++)
-            admissible[i] = new IntentCandidate(ActivityIds.Eat, IntentTarget.Point(i, 0),
-                CandidateOrigin.Need, TriggerKind.Need, "NEED.Hunger", NeedId.Hunger, 0.1 * (i + 1));
-        decision3.SetTestCandidates(admissible);
+        // 15 pripustnych kandidatu s kladnym skore: vitez je v trace a Idle se nepridava.
+        var worldClose = new WorldQueryStub();
+        var perceivedClose = new PerceivedEntity[15];
+        for (var i = 0; i < 15; i++)
+        {
+            var id = "jelen-" + i.ToString("D2");
+            worldClose.AddEntity(id, i + 1, 0, WorldEntityKind.Prey);
+            perceivedClose[i] = new PerceivedEntity(id, 0.9, RelationKind.Unlisted);
+        }
+        var huntDefaultWeights = new DecisionConfiguration(new[]
+        {
+            ActivityCatalog.DefinitionFor(ActivityIds.Hunt),
+            ActivityCatalog.DefinitionFor(ActivityIds.Idle),
+        });
+        var decision3 = new DecisionModule(WolfNeeds(hunger: 100),
+            new StubPerception { Perceived = perceivedClose }, movement,
+            entityId: "vlk-1", configuration: huntDefaultWeights, worldQuery: worldClose);
         decision3.SelectIntent(0);
         var trace3 = decision3.GetDecisionTrace(0)!.Value;
         var selectedInTrace = false;
-        for (var i = 0; i < trace3.CandidateCount; i++) selectedInTrace |= trace3.GetCandidate(i).Selected;
-        T.Is(trace3.CandidateCount == 15 && selectedInTrace
-            && decision3.GetCurrentIntent(0)?.ActivityId == ActivityIds.Eat,
-            "15 pripustnych kandidatu, vitez v trace, Idle se nepridava");
+        var idleInTrace = false;
+        for (var i = 0; i < trace3.CandidateCount; i++)
+        {
+            selectedInTrace |= trace3.GetCandidate(i).Selected;
+            idleInTrace |= trace3.GetCandidate(i).ActivityId == ActivityIds.Idle;
+        }
+        T.Is(trace3.CandidateCount == 15 && selectedInTrace && !idleInTrace
+            && decision3.GetCurrentIntent(0)?.ActivityId == ActivityIds.Hunt,
+            "15 pripustnych kandidatu s kladnym skore, vitez v trace, Idle se nepridava");
     }
 
     /// <summary>Stub vnímání pro testy sestavování: fáze a vnímané entity se nastavují přímo.</summary>
@@ -338,10 +357,10 @@ public static class DecisionAssemblyTests
         var eat = Find(buffer, count, ActivityIds.Eat);
         var drink = Find(buffer, count, ActivityIds.Drink);
         var rest = Find(buffer, count, ActivityIds.Rest);
-        T.Is(eat is { Admissible: true } && eat.Value.Candidate.Target.Equals(IntentTarget.Point(10, 0)),
-            "kandidat Eat se zdrojem potravy z WorldQuery");
-        T.Is(drink is { Admissible: true } && drink.Value.Candidate.Target.Equals(IntentTarget.Point(0, 10)),
-            "kandidat Drink se zdrojem vody z WorldQuery");
+        T.Is(eat is { Admissible: true } && eat.Value.Candidate.Target.Equals(IntentTarget.Point(10, 0, "pastvina")),
+            "kandidat Eat se zdrojem potravy a jeho id z WorldQuery");
+        T.Is(drink is { Admissible: true } && drink.Value.Candidate.Target.Equals(IntentTarget.Point(0, 10, "potok")),
+            "kandidat Drink se zdrojem vody a jeho id z WorldQuery");
         T.Is(rest is { Admissible: false, Rejection: RejectionReason.TriggerNotMet, Score: 0 },
             "Rest pri nulove unave vyrazen duvodem TriggerNotMet a skore 0");
         T.Is(Find(buffer, count, ActivityIds.Idle) is null,
@@ -458,10 +477,12 @@ public static class DecisionAssemblyTests
         var many = new DecisionModule(WolfNeeds(hunger: 80), manyPerception, movement,
             entityId: "vlk-1", configuration: huntOnly, worldQuery: manyWorld);
         count = many.AssembleCandidates(0, buffer, out dropped);
+        // Cena je vážený průměr 1/3, skóre Hunt na 10 až 24 m je kladné, Idle se nepřidává.
         T.Is(count == 15 && dropped == 5
             && buffer[0].Candidate.Target.Id == "jelen-00"
-            && buffer[14].Candidate.Target.Id == "jelen-14",
-            $"limit 15 beznych kandidatu, zbytek zahozeni ({count} zapsano, {dropped} zahozeno)");
+            && buffer[14].Candidate.Target.Id == "jelen-14"
+            && buffer[0].Score > 0 && Find(buffer, count, ActivityIds.Idle) is null,
+            $"limit 15 beznych kandidatu, zbytek zahozeni, Idle se nepridava ({count} zapsano, {dropped} zahozeno)");
         // Determinismus sestaveni: dva behy davaji stejne poradi a duvody.
         Span<IntentOption> buffer2 = new IntentOption[DecisionTrace.MaxCandidates];
         var count2 = many.AssembleCandidates(0, buffer2, out var dropped2);

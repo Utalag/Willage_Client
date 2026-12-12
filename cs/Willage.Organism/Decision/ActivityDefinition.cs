@@ -98,8 +98,8 @@ public readonly record struct ActivityDefinition
 
 /// <summary>
 /// Konfigurace rozhodování konkrétního organismu jako data: výběr činností
-/// z katalogu a parametry podle druhu (PAR.M06.half_distance_m a převodní váhy
-/// ceny). Předává se konstruktoru modulu rozhodování stejně jako parametry;
+/// z katalogu a parametry podle druhu (PAR.M06.half_distance_m a váhy složek
+/// ceny; cena je jejich vážený průměr v rozsahu 0 až 1). Předává se konstruktoru modulu rozhodování stejně jako parametry;
 /// slot v OrganismDefinition je otevřený bod a řez 2 ho nepředjímá.
 /// Hodnoty parametrů jsou pracovní, pokud nejsou rozhodnuté.
 /// </summary>
@@ -119,19 +119,19 @@ public sealed class DecisionConfiguration
     internal ReadOnlySpan<ActivityDefinition> ActivitySpan => _activities;
     /// <summary>PAR.M06.half_distance_m: vzdálenost polovičního faktoru vzdálenosti (m), rozsah 1 až 500, hodnota pracovní.</summary>
     public double HalfDistanceM { get; }
-    /// <summary>Převodní váha ceny v čase; pracovní hodnota 1,0, nový parametr převodu ceny (OPEN.15).</summary>
+    /// <summary>Váha času ve váženém průměru ceny; výchozí 1,0 (vyrovnané váhy), nový parametr ceny (OPEN.15).</summary>
     public double CostWeightTime { get; }
-    /// <summary>Převodní váha ceny v únavě; pracovní hodnota 1,0, nový parametr převodu ceny (OPEN.15).</summary>
+    /// <summary>Váha únavy ve váženém průměru ceny; výchozí 1,0 (vyrovnané váhy), nový parametr ceny (OPEN.15).</summary>
     public double CostWeightFatigue { get; }
-    /// <summary>Převodní váha ceny v materiálu; pracovní hodnota 1,0, nový parametr převodu ceny (OPEN.15).</summary>
+    /// <summary>Váha materiálu ve váženém průměru ceny; výchozí 1,0 (vyrovnané váhy), nový parametr ceny (OPEN.15).</summary>
     public double CostWeightMaterial { get; }
 
     /// <summary>Vytvoří konfiguraci; duplicitní činnost a hodnoty mimo rozsah odmítne výjimkou.</summary>
     /// <param name="activities">Činnosti organismu v pořadí sestavování kandidátů.</param>
     /// <param name="halfDistanceM">PAR.M06.half_distance_m v metrech, rozsah 1 až 500.</param>
-    /// <param name="costWeightTime">Převodní váha ceny v čase.</param>
-    /// <param name="costWeightFatigue">Převodní váha ceny v únavě.</param>
-    /// <param name="costWeightMaterial">Převodní váha ceny v materiálu.</param>
+    /// <param name="costWeightTime">Váha času ve váženém průměru ceny, ≥ 0.</param>
+    /// <param name="costWeightFatigue">Váha únavy ve váženém průměru ceny, ≥ 0.</param>
+    /// <param name="costWeightMaterial">Váha materiálu ve váženém průměru ceny, ≥ 0.</param>
     public DecisionConfiguration(IReadOnlyList<ActivityDefinition> activities,
         double halfDistanceM = 25, double costWeightTime = 1, double costWeightFatigue = 1,
         double costWeightMaterial = 1)
@@ -155,10 +155,29 @@ public sealed class DecisionConfiguration
         CostWeightMaterial = ValidateWeight(costWeightMaterial, nameof(costWeightMaterial));
     }
 
+    /// <summary>
+    /// Cena jako vážený průměr složek: (váha času × čas + váha únavy × únava +
+    /// váha materiálu × materiál) děleno součtem vah. Při nulovém součtu vah je
+    /// cena 0. Při složkách 0 až 1 leží výsledek v 0 až 1; pro jistotu proti
+    /// zaokrouhlení se ořízne na 0 až 1. Bez alokací.
+    /// </summary>
+    /// <param name="costTime">Složka ceny v čase, 0 až 1.</param>
+    /// <param name="costFatigue">Složka ceny v únavě, 0 až 1.</param>
+    /// <param name="costMaterial">Složka ceny v materiálu, 0 až 1.</param>
+    /// <returns>Cena v rozsahu 0 až 1.</returns>
+    internal double WeightedCost(double costTime, double costFatigue, double costMaterial)
+    {
+        var weightSum = CostWeightTime + CostWeightFatigue + CostWeightMaterial;
+        if (!(weightSum > 0)) return 0;
+        var cost = (CostWeightTime * costTime + CostWeightFatigue * costFatigue
+            + CostWeightMaterial * costMaterial) / weightSum;
+        return Math.Clamp(cost, 0, 1);
+    }
+
     static double ValidateWeight(double value, string name)
     {
         if (!double.IsFinite(value) || value < 0)
-            throw new ArgumentOutOfRangeException(name, value, "Převodní váha ceny musí být konečné číslo ≥ 0.");
+            throw new ArgumentOutOfRangeException(name, value, "Váha ceny musí být konečné číslo ≥ 0.");
         return value;
     }
 

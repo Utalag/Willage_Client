@@ -10,3 +10,5 @@ obj/
 # G-4: artefakty importu Godotu (CSV se importuje jako překlad); manifest dat je ignoruje
 godot-prototyp/**/*.translation
 godot-prototyp/**/*.csv.import
+
+__pycache__/

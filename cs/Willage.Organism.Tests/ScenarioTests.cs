@@ -8,9 +8,10 @@ using Willage.Organism.Perception;
 namespace Willage.Organism.Tests;
 
 /// <summary>
-/// Scénáře žebříku M06 řezu 1 (SCN.01 až SCN.04) jako automatické testy s asercemi
-/// nad logem a determinismem hashem celého logu ze dvou běhů. Hodnoty nastavení
-/// jsou pracovní, pokud nejsou rozhodnuté.
+/// Scénáře žebříku M06 (SCN.01 až SCN.06) jako automatické testy s asercemi
+/// nad logem a determinismem hashem celého logu ze dvou běhů. Kandidáty sestavuje
+/// M06 z konfigurace, potřeb a světa (řez 2), žádný testovací šev. Hodnoty
+/// nastavení jsou pracovní, pokud nejsou rozhodnuté.
 /// </summary>
 public static partial class ScenarioTests
 {
@@ -56,12 +57,39 @@ public static partial class ScenarioTests
         public void ReplacePerceived(IReadOnlyList<PerceivedEntity> perceived) => Perceived = perceived.ToArray();
     }
 
+    /// <summary>Konfigurace jen s Eat a Idle: scénáře vrstev bez konkurence dalších činností.</summary>
+    static DecisionConfiguration EatOnly => new(new[]
+    {
+        ActivityCatalog.DefinitionFor(ActivityIds.Eat),
+        ActivityCatalog.DefinitionFor(ActivityIds.Idle),
+    });
+
+    /// <summary>Konfigurace jen s Idle: SCN.01 kostra a kadence.</summary>
+    static DecisionConfiguration IdleOnly => new(new[]
+    {
+        ActivityCatalog.DefinitionFor(ActivityIds.Idle),
+    });
+
+    /// <summary>Svět se zdrojem potravy (výchozí 10 m) od jedince; Eat má při hladu 80 kladné skóre (výchozí vyrovnané váhy ceny).</summary>
+    static WorldQueryStub FoodWorld(double distance = 10)
+    {
+        var world = new WorldQueryStub();
+        world.AddResource(ResourceKind.Food, "pastvina", distance, 0);
+        return world;
+    }
+
     static (OrganismFacade Facade, DecisionModule Decision, PotrebyModule Needs) BuildWolf(
-        BufferedDecisionLogSink sink, double fatiguePoints = 0, StubPerception? perception = null)
+        BufferedDecisionLogSink sink, double fatiguePoints = 0, StubPerception? perception = null,
+        double hunger = 0, double thirst = 0, WorldQueryStub? world = null,
+        DecisionConfiguration? configuration = null, DecisionParameters? parameters = null)
     {
         var attrs = ReferenceCreatures.WolfAttributesModule();
-        var needs = new PotrebyModule(ReferenceCreatures.WolfNeeds, attrs, 0, fatiguePoints: fatiguePoints);
-        var decision = new DecisionModule(needs, perception, entityId: "vlk-1", logSink: sink);
+        var needs = new PotrebyModule(ReferenceCreatures.WolfNeeds, attrs, 0,
+            hunger: hunger, thirst: thirst, fatiguePoints: fatiguePoints);
+        var movement = world is null ? null : ReferenceCreatures.WolfMovementModule();
+        movement?.SetPosition(0, 0);
+        var decision = new DecisionModule(needs, perception, movement, entityId: "vlk-1",
+            parameters: parameters, logSink: sink, configuration: configuration, worldQuery: world);
         var modules = new List<IOrganismModule>
         {
             ReferenceCreatures.Wolf1(), attrs, needs, decision, new ActivitiesModule(decision),
@@ -75,11 +103,16 @@ public static partial class ScenarioTests
     }
 
     static (OrganismFacade Facade, DecisionModule Decision, PotrebyModule Needs) BuildDeer(
-        BufferedDecisionLogSink sink, StubPerception perception, double fatiguePoints = 0)
+        BufferedDecisionLogSink sink, StubPerception perception, double fatiguePoints = 0,
+        double hunger = 0, WorldQueryStub? world = null, DecisionConfiguration? configuration = null)
     {
         var attrs = ReferenceCreatures.HindAttributes();
-        var needs = new PotrebyModule(ReferenceCreatures.DeerNeeds, attrs, 0, fatiguePoints: fatiguePoints);
-        var decision = new DecisionModule(needs, perception, entityId: "jelen-1", logSink: sink);
+        var needs = new PotrebyModule(ReferenceCreatures.DeerNeeds, attrs, 0,
+            hunger: hunger, fatiguePoints: fatiguePoints);
+        var movement = world is null ? null : ReferenceCreatures.HindMovement();
+        movement?.SetPosition(0, 0);
+        var decision = new DecisionModule(needs, perception, movement, entityId: "jelen-1",
+            logSink: sink, configuration: configuration, worldQuery: world);
         var facade = OrganismFacade.Compose(new IOrganismModule[]
         {
             ReferenceCreatures.Hind(), ReferenceCreatures.HindAnatomy(), attrs, needs,
@@ -87,9 +120,6 @@ public static partial class ScenarioTests
         });
         return (facade, decision, needs);
     }
-
-    static IntentCandidate EatCandidate() => new(ActivityIds.Eat, IntentTarget.Point(10, 0),
-        CandidateOrigin.Need, TriggerKind.Need, "NEED.Hunger", NeedId.Hunger, 0.8);
 
     static List<DecisionLogEntry> Decisions(BufferedDecisionLogSink sink) => sink.Decisions.ToArray().ToList();
 
@@ -124,6 +154,10 @@ public static partial class ScenarioTests
         Determinism("SCN.03", Scn03);
         T.Section("SCN.04 okamžitý přepočet a determinismus (řez 1)");
         Determinism("SCN.04", Scn04);
+        T.Section("SCN.05 kandidáti a utilita (řez 2)");
+        Determinism("SCN.05", Scn05);
+        T.Section("SCN.06 nepřípustnost a závazek (řez 2)");
+        Determinism("SCN.06", Scn06);
         StateAndCompose();
         RealPerceptionComposition();
         EventPathsAndLogMemory();
@@ -134,7 +168,7 @@ public static partial class ScenarioTests
     static BufferedDecisionLogSink Scn01()
     {
         var sink = new BufferedDecisionLogSink(ScenarioLogCapacity);
-        var (_, decision, _) = BuildWolf(sink);
+        var (_, decision, _) = BuildWolf(sink, configuration: IdleOnly);
         for (long tick = 0; tick < 100; tick++) decision.Update(tick);
         var decisions = Decisions(sink);
         Is(decisions.Count == 10, $"SCN.01 rozhodnutí v kadenci 1 s: {decisions.Count} místo 10");
@@ -160,8 +194,8 @@ public static partial class ScenarioTests
     {
         var sink = new BufferedDecisionLogSink(ScenarioLogCapacity);
         // Vlk: vytrvalost 18, únava 54 = Exhausted (těsně pod FullyExhausted).
-        var (_, decision, needs) = BuildWolf(sink, fatiguePoints: 54);
-        decision.SetTestCandidates(new[] { EatCandidate() });
+        var (_, decision, needs) = BuildWolf(sink, fatiguePoints: 54, hunger: 80,
+            world: FoodWorld(), configuration: EatOnly);
         decision.Update(0);
         Is(decision.GetCurrentIntent(0)?.ActivityId == ActivityIds.Eat, "SCN.02 před prahem záměr Eat");
         Is(Decisions(sink)[^1].Layer == DecisionLayer.Layer3Utility,
@@ -192,8 +226,8 @@ public static partial class ScenarioTests
         var sink = new BufferedDecisionLogSink(ScenarioLogCapacity);
         var perception = new StubPerception();
         // Jelen: vytrvalost 13, únava 39 = Exhausted; záměr Eat.
-        var (_, decision, needs) = BuildDeer(sink, perception, fatiguePoints: 39);
-        decision.SetTestCandidates(new[] { EatCandidate() });
+        var (_, decision, needs) = BuildDeer(sink, perception, fatiguePoints: 39, hunger: 80,
+            world: FoodWorld(), configuration: EatOnly);
         decision.Update(0);
         Is(decision.GetCurrentIntent(0)?.ActivityId == ActivityIds.Eat, "SCN.03 výchozí záměr Eat");
         perception.Phase = AwarenessPhase.Suspicious;
@@ -229,7 +263,7 @@ public static partial class ScenarioTests
         needs.Sleep(11, 24);
         for (long tick = 11; tick <= 20; tick++) decision.Update(tick);
         Is(decision.GetCurrentIntent(20)?.ActivityId == ActivityIds.Eat,
-            "SCN.03 po Restu nové rozhodnutí v M06 zvolí Eat z kandidátů");
+            "SCN.03 po Restu nové rozhodnutí v M06 zvolí Eat ze sestavených kandidátů");
         var afterRest = decision.GetDecisionTrace(20);
         var anyDeferred = false;
         for (var i = 0; afterRest is not null && i < afterRest.Value.CandidateCount; i++)
@@ -242,8 +276,8 @@ public static partial class ScenarioTests
     {
         var sink = new BufferedDecisionLogSink(ScenarioLogCapacity);
         var perception = new StubPerception();
-        var (_, decision, _) = BuildDeer(sink, perception);
-        decision.SetTestCandidates(new[] { EatCandidate() });
+        var (_, decision, _) = BuildDeer(sink, perception, hunger: 80,
+            world: FoodWorld(), configuration: EatOnly);
         for (long tick = 0; tick <= 12; tick++) decision.Update(tick);
         perception.Phase = AwarenessPhase.Detected;
         perception.Perceived = new[] { new PerceivedEntity("vlk-1", 0.9, RelationKind.Threat) };
@@ -276,7 +310,8 @@ public static partial class ScenarioTests
     {
         T.Section("M06 řez 1: BehaviorState, klíče a sestavení přes fasádu");
         var sink = new BufferedDecisionLogSink(ScenarioLogCapacity);
-        var (facade, decision, _) = BuildWolf(sink, fatiguePoints: 54);
+        var (facade, decision, _) = BuildWolf(sink, fatiguePoints: 54, hunger: 80,
+            world: FoodWorld(), configuration: EatOnly);
         T.Is(facade.Find<IDecision>() is not null && facade.Find<IActivities>() is not null,
             "moduly rozhodovani a cinnosti jdou sestavit přes OrganismFacade");
         T.Is(decision.OwnedValues.Count == 14
@@ -285,7 +320,6 @@ public static partial class ScenarioTests
             "OwnedValues rozhodovani klíče řezu 1 a hunt_pause_until_tick (rozhodnutí Jana 12. 12. 2026), žádné mrtvé klíče provádění");
         T.Is(facade.Get<IActivities>().OwnedValues.Count == 0,
             "OwnedValues cinnosti v řezu 1 prázdné (klíče patří řezu 3 a 4)");
-        decision.SetTestCandidates(new[] { EatCandidate() });
         decision.Update(0);
         var state = decision.ExportState();
         var sink2 = new BufferedDecisionLogSink(64);
@@ -326,13 +360,17 @@ public static partial class ScenarioTests
     static DecisionModule[] BuildEntities(int count, IDecisionLogSink sink)
     {
         var attrs = ReferenceCreatures.WolfAttributesModule();
+        var world = FoodWorld();
+        var movement = ReferenceCreatures.WolfMovementModule();
+        movement.SetPosition(0, 0);
+        var configuration = EatOnly;
         var entities = new DecisionModule[count];
         for (var i = 0; i < count; i++)
         {
-            var needs = new PotrebyModule(ReferenceCreatures.WolfNeeds, attrs, 0);
-            entities[i] = new DecisionModule(needs, entityId: "vlk-" + i,
-                parameters: new DecisionParameters { Phase = i % 10 }, logSink: sink);
-            entities[i].SetTestCandidates(new[] { EatCandidate() });
+            var needs = new PotrebyModule(ReferenceCreatures.WolfNeeds, attrs, 0, hunger: 80);
+            entities[i] = new DecisionModule(needs, null, movement, entityId: "vlk-" + i,
+                parameters: new DecisionParameters { Phase = i % 10 }, logSink: sink,
+                configuration: configuration, worldQuery: world);
         }
         return entities;
     }
@@ -346,7 +384,8 @@ public static partial class ScenarioTests
 
     static void AllocationsAndPerformance()
     {
-        T.Section("M06 řez 1: nulové alokace a čas tiku při 1 000 entitách");
+        UtilityUnitTests();
+        T.Section("M06 řez 2: nulové alokace a čas tiku při 1 000 entitách se sestavováním");
         foreach (var buffered in new[] { false, true })
         {
             // 100 entit x 1 200 tiků v kadenci 1 s = 12 000 rozhodnutí a 12 100 událostí.

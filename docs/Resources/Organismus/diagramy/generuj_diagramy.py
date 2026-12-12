@@ -13,7 +13,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 
-# Uzly grafu kostry rozhodování řezu 1: id uzlu -> (popisek, tvar).
+# Uzly grafu rozhodování po řezu 2: id uzlu -> (popisek, tvar).
 # Uzly m06_decide, Escape, Rest a AnyActivity odpovídají stavům ST.Prehled z X8.
 NODES = {
     "Trigger": ("Kadence cca 1 s, nebo událost<br/>Detected, boj, ztráta cíle,<br/>konec workflow (OPEN.17)", "round"),
@@ -23,6 +23,10 @@ NODES = {
     "AnyActivity": ("Činnost vrstvy L3, utilita<br/>ST.Prehled.AnyActivity", "box"),
     "Idle": ("Idle, fallback<br/>WF.Idle, ST.Idle.Waiting", "box"),
     "Deferred": ("Odložený záměr po L2<br/>deferred_action, target, score<br/>INT.11", "round"),
+    "Assembly": ("Sestavování kandidátů v M06<br/>katalog konfigurace, potřeby,<br/>spouštěče, vnímání, IWorldQuery<br/>OPEN.64, OPEN.66, EvaluateCandidates", "box"),
+    "Admissibility": ("Přípustnost kandidátů<br/>UnknownActivity, TriggerNotMet,<br/>HuntPaused, MissingMeans, TargetInvalid", "box"),
+    "Score": ("Skóre utility<br/>priorita minus cena<br/>(vážený průměr složek), OPEN.15", "box"),
+    "Commitment": ("Závazek a hystereze<br/>CommitmentTicks, score_at_selection<br/>CommitmentHeld, remíza drží aktuální", "diamond"),
     "DeferredDropped": ("Odložený záměr zrušen<br/>útěk ho neukládá a ruší<br/>OPEN.14 varianta B", "round"),
 }
 
@@ -35,8 +39,12 @@ EDGES = [
     ("Rest", "Escape", "L1 přerušení odpočinku", "TR.Prehled.17", False),
     ("m06_decide", "Rest", "L2: FullyExhausted a výše, M06.EV.ForcedRestTriggered", "TR.Prehled.12", False),
     ("AnyActivity", "Rest", "L2 přerušení činnosti", "TR.Prehled.16", False),
-    ("m06_decide", "AnyActivity", "L3: utilita, cena odečtená od skóre", "", False),
-    ("m06_decide", "Idle", "L3: žádný přípustný kandidát", "", False),
+    ("m06_decide", "Assembly", "L3: sestavování kandidátů, v L1 a L2 jen pro záznam s LayerOverride", "", False),
+    ("Assembly", "Admissibility", "kandidáti včetně aktuálního a odloženého záměru", "", False),
+    ("Admissibility", "Score", "přípustní kandidáti, faktor skutečné vzdálenosti", "", False),
+    ("Score", "Commitment", "skóre po odečtu ceny", "", False),
+    ("Commitment", "AnyActivity", "L3 vítěz se skóre větším než 0", "", False),
+    ("Commitment", "Idle", "žádný přípustný kandidát s kladným skóre, NonPositiveScore", "", False),
     ("Escape", "m06_decide", "bezpečná vzdálenost, návrat do M06", "TR.Prehled.18", False),
     ("Rest", "m06_decide", "únava pod prahem, návrat do M06", "TR.Prehled.19", False),
     ("AnyActivity", "m06_decide", "hotovo, selhání, ztráta cíle", "TR.Prehled.20", False),

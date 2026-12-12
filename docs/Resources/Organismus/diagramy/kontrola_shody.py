@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Kontrola shody Mermaid grafu kostry rozhodování s X8 a kódem M06.
+"""Kontrola shody Mermaid grafu rozhodování s X8 a kódem M06.
 
 Ověří, že každý přechod grafu s id TR existuje v KONCEPT_ORGANISMU.md (X8)
 a jeho směr from/to odpovídá uzlům grafu, že stavy ST.Prehled uzlů v X8
-existují a že kód M06 obsahuje id přechodů a událostí uvedených v grafu.
+existují, že kód M06 obsahuje id přechodů, událostí a pojmů uvedených
+v grafu (mimo komentáře) a že vygenerovaný graf odpovídá generátoru.
 Neshoda znamená nehotový řez; skript končí s kódem 1.
 
 Použití: python3 kontrola_shody.py
@@ -36,7 +37,11 @@ def main() -> int:
     errors = []
     koncept = KONCEPT.read_text(encoding="utf-8")
     graph = GRAPH.read_text(encoding="utf-8")
-    code = "\n".join(p.read_text(encoding="utf-8") for p in sorted(CODE_DIR.glob("*.cs")))
+    raw_code = "\n".join(p.read_text(encoding="utf-8") for p in sorted(CODE_DIR.glob("*.cs")))
+    # Id a pojmy se hledají mimo komentáře, zmínka v komentáři shodu nedokazuje.
+    code = "\n".join(
+        line for line in raw_code.splitlines() if not line.lstrip().startswith("//")
+    )
 
     transitions = {m.group(1): (m.group(2), m.group(3)) for m in TR_RE.finditer(koncept)}
     states = set(ST_RE.findall(koncept))
@@ -73,6 +78,22 @@ def main() -> int:
     for layer in ("Layer1Escape", "Layer2ForcedRest", "Layer3Utility"):
         if layer not in code:
             errors.append(f"vrstva {layer} neni v kodu M06")
+    # Pojmy řezu 2 v grafu musí existovat i v kódu M06.
+    for term in (
+        "EvaluateCandidates", "IWorldQuery", "HuntPaused", "MissingMeans",
+        "TargetInvalid", "TriggerNotMet", "UnknownActivity", "LayerOverride",
+        "CommitmentHeld", "NonPositiveScore", "CommitmentTicks",
+    ):
+        if term not in graph:
+            errors.append(f"pojem {term} chybi v grafu")
+        if term not in code:
+            errors.append(f"pojem {term} z grafu neni v kodu M06")
+    # Vygenerovaný graf nesmí být zastaralý vůči datům generátoru.
+    sys.path.insert(0, str(HERE))
+    import generuj_diagramy
+
+    if generuj_diagramy.render() != graph:
+        errors.append("graf neodpovida generatoru, spust generuj_diagramy.py")
 
     if errors:
         print("KONTROLA SHODY SELHALA:")

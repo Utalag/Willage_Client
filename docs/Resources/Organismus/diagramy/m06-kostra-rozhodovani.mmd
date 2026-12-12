@@ -8,6 +8,10 @@ flowchart TD
     AnyActivity["Činnost vrstvy L3, utilita<br/>ST.Prehled.AnyActivity"]
     Idle["Idle, fallback<br/>WF.Idle, ST.Idle.Waiting"]
     Deferred("Odložený záměr po L2<br/>deferred_action, target, score<br/>INT.11")
+    Assembly["Sestavování kandidátů v M06<br/>katalog konfigurace, potřeby,<br/>spouštěče, vnímání, IWorldQuery<br/>OPEN.64, OPEN.66, EvaluateCandidates"]
+    Admissibility["Přípustnost kandidátů<br/>UnknownActivity, TriggerNotMet,<br/>HuntPaused, MissingMeans, TargetInvalid"]
+    Score["Skóre utility<br/>priorita minus cena<br/>(vážený průměr složek), OPEN.15"]
+    Commitment{"Závazek a hystereze<br/>CommitmentTicks, score_at_selection<br/>CommitmentHeld, remíza drží aktuální"}
     DeferredDropped("Odložený záměr zrušen<br/>útěk ho neukládá a ruší<br/>OPEN.14 varianta B")
     Trigger -->|"SelectIntent, důvod přepočtu v logu"| m06_decide
     m06_decide -->|"TR.Prehled.11: L1: Detected a hrozba mimo whitelist"| Escape
@@ -15,8 +19,12 @@ flowchart TD
     Rest -->|"TR.Prehled.17: L1 přerušení odpočinku"| Escape
     m06_decide -->|"TR.Prehled.12: L2: FullyExhausted a výše, M06.EV.ForcedRestTriggered"| Rest
     AnyActivity -->|"TR.Prehled.16: L2 přerušení činnosti"| Rest
-    m06_decide -->|"L3: utilita, cena odečtená od skóre"| AnyActivity
-    m06_decide -->|"L3: žádný přípustný kandidát"| Idle
+    m06_decide -->|"L3: sestavování kandidátů, v L1 a L2 jen pro záznam s LayerOverride"| Assembly
+    Assembly -->|"kandidáti včetně aktuálního a odloženého záměru"| Admissibility
+    Admissibility -->|"přípustní kandidáti, faktor skutečné vzdálenosti"| Score
+    Score -->|"skóre po odečtu ceny"| Commitment
+    Commitment -->|"L3 vítěz se skóre větším než 0"| AnyActivity
+    Commitment -->|"žádný přípustný kandidát s kladným skóre, NonPositiveScore"| Idle
     Escape -->|"TR.Prehled.18: bezpečná vzdálenost, návrat do M06"| m06_decide
     Rest -->|"TR.Prehled.19: únava pod prahem, návrat do M06"| m06_decide
     AnyActivity -->|"TR.Prehled.20: hotovo, selhání, ztráta cíle"| m06_decide
