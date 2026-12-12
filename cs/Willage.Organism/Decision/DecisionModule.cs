@@ -5,13 +5,12 @@ using Willage.Organism.Perception;
 namespace Willage.Organism.Decision;
 
 /// <summary>
-/// Modul <c>rozhodovani</c> (M06), řez 1: kostra rozhodování. Vybírá záměr ve třech
-/// vrstvách (L1 Escape při Detected, L2 vynucený Rest při FullyExhausted, L3 utilita),
-/// v kadenci cca 1 s plus okamžitý přepočet při události (OPEN.17). Kandidáty pro
-/// SelectIntent zatím tvoří vynucené záměry vrstev, odložený záměr, fallback Idle
-/// a testovací šev řezu 1; sestavování kandidátů z katalogu, potřeb, spouštěčů
-/// a vnímání (OPEN.64) je ve větvi 2A řezu 2 testovatelné samostatně a do
-/// SelectIntent se zapojí ve větvi 2B spolu s odstraněním ševu.
+/// Modul <c>rozhodovani</c> (M06): vybírá záměr ve třech vrstvách (L1 Escape při
+/// Detected, L2 vynucený Rest při FullyExhausted, L3 utilita), v kadenci cca 1 s
+/// plus okamžitý přepočet při události (OPEN.17). Kandidáty sestavuje M06
+/// z katalogu činností konfigurace, potřeb, spouštěčů a vnímání, svět odpovídá
+/// přes WorldQuery (OPEN.64, OPEN.66); skóre je priorita minus odečtená cena
+/// (OPEN.15) se závazkem a hysterezí (K6).
 /// </summary>
 public sealed partial class DecisionModule : IDecision
 {
@@ -64,8 +63,6 @@ public sealed partial class DecisionModule : IDecision
     readonly IWorldQuery? _worldQuery;
     readonly ModuleCadence _cadence;
     readonly IntentOption[] _options = new IntentOption[DecisionTrace.MaxCandidates];
-    readonly IntentCandidate[] _testCandidates = new IntentCandidate[DecisionTrace.MaxCandidates];
-    int _testCandidateCount;
 
     string _currentAction = "";
     IntentTarget _currentTarget = IntentTarget.None;
@@ -165,20 +162,6 @@ public sealed partial class DecisionModule : IDecision
     /// <summary>Dotaz na svět (OPEN.64); null bez světa; internal, veřejný povrch je IDecision (zásady API).</summary>
     internal IWorldQuery? WorldQuery => _worldQuery;
 
-    /// <summary>
-    /// Testovací šev řezu 1: vloží kandidáty pro scénáře SCN.02 až SCN.04. Je internal,
-    /// mimo veřejné rozhraní modulu, a v řezu 2 ho nahradí sestavování kandidátů v M06.
-    /// </summary>
-    /// <param name="candidates">Kandidáti ve tvaru řezu 2; nad kapacitu se oříznou.</param>
-    internal void SetTestCandidates(ReadOnlySpan<IntentCandidate> candidates)
-    {
-        _testCandidateCount = Math.Min(candidates.Length, _testCandidates.Length);
-        candidates[.._testCandidateCount].CopyTo(_testCandidates);
-    }
-
-    /// <summary>Zruší kandidáty testovacího švu.</summary>
-    internal void ClearTestCandidates() => _testCandidateCount = 0;
-
     /// <inheritdoc />
     public bool Update(long tick)
     {
@@ -233,75 +216,57 @@ public sealed partial class DecisionModule : IDecision
     {
         ValidateTick(tick);
         var check = CheckLayers(tick);
-        var optionCount = BuildOptions(check);
-        var selectedIndex = SelectWinner(optionCount);
+        var optionCount = BuildOptions(tick, check, out var droppedCandidates);
+        var selectedIndex = 0;
         for (var i = 0; i < optionCount; i++)
-        {
-            var option = _options[i];
-            var rejection = option.Rejection;
-            if (option.Admissible && i != selectedIndex && rejection == RejectionReason.None)
-                rejection = RejectionReason.LowerScore;
-            _options[i] = option with { Selected = i == selectedIndex, Rejection = i == selectedIndex ? RejectionReason.None : rejection };
-        }
+            if (_options[i].Selected) selectedIndex = i;
         var selected = _options[selectedIndex];
-        RecordDecision(tick, check.Layer, reason, optionCount, selected);
+        RecordDecision(tick, check.Layer, reason, optionCount, droppedCandidates, selected);
         ApplySelection(tick, check, selected);
         return GetCurrentIntent(tick);
     }
 
-    int BuildOptions(LayerCheck check)
+    /// <summary>
+    /// Sestaví volby rozhodnutí do _options a označí vítěze. Vrstva L3: kandidáti
+    /// ze sestavování včetně fallbacku Idle. Vrstvy L1 a L2: vynucený záměr na
+    /// prvním místě a sestavení kandidáti vrstvy L3 za ním s důvodem LayerOverride,
+    /// aby záznam rozhodnutí vysvětlil i to, co vrstva přebila. Kapacita 16 drží
+    /// vynucený záměr plus nejvýše 14 běžných kandidátů a rezervu; zahození nad
+    /// limit se počítá do záznamu.
+    /// </summary>
+    int BuildOptions(long tick, LayerCheck check, out int droppedCandidates)
     {
-        var count = 0;
+        if (check.Layer == DecisionLayer.Layer3Utility)
+            return AssembleCandidates(tick, _options, out droppedCandidates);
+
+        IntentCandidate forced;
         if (check.Layer == DecisionLayer.Layer1Escape)
         {
             var strength = Math.Max(Needs.GetUrgency(NeedId.Safety), Parameters.ThreatUrgencyFloor);
-            _options[count++] = Evaluate(new IntentCandidate(ActivityIds.Escape, check.Threat,
-                CandidateOrigin.Forced, TriggerKind.Need, "NEED.Safety", NeedId.Safety, strength));
-            count = AddRejectedByLayer(count);
-            return count;
+            forced = new IntentCandidate(ActivityIds.Escape, check.Threat,
+                CandidateOrigin.Forced, TriggerKind.Need, "NEED.Safety", NeedId.Safety, strength);
         }
-        if (check.Layer == DecisionLayer.Layer2ForcedRest)
+        else
         {
             var target = Movement is { } movement
                 ? IntentTarget.Point(movement.PositionX, movement.PositionZ)
                 : IntentTarget.None;
-            _options[count++] = Evaluate(new IntentCandidate(ActivityIds.Rest, target,
+            forced = new IntentCandidate(ActivityIds.Rest, target,
                 CandidateOrigin.Forced, TriggerKind.Need, "NEED.Fatigue", NeedId.Fatigue,
-                Needs.GetUrgency(NeedId.Fatigue)));
-            count = AddRejectedByLayer(count);
-            return count;
+                Needs.GetUrgency(NeedId.Fatigue));
         }
-        if (_deferredAction.Length > 0 && !HasTestCandidate(_deferredAction))
-            _options[count++] = Evaluate(new IntentCandidate(_deferredAction, _deferredTarget,
-                CandidateOrigin.Deferred, TriggerKind.Need, "", null, _deferredScore));
-        for (var i = 0; i < _testCandidateCount && count < MaxRegularCandidates; i++)
-            _options[count++] = Evaluate(_testCandidates[i]);
-        var anyAdmissible = false;
-        for (var i = 0; i < count; i++) anyAdmissible |= _options[i].Admissible;
-        if (!anyAdmissible)
-            _options[count++] = Evaluate(new IntentCandidate(ActivityIds.Idle, IntentTarget.None,
-                CandidateOrigin.Fallback, TriggerKind.Fallback, "zadny pripustny kandidat", null,
-                Parameters.NoNeedStrength));
+        _options[0] = Evaluate(forced) with { Selected = true, Rejection = RejectionReason.None };
+        var assembled = AssembleCandidates(tick, _options.AsSpan(1), out droppedCandidates,
+            includeIdleFallback: false);
+        var count = 1;
+        for (var i = 1; i <= assembled; i++)
+        {
+            // Běžící záměr shodný s vynuceným se v záznamu neopakuje.
+            if (_options[i].Candidate.Origin == CandidateOrigin.Current
+                && _options[i].Candidate.ActivityId == forced.ActivityId) continue;
+            _options[count++] = _options[i] with { Selected = false, Rejection = RejectionReason.LayerOverride };
+        }
         return count;
-    }
-
-    int AddRejectedByLayer(int count)
-    {
-        if (_deferredAction.Length > 0 && !HasTestCandidate(_deferredAction) && count < _options.Length)
-            _options[count++] = Evaluate(new IntentCandidate(_deferredAction, _deferredTarget,
-                CandidateOrigin.Deferred, TriggerKind.Need, "", null, _deferredScore)) with
-            { Admissible = false, Rejection = RejectionReason.LayerOverride };
-        for (var i = 0; i < _testCandidateCount && count < _options.Length; i++)
-            _options[count++] = Evaluate(_testCandidates[i]) with
-            { Admissible = false, Rejection = RejectionReason.LayerOverride };
-        return count;
-    }
-
-    bool HasTestCandidate(string activityId)
-    {
-        for (var i = 0; i < _testCandidateCount; i++)
-            if (_testCandidates[i].ActivityId == activityId) return true;
-        return false;
     }
 
     IntentOption Evaluate(IntentCandidate candidate)
@@ -335,7 +300,9 @@ public sealed partial class DecisionModule : IDecision
         var previousTarget = _currentTarget;
         var previousWorkflow = _currentWorkflow;
         var previousStep = _workflowStep;
-        var changed = candidate.ActivityId != previousAction || !candidate.Target.Equals(previousTarget);
+        // Totožnost záměru podle id cíle, ne souřadnic: pohybující se kořist ani
+        // zdroj prostředku se stejným id záměr nemění (score_at_selection drží).
+        var changed = candidate.ActivityId != previousAction || !SameTarget(candidate.Target, previousTarget);
         if (!changed)
         {
             // score_at_selection se drží jako hodnota při zvolení (hystereze K6);
@@ -415,7 +382,7 @@ public sealed partial class DecisionModule : IDecision
     /// a událostí DecisionRecorded ze stejných dat. Volá ji SelectIntent; veřejný kontrakt
     /// řezu 1 je atomické rozhodnutí přes SelectIntent.
     /// </summary>
-    void RecordDecision(long tick, DecisionLayer layer, RecalculationReason reason, int optionCount, in IntentOption selected)
+    void RecordDecision(long tick, DecisionLayer layer, RecalculationReason reason, int optionCount, int droppedCandidates, in IntentOption selected)
     {
         var selectedActivityId = selected.Candidate.ActivityId;
         var buffer = new TraceCandidateBuffer();
@@ -456,7 +423,7 @@ public sealed partial class DecisionModule : IDecision
             EntityId = EntityId,
             SelectedActivityId = selectedActivityId,
             CandidateCount = stored,
-            DroppedCandidates = optionCount - stored,
+            DroppedCandidates = droppedCandidates + optionCount - stored,
             Candidates = buffer,
         };
         _lastDecisionTick = tick;
@@ -474,7 +441,7 @@ public sealed partial class DecisionModule : IDecision
             SelectedTarget = selected.Candidate.Target,
             SelectedScore = selected.Score,
             CandidateCount = stored,
-            DroppedCandidates = optionCount - stored,
+            DroppedCandidates = droppedCandidates + optionCount - stored,
         }, candidates[..stored]);
         WriteEvent(tick, DecisionEvents.DecisionRecorded, ModuleIds.Decision, selectedActivityId,
             IntentTarget.None, 0, 0, InterruptReason.None, Needs.FatigueStage);
@@ -709,7 +676,6 @@ public sealed partial class DecisionModule : IDecision
         _currentWorkflow = state.CurrentWorkflow ?? "";
         _huntPauseUntilTick = state.HuntPauseUntilTick;
         _lastTickSeen = Math.Max(state.LastDecisionTick, state.ActionStartedTick);
-        ClearTestCandidates();
     }
 
     void ValidateTick(long tick)

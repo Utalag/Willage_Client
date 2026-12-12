@@ -18,10 +18,9 @@ public static partial class ScenarioTests
             // Vlk: Eat přerušený L2 Restem, odložený Eat; pak Detected a L1 Escape z Restu.
             var sink = new BufferedDecisionLogSink(ScenarioLogCapacity);
             var perception = new StubPerception();
-            var (_, decision, needs) = BuildWolf(sink, fatiguePoints: 54, perception);
-            decision.SetTestCandidates(new[] { EatCandidate() });
+            var (_, decision, needs) = BuildWolf(sink, fatiguePoints: 54, perception, hunger: 80,
+                world: FoodWorld(), configuration: EatOnly);
             decision.Update(0);
-            decision.ClearTestCandidates();
             needs.AddFatigue(1, 18);
             decision.Update(10);
             T.Is(decision.GetCurrentIntent(10)?.ActivityId == ActivityIds.Rest
@@ -49,15 +48,15 @@ public static partial class ScenarioTests
                 anyDeferred |= afterEscape.Value.GetCandidate(i).Origin == CandidateOrigin.Deferred;
             T.Is(afterEscape is { Layer: DecisionLayer.Layer3Utility } && !anyDeferred,
                 "po útěku nové rozhodnutí v M06 (L3) bez kandidáta s původem Deferred");
-            T.Is(decision.GetCurrentIntent(20)?.ActivityId == ActivityIds.Idle,
-                "Eat se po útěku neobnoví, bez kandidátů z M06 zůstává Idle");
+            T.Is(decision.GetCurrentIntent(20)?.ActivityId == ActivityIds.Eat,
+                "Eat po útěku zvolí M06 znovu ze sestaveného kandidáta, ne obnovou odloženého");
         }
         {
             // Vlk s běžícím Eat a Detected: Eat se při L1 vůbec neukládá.
             var sink = new BufferedDecisionLogSink(ScenarioLogCapacity);
             var perception = new StubPerception();
-            var (_, decision, _) = BuildWolf(sink, fatiguePoints: 0, perception);
-            decision.SetTestCandidates(new[] { EatCandidate() });
+            var (_, decision, _) = BuildWolf(sink, fatiguePoints: 0, perception, hunger: 80,
+                world: FoodWorld(), configuration: EatOnly);
             decision.Update(0);
             perception.Phase = AwarenessPhase.Detected;
             perception.Perceived = new[] { new PerceivedEntity("clovek-1", 0.9, RelationKind.Threat) };

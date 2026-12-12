@@ -107,7 +107,22 @@ public sealed partial class DecisionModule
                 destination[i] = destination[i] with { Candidate = candidate with { Origin = CandidateOrigin.Current } };
             else if (_deferredAction.Length > 0 && candidate.ActivityId == _deferredAction
                 && SameTarget(candidate.Target, _deferredTarget))
-                destination[i] = destination[i] with { Candidate = candidate with { Origin = CandidateOrigin.Deferred } };
+            {
+                var marked = destination[i] with { Candidate = candidate with { Origin = CandidateOrigin.Deferred } };
+                if (!marked.Admissible && marked.Rejection == RejectionReason.TriggerNotMet
+                    && (candidate.Need is not { } need || !Needs.HasNeed(need)))
+                {
+                    // Odložený záměr bez známé potřeby: spouštěč drží uložené
+                    // deferred_score, katalogový kandidát se nesmí vyřadit.
+                    marked = marked with
+                    {
+                        Admissible = true,
+                        Rejection = RejectionReason.None,
+                        Candidate = marked.Candidate with { NeedStrength = Math.Clamp(_deferredScore, 0, 1) },
+                    };
+                }
+                destination[i] = marked;
+            }
         }
     }
 

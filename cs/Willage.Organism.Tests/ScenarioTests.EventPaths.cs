@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using Willage.Organism.Perception;
 using Willage.Organism.Decision;
 using Willage.Organism.Needs;
 
@@ -12,26 +13,22 @@ namespace Willage.Organism.Tests;
 public static partial class ScenarioTests
 {
     /// <summary>
-    /// Vlk se záměrem Eat přerušeným vrstvou L2: odložený Eat, běžící Rest. Testovací
-    /// kandidáti jsou po zvolení Eat zrušení, takže obnovu nic nemaskuje.
+    /// Vlk se záměrem Eat přerušeným vrstvou L2: odložený Eat, běžící Rest. Kandidáta
+    /// Eat sestavuje M06 z hladu a zdroje potravy (řez 2), žádný testovací šev.
     /// </summary>
     static (DecisionModule Decision, PotrebyModule Needs) WolfRestingWithDeferredEat(BufferedDecisionLogSink sink)
     {
-        var (_, decision, needs) = BuildWolf(sink, fatiguePoints: 54);
-        decision.SetTestCandidates(new[] { EatCandidate() });
+        var (_, decision, needs) = BuildWolf(sink, fatiguePoints: 54, hunger: 80,
+            world: FoodWorld(), configuration: EatOnly);
         decision.Update(0);
-        decision.ClearTestCandidates();
         needs.AddFatigue(1, 18);
         decision.Update(10);
         return (decision, needs);
     }
 
-    static IntentCandidate EatEntityCandidate(string targetId) => new(ActivityIds.Eat, IntentTarget.Entity(targetId, 5, 0),
-        CandidateOrigin.Need, TriggerKind.Need, "NEED.Hunger", NeedId.Hunger, 0.8);
-
     static void EventPathsAndLogMemory()
     {
-        T.Section("M06 řez 1: obnova odloženého záměru bez testovacího kandidáta");
+        T.Section("M06 řez 2: obnova odloženého záměru ze sestaveného kandidáta");
         {
             var sink = new BufferedDecisionLogSink(ScenarioLogCapacity);
             var (decision, needs) = WolfRestingWithDeferredEat(sink);
@@ -41,10 +38,13 @@ public static partial class ScenarioTests
             needs.Sleep(11, 24);
             decision.Update(20);
             var trace = decision.GetDecisionTrace(20);
-            T.Is(decision.GetCurrentIntent(20)?.ActivityId == ActivityIds.Eat, "obnova Eat bez testovacího kandidáta");
-            T.Is(trace is { Layer: DecisionLayer.Layer3Utility, SelectedActivityId: ActivityIds.Eat, CandidateCount: 1 }
-                && trace.Value.GetCandidate(0).Origin == CandidateOrigin.Deferred && trace.Value.GetCandidate(0).Selected,
-                "trace: jediný kandidát s původem Deferred zvítězil");
+            T.Is(decision.GetCurrentIntent(20)?.ActivityId == ActivityIds.Eat, "obnova Eat ze sestaveného kandidáta");
+            // Záznam vysvětluje i běžící Rest mimo konfiguraci (UnknownActivity).
+            T.Is(trace is { Layer: DecisionLayer.Layer3Utility, SelectedActivityId: ActivityIds.Eat, CandidateCount: 2 }
+                && trace.Value.GetCandidate(0).Origin == CandidateOrigin.Deferred && trace.Value.GetCandidate(0).Selected
+                && trace.Value.GetCandidate(1).ActivityId == ActivityIds.Rest
+                && trace.Value.GetCandidate(1).Rejection == RejectionReason.UnknownActivity,
+                "trace: kandidát s původem Deferred zvítězil, běžící Rest vysvětlený");
             T.Is(decision.ExportState().DeferredAction == "", "odložený záměr po obnově prázdný");
         }
 
@@ -78,10 +78,11 @@ public static partial class ScenarioTests
                 "WorkflowCompleted: běží Eat, odložený záměr spotřebovaný");
 
             var sink2 = new BufferedDecisionLogSink(ScenarioLogCapacity);
-            var (_, decision2, _) = BuildWolf(sink2);
-            decision2.SetTestCandidates(new[] { EatCandidate() });
+            var (_, decision2, needs2) = BuildWolf(sink2, hunger: 80,
+                world: FoodWorld(), configuration: EatOnly);
             decision2.Update(0);
-            decision2.ClearTestCandidates();
+            // Hlad je nasycený, takže po dokončení žádný kandidát Eat nevzniká.
+            needs2.SatisfyNeed(3, NeedId.Hunger, 100);
             decision2.NotifyEvent(3, DecisionEventKind.WorkflowCompleted);
             T.Is(Transitions(sink2).Any(t => t.Tick == 3 && t.ActivityId == ActivityIds.Eat && t.TransitionId == "TR.Prehled.20")
                 && decision2.GetCurrentIntent(3)?.ActivityId == ActivityIds.Idle
@@ -92,11 +93,11 @@ public static partial class ScenarioTests
         T.Section("M06 řez 1: NotifyEvent WorkflowFailed a TargetLost");
         {
             var sink = new BufferedDecisionLogSink(ScenarioLogCapacity);
-            var (_, decision, _) = BuildWolf(sink);
-            decision.SetTestCandidates(new[] { EatCandidate() });
+            var (_, decision, needs) = BuildWolf(sink, hunger: 80,
+                world: FoodWorld(), configuration: EatOnly);
             decision.Update(0);
             var eatWorkflow = decision.GetCurrentIntent(0)!.Value.WorkflowId;
-            decision.ClearTestCandidates();
+            needs.SatisfyNeed(2, NeedId.Hunger, 100);
             decision.NotifyEvent(2, DecisionEventKind.WorkflowFailed);
             var exit = Transitions(sink).Where(t => t.Tick == 2).ToList();
             T.Is(exit.Count >= 1 && exit[0].WorkflowId == eatWorkflow && exit[0].ToStep == ""
@@ -107,24 +108,40 @@ public static partial class ScenarioTests
                 "WorkflowFailed: okamžitý přepočet, záměr Idle");
         }
         {
+            // Cíl Entita sestavuje M06 z vnímané kořisti a světa; Eat s cílem Entita
+            // bez mrtvoly (řez 5) sestavit nejde, proto lov místo krmení.
             var sink = new BufferedDecisionLogSink(ScenarioLogCapacity);
-            var (_, decision, _) = BuildWolf(sink);
-            decision.SetTestCandidates(new[] { EatEntityCandidate("mrsina-1") });
+            var perception = new StubPerception
+            {
+                Perceived = new[] { new PerceivedEntity("jelen-1", 0.9, RelationKind.Unlisted) },
+            };
+            var world = new WorldQueryStub();
+            world.AddEntity("jelen-1", 5, 0, WorldEntityKind.Prey);
+            var huntConfig = new DecisionConfiguration(new[]
+            {
+                ActivityCatalog.DefinitionFor(ActivityIds.Hunt),
+                ActivityCatalog.DefinitionFor(ActivityIds.Idle),
+            }, costWeightTime: 0.1, costWeightFatigue: 0.1, costWeightMaterial: 0.1);
+            var (_, decision, _) = BuildWolf(sink, perception: perception, hunger: 80,
+                world: world, configuration: huntConfig);
             decision.Update(0);
+            T.Is(decision.GetCurrentIntent(0)?.ActivityId == ActivityIds.Hunt,
+                "TargetLost: výchozí záměr Hunt ze sestaveného kandidáta");
             var eatWorkflow = decision.GetCurrentIntent(0)!.Value.WorkflowId;
             decision.NotifyEvent(2, DecisionEventKind.TargetLost, "jiny-cil");
-            T.Is(!Transitions(sink).Any(t => t.Tick == 2) && decision.GetCurrentIntent(2)?.ActivityId == ActivityIds.Eat,
+            T.Is(!Transitions(sink).Any(t => t.Tick == 2) && decision.GetCurrentIntent(2)?.ActivityId == ActivityIds.Hunt,
                 "TargetLost jiného cíle: workflow se neukončí, záměr běží dál");
-            decision.ClearTestCandidates();
-            decision.NotifyEvent(3, DecisionEventKind.TargetLost, "mrsina-1");
+            perception.Perceived = Array.Empty<PerceivedEntity>();
+            world.RemoveEntity("jelen-1");
+            decision.NotifyEvent(3, DecisionEventKind.TargetLost, "jelen-1");
             var lost = Events(sink).SingleOrDefault(e => e.Tick == 3 && e.EventId == DecisionEvents.TargetLost);
             var exit = Transitions(sink).FirstOrDefault(t => t.Tick == 3 && t.ToStep == "");
             var redecision = Decisions(sink)[^1];
             T.Is(lost.EventId == DecisionEvents.TargetLost && lost.InterruptReason == InterruptReason.TargetLost,
                 "TargetLost: událost se zalogovala");
-            T.Is(exit.WorkflowId == eatWorkflow && exit.TransitionId == "TR.Prehled.20" && exit.ActivityId == ActivityIds.Eat
+            T.Is(exit.WorkflowId == eatWorkflow && exit.TransitionId == "TR.Prehled.20" && exit.ActivityId == ActivityIds.Hunt
                 && exit.FromStep != "",
-                "TargetLost: výstup z workflow Eat zalogovaný (TR.Prehled.20) jako u WorkflowFailed");
+                "TargetLost: výstup z workflow Hunt zalogovaný (TR.Prehled.20) jako u WorkflowFailed");
             T.Is(redecision.Tick == 3 && redecision.Reason == RecalculationReason.TargetLost
                 && lost.Sequence < exit.Sequence && exit.Sequence < redecision.Sequence,
                 "TargetLost: pořadí událost, výstup z workflow, nové rozhodnutí");
@@ -134,8 +151,8 @@ public static partial class ScenarioTests
         T.Section("M06 řez 1: NotifyEvent CombatStarted");
         {
             var sink = new BufferedDecisionLogSink(ScenarioLogCapacity);
-            var (_, decision, _) = BuildWolf(sink);
-            decision.SetTestCandidates(new[] { EatCandidate() });
+            var (_, decision, _) = BuildWolf(sink, hunger: 80,
+                world: FoodWorld(), configuration: EatOnly);
             decision.Update(0);
             decision.NotifyEvent(4, DecisionEventKind.CombatStarted);
             var combat = Events(sink).SingleOrDefault(e => e.Tick == 4 && e.EventId == DecisionEvents.CombatStarted);
@@ -213,7 +230,7 @@ public static partial class ScenarioTests
                 "žádný záznam proudu nemá pole typu DecisionTrace");
 
             var sink = new BufferedDecisionLogSink(ScenarioLogCapacity);
-            var (_, decision, _) = BuildWolf(sink, fatiguePoints: 73);
+            var (_, decision, _) = BuildWolf(sink, fatiguePoints: 73, configuration: IdleOnly);
             decision.Update(0);
             var l2 = Decisions(sink)[^1];
             T.Is(l2.Layer == DecisionLayer.Layer2ForcedRest && l2.CandidateCount == 1 && sink.CandidateCount == 1
@@ -224,8 +241,16 @@ public static partial class ScenarioTests
             T.Is(second.CandidateOffset == 1 && sink.CandidateCount == 2, "další rozhodnutí navazuje v plochém bufferu");
 
             var tiny = new BufferedDecisionLogSink(1, 1, 1, 1);
-            var (_, small, _) = BuildWolf(tiny);
-            small.SetTestCandidates(new[] { EatCandidate(), EatEntityCandidate("mrsina-1") });
+            var tinyWorld = FoodWorld();
+            tinyWorld.AddResource(ResourceKind.Water, "potok", 1, 0);
+            var eatDrink = new DecisionConfiguration(new[]
+            {
+                ActivityCatalog.DefinitionFor(ActivityIds.Eat),
+                ActivityCatalog.DefinitionFor(ActivityIds.Drink),
+                ActivityCatalog.DefinitionFor(ActivityIds.Idle),
+            });
+            var (_, small, _) = BuildWolf(tiny, hunger: 80, thirst: 80,
+                world: tinyWorld, configuration: eatDrink);
             small.Update(0);
             small.Update(10);
             T.Is(tiny.Decisions.Length == 1 && tiny.DroppedDecisions == 1 && tiny.DroppedCandidates == 1

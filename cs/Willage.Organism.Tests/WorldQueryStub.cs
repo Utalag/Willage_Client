@@ -29,6 +29,12 @@ internal sealed class WorldQueryStub : IWorldQuery
             if (_entities[i].EntityId == id) _entities[i] = _entities[i] with { X = x, Z = z };
     }
 
+    /// <summary>Odebere entitu ze světa (ztráta cíle).</summary>
+    public void RemoveEntity(string id) => _entities.RemoveAll(e => e.EntityId == id);
+
+    /// <summary>Odebere zdroj prostředku ze světa.</summary>
+    public void RemoveResource(string id) => _resources.RemoveAll(r => r.Info.ResourceId == id);
+
     /// <summary>Přidá zdroj prostředku do světa.</summary>
     public void AddResource(ResourceKind kind, string id, double x, double z, bool available = true)
         => _resources.Add((kind, new WorldResourceInfo(id, x, z, available)));
