@@ -140,6 +140,25 @@ public static partial class ActivitiesTests
             && visionDistance >= vision.Perception.Species.VisionRangeM,
             $"utek konci za dosahem videni, kdyz je mensi nez bezpecna vzdalenost ({visionDistance:F1} m)");
 
+        // Hrozba zmizi ze sveta uprostred drzeneho uteku (Detected uz skoncil):
+        // Escape se dokonci jako bezpecny pres SafeReached, ne Failed (plan 5.4 bod 2).
+        var vanished = EscapeRig(threatX: 10);
+        vanished.Activities.StepActivity(0, Terrain);
+        vanished.Perception!.Phase = AwarenessPhase.Calm;
+        vanished.Perception.Perceived = Array.Empty<PerceivedEntity>();
+        vanished.Decision.Update(1);
+        var vanishedRunning = vanished.Activities.StepActivity(1, Terrain);
+        vanished.World.RemoveEntity("vlk-1");
+        vanished.Decision.Update(2);
+        var vanishedResult = vanished.Activities.StepActivity(2, Terrain);
+        T.Is(vanishedRunning.Outcome == ActivityOutcome.InProgress
+            && Math.Abs(vanished.Movement.PositionX - 10) < 30
+            && vanishedResult.Outcome == ActivityOutcome.Completed
+            && vanishedResult.WorkflowStep == "ST.Escape.SafeReached"
+            && !vanished.Movement.HasMoveTarget
+            && vanished.Decision.GetCurrentIntent(2)?.ActivityId != ActivityIds.Escape,
+            "hrozba zmizela ze sveta behem uteku pod 30 m: SafeReached, pohyb stoji, M06 rozhoduje znovu");
+
         // Kolaps behem uteku: krok bez pokroku, L2 prerusi i drzeny Escape.
         var collapsed = EscapeRig(threatX: 10);
         collapsed.Activities.StepActivity(0, Terrain);
@@ -463,24 +482,46 @@ public static partial class ActivitiesTests
             "SCN.07 hash logu ze dvou behu je stejny");
     }
 
+    /// <summary>
+    /// Jelen v trvalém útěku pro alokace a výkon: bezpečná vzdálenost je nedosažitelná
+    /// (1e9 m) a hrozba zůstává vnímaná, takže krok opravdu běží v ST.Escape.Running
+    /// s dotazem na svět a MoveAway. Hrozba za bezpečnou vzdáleností by Escape dokončila
+    /// hned prvním krokem a měřil by se jen výběr a dokončení (nález auditu 3B).
+    /// </summary>
+    static Rig RunningEscapeRig(bool withSink, int sinkCapacity = 8192)
+    {
+        var rig = Build(new[] { ActivityIds.Rest, ActivityIds.Idle },
+            new[] { ActivityIds.Escape, ActivityIds.Rest },
+            withPerception: true, withSink: withSink, sinkCapacity: sinkCapacity,
+            activitiesConfiguration: new ActivitiesConfiguration(
+                new[] { ActivityIds.Escape, ActivityIds.Rest }, fleeSafeDistanceM: 1e9));
+        rig.World.AddEntity("vlk-1", 10, 0, WorldEntityKind.Threat);
+        rig.Perception!.Phase = AwarenessPhase.Detected;
+        rig.Perception.Perceived = new[] { new PerceivedEntity("vlk-1", 0.9, RelationKind.Unlisted) };
+        rig.Decision.SelectIntent(0);
+        return rig;
+    }
+
     static void Slice3BAllocationsAndPerformance()
     {
         T.Section("M06 rez 3B: alokace a vykon kroku Escape, Eat a Drink");
         foreach (var withSink in new[] { false, true })
         {
-            // Escape v ustalenem stavu: hrozba daleko pred jelenem, utek bezi porad.
-            var flee = Build(new[] { ActivityIds.Rest, ActivityIds.Idle },
-                new[] { ActivityIds.Escape, ActivityIds.Rest },
-                withPerception: true, withSink: withSink);
-            flee.World.AddEntity("vlk-1", 1_000_000, 0, WorldEntityKind.Threat);
-            flee.Perception!.Phase = AwarenessPhase.Detected;
-            flee.Perception.Perceived = new[] { new PerceivedEntity("vlk-1", 0.9, RelationKind.Unlisted) };
-            flee.Decision.SelectIntent(0);
+            var sinkLabel = withSink ? "zapnuty" : "vypnuty";
+            // Escape v ustalenem stavu: utek opravdu bezi (Running, MoveAway, dotaz na svet).
+            var flee = RunningEscapeRig(withSink);
             var fleeActivities = flee.Activities;
+            var fleeSequence = flee.Decision.GetCurrentIntent(0)!.Value.Sequence;
             Action<long> escapeStep = tick => fleeActivities.StepActivity(tick, Terrain);
             var allocated = SteadyAllocatedBytes(escapeStep, 0, 1000, 10000);
+            var fleeIntent = flee.Decision.GetCurrentIntent(11000);
+            T.Is(fleeIntent?.Sequence == fleeSequence
+                && fleeIntent?.WorkflowStep == "ST.Escape.Running"
+                && flee.Movement.PositionX < -100
+                && !Events(flee).Any(e => e.EventId == DecisionEvents.IntentCompleted),
+                $"mereny krok Escape je trvaly utek v Running, ne opakovany vyber a dokonceni, sink {sinkLabel}");
             T.Is(allocated == 0,
-                $"krok Escape vcetne WorldQuery nealokuje, sink {(withSink ? "zapnuty" : "vypnuty")} ({allocated} B)");
+                $"krok Escape vcetne WorldQuery nealokuje, sink {sinkLabel} ({allocated} B)");
 
             // Eat v ustalenem stavu: zdroj u jelena, hlad velky, ucinek bezi porad.
             var eat = Build(new[] { ActivityIds.Eat, ActivityIds.Idle },
@@ -490,10 +531,14 @@ public static partial class ActivitiesTests
             eat.World.AddResource(ResourceKind.Food, "pastvina", 0, 0);
             eat.Decision.SelectIntent(0);
             var eatActivities = eat.Activities;
+            var eatSequence = eat.Decision.GetCurrentIntent(0)!.Value.Sequence;
             Action<long> eatStep = tick => eatActivities.StepActivity(tick, Terrain);
             allocated = SteadyAllocatedBytes(eatStep, 0, 1000, 10000);
+            var eatIntent = eat.Decision.GetCurrentIntent(11000);
+            T.Is(eatIntent?.Sequence == eatSequence && eatIntent?.WorkflowStep == "ST.Eat.Eating",
+                $"mereny krok Eat je trvaly ucinek v Eating, sink {sinkLabel}");
             T.Is(allocated == 0,
-                $"krok Eating vcetne prevalidovani zdroje nealokuje, sink {(withSink ? "zapnuty" : "vypnuty")} ({allocated} B)");
+                $"krok Eating vcetne prevalidovani zdroje nealokuje, sink {sinkLabel} ({allocated} B)");
 
             // Drink v ustalenem stavu.
             var drink = Build(new[] { ActivityIds.Drink, ActivityIds.Idle },
@@ -503,29 +548,41 @@ public static partial class ActivitiesTests
             drink.World.AddResource(ResourceKind.Water, "potok", 0, 0);
             drink.Decision.SelectIntent(0);
             var drinkActivities = drink.Activities;
+            var drinkSequence = drink.Decision.GetCurrentIntent(0)!.Value.Sequence;
             Action<long> drinkStep = tick => drinkActivities.StepActivity(tick, Terrain);
             allocated = SteadyAllocatedBytes(drinkStep, 0, 1000, 10000);
+            var drinkIntent = drink.Decision.GetCurrentIntent(11000);
+            T.Is(drinkIntent?.Sequence == drinkSequence && drinkIntent?.WorkflowStep == "ST.Drink.Drinking",
+                $"mereny krok Drink je trvaly ucinek v Drinking, sink {sinkLabel}");
             T.Is(allocated == 0,
-                $"krok Drinking vcetne prevalidovani zdroje nealokuje, sink {(withSink ? "zapnuty" : "vypnuty")} ({allocated} B)");
+                $"krok Drinking vcetne prevalidovani zdroje nealokuje, sink {sinkLabel} ({allocated} B)");
         }
 
-        // Tik 1 000 entit: rozhodovani v kadenci a krok Escape pro vsechny.
+        // Tik 1 000 entit: rozhodovani v kadenci a krok workflow pro vsechny. Escape je
+        // drzeny utek (Detected po prvnim kroku skonci, hrozba zustava vnimana, bezpecna
+        // vzdalenost nedosazitelna), Eat trvaly ucinek u zdroje.
+        foreach (var workflow in new[] { ActivityIds.Escape, ActivityIds.Eat })
         foreach (var (withSink, measure) in new[] { (false, false), (true, false), (false, true), (true, true) })
         {
             var rigs = new Rig[1000];
             for (var i = 0; i < rigs.Length; i++)
             {
-                rigs[i] = Build(new[] { ActivityIds.Rest, ActivityIds.Idle },
-                    new[] { ActivityIds.Escape, ActivityIds.Rest },
-                    withPerception: true, withSink: withSink, sinkCapacity: 256);
-                rigs[i].World.AddEntity("vlk-1", 1_000_000, 0, WorldEntityKind.Threat);
-                rigs[i].Perception!.Phase = AwarenessPhase.Detected;
-                rigs[i].Perception.Perceived = new[] { new PerceivedEntity("vlk-1", 0.9, RelationKind.Unlisted) };
-                rigs[i].Decision.SelectIntent(0);
-                rigs[i].Activities.StepActivity(0, Terrain);
-                // Detected skonci, meri se drzeny utek s rozhodovanim v kadenci.
-                rigs[i].Perception!.Phase = AwarenessPhase.Calm;
-                rigs[i].Perception.Perceived = Array.Empty<PerceivedEntity>();
+                if (workflow == ActivityIds.Escape)
+                {
+                    rigs[i] = RunningEscapeRig(withSink, sinkCapacity: 256);
+                    rigs[i].Activities.StepActivity(0, Terrain);
+                    rigs[i].Perception!.Phase = AwarenessPhase.Calm;
+                }
+                else
+                {
+                    rigs[i] = Build(new[] { ActivityIds.Eat, ActivityIds.Idle },
+                        new[] { ActivityIds.Eat }, hunger: 100, withSink: withSink, sinkCapacity: 256,
+                        activitiesConfiguration: new ActivitiesConfiguration(new[] { ActivityIds.Eat },
+                            eatEffectPointsPerGameHour: 0.001));
+                    rigs[i].World.AddResource(ResourceKind.Food, "pastvina", 0, 0);
+                    rigs[i].Decision.SelectIntent(0);
+                    rigs[i].Activities.StepActivity(0, Terrain);
+                }
             }
             for (long tick = 1; tick <= 100; tick++)
                 for (var i = 0; i < rigs.Length; i++)
@@ -533,6 +590,9 @@ public static partial class ActivitiesTests
                     rigs[i].Decision.Update(tick);
                     rigs[i].Activities.StepActivity(tick, Terrain);
                 }
+            var sequences = new long[rigs.Length];
+            for (var i = 0; i < rigs.Length; i++)
+                sequences[i] = rigs[i].Decision.GetCurrentIntent(100)!.Value.Sequence;
             const int ticks = 200;
             var watch = Stopwatch.StartNew();
             for (long tick = 101; tick <= 100 + ticks; tick++)
@@ -543,10 +603,20 @@ public static partial class ActivitiesTests
                 }
             watch.Stop();
             if (!measure) continue;
+            var expectedStep = workflow == ActivityIds.Escape ? "ST.Escape.Running" : "ST.Eat.Eating";
+            var steady = true;
+            for (var i = 0; i < rigs.Length; i++)
+            {
+                var intent = rigs[i].Decision.GetCurrentIntent(100 + ticks);
+                steady &= intent?.Sequence == sequences[i] && intent?.WorkflowStep == expectedStep;
+            }
+            var label = workflow == ActivityIds.Escape ? "Escape" : "Eat";
+            var sinkLabel = withSink ? "zapnuty" : "vypnuty";
+            T.Is(steady, $"mereny tik 1 000 entit drzi {label} v {expectedStep} bez noveho vyberu, sink {sinkLabel}");
             var msPerTick = watch.Elapsed.TotalMilliseconds / ticks;
-            Console.WriteLine($"  M06 tik 1 000 entit s rozhodnutim a krokem Escape, sink {(withSink ? "zapnuty" : "vypnuty")}: {msPerTick:F3} ms");
+            Console.WriteLine($"  M06 tik 1 000 entit s rozhodnutim a krokem {label}, sink {sinkLabel}: {msPerTick:F3} ms");
             T.Is(msPerTick < 2.5,
-                $"tik 1 000 entit s Escape pod 2,5 ms, sink {(withSink ? "zapnuty" : "vypnuty")} ({msPerTick:F3} ms)");
+                $"tik 1 000 entit s {label} pod 2,5 ms, sink {sinkLabel} ({msPerTick:F3} ms)");
         }
     }
 }
