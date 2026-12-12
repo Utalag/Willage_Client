@@ -24,6 +24,7 @@ public static class DecisionAssemblyTests
         HuntPauseState();
         CandidateCapacity();
         AssemblyAndAdmissibility();
+        IdleReserveRegression();
         AssemblyAllocationsAndPerformance();
     }
 
@@ -451,6 +452,86 @@ public static class DecisionAssemblyTests
                 && buffer[i].Candidate.Target.Equals(buffer2[i].Candidate.Target)
                 && buffer[i].Rejection == buffer2[i].Rejection;
         T.Is(same, "sestavovani je deterministicke ve dvou bezich");
+    }
+
+    static (WorldQueryStub World, StubPerception Perception) ManyPrey(int n, bool reverse = false)
+    {
+        var world = new WorldQueryStub();
+        var perceived = new PerceivedEntity[n];
+        for (var i = 0; i < n; i++)
+        {
+            var id = "jelen-" + i.ToString("D2");
+            world.AddEntity(id, 10 + i, 0, WorldEntityKind.Prey);
+            perceived[reverse ? n - 1 - i : i] = new PerceivedEntity(id, 0.9, RelationKind.Unlisted);
+        }
+        return (world, new StubPerception { Perceived = perceived });
+    }
+
+    static bool AnyAdmissibleExceptIdle(Span<IntentOption> options, int count)
+    {
+        for (var i = 0; i < count; i++)
+            if (options[i].Admissible && options[i].Candidate.ActivityId != ActivityIds.Idle) return true;
+        return false;
+    }
+
+    /// <summary>
+    /// Regrese auditu 2A: rezerva Idle se řídí skutečným obsahem bufferu, ne příznakem
+    /// nastaveným zahozeným kandidátem.
+    /// </summary>
+    static void IdleReserveRegression()
+    {
+        T.Section("M06 rez 2A: regrese rezervy Idle po zahozeni a vytlaceni");
+        var movement = ReferenceCreatures.WolfMovementModule();
+        movement.SetPosition(0, 0);
+
+        // Případ ze sondy: pauza po honu, 20 kořistí, žíznivý vlk s vodou.
+        var (world, perception) = ManyPrey(20);
+        world.AddResource(ResourceKind.Water, "potok", 0, 10);
+        var wolf = new DecisionModule(WolfNeeds(hunger: 80, thirst: 50), perception, movement,
+            entityId: "vlk-1", worldQuery: world);
+        wolf.SetHuntPauseUntil(6000);
+        Span<IntentOption> buffer = new IntentOption[DecisionTrace.MaxCandidates];
+        var count = wolf.AssembleCandidates(100, buffer, out var dropped);
+        var huntPausedOnly = true;
+        for (var i = 0; i < 15; i++)
+            huntPausedOnly &= buffer[i].Candidate.ActivityId == ActivityIds.Hunt
+                && buffer[i].Rejection == RejectionReason.HuntPaused;
+        T.Is(count == 16 && huntPausedOnly && buffer[15].Candidate.ActivityId == ActivityIds.Idle
+            && buffer[15].Admissible && !AnyAdmissibleExceptIdle(buffer, count),
+            $"pauza po honu + 20 koristi + zizen: 15 Hunt HuntPaused a Idle v poslednim slotu ({count}, zahozeno {dropped})");
+        T.Is(dropped == 8 && Find(buffer, count, ActivityIds.Drink) is null,
+            $"zahozeny pripustny Drink se pocita jako zahozeni a Idle nenahrazuje ({dropped})");
+
+        // Vytlačení posledního zapsaného kandidáta: kořist vnímaná v opačném pořadí,
+        // buffer délky 3 (2 běžní kandidáti a místo pro Idle). Vytlačení probíhá jen
+        // uvnitř bloku jedné činnosti.
+        var huntOnly = new DecisionConfiguration(new[]
+        {
+            ActivityCatalog.DefinitionFor(ActivityIds.Hunt),
+            ActivityCatalog.DefinitionFor(ActivityIds.Idle),
+        });
+        var (worldR, perceptionR) = ManyPrey(5, reverse: true);
+        var displacing = new DecisionModule(WolfNeeds(hunger: 80), perceptionR, movement,
+            entityId: "vlk-1", configuration: huntOnly, worldQuery: worldR);
+        Span<IntentOption> small = new IntentOption[3];
+        count = displacing.AssembleCandidates(0, small, out dropped);
+        T.Is(count == 2 && dropped == 3 && small[0].Candidate.Target.Id == "jelen-00"
+            && small[1].Candidate.Target.Id == "jelen-01" && small[0].Admissible && small[1].Admissible,
+            $"vytlaceni posledniho kandidata drzi poradi podle id a pocita zahozeni ({count}, {dropped})");
+        displacing.SetHuntPauseUntil(6000);
+        count = displacing.AssembleCandidates(100, small, out dropped);
+        T.Is(count == 3 && dropped == 3 && small[2].Candidate.ActivityId == ActivityIds.Idle
+            && !AnyAdmissibleExceptIdle(small, count),
+            $"po vytlaceni bez pripustneho kandidata se prida Idle ({count}, {dropped})");
+
+        // Délka bufferu 0 a 1.
+        displacing.SetHuntPauseUntil(-1);
+        count = displacing.AssembleCandidates(0, Span<IntentOption>.Empty, out dropped);
+        T.Is(count == 0 && dropped == 6, $"buffer delky 0: nic se nezapise, vse vcetne Idle je zahozeni ({count}, {dropped})");
+        Span<IntentOption> one = new IntentOption[1];
+        count = displacing.AssembleCandidates(0, one, out dropped);
+        T.Is(count == 1 && dropped == 5 && one[0].Candidate.ActivityId == ActivityIds.Idle && one[0].Admissible,
+            $"buffer delky 1: jediny slot patri Idle, bezni kandidati jsou zahozeni ({count}, {dropped})");
     }
 
     static void AssemblyAllocationsAndPerformance()

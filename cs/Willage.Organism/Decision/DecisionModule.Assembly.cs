@@ -32,7 +32,6 @@ public sealed partial class DecisionModule
             : Math.Min(MaxRegularCandidates, destination.Length - 1);
         var count = 0;
         var dropped = 0;
-        var anyAdmissible = false;
 
         var activities = _configuration.Activities;
         for (var a = 0; a < activities.Count; a++)
@@ -46,7 +45,7 @@ public sealed partial class DecisionModule
                 || definition.ActivityId == ActivityIds.Feed)
                 continue;
             AssembleActivity(tick, definition, destination, regularCap,
-                ref count, ref dropped, ref anyAdmissible);
+                ref count, ref dropped);
         }
 
         // Aktuální a odložený záměr jsou kandidáti také (K6, odložený záměr po L2).
@@ -54,15 +53,26 @@ public sealed partial class DecisionModule
             && !AlreadyAssembled(destination, count, _currentAction, _currentTarget))
         {
             var option = ExistingIntentOption(tick, _currentAction, _currentTarget, CandidateOrigin.Current);
-            AddRegular(destination, regularCap, count, option, ref count, ref dropped, ref anyAdmissible);
+            AddRegular(destination, regularCap, count, option, ref count, ref dropped);
         }
         if (_deferredAction.Length > 0
             && !AlreadyAssembled(destination, count, _deferredAction, _deferredTarget))
         {
             var option = ExistingIntentOption(tick, _deferredAction, _deferredTarget, CandidateOrigin.Deferred);
-            AddRegular(destination, regularCap, count, option, ref count, ref dropped, ref anyAdmissible);
+            AddRegular(destination, regularCap, count, option, ref count, ref dropped);
         }
 
+        // Přípustnost se počítá až ze skutečného obsahu bufferu (nejvýše 15 prvků,
+        // bez alokací): zahozený nebo vytlačený přípustný kandidát Idle nenahradí.
+        var anyAdmissible = false;
+        for (var i = 0; i < count; i++)
+        {
+            if (destination[i].Admissible)
+            {
+                anyAdmissible = true;
+                break;
+            }
+        }
         if (!anyAdmissible)
         {
             var idle = IdleOption();
@@ -74,7 +84,7 @@ public sealed partial class DecisionModule
     }
 
     void AssembleActivity(long tick, in ActivityDefinition definition, Span<IntentOption> destination,
-        int regularCap, ref int count, ref int dropped, ref bool anyAdmissible)
+        int regularCap, ref int count, ref int dropped)
     {
         var triggerMet = TriggerMet(definition, out var strength);
         if (definition.TargetKind == TargetKind.Entity)
@@ -97,7 +107,7 @@ public sealed partial class DecisionModule
                 var option = BuildOption(tick, definition, target, CandidateOrigin.Need,
                     strength, triggerMet, meansAvailable: true);
                 AddRegular(destination, regularCap, blockStart, option,
-                    ref count, ref dropped, ref anyAdmissible);
+                    ref count, ref dropped);
             }
             return;
         }
@@ -127,7 +137,7 @@ public sealed partial class DecisionModule
         }
         var single = BuildOption(tick, definition, candidateTarget, CandidateOrigin.Need,
             strength, triggerMet, meansAvailable);
-        AddRegular(destination, regularCap, count, single, ref count, ref dropped, ref anyAdmissible);
+        AddRegular(destination, regularCap, count, single, ref count, ref dropped);
     }
 
     /// <summary>
@@ -289,12 +299,13 @@ public sealed partial class DecisionModule
     /// <summary>
     /// Zapíše běžného kandidáta do bufferu v deterministickém pořadí: uvnitř bloku
     /// činnosti podle id cíle, jinak na konec. Nad limit se kandidát počítá jako
-    /// zahození; dřívější kandidát v pořadí vytlačí poslední zapsaný.
+    /// zahození; dřívější kandidát v pořadí vytlačí poslední zapsaný, který se
+    /// počítá jako zahozený. Přípustnost bufferu tady nesleduje: rozhoduje o ní
+    /// až průchod hotovým bufferem v AssembleCandidates.
     /// </summary>
     static void AddRegular(Span<IntentOption> destination, int regularCap, int blockStart,
-        in IntentOption option, ref int count, ref int dropped, ref bool anyAdmissible)
+        in IntentOption option, ref int count, ref int dropped)
     {
-        anyAdmissible |= option.Admissible;
         var insertAt = count;
         for (var i = blockStart; i < count; i++)
         {
