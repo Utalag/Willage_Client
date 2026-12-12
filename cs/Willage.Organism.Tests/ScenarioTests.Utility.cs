@@ -262,5 +262,6 @@ public static partial class ScenarioTests
             if (buffer[i].Candidate.Origin == CandidateOrigin.Deferred) deferred = buffer[i];
         T.Is(deferred is { Admissible: true, Selected: true } && deferred.Value.Score == 0.7,
             "odložený záměr bez známé potřeby: deferred_score bez druhého odečtu ceny");
+        Audit2BTests();
     }
 }
