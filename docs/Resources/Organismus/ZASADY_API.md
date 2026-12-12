@@ -96,7 +96,8 @@ konfigurace, ne vlastnost modulu (sekce 2).
 
 ### 1.9 Výčty
 
-`ActivityKind`, `ActivityOutcome`, `AllowedMovement`, `AttributeId`, `AwarenessPhase`, `CandidateOrigin`, `DangerLevel`,
+`ActivityKind`, `ActivityOutcome`, `AllowedMovement`, `AttributeId`, `AwarenessPhase`, `CandidateOrigin`,
+`CompletionReason` (od auditu 3B, důvod dokončení v IntentCompleted), `DangerLevel`,
 `DecisionLayer`, `DietType`, `FatigueStage`, `Heading8`, `HungerLevel`,
 `InterruptReason`, `MovementMode`, `NeedId`, `PerceptionActivity`,
 `RecalculationReason`, `RejectionReason`, `RelationKind`, `SenseKind`, `Sex`,
