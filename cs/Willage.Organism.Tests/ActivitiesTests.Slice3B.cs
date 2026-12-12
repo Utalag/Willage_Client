@@ -118,8 +118,7 @@ public static partial class ActivitiesTests
         // utek konci driv nez na 30 m (pracovni vyklad rozhodnuti Jana).
         var vision = Build(new[] { ActivityIds.Rest, ActivityIds.Idle },
             new[] { ActivityIds.Escape, ActivityIds.Rest }, withPerception: true,
-            activitiesConfiguration: new ActivitiesConfiguration(
-                new[] { ActivityIds.Escape, ActivityIds.Rest }, fleeSafeDistanceM: 100));
+            fleeSafeDistanceM: 100);
         vision.World.AddEntity("vlk-1", 10, 0, WorldEntityKind.Threat);
         vision.Perception!.Phase = AwarenessPhase.Detected;
         vision.Perception.Perceived = new[] { new PerceivedEntity("vlk-1", 0.9, RelationKind.Unlisted) };
@@ -493,8 +492,7 @@ public static partial class ActivitiesTests
         var rig = Build(new[] { ActivityIds.Rest, ActivityIds.Idle },
             new[] { ActivityIds.Escape, ActivityIds.Rest },
             withPerception: true, withSink: withSink, sinkCapacity: sinkCapacity,
-            activitiesConfiguration: new ActivitiesConfiguration(
-                new[] { ActivityIds.Escape, ActivityIds.Rest }, fleeSafeDistanceM: 1e9));
+            fleeSafeDistanceM: 1e9);
         rig.World.AddEntity("vlk-1", 10, 0, WorldEntityKind.Threat);
         rig.Perception!.Phase = AwarenessPhase.Detected;
         rig.Perception.Perceived = new[] { new PerceivedEntity("vlk-1", 0.9, RelationKind.Unlisted) };

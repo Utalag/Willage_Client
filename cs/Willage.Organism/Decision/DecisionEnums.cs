@@ -123,6 +123,23 @@ public enum InterruptReason
     Cancelled,
 }
 
+/// <summary>
+/// Důvod dokončení záměru (payload události IntentCompleted). Vyplňuje ho provádění
+/// u WF.Escape podle podmínky SafeReached (plán řezu 3 sekce 5.4, rozhodnutí Jana
+/// 13. 12. 2026); ostatní dokončení mají <see cref="None"/>.
+/// </summary>
+public enum CompletionReason
+{
+    /// <summary>Bez upřesnění důvodu (běžné dokončení workflow).</summary>
+    None,
+    /// <summary>Útěk dosáhl bezpečné vzdálenosti od aktuální polohy hrozby.</summary>
+    SafeDistanceReached,
+    /// <summary>Hrozba ve světě není (dotaz na svět ji nenašel).</summary>
+    ThreatGone,
+    /// <summary>Hrozba je za dosahem vidění, který je menší než bezpečná vzdálenost, a není vnímaná.</summary>
+    ThreatOutOfSight,
+}
+
 /// <summary>Typ cíle záměru (RULE.M06.TargetTypes); Idle má <see cref="None"/>.</summary>
 public enum TargetKind
 {

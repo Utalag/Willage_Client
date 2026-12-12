@@ -82,6 +82,12 @@ public sealed class ActivitiesModule : IActivities
         {
             Require(worldQuery is not null, "IWorldQuery pro polohu hrozby pri ACT.Escape");
             Require(decision.Movement is not null, "modul pohyb pro ACT.Escape");
+            // L1 rozhoduje o útěku podle bezpečné vzdálenosti v konfiguraci rozhodování,
+            // provádění podle své; neshoda by vrátila smyčku výběru a dokončení Escape.
+            if (decision is DecisionModule escapeDecision)
+                Require(escapeDecision.Configuration.FleeSafeDistanceM == configuration.FleeSafeDistanceM,
+                    $"shodna bezpecna vzdalenost uteku v konfiguraci rozhodovani "
+                    + $"({escapeDecision.Configuration.FleeSafeDistanceM} m) a provadeni ({configuration.FleeSafeDistanceM} m)");
         }
         foreach (var activityId in new[] { ActivityIds.Eat, ActivityIds.Drink })
         {
@@ -334,10 +340,12 @@ public sealed class ActivitiesModule : IActivities
         }
 
         if (!_worldQuery!.TryGetEntity(intent.Target.Id, out var threat))
-            return CompleteEscape(tick, intent);
+            return CompleteEscape(tick, intent, CompletionReason.ThreatGone);
         var distance = DistanceTo(movement, threat.X, threat.Z);
-        if (distance >= configuration.FleeSafeDistanceM || SafeByVision(intent, distance))
-            return CompleteEscape(tick, intent);
+        if (distance >= configuration.FleeSafeDistanceM)
+            return CompleteEscape(tick, intent, CompletionReason.SafeDistanceReached);
+        if (SafeByVision(intent, distance))
+            return CompleteEscape(tick, intent, CompletionReason.ThreatOutOfSight);
 
         if (movement.MovementMode != configuration.EscapeMode)
             movement.SetMode(tick, configuration.EscapeMode);
@@ -364,8 +372,10 @@ public sealed class ActivitiesModule : IActivities
         // Kontrola bezpečné vzdálenosti až po kroku pohybu podle výsledné polohy
         // (plán sekce 5.1); hrozba se může pohybovat, další krok ji dotáže znovu.
         distance = DistanceTo(movement, threat.X, threat.Z);
-        if (distance >= configuration.FleeSafeDistanceM || SafeByVision(intent, distance))
-            return CompleteEscape(tick, intent);
+        if (distance >= configuration.FleeSafeDistanceM)
+            return CompleteEscape(tick, intent, CompletionReason.SafeDistanceReached);
+        if (SafeByVision(intent, distance))
+            return CompleteEscape(tick, intent, CompletionReason.ThreatOutOfSight);
         _outcome = ActivityOutcome.InProgress;
         return ResultFor(intent, _outcome, step);
     }
@@ -387,7 +397,11 @@ public sealed class ActivitiesModule : IActivities
         return true;
     }
 
-    ActivityStepResult CompleteEscape(long tick, IntentState intent)
+    /// <summary>
+    /// Dokončí útěk přes SafeReached (TR.Escape.04) a předá rozhodování důvod dokončení,
+    /// který se zapíše do IntentCompleted (plán řezu 3 sekce 5.4, rozhodnutí Jana 13. 12. 2026).
+    /// </summary>
+    ActivityStepResult CompleteEscape(long tick, IntentState intent, CompletionReason reason)
     {
         Decision.Movement?.Stop();
         if (!Decision.TryAdvanceWorkflow(tick, intent.Sequence, "ST.Escape.Running",
@@ -396,7 +410,7 @@ public sealed class ActivitiesModule : IActivities
         _arrived = true;
         _outcome = ActivityOutcome.Completed;
         var result = ResultFor(intent, _outcome, "ST.Escape.SafeReached");
-        Decision.NotifyEvent(tick, DecisionEventKind.WorkflowCompleted);
+        Decision.NotifyEvent(tick, DecisionEventKind.WorkflowCompleted, completionReason: reason);
         return result;
     }
 

@@ -125,6 +125,13 @@ public sealed class DecisionConfiguration
     public double CostWeightFatigue { get; }
     /// <summary>Váha materiálu ve váženém průměru ceny; výchozí 1,0 (vyrovnané váhy), nový parametr ceny (OPEN.15).</summary>
     public double CostWeightMaterial { get; }
+    /// <summary>
+    /// Bezpečná vzdálenost útěku (m), podle druhu rozhodnutá Janem 10. 12. 2026 (laň a jelen 30,
+    /// zajíc 20, vlk 30, člověk 35, skřet 30); výchozí 30. L1 vynutí Escape jen pro hrozbu blíž
+    /// než tato vzdálenost (rozhodnutí Jana 13. 12. 2026). Provádění útěku musí mít shodnou
+    /// hodnotu v ActivitiesConfiguration; neshodu odmítne sestavení modulu činností.
+    /// </summary>
+    public double FleeSafeDistanceM { get; }
 
     /// <summary>Vytvoří konfiguraci; duplicitní činnost a hodnoty mimo rozsah odmítne výjimkou.</summary>
     /// <param name="activities">Činnosti organismu v pořadí sestavování kandidátů.</param>
@@ -132,9 +139,10 @@ public sealed class DecisionConfiguration
     /// <param name="costWeightTime">Váha času ve váženém průměru ceny, ≥ 0.</param>
     /// <param name="costWeightFatigue">Váha únavy ve váženém průměru ceny, ≥ 0.</param>
     /// <param name="costWeightMaterial">Váha materiálu ve váženém průměru ceny, ≥ 0.</param>
+    /// <param name="fleeSafeDistanceM">Bezpečná vzdálenost útěku v metrech, konečné číslo &gt; 0.</param>
     public DecisionConfiguration(IReadOnlyList<ActivityDefinition> activities,
         double halfDistanceM = 25, double costWeightTime = 1, double costWeightFatigue = 1,
-        double costWeightMaterial = 1)
+        double costWeightMaterial = 1, double fleeSafeDistanceM = 30)
     {
         ArgumentNullException.ThrowIfNull(activities);
         _activities = new ActivityDefinition[activities.Count];
@@ -153,6 +161,10 @@ public sealed class DecisionConfiguration
         CostWeightTime = ValidateWeight(costWeightTime, nameof(costWeightTime));
         CostWeightFatigue = ValidateWeight(costWeightFatigue, nameof(costWeightFatigue));
         CostWeightMaterial = ValidateWeight(costWeightMaterial, nameof(costWeightMaterial));
+        if (!double.IsFinite(fleeSafeDistanceM) || fleeSafeDistanceM <= 0)
+            throw new ArgumentOutOfRangeException(nameof(fleeSafeDistanceM), fleeSafeDistanceM,
+                "Bezpečná vzdálenost útěku musí být konečné číslo > 0.");
+        FleeSafeDistanceM = fleeSafeDistanceM;
     }
 
     /// <summary>

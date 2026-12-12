@@ -104,7 +104,8 @@ public static partial class ActivitiesTests
         DecisionParameters? decisionParameters = null,
         int sinkCapacity = 8192,
         ActivitiesConfiguration? activitiesConfiguration = null,
-        double positionX = 0)
+        double positionX = 0,
+        double fleeSafeDistanceM = 30)
     {
         var attrs = ReferenceCreatures.HindAttributes();
         var needs = new PotrebyModule(TestNeeds(), attrs, 0, hunger: hunger, thirst: thirst, fatiguePoints: fatiguePoints);
@@ -116,10 +117,13 @@ public static partial class ActivitiesTests
         var sink = new BufferedDecisionLogSink(sinkCapacity);
         var decision = new DecisionModule(needs, perception, withMovement ? movement : null,
             entityId: "jelen-1", parameters: decisionParameters, logSink: withSink ? sink : null,
-            configuration: decisionConfiguration ?? DecisionConfig(decisionActivities),
+            configuration: decisionConfiguration ?? new DecisionConfiguration(
+                decisionActivities.Select(ActivityCatalog.DefinitionFor).ToArray(),
+                fleeSafeDistanceM: fleeSafeDistanceM),
             worldQuery: withWorld ? world : null);
         var activities = new ActivitiesModule(decision, withWorld ? world : null,
             activitiesConfiguration ?? new ActivitiesConfiguration(executedActivities,
+                fleeSafeDistanceM: fleeSafeDistanceM,
                 eatEffectPointsPerGameHour: 20, drinkEffectPointsPerGameHour: 30,
                 restCompleteStage: restCompleteStage));
         return new Rig
@@ -361,6 +365,7 @@ public static partial class ActivitiesTests
             new[] { ActivityIds.Escape, ActivityIds.Rest }, fatiguePoints: 45, withPerception: true);
         escapeRig.Decision.SelectIntent(0);
         escapeRig.Activities.StepActivity(0, Terrain);
+        escapeRig.World.AddEntity("vlk-1", 10, 0, WorldEntityKind.Threat);
         escapeRig.Perception!.Phase = AwarenessPhase.Detected;
         escapeRig.Perception.Perceived = new[] { new PerceivedEntity("vlk-1", 0.9, RelationKind.Unlisted) };
         escapeRig.Decision.NotifyEvent(10, DecisionEventKind.Detected);
@@ -379,6 +384,7 @@ public static partial class ActivitiesTests
         // Escape drzi pres konec Detected az po posunu kroku workflow provadenim.
         var flee = Build(new[] { ActivityIds.Rest, ActivityIds.Idle },
             new[] { ActivityIds.Escape, ActivityIds.Rest }, withPerception: true);
+        flee.World.AddEntity("vlk-1", 10, 0, WorldEntityKind.Threat);
         flee.Perception!.Phase = AwarenessPhase.Detected;
         flee.Perception.Perceived = new[] { new PerceivedEntity("vlk-1", 0.9, RelationKind.Unlisted) };
         flee.Decision.SelectIntent(0);
@@ -396,6 +402,7 @@ public static partial class ActivitiesTests
         // Bez provadeni (krok workflow Start) se chovani rezu 1 nemeni.
         var noExecution = Build(new[] { ActivityIds.Rest, ActivityIds.Idle },
             new[] { ActivityIds.Escape, ActivityIds.Rest }, withPerception: true);
+        noExecution.World.AddEntity("vlk-1", 10, 0, WorldEntityKind.Threat);
         noExecution.Perception!.Phase = AwarenessPhase.Detected;
         noExecution.Perception.Perceived = new[] { new PerceivedEntity("vlk-1", 0.9, RelationKind.Unlisted) };
         noExecution.Decision.SelectIntent(0);
@@ -533,12 +540,15 @@ public static partial class ActivitiesTests
         T.Is(unknown.Activities.StepActivity(0, Terrain).Outcome == ActivityOutcome.Failed,
             "neznama cinnost skonci Failed");
 
-        // WF.Escape provadi vetev 3B: hrozba neni ve svete, utek se dokonci jako bezpecny.
+        // WF.Escape provadi vetev 3B: hrozba zmizi ze sveta po zvoleni Escape, utek se
+        // dokonci jako bezpecny (L1 ji uz nevynuti, B1 varianta A).
         var flee = Build(new[] { ActivityIds.Rest, ActivityIds.Idle },
             new[] { ActivityIds.Escape, ActivityIds.Rest }, withPerception: true);
+        flee.World.AddEntity("vlk-1", 10, 0, WorldEntityKind.Threat);
         flee.Perception!.Phase = AwarenessPhase.Detected;
         flee.Perception.Perceived = new[] { new PerceivedEntity("vlk-1", 0.9, RelationKind.Unlisted) };
         flee.Decision.SelectIntent(0);
+        flee.World.RemoveEntity("vlk-1");
         var escapeProgress = flee.Activities.GetProgress(0);
         T.Is(escapeProgress is not null && escapeProgress.Value.Fraction == 1,
             "postup Escape bez hrozby ve svete je 1 podle vzorce planu 4.1");

@@ -222,7 +222,8 @@ public sealed partial class DecisionModule : IDecision
             for (var i = 0; i < perceived.Count; i++)
             {
                 var entity = perceived[i];
-                if (entity.Relation != RelationKind.Safety && entity.Strength > 0)
+                if (entity.Relation != RelationKind.Safety && entity.Strength > 0
+                    && IsThreatInsideSafeDistance(entity.EntityId))
                     return new LayerCheck
                     {
                         Layer = DecisionLayer.Layer1Escape,
@@ -251,6 +252,23 @@ public sealed partial class DecisionModule : IDecision
             Threat = IntentTarget.None,
             FatigueStage = fatigue,
         };
+    }
+
+    /// <summary>
+    /// Je vnímaná hrozba blíž než bezpečná vzdálenost útěku? L1 vynutí Escape jen pro
+    /// takovou hrozbu; hrozba v bezpečné vzdálenosti nebo mimo svět L1 nespustí a platí
+    /// L3 i při trvajícím Detected (rozhodnutí Jana 13. 12. 2026, varianta A auditu 3B).
+    /// Porovnání je ostré (&lt;), takže útěk dokončený přesně na bezpečné vzdálenosti
+    /// se týmž tikem znovu nezvolí. Bez dotazu na svět nebo bez pohybu vzdálenost změřit
+    /// nejde a platí chování řezů 1 a 2 (každá vnímaná hrozba). Bez alokací.
+    /// </summary>
+    bool IsThreatInsideSafeDistance(string entityId)
+    {
+        if (_worldQuery is null || Movement is not { } movement) return true;
+        if (!_worldQuery.TryGetEntity(entityId, out var threat)) return false;
+        var dx = movement.PositionX - threat.X;
+        var dz = movement.PositionZ - threat.Z;
+        return Math.Sqrt(dx * dx + dz * dz) < _configuration.FleeSafeDistanceM;
     }
 
     /// <inheritdoc />
@@ -504,7 +522,8 @@ public sealed partial class DecisionModule : IDecision
         });
 
     void WriteEvent(long tick, string eventId, string producer, string activityId, IntentTarget target,
-        double score, int plannedTicks, InterruptReason interruptReason, FatigueStage fatigueStage)
+        double score, int plannedTicks, InterruptReason interruptReason, FatigueStage fatigueStage,
+        CompletionReason completionReason = CompletionReason.None)
         => LogSink.WriteEvent(new DecisionEventLogEntry
         {
             Tick = tick,
@@ -518,6 +537,7 @@ public sealed partial class DecisionModule : IDecision
             PlannedTicks = plannedTicks,
             InterruptReason = interruptReason,
             FatigueStage = fatigueStage,
+            CompletionReason = completionReason,
         });
 
     /// <inheritdoc />
@@ -569,11 +589,12 @@ public sealed partial class DecisionModule : IDecision
     /// aktuálního záměru. Odložený záměr nechá beze změny.
     /// </summary>
     /// <returns>True, když běžel záměr k ukončení.</returns>
-    bool FinishCurrent(long tick)
+    bool FinishCurrent(long tick, CompletionReason completionReason = CompletionReason.None)
     {
         if (_currentAction.Length == 0) return false;
         WriteEvent(tick, DecisionEvents.IntentCompleted, ModuleIds.Activities, _currentAction,
-            _currentTarget, _scoreAtSelection, _plannedTicks, InterruptReason.None, Needs.FatigueStage);
+            _currentTarget, _scoreAtSelection, _plannedTicks, InterruptReason.None, Needs.FatigueStage,
+            completionReason);
         WriteTransition(tick, _currentWorkflow, _workflowStep, "",
             ExitTransitionId(_currentAction, DecisionLayer.Layer3Utility), _currentAction);
         ClearCurrent();
@@ -631,9 +652,16 @@ public sealed partial class DecisionModule : IDecision
     }
 
     /// <inheritdoc />
-    public void NotifyEvent(long tick, DecisionEventKind kind, string? targetId = null)
+    public void NotifyEvent(long tick, DecisionEventKind kind, string? targetId = null,
+        CompletionReason completionReason = CompletionReason.None)
     {
         ValidateTick(tick);
+        if (!Enum.IsDefined(completionReason))
+            throw new ArgumentOutOfRangeException(nameof(completionReason), completionReason,
+                "Neznámý důvod dokončení.");
+        if (completionReason != CompletionReason.None && kind != DecisionEventKind.WorkflowCompleted)
+            throw new ArgumentException("Důvod dokončení patří jen k události WorkflowCompleted.",
+                nameof(completionReason));
         switch (kind)
         {
             case DecisionEventKind.Detected:
@@ -664,7 +692,7 @@ public sealed partial class DecisionModule : IDecision
                 // Dokončení bez přímé obnovy: odložený záměr vstupuje do následného rozhodnutí
                 // jako kandidát s původem Deferred (odložený záměr po L2 Restu; útěk ho ruší, OPEN.14 B), takže se
                 // neobnoví a vzápětí nezahodí a log nese jediný výběr s důvodem v trace.
-                FinishCurrent(tick);
+                FinishCurrent(tick, completionReason);
                 SelectIntent(tick, RecalculationReason.WorkflowCompleted);
                 break;
             case DecisionEventKind.WorkflowFailed:

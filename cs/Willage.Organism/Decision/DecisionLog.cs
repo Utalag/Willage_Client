@@ -92,6 +92,8 @@ public readonly record struct DecisionEventLogEntry
     public InterruptReason InterruptReason { get; init; }
     /// <summary>Stupeň únavy (payload události ForcedRestTriggered).</summary>
     public FatigueStage FatigueStage { get; init; }
+    /// <summary>Důvod dokončení (payload události IntentCompleted); u ostatních událostí None.</summary>
+    public CompletionReason CompletionReason { get; init; }
 }
 
 /// <summary>Odkaz na záznam v jednom ze tří proudů; slouží ke sloučenému pořadí mimo tik.</summary>
@@ -323,6 +325,7 @@ public sealed class BufferedDecisionLogSink : IDecisionLogSink
                     h.Mix((ulong)e.Tick); h.Mix((ulong)e.Sequence); h.Mix(e.EntityId); h.Mix(e.EventId);
                     h.Mix(e.Producer); h.Mix(e.ActivityId); h.Mix(e.Target); h.Mix(e.Score);
                     h.Mix((ulong)e.PlannedTicks); h.Mix((ulong)e.InterruptReason); h.Mix((ulong)e.FatigueStage);
+                    h.Mix((ulong)e.CompletionReason);
                     break;
                 }
             }
