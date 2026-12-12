@@ -1,6 +1,10 @@
+using System.Diagnostics;
 using Willage.Organism.Activities;
 using Willage.Organism.Decision;
+using Willage.Organism.Identity;
+using Willage.Organism.Movement;
 using Willage.Organism.Needs;
+using Willage.Organism.Perception;
 
 namespace Willage.Organism.Tests;
 
@@ -19,6 +23,8 @@ public static class DecisionAssemblyTests
         ActivityCatalogData();
         HuntPauseState();
         CandidateCapacity();
+        AssemblyAndAdmissibility();
+        AssemblyAllocationsAndPerformance();
     }
 
     /// <summary>Profil potřeb s různou důležitostí, neaktivním Safety a bez sociálního kontaktu.</summary>
@@ -240,5 +246,247 @@ public static class DecisionAssemblyTests
         T.Is(trace3.CandidateCount == 15 && selectedInTrace
             && decision3.GetCurrentIntent(0)?.ActivityId == ActivityIds.Eat,
             "15 pripustnych kandidatu, vitez v trace, Idle se nepridava");
+    }
+
+    /// <summary>Stub vnímání pro testy sestavování: fáze a vnímané entity se nastavují přímo.</summary>
+    sealed class StubPerception : IPerception
+    {
+        public PerceivedEntity[] Perceived = Array.Empty<PerceivedEntity>();
+        public string Id => ModuleIds.Perception;
+        public IReadOnlyCollection<string> RequiredDependencies => new[] { ModuleIds.Identity, ModuleIds.Anatomy };
+        public IReadOnlyCollection<string> OptionalDependencies => Array.Empty<string>();
+        public IReadOnlyCollection<string> OwnedValues => Array.Empty<string>();
+        public ModuleCadence Cadence => ModuleCadence.EverySeconds(1);
+        public SpeciesPerception Species => ReferenceCreatures.DeerPerception;
+        public IIdentity Identity => ReferenceCreatures.Hind();
+        public string SpeciesId => "vlk_obecny";
+        public double Suspicion => 0;
+        public AwarenessPhase AwarenessPhase => AwarenessPhase.Calm;
+        public bool IsActiveSensing => false;
+        public long LastUpdateTick => 0;
+        public SuspicionSource? SuspicionSource => null;
+        public PerceptionInputs GetEffectiveInputs() => throw new NotSupportedException();
+        public PerceptionOutputs GetEffectiveOutputs(PerceptionActivity activity) => throw new NotSupportedException();
+        public RelationKind GetRelation(PerceptionTargetInfo target) => RelationKind.Unlisted;
+        public IReadOnlyList<PerceivedEntity> GetPerceived() => Perceived;
+        public IReadOnlyList<InterestEntry> InterestList => Array.Empty<InterestEntry>();
+        public void Update(long tick) { }
+        public void AddSuspicion(long tick, string sourceId, SenseKind sense, double stimulusStrength, PerceptionTargetInfo? targetForRelation = null) { }
+        public void SetOngoingStimulus(long tick, string sourceId, SenseKind sense, double stimulusStrength, PerceptionTargetInfo? targetForRelation = null) { }
+        public void SetActiveSensing(long tick, bool active) { }
+        public void AddToWhitelist(long tick, string targetId) { }
+        public void AddToBlacklist(long tick, string targetId) { }
+        public void RemoveFromLists(long tick, string targetId) { }
+        public void SetInterest(long tick, InterestEntry entry) { }
+        public void ReplacePerceived(IReadOnlyList<PerceivedEntity> perceived) => Perceived = perceived.ToArray();
+    }
+
+    static PotrebyModule WolfNeeds(double hunger = 0, double thirst = 0, double fatiguePoints = 0)
+        => new(ReferenceCreatures.WolfNeeds, ReferenceCreatures.WolfAttributesModule(), 0,
+            hunger: hunger, thirst: thirst, fatiguePoints: fatiguePoints);
+
+    static IntentOption? Find(Span<IntentOption> options, int count, string activityId)
+    {
+        for (var i = 0; i < count; i++)
+            if (options[i].Candidate.ActivityId == activityId) return options[i];
+        return null;
+    }
+
+    static void AssemblyAndAdmissibility()
+    {
+        T.Section("M06 rez 2A: sestavovani kandidatu a pripustnost");
+        var world = new WorldQueryStub();
+        world.AddEntity("jelen-2", 50, 0, WorldEntityKind.Prey);
+        world.AddEntity("jelen-1", 30, 0, WorldEntityKind.Prey);
+        world.AddEntity("vlk-2", 10, 0, WorldEntityKind.Conspecific);
+        world.AddEntity("jelen-whitelist", 5, 0, WorldEntityKind.Prey);
+        world.AddResource(ResourceKind.Food, "pastvina", 10, 0);
+        world.AddResource(ResourceKind.Water, "potok", 0, 10);
+        var perception = new StubPerception
+        {
+            Perceived = new[]
+            {
+                new PerceivedEntity("jelen-2", 0.9, RelationKind.Unlisted),
+                new PerceivedEntity("vlk-2", 0.9, RelationKind.Unlisted),
+                new PerceivedEntity("jelen-1", 0.9, RelationKind.Unlisted),
+                new PerceivedEntity("jelen-whitelist", 0.9, RelationKind.Safety),
+                new PerceivedEntity("jelen-nula", 0, RelationKind.Unlisted),
+                new PerceivedEntity("neznamy", 0.9, RelationKind.Unlisted),
+            },
+        };
+        var movement = ReferenceCreatures.WolfMovementModule();
+        movement.SetPosition(0, 0);
+        var decision = new DecisionModule(WolfNeeds(hunger: 80, thirst: 50), perception, movement,
+            entityId: "vlk-1", worldQuery: world);
+        Span<IntentOption> buffer = new IntentOption[DecisionTrace.MaxCandidates];
+        var count = decision.AssembleCandidates(0, buffer, out var dropped);
+        T.Is(dropped == 0 && count == 5, $"sestaveno 5 kandidatu bez zahozeni ({count}, zahozeno {dropped})");
+        T.Is(buffer[0].Candidate.ActivityId == ActivityIds.Hunt && buffer[0].Candidate.Target.Id == "jelen-1"
+            && buffer[1].Candidate.ActivityId == ActivityIds.Hunt && buffer[1].Candidate.Target.Id == "jelen-2",
+            "kandidati Hunt v deterministickem poradi podle id cile");
+        T.Is(buffer[0].Admissible && buffer[0].Candidate.Trigger == TriggerKind.Need
+            && buffer[0].Candidate.TriggerSource == "NEED.Hunger"
+            && buffer[0].Candidate.Need == NeedId.Hunger
+            && Math.Abs(buffer[0].Candidate.NeedStrength - 0.8) < 1e-9,
+            "kandidat Hunt nese spoustec, zdroj a silu potreby");
+        T.Is(Math.Abs(buffer[0].Candidate.DistanceFactor - 1 / (1 + 30.0 / 25)) < 1e-9,
+            "faktor vzdalenosti ze skutecne vzdalenosti a half_distance konfigurace");
+        var eat = Find(buffer, count, ActivityIds.Eat);
+        var drink = Find(buffer, count, ActivityIds.Drink);
+        var rest = Find(buffer, count, ActivityIds.Rest);
+        T.Is(eat is { Admissible: true } && eat.Value.Candidate.Target.Equals(IntentTarget.Point(10, 0)),
+            "kandidat Eat se zdrojem potravy z WorldQuery");
+        T.Is(drink is { Admissible: true } && drink.Value.Candidate.Target.Equals(IntentTarget.Point(0, 10)),
+            "kandidat Drink se zdrojem vody z WorldQuery");
+        T.Is(rest is { Admissible: false, Rejection: RejectionReason.TriggerNotMet, Score: 0 },
+            "Rest pri nulove unave vyrazen duvodem TriggerNotMet a skore 0");
+        T.Is(Find(buffer, count, ActivityIds.Idle) is null,
+            "Idle se nepridava, kdyz existuje pripustny kandidat");
+        T.Is(world.ResourceQueries == 2, "dotaz na zdroj jen pro aktivni potreby (Eat a Drink)");
+
+        // Pauza po honu: Hunt nepripustny s duvodem HuntPaused, ostatni kandidati zustavaji.
+        decision.SetHuntPauseUntil(6000);
+        count = decision.AssembleCandidates(100, buffer, out dropped);
+        var huntPaused = Find(buffer, count, ActivityIds.Hunt);
+        T.Is(huntPaused is { Admissible: false, Rejection: RejectionReason.HuntPaused, Score: 0 },
+            "Hunt behem pauzy vyrazen duvodem HuntPaused");
+        decision.SetHuntPauseUntil(-1);
+
+        // Bez WorldQuery: Hunt nevznika, Eat a Drink vyradi MissingMeans, Idle fallback.
+        var noWorld = new DecisionModule(WolfNeeds(hunger: 80, thirst: 50), perception, movement,
+            entityId: "vlk-1");
+        count = noWorld.AssembleCandidates(0, buffer, out dropped);
+        T.Is(Find(buffer, count, ActivityIds.Hunt) is null
+            && Find(buffer, count, ActivityIds.Eat) is { Admissible: false, Rejection: RejectionReason.MissingMeans }
+            && Find(buffer, count, ActivityIds.Drink) is { Admissible: false, Rejection: RejectionReason.MissingMeans }
+            && Find(buffer, count, ActivityIds.Idle) is { Admissible: true },
+            "bez WorldQuery Hunt nevznika, Eat a Drink MissingMeans, fallback Idle");
+
+        // Nedostupny zdroj: MissingMeans.
+        var unavailableWorld = new WorldQueryStub();
+        unavailableWorld.AddResource(ResourceKind.Food, "pastvina", 10, 0, available: false);
+        var unavailable = new DecisionModule(WolfNeeds(hunger: 80), null, movement,
+            entityId: "vlk-1", worldQuery: unavailableWorld);
+        count = unavailable.AssembleCandidates(0, buffer, out dropped);
+        T.Is(Find(buffer, count, ActivityIds.Eat) is { Admissible: false, Rejection: RejectionReason.MissingMeans },
+            "nedostupny zdroj potravy vyrazen duvodem MissingMeans");
+
+        // Potreba mimo profil a nulova nalehavost: TriggerNotMet, svet se nepta.
+        var customNeeds = new PotrebyModule(CustomNeeds(), ReferenceCreatures.WolfAttributesModule(), 0,
+            hunger: 50);
+        var customConfig = new DecisionConfiguration(new[]
+        {
+            ActivityCatalog.DefinitionFor(ActivityIds.Eat),
+            ActivityCatalog.DefinitionFor(ActivityIds.Drink),
+            new ActivityDefinition("ACT.Social", NeedId.SocialContact, TriggerKind.Need,
+                "NEED.SocialContact", "WF.Idle", TargetKind.None),
+            ActivityCatalog.DefinitionFor(ActivityIds.Idle),
+        });
+        var customWorld = new WorldQueryStub();
+        customWorld.AddResource(ResourceKind.Food, "pastvina", 10, 0);
+        var custom = new DecisionModule(customNeeds, null, movement, entityId: "vlk-1",
+            configuration: customConfig, worldQuery: customWorld);
+        count = custom.AssembleCandidates(0, buffer, out dropped);
+        var social = Find(buffer, count, "ACT.Social");
+        var customEat = Find(buffer, count, ActivityIds.Eat);
+        T.Is(social is { Admissible: false, Rejection: RejectionReason.TriggerNotMet }
+            && Find(buffer, count, ActivityIds.Drink) is { Admissible: false, Rejection: RejectionReason.TriggerNotMet },
+            "potreba mimo profil i nulova nalehavost vyrazuji duvodem TriggerNotMet");
+        T.Is(customEat is { Admissible: true }
+            && Math.Abs(customEat.Value.Candidate.NeedStrength - 0.5 * 2) < 1e-9,
+            "sila kandidata je nalehavost upravena dulezitosti z profilu");
+        T.Is(customWorld.ResourceQueries == 1,
+            "dotaz na zdroj jen pro cinnost s aktivni potrebou");
+
+        // Neznama cinnost aktualniho zameru a neplatny cil odlozeneho zameru.
+        var stateDecision = new DecisionModule(WolfNeeds(hunger: 80), perception, movement,
+            entityId: "vlk-1", worldQuery: world);
+        var state = stateDecision.ExportState() with
+        {
+            CurrentAction = "ACT.Neexistuje",
+            CurrentTarget = IntentTarget.None,
+            DeferredAction = ActivityIds.Hunt,
+            DeferredTarget = IntentTarget.Entity("jelen-zmizel", 20, 0),
+            DeferredScore = 0.7,
+        };
+        stateDecision.ImportState(state);
+        count = stateDecision.AssembleCandidates(0, buffer, out dropped);
+        var unknown = Find(buffer, count, "ACT.Neexistuje");
+        IntentOption? deferred = null;
+        for (var i = 0; i < count; i++)
+            if (buffer[i].Candidate.Origin == CandidateOrigin.Deferred) deferred = buffer[i];
+        T.Is(unknown is { Admissible: false, Rejection: RejectionReason.UnknownActivity, Score: 0 },
+            "aktualni zamer mimo konfiguraci vyrazen duvodem UnknownActivity");
+        T.Is(deferred is { Admissible: false, Rejection: RejectionReason.TargetInvalid },
+            "odlozeny zamer se zmizelym cilem vyrazen duvodem TargetInvalid");
+
+        // Limit: 20 koristi, 15 beznych kandidatu plus zahozeni, Idle se nepridava.
+        var manyWorld = new WorldQueryStub();
+        var manyPerceived = new PerceivedEntity[20];
+        for (var i = 0; i < 20; i++)
+        {
+            var id = "jelen-" + i.ToString("D2");
+            manyWorld.AddEntity(id, 10 + i, 0, WorldEntityKind.Prey);
+            manyPerceived[i] = new PerceivedEntity(id, 0.9, RelationKind.Unlisted);
+        }
+        var manyPerception = new StubPerception { Perceived = manyPerceived };
+        var huntOnly = new DecisionConfiguration(new[]
+        {
+            ActivityCatalog.DefinitionFor(ActivityIds.Hunt),
+            ActivityCatalog.DefinitionFor(ActivityIds.Idle),
+        });
+        var many = new DecisionModule(WolfNeeds(hunger: 80), manyPerception, movement,
+            entityId: "vlk-1", configuration: huntOnly, worldQuery: manyWorld);
+        count = many.AssembleCandidates(0, buffer, out dropped);
+        T.Is(count == 15 && dropped == 5
+            && buffer[0].Candidate.Target.Id == "jelen-00"
+            && buffer[14].Candidate.Target.Id == "jelen-14",
+            $"limit 15 beznych kandidatu, zbytek zahozeni ({count} zapsano, {dropped} zahozeno)");
+        // Determinismus sestaveni: dva behy davaji stejne poradi a duvody.
+        Span<IntentOption> buffer2 = new IntentOption[DecisionTrace.MaxCandidates];
+        var count2 = many.AssembleCandidates(0, buffer2, out var dropped2);
+        var same = count == count2 && dropped == dropped2;
+        for (var i = 0; i < count && same; i++)
+            same = buffer[i].Candidate.ActivityId == buffer2[i].Candidate.ActivityId
+                && buffer[i].Candidate.Target.Equals(buffer2[i].Candidate.Target)
+                && buffer[i].Rejection == buffer2[i].Rejection;
+        T.Is(same, "sestavovani je deterministicke ve dvou bezich");
+    }
+
+    static void AssemblyAllocationsAndPerformance()
+    {
+        T.Section("M06 rez 2A: alokace a vykon sestavovani kandidatu");
+        var world = new WorldQueryStub();
+        world.AddEntity("jelen-1", 30, 0, WorldEntityKind.Prey);
+        world.AddResource(ResourceKind.Food, "pastvina", 10, 0);
+        world.AddResource(ResourceKind.Water, "potok", 0, 10);
+        var perception = new StubPerception
+        {
+            Perceived = new[] { new PerceivedEntity("jelen-1", 0.9, RelationKind.Unlisted) },
+        };
+        var movement = ReferenceCreatures.WolfMovementModule();
+        var decision = new DecisionModule(WolfNeeds(hunger: 80, thirst: 50), perception, movement,
+            entityId: "vlk-1", worldQuery: world);
+        Span<IntentOption> buffer = new IntentOption[DecisionTrace.MaxCandidates];
+        for (var i = 0; i < 1_000; i++) decision.AssembleCandidates(i, buffer, out _);
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var total = 0;
+        for (var i = 0; i < 10_000; i++) total += decision.AssembleCandidates(i, buffer, out _);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        T.Is(allocated == 0 && total > 0, $"sestavovani a dotazy WorldQuery nealokuji ({allocated} B)");
+        var entities = new DecisionModule[1000];
+        for (var i = 0; i < entities.Length; i++)
+            entities[i] = new DecisionModule(WolfNeeds(hunger: 80, thirst: 50), perception, movement,
+                entityId: "vlk-" + i, worldQuery: world);
+        for (var round = 0; round < 10; round++)
+            for (var i = 0; i < entities.Length; i++) entities[i].AssembleCandidates(round, buffer, out _);
+        var watch = Stopwatch.StartNew();
+        const int rounds = 100;
+        for (var round = 0; round < rounds; round++)
+            for (var i = 0; i < entities.Length; i++) entities[i].AssembleCandidates(round, buffer, out _);
+        watch.Stop();
+        var msPerRound = watch.Elapsed.TotalMilliseconds / rounds;
+        Console.WriteLine($"  M06 sestavovani 1 000 entit: {msPerRound:F3} ms na kolo rozhodnuti vsech entit");
+        T.Is(msPerRound < 2.5, $"sestavovani 1 000 entit pod 2,5 ms ({msPerRound:F3} ms)");
     }
 }
