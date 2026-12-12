@@ -55,8 +55,11 @@ public sealed class DecisionModule : IDecision
         DecisionTraceKey, WorkflowStepKey, CurrentWorkflowKey, HuntPauseUntilTickKey,
     };
 
+    /// <summary>Nejvýše běžných kandidátů v rozhodnutí; poslední slot kapacity 16 je vyhrazený pro fallback Idle.</summary>
+    internal const int MaxRegularCandidates = DecisionTrace.MaxCandidates - 1;
+
     readonly ModuleCadence _cadence;
-    readonly IntentOption[] _options = new IntentOption[16];
+    readonly IntentOption[] _options = new IntentOption[DecisionTrace.MaxCandidates];
     readonly IntentCandidate[] _testCandidates = new IntentCandidate[DecisionTrace.MaxCandidates];
     int _testCandidateCount;
 
@@ -259,7 +262,7 @@ public sealed class DecisionModule : IDecision
         if (_deferredAction.Length > 0 && !HasTestCandidate(_deferredAction))
             _options[count++] = Evaluate(new IntentCandidate(_deferredAction, _deferredTarget,
                 CandidateOrigin.Deferred, TriggerKind.Need, "", null, _deferredScore));
-        for (var i = 0; i < _testCandidateCount && count < _options.Length; i++)
+        for (var i = 0; i < _testCandidateCount && count < MaxRegularCandidates; i++)
             _options[count++] = Evaluate(_testCandidates[i]);
         var anyAdmissible = false;
         for (var i = 0; i < count; i++) anyAdmissible |= _options[i].Admissible;

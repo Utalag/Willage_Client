@@ -18,6 +18,7 @@ public static class DecisionAssemblyTests
         WorldQueryContract();
         ActivityCatalogData();
         HuntPauseState();
+        CandidateCapacity();
     }
 
     /// <summary>Profil potřeb s různou důležitostí, neaktivním Safety a bez sociálního kontaktu.</summary>
@@ -193,5 +194,51 @@ public static class DecisionAssemblyTests
         T.Is(facade.Find<IDecision>() is not null && facade.Find<IActivities>() is not null
             && facade.Get<IActivities>().OwnedValues.Count == 0,
             "slozeni realnych modulu s pauzou v rozhodovani nepadá na cyklus ani duplicitni klic");
+    }
+
+    static IntentCandidate UnknownCandidate(int i) => new("ACT.Neexistuje" + i, IntentTarget.None,
+        CandidateOrigin.Need, TriggerKind.Need, "NEED.Hunger", NeedId.Hunger, 0.5);
+
+    static void CandidateCapacity()
+    {
+        T.Section("M06 rez 2A: kapacita kandidatu 16 a rezerva Idle");
+        T.Is(DecisionTrace.MaxCandidates == 16, "DecisionTrace.MaxCandidates je 16");
+        // Presne 15 beznych kandidatu plus Idle: Idle ma vyhrazeny posledni slot.
+        var decision = BuildDecision();
+        var fifteen = new IntentCandidate[15];
+        for (var i = 0; i < fifteen.Length; i++) fifteen[i] = UnknownCandidate(i);
+        decision.SetTestCandidates(fifteen);
+        decision.SelectIntent(0);
+        var trace = decision.GetDecisionTrace(0)!.Value;
+        T.Is(trace.CandidateCount == 16 && trace.DroppedCandidates == 0
+            && trace.GetCandidate(15).ActivityId == ActivityIds.Idle
+            && trace.GetCandidate(15).Selected
+            && decision.GetCurrentIntent(0)?.ActivityId == ActivityIds.Idle,
+            "15 beznych kandidatu plus Idle v poslednim slotu, vitez v trace");
+        // 16 a vice sestavitelnych kandidatu: Idle nesmi zpusobit IndexOutOfRange.
+        var decision2 = BuildDecision();
+        var twenty = new IntentCandidate[20];
+        for (var i = 0; i < twenty.Length; i++) twenty[i] = UnknownCandidate(i);
+        decision2.SetTestCandidates(twenty);
+        decision2.SelectIntent(0);
+        var trace2 = decision2.GetDecisionTrace(0)!.Value;
+        T.Is(trace2.CandidateCount == 16
+            && trace2.GetCandidate(15).ActivityId == ActivityIds.Idle
+            && decision2.GetCurrentIntent(0)?.ActivityId == ActivityIds.Idle,
+            "plny buffer bez pripustneho kandidata konci Idle bez IndexOutOfRange");
+        // 15 pripustnych kandidatu: vitez je v trace a Idle se nepridava.
+        var decision3 = BuildDecision();
+        var admissible = new IntentCandidate[15];
+        for (var i = 0; i < admissible.Length; i++)
+            admissible[i] = new IntentCandidate(ActivityIds.Eat, IntentTarget.Point(i, 0),
+                CandidateOrigin.Need, TriggerKind.Need, "NEED.Hunger", NeedId.Hunger, 0.1 * (i + 1));
+        decision3.SetTestCandidates(admissible);
+        decision3.SelectIntent(0);
+        var trace3 = decision3.GetDecisionTrace(0)!.Value;
+        var selectedInTrace = false;
+        for (var i = 0; i < trace3.CandidateCount; i++) selectedInTrace |= trace3.GetCandidate(i).Selected;
+        T.Is(trace3.CandidateCount == 15 && selectedInTrace
+            && decision3.GetCurrentIntent(0)?.ActivityId == ActivityIds.Eat,
+            "15 pripustnych kandidatu, vitez v trace, Idle se nepridava");
     }
 }

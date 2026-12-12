@@ -42,8 +42,9 @@ public readonly record struct TraceCandidate
 }
 
 /// <summary>
-/// Fixní buffer kandidátů záznamu rozhodnutí (pracovní kapacita 8). Žádná alokace
-/// v tiku; kandidáti nad kapacitu se počítají jako zahození, ne růst bufferu.
+/// Fixní buffer kandidátů záznamu rozhodnutí (kapacita 16, rozhodnutí Jana
+/// 12. 12. 2026). Žádná alokace v tiku; kandidáti nad kapacitu se počítají
+/// jako zahození, ne růst bufferu. Poslední slot je vyhrazený pro fallback Idle.
 /// </summary>
 [InlineArray(DecisionTrace.MaxCandidates)]
 public struct TraceCandidateBuffer
@@ -58,8 +59,11 @@ public struct TraceCandidateBuffer
 /// </summary>
 public readonly record struct DecisionTrace
 {
-    /// <summary>Pracovní kapacita fixního bufferu kandidátů v záznamu.</summary>
-    public const int MaxCandidates = 8;
+    /// <summary>
+    /// Kapacita fixního bufferu kandidátů v záznamu (rozhodnutí Jana 12. 12. 2026):
+    /// 16 celkem, nejvýše 15 běžných kandidátů plus vyhrazený slot pro fallback Idle.
+    /// </summary>
+    public const int MaxCandidates = 16;
 
     /// <summary>Tik rozhodnutí; -1 znamená žádné rozhodnutí.</summary>
     public long Tick { get; init; }
