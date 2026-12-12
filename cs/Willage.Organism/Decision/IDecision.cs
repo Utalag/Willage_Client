@@ -77,7 +77,16 @@ public interface IDecision : IOrganismModule
     /// <param name="targetId">Id ztraceného cíle u ztráty cíle; jinak null.</param>
     void NotifyEvent(long tick, DecisionEventKind kind, string? targetId = null);
 
-    /// <summary>Uloží BehaviorState (klíče řezu 1 z M06.S2) k pozdějšímu obnovení.</summary>
+    /// <summary>
+    /// Nastaví pauzu po honu do daného tiku (klíč hunt_pause_until_tick drží modul
+    /// rozhodovani, rozhodnutí Jana 12. 12. 2026). Pauza platí, dokud je aktuální tik
+    /// menší; v řezu 4 ji po vzdání honu volá modul cinnosti. Délka pauzy je
+    /// PAR.M06.hunt_pause_s, nastavení pauzy vzdáním honu patří řezu 4.
+    /// </summary>
+    /// <param name="tick">Tik, do kterého pauza platí (výlučně).</param>
+    void SetHuntPauseUntil(long tick);
+
+    /// <summary>Uloží BehaviorState (klíče z M06.S2) k pozdějšímu obnovení.</summary>
     BehaviorState ExportState();
 
     /// <summary>Obnoví BehaviorState uložený přes <see cref="ExportState"/>.</summary>

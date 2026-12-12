@@ -7,11 +7,13 @@ namespace Willage.Organism.Decision;
 /// <summary>
 /// Modul <c>rozhodovani</c> (M06), řez 1: kostra rozhodování. Vybírá záměr ve třech
 /// vrstvách (L1 Escape při Detected, L2 vynucený Rest při FullyExhausted, L3 utilita),
-/// v kadenci cca 1 s plus okamžitý přepočet při události (OPEN.17). Kandidáty v řezu 1
-/// tvoří vynucené záměry vrstev, odložený záměr a fallback Idle; sestavování kandidátů
-/// z katalogu, potřeb, spouštěčů a vnímání patří řezu 2 (OPEN.64).
+/// v kadenci cca 1 s plus okamžitý přepočet při události (OPEN.17). Kandidáty pro
+/// SelectIntent zatím tvoří vynucené záměry vrstev, odložený záměr, fallback Idle
+/// a testovací šev řezu 1; sestavování kandidátů z katalogu, potřeb, spouštěčů
+/// a vnímání (OPEN.64) je ve větvi 2A řezu 2 testovatelné samostatně a do
+/// SelectIntent se zapojí ve větvi 2B spolu s odstraněním ševu.
 /// </summary>
-public sealed class DecisionModule : IDecision
+public sealed partial class DecisionModule : IDecision
 {
     /// <summary>Klíč KEY.rozhodovani.current_action.</summary>
     public const string CurrentActionKey = "current_action";
@@ -39,6 +41,12 @@ public sealed class DecisionModule : IDecision
     public const string WorkflowStepKey = "workflow_step";
     /// <summary>Klíč KEY.rozhodovani.current_workflow.</summary>
     public const string CurrentWorkflowKey = "current_workflow";
+    /// <summary>
+    /// Klíč hunt_pause_until_tick pauzy po honu. Ve specifikaci ho vlastní cinnosti,
+    /// drží ho modul rozhodovani podle rozhodnutí Jana 12. 12. 2026, aby nevznikl
+    /// cyklus závislostí (cinnosti povinně závisí na rozhodovani).
+    /// </summary>
+    public const string HuntPauseUntilTickKey = "hunt_pause_until_tick";
 
     static readonly string[] RequiredDeps = { ModuleIds.Needs };
     static readonly string[] OptionalDeps = { ModuleIds.Perception, ModuleIds.Movement };
@@ -46,11 +54,16 @@ public sealed class DecisionModule : IDecision
     {
         CurrentActionKey, CurrentTargetKey, ScoreAtSelectionKey, ActionStartedTickKey, PlannedTicksKey,
         ActionInterruptibleKey, DeferredActionKey, DeferredTargetKey, DeferredScoreKey, LastDecisionTickKey,
-        DecisionTraceKey, WorkflowStepKey, CurrentWorkflowKey,
+        DecisionTraceKey, WorkflowStepKey, CurrentWorkflowKey, HuntPauseUntilTickKey,
     };
 
+    /// <summary>Nejvýše běžných kandidátů v rozhodnutí; poslední slot kapacity 16 je vyhrazený pro fallback Idle.</summary>
+    internal const int MaxRegularCandidates = DecisionTrace.MaxCandidates - 1;
+
+    readonly DecisionConfiguration _configuration;
+    readonly IWorldQuery? _worldQuery;
     readonly ModuleCadence _cadence;
-    readonly IntentOption[] _options = new IntentOption[16];
+    readonly IntentOption[] _options = new IntentOption[DecisionTrace.MaxCandidates];
     readonly IntentCandidate[] _testCandidates = new IntentCandidate[DecisionTrace.MaxCandidates];
     int _testCandidateCount;
 
@@ -67,6 +80,7 @@ public sealed class DecisionModule : IDecision
     DecisionTrace _trace = DecisionTrace.None;
     string _workflowStep = "";
     string _currentWorkflow = "";
+    long _huntPauseUntilTick = -1;
     long _lastTickSeen;
     long _sequence;
 
@@ -87,12 +101,16 @@ public sealed class DecisionModule : IDecision
     /// <param name="parameters">Parametry modulu jako data; null znamená výchozí pracovní hodnoty.</param>
     /// <param name="logSink">Sink logu; null znamená vypnuté logování.</param>
     /// <param name="initialTick">Počáteční tik jedince.</param>
+    /// <param name="configuration">Konfigurace činností organismu jako data; null znamená výchozí konfiguraci rozsahu v1.</param>
+    /// <param name="worldQuery">Dotaz na svět (OPEN.64); null bez světa, kandidáti s cílem Entita nevznikají a Eat/Drink vyřadí přípustnost.</param>
     public DecisionModule(IPotreby needs, IPerception? perception = null, IMovement? movement = null,
         string entityId = "", DecisionParameters? parameters = null, IDecisionLogSink? logSink = null,
-        long initialTick = 0)
+        long initialTick = 0, DecisionConfiguration? configuration = null, IWorldQuery? worldQuery = null)
     {
         ArgumentNullException.ThrowIfNull(needs);
         Needs = needs;
+        _configuration = configuration ?? DecisionConfiguration.Default;
+        _worldQuery = worldQuery;
         Perception = perception;
         Movement = movement;
         EntityId = entityId ?? throw new ArgumentNullException(nameof(entityId));
@@ -142,6 +160,10 @@ public sealed class DecisionModule : IDecision
     public DecisionParameters Parameters { get; }
     /// <inheritdoc />
     public IDecisionLogSink LogSink { get; }
+    /// <summary>Konfigurace činností organismu jako data; internal, veřejný povrch je IDecision (zásady API).</summary>
+    internal DecisionConfiguration Configuration => _configuration;
+    /// <summary>Dotaz na svět (OPEN.64); null bez světa; internal, veřejný povrch je IDecision (zásady API).</summary>
+    internal IWorldQuery? WorldQuery => _worldQuery;
 
     /// <summary>
     /// Testovací šev řezu 1: vloží kandidáty pro scénáře SCN.02 až SCN.04. Je internal,
@@ -252,7 +274,7 @@ public sealed class DecisionModule : IDecision
         if (_deferredAction.Length > 0 && !HasTestCandidate(_deferredAction))
             _options[count++] = Evaluate(new IntentCandidate(_deferredAction, _deferredTarget,
                 CandidateOrigin.Deferred, TriggerKind.Need, "", null, _deferredScore));
-        for (var i = 0; i < _testCandidateCount && count < _options.Length; i++)
+        for (var i = 0; i < _testCandidateCount && count < MaxRegularCandidates; i++)
             _options[count++] = Evaluate(_testCandidates[i]);
         var anyAdmissible = false;
         for (var i = 0; i < count; i++) anyAdmissible |= _options[i].Admissible;
@@ -639,6 +661,17 @@ public sealed class DecisionModule : IDecision
     }
 
     /// <inheritdoc />
+    public void SetHuntPauseUntil(long tick) => _huntPauseUntilTick = tick;
+
+    /// <summary>
+    /// M06.OP.IsHuntPaused jako vnitřní čtení stavu v DecisionModule: pauza platí,
+    /// dokud je aktuální tik menší než hunt_pause_until_tick. Na veřejné IActivities
+    /// se operace nepřidává (rozhodnutí Jana 12. 12. 2026).
+    /// </summary>
+    /// <param name="tick">Aktuální tik.</param>
+    internal bool IsHuntPaused(long tick) => tick < _huntPauseUntilTick;
+
+    /// <inheritdoc />
     public BehaviorState ExportState() => new()
     {
         CurrentAction = _currentAction,
@@ -654,6 +687,7 @@ public sealed class DecisionModule : IDecision
         DecisionTrace = _trace,
         WorkflowStep = _workflowStep,
         CurrentWorkflow = _currentWorkflow,
+        HuntPauseUntilTick = _huntPauseUntilTick,
     };
 
     /// <inheritdoc />
@@ -672,6 +706,7 @@ public sealed class DecisionModule : IDecision
         _trace = state.DecisionTrace;
         _workflowStep = state.WorkflowStep ?? "";
         _currentWorkflow = state.CurrentWorkflow ?? "";
+        _huntPauseUntilTick = state.HuntPauseUntilTick;
         _lastTickSeen = Math.Max(state.LastDecisionTick, state.ActionStartedTick);
         ClearTestCandidates();
     }

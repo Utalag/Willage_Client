@@ -19,7 +19,7 @@ public readonly record struct TraceCandidate
     public bool Admissible { get; init; }
     /// <summary>Důvod vyřazení; prázdný význam má <see cref="RejectionReason.None"/>.</summary>
     public RejectionReason Rejection { get; init; }
-    /// <summary>Síla potřeby 0 až 1.</summary>
+    /// <summary>Síla potřeby 0 až 1: naléhavost krát důležitost z profilu druhu, oříznutá na 0 až 1.</summary>
     public double NeedStrength { get; init; }
     /// <summary>Hodnota cíle.</summary>
     public double TargetValue { get; init; }
@@ -42,8 +42,9 @@ public readonly record struct TraceCandidate
 }
 
 /// <summary>
-/// Fixní buffer kandidátů záznamu rozhodnutí (pracovní kapacita 8). Žádná alokace
-/// v tiku; kandidáti nad kapacitu se počítají jako zahození, ne růst bufferu.
+/// Fixní buffer kandidátů záznamu rozhodnutí (kapacita 16, rozhodnutí Jana
+/// 12. 12. 2026). Žádná alokace v tiku; kandidáti nad kapacitu se počítají
+/// jako zahození, ne růst bufferu. Poslední slot je vyhrazený pro fallback Idle.
 /// </summary>
 [InlineArray(DecisionTrace.MaxCandidates)]
 public struct TraceCandidateBuffer
@@ -58,8 +59,11 @@ public struct TraceCandidateBuffer
 /// </summary>
 public readonly record struct DecisionTrace
 {
-    /// <summary>Pracovní kapacita fixního bufferu kandidátů v záznamu.</summary>
-    public const int MaxCandidates = 8;
+    /// <summary>
+    /// Kapacita fixního bufferu kandidátů v záznamu (rozhodnutí Jana 12. 12. 2026):
+    /// 16 celkem, nejvýše 15 běžných kandidátů plus vyhrazený slot pro fallback Idle.
+    /// </summary>
+    public const int MaxCandidates = 16;
 
     /// <summary>Tik rozhodnutí; -1 znamená žádné rozhodnutí.</summary>
     public long Tick { get; init; }
@@ -96,7 +100,7 @@ public readonly record struct DecisionTrace
 
 /// <summary>
 /// BehaviorState: stav běžícího záměru a workflow tvořený klíči z M06.S2, které
-/// používá řez 1. Slouží k uložení a obnovení stavu modulu; klíče provádění
+/// používají řezy 1 a 2. Slouží k uložení a obnovení stavu modulu; klíče provádění
 /// činností patří řezu 3 a 4 a tady nejsou.
 /// </summary>
 public readonly record struct BehaviorState
@@ -127,6 +131,12 @@ public readonly record struct BehaviorState
     public string WorkflowStep { get; init; }
     /// <summary>KEY.rozhodovani.current_workflow: id běžícího workflow, prázdné když žádné.</summary>
     public string CurrentWorkflow { get; init; }
+    /// <summary>
+    /// Klíč hunt_pause_until_tick: tik, do kterého platí pauza po honu (výlučně);
+    /// -1 znamená, že pauza neplatí. Ve specifikaci klíč vlastní cinnosti, drží ho
+    /// modul rozhodovani podle rozhodnutí Jana 12. 12. 2026 (odchylka, plán řezu 2 sekce 9).
+    /// </summary>
+    public long HuntPauseUntilTick { get; init; }
 
     /// <summary>Prázdný stav bez záměru a bez rozhodnutí.</summary>
     public static BehaviorState Empty => new()
@@ -137,6 +147,7 @@ public readonly record struct BehaviorState
         CurrentWorkflow = "",
         DecisionTrace = DecisionTrace.None,
         LastDecisionTick = -1,
+        HuntPauseUntilTick = -1,
     };
 }
 

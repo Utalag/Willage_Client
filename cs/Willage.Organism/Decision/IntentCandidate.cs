@@ -22,7 +22,7 @@ public readonly record struct IntentCandidate
     public string TriggerSource { get; init; }
     /// <summary>Potřeba kandidáta; null u činnosti bez potřeby.</summary>
     public NeedId? Need { get; init; }
-    /// <summary>Síla potřeby 0 až 1.</summary>
+    /// <summary>Síla potřeby 0 až 1: naléhavost krát důležitost z profilu druhu, oříznutá na 0 až 1.</summary>
     public double NeedStrength { get; init; }
     /// <summary>Hodnota cíle.</summary>
     public double TargetValue { get; init; }

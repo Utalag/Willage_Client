@@ -60,6 +60,8 @@ public enum CandidateOrigin
     Forced,
     /// <summary>Fallback Idle, když není žádný přípustný kandidát.</summary>
     Fallback,
+    /// <summary>Aktuální záměr jako kandidát pro závazek a hysterezi (K6).</summary>
+    Current,
 }
 
 /// <summary>Spouštěč kandidáta (TERM.Trigger, OPEN.66); právě jedna hodnota u každé činnosti katalogu.</summary>
@@ -90,6 +92,14 @@ public enum RejectionReason
     LayerOverride,
     /// <summary>Kandidát prohrál na skóre utility.</summary>
     LowerScore,
+    /// <summary>Nesplněný spouštěč: potřeba není v profilu organismu, nebo je její naléhavost 0.</summary>
+    TriggerNotMet,
+    /// <summary>Chybějící prostředek nebo zdroj: svět zdroj nepotvrdil, není dostupný, nebo WorldQuery chybí.</summary>
+    MissingMeans,
+    /// <summary>Neplatný cíl existujícího kandidáta: cíl už ve světě není, nebo neodpovídá typu činnosti.</summary>
+    TargetInvalid,
+    /// <summary>Pauza po honu platí, kandidát ACT.Hunt je nepřípustný.</summary>
+    HuntPaused,
 }
 
 /// <summary>Důvod přerušení záměru (payload M06.EV.IntentInterrupted).</summary>

@@ -261,6 +261,13 @@ public sealed class PotrebyModule : IPotreby
     }
 
     /// <inheritdoc />
+    public bool HasNeed(NeedId need) => Species.IsActive(need);
+
+    /// <inheritdoc />
+    public double GetImportance(NeedId need)
+        => Species.TryGetImportance(need, out var importance) ? importance : 0;
+
+    /// <inheritdoc />
     public int GetFatiguePenalty(AttributeId id)
     {
         if (!Attributes.Set.Contains(id)) return 0;

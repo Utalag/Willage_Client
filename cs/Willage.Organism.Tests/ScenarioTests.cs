@@ -279,10 +279,10 @@ public static partial class ScenarioTests
         var (facade, decision, _) = BuildWolf(sink, fatiguePoints: 54);
         T.Is(facade.Find<IDecision>() is not null && facade.Find<IActivities>() is not null,
             "moduly rozhodovani a cinnosti jdou sestavit přes OrganismFacade");
-        T.Is(decision.OwnedValues.Count == 13
+        T.Is(decision.OwnedValues.Count == 14
             && !decision.OwnedValues.Contains("action_outcome")
-            && !decision.OwnedValues.Contains("hunt_pause_until_tick"),
-            "OwnedValues rozhodovani jen klíče řezu 1, žádné mrtvé klíče provádění");
+            && decision.OwnedValues.Contains("hunt_pause_until_tick"),
+            "OwnedValues rozhodovani klíče řezu 1 a hunt_pause_until_tick (rozhodnutí Jana 12. 12. 2026), žádné mrtvé klíče provádění");
         T.Is(facade.Get<IActivities>().OwnedValues.Count == 0,
             "OwnedValues cinnosti v řezu 1 prázdné (klíče patří řezu 3 a 4)");
         decision.SetTestCandidates(new[] { EatCandidate() });

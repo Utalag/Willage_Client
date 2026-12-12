@@ -108,6 +108,18 @@ public sealed class SpeciesNeeds
 
     internal NeedProfileEntry Profile(NeedId id) => _profile[id];
 
+    /// <summary>Důležitost aktivní potřeby z profilu; false, když potřeba v profilu není nebo není aktivní. Bez alokací.</summary>
+    internal bool TryGetImportance(NeedId id, out double importance)
+    {
+        if (_profile.TryGetValue(id, out var entry) && entry.IsActive)
+        {
+            importance = entry.Importance;
+            return true;
+        }
+        importance = 0;
+        return false;
+    }
+
     static Dictionary<NeedId, NeedProfileEntry> BuildProfile(IReadOnlyList<NeedProfileEntry> entries)
     {
         if (entries.Count == 0) throw new ArgumentException("Profil potřeb nesmí být prázdný.", nameof(entries));

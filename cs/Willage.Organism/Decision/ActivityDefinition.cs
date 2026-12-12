@@ -1,0 +1,196 @@
+using Willage.Organism.Needs;
+
+namespace Willage.Organism.Decision;
+
+/// <summary>
+/// Definice činnosti katalogu jako data konfigurace organismu (X5, řez 2):
+/// potřeba, spouštěč a jeho zdroj (OPEN.66), workflow, typ cíle, druh prostředku
+/// a druhu cíle a složky ceny normalizované v rozsahu 0 až 1 (rozhodnutí Jana
+/// 12. 12. 2026). Organismus je obecný model; které činnosti konkrétní organismus
+/// má a s jakými parametry, říká jeho <see cref="DecisionConfiguration"/>, ne kód modulu.
+/// Důsledky, prostředky v plném tvaru a úrovně 3 a 4 definice nese jen potud,
+/// pokud je řez 2 čte.
+/// </summary>
+public readonly record struct ActivityDefinition
+{
+    /// <summary>Id činnosti katalogu, např. ACT.Hunt.</summary>
+    public string ActivityId { get; }
+    /// <summary>Potřeba činnosti; null u činnosti bez potřeby.</summary>
+    public NeedId? Need { get; }
+    /// <summary>Spouštěč činnosti (TERM.Trigger, OPEN.66); právě jedna hodnota.</summary>
+    public TriggerKind Trigger { get; }
+    /// <summary>Zdroj spouštěče, např. NEED.Hunger nebo id události.</summary>
+    public string TriggerSource { get; }
+    /// <summary>Id workflow činnosti podle X5.</summary>
+    public string WorkflowId { get; }
+    /// <summary>Typ cíle činnosti (RULE.M06.TargetTypes).</summary>
+    public TargetKind TargetKind { get; }
+    /// <summary>Druh prostředku, který činnost potřebuje ze světa; null bez prostředku.</summary>
+    public ResourceKind? Resource { get; }
+    /// <summary>Druh cílové entity, který činnost vyžaduje; None je bez požadavku.</summary>
+    public WorldEntityKind TargetEntityKind { get; }
+    /// <summary>Složka ceny v čase, normalizovaná 0 až 1.</summary>
+    public double CostTime { get; }
+    /// <summary>Složka ceny v únavě, normalizovaná 0 až 1; ACT.Rest má 0, únavu řeší potřeba Fatigue.</summary>
+    public double CostFatigue { get; }
+    /// <summary>Složka ceny v materiálu, normalizovaná 0 až 1.</summary>
+    public double CostMaterial { get; }
+    /// <summary>Hodnota cíle jako data konfigurace; pracovní hodnota 1.</summary>
+    public double TargetValue { get; }
+    /// <summary>Plánovaná délka záměru v ticích; 0 je bez plánovaného konce.</summary>
+    public int PlannedTicks { get; }
+    /// <summary>Lze záměr přerušit?</summary>
+    public bool Interruptible { get; }
+
+    /// <summary>Vytvoří definici činnosti; složky ceny mimo rozsah 0 až 1 odmítne výjimkou.</summary>
+    /// <param name="activityId">Id činnosti katalogu.</param>
+    /// <param name="need">Potřeba činnosti; null u činnosti bez potřeby.</param>
+    /// <param name="trigger">Spouštěč činnosti.</param>
+    /// <param name="triggerSource">Zdroj spouštěče.</param>
+    /// <param name="workflowId">Id workflow činnosti.</param>
+    /// <param name="targetKind">Typ cíle činnosti.</param>
+    /// <param name="resource">Druh prostředku ze světa; null bez prostředku.</param>
+    /// <param name="targetEntityKind">Druh cílové entity; None bez požadavku.</param>
+    /// <param name="costTime">Složka ceny v čase, 0 až 1.</param>
+    /// <param name="costFatigue">Složka ceny v únavě, 0 až 1.</param>
+    /// <param name="costMaterial">Složka ceny v materiálu, 0 až 1.</param>
+    /// <param name="targetValue">Hodnota cíle.</param>
+    /// <param name="plannedTicks">Plánovaná délka v ticích; 0 bez plánovaného konce.</param>
+    /// <param name="interruptible">Lze záměr přerušit?</param>
+    public ActivityDefinition(string activityId, NeedId? need, TriggerKind trigger, string triggerSource,
+        string workflowId, TargetKind targetKind, ResourceKind? resource = null,
+        WorldEntityKind targetEntityKind = WorldEntityKind.None,
+        double costTime = 0, double costFatigue = 0, double costMaterial = 0,
+        double targetValue = 1, int plannedTicks = 0, bool interruptible = true)
+    {
+        if (string.IsNullOrEmpty(activityId))
+            throw new ArgumentException("Id činnosti nesmí být prázdné.", nameof(activityId));
+        ArgumentNullException.ThrowIfNull(triggerSource);
+        if (string.IsNullOrEmpty(workflowId))
+            throw new ArgumentException("Id workflow nesmí být prázdné.", nameof(workflowId));
+        ActivityId = activityId;
+        Need = need;
+        Trigger = trigger;
+        TriggerSource = triggerSource;
+        WorkflowId = workflowId;
+        TargetKind = targetKind;
+        Resource = resource;
+        TargetEntityKind = targetEntityKind;
+        CostTime = ValidateCost(costTime, nameof(costTime));
+        CostFatigue = ValidateCost(costFatigue, nameof(costFatigue));
+        CostMaterial = ValidateCost(costMaterial, nameof(costMaterial));
+        if (!double.IsFinite(targetValue) || targetValue < 0)
+            throw new ArgumentOutOfRangeException(nameof(targetValue), targetValue, "Hodnota cíle musí být konečné číslo ≥ 0.");
+        TargetValue = targetValue;
+        if (plannedTicks < 0)
+            throw new ArgumentOutOfRangeException(nameof(plannedTicks), plannedTicks, "Plánovaná délka nesmí být záporná.");
+        PlannedTicks = plannedTicks;
+        Interruptible = interruptible;
+    }
+
+    static double ValidateCost(double value, string name)
+    {
+        if (!double.IsFinite(value) || value < 0 || value > 1)
+            throw new ArgumentOutOfRangeException(name, value, "Složka ceny je normalizovaná v rozsahu 0 až 1.");
+        return value;
+    }
+}
+
+/// <summary>
+/// Konfigurace rozhodování konkrétního organismu jako data: výběr činností
+/// z katalogu a parametry podle druhu (PAR.M06.half_distance_m a převodní váhy
+/// ceny). Předává se konstruktoru modulu rozhodování stejně jako parametry;
+/// slot v OrganismDefinition je otevřený bod a řez 2 ho nepředjímá.
+/// Hodnoty parametrů jsou pracovní, pokud nejsou rozhodnuté.
+/// </summary>
+public sealed class DecisionConfiguration
+{
+    readonly ActivityDefinition[] _activities;
+    readonly System.Collections.ObjectModel.ReadOnlyCollection<ActivityDefinition> _activitiesView;
+
+    /// <summary>
+    /// Činnosti, které organismus má, v deterministickém pořadí sestavování. Pohled
+    /// jen pro čtení vytvořený jednou v konstruktoru: nejde přetypovat na pole
+    /// a měnit, čtení nealokuje.
+    /// </summary>
+    public IReadOnlyList<ActivityDefinition> Activities => _activitiesView;
+
+    /// <summary>Činnosti jako span pro bezalokační průchod při sestavování.</summary>
+    internal ReadOnlySpan<ActivityDefinition> ActivitySpan => _activities;
+    /// <summary>PAR.M06.half_distance_m: vzdálenost polovičního faktoru vzdálenosti (m), rozsah 1 až 500, hodnota pracovní.</summary>
+    public double HalfDistanceM { get; }
+    /// <summary>Převodní váha ceny v čase; pracovní hodnota 1,0, nový parametr převodu ceny (OPEN.15).</summary>
+    public double CostWeightTime { get; }
+    /// <summary>Převodní váha ceny v únavě; pracovní hodnota 1,0, nový parametr převodu ceny (OPEN.15).</summary>
+    public double CostWeightFatigue { get; }
+    /// <summary>Převodní váha ceny v materiálu; pracovní hodnota 1,0, nový parametr převodu ceny (OPEN.15).</summary>
+    public double CostWeightMaterial { get; }
+
+    /// <summary>Vytvoří konfiguraci; duplicitní činnost a hodnoty mimo rozsah odmítne výjimkou.</summary>
+    /// <param name="activities">Činnosti organismu v pořadí sestavování kandidátů.</param>
+    /// <param name="halfDistanceM">PAR.M06.half_distance_m v metrech, rozsah 1 až 500.</param>
+    /// <param name="costWeightTime">Převodní váha ceny v čase.</param>
+    /// <param name="costWeightFatigue">Převodní váha ceny v únavě.</param>
+    /// <param name="costWeightMaterial">Převodní váha ceny v materiálu.</param>
+    public DecisionConfiguration(IReadOnlyList<ActivityDefinition> activities,
+        double halfDistanceM = 25, double costWeightTime = 1, double costWeightFatigue = 1,
+        double costWeightMaterial = 1)
+    {
+        ArgumentNullException.ThrowIfNull(activities);
+        _activities = new ActivityDefinition[activities.Count];
+        for (var i = 0; i < activities.Count; i++)
+        {
+            var definition = activities[i];
+            for (var j = 0; j < i; j++)
+                if (_activities[j].ActivityId == definition.ActivityId)
+                    throw new ArgumentException($"Duplicitní činnost „{definition.ActivityId}“ v konfiguraci.", nameof(activities));
+            _activities[i] = definition;
+        }
+        _activitiesView = Array.AsReadOnly(_activities);
+        if (!double.IsFinite(halfDistanceM) || halfDistanceM < 1 || halfDistanceM > 500)
+            throw new ArgumentOutOfRangeException(nameof(halfDistanceM), halfDistanceM, "PAR.M06.half_distance_m má rozsah 1 až 500 m.");
+        HalfDistanceM = halfDistanceM;
+        CostWeightTime = ValidateWeight(costWeightTime, nameof(costWeightTime));
+        CostWeightFatigue = ValidateWeight(costWeightFatigue, nameof(costWeightFatigue));
+        CostWeightMaterial = ValidateWeight(costWeightMaterial, nameof(costWeightMaterial));
+    }
+
+    static double ValidateWeight(double value, string name)
+    {
+        if (!double.IsFinite(value) || value < 0)
+            throw new ArgumentOutOfRangeException(name, value, "Převodní váha ceny musí být konečné číslo ≥ 0.");
+        return value;
+    }
+
+    /// <summary>Definice činnosti v konfiguraci organismu; false, když ji organismus nemá. Bez alokací.</summary>
+    /// <param name="activityId">Id činnosti, např. ACT.Eat.</param>
+    /// <param name="definition">Definice činnosti z konfigurace.</param>
+    public bool TryGetActivity(string activityId, out ActivityDefinition definition)
+    {
+        for (var i = 0; i < _activities.Length; i++)
+        {
+            if (_activities[i].ActivityId == activityId)
+            {
+                definition = _activities[i];
+                return true;
+            }
+        }
+        definition = default;
+        return false;
+    }
+
+    static readonly DecisionConfiguration DefaultInstance = new(new[]
+    {
+        ActivityCatalog.DefinitionFor(ActivityIds.Hunt),
+        ActivityCatalog.DefinitionFor(ActivityIds.Eat),
+        ActivityCatalog.DefinitionFor(ActivityIds.Drink),
+        ActivityCatalog.DefinitionFor(ActivityIds.Rest),
+        ActivityCatalog.DefinitionFor(ActivityIds.Idle),
+    });
+
+    /// <summary>
+    /// Výchozí konfigurace rozsahu v1: Hunt, Eat, Drink, Rest a fallback Idle.
+    /// Escape vzniká jen vynuceně vrstvou L1, Feed a Fight se sestavují až v řezu 5 a 6.
+    /// </summary>
+    public static DecisionConfiguration Default => DefaultInstance;
+}
