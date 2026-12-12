@@ -66,7 +66,7 @@ public sealed class MovementModule : IMovement
         Heading = heading;
         _lastStepTick = initialTick;
         _mode = Species.Offers(initialMode) ? initialMode : NearestSlowerOffered(species, initialMode);
-        _mode = ClampModeToAllowed(_mode, GetAllowedModesCore());
+        _mode = ClampModeToAllowed(_mode, AllowedModesMask());
     }
 
     /// <inheritdoc />
@@ -105,7 +105,16 @@ public sealed class MovementModule : IMovement
     public double HeadingDegrees => (int)Heading * 45.0;
 
     /// <inheritdoc />
-    public IReadOnlyList<MovementMode> GetAllowedModes() => GetAllowedModesCore();
+    public IReadOnlyList<MovementMode> GetAllowedModes()
+    {
+        // Veřejný dotaz mimo hot-path smí seznam vytvořit; pořadí je podle rychlosti
+        // vzestupně jako dřív, zdrojem je stejná maska jako v kroku pohybu.
+        var mask = AllowedModesMask();
+        var list = new List<MovementMode>(SpeedOrder.Length);
+        for (var i = 0; i < SpeedOrder.Length; i++)
+            if ((mask & ModeBit(SpeedOrder[i])) != 0) list.Add(SpeedOrder[i]);
+        return list;
+    }
 
     /// <inheritdoc />
     public double GetEffectiveSpeed(MovementMode mode)
@@ -129,9 +138,8 @@ public sealed class MovementModule : IMovement
     {
         if (!Enum.IsDefined(mode)) throw new ArgumentOutOfRangeException(nameof(mode), mode, "Neznámý způsob pohybu.");
         SyncSprintWithNeeds(tick);
-        var allowed = GetAllowedModesCore();
         var targetMode = Species.Offers(mode) ? mode : NearestSlowerOffered(Species, mode);
-        targetMode = ClampModeToAllowed(targetMode, allowed);
+        targetMode = ClampModeToAllowed(targetMode, AllowedModesMask());
         ApplyModeChange(tick, targetMode);
     }
 
@@ -193,9 +201,9 @@ public sealed class MovementModule : IMovement
         if (!HasMoveTarget) return;
         if (Needs?.FatigueStage == FatigueStage.Collapsed) return;
 
-        var allowed = GetAllowedModesCore();
-        if (allowed.Count == 0) return;
-        if (!allowed.Contains(_mode)) _mode = allowed[^1];
+        var allowedMask = AllowedModesMask();
+        if (allowedMask == 0) return;
+        if ((allowedMask & ModeBit(_mode)) == 0) _mode = FastestAllowed(allowedMask);
 
         var speed = GetEffectiveSpeed(_mode);
         var maxStep = speed / ModuleCadence.TickHz;
@@ -309,7 +317,7 @@ public sealed class MovementModule : IMovement
             else _sprintSessionActive = false;
         }
 
-        _mode = ClampModeToAllowed(targetMode, GetAllowedModesCore());
+        _mode = ClampModeToAllowed(targetMode, AllowedModesMask());
     }
 
     void SyncSprintWithNeeds(long needsTick)
@@ -323,17 +331,33 @@ public sealed class MovementModule : IMovement
         }
     }
 
-    List<MovementMode> GetAllowedModesCore()
+    /// <summary>
+    /// Povolené způsoby jako bitová maska nad hodnotami <see cref="MovementMode"/>
+    /// (průnik nabídky druhu a stropu únavy z M03). Bezalokační: indexovaný průchod
+    /// nabídkou druhu, žádný seznam, enumerátor ani řazení; krok pohybu v ustáleném
+    /// tiku proto nealokuje (řez 3A M06, rozhodnutí Jana 12. 12. 2026).
+    /// </summary>
+    int AllowedModesMask()
     {
         var cap = Needs?.FastestAllowedMovement ?? AllowedMovement.Sprint;
-        var list = new List<MovementMode>();
-        foreach (var mode in Species.AvailableModes)
+        var mask = 0;
+        var available = Species.AvailableModes;
+        for (var i = 0; i < available.Count; i++)
         {
-            if (ModeAllowedByFatigue(mode, cap)) list.Add(mode);
+            var mode = available[i];
+            if (ModeAllowedByFatigue(mode, cap)) mask |= ModeBit(mode);
         }
+        return mask;
+    }
 
-        list.Sort((a, b) => ModeRank(a).CompareTo(ModeRank(b)));
-        return list;
+    static int ModeBit(MovementMode mode) => 1 << (int)mode;
+
+    /// <summary>Nejrychlejší povolený způsob z masky; maska nesmí být prázdná.</summary>
+    static MovementMode FastestAllowed(int mask)
+    {
+        for (var r = SpeedOrder.Length - 1; r >= 0; r--)
+            if ((mask & ModeBit(SpeedOrder[r])) != 0) return SpeedOrder[r];
+        throw new InvalidOperationException("Prázdná maska povolených způsobů pohybu.");
     }
 
     static bool ModeAllowedByFatigue(MovementMode mode, AllowedMovement cap) => cap switch
@@ -348,24 +372,15 @@ public sealed class MovementModule : IMovement
 
     static int ModeRank(MovementMode mode) => Array.IndexOf(SpeedOrder, mode);
 
-    static MovementMode ClampModeToAllowed(MovementMode mode, IReadOnlyList<MovementMode> allowed)
+    static MovementMode ClampModeToAllowed(MovementMode mode, int allowedMask)
     {
-        if (allowed.Count == 0) return mode;
-        if (allowed.Contains(mode)) return mode;
-        var rank = ModeRank(mode);
-        MovementMode? best = null;
-        var bestRank = -1;
-        foreach (var m in allowed)
-        {
-            var r = ModeRank(m);
-            if (r <= rank && r > bestRank)
-            {
-                best = m;
-                bestRank = r;
-            }
-        }
-
-        return best ?? allowed[^1];
+        if (allowedMask == 0) return mode;
+        if ((allowedMask & ModeBit(mode)) != 0) return mode;
+        // Nejrychlejší povolený způsob, který není rychlejší než požadovaný;
+        // když takový není, nejrychlejší povolený vůbec (chování před refaktorem).
+        for (var r = ModeRank(mode); r >= 0; r--)
+            if ((allowedMask & ModeBit(SpeedOrder[r])) != 0) return SpeedOrder[r];
+        return FastestAllowed(allowedMask);
     }
 
     static MovementMode NearestSlowerOffered(SpeciesMovement species, MovementMode desired)

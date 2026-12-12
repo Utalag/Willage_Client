@@ -80,6 +80,8 @@ public sealed partial class DecisionModule : IDecision
     long _huntPauseUntilTick = -1;
     long _lastTickSeen;
     long _sequence;
+    long _intentSequence;
+    DecisionLayer _currentSelectionLayer;
 
     /// <summary>Deklarace modulu pro druh; kadence podle parametrů.</summary>
     /// <param name="parameters">Parametry modulu; null znamená výchozí pracovní hodnoty.</param>
@@ -161,20 +163,59 @@ public sealed partial class DecisionModule : IDecision
     internal DecisionConfiguration Configuration => _configuration;
     /// <summary>Dotaz na svět (OPEN.64); null bez světa; internal, veřejný povrch je IDecision (zásady API).</summary>
     internal IWorldQuery? WorldQuery => _worldQuery;
+    /// <summary>Poslední vydané pořadové číslo záměru; internal pro validaci obnovení stavu činností.</summary>
+    internal long IntentSequence => _intentSequence;
 
     /// <inheritdoc />
     public bool Update(long tick)
     {
         ValidateTick(tick);
         if (!_cadence.ShouldRun(tick)) return false;
+        // Držení Escape a vynuceného Restu proti L3 (rozhodnutí Jana 12. 12. 2026,
+        // plán řezu 3 sekce 4.8): držený záměr běží do konce svého workflow, kadence
+        // nepřepočítává a nezapíše záznam rozhodnutí. L1 držení přeruší stávající
+        // cestou SelectIntent, L2 nepřerušuje běžící Escape (X6), kromě kolapsu:
+        // Collapsed přeruší i držený Escape a vynutí Rest (rozhodnutí Jana 12. 12. 2026).
+        var check = CheckLayers(tick);
+        if (IsHeldIntent()
+            && (check.Layer == DecisionLayer.Layer3Utility
+                || (check.Layer == DecisionLayer.Layer2ForcedRest && _currentAction == ActivityIds.Escape
+                    && check.FatigueStage != FatigueStage.Collapsed)))
+            return false;
         SelectIntent(tick, RecalculationReason.Cadence);
         return true;
+    }
+
+    /// <summary>
+    /// Je běžící záměr držený proti přepočtu v kadenci? Držený je Escape zvolený
+    /// vrstvou L1 a Rest zvolený vrstvou L2, a to až od prvního posunu kroku workflow
+    /// prováděním (krok už není Start). Bez provádění se tedy chování řezů 1 a 2
+    /// nemění. Běžný Rest L3 držený není.
+    /// </summary>
+    bool IsHeldIntent()
+    {
+        var held = (_currentAction == ActivityIds.Escape && _currentSelectionLayer == DecisionLayer.Layer1Escape)
+            || (_currentAction == ActivityIds.Rest && _currentSelectionLayer == DecisionLayer.Layer2ForcedRest);
+        return held && _workflowStep.Length > 0
+            && _workflowStep != ActivityCatalog.StartStepFor(_currentWorkflow);
     }
 
     /// <inheritdoc />
     public LayerCheck CheckLayers(long tick)
     {
         var fatigue = Needs.FatigueStage;
+        // Kolaps (Collapsed) fyzicky vylučuje pohyb: L2 vynucený Rest má přednost i před
+        // L1 Escape a přeruší i běžící útěk (X6 „kolaps přerušuje vše“, rozhodnutí Jana
+        // 12. 12. 2026). Od Rested po FullyExhausted má organismus kapacitu na pohyb
+        // a L1 Escape dál přebíjí nenucený i vynucený odpočinek.
+        if (fatigue == FatigueStage.Collapsed)
+            return new LayerCheck
+            {
+                Layer = DecisionLayer.Layer2ForcedRest,
+                ForcedActivityId = ActivityIds.Rest,
+                Threat = IntentTarget.None,
+                FatigueStage = fatigue,
+            };
         if (Perception is { AwarenessPhase: AwarenessPhase.Detected } perception)
         {
             var perceived = perception.GetPerceived();
@@ -192,8 +233,9 @@ public sealed partial class DecisionModule : IDecision
             }
         }
         // L2 přerušuje cokoli kromě Escape (X6, TR.Prehled.16); běžící Escape s hrozbou
-        // kryje přednost L1 výše, po zmizení hrozby už Escape není oprávněný a L2 platí.
-        // Práh je FullyExhausted a výše (OPEN.02, TR.Prehled.12).
+        // kryje přednost L1 výše, po zmizení hrozby už Escape není oprávněný a L2 platí
+        // (držený Escape chrání Update). Práh je FullyExhausted a výše (OPEN.02,
+        // TR.Prehled.12); Collapsed je ošetřen výše s předností před L1.
         if (fatigue >= FatigueStage.FullyExhausted)
             return new LayerCheck
             {
@@ -302,7 +344,10 @@ public sealed partial class DecisionModule : IDecision
         if (!changed)
         {
             // score_at_selection se drží jako hodnota při zvolení (hystereze K6);
-            // podržení téhož záměru ho nepřepisuje aktuálním skóre.
+            // podržení téhož záměru ho nepřepisuje aktuálním skóre. Vrstva zvolení se
+            // ale aktualizuje: týž Rest potvrzený vrstvou L2 je vynucený a držený,
+            // týž záměr znovu zvolený L3 držený být přestává.
+            _currentSelectionLayer = check.Layer;
             return;
         }
         if (check.Layer == DecisionLayer.Layer1Escape)
@@ -339,6 +384,8 @@ public sealed partial class DecisionModule : IDecision
         _actionInterruptible = candidate.Interruptible;
         _currentWorkflow = ActivityCatalog.WorkflowFor(candidate.ActivityId);
         _workflowStep = ActivityCatalog.StartStepFor(_currentWorkflow);
+        _currentSelectionLayer = check.Layer;
+        _intentSequence++;
         if (_deferredAction == candidate.ActivityId)
         {
             ClearDeferred();
@@ -487,6 +534,7 @@ public sealed partial class DecisionModule : IDecision
             Interruptible = _actionInterruptible,
             WorkflowId = _currentWorkflow,
             WorkflowStep = _workflowStep,
+            Sequence = _intentSequence,
         };
     }
 
@@ -507,6 +555,8 @@ public sealed partial class DecisionModule : IDecision
         _actionInterruptible = true;
         _currentWorkflow = ActivityCatalog.WorkflowFor(_currentAction);
         _workflowStep = ActivityCatalog.StartStepFor(_currentWorkflow);
+        _currentSelectionLayer = DecisionLayer.Layer3Utility;
+        _intentSequence++;
         ClearDeferred();
         WriteTransition(tick, _currentWorkflow, "", _workflowStep, "", _currentAction);
         WriteEvent(tick, DecisionEvents.IntentSelected, ModuleIds.Decision, _currentAction,
@@ -561,6 +611,7 @@ public sealed partial class DecisionModule : IDecision
         _actionInterruptible = true;
         _currentWorkflow = "";
         _workflowStep = "";
+        _currentSelectionLayer = DecisionLayer.None;
     }
 
     /// <inheritdoc />
@@ -641,6 +692,26 @@ public sealed partial class DecisionModule : IDecision
     internal bool IsHuntPaused(long tick) => tick < _huntPauseUntilTick;
 
     /// <inheritdoc />
+    public bool TryAdvanceWorkflow(long tick, long expectedIntentSequence, string expectedStep,
+        string nextStep, string transitionId)
+    {
+        ValidateTick(tick);
+        ArgumentNullException.ThrowIfNull(expectedStep);
+        ArgumentNullException.ThrowIfNull(nextStep);
+        ArgumentNullException.ThrowIfNull(transitionId);
+        if (_currentAction.Length == 0 || expectedIntentSequence != _intentSequence
+            || expectedStep != _workflowStep)
+            return false;
+        if (!ActivityCatalog.IsWorkflowTransition(_currentWorkflow, expectedStep, nextStep, transitionId))
+            throw new ArgumentException(
+                $"Přechod {transitionId} z {expectedStep} do {nextStep} není v tabulce X8 workflow {_currentWorkflow}.",
+                nameof(transitionId));
+        WriteTransition(tick, _currentWorkflow, expectedStep, nextStep, transitionId, _currentAction);
+        _workflowStep = nextStep;
+        return true;
+    }
+
+    /// <inheritdoc />
     public BehaviorState ExportState() => new()
     {
         CurrentAction = _currentAction,
@@ -657,11 +728,19 @@ public sealed partial class DecisionModule : IDecision
         WorkflowStep = _workflowStep,
         CurrentWorkflow = _currentWorkflow,
         HuntPauseUntilTick = _huntPauseUntilTick,
+        IntentSequence = _intentSequence,
+        CurrentSelectionLayer = _currentSelectionLayer,
     };
 
     /// <inheritdoc />
     public void ImportState(in BehaviorState state)
     {
+        if (state.IntentSequence < 0)
+            throw new ArgumentOutOfRangeException(nameof(state), state.IntentSequence,
+                "Pořadové číslo záměru nesmí být záporné.");
+        if (!Enum.IsDefined(state.CurrentSelectionLayer))
+            throw new ArgumentOutOfRangeException(nameof(state), state.CurrentSelectionLayer,
+                "Neznámá vrstva zvolení záměru.");
         _currentAction = state.CurrentAction ?? "";
         _currentTarget = state.CurrentTarget;
         _scoreAtSelection = state.ScoreAtSelection;
@@ -676,6 +755,8 @@ public sealed partial class DecisionModule : IDecision
         _workflowStep = state.WorkflowStep ?? "";
         _currentWorkflow = state.CurrentWorkflow ?? "";
         _huntPauseUntilTick = state.HuntPauseUntilTick;
+        _intentSequence = state.IntentSequence;
+        _currentSelectionLayer = state.CurrentSelectionLayer;
         _lastTickSeen = Math.Max(state.LastDecisionTick, state.ActionStartedTick);
     }
 

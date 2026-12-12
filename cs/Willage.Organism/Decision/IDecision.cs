@@ -98,10 +98,30 @@ public interface IDecision : IOrganismModule
     /// <param name="tick">Tik, do kterého pauza platí (výlučně).</param>
     void SetHuntPauseUntil(long tick);
 
+    /// <summary>
+    /// Posune krok běžícího workflow podle tabulky přechodů X8 a zapíše přechod do logu
+    /// se společným pořadovým číslem záznamů. Krok workflow vlastní rozhodovani,
+    /// posouvá ho provádění modulu cinnosti (řez 3A). Vrací false bez zápisu, když
+    /// běžící záměr neodpovídá očekávání (jiné pořadové číslo záměru nebo jiný krok,
+    /// např. po přerušení L1/L2 v témže tiku). Přechod, který v tabulce X8 není,
+    /// je programová chyba: <see cref="ArgumentException"/>, nic se nezapíše.
+    /// </summary>
+    /// <param name="tick">Aktuální tik; nesmí běžet zpět.</param>
+    /// <param name="expectedIntentSequence">Pořadové číslo záměru, který provádění krokuje.</param>
+    /// <param name="expectedStep">Očekávaný aktuální krok workflow.</param>
+    /// <param name="nextStep">Další krok workflow podle X8.</param>
+    /// <param name="transitionId">Id přechodu z X8, např. TR.Rest.01.</param>
+    /// <returns>True, když přechod proběhl a zapsal se do logu.</returns>
+    bool TryAdvanceWorkflow(long tick, long expectedIntentSequence, string expectedStep,
+        string nextStep, string transitionId);
+
     /// <summary>Uloží BehaviorState (klíče z M06.S2) k pozdějšímu obnovení.</summary>
     BehaviorState ExportState();
 
-    /// <summary>Obnoví BehaviorState uložený přes <see cref="ExportState"/>.</summary>
+    /// <summary>
+    /// Obnoví BehaviorState uložený přes <see cref="ExportState"/>. Záporné pořadové číslo
+    /// záměru nebo neznámou vrstvu zvolení odmítne výjimkou, ne tiše opraví.
+    /// </summary>
     /// <param name="state">Uložený stav.</param>
     void ImportState(in BehaviorState state);
 }

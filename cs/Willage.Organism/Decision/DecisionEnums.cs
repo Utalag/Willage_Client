@@ -5,9 +5,9 @@ public enum DecisionLayer
 {
     /// <summary>Žádná vrstva (nesestavená hodnota).</summary>
     None = 0,
-    /// <summary>L1: Escape při fázi Detected a hrozbě mimo whitelist.</summary>
+    /// <summary>L1: Escape při fázi Detected a hrozbě mimo whitelist; neplatí při kolapsu (Collapsed), kdy přednost má L2.</summary>
     Layer1Escape = 1,
-    /// <summary>L2: vynucený Rest při stupni únavy FullyExhausted a výše (OPEN.02).</summary>
+    /// <summary>L2: vynucený Rest při stupni únavy FullyExhausted a výše (OPEN.02); při Collapsed i před L1 (X6).</summary>
     Layer2ForcedRest = 2,
     /// <summary>L3: utilita kandidátů.</summary>
     Layer3Utility = 3,

@@ -107,6 +107,13 @@ public readonly record struct IntentState
     public string WorkflowId { get; init; }
     /// <summary>Id aktuálního kroku workflow, např. ST.Escape.Start.</summary>
     public string WorkflowStep { get; init; }
+    /// <summary>
+    /// Monotónní pořadové číslo záměru jedince; roste o 1 při každém zápisu události
+    /// IntentSelected (včetně obnovy odloženého záměru), nikdy se nevrací. Rozlišuje
+    /// opětovné zvolení téže činnosti v témže tiku (řez 3A). Vnitřní účetnictví,
+    /// ne klíč specifikace.
+    /// </summary>
+    public long Sequence { get; init; }
 }
 
 /// <summary>Výsledek kontroly vrstev (M06.OP.CheckLayers); operace nemění stav.</summary>

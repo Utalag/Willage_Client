@@ -6,6 +6,11 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Willage.Organism.Tests</RootNamespace>
+    <!-- Alokační testy měří GC.GetAllocatedBytesForCurrentThread v ustáleném stavu. Se souběžným
+         (background) GC, spuštěným po vytvoření mnoha jedinců, měření občas zachytilo 1,6 až 24 KB
+         i na nezměněném kódu (12. 12. 2026, zhruba každý třetí běh). Bez souběžného GC 8 z 8 běhů
+         čistých. Kód modulu se tím nemění, jde jen o determinismus měření v testovacím běžci. -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Willage.Organism\Willage.Organism.csproj" />
