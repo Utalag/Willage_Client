@@ -37,6 +37,10 @@ public interface IPotreby : IOrganismModule
     double SprintStaminaMax { get; }
     /// <summary>Naléhavost potřeby 0–1.</summary>
     double GetUrgency(NeedId need);
+    /// <summary>Je potřeba v profilu druhu aktivní? Rozliší chybějící potřebu od nulové naléhavosti (M06, řez 2).</summary>
+    bool HasNeed(NeedId need);
+    /// <summary>Důležitost potřeby z profilu druhu; 0, když potřeba v profilu není nebo není aktivní. Read-only, bez alokací.</summary>
+    double GetImportance(NeedId need);
     /// <summary>Postih k bonusu atributu z únavy (kladné číslo).</summary>
     int GetFatiguePenalty(AttributeId id);
     /// <summary>Nejrychlejší dovolený pohyb.</summary>
