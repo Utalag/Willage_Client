@@ -94,25 +94,28 @@ public static partial class ActivitiesTests
         string[] executedActivities,
         double fatiguePoints = 0,
         double hunger = 0,
+        double thirst = 0,
         bool withPerception = false,
         bool withWorld = true,
         bool withMovement = true,
         bool withSink = true,
         FatigueStage restCompleteStage = FatigueStage.Tired,
         DecisionConfiguration? decisionConfiguration = null,
+        DecisionParameters? decisionParameters = null,
+        int sinkCapacity = 8192,
         ActivitiesConfiguration? activitiesConfiguration = null,
         double positionX = 0)
     {
         var attrs = ReferenceCreatures.HindAttributes();
-        var needs = new PotrebyModule(TestNeeds(), attrs, 0, hunger: hunger, fatiguePoints: fatiguePoints);
+        var needs = new PotrebyModule(TestNeeds(), attrs, 0, hunger: hunger, thirst: thirst, fatiguePoints: fatiguePoints);
         var identity = ReferenceCreatures.Hind();
         var movement = new MovementModule(ReferenceCreatures.DeerMovement, identity,
             ReferenceCreatures.HindAnatomy(), needs, attrs, positionX: positionX);
         var perception = withPerception ? new StubPerception() : null;
         var world = new WorldQueryStub();
-        var sink = new BufferedDecisionLogSink(8192);
+        var sink = new BufferedDecisionLogSink(sinkCapacity);
         var decision = new DecisionModule(needs, perception, withMovement ? movement : null,
-            entityId: "jelen-1", logSink: withSink ? sink : null,
+            entityId: "jelen-1", parameters: decisionParameters, logSink: withSink ? sink : null,
             configuration: decisionConfiguration ?? DecisionConfig(decisionActivities),
             worldQuery: withWorld ? world : null);
         var activities = new ActivitiesModule(decision, withWorld ? world : null,
@@ -151,6 +154,7 @@ public static partial class ActivitiesTests
         FailurePathsAndMapping();
         Determinism();
         Audit3A();
+        Slice3B();
         AllocationsAndPerformance();
     }
 
@@ -529,17 +533,19 @@ public static partial class ActivitiesTests
         T.Is(unknown.Activities.StepActivity(0, Terrain).Outcome == ActivityOutcome.Failed,
             "neznama cinnost skonci Failed");
 
-        // WF.Escape provadi az vetev 3B: krok v 3A je Failed, ne tiche stani.
+        // WF.Escape provadi vetev 3B: hrozba neni ve svete, utek se dokonci jako bezpecny.
         var flee = Build(new[] { ActivityIds.Rest, ActivityIds.Idle },
             new[] { ActivityIds.Escape, ActivityIds.Rest }, withPerception: true);
         flee.Perception!.Phase = AwarenessPhase.Detected;
         flee.Perception.Perceived = new[] { new PerceivedEntity("vlk-1", 0.9, RelationKind.Unlisted) };
         flee.Decision.SelectIntent(0);
-        T.Is(flee.Activities.StepActivity(0, Terrain).Outcome == ActivityOutcome.Failed,
-            "WF.Escape v rezu 3A jeste nebezi, krok je Failed (provadeni je vetev 3B)");
         var escapeProgress = flee.Activities.GetProgress(0);
         T.Is(escapeProgress is not null && escapeProgress.Value.Fraction == 1,
             "postup Escape bez hrozby ve svete je 1 podle vzorce planu 4.1");
+        var fleeResult = flee.Activities.StepActivity(0, Terrain);
+        T.Is(fleeResult.Outcome == ActivityOutcome.Completed
+            && fleeResult.WorkflowStep == "ST.Escape.SafeReached",
+            "hrozba mimo svet dokonci Escape jako SafeReached (vetev 3B, nahrada Failed z 3A)");
     }
 
     static void Determinism()
@@ -618,7 +624,7 @@ public static partial class ActivitiesTests
             for (var i = 0; i < rigs.Length; i++)
             {
                 rigs[i] = Build(new[] { ActivityIds.Rest, ActivityIds.Idle }, new[] { ActivityIds.Rest },
-                    fatiguePoints: 30, withSink: withSink);
+                    fatiguePoints: 30, withSink: withSink, sinkCapacity: 256);
                 rigs[i].Decision.SelectIntent(0);
                 rigs[i].Activities.StepActivity(0, Terrain);
             }
