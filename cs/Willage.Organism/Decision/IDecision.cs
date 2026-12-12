@@ -75,7 +75,7 @@ public interface IDecision : IOrganismModule
     /// <param name="tick">Aktuální tik; nesmí běžet zpět.</param>
     void CancelIntent(long tick);
 
-    /// <summary>M06.OP.UpdateTarget: aktualizuje cíl záměru; typ cíle se nesmí změnit.</summary>
+    /// <summary>M06.OP.UpdateTarget: aktualizuje cíl záměru; typ cíle se nesmí změnit. U cíle Bod bez id zdroje se id zdroje běžícího záměru zachová.</summary>
     /// <param name="tick">Aktuální tik; nesmí běžet zpět.</param>
     /// <param name="target">Nový cíl stejného typu.</param>
     void UpdateTarget(long tick, IntentTarget target);

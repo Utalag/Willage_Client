@@ -229,7 +229,8 @@ public sealed partial class DecisionModule : IDecision
     /// <summary>
     /// Sestaví volby rozhodnutí do _options a označí vítěze. Vrstva L3: kandidáti
     /// ze sestavování včetně fallbacku Idle. Vrstvy L1 a L2: vynucený záměr na
-    /// prvním místě a sestavení kandidáti vrstvy L3 za ním s důvodem LayerOverride,
+    /// prvním místě a sestavení kandidáti vrstvy L3 za ním: přípustní s důvodem
+    /// LayerOverride, nepřípustní se skutečným důvodem vyřazení,
     /// aby záznam rozhodnutí vysvětlil i to, co vrstva přebila. Kapacita 16 drží
     /// vynucený záměr plus nejvýše 14 běžných kandidátů a rezervu; zahození nad
     /// limit se počítá do záznamu.
@@ -264,7 +265,13 @@ public sealed partial class DecisionModule : IDecision
             // Běžící záměr shodný s vynuceným se v záznamu neopakuje.
             if (_options[i].Candidate.Origin == CandidateOrigin.Current
                 && _options[i].Candidate.ActivityId == forced.ActivityId) continue;
-            _options[count++] = _options[i] with { Selected = false, Rejection = RejectionReason.LayerOverride };
+            // Přípustný kandidát prohrál s vrstvou (LayerOverride); nepřípustný si
+            // ponechá skutečný důvod vyřazení, aby trace neztratil informaci.
+            _options[count++] = _options[i] with
+            {
+                Selected = false,
+                Rejection = _options[i].Admissible ? RejectionReason.LayerOverride : _options[i].Rejection,
+            };
         }
         return count;
     }
@@ -280,17 +287,6 @@ public sealed partial class DecisionModule : IDecision
             Rejection = known ? RejectionReason.None : RejectionReason.UnknownActivity,
             Score = score,
         };
-    }
-
-    int SelectWinner(int optionCount)
-    {
-        var best = 0;
-        for (var i = 1; i < optionCount; i++)
-        {
-            if (!_options[i].Admissible) continue;
-            if (!_options[best].Admissible || _options[i].Score > _options[best].Score) best = i;
-        }
-        return best;
     }
 
     void ApplySelection(long tick, LayerCheck check, IntentOption selected)
@@ -575,6 +571,11 @@ public sealed partial class DecisionModule : IDecision
             throw new InvalidOperationException("Bez běžícího záměru nelze aktualizovat cíl.");
         if (target.Kind != _currentTarget.Kind)
             throw new ArgumentException("Typ cíle záměru se nesmí změnit.", nameof(target));
+        // Aktualizace polohy bodu bez id zdroje id zdroje nemaže: totožnost cíle Bod
+        // a převalidace zdroje v řezu 3 stojí na ResourceId.
+        if (target.Kind == TargetKind.Point && target.ResourceId is not { Length: > 0 }
+            && _currentTarget.ResourceId is { Length: > 0 })
+            target = IntentTarget.Point(target.X, target.Z, _currentTarget.ResourceId);
         _currentTarget = target;
     }
 
