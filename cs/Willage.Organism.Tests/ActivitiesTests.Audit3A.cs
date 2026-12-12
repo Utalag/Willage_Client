@@ -27,9 +27,9 @@ public static partial class ActivitiesTests
     }
 
     /// <summary>
-    /// Alokace v ustáleném stavu: zahřátí, pauza na dokončení vícestupňové kompilace JIT,
-    /// druhé zahřátí a teprve pak měření. Bez pauzy občas měření zachytí alokace běhového
-    /// prostředí při přechodu metod na optimalizovaný kód (pozorováno i na nezměněném kódu).
+    /// Alokace v ustáleném stavu: zahřátí, pauza na dokončení kompilace JIT na pozadí,
+    /// druhé zahřátí a teprve pak měření. Determinismus měření dál zajišťuje vypnutý
+    /// souběžný GC v projektu testů.
     /// </summary>
     static long SteadyAllocatedBytes(Action<long> step, long fromTick, int warmup, int measured)
     {

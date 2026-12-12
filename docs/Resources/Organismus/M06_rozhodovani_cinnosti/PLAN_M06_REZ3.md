@@ -1291,7 +1291,8 @@ Skeptický audit větve `m06-rez-3a` a opravy schválené Janem téhož dne:
 5. **Další opravy:** validace `DecisionModule.ImportState` (záporné
    `IntentSequence` a neplatná `CurrentSelectionLayer` se odmítnou),
    kolaps ve FindPlace hlásí `ReportActivity(Rest, 0)` bez přesunu, Idle
-   předává terén volajícího, alokační testy měří až po zahřátí a pauze
-   na dokončení kompilace JIT (dřív občas zachytily alokace běhového
-   prostředí i na nezměněném kódu) a výkonový test má neměřený zahřívací
-   průchod.
+   předává terén volajícího, výkonový test má neměřený zahřívací průchod
+   a alokační testy měří až po zahřátí. Testovací běžec má vypnutý
+   souběžný GC: alokační testy (i ty z 2A a 2B) dřív zhruba v každém
+   třetím běhu zachytily 1,6 až 24 KB i na nezměněném kódu, bez
+   souběžného GC bylo 8 z 8 běhů čistých. Kód modulu se tím nemění.
