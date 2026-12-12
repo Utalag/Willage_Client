@@ -1,11 +1,9 @@
-<!-- Aktuální výchozí stav větve m06-rez-3a -->
-> **Výchozí stav této větve (`m06-rez-3a`, aktualizováno 2026-12-12 po mergi 2B):**
-> - Větev vychází z `origin/main` na commitu `01441ae` (`Merge branch 'm06-rez-2b' into main`). Řezy 1, 2A i 2B jsou už v `main`.
-> - Výchozí testy na `main`: **OK 1 072, chyb 0**, 0 B alokací, `kontrola_shody.py` OK.
-> - Z 2B je v `main` hotové: `ResourceId` v `IntentTarget`, `EvaluateCandidates`, odstraněný testovací šev a vážený průměr ceny (`DecisionConfiguration.WeightedCost`, výchozí váhy `1, 1, 1`).
-> - Závazné zásady API jsou přímo v repu: `docs/Resources/Organismus/ZASADY_API.md`.
-> - Rozsah této větve: implementace **řezu 3A** (začíná refaktorem `MovementModule.GetAllowedModesCore`), následný skeptický audit přímo na této větvi a po souhlasu Jana merge `--no-ff` do `main`.
-> - **Po auditu 3A (12. 12. 2026):** opravy B1 (konec Restu), kolaps nad Escape, validace obnovy stavu a sladění `Interrupted` jsou popsané v sekci 13.
+<!-- Aktuální výchozí stav větve m06-rez-3b -->
+> **Výchozí stav této větve (`m06-rez-3b`, aktualizováno 2026-12-12 po mergi 3A):**
+> - Větev vychází z `origin/main` na commitu `ef5c34e` (`Merge branch 'm06-rez-3a' into main`). Řezy 1, 2A, 2B i 3A jsou už v `main`.
+> - Výchozí testy na `main`: **OK 1 162, chyb 0**, 0 B alokací (`ConcurrentGarbageCollection=false` v test runneru), `kontrola_shody.py` OK, 116 veřejných typů sedí na `docs/Resources/Organismus/ZASADY_API.md`.
+> - Z 3A je v `main` hotové: `MovementModule.GetAllowedModesCore` (0 B), provádění `Idle` a `Rest` (včetně opravy B1 a `StartFatigueStage`), `Collapsed` nad `Escape` (X6), držení `Escape` a vynuceného `Rest`, validace `TryAdvanceWorkflow` (X8) i `ImportState`, `IntentState.Sequence`.
+> - Rozsah této větve: implementace **řezu 3B** (provádění `Escape`, `Eat`, `Drink`, čímž zmizí i přechodná smyčka `Escape` z 3A, a ověření bezpečné vzdálenosti vs dosah vidění pod 30 m), následný skeptický audit přímo na této větvi a po souhlasu Jana merge `--no-ff` do `main`.
 
 # Plán řezu 3 modulu M06: krok workflow, strana jelena (opraveno)
 
