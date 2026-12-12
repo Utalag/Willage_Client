@@ -14,6 +14,7 @@ public static class DecisionAssemblyTests
     public static void Run()
     {
         NeedsProfileAccess();
+        WorldQueryContract();
     }
 
     /// <summary>Profil potřeb s různou důležitostí, neaktivním Safety a bez sociálního kontaktu.</summary>
@@ -55,5 +56,36 @@ public static class DecisionAssemblyTests
         }
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
         T.Is(allocated == 0 && sum == 20_000, $"HasNeed a GetImportance nealokují ({allocated} B)");
+    }
+
+    static void WorldQueryContract()
+    {
+        T.Section("M06 rez 2A: kontrakt IWorldQuery a sdileny stub");
+        var world = new WorldQueryStub();
+        world.AddEntity("jelen-1", 30, 40, WorldEntityKind.Prey);
+        world.AddResource(ResourceKind.Food, "pastvina-daleko", 100, 0);
+        world.AddResource(ResourceKind.Food, "pastvina-blizko", 10, 0);
+        world.AddResource(ResourceKind.Water, "potok", 0, 5, available: false);
+        T.Is(world.TryGetEntity("jelen-1", out var entity)
+            && entity.X == 30 && entity.Z == 40 && entity.Kind == WorldEntityKind.Prey,
+            "TryGetEntity vrací polohu a druh entity");
+        T.Is(!world.TryGetEntity("neexistuje", out _), "TryGetEntity neznámé entity vrací false");
+        T.Is(world.TryGetNearestResource(ResourceKind.Food, 0, 0, out var food)
+            && food.ResourceId == "pastvina-blizko" && food.Available,
+            "TryGetNearestResource vrací nejbližší zdroj potravy");
+        T.Is(world.TryGetNearestResource(ResourceKind.Water, 0, 0, out var water) && !water.Available,
+            "nedostupný zdroj vody se vrátí s Available=false");
+        var empty = new WorldQueryStub();
+        T.Is(!empty.TryGetNearestResource(ResourceKind.Food, 0, 0, out _),
+            "bez zdroje TryGetNearestResource vrací false");
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var hits = 0;
+        for (var i = 0; i < 10_000; i++)
+        {
+            if (world.TryGetEntity("jelen-1", out _)) hits++;
+            if (world.TryGetNearestResource(ResourceKind.Food, 0, 0, out _)) hits++;
+        }
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        T.Is(allocated == 0 && hits == 20_000, $"dotazy stubu WorldQuery nealokují ({allocated} B)");
     }
 }
