@@ -15,7 +15,7 @@ namespace Willage.Organism.Tests;
 /// postup, alokace a výkon. WF.Escape, WF.Eat a WF.Drink provádí až větev 3B.
 /// Hodnoty nastavení jsou pracovní, pokud nejsou rozhodnuté.
 /// </summary>
-public static class ActivitiesTests
+public static partial class ActivitiesTests
 {
     sealed class OpenTerrain : ITerrainSurface
     {
@@ -150,6 +150,7 @@ public static class ActivitiesTests
         ProgressFormulas();
         FailurePathsAndMapping();
         Determinism();
+        Audit3A();
         AllocationsAndPerformance();
     }
 
@@ -575,11 +576,10 @@ public static class ActivitiesTests
         T.Section("M06 rez 3A: alokace a vykon kroku provadeni");
         // Pohyb s cilem v ustalenem stavu nealokuje (refaktor masky).
         var moveRig = Build(new[] { ActivityIds.Rest, ActivityIds.Idle }, new[] { ActivityIds.Rest });
-        moveRig.Movement.MoveToward(new MoveTarget(10000, 0));
-        for (long tick = 1; tick <= 100; tick++) moveRig.Movement.Step(tick, Terrain);
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        for (long tick = 101; tick <= 10100; tick++) moveRig.Movement.Step(tick, Terrain);
-        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        moveRig.Movement.MoveToward(new MoveTarget(1_000_000, 0));
+        var movement = moveRig.Movement;
+        Action<long> moveStep = tick => movement.Step(tick, Terrain);
+        var allocated = SteadyAllocatedBytes(moveStep, 1, 1000, 10000);
         T.Is(allocated == 0, $"krok pohybu s cilem v ustalenem stavu nealokuje ({allocated} B)");
 
         foreach (var withSink in new[] { false, true })
@@ -587,15 +587,32 @@ public static class ActivitiesTests
             var rig = Build(new[] { ActivityIds.Rest, ActivityIds.Idle }, new[] { ActivityIds.Rest },
                 fatiguePoints: 60, withSink: withSink);
             rig.Decision.SelectIntent(0);
-            for (long tick = 0; tick < 100; tick++) rig.Activities.StepActivity(tick, Terrain);
-            before = GC.GetAllocatedBytesForCurrentThread();
-            for (long tick = 100; tick < 10100; tick++) rig.Activities.StepActivity(tick, Terrain);
-            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            var activities = rig.Activities;
+            Action<long> restStep = tick => activities.StepActivity(tick, Terrain);
+            allocated = SteadyAllocatedBytes(restStep, 0, 1000, 10000);
             T.Is(allocated == 0,
                 $"krok Restu v ustalenem stavu nealokuje, sink {(withSink ? "zapnuty" : "vypnuty")} ({allocated} B)");
         }
 
         foreach (var withSink in new[] { false, true })
+        {
+            var rig = Build(new[] { ActivityIds.Idle }, Array.Empty<string>(), withSink: withSink);
+            rig.Decision.SelectIntent(0);
+            var decision = rig.Decision;
+            var activities = rig.Activities;
+            Action<long> idleStep = tick =>
+            {
+                decision.Update(tick);
+                activities.StepActivity(tick, Terrain);
+            };
+            allocated = SteadyAllocatedBytes(idleStep, 0, 1000, 10000);
+            T.Is(allocated == 0,
+                $"rozhodnuti v kadenci a krok Idle nealokuji, sink {(withSink ? "zapnuty" : "vypnuty")} ({allocated} B)");
+        }
+
+        // Prvni pruchod je zahrati (JIT, GC po vytvoreni 1 000 jedincu) a nemeri se,
+        // aby prvni merena varianta nebyla zkreslena.
+        foreach (var (withSink, measure) in new[] { (false, false), (true, false), (false, true), (true, true) })
         {
             var rigs = new Rig[1000];
             for (var i = 0; i < rigs.Length; i++)
@@ -620,6 +637,7 @@ public static class ActivitiesTests
                     rigs[i].Activities.StepActivity(tick, Terrain);
                 }
             watch.Stop();
+            if (!measure) continue;
             var msPerTick = watch.Elapsed.TotalMilliseconds / ticks;
             Console.WriteLine($"  M06 tik 1 000 entit s rozhodnutim a krokem Restu, sink {(withSink ? "zapnuty" : "vypnuty")}: {msPerTick:F3} ms");
             T.Is(msPerTick < 2.5,
