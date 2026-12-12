@@ -223,7 +223,7 @@ public sealed partial class DecisionModule : IDecision
             {
                 var entity = perceived[i];
                 if (entity.Relation != RelationKind.Safety && entity.Strength > 0
-                    && IsThreatInsideSafeDistance(entity.EntityId))
+                    && IsThreatInsideFleeDistance(entity.EntityId))
                     return new LayerCheck
                     {
                         Layer = DecisionLayer.Layer1Escape,
@@ -255,20 +255,52 @@ public sealed partial class DecisionModule : IDecision
     }
 
     /// <summary>
-    /// Je vnímaná hrozba blíž než bezpečná vzdálenost útěku? L1 vynutí Escape jen pro
-    /// takovou hrozbu; hrozba v bezpečné vzdálenosti nebo mimo svět L1 nespustí a platí
-    /// L3 i při trvajícím Detected (rozhodnutí Jana 13. 12. 2026, varianta A auditu 3B).
+    /// Je vnímaná hrozba blíž než mez útěku? L1 vynutí Escape jen pro takovou hrozbu;
+    /// hrozba dál a hrozba mimo svět L1 nespustí a platí L3 i při trvajícím Detected
+    /// (rozhodnutí Jana 13. 12. 2026, varianta A auditu 3B). Mez má prostorovou hysterezi
+    /// (varianta B proti kmitání): když organismus neutíká, platí vzdálenost spuštění
+    /// <see cref="DecisionConfiguration.FleeTriggerDistanceM"/>; běžící Escape drží L1 až do
+    /// <see cref="DecisionConfiguration.FleeSafeDistanceM"/>, na které ho provádění dokončí.
     /// Porovnání je ostré (&lt;), takže útěk dokončený přesně na bezpečné vzdálenosti
     /// se týmž tikem znovu nezvolí. Bez dotazu na svět nebo bez pohybu vzdálenost změřit
     /// nejde a platí chování řezů 1 a 2 (každá vnímaná hrozba). Bez alokací.
     /// </summary>
-    bool IsThreatInsideSafeDistance(string entityId)
+    bool IsThreatInsideFleeDistance(string entityId)
     {
         if (_worldQuery is null || Movement is not { } movement) return true;
         if (!_worldQuery.TryGetEntity(entityId, out var threat)) return false;
+        var limit = _currentAction == ActivityIds.Escape
+            ? _configuration.FleeSafeDistanceM
+            : _configuration.FleeTriggerDistanceM;
         var dx = movement.PositionX - threat.X;
         var dz = movement.PositionZ - threat.Z;
-        return Math.Sqrt(dx * dx + dz * dz) < _configuration.FleeSafeDistanceM;
+        return Math.Sqrt(dx * dx + dz * dz) < limit;
+    }
+
+    /// <summary>
+    /// Leží cíl při Detected blíž k některé vnímané hrozbě se známou polohou ve světě než
+    /// bezpečná vzdálenost útěku? Takový cíl je v L3 nepřípustný (rozhodnutí Jana
+    /// 13. 12. 2026, varianta A proti kmitání: jedinec se po útěku nevrací k hrozbě).
+    /// Hrozba je jako u L1 vnímaná entita mimo whitelist se silou &gt; 0. Cíl bez polohy
+    /// (Idle) nebezpečný není. Bez vnímání nebo bez dotazu na svět se nic nevyřazuje. Bez alokací.
+    /// </summary>
+    bool IsTargetInDanger(in IntentTarget target)
+    {
+        if (target.Kind != TargetKind.Point && target.Kind != TargetKind.Entity) return false;
+        if (_worldQuery is null || Perception is not { AwarenessPhase: AwarenessPhase.Detected } perception)
+            return false;
+        var perceived = perception.GetPerceived();
+        var safe = _configuration.FleeSafeDistanceM;
+        for (var i = 0; i < perceived.Count; i++)
+        {
+            var entity = perceived[i];
+            if (entity.Relation == RelationKind.Safety || entity.Strength <= 0) continue;
+            if (!_worldQuery.TryGetEntity(entity.EntityId, out var threat)) continue;
+            var dx = target.X - threat.X;
+            var dz = target.Z - threat.Z;
+            if (Math.Sqrt(dx * dx + dz * dz) < safe) return true;
+        }
+        return false;
     }
 
     /// <inheritdoc />

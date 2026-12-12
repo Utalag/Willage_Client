@@ -104,6 +104,11 @@ public enum RejectionReason
     CommitmentHeld,
     /// <summary>Přípustný kandidát se skóre menším nebo rovným 0 prohrál s fallbackem Idle.</summary>
     NonPositiveScore,
+    /// <summary>
+    /// Cíl leží při Detected blíž k vnímané hrozbě než bezpečná vzdálenost útěku
+    /// (rozhodnutí Jana 13. 12. 2026, varianta A proti kmitání na hranici útěku).
+    /// </summary>
+    TargetInDanger,
 }
 
 /// <summary>Důvod přerušení záměru (payload M06.EV.IntentInterrupted).</summary>

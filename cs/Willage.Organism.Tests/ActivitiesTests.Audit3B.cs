@@ -99,18 +99,18 @@ public static partial class ActivitiesTests
             && far.Sink.Decisions.ToArray().All(d => d.Layer == DecisionLayer.Layer3Utility),
             "prvni detekce hrozby na 40 m: L1 Escape nespusti, plati L3");
 
-        // Hranice: hrozba presne na bezpecne vzdalenosti L1 nespusti (ostre porovnani <),
-        // stejne jako provadeni utek na teto vzdalenosti dokoncuje.
+        // Hranice: jedinec neutika, plati vzdalenost spusteni 25 m (hystereze B): hrozba
+        // presne na 25 m L1 nespusti (ostre porovnani <), na 24,999 m ano.
         var edge = Build(new[] { ActivityIds.Rest, ActivityIds.Idle },
             new[] { ActivityIds.Escape, ActivityIds.Rest }, withPerception: true);
-        edge.World.AddEntity("vlk-1", 30, 0, WorldEntityKind.Threat);
+        edge.World.AddEntity("vlk-1", 25, 0, WorldEntityKind.Threat);
         edge.Perception!.Phase = AwarenessPhase.Detected;
         edge.Perception.Perceived = new[] { new PerceivedEntity("vlk-1", 0.9, RelationKind.Unlisted) };
         var atEdge = edge.Decision.CheckLayers(0).Layer;
-        edge.World.MoveEntity("vlk-1", 29.999, 0);
+        edge.World.MoveEntity("vlk-1", 24.999, 0);
         T.Is(atEdge == DecisionLayer.Layer3Utility
             && edge.Decision.CheckLayers(0).Layer == DecisionLayer.Layer1Escape,
-            "hrozba presne na 30 m L1 nespusti, na 29,999 m ano");
+            "neutikajici jedinec: hrozba presne na 25 m L1 nespusti, na 24,999 m ano");
 
         // Vic vnimanych hrozeb: vzdalena se preskoci a L1 cili na tu blizkou.
         edge.World.MoveEntity("vlk-1", 50, 0);
@@ -248,7 +248,7 @@ public static partial class ActivitiesTests
         var definitions = new[] { ActivityCatalog.DefinitionFor(ActivityIds.Rest), ActivityCatalog.DefinitionFor(ActivityIds.Idle) };
         T.Is(new DecisionConfiguration(definitions).FleeSafeDistanceM == 30
             && DecisionConfiguration.Default.FleeSafeDistanceM == 30
-            && new DecisionConfiguration(definitions, fleeSafeDistanceM: 20).FleeSafeDistanceM == 20,
+            && new DecisionConfiguration(definitions, fleeSafeDistanceM: 20, fleeTriggerDistanceM: 15).FleeSafeDistanceM == 20,
             "vychozi bezpecna vzdalenost rozhodovani je 30 m, hodnota podle druhu se prevezme");
         foreach (var bad in new[] { double.NaN, double.PositiveInfinity, double.NegativeInfinity, 0, -1 })
             T.Is(Throws<ArgumentOutOfRangeException>(() => new DecisionConfiguration(definitions, fleeSafeDistanceM: bad)),

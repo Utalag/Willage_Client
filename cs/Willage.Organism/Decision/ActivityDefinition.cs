@@ -132,6 +132,13 @@ public sealed class DecisionConfiguration
     /// hodnotu v ActivitiesConfiguration; neshodu odmítne sestavení modulu činností.
     /// </summary>
     public double FleeSafeDistanceM { get; }
+    /// <summary>
+    /// Vzdálenost spuštění útěku (m): když organismus neutíká, L1 vynutí Escape jen pro
+    /// hrozbu blíž než tato vzdálenost; běžící útěk drží L1 až do <see cref="FleeSafeDistanceM"/>
+    /// (prostorová hystereze, rozhodnutí Jana 13. 12. 2026, varianta B proti kmitání).
+    /// Výchozí 25, pracovní hodnota; rozsah 0 (bez) až <see cref="FleeSafeDistanceM"/> včetně.
+    /// </summary>
+    public double FleeTriggerDistanceM { get; }
 
     /// <summary>Vytvoří konfiguraci; duplicitní činnost a hodnoty mimo rozsah odmítne výjimkou.</summary>
     /// <param name="activities">Činnosti organismu v pořadí sestavování kandidátů.</param>
@@ -140,9 +147,11 @@ public sealed class DecisionConfiguration
     /// <param name="costWeightFatigue">Váha únavy ve váženém průměru ceny, ≥ 0.</param>
     /// <param name="costWeightMaterial">Váha materiálu ve váženém průměru ceny, ≥ 0.</param>
     /// <param name="fleeSafeDistanceM">Bezpečná vzdálenost útěku v metrech, konečné číslo &gt; 0.</param>
+    /// <param name="fleeTriggerDistanceM">Vzdálenost spuštění útěku v metrech, konečné číslo &gt; 0
+    /// a nejvýš <paramref name="fleeSafeDistanceM"/>.</param>
     public DecisionConfiguration(IReadOnlyList<ActivityDefinition> activities,
         double halfDistanceM = 25, double costWeightTime = 1, double costWeightFatigue = 1,
-        double costWeightMaterial = 1, double fleeSafeDistanceM = 30)
+        double costWeightMaterial = 1, double fleeSafeDistanceM = 30, double fleeTriggerDistanceM = 25)
     {
         ArgumentNullException.ThrowIfNull(activities);
         _activities = new ActivityDefinition[activities.Count];
@@ -165,6 +174,11 @@ public sealed class DecisionConfiguration
             throw new ArgumentOutOfRangeException(nameof(fleeSafeDistanceM), fleeSafeDistanceM,
                 "Bezpečná vzdálenost útěku musí být konečné číslo > 0.");
         FleeSafeDistanceM = fleeSafeDistanceM;
+        if (!double.IsFinite(fleeTriggerDistanceM) || fleeTriggerDistanceM <= 0
+            || fleeTriggerDistanceM > fleeSafeDistanceM)
+            throw new ArgumentOutOfRangeException(nameof(fleeTriggerDistanceM), fleeTriggerDistanceM,
+                $"Vzdálenost spuštění útěku musí být konečné číslo > 0 a nejvýš bezpečná vzdálenost {fleeSafeDistanceM} m.");
+        FleeTriggerDistanceM = fleeTriggerDistanceM;
     }
 
     /// <summary>
