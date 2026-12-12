@@ -132,7 +132,7 @@ public sealed partial class DecisionModule
                 if (_worldQuery.TryGetNearestResource(resource, movement.PositionX, movement.PositionZ,
                         out var source) && source.Available)
                 {
-                    candidateTarget = IntentTarget.Point(source.X, source.Z);
+                    candidateTarget = IntentTarget.Point(source.X, source.Z, source.ResourceId);
                     meansAvailable = true;
                 }
             }
@@ -310,7 +310,7 @@ public sealed partial class DecisionModule
     /// <summary>
     /// Zda už buffer obsahuje tentýž záměr: stejná činnost a tentýž cíl. Cíl Entita
     /// a Skupina se porovnává podle druhu a id (poloha se mezi rozhodnutími mění),
-    /// cíl Bod zatím podle souřadnic, dokud větev 2B nedoplní id zdroje.
+    /// cíl Bod podle id zdroje, když ho oba cíle nesou, jinak podle souřadnic.
     /// </summary>
     static bool AlreadyAssembled(Span<IntentOption> destination, int count, string activityId, in IntentTarget target)
     {
@@ -328,7 +328,9 @@ public sealed partial class DecisionModule
         return a.Kind switch
         {
             TargetKind.Entity or TargetKind.Group => string.Equals(a.Id, b.Id, StringComparison.Ordinal),
-            TargetKind.Point => a.X == b.X && a.Z == b.Z,
+            TargetKind.Point => a.ResourceId is { Length: > 0 } && b.ResourceId is { Length: > 0 }
+                ? string.Equals(a.ResourceId, b.ResourceId, StringComparison.Ordinal)
+                : a.X == b.X && a.Z == b.Z,
             _ => true,
         };
     }

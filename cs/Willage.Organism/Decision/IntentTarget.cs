@@ -1,8 +1,9 @@
 namespace Willage.Organism.Decision;
 
 /// <summary>
-/// Cíl záměru (KEY.rozhodovani.current_target): typ, id a poloha x;z v metrech
-/// (u entity poslední známá poloha). Typ cíle se přes UpdateTarget nesmí změnit.
+/// Cíl záměru (KEY.rozhodovani.current_target): typ, id, id zdroje prostředku
+/// a poloha x;z v metrech (u entity poslední známá poloha). Typ cíle se přes
+/// UpdateTarget nesmí změnit.
 /// </summary>
 public readonly record struct IntentTarget
 {
@@ -10,17 +11,24 @@ public readonly record struct IntentTarget
     public TargetKind Kind { get; }
     /// <summary>Id entity nebo skupiny; prázdné u bodu a bez cíle.</summary>
     public string Id { get; }
+    /// <summary>
+    /// Id zdroje prostředku u cíle Bod z WorldQuery (např. zdroj potravy pro ACT.Eat);
+    /// prázdné u ostatních cílů a u bodu bez zdroje. Totožnost cíle Bod se porovnává
+    /// podle id zdroje, když ho oba cíle nesou (rozhodnutí Jana 12. 12. 2026 k řezu 3).
+    /// </summary>
+    public string ResourceId { get; }
     /// <summary>Poloha X (m).</summary>
     public double X { get; }
     /// <summary>Poloha Z (m).</summary>
     public double Z { get; }
 
-    IntentTarget(TargetKind kind, string id, double x, double z)
+    IntentTarget(TargetKind kind, string id, double x, double z, string resourceId = "")
     {
         Kind = kind;
         Id = id;
         X = x;
         Z = z;
+        ResourceId = resourceId;
     }
 
     /// <summary>Žádný cíl (Idle).</summary>
@@ -33,10 +41,12 @@ public readonly record struct IntentTarget
     public static IntentTarget Entity(string id, double x = 0, double z = 0)
         => new(TargetKind.Entity, id ?? throw new ArgumentNullException(nameof(id)), x, z);
 
-    /// <summary>Cíl je bod v prostoru.</summary>
+    /// <summary>Cíl je bod v prostoru, případně bod zdroje prostředku ze světa.</summary>
     /// <param name="x">Poloha X (m).</param>
     /// <param name="z">Poloha Z (m).</param>
-    public static IntentTarget Point(double x, double z) => new(TargetKind.Point, "", x, z);
+    /// <param name="resourceId">Id zdroje prostředku; prázdné u bodu bez zdroje.</param>
+    public static IntentTarget Point(double x, double z, string resourceId = "")
+        => new(TargetKind.Point, "", x, z, resourceId ?? throw new ArgumentNullException(nameof(resourceId)));
 
     /// <summary>Cíl je skupina s referenční polohou.</summary>
     /// <param name="id">Id skupiny.</param>

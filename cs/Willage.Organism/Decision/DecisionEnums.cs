@@ -100,6 +100,10 @@ public enum RejectionReason
     TargetInvalid,
     /// <summary>Pauza po honu platí, kandidát ACT.Hunt je nepřípustný.</summary>
     HuntPaused,
+    /// <summary>Konkurent prohrál jen kvůli závazku a hysterezi aktuálního záměru (K6).</summary>
+    CommitmentHeld,
+    /// <summary>Přípustný kandidát se skóre menším nebo rovným 0 prohrál s fallbackem Idle.</summary>
+    NonPositiveScore,
 }
 
 /// <summary>Důvod přerušení záměru (payload M06.EV.IntentInterrupted).</summary>

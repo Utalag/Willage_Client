@@ -338,10 +338,10 @@ public static class DecisionAssemblyTests
         var eat = Find(buffer, count, ActivityIds.Eat);
         var drink = Find(buffer, count, ActivityIds.Drink);
         var rest = Find(buffer, count, ActivityIds.Rest);
-        T.Is(eat is { Admissible: true } && eat.Value.Candidate.Target.Equals(IntentTarget.Point(10, 0)),
-            "kandidat Eat se zdrojem potravy z WorldQuery");
-        T.Is(drink is { Admissible: true } && drink.Value.Candidate.Target.Equals(IntentTarget.Point(0, 10)),
-            "kandidat Drink se zdrojem vody z WorldQuery");
+        T.Is(eat is { Admissible: true } && eat.Value.Candidate.Target.Equals(IntentTarget.Point(10, 0, "pastvina")),
+            "kandidat Eat se zdrojem potravy a jeho id z WorldQuery");
+        T.Is(drink is { Admissible: true } && drink.Value.Candidate.Target.Equals(IntentTarget.Point(0, 10, "potok")),
+            "kandidat Drink se zdrojem vody a jeho id z WorldQuery");
         T.Is(rest is { Admissible: false, Rejection: RejectionReason.TriggerNotMet, Score: 0 },
             "Rest pri nulove unave vyrazen duvodem TriggerNotMet a skore 0");
         T.Is(Find(buffer, count, ActivityIds.Idle) is null,

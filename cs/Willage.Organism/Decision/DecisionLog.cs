@@ -305,6 +305,7 @@ public sealed class BufferedDecisionLogSink : IDecisionLogSink
                         h.Mix(c.TriggerSource); h.Mix(c.Admissible ? 1UL : 0UL); h.Mix((ulong)c.Rejection);
                         h.Mix(c.NeedStrength); h.Mix(c.TargetValue); h.Mix(c.DistanceFactor);
                         h.Mix(c.CostTime); h.Mix(c.CostFatigue); h.Mix(c.CostMaterial);
+                        h.Mix(c.CostWeightTime); h.Mix(c.CostWeightFatigue); h.Mix(c.CostWeightMaterial);
                         h.Mix(c.Weight); h.Mix(c.Multiplier); h.Mix(c.Score); h.Mix(c.Selected ? 1UL : 0UL);
                     }
                     break;
@@ -357,7 +358,7 @@ public sealed class BufferedDecisionLogSink : IDecisionLogSink
 
         public void Mix(IntentTarget target)
         {
-            Mix((ulong)target.Kind); Mix(target.Id); Mix(target.X); Mix(target.Z);
+            Mix((ulong)target.Kind); Mix(target.Id); Mix(target.ResourceId); Mix(target.X); Mix(target.Z);
         }
     }
 }

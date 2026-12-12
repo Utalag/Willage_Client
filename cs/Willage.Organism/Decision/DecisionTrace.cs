@@ -31,6 +31,12 @@ public readonly record struct TraceCandidate
     public double CostFatigue { get; init; }
     /// <summary>Cena v materiálu.</summary>
     public double CostMaterial { get; init; }
+    /// <summary>Převodní váha ceny v čase z konfigurace (OPEN.15).</summary>
+    public double CostWeightTime { get; init; }
+    /// <summary>Převodní váha ceny v únavě z konfigurace (OPEN.15).</summary>
+    public double CostWeightFatigue { get; init; }
+    /// <summary>Převodní váha ceny v materiálu z konfigurace (OPEN.15).</summary>
+    public double CostWeightMaterial { get; init; }
     /// <summary>Váha z M07 podle činnosti a cíle.</summary>
     public double Weight { get; init; }
     /// <summary>Násobiče: instinkt, bdělost, emoce.</summary>
