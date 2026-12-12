@@ -25,6 +25,7 @@ public static class DecisionAssemblyTests
         CandidateCapacity();
         AssemblyAndAdmissibility();
         IdleReserveRegression();
+        MovingTargetRegression();
         AssemblyAllocationsAndPerformance();
     }
 
@@ -532,6 +533,47 @@ public static class DecisionAssemblyTests
         count = displacing.AssembleCandidates(0, one, out dropped);
         T.Is(count == 1 && dropped == 5 && one[0].Candidate.ActivityId == ActivityIds.Idle && one[0].Admissible,
             $"buffer delky 1: jediny slot patri Idle, bezni kandidati jsou zahozeni ({count}, {dropped})");
+    }
+
+    /// <summary>Regrese auditu 2A: pohybující se cíl aktuálního záměru netvoří duplikát.</summary>
+    static void MovingTargetRegression()
+    {
+        T.Section("M06 rez 2A: regrese pohybujiciho se cile aktualniho zameru");
+        var movement = ReferenceCreatures.WolfMovementModule();
+        movement.SetPosition(0, 0);
+        var world = new WorldQueryStub();
+        world.AddEntity("jelen-1", 30, 0, WorldEntityKind.Prey);
+        var perception = new StubPerception
+        {
+            Perceived = new[] { new PerceivedEntity("jelen-1", 0.9, RelationKind.Unlisted) },
+        };
+        var decision = new DecisionModule(WolfNeeds(hunger: 80), perception, movement,
+            entityId: "vlk-1", worldQuery: world);
+        decision.ImportState(decision.ExportState() with
+        {
+            CurrentAction = ActivityIds.Hunt,
+            CurrentTarget = IntentTarget.Entity("jelen-1", 30, 0),
+        });
+        world.MoveEntity("jelen-1", 40, 0);
+        Span<IntentOption> buffer = new IntentOption[DecisionTrace.MaxCandidates];
+        var count = decision.AssembleCandidates(0, buffer, out _);
+        var hunts = 0;
+        IntentOption hunt = default;
+        for (var i = 0; i < count; i++)
+            if (buffer[i].Candidate.ActivityId == ActivityIds.Hunt) { hunts++; hunt = buffer[i]; }
+        var expected = 1 / (1 + 40.0 / 25);
+        T.Is(hunts == 1 && hunt.Candidate.Target.X == 40
+            && Math.Abs(hunt.Candidate.DistanceFactor - expected) < 1e-9,
+            $"jelen 30 m -> 40 m: jediny kandidat Hunt s aktualnim faktorem vzdalenosti ({hunts})");
+
+        // Cíl už není vnímaný: aktuální záměr přijde jako Current s aktuální polohou ze světa.
+        perception.Perceived = Array.Empty<PerceivedEntity>();
+        world.MoveEntity("jelen-1", 50, 0);
+        count = decision.AssembleCandidates(0, buffer, out _);
+        var current = Find(buffer, count, ActivityIds.Hunt);
+        T.Is(current is { } c && c.Candidate.Origin == CandidateOrigin.Current && c.Candidate.Target.X == 50
+            && Math.Abs(c.Candidate.DistanceFactor - 1 / (1 + 50.0 / 25)) < 1e-9,
+            "aktualni zamer bez vnimani nese aktualni polohu cile a faktor vzdalenosti");
     }
 
     static void AssemblyAllocationsAndPerformance()

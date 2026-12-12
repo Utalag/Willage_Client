@@ -22,6 +22,13 @@ internal sealed class WorldQueryStub : IWorldQuery
     public void AddEntity(string id, double x, double z, WorldEntityKind kind)
         => _entities.Add(new WorldEntityInfo(id, x, z, kind));
 
+    /// <summary>Přesune existující entitu na novou polohu (pohybující se cíl).</summary>
+    public void MoveEntity(string id, double x, double z)
+    {
+        for (var i = 0; i < _entities.Count; i++)
+            if (_entities[i].EntityId == id) _entities[i] = _entities[i] with { X = x, Z = z };
+    }
+
     /// <summary>Přidá zdroj prostředku do světa.</summary>
     public void AddResource(ResourceKind kind, string id, double x, double z, bool available = true)
         => _resources.Add((kind, new WorldResourceInfo(id, x, z, available)));

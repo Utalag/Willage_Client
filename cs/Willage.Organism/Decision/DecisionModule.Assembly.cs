@@ -210,6 +210,11 @@ public sealed partial class DecisionModule
 
     IntentOption ExistingIntentOption(long tick, string activityId, IntentTarget target, CandidateOrigin origin)
     {
+        // Cíl Entita se mezi rozhodnutími pohybuje: poloha cíle i faktor vzdálenosti
+        // se berou z aktuální odpovědi světa, ne z uložených souřadnic záměru.
+        if (target.Kind == TargetKind.Entity && _worldQuery is not null
+            && _worldQuery.TryGetEntity(target.Id, out var current))
+            target = IntentTarget.Entity(target.Id, current.X, current.Z);
         var inConfiguration = _configuration.TryGetActivity(activityId, out var definition);
         if (!inConfiguration && !ActivityCatalog.TryGetDefinition(activityId, out definition))
         {
@@ -286,14 +291,30 @@ public sealed partial class DecisionModule
         };
     }
 
-    static bool AlreadyAssembled(Span<IntentOption> destination, int count, string activityId, IntentTarget target)
+    /// <summary>
+    /// Zda už buffer obsahuje tentýž záměr: stejná činnost a tentýž cíl. Cíl Entita
+    /// a Skupina se porovnává podle druhu a id (poloha se mezi rozhodnutími mění),
+    /// cíl Bod zatím podle souřadnic, dokud větev 2B nedoplní id zdroje.
+    /// </summary>
+    static bool AlreadyAssembled(Span<IntentOption> destination, int count, string activityId, in IntentTarget target)
     {
         for (var i = 0; i < count; i++)
         {
             var candidate = destination[i].Candidate;
-            if (candidate.ActivityId == activityId && candidate.Target.Equals(target)) return true;
+            if (candidate.ActivityId == activityId && SameTarget(candidate.Target, target)) return true;
         }
         return false;
+    }
+
+    static bool SameTarget(in IntentTarget a, in IntentTarget b)
+    {
+        if (a.Kind != b.Kind) return false;
+        return a.Kind switch
+        {
+            TargetKind.Entity or TargetKind.Group => string.Equals(a.Id, b.Id, StringComparison.Ordinal),
+            TargetKind.Point => a.X == b.X && a.Z == b.Z,
+            _ => true,
+        };
     }
 
     /// <summary>
