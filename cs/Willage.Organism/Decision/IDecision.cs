@@ -82,14 +82,17 @@ public interface IDecision : IOrganismModule
 
     /// <summary>
     /// Událost pro okamžitý přepočet v témže tiku (OPEN.17): Detected, začátek boje,
-    /// ztráta cíle, dokončení nebo selhání workflow.
+    /// ztráta cíle, dokončení nebo selhání workflow. Držený lov (po prvním posunu
+    /// kroku WF.Hunt) události Detected, CombatStarted a TargetLost cizího cíle
+    /// nepřepočítají, nezasáhne-li vrstva L1 ani L2 (rozhodnutí Jana 13. 12. 2026).
     /// </summary>
     /// <param name="tick">Aktuální tik; nesmí běžet zpět.</param>
     /// <param name="kind">Druh události.</param>
     /// <param name="targetId">Id ztraceného cíle u ztráty cíle: id entity, u bodového cíle se zdrojem
     /// jeho <see cref="IntentTarget.ResourceId"/>; null ukončí běžící záměr bez porovnání. Jinak null.</param>
-    /// <param name="completionReason">Důvod dokončení zapsaný do IntentCompleted; smí být jiný než
-    /// None jen u <see cref="DecisionEventKind.WorkflowCompleted"/>, jinak ArgumentException.</param>
+    /// <param name="completionReason">Důvod ukončení zapsaný do IntentCompleted; smí být jiný než
+    /// None u <see cref="DecisionEventKind.WorkflowCompleted"/> a důvod neúspěchu lovu
+    /// i u <see cref="DecisionEventKind.WorkflowFailed"/>, jinak ArgumentException.</param>
     void NotifyEvent(long tick, DecisionEventKind kind, string? targetId = null,
         CompletionReason completionReason = CompletionReason.None);
 

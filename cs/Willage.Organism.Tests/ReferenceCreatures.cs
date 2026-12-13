@@ -1,5 +1,6 @@
 using Willage.Organism.Anatomy;
 using Willage.Organism.Attributes;
+using Willage.Organism.Decision;
 using Willage.Organism.Identity;
 using Willage.Organism.Needs;
 using Willage.Organism.Movement;
@@ -75,7 +76,13 @@ public static class ReferenceCreatures
   public static SpeciesPerception HarePerception { get; } = CommonPerception(340, 35, 20, 18, 2, 3, 0.3, 45,
     black: new[] { new PerceptionListRule("vlk_obecny"), new PerceptionListRule("dravec") });
 
-  public static SpeciesPerception WolfPerception { get; } = CommonPerception(250, 150, 25, 120, 3, 10, 0.8, 30);
+  /// <summary>
+  /// Vnímání referenčního vlka: člověk je v blacklistu jako skutečná hrozba (O4-13,
+  /// audit 4A), protože vlk má TreatUnlistedAsThreat false a před entitou mimo
+  /// seznamy neutíká. Medvěd v referenčních druzích zatím není.
+  /// </summary>
+  public static SpeciesPerception WolfPerception { get; } = CommonPerception(250, 150, 25, 120, 3, 10, 0.8, 30,
+    black: new[] { new PerceptionListRule("clovek") });
 
   public static SpeciesPerception HumanPerception { get; } = CommonPerception(200, 125, 8, 3, 8, 8, 1.0, 15,
     white: new[] { new PerceptionListRule("clovek") },
@@ -126,6 +133,25 @@ public static class ReferenceCreatures
   public static PotrebyModule GrakNeeds() => new(GoblinNeeds, GrakAttributes(), 0);
   public static VyzivaModule GrakNutrition() => new(GoblinNutrition, GrakNeeds());
   public static MovementModule GrakMovement() => new(GoblinMovement, Grak(), GrakAnatomy(), GrakNeeds(), GrakAttributes());
+
+  /// <summary>
+  /// Rozhodovací konfigurace referenčního vlka (řez 4, pracovní testovací data):
+  /// loví, pije a odpočívá; entita mimo seznamy pro něj není hrozba
+  /// (TreatUnlistedAsThreat false, rozhodnutí Jana 13. 12. 2026), aby neutíkal
+  /// před detekovanou kořistí. Bezpečná vzdálenost vlka 30 m je rozhodnutá.
+  /// Krmení po úlovku (Feed) patří řezu 5, proto tu Eat ani Feed není.
+  /// HalfDistanceM 100 m je rozhodnutí Jana A4-01 (13. 12. 2026): při hladu 80
+  /// je skóre Hunt kladné do 140 m, při hladu 100 do 200 m.
+  /// </summary>
+  public static DecisionConfiguration WolfDecision { get; } = new(
+    new[]
+    {
+      ActivityCatalog.DefinitionFor(ActivityIds.Hunt),
+      ActivityCatalog.DefinitionFor(ActivityIds.Drink),
+      ActivityCatalog.DefinitionFor(ActivityIds.Rest),
+      ActivityCatalog.DefinitionFor(ActivityIds.Idle),
+    },
+    halfDistanceM: 100, fleeSafeDistanceM: 30, treatUnlistedAsThreat: false);
 
   public static PerceptionModule HindPerception() => new(DeerPerception, Hind(), "jelen_evropsky", 0);
   public static PerceptionModule HarePerceptionModule() => new(HarePerception, Hare1(), "zajic_polni", 0);

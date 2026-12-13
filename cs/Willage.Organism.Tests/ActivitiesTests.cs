@@ -105,7 +105,8 @@ public static partial class ActivitiesTests
         int sinkCapacity = 8192,
         ActivitiesConfiguration? activitiesConfiguration = null,
         double positionX = 0,
-        double fleeSafeDistanceM = 30)
+        double fleeSafeDistanceM = 30,
+        WorldQueryStub? sharedWorld = null)
     {
         var attrs = ReferenceCreatures.HindAttributes();
         var needs = new PotrebyModule(TestNeeds(), attrs, 0, hunger: hunger, thirst: thirst, fatiguePoints: fatiguePoints);
@@ -113,7 +114,7 @@ public static partial class ActivitiesTests
         var movement = new MovementModule(ReferenceCreatures.DeerMovement, identity,
             ReferenceCreatures.HindAnatomy(), needs, attrs, positionX: positionX);
         var perception = withPerception ? new StubPerception() : null;
-        var world = new WorldQueryStub();
+        var world = sharedWorld ?? new WorldQueryStub();
         var sink = new BufferedDecisionLogSink(sinkCapacity);
         var decision = new DecisionModule(needs, perception, withMovement ? movement : null,
             entityId: "jelen-1", parameters: decisionParameters, logSink: withSink ? sink : null,
@@ -160,6 +161,8 @@ public static partial class ActivitiesTests
         Audit3A();
         Slice3B();
         Audit3B();
+        Slice4A();
+        Slice4B();
         AllocationsAndPerformance();
     }
 
@@ -174,7 +177,7 @@ public static partial class ActivitiesTests
         T.Is(result.Outcome == ActivityOutcome.None && disabled.GetProgress(0) is null
             && rig.Sink.Transitions.Length == 1,
             "bez konfigurace je provadeni vypnute: None, zadny zapis prechodu navic");
-        T.Is(disabled.OwnedValues.Count == 3, "klice provadeni se deklaruji vzdy");
+        T.Is(disabled.OwnedValues.Count == 5, "klice provadeni se deklaruji vzdy");
 
         var rig2 = Build(new[] { ActivityIds.Rest, ActivityIds.Idle }, new[] { ActivityIds.Rest });
         var noIntent = rig2.Activities.StepActivity(0, Terrain);

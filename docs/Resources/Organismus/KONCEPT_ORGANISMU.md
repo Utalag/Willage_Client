@@ -470,6 +470,8 @@ Doplněné přechody bez slepých uliček:
 - TR.Hunt.76 | from=ST.Hunt.naslepo | cond=stopování pokračuje, kontrola času a záměru | to=ST.Hunt.stopovat_dal | layer=none | event=none | v1=pozdeji | src=new
 - TR.Hunt.77 | from=ST.Hunt.cilene | cond=stopování pokračuje, kontrola času a záměru | to=ST.Hunt.stopovat_dal | layer=none | event=none | v1=pozdeji | src=new
 - TR.Hunt.78 | from=ST.Hunt.uceni_side | cond=vedlejší účinek učení při lovu zaznamenán, lov pokračuje hledáním | to=ST.Hunt.hledani | layer=none | event=none | v1=pozdeji | src=new
+- TR.Hunt.79 | from=ST.Hunt.vypad | cond=kořist utíká (SpeedMS nad prahem) a vzdálenost > LungeRangeM, výpad přechází ve stíhání [R4-05, plán řezu 4 sekce 5.2] | to=ST.Hunt.stihani | layer=none | event=none | v1=v1 | src=new
+- TR.Hunt.80 | from=ST.Hunt.vypad | cond=výpad vzdán: kořist nevnímaná/mimo svět, únava Tired nebo prázdný sprint, nebo uplynul HuntMaxChaseTicks [R4-05, plán řezu 4 sekce 5.2] | to=ST.Hunt.vzdani | layer=none | event=none | v1=v1 | src=new
 
 Workflow popsaná v M06 (stavy a přechody odvozené z popisů v M06 S6, každý stav kromě end má výstup, každý end se vrací do M06):
 
@@ -862,7 +864,7 @@ Všechny OPEN jako záznamová řádka. Každý má nejméně dvě varianty, dop
 
 ## X12 Odchylky od kódu a konceptu
 
-DEV záznamy posbírané z modulů (DEV.01 až DEV.100) a vlastní odchylky a sjednocovací opravy z rozsahu DEV.101 až DEV.120.
+DEV záznamy posbírané z modulů (DEV.01 až DEV.100) a vlastní odchylky a sjednocovací opravy z rozsahu DEV.101 až DEV.138.
 
 - DEV.01 | where=M02.S7 a M02.S1 | from=koncept, mapovani z 11. 12.: procedura je vykonavatelny krok a akce je synonymum | to=zadani sekce 4: procedura je obecna podcinnost (3. uroven), akce je druhove provedeni podle anatomie (4. uroven) | reason=sekce 4 zadani je zavazna a nemenna a prepisuje mapovani z konceptu | authority=zadani sekce 4
 - DEV.02 | where=M02.S5, PAR.M02.sizeclass_D | from=M02 docs: meze jen pro A0 az C | to=kod pridava horni mez D 20 m a tridu E nad 20 m jako provizorium | reason=bez meze D a E by nebylo mozno zaradit tvory nad 3 m | authority=kod, ZADANI_KOD_M02 bod 4
@@ -987,6 +989,17 @@ DEV záznamy posbírané z modulů (DEV.01 až DEV.100) a vlastní odchylky a sj
 - DEV.125 | where=S10 modulu, X7 | from=Muse: OPEN a DEV zapsany v modulech i v CROSS, RULE.M06.DecisionTrace dvakrat | to=plny zaznam jen v CROSS (OPEN, DEV) nebo jen v M06 (RULE), jinde OPENREF, DEVREF, RULEREF | reason=kazde ID je definovane prave jednou | authority=zadani sekce 7
 - DEV.126 | where=X10 RES | from=Muse: status resolved i u pracovnich navrhu | to=resolved jen s basis=jan nebo fakt, jinak proposed s jan_decision=none | reason=navrh se nesmi tvarit jako rozhodnuti Jana | authority=zadani sekce 10
 - DEV.127 | where=S5 a S6 modulu M02, M03, M04, M05, M07, M08, M10, M11 | from=MiniMax M4: ceske nazvy PAR a RULE | to=prevzato s anglickym kodovym ID, src oznacen MiniMax M4, cesty code overeny v ea02b90 | reason=sjednoceni stylu ID (navrh OPEN.68) | authority=navrh, OPEN.68
+- DEV.128 | where=M06 S5 PAR.M06.hunt_pause_s a S6 WF.Hunt krok ulovek, rez 4 | from=specifikace a rozhodnuti Jana: hlad klesa az krmenim a ulovek pauzu lovu nenasazuje | to=DOCASNE do rezu 5 krok ulovek nasazuje pauzu lovu i po ulovku (Caught) jako nahradu sytosti, v kodu oznaceno TODO(rez 5) | reason=bez krmeni by se lov teze nebo dalsi koristi opakoval kazdych par tiku, hlad ulovkem neklesa | authority=rozhodnuto Janem 2026-12-13, plan rezu 4 sekce 4.6; podminka odstraneni je zavedeni krmeni WF.Feed v rezu 5
+- DEV.129 | where=M06 S5 PAR.M06.hunt_pause_s, rez 4 | from=specifikace prevadi sekundy x 10 tiku a pauza je 600 hernich s, debaty a zadani mluvi o hernich sekundach | to=jednotky lovu jsou simulacni sekundy a pauza po honu je 3000 tiku podle rozhodnuti Jana, parametr a jednotka v M06 opraveny na tiky | reason=herni sekunda je 60x delsi nez simulacni, prevod x 10 plati jen pro simulacni | authority=rozhodnuto Janem 2026-12-13, plan rezu 4 R4-03
+- DEV.130 | where=M06 WF.Hunt hledani, rez 4 | from=X9 SCN.WD.04 pocita s hledanim bez vnimane koristi, pripustnost ACT.Hunt vyzaduje korist vnimanou | to=rez 4 provadi hledani jen nad cilem zameru a bez vnimani lovec stoji na miste, hledani bez cile po v1 | reason=rozpor scenare a pripustnosti, hledani bez cile nema v rez 4 data | authority=plan rezu 4 R4-02
+- DEV.131 | where=X8 TR.Hunt.79 a TR.Hunt.80, rez 4 | from=prechodu vypadu do stihani a do vzdani v X8 chybely, cisla 77 a 78 jsou obsazena (DEV.107) | to=doplneny TR.Hunt.79 (vypad -> stihani) a TR.Hunt.80 (vypad -> vzdani) jako v1 | reason=kazdy stav krome end musi mit vystup a vypad musi mit oba konce | authority=plan rezu 4 R4-05
+- DEV.132 | where=M06 WF.Hunt TR.Hunt.46, rez 4 | from=korist muze z boje utect ziva | to=rez 4 TR.Hunt.46 neprovadi, boj_vysl jde vzdy do uloveni, doplni rez 6 | reason=boj a jeho vysledek patri rezu 6 | authority=plan rezu 4 R4-07
+- DEV.133 | where=M06 S4 udalosti a operace lovu, rez 4 | from=specifikace ma HuntGivenUp, HuntPaused, EvaluateChase, ReportChaseCaught a ReportChaseFailed jako verejne API | to=jako verejne API se nezavadeji, duvod ukonceni nese CompletionReason v IntentCompleted (i pri WorkflowFailed jen s duvodem ruznym od None) | reason=uzsi API podle zasad API, navazuje na rozhodnuti rezu 2 o IsHuntPaused | authority=plan rezu 4 R4-08, ZASADY_API
+- DEV.134 | where=M06 WF.Hunt TR.Hunt.39 a klic stalk_started_tick, rez 4 | from=klic ve specifikaci neni a podminka ztrata -> vzdani casovy limit nema | to=pridan klic stalk_started_tick a podminka rozsirena o StalkMaxTicks s duvodem HuntGivenUpStalkTimeout, strop se meri az od vstupu do pasma Sneak | reason=bez stropu by plizeni mohlo bezet bez limitu | authority=plan rezu 4 sekce 4 a O4-12
+- DEV.135 | where=M06 konfigurace rozhodovani, rez 4 | from=definice hrozby pro L1 a IsTargetInDanger je pro vsechny organismy stejna a Hunt nema duvod nepripustnosti z unavy | to=TreatUnlistedAsThreat meni definici hrozby u predatora, Fatigued je novy duvod nepripustnosti Hunt, HuntGiveUpFatigueStage dava kodovou podobu PAR.M06.hunt_give_up_fatigue_stage | reason=vlk nesmi utikat pred detekovanou koristi a unaveny lovec nema lovit | authority=plan rezu 4 varianta 1a a 4a-1
+- DEV.136 | where=M06 WF.Hunt tiche smycky TR.Hunt.40, TR.Hunt.73 a TR.Hunt.64, rez 4 | from=zpetne hrany jsou v tabulce, grafu a kodu | to=do logu se nezapisuji | reason=zapis kazdy tik by zaplnil log a zmenil hashe bez nove informace | authority=rozhodnuto Janem 2026-12-13, plan rezu 4 O4-08
+- DEV.137 | where=M06 drzeni Hunt v NotifyEvent, rez 4 | from=specifikace drzeni resi jen pro Update | to=drzeni beziciho lovu plati i v NotifyEvent, Detected drzeny lov neshodi | reason=detekce koristi nesmi lov prerusit, stejne pravidlo pro tik i udalost | authority=plan rezu 4 R4-06
+- DEV.138 | where=M06 WF.Hunt priblizeni, rez 4B | from=strop plizeni se meri az v pasmu Sneak (DEV.134), korist odchazejici v pasmu Walk drzi lovce bez limitu | to=pridan pojistny strop celeho priblizeni HuntApproachMaxTicks od zacatku zameru, po uplynuti vzdani HuntGivenUpStalkTimeout s pauzou | reason=odchazejici korist rychlosti chuze by hon drzela az do unavy Tired a blokovala ostatni potreby | authority=rozhodnuto Janem 2026-12-13 A4-02, plan rezu 4 sekce 13
 
 ## X13 Sebekontrola
 
@@ -1097,7 +1110,7 @@ DEV záznamy posbírané z modulů (DEV.01 až DEV.100) a vlastní odchylky a sj
 | OPEN.K15 | presety, kde ziji, semantika, osy, verzovani | varianta A, data vedle druhu a doplnovani jsou udrzitelne a verzovani chrani existujici instance |
 | OPEN.K16 | kdy a jak bude rozhodnuta geneticka korekce, ktera je nyni odlozena | varianta C, kalibrace po prvnim scenare da cisla z mereni, ne z odhadu |
 
-(c) Seznam odchylek: plné záznamy DEV.01 až DEV.127 jsou v X12 (DEV.01 až DEV.100 z modulů, DEV.101 až DEV.120 sjednocení v Muse, DEV.121 až DEV.127 sloučení 2026-12-11).
+(c) Seznam odchylek: plné záznamy DEV.01 až DEV.138 jsou v X12 (DEV.01 až DEV.100 z modulů, DEV.101 až DEV.120 sjednocení v Muse, DEV.121 až DEV.127 sloučení 2026-12-11, DEV.128 až DEV.138 řez 4 M06).
 
 (d) Položky, které nebyly ověřeny, a proč:
 
