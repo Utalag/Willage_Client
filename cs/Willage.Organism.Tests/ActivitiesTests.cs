@@ -105,7 +105,8 @@ public static partial class ActivitiesTests
         int sinkCapacity = 8192,
         ActivitiesConfiguration? activitiesConfiguration = null,
         double positionX = 0,
-        double fleeSafeDistanceM = 30)
+        double fleeSafeDistanceM = 30,
+        WorldQueryStub? sharedWorld = null)
     {
         var attrs = ReferenceCreatures.HindAttributes();
         var needs = new PotrebyModule(TestNeeds(), attrs, 0, hunger: hunger, thirst: thirst, fatiguePoints: fatiguePoints);
@@ -113,7 +114,7 @@ public static partial class ActivitiesTests
         var movement = new MovementModule(ReferenceCreatures.DeerMovement, identity,
             ReferenceCreatures.HindAnatomy(), needs, attrs, positionX: positionX);
         var perception = withPerception ? new StubPerception() : null;
-        var world = new WorldQueryStub();
+        var world = sharedWorld ?? new WorldQueryStub();
         var sink = new BufferedDecisionLogSink(sinkCapacity);
         var decision = new DecisionModule(needs, perception, withMovement ? movement : null,
             entityId: "jelen-1", parameters: decisionParameters, logSink: withSink ? sink : null,
