@@ -90,7 +90,8 @@ public readonly record struct ActivityProgress(
 /// proti němu (oprava B1 auditu 3A). Vnitřní účetnictví, ne klíč specifikace.
 /// </param>
 /// <param name="ChaseStartedTick">Klíč chase_started_tick: tik začátku výpadu nebo stíhání, minus 1 když hon neběží.</param>
-/// <param name="StalkStartedTick">Klíč stalk_started_tick: tik vstupu do pásma Sneak, minus 1 mimo ně.</param>
+/// <param name="StalkStartedTick">Klíč stalk_started_tick: tik prvního vstupu do pásma Sneak během plížení,
+/// minus 1 před ním a mimo plížení; návrat kořisti do pásma Walk ho nenuluje (audit 4A, bod A).</param>
 public readonly record struct ActivitiesState(
     ActivityOutcome Outcome,
     bool Arrived,

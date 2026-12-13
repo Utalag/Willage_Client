@@ -76,7 +76,13 @@ public static class ReferenceCreatures
   public static SpeciesPerception HarePerception { get; } = CommonPerception(340, 35, 20, 18, 2, 3, 0.3, 45,
     black: new[] { new PerceptionListRule("vlk_obecny"), new PerceptionListRule("dravec") });
 
-  public static SpeciesPerception WolfPerception { get; } = CommonPerception(250, 150, 25, 120, 3, 10, 0.8, 30);
+  /// <summary>
+  /// Vnímání referenčního vlka: člověk je v blacklistu jako skutečná hrozba (O4-13,
+  /// audit 4A), protože vlk má TreatUnlistedAsThreat false a před entitou mimo
+  /// seznamy neutíká. Medvěd v referenčních druzích zatím není.
+  /// </summary>
+  public static SpeciesPerception WolfPerception { get; } = CommonPerception(250, 150, 25, 120, 3, 10, 0.8, 30,
+    black: new[] { new PerceptionListRule("clovek") });
 
   public static SpeciesPerception HumanPerception { get; } = CommonPerception(200, 125, 8, 3, 8, 8, 1.0, 15,
     white: new[] { new PerceptionListRule("clovek") },

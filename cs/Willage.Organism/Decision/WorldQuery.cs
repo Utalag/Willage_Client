@@ -39,12 +39,26 @@ public enum WorldEntityKind
 /// <param name="Kind">Druh entity.</param>
 public readonly record struct WorldEntityInfo(string EntityId, double X, double Z, WorldEntityKind Kind)
 {
+    readonly double _speedMS;
+
     /// <summary>
     /// Rychlost pohybu entity v m/s (reálná sekunda), jak ji zná svět; výchozí 0.
     /// Nepoziční vlastnost, aby poziční konstruktor i čtyřprvková dekonstrukce
-    /// zůstaly beze změny; rovnost záznamu rychlost zahrnuje.
+    /// zůstaly beze změny; rovnost záznamu rychlost zahrnuje. Hodnota musí být
+    /// konečná a nezáporná, jinak ArgumentOutOfRangeException: NaN by lov tiše
+    /// četl jako stojící kořist a nekonečno jako utíkající (audit 4A).
     /// </summary>
-    public double SpeedMS { get; init; }
+    public double SpeedMS
+    {
+        get => _speedMS;
+        init
+        {
+            if (!double.IsFinite(value) || value < 0)
+                throw new ArgumentOutOfRangeException(nameof(SpeedMS), value,
+                    "Rychlost entity musí být konečné číslo ≥ 0.");
+            _speedMS = value;
+        }
+    }
 }
 
 /// <summary>Odpověď světa na dotaz na zdroj prostředku: bod zdroje a dostupnost.</summary>

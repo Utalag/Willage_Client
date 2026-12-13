@@ -115,6 +115,7 @@ public static partial class ActivitiesTests
         HuntDeterminism();
         HuntAllocations();
         HuntRealPerception();
+        Audit4A();
     }
 
     static void HuntStateKeys()

@@ -27,7 +27,8 @@ public sealed class ActivitiesModule : IActivities
     public const string ChaseStartedTickKey = "chase_started_tick";
     /// <summary>
     /// Klíč stalk_started_tick (řez 4, není ve specifikaci, odchylka v plánu řezu 4):
-    /// tik vstupu do pásma Sneak plížení, minus 1 mimo ně.
+    /// tik prvního vstupu do pásma Sneak během plížení, minus 1 před ním a mimo
+    /// plížení; návrat kořisti do pásma Walk ho nenuluje (audit 4A, bod A).
     /// </summary>
     public const string StalkStartedTickKey = "stalk_started_tick";
 
@@ -698,7 +699,9 @@ public sealed class ActivitiesModule : IActivities
 
         // Tiky lovu: strop plížení se měří až v pásmu Sneak (O4-12), strop honu
         // od vstupu do výpadu nebo stíhání; při přechodu vypad na stihani se
-        // chase_started_tick nepřepisuje.
+        // chase_started_tick nepřepisuje. Návrat kořisti z pásma Sneak do pásma
+        // Walk stalk_started_tick vědomě nenuluje: kořist kmitající kolem hranice
+        // by jinak strop plížení odkládala donekonečna (audit 4A, bod A).
         if (step == "ST.Hunt.plizeni" && _stalkStartedTick < 0
             && distance <= configuration.StalkSneakDistanceM)
             _stalkStartedTick = tick;
