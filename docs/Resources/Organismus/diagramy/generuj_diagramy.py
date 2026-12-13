@@ -102,21 +102,107 @@ WORKFLOW_EDGES = [
 ]
 
 
-def render_workflow() -> str:
+# Graf workflow strany vlka (rez 4B): v1 kroky WF.Hunt a prechody tabulky
+# katalogu vcetne TR.Hunt.79/80 (R4-05) a zpetnych hran tichych smycek
+# TR.Hunt.40/73/64, ktere se v logu nezapisuji (plan rezu 4, sekce 5.1).
+# Rozhodovaci kroky (type=decision v X8) jsou kosodverce, konce (type=end)
+# kulate jako u grafu jelena, ostatni kroky obdelniky.
+HUNT_NODES = {
+    "HuntHlad": ("ST.Hunt.hlad<br/>WF.Hunt, vstup zameru", "box"),
+    "HuntHledani": ("ST.Hunt.hledani<br/>stoji na miste, korist nevnimana", "box"),
+    "HuntVnimana": ("ST.Hunt.vnimana<br/>korist vnimana?", "diamond"),
+    "HuntHledaniKonec": ("ST.Hunt.hledani_konec<br/>uplynul SearchLimitTicks?", "diamond"),
+    "HuntUtika": ("ST.Hunt.utika<br/>korist utika?", "diamond"),
+    "HuntPlizeni": ("ST.Hunt.plizeni<br/>priblizeni, Walk a Sneak podle pasma", "box"),
+    "HuntBlizko": ("ST.Hunt.blizko<br/>vzdalenost v dosahu vypadu?", "diamond"),
+    "HuntVsimla": ("ST.Hunt.vsimla<br/>korist utika?", "diamond"),
+    "HuntZtrata": ("ST.Hunt.ztrata<br/>vnimani, unava a strop plizeni", "diamond"),
+    "HuntVypad": ("ST.Hunt.vypad<br/>sprint ke koristi, poradi kontrol R4-05", "box"),
+    "HuntStihani": ("ST.Hunt.stihani<br/>sprint ke koristi", "box"),
+    "HuntDosazeno": ("ST.Hunt.dosazeno<br/>vzdalenost v dosahu uloveni?", "diamond"),
+    "HuntVzVnimani": ("ST.Hunt.vz_vnimani<br/>korist mimo vnimani?", "diamond"),
+    "HuntUnava": ("ST.Hunt.unava<br/>unava Tired nebo prazdny sprint?", "diamond"),
+    "HuntVzCas": ("ST.Hunt.vz_cas<br/>uplynul HuntMaxChaseTicks?", "diamond"),
+    "HuntDostizeni": ("ST.Hunt.dostizeni<br/>retezi boj", "box"),
+    "HuntBoj": ("ST.Hunt.boj<br/>rez 4 retezi vysledek, M11 az rez 6", "box"),
+    "HuntBojVysl": ("ST.Hunt.boj_vysl<br/>vysledek boje, rez 4 vzdy uloveni", "diamond"),
+    "HuntUloveni": ("ST.Hunt.uloveni<br/>korist mrtva", "box"),
+    "HuntUlovek": ("ST.Hunt.ulovek<br/>NotifyEvent WorkflowCompleted, Caught", "round"),
+    "HuntVzdani": ("ST.Hunt.vzdani<br/>pauza lovu pres SetHuntPauseUntil", "box"),
+    "HuntPauza": ("ST.Hunt.pauza<br/>pauza bezi v rozhodovani", "box"),
+    "HuntM06": ("ST.Hunt.m06<br/>NotifyEvent WorkflowFailed, navrat do M06", "round"),
+}
+
+HUNT_EDGES = [
+    ("HuntHlad", "HuntHledani", "vstup zameru lovu", "TR.Hunt.01"),
+    ("HuntHledani", "HuntVnimana", "hledani bezi, vyhodnoceni vnimani", "TR.Hunt.05"),
+    ("HuntVnimana", "HuntUtika", "korist vnimana", "TR.Hunt.06"),
+    ("HuntVnimana", "HuntHledaniKonec", "korist nevnimana", "TR.Hunt.09"),
+    ("HuntHledaniKonec", "HuntM06", "SearchLimitTicks uplynul, SearchTimeout bez pauzy", "TR.Hunt.74"),
+    ("HuntHledaniKonec", "HuntHledani", "ticha smycka, v logu se nezapisuje", "TR.Hunt.73"),
+    ("HuntUtika", "HuntStihani", "korist utika", "TR.Hunt.19"),
+    ("HuntUtika", "HuntPlizeni", "korist neutika", "TR.Hunt.20"),
+    ("HuntPlizeni", "HuntBlizko", "plizeni bezi, vyhodnoceni vzdalenosti", "TR.Hunt.34"),
+    ("HuntBlizko", "HuntVypad", "vzdalenost v dosahu vypadu LungeRangeM", "TR.Hunt.35"),
+    ("HuntBlizko", "HuntVsimla", "vzdalenost nad dosahem vypadu", "TR.Hunt.36"),
+    ("HuntVsimla", "HuntStihani", "korist utika", "TR.Hunt.37"),
+    ("HuntVsimla", "HuntZtrata", "korist neutika", "TR.Hunt.38"),
+    ("HuntZtrata", "HuntVzdani", "korist nevnimana, unava Tired, nebo strop plizeni", "TR.Hunt.39"),
+    ("HuntZtrata", "HuntPlizeni", "ticha smycka, v logu se nezapisuje", "TR.Hunt.40"),
+    ("HuntVypad", "HuntBoj", "vzdalenost v dosahu uloveni CatchRangeM, prednost pred vzdanim", "TR.Hunt.41"),
+    ("HuntVypad", "HuntStihani", "korist utika a je nad dosahem vypadu", "TR.Hunt.79"),
+    ("HuntVypad", "HuntVzdani", "vnimani ztraceno, unava, nebo cas honu", "TR.Hunt.80"),
+    ("HuntStihani", "HuntDosazeno", "stihani bezi, vyhodnoceni dosazeni", "TR.Hunt.56"),
+    ("HuntDosazeno", "HuntDostizeni", "vzdalenost v dosahu uloveni CatchRangeM", "TR.Hunt.57"),
+    ("HuntDosazeno", "HuntVzVnimani", "korist jeste nedosazena", "TR.Hunt.58"),
+    ("HuntVzVnimani", "HuntVzdani", "korist nevnimana nebo mimo svet", "TR.Hunt.59"),
+    ("HuntVzVnimani", "HuntUnava", "korist stale vnimana", "TR.Hunt.60"),
+    ("HuntUnava", "HuntVzdani", "unava Tired nebo prazdny sprint", "TR.Hunt.61"),
+    ("HuntUnava", "HuntVzCas", "unava pod prahem a sprint zbyva", "TR.Hunt.62"),
+    ("HuntVzCas", "HuntVzdani", "HuntMaxChaseTicks uplynul", "TR.Hunt.63"),
+    ("HuntVzCas", "HuntStihani", "ticha smycka, v logu se nezapisuje", "TR.Hunt.64"),
+    ("HuntDostizeni", "HuntBoj", "korist dostizena", "TR.Hunt.43"),
+    ("HuntBoj", "HuntBojVysl", "boj skoncil, rez 4 bez M11", "TR.Hunt.42"),
+    ("HuntBojVysl", "HuntUloveni", "korist mrtva, vetev preziti az rez 6", "TR.Hunt.45"),
+    ("HuntUloveni", "HuntUlovek", "vznika mrtvola, hlad klesa az krmenim", "TR.Hunt.52"),
+    ("HuntVzdani", "HuntPauza", "hon vzdan, pauza lovu nastavena", "TR.Hunt.65"),
+    ("HuntPauza", "HuntM06", "navrat do rozhodovani M06", "TR.Hunt.66"),
+]
+
+
+def _render_workflow(nodes, edges, note: str) -> str:
     lines = [
         "%% Generovano nastrojem generuj_diagramy.py, rucne neupravovat.",
         "%% Zdroj pravdy: KONCEPT_ORGANISMU.md X8 a tabulka prechodu v ActivityCatalog.",
         "flowchart TD",
     ]
-    for node_id, (label, shape) in WORKFLOW_NODES.items():
-        if shape == "round":
+    for node_id, (label, shape) in nodes.items():
+        if shape == "diamond":
+            lines.append(f'    {node_id}{{"{label}"}}')
+        elif shape == "round":
             lines.append(f'    {node_id}("{label}")')
         else:
             lines.append(f'    {node_id}["{label}"]')
-    for source, target, label, transition_id in WORKFLOW_EDGES:
+    for source, target, label, transition_id in edges:
         lines.append(f'    {source} -->|"{transition_id}: {label}"| {target}')
-    lines.append("    %% Dokonceni, selhani a ztrata cile jdou jen pres NotifyEvent do M06.")
+    lines.append(note)
     return "\n".join(lines) + "\n"
+
+
+def render_workflow() -> str:
+    return _render_workflow(
+        WORKFLOW_NODES,
+        WORKFLOW_EDGES,
+        "    %% Dokonceni, selhani a ztrata cile jdou jen pres NotifyEvent do M06.",
+    )
+
+
+def render_workflow_vlk() -> str:
+    return _render_workflow(
+        HUNT_NODES,
+        HUNT_EDGES,
+        "    %% Zpetne hrany tichych smycek TR.Hunt.40/73/64 se v logu nezapisuji (plan rezu 4, sekce 5.1).",
+    )
 
 
 def render() -> str:
@@ -147,6 +233,9 @@ def main() -> None:
     workflow = HERE / "m06-workflow-jelen.mmd"
     workflow.write_text(render_workflow(), encoding="utf-8")
     print(f"zapsano {workflow.name}: {len(WORKFLOW_NODES)} uzlu, {len(WORKFLOW_EDGES)} prechodu")
+    vlk = HERE / "m06-workflow-vlk.mmd"
+    vlk.write_text(render_workflow_vlk(), encoding="utf-8")
+    print(f"zapsano {vlk.name}: {len(HUNT_NODES)} uzlu, {len(HUNT_EDGES)} prechodu")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,60 @@
+%% Generovano nastrojem generuj_diagramy.py, rucne neupravovat.
+%% Zdroj pravdy: KONCEPT_ORGANISMU.md X8 a tabulka prechodu v ActivityCatalog.
+flowchart TD
+    HuntHlad["ST.Hunt.hlad<br/>WF.Hunt, vstup zameru"]
+    HuntHledani["ST.Hunt.hledani<br/>stoji na miste, korist nevnimana"]
+    HuntVnimana{"ST.Hunt.vnimana<br/>korist vnimana?"}
+    HuntHledaniKonec{"ST.Hunt.hledani_konec<br/>uplynul SearchLimitTicks?"}
+    HuntUtika{"ST.Hunt.utika<br/>korist utika?"}
+    HuntPlizeni["ST.Hunt.plizeni<br/>priblizeni, Walk a Sneak podle pasma"]
+    HuntBlizko{"ST.Hunt.blizko<br/>vzdalenost v dosahu vypadu?"}
+    HuntVsimla{"ST.Hunt.vsimla<br/>korist utika?"}
+    HuntZtrata{"ST.Hunt.ztrata<br/>vnimani, unava a strop plizeni"}
+    HuntVypad["ST.Hunt.vypad<br/>sprint ke koristi, poradi kontrol R4-05"]
+    HuntStihani["ST.Hunt.stihani<br/>sprint ke koristi"]
+    HuntDosazeno{"ST.Hunt.dosazeno<br/>vzdalenost v dosahu uloveni?"}
+    HuntVzVnimani{"ST.Hunt.vz_vnimani<br/>korist mimo vnimani?"}
+    HuntUnava{"ST.Hunt.unava<br/>unava Tired nebo prazdny sprint?"}
+    HuntVzCas{"ST.Hunt.vz_cas<br/>uplynul HuntMaxChaseTicks?"}
+    HuntDostizeni["ST.Hunt.dostizeni<br/>retezi boj"]
+    HuntBoj["ST.Hunt.boj<br/>rez 4 retezi vysledek, M11 az rez 6"]
+    HuntBojVysl{"ST.Hunt.boj_vysl<br/>vysledek boje, rez 4 vzdy uloveni"}
+    HuntUloveni["ST.Hunt.uloveni<br/>korist mrtva"]
+    HuntUlovek("ST.Hunt.ulovek<br/>NotifyEvent WorkflowCompleted, Caught")
+    HuntVzdani["ST.Hunt.vzdani<br/>pauza lovu pres SetHuntPauseUntil"]
+    HuntPauza["ST.Hunt.pauza<br/>pauza bezi v rozhodovani"]
+    HuntM06("ST.Hunt.m06<br/>NotifyEvent WorkflowFailed, navrat do M06")
+    HuntHlad -->|"TR.Hunt.01: vstup zameru lovu"| HuntHledani
+    HuntHledani -->|"TR.Hunt.05: hledani bezi, vyhodnoceni vnimani"| HuntVnimana
+    HuntVnimana -->|"TR.Hunt.06: korist vnimana"| HuntUtika
+    HuntVnimana -->|"TR.Hunt.09: korist nevnimana"| HuntHledaniKonec
+    HuntHledaniKonec -->|"TR.Hunt.74: SearchLimitTicks uplynul, SearchTimeout bez pauzy"| HuntM06
+    HuntHledaniKonec -->|"TR.Hunt.73: ticha smycka, v logu se nezapisuje"| HuntHledani
+    HuntUtika -->|"TR.Hunt.19: korist utika"| HuntStihani
+    HuntUtika -->|"TR.Hunt.20: korist neutika"| HuntPlizeni
+    HuntPlizeni -->|"TR.Hunt.34: plizeni bezi, vyhodnoceni vzdalenosti"| HuntBlizko
+    HuntBlizko -->|"TR.Hunt.35: vzdalenost v dosahu vypadu LungeRangeM"| HuntVypad
+    HuntBlizko -->|"TR.Hunt.36: vzdalenost nad dosahem vypadu"| HuntVsimla
+    HuntVsimla -->|"TR.Hunt.37: korist utika"| HuntStihani
+    HuntVsimla -->|"TR.Hunt.38: korist neutika"| HuntZtrata
+    HuntZtrata -->|"TR.Hunt.39: korist nevnimana, unava Tired, nebo strop plizeni"| HuntVzdani
+    HuntZtrata -->|"TR.Hunt.40: ticha smycka, v logu se nezapisuje"| HuntPlizeni
+    HuntVypad -->|"TR.Hunt.41: vzdalenost v dosahu uloveni CatchRangeM, prednost pred vzdanim"| HuntBoj
+    HuntVypad -->|"TR.Hunt.79: korist utika a je nad dosahem vypadu"| HuntStihani
+    HuntVypad -->|"TR.Hunt.80: vnimani ztraceno, unava, nebo cas honu"| HuntVzdani
+    HuntStihani -->|"TR.Hunt.56: stihani bezi, vyhodnoceni dosazeni"| HuntDosazeno
+    HuntDosazeno -->|"TR.Hunt.57: vzdalenost v dosahu uloveni CatchRangeM"| HuntDostizeni
+    HuntDosazeno -->|"TR.Hunt.58: korist jeste nedosazena"| HuntVzVnimani
+    HuntVzVnimani -->|"TR.Hunt.59: korist nevnimana nebo mimo svet"| HuntVzdani
+    HuntVzVnimani -->|"TR.Hunt.60: korist stale vnimana"| HuntUnava
+    HuntUnava -->|"TR.Hunt.61: unava Tired nebo prazdny sprint"| HuntVzdani
+    HuntUnava -->|"TR.Hunt.62: unava pod prahem a sprint zbyva"| HuntVzCas
+    HuntVzCas -->|"TR.Hunt.63: HuntMaxChaseTicks uplynul"| HuntVzdani
+    HuntVzCas -->|"TR.Hunt.64: ticha smycka, v logu se nezapisuje"| HuntStihani
+    HuntDostizeni -->|"TR.Hunt.43: korist dostizena"| HuntBoj
+    HuntBoj -->|"TR.Hunt.42: boj skoncil, rez 4 bez M11"| HuntBojVysl
+    HuntBojVysl -->|"TR.Hunt.45: korist mrtva, vetev preziti az rez 6"| HuntUloveni
+    HuntUloveni -->|"TR.Hunt.52: vznika mrtvola, hlad klesa az krmenim"| HuntUlovek
+    HuntVzdani -->|"TR.Hunt.65: hon vzdan, pauza lovu nastavena"| HuntPauza
+    HuntPauza -->|"TR.Hunt.66: navrat do rozhodovani M06"| HuntM06
+    %% Zpetne hrany tichych smycek TR.Hunt.40/73/64 se v logu nezapisuji (plan rezu 4, sekce 5.1).

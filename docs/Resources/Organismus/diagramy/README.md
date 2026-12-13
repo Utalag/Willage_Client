@@ -11,11 +11,27 @@ patří do zdroje a do dat generátoru.
   závazek a hystereze.
 - `m06-workflow-jelen.mmd` — graf workflow strany jelena po řezu 3:
   WF.Escape, WF.Rest, WF.Idle, WF.Eat a WF.Drink se stavy a TR přechody
-  podle X8; kontrola shody ověřuje i tabulku přechodů v `ActivityCatalog`
-  a kroky v kódu činností. Navazující grafy (lov, přehled chování)
-  přijdou s řezy 4 až 6.
+  podle X8.
+- `m06-workflow-vlk.mmd` — graf workflow strany vlka po řezu 4: v1 kroky
+  WF.Hunt a přechody tabulky katalogu včetně TR.Hunt.79/80 (výpad →
+  stíhání a výpad → vzdání, R4-05). Rozhodovací kroky jsou kosočtverce,
+  konce kulaté. Zpětné hrany tichých smyček TR.Hunt.40 (ztrata → plížení),
+  TR.Hunt.73 (hledani_konec → hledání) a TR.Hunt.64 (vz_cas → stíhání)
+  jsou v grafu i v tabulce katalogu, ale v logu se nezapisují: řetěz
+  rozhodovacích kroků, který se vrátí do téhož krokového stavu, se
+  vyhodnotí čistě bez zalogovaného přechodu (plán řezu 4, sekce 5.1),
+  takže v logu jednoho honu je řádově desítka přechodů místo tisíců.
+  Jejich provedení kryje jednotkový test čistého vyhodnocení, ne log.
+  Navazující graf přehledu chování přijde s řezy 5 až 6.
 - `generuj_diagramy.py` — offline generátor grafů v Pythonu.
   Použití: `python3 generuj_diagramy.py`
-- `kontrola_shody.py` — automatická kontrola shody grafu s X8 a kódem.
+- `kontrola_shody.py` — automatická kontrola shody grafů s X8, tabulkou
+  přechodů v `ActivityCatalog` (proti sjednocení grafů jelena a vlka,
+  včetně směru každého přechodu) a kroky v kódu činností.
   Použití: `python3 kontrola_shody.py` (neshoda končí kódem 1 a znamená
-  nehotový řez).
+  nehotový řez). Kontrola nemá žádnou výjimku: dokud v X8 chybí řádky
+  TR.Hunt.79/80, záměrně selhává právě na nich.
+  Negativní test kontroly: `python3 kontrola_shody.py --self-test`
+  na kopiích dat ověří, že kontrola záměrnou neshodu v grafu jelena
+  i vlka, v katalogu, v X8 a v kódu činností odhalí, a že kopie X8
+  s doplněnými řádky TR.Hunt.79/80 prochází.
