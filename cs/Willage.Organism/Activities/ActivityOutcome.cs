@@ -70,12 +70,15 @@ public readonly record struct ActivityProgress(
     double Fraction);
 
 /// <summary>
-/// Uložený stav provádění modulu <c>cinnosti</c>: tři klíče z M06.S2
-/// (<c>action_outcome</c>, <c>action_arrived</c>, <c>action_elapsed_ticks</c>)
-/// a vnitřní účetnictví idempotence kroku. <see cref="LastStepTick"/> a
+/// Uložený stav provádění modulu <c>cinnosti</c>: klíče z M06.S2
+/// (<c>action_outcome</c>, <c>action_arrived</c>, <c>action_elapsed_ticks</c>,
+/// <c>chase_started_tick</c>) a klíč <c>stalk_started_tick</c> řezu 4, plus
+/// vnitřní účetnictví idempotence kroku. <see cref="LastStepTick"/> a
 /// <see cref="SteppedIntentSequence"/> nejsou klíče specifikace a do
 /// OwnedValues se nedeklarují, do uloženého stavu ale patří, jinak obnovení
-/// uprostřed tiku zdvojí účinek (plán řezu 3 sekce 4.3).
+/// uprostřed tiku zdvojí účinek (plán řezu 3 sekce 4.3). Výchozí hodnota
+/// tiků lovu je minus 1 (hon ani plížení neběží); modul stav nikdy neskládá
+/// přes default, počáteční stav a reset se skládají konstruktorem.
 /// </summary>
 /// <param name="Outcome">Klíč action_outcome.</param>
 /// <param name="Arrived">Klíč action_arrived.</param>
@@ -86,10 +89,14 @@ public readonly record struct ActivityProgress(
 /// Stupeň únavy na začátku provádění krokovaného záměru; Rest se dokončí až zlepšením
 /// proti němu (oprava B1 auditu 3A). Vnitřní účetnictví, ne klíč specifikace.
 /// </param>
+/// <param name="ChaseStartedTick">Klíč chase_started_tick: tik začátku výpadu nebo stíhání, minus 1 když hon neběží.</param>
+/// <param name="StalkStartedTick">Klíč stalk_started_tick: tik vstupu do pásma Sneak, minus 1 mimo ně.</param>
 public readonly record struct ActivitiesState(
     ActivityOutcome Outcome,
     bool Arrived,
     long ElapsedTicks,
     long LastStepTick,
     long SteppedIntentSequence,
-    FatigueStage StartFatigueStage = FatigueStage.Rested);
+    FatigueStage StartFatigueStage = FatigueStage.Rested,
+    long ChaseStartedTick = -1,
+    long StalkStartedTick = -1);

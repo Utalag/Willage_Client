@@ -7,12 +7,13 @@ namespace Willage.Organism.Activities;
 /// <summary>
 /// Modul <c>cinnosti</c> (M06): provádí zvolený záměr krok za krokem podle
 /// workflow X8. Řez 3 provádí WF.Escape, WF.Rest, WF.Idle, WF.Eat a WF.Drink
-/// (strana jelena); lov a krmení patří řezům 4 a 5 a krok pro ně skončí Failed. Bez konfigurace je
-/// provádění vypnuté a chování řezů 1 a 2 se nemění. Dokončení, selhání
-/// a ztráta cíle jdou jen přes NotifyEvent rozhodování, nikdy přes
-/// CompleteIntent nebo CancelIntent (rozhodnutí Jana 12. 12. 2026).
-/// Klíče provádění jsou přesně action_outcome, action_arrived
-/// a action_elapsed_ticks; chase_started_tick patří řezu 4 a nedeklaruje se.
+/// (strana jelena), řez 4 lov WF.Hunt; krmení patří řezu 5 a krok pro ně
+/// skončí Failed. Bez konfigurace je provádění vypnuté a chování řezů 1 a 2
+/// se nemění. Dokončení, selhání a ztráta cíle jdou jen přes NotifyEvent
+/// rozhodování, nikdy přes CompleteIntent nebo CancelIntent (rozhodnutí
+/// Jana 12. 12. 2026). Klíče provádění jsou přesně action_outcome,
+/// action_arrived, action_elapsed_ticks, chase_started_tick a
+/// stalk_started_tick; žádný další skrytý stav lovu se nedrží.
 /// </summary>
 public sealed class ActivitiesModule : IActivities
 {
@@ -22,10 +23,21 @@ public sealed class ActivitiesModule : IActivities
     public const string ActionArrivedKey = "action_arrived";
     /// <summary>Klíč KEY.cinnosti.action_elapsed_ticks.</summary>
     public const string ActionElapsedTicksKey = "action_elapsed_ticks";
+    /// <summary>Klíč KEY.cinnosti.chase_started_tick (M06.S2): tik začátku výpadu nebo stíhání, minus 1 když hon neběží.</summary>
+    public const string ChaseStartedTickKey = "chase_started_tick";
+    /// <summary>
+    /// Klíč stalk_started_tick (řez 4, není ve specifikaci, odchylka v plánu řezu 4):
+    /// tik vstupu do pásma Sneak plížení, minus 1 mimo ně.
+    /// </summary>
+    public const string StalkStartedTickKey = "stalk_started_tick";
 
     static readonly string[] RequiredDeps = { ModuleIds.Decision };
     static readonly string[] OptionalDeps = { ModuleIds.Movement, ModuleIds.Needs, ModuleIds.Perception };
-    static readonly string[] Owned = { ActionOutcomeKey, ActionArrivedKey, ActionElapsedTicksKey };
+    static readonly string[] Owned =
+    {
+        ActionOutcomeKey, ActionArrivedKey, ActionElapsedTicksKey,
+        ChaseStartedTickKey, StalkStartedTickKey,
+    };
 
     readonly IWorldQuery? _worldQuery;
     readonly ActivitiesConfiguration? _configuration;
@@ -36,6 +48,8 @@ public sealed class ActivitiesModule : IActivities
     long _lastStepTick = long.MinValue;
     long _steppedIntentSequence;
     FatigueStage _startFatigueStage;
+    long _chaseStartedTick = -1;
+    long _stalkStartedTick = -1;
     ActivityStepResult _lastResult;
     bool _hasLastResult;
 
@@ -168,6 +182,8 @@ public sealed class ActivitiesModule : IActivities
             deltaTicks = _elapsedTicks;
             _arrived = false;
             _outcome = ActivityOutcome.InProgress;
+            _chaseStartedTick = -1;
+            _stalkStartedTick = -1;
             _steppedIntentSequence = current.Sequence;
             // Stupeň únavy na začátku provádění záměru: Rest končí až zlepšením proti
             // němu (oprava B1 auditu 3A), jinak by Rest zvolený při Tired skončil
@@ -659,7 +675,8 @@ public sealed class ActivitiesModule : IActivities
 
     /// <inheritdoc />
     public ActivitiesState ExportState() => new(_outcome, _arrived, _elapsedTicks,
-        _lastStepTick, _steppedIntentSequence, _startFatigueStage);
+        _lastStepTick, _steppedIntentSequence, _startFatigueStage,
+        _chaseStartedTick, _stalkStartedTick);
 
     /// <inheritdoc />
     public void ImportState(in ActivitiesState state)
@@ -681,12 +698,38 @@ public sealed class ActivitiesModule : IActivities
         if (state.SteppedIntentSequence > issuedSequence)
             throw new ArgumentOutOfRangeException(nameof(state), state.SteppedIntentSequence,
                 "Pořadové číslo krokovaného záměru je větší než pořadové číslo záměru v rozhodování.");
+        // Tiky lovu: minus 1, nebo tik ne větší než poslední krokovaný tik;
+        // chase_started_tick smí být nastavený jen v krocích vypad a stihani
+        // a stalk_started_tick jen v kroku plizeni (krok čte stav rozhodování,
+        // proto se rozhodování obnovuje před činnostmi; plán řezu 4 sekce 4.5).
+        var workflowStep = Decision is DecisionModule decision
+            ? decision.ExportState().WorkflowStep
+            : Decision.GetCurrentIntent(long.MaxValue)?.WorkflowStep ?? "";
+        ValidateHuntTick(state.ChaseStartedTick, state.LastStepTick, nameof(state.ChaseStartedTick),
+            workflowStep is "ST.Hunt.vypad" or "ST.Hunt.stihani", "vypad a stihani");
+        ValidateHuntTick(state.StalkStartedTick, state.LastStepTick, nameof(state.StalkStartedTick),
+            workflowStep == "ST.Hunt.plizeni", "plizeni");
         _outcome = state.Outcome;
         _arrived = state.Arrived;
         _elapsedTicks = state.ElapsedTicks;
         _lastStepTick = state.LastStepTick;
         _steppedIntentSequence = state.SteppedIntentSequence;
         _startFatigueStage = state.StartFatigueStage;
+        _chaseStartedTick = state.ChaseStartedTick;
+        _stalkStartedTick = state.StalkStartedTick;
         _hasLastResult = false;
+    }
+
+    static void ValidateHuntTick(long value, long lastStepTick, string name, bool stepAllows, string steps)
+    {
+        if (value < -1)
+            throw new ArgumentOutOfRangeException(name, value,
+                "Tik lovu smí být minus 1, nebo nezáporný tik.");
+        if (value >= 0 && value > lastStepTick)
+            throw new ArgumentOutOfRangeException(name, value,
+                "Tik lovu nesmí být větší než poslední krokovaný tik.");
+        if (value >= 0 && !stepAllows)
+            throw new ArgumentOutOfRangeException(name, value,
+                $"Tik lovu smí být nastavený jen v krocích {steps} workflow WF.Hunt.");
     }
 }

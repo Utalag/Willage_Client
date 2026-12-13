@@ -322,12 +322,13 @@ public static partial class ScenarioTests
             && !decision.OwnedValues.Contains("action_outcome")
             && decision.OwnedValues.Contains("hunt_pause_until_tick"),
             "OwnedValues rozhodovani klíče řezu 1 a hunt_pause_until_tick (rozhodnutí Jana 12. 12. 2026), žádné mrtvé klíče provádění");
-        T.Is(facade.Get<IActivities>().OwnedValues.Count == 3
+        T.Is(facade.Get<IActivities>().OwnedValues.Count == 5
             && facade.Get<IActivities>().OwnedValues.Contains("action_outcome")
             && facade.Get<IActivities>().OwnedValues.Contains("action_arrived")
             && facade.Get<IActivities>().OwnedValues.Contains("action_elapsed_ticks")
-            && !facade.Get<IActivities>().OwnedValues.Contains("chase_started_tick"),
-            "OwnedValues cinnosti presne tri klice provadeni rezu 3A, chase_started_tick patri rezu 4");
+            && facade.Get<IActivities>().OwnedValues.Contains("chase_started_tick")
+            && facade.Get<IActivities>().OwnedValues.Contains("stalk_started_tick"),
+            "OwnedValues cinnosti presne pet klicu provadeni vcetne chase_started_tick a stalk_started_tick rezu 4");
         decision.Update(0);
         var state = decision.ExportState();
         var sink2 = new BufferedDecisionLogSink(64);

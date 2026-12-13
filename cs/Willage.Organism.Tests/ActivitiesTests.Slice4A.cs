@@ -100,6 +100,52 @@ public static partial class ActivitiesTests
         HuntDecisionConfiguration();
         HuntConfiguration();
         HuntHoldingAndReasons();
+        HuntStateKeys();
+    }
+
+    static void HuntStateKeys()
+    {
+        T.Section("M06 rez 4A: klice chase_started_tick a stalk_started_tick ve stavu");
+        var rig = HeldHuntRig();
+        T.Is(rig.Activities.OwnedValues.Count == 5
+            && rig.Activities.OwnedValues.Contains(ActivitiesModule.ChaseStartedTickKey)
+            && rig.Activities.OwnedValues.Contains(ActivitiesModule.StalkStartedTickKey),
+            "cinnosti deklaruji prave pet klicu vcetne chase_started_tick a stalk_started_tick");
+        var fresh = rig.Activities.ExportState();
+        T.Is(fresh.ChaseStartedTick == -1 && fresh.StalkStartedTick == -1
+            && new ActivitiesState(ActivityOutcome.None, false, 0, 0, 0).ChaseStartedTick == -1,
+            "tiky lovu maji vychozi hodnotu minus 1, ne platny tik 0");
+
+        // Platny import uprostred stihani a zpetny export.
+        var midChase = fresh with
+        {
+            Outcome = ActivityOutcome.InProgress, ElapsedTicks = 5, LastStepTick = 5,
+            SteppedIntentSequence = 1, ChaseStartedTick = 2,
+        };
+        rig.Activities.ImportState(midChase);
+        T.Is(rig.Activities.ExportState() == midChase,
+            "import stavu uprostred stihani vcetne chase_started_tick projde a export ho vrati");
+
+        T.Is(Throws<ArgumentOutOfRangeException>(() =>
+                rig.Activities.ImportState(midChase with { ChaseStartedTick = -2 }))
+            && Throws<ArgumentOutOfRangeException>(() =>
+                rig.Activities.ImportState(midChase with { ChaseStartedTick = 6 }))
+            && Throws<ArgumentOutOfRangeException>(() =>
+                rig.Activities.ImportState(midChase with { StalkStartedTick = 2 })),
+            "tik lovu pod minus 1, vetsi nez LastStepTick a stalk mimo plizeni se odmitnou");
+
+        // Chase nastaveny mimo kroky vypad a stihani se odmitne.
+        var searching = BuildWolf();
+        PerceivePrey(searching, 20);
+        searching.Decision.SelectIntent(0);
+        var searchingState = searching.Activities.ExportState() with
+        {
+            Outcome = ActivityOutcome.InProgress, LastStepTick = 5,
+            SteppedIntentSequence = 1, ChaseStartedTick = 2,
+        };
+        T.Is(Throws<ArgumentOutOfRangeException>(() =>
+                searching.Activities.ImportState(searchingState)),
+            "chase_started_tick mimo vypad a stihani se odmitne");
     }
 
     /// <summary>

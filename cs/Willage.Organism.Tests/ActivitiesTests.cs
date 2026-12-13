@@ -175,7 +175,7 @@ public static partial class ActivitiesTests
         T.Is(result.Outcome == ActivityOutcome.None && disabled.GetProgress(0) is null
             && rig.Sink.Transitions.Length == 1,
             "bez konfigurace je provadeni vypnute: None, zadny zapis prechodu navic");
-        T.Is(disabled.OwnedValues.Count == 3, "klice provadeni se deklaruji vzdy");
+        T.Is(disabled.OwnedValues.Count == 5, "klice provadeni se deklaruji vzdy");
 
         var rig2 = Build(new[] { ActivityIds.Rest, ActivityIds.Idle }, new[] { ActivityIds.Rest });
         var noIntent = rig2.Activities.StepActivity(0, Terrain);

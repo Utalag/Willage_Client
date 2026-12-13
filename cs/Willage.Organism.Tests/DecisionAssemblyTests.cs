@@ -201,9 +201,9 @@ public static class DecisionAssemblyTests
             ReferenceCreatures.Wolf1(), attrs, needs, decisionInSet, new ActivitiesModule(decisionInSet),
         });
         T.Is(facade.Find<IDecision>() is not null && facade.Find<IActivities>() is not null
-            && facade.Get<IActivities>().OwnedValues.Count == 3
-            && !facade.Get<IActivities>().OwnedValues.Contains("chase_started_tick"),
-            "slozeni realnych modulu s klici provadeni rezu 3A nepada na cyklus ani duplicitni klic");
+            && facade.Get<IActivities>().OwnedValues.Count == 5
+            && facade.Get<IActivities>().OwnedValues.Contains("chase_started_tick"),
+            "slozeni realnych modulu s klici provadeni vcetne chase_started_tick rezu 4 nepada na cyklus ani duplicitni klic");
     }
 
     static void CandidateCapacity()
