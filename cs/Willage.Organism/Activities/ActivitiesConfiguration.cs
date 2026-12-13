@@ -61,6 +61,16 @@ public sealed class ActivitiesConfiguration
     /// </summary>
     public long StalkMaxTicks { get; }
     /// <summary>
+    /// Pojistný strop celého přiblížení od začátku záměru Hunt v ticích
+    /// (rozhodnutí Jana A4-02, 13. 12. 2026): kořist odcházející rychlostí
+    /// chůze lovce až po práh útěku drží lovce v pásmu Walk bez limitu
+    /// a držený Hunt blokuje L3 včetně žízně. Výchozí 3 600 tiků je
+    /// pracovní hodnota; přiblížení ke stojící kořisti ze 150 m trvá
+    /// asi 1 381 tiků, takže strop běžný hon neukončí. Po vypršení se hon
+    /// vzdá důvodem HuntGivenUpStalkTimeout a nasadí se pauza lovu.
+    /// </summary>
+    public long HuntApproachMaxTicks { get; }
+    /// <summary>
     /// Hranice pásem přiblížení v metrech: nad ní režim
     /// <see cref="HuntApproachMode"/>, pod ní a na ní <see cref="HuntStalkMode"/>.
     /// Rozhodnuto Janem 13. 12. 2026 na 50 m, nad dohledem referenčního jelena.
@@ -97,6 +107,7 @@ public sealed class ActivitiesConfiguration
     /// <param name="huntMaxChaseTicks">Strop výpadu a stíhání v ticích, rozsah 1 200 až 3 000.</param>
     /// <param name="searchLimitTicks">Limit hledání kořisti v ticích, &gt; 0.</param>
     /// <param name="stalkMaxTicks">Strop plížení v pásmu Sneak v ticích, &gt; 0.</param>
+    /// <param name="huntApproachMaxTicks">Strop celého přiblížení od začátku záměru v ticích, &gt; 0.</param>
     /// <param name="stalkSneakDistanceM">Hranice pásem přiblížení v metrech, konečná a nejméně dosah výpadu.</param>
     /// <param name="lungeRangeM">Dosah výpadu v metrech; platí 0 &lt; dosah úlovku ≤ dosah výpadu ≤ 10.</param>
     /// <param name="catchRangeM">Dosah úlovku v metrech, &gt; 0.</param>
@@ -119,6 +130,7 @@ public sealed class ActivitiesConfiguration
         long huntMaxChaseTicks = 1800,
         long searchLimitTicks = 300,
         long stalkMaxTicks = 1200,
+        long huntApproachMaxTicks = 3600,
         double stalkSneakDistanceM = 50,
         double lungeRangeM = 10,
         double catchRangeM = 2,
@@ -187,6 +199,10 @@ public sealed class ActivitiesConfiguration
             throw new ArgumentOutOfRangeException(nameof(stalkMaxTicks), stalkMaxTicks,
                 "Strop plížení musí být kladný počet tiků.");
         StalkMaxTicks = stalkMaxTicks;
+        if (huntApproachMaxTicks <= 0)
+            throw new ArgumentOutOfRangeException(nameof(huntApproachMaxTicks), huntApproachMaxTicks,
+                "Strop celého přiblížení musí být kladný počet tiků.");
+        HuntApproachMaxTicks = huntApproachMaxTicks;
         if (!double.IsFinite(catchRangeM) || catchRangeM <= 0)
             throw new ArgumentOutOfRangeException(nameof(catchRangeM), catchRangeM,
                 "Dosah úlovku musí být konečné číslo > 0.");

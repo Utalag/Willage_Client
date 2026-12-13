@@ -161,6 +161,7 @@ public static partial class ActivitiesTests
         Slice3B();
         Audit3B();
         Slice4A();
+        Slice4B();
         AllocationsAndPerformance();
     }
 

@@ -140,6 +140,8 @@ public static class ReferenceCreatures
   /// (TreatUnlistedAsThreat false, rozhodnutí Jana 13. 12. 2026), aby neutíkal
   /// před detekovanou kořistí. Bezpečná vzdálenost vlka 30 m je rozhodnutá.
   /// Krmení po úlovku (Feed) patří řezu 5, proto tu Eat ani Feed není.
+  /// HalfDistanceM 100 m je rozhodnutí Jana A4-01 (13. 12. 2026): při hladu 80
+  /// je skóre Hunt kladné do 140 m, při hladu 100 do 200 m.
   /// </summary>
   public static DecisionConfiguration WolfDecision { get; } = new(
     new[]
@@ -149,7 +151,7 @@ public static class ReferenceCreatures
       ActivityCatalog.DefinitionFor(ActivityIds.Rest),
       ActivityCatalog.DefinitionFor(ActivityIds.Idle),
     },
-    fleeSafeDistanceM: 30, treatUnlistedAsThreat: false);
+    halfDistanceM: 100, fleeSafeDistanceM: 30, treatUnlistedAsThreat: false);
 
   public static PerceptionModule HindPerception() => new(DeerPerception, Hind(), "jelen_evropsky", 0);
   public static PerceptionModule HarePerceptionModule() => new(HarePerception, Hare1(), "zajic_polni", 0);

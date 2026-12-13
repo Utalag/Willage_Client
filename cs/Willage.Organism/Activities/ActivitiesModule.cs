@@ -626,6 +626,13 @@ public sealed class ActivitiesModule : IActivities
                     && input.Tick - input.StalkStartedTick >= configuration.StalkMaxTicks)
                     return new HuntEvaluation(HuntOutcome.GivenUp, "ST.Hunt.m06",
                         CompletionReason.HuntGivenUpStalkTimeout, "");
+                // Pojistný strop celého přiblížení (A4-02): kořist odcházející
+                // v pásmu Walk rychlostí chůze lovce až po práh útěku by jinak
+                // držela hon bez limitu. Měří se od začátku záměru, bez nového
+                // klíče stavu; důvod je stejný jako strop plížení.
+                if (input.Tick - input.IntentStartedTick >= configuration.HuntApproachMaxTicks)
+                    return new HuntEvaluation(HuntOutcome.GivenUp, "ST.Hunt.m06",
+                        CompletionReason.HuntGivenUpStalkTimeout, "");
                 return new HuntEvaluation(HuntOutcome.Stay, "ST.Hunt.plizeni", CompletionReason.None, "TR.Hunt.40");
             case "ST.Hunt.vypad":
                 if (input.Distance <= configuration.CatchRangeM)
