@@ -75,7 +75,9 @@ Rozhodování: `DecisionParameters`, `DecisionConfiguration` (od auditu 3B naví
 `TreatUnlistedAsThreat` a `HuntGiveUpFatigueStage`), `ActivityDefinition`.
 Provádění: `ActivitiesConfiguration` (od řezu 4A navíc 11 parametrů lovu:
 pauza, stropy hledání, plížení a stíhání, hranice pásem, dosahy výpadu
-a úlovku, práh rychlosti kořisti a tři režimy pohybu lovu).
+a úlovku, práh rychlosti kořisti a tři režimy pohybu lovu; od řezu 4B
+navíc dvanáctý parametr `HuntApproachMaxTicks`, pojistný strop celého
+přiblížení, rozhodnutí A4-02, DEV.138).
 
 ### 1.6 Katalogy a identifikátory
 
