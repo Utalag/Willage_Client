@@ -91,15 +91,54 @@ public static class ActivityCatalog
         new("WF.Drink", "ST.Drink.CheckSafety", "ST.Drink.Drinking", "TR.Drink.03"),
         new("WF.Drink", "ST.Drink.Drinking", "ST.Drink.Done", "TR.Drink.04"),
         new("WF.Idle", "ST.Idle.Start", "ST.Idle.Waiting", "TR.Idle.01"),
+        // WF.Hunt v1 (řez 4): 31 řádků z X8 a navržené TR.Hunt.79 a TR.Hunt.80
+        // pro výpad (R4-05, v X8 zatím chybí, odchylka plánu řezu 4 sekce 10).
+        // TR.Hunt.46 (kořist uteče živá) patří řezu 6 a v tabulce není.
+        new("WF.Hunt", "ST.Hunt.hlad", "ST.Hunt.hledani", "TR.Hunt.01"),
+        new("WF.Hunt", "ST.Hunt.hledani", "ST.Hunt.vnimana", "TR.Hunt.05"),
+        new("WF.Hunt", "ST.Hunt.vnimana", "ST.Hunt.utika", "TR.Hunt.06"),
+        new("WF.Hunt", "ST.Hunt.vnimana", "ST.Hunt.hledani_konec", "TR.Hunt.09"),
+        new("WF.Hunt", "ST.Hunt.hledani_konec", "ST.Hunt.m06", "TR.Hunt.74"),
+        new("WF.Hunt", "ST.Hunt.hledani_konec", "ST.Hunt.hledani", "TR.Hunt.73"),
+        new("WF.Hunt", "ST.Hunt.utika", "ST.Hunt.stihani", "TR.Hunt.19"),
+        new("WF.Hunt", "ST.Hunt.utika", "ST.Hunt.plizeni", "TR.Hunt.20"),
+        new("WF.Hunt", "ST.Hunt.plizeni", "ST.Hunt.blizko", "TR.Hunt.34"),
+        new("WF.Hunt", "ST.Hunt.blizko", "ST.Hunt.vypad", "TR.Hunt.35"),
+        new("WF.Hunt", "ST.Hunt.blizko", "ST.Hunt.vsimla", "TR.Hunt.36"),
+        new("WF.Hunt", "ST.Hunt.vsimla", "ST.Hunt.stihani", "TR.Hunt.37"),
+        new("WF.Hunt", "ST.Hunt.vsimla", "ST.Hunt.ztrata", "TR.Hunt.38"),
+        new("WF.Hunt", "ST.Hunt.ztrata", "ST.Hunt.vzdani", "TR.Hunt.39"),
+        new("WF.Hunt", "ST.Hunt.ztrata", "ST.Hunt.plizeni", "TR.Hunt.40"),
+        new("WF.Hunt", "ST.Hunt.vypad", "ST.Hunt.boj", "TR.Hunt.41"),
+        new("WF.Hunt", "ST.Hunt.vypad", "ST.Hunt.stihani", "TR.Hunt.79"),
+        new("WF.Hunt", "ST.Hunt.vypad", "ST.Hunt.vzdani", "TR.Hunt.80"),
+        new("WF.Hunt", "ST.Hunt.stihani", "ST.Hunt.dosazeno", "TR.Hunt.56"),
+        new("WF.Hunt", "ST.Hunt.dosazeno", "ST.Hunt.dostizeni", "TR.Hunt.57"),
+        new("WF.Hunt", "ST.Hunt.dosazeno", "ST.Hunt.vz_vnimani", "TR.Hunt.58"),
+        new("WF.Hunt", "ST.Hunt.vz_vnimani", "ST.Hunt.vzdani", "TR.Hunt.59"),
+        new("WF.Hunt", "ST.Hunt.vz_vnimani", "ST.Hunt.unava", "TR.Hunt.60"),
+        new("WF.Hunt", "ST.Hunt.unava", "ST.Hunt.vzdani", "TR.Hunt.61"),
+        new("WF.Hunt", "ST.Hunt.unava", "ST.Hunt.vz_cas", "TR.Hunt.62"),
+        new("WF.Hunt", "ST.Hunt.vz_cas", "ST.Hunt.vzdani", "TR.Hunt.63"),
+        new("WF.Hunt", "ST.Hunt.vz_cas", "ST.Hunt.stihani", "TR.Hunt.64"),
+        new("WF.Hunt", "ST.Hunt.dostizeni", "ST.Hunt.boj", "TR.Hunt.43"),
+        new("WF.Hunt", "ST.Hunt.boj", "ST.Hunt.boj_vysl", "TR.Hunt.42"),
+        new("WF.Hunt", "ST.Hunt.boj_vysl", "ST.Hunt.uloveni", "TR.Hunt.45"),
+        new("WF.Hunt", "ST.Hunt.uloveni", "ST.Hunt.ulovek", "TR.Hunt.52"),
+        new("WF.Hunt", "ST.Hunt.vzdani", "ST.Hunt.pauza", "TR.Hunt.65"),
+        new("WF.Hunt", "ST.Hunt.pauza", "ST.Hunt.m06", "TR.Hunt.66"),
     };
 
     static readonly System.Collections.ObjectModel.ReadOnlyCollection<WorkflowTransition> TransitionsView =
         Array.AsReadOnly(TransitionsArray);
 
     /// <summary>
-    /// Tabulka přechodů workflow strany jelena podle X8 jako data (WF.Escape, WF.Rest,
-    /// WF.Eat, WF.Drink, WF.Idle). Zdvojuje X8 vědomě; shodu hlídá kontrola shody
-    /// diagramů a testy řezu 3. Pohled jen pro čtení, čtení nealokuje.
+    /// Tabulka přechodů workflow podle X8 jako data: strana jelena (WF.Escape,
+    /// WF.Rest, WF.Eat, WF.Drink, WF.Idle) a lov WF.Hunt v1 řezu 4 včetně
+    /// navržených TR.Hunt.79 a TR.Hunt.80, které v X8 zatím chybí. Zdvojuje X8
+    /// vědomě; shodu hlídá kontrola shody diagramů (graf lovce a zobecnění
+    /// kontroly patří řezu 4B) a testy řezů 3 a 4. Pohled jen pro čtení,
+    /// čtení nealokuje.
     /// </summary>
     public static IReadOnlyList<WorkflowTransition> WorkflowTransitions => TransitionsView;
 
