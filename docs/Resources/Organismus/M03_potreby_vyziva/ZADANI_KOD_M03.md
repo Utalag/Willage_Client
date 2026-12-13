@@ -189,9 +189,10 @@ Postihy se **odečítají od bonusu** atributu, ne od základu, a **neukládají
 | `Rest` (klid) | 0 | únavu neroste; vrací ji `Rest()` a `Sleep()` |
 | `Walk` (běžná činnost) | 1 | 1 hodina chůze = 1 bod |
 | `HeavyWork` | **2** (odsouhlaseno 2026-12-06, 01:50 Europe/Prague) | střed rozsahu „1 až 3“ z [D3] |
-| `Run` | 60 | 6 kol běhu (kolo = 10 s) = 1 bod |
+| `Run` | **30** (rozhodnutí Jana 2026-12-13, dříve 60) | 0,5 bodu za reálnou s (1 reálná s = 1 herní minuta) |
+| `Sprint` | **60** (rozhodnutí Jana 2026-12-13, nová činnost) | 1,0 bod za reálnou s |
 
-Sprint se z `FatigueRates` neúčtuje, má vlastní zásobník. Bdění v noci (odsouhlaseno 2026-12-06, 01:50 Europe/Prague): když volající hlásí `isNight = true` a činnost **není** `Rest`, přičte se k sazbě činnosti `NightWakeRate × NightWakeFatigueMult`. `NightWakeRate` je v datech (**0,5** bodu za herní hodinu, stejné pro všechny druhy, nejde o syntetickou testovací hodnotu). U nočních druhů je násobič 0 (laň, zajíc, vlk), u denních 1 (člověk). Násobek skřeta zůstává **1** jako v tabulce testovacích dat (v docs je rytmus skřeta „chybí“, je to návrh).
+Sprint se účtuje dvojím způsobem: činnost `ActivityKind.Sprint` (hlášená přes `ReportActivity`, např. provedením M06 při režimu pohybu Sprint) roste podle `FatigueRates.Sprint`, a vyčerpání zásobníku sprintu přidá navíc jednorázový bod únavy. Pokud konstruktor `FatigueRates` nedostane sprint, rovná se sazbě běhu (zpětná kompatibilita). Druhy mohou mít vlastní sazby (např. dvojnásobná výdrž na běh = poloviční sazba), výchozí `DefaultD3()` je zatím pro všechny druhy stejné. Bdění v noci (odsouhlaseno 2026-12-06, 01:50 Europe/Prague): když volající hlásí `isNight = true` a činnost **není** `Rest`, přičte se k sazbě činnosti `NightWakeRate × NightWakeFatigueMult`. `NightWakeRate` je v datech (**0,5** bodu za herní hodinu, stejné pro všechny druhy, nejde o syntetickou testovací hodnotu). U nočních druhů je násobič 0 (laň, zajíc, vlk), u denních 1 (člověk). Násobek skřeta zůstává **1** jako v tabulce testovacích dat (v docs je rytmus skřeta „chybí“, je to návrh).
 
 ### Vliv `Critical` hladu a žízně na únavu [D1, s. 126]
 
@@ -306,7 +307,7 @@ Doplň:
 
 **Testy kroku 2** (nový soubor nebo doplnění, zapoj do `Program.cs`):
 
-1. Hodina běhu (`Run`, 60 bodů/h) přidá 60 stínových bodů; po 10 herních minutách `Rest` z nich zbude 15 (čtvrtina), úhrn klesne o 45. Další směna v klidu už zbylých 15 nečtvrtí.
+1. Hodina běhu (`Run`, od 2026-12-13 30 bodů/h, původně 60) přidá 30 stínových bodů; po 10 herních minutách `Rest` z nich zbude 7,5 (čtvrtina), úhrn klesne o 22,5. Další směna v klidu už zbylých 7,5 nečtvrtí. Hodina sprintu (`Sprint`, 60 bodů/h) přidá 60 stínových bodů a po směně zbude 15.
 2. Stejně poklus (sazba 18/h) a psychická práce (sazba zadaná v testu).
 3. Vyčerpání sprintu: +1 bod je stínový a po směně bez sprintu z něj zbude 0,25 (úhrn a stupeň to zohlední; u tvorů s velkou vytrvalostí stačí kontrola úhrnu).
 4. Hodina chůze nebo `HeavyWork` se po směně klidu **nečtvrtí**. `AddFatigue` a body z `Critical` také ne.
