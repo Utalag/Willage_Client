@@ -1,10 +1,11 @@
 # Plán řezu 4 M06: lov (WF.Hunt) osamělého vlka
 
 Stav: návrh k schválení Janem, 13. 12. 2026, upravený podle auditu plánu
-a podle rozhodnutí Jana z 13. 12. 2026 (zprávy t200u až t203u). Po
-schválení je plán závazný pro implementaci na větvích `m06-rez-4a` a
-`m06-rez-4b` (návrh rozdělení v sekci 8, rozhodnutí R4-01), a to až po
-sloučení prerekvizity `m03-sprint-fatigue` do `main` (sekce 1.4). Dokument
+a podle rozhodnutí Jana z 13. 12. 2026 (zprávy t200u až t204u). Jan
+13. 12. 2026 (t204u) souhlasil se vším včetně uzavření O4-06, O4-08
+a O4-12. Plán je závazný pro implementaci na větvích `m06-rez-4a` a
+`m06-rez-4b` (návrh rozdělení v sekci 8, rozhodnutí R4-01). Prerekvizita
+`m03-sprint-fatigue` je SLOUČENA do `main` (sekce 1.4). Dokument
 patří po schválení do repa vedle plánu řezu 3:
 `docs/Resources/Organismus/M06_rozhodovani_cinnosti/PLAN_M06_REZ4.md`.
 
@@ -62,6 +63,12 @@ pracovní testovací data. Kde plán mluví o vlkovi a jelenovi, mluví o
 scénáři, ne o kódu.
 
 ### 1.4 Prerekvizita před 4A: větev `m03-sprint-fatigue`
+
+**Stav: SLOUČENO do `main`** (Janův souhlas t204u). Merge commit na
+`main`: `c44812b37d78115082f8762161eda9d7a35de2b3` (merge `--no-ff` větve
+`m03-sprint-fatigue`, `e71321e`, nad `a80bf83`). Baseline na `main` po
+mergi: **OK 1 296, chyb 0**. `main` je sloučený do `m06-rez-4` (merge
+commit `2f23343`), takže 4A může vycházet z `m06-rez-4`.
 
 ROZHODNUTO (Jan, 13. 12. 2026, t201u až t203u): před začátkem 4A se
 z `main` sloučí malá samostatná větev `m03-sprint-fatigue` (jedna větev
@@ -308,7 +315,8 @@ ROZHODNUTO:
     **50 m** od kořisti režim `Walk`, teprve pod **50 m** `Sneak`. Časový
     strop fáze plížení je konfigurovatelný, **1 200 tiků** (120 reálných
     sekund); po překročení lovec lov vzdá s pauzou (Jan 13. 12. 2026,
-    „zatím souhlas“; k rozsahu stropu viz O4-12).
+    „zatím souhlas“; rozsah stropu ROZHODNUTO (Jan, t204u): strop se měří
+    až v pásmu Sneak pod 50 m, viz O4-12).
 18. **Prerekvizita `m03-sprint-fatigue` a sazby únavy (t201u až t203u):**
     samostatná malá větev před 4A, Run 30 a Sprint 60 bodů za herní
     hodinu (sekce 1.4).
@@ -395,7 +403,8 @@ pořadí kontrol ve výpadu jsou v sekci 5.2. **Pásma plížení
 (ROZHODNUTO, 4b-2):** přiblížení probíhá ve dvou pásmech: nad
 `StalkSneakDistanceM` (50 m) v režimu `HuntApproachMode` (Walk), pod
 touto vzdáleností v režimu `HuntStalkMode` (Sneak). Časový strop fáze
-plížení `StalkMaxTicks` je 1 200 tiků (120 s); po jeho překročení lovec
+plížení `StalkMaxTicks` je 1 200 tiků (120 s) a měří se až v pásmu
+Sneak pod 50 m (ROZHODNUTO, Jan, t204u, O4-12); po jeho překročení lovec
 hon vzdá s pauzou (sekce 5.2, krok ztrata). Zamítnutá alternativa: jeden
 dosah (výpad = okamžitý řetězený krok při `CatchRangeM`), protože plížení
 až na 2 m bez výpadu popírá smysl kroku vypad a úspěšnost by určoval jen
@@ -542,7 +551,7 @@ ke kalibraci, pokud není uvedeno jinak:
 | `HuntPauseTicks` | long | 3000 | > 0 | ROZHODNUTO 3 000 tiků (t200u), odchylka od 6 000 podle specifikace (R4-03) |
 | `HuntMaxChaseTicks` | long | 1800 | 1200–3000 | ROZHODNUTO rozsah 120–300 s, výchozí 180 s |
 | `SearchLimitTicks` | long | 300 | > 0 | OPEN.06, hodnota PRACOVNÍ (R4-02) |
-| `StalkMaxTicks` | long | 1200 | > 0 | ROZHODNUTO (4b-2): 120 s, konfigurovatelný strop fáze plížení |
+| `StalkMaxTicks` | long | 1200 | > 0 | ROZHODNUTO (4b-2): 120 s, konfigurovatelný strop fáze plížení; měří se až v pásmu Sneak pod 50 m (ROZHODNUTO, Jan, t204u, O4-12) |
 | `StalkSneakDistanceM` | double | 50 | konečná, ≥ LungeRangeM | ROZHODNUTO (4b-2): hranice pásem Walk a Sneak |
 | `LungeRangeM` | double | 10 | 0 < Catch ≤ Lunge ≤ 10 | OPEN.12 (R4-05) |
 | `CatchRangeM` | double | 2 | > 0 | OPEN.12 (R4-05) |
@@ -605,10 +614,14 @@ používá:
   při prvním kroku jiného záměru resetuje stejně jako ostatní stav
   provádění).
 - `stalk_started_tick` (NÁVRH, není ve specifikaci, ODCHYLKA v sekci 10):
-  tik vstupu do kroku plizeni, −1 mimo plížení; základ časového stropu
-  `StalkMaxTicks`. Nastavuje se při vstupu do plizeni z kroku utika a
-  nuluje se stejně jako `chase_started_tick`. Při tiché smyčce plížení
-  (sekce 5.1) se nepřepisuje.
+  tik vstupu do pásma Sneak (vzdálenost ke kořisti ≤ 50 m, tedy pod
+  nebo na `StalkSneakDistanceM`), −1 mimo plížení a v pásmu Walk;
+  základ časového stropu `StalkMaxTicks` (ROZHODNUTO, Jan, t204u,
+  O4-12). Nastavuje se při prvním tiku plížení, kdy je lovec v pásmu
+  Sneak (při vstupu do plizeni z kroku utika, je-li už pod 50 m, jinak
+  při přechodu z pásma Walk do pásma Sneak), a nuluje se stejně jako
+  `chase_started_tick`. Při tiché smyčce plížení (sekce 5.1) se
+  nepřepisuje; dokud je −1, strop se nekontroluje.
 
 **`ActivitiesState` a výchozí hodnota −1.** `ActivitiesState` je
 `readonly record struct`, takže `default(ActivitiesState)` dá
@@ -724,7 +737,8 @@ bojem se nemění.
   lovu zvolí např. Rest a loví odpočatý; nevzdá se tak hned po vstupu
   do výpadu nebo stíhání. Běžící Hunt, který ve stupni Rested začal a
   během plížení klesl do Tired, L3 nepřepočítává (držení) a vzdá se
-  v prvním výpadu nebo stíhání (O4-06).
+  už v plížení stejným vzdáním `HuntGivenUpFatigue` s pauzou
+  (ROZHODNUTO, Jan, t204u, O4-06; kontrola v kroku ztrata, sekce 5.2).
 - **Únava během stíhání** se řeší vzdáním (Tired nebo prázdný sprint),
   dřív než by nastoupil L2 práh FullyExhausted; L2 je až pojistka pro
   lov začínající ve vysoké únavě, která ale už Hunt do L3 nepustí.
@@ -792,8 +806,7 @@ Vnímanost kořisti: `Decision.Perception.GetPerceived()` obsahuje id
 kořisti se silou > 0. Poloha a rychlost: `TryGetEntity` každý krok.
 Vzdálenost je euklidovská v rovině XZ, stejně jako u Escape/Eat.
 
-**Tiché smyčky a objem logu (O4-08, ROZHODNUTO PLÁNEM před 4A, k
-potvrzení Janem při schválení plánu).** Řetězy rozhodovacích kroků, které
+**Tiché smyčky a objem logu (O4-08, ROZHODNUTO (Jan), t204u).** Řetězy rozhodovacích kroků, které
 se vracejí do téhož krokového stavu, se **neprovádějí jako zalogované
 přechody**:
 
@@ -836,11 +849,11 @@ TR.Hunt.79 a TR.Hunt.80 z R4-05; TR.Hunt.46 je odložený do řezu 6):
 | ST.Hunt.hledani | step | **stojí na místě** (žádné `MoveToward`, poloha neviděné kořisti se ze světa nečte, R4-02); každý tik řetězí vnimana | TR.05 → vnimana |
 | ST.Hunt.vnimana | decision | kořist vnímaná? ano → utika; ne → hledani_konec | TR.06 / TR.09 |
 | ST.Hunt.hledani_konec | decision | uplynul SearchLimitTicks od začátku záměru? ano → m06 (konec bez pauzy, důvod SearchTimeout, outcome Failed); ne → hledani (tichá smyčka) | TR.74 / TR.73 |
-| ST.Hunt.utika | decision | kořist utíká (SpeedMS > práh)? ano → stihani; ne → plizeni (nastaví stalk_started_tick) | TR.19 / TR.20 |
+| ST.Hunt.utika | decision | kořist utíká (SpeedMS > práh)? ano → stihani; ne → plizeni (stalk_started_tick se nastaví až při vstupu do pásma Sneak, O4-12) | TR.19 / TR.20 |
 | ST.Hunt.plizeni | step | vzdálenost > StalkSneakDistanceM → režim HuntApproachMode (Walk), jinak HuntStalkMode (Sneak); pohyb ke kořisti; každý tik řetězí blizko | TR.34 → blizko |
 | ST.Hunt.blizko | decision | vzdálenost ≤ LungeRangeM? ano → vypad; ne → vsimla | TR.35 / TR.36 |
 | ST.Hunt.vsimla | decision | kořist utíká? ano → stihani; ne → ztrata | TR.37 / TR.38 |
-| ST.Hunt.ztrata | decision | v tomto pořadí: (1) kořist nevnímaná nebo mimo svět → vzdani, důvod HuntGivenUpPerceptionLost; (2) tik − stalk_started_tick ≥ StalkMaxTicks → vzdani, důvod HuntGivenUpStalkTimeout; jinak → plizeni (tichá smyčka) | TR.39 / TR.40 |
+| ST.Hunt.ztrata | decision | v tomto pořadí: (1) kořist nevnímaná nebo mimo svět → vzdani, důvod HuntGivenUpPerceptionLost; (2) FatigueStage ≥ HuntGiveUpFatigueStage (Tired) → vzdani, důvod HuntGivenUpFatigue (ROZHODNUTO, Jan, t204u, O4-06); (3) stalk_started_tick ≥ 0 a tik − stalk_started_tick ≥ StalkMaxTicks → vzdani, důvod HuntGivenUpStalkTimeout; jinak → plizeni (tichá smyčka) | TR.39 / TR.40 |
 | ST.Hunt.vypad | step | režim HuntChaseMode, pohyb ke kořisti; chase_started_tick při vstupu; pořadí kontrol níže | TR.41 / TR.79 / TR.80 |
 | ST.Hunt.stihani | step | režim HuntChaseMode, pohyb ke kořisti; chase_started_tick při vstupu, není-li nastaven; každý tik řetězí dosazeno | TR.56 → dosazeno |
 | ST.Hunt.dosazeno | decision | vzdálenost ≤ CatchRangeM? ano → dostizeni; ne → vz_vnimani | TR.57 / TR.58 |
@@ -881,7 +894,10 @@ Poznámka k plížení: smyčka plizeni → blizko → vsimla → ztrata → pli
 proběhne v jednom kroku provádění čistě (sekce 5.1) a pohyb se zadá
 jednou; do logu se zapíše až opuštění smyčky. Časový strop plížení
 `StalkMaxTicks` se kontroluje v kroku ztrata a rozšiřuje podmínku
-TR.Hunt.39 o časový limit (ODCHYLKA v sekci 10).
+TR.Hunt.39 o časový limit (ODCHYLKA v sekci 10). Měří se až od vstupu do
+pásma Sneak (`stalk_started_tick`, O4-12). Krok ztrata navíc kontroluje
+únavu: při `FatigueStage >= Tired` lovec vzdá lov už v plížení
+(`HuntGivenUpFatigue`, O4-06).
 
 ### 5.3 Postup (GetProgress)
 
@@ -1062,7 +1078,11 @@ vnímání a světa. Krytí minimálně:
 - Plížení: nad 50 m režim Walk, pod 50 m Sneak (přepnutí na hranici);
   kořist začne utíkat → stíhání; kořist zmizí z vnímání → vzdání + pauza;
   kořist mimo svět → totéž (R4-09); strop `StalkMaxTicks` → vzdání
-  s důvodem `HuntGivenUpStalkTimeout` a pauzou 3 000 tiků.
+  s důvodem `HuntGivenUpStalkTimeout` a pauzou 3 000 tiků; strop se
+  měří až v pásmu Sneak pod 50 m (O4-12); pokles do Tired během
+  plížení → vzdání s důvodem `HuntGivenUpFatigue` a pauzou (O4-06);
+  přiblížení ke stojící kořisti z 150 m (Walk ~714 + Sneak ~667 tiků)
+  neskončí vzdáním kvůli stropu.
 - Tiché smyčky: ustálené plížení, hledání a stíhání nezapíše za tik žádný
   přechod; log obsahuje jen vstup a opuštění smyčky; čisté vyhodnocení
   smyčky kryje zpětné hrany TR.40, TR.73, TR.64.
@@ -1202,7 +1222,8 @@ po schválení příslušných návrhů:
    (`hunt_pause_until_tick` vlastní rozhodování), řez 4 ji nemění.
 7. **Klíč `stalk_started_tick` a časový strop plížení** (4b-2): klíč ve
    specifikaci není; podmínka TR.Hunt.39 (ztrata → vzdani) se rozšiřuje
-   o limit `StalkMaxTicks` s důvodem `HuntGivenUpStalkTimeout`.
+   o limit `StalkMaxTicks` s důvodem `HuntGivenUpStalkTimeout`; strop
+   se měří až od vstupu do pásma Sneak (O4-12).
 8. **DOČASNÉ: pauza lovu po úlovku** (R4-07, sekce 4.6): specifikace
    a rozhodnutí Jana říkají, že hlad klesá až krmením a úlovek pauzu
    nenasazuje; do řezu 5 pauza po `Caught` nahrazuje sytost. Podmínka
@@ -1232,14 +1253,15 @@ po schválení příslušných návrhů:
 - **O4-05** Po úlovku: kdo a kdy odstraní kořist ze světa (hranice řezu
   5, sekce 4.6). Opakování lovu je teď kryté dočasnou pauzou po úlovku,
   odstranění kořisti ze světa dělá do řezu 5 svět/scénář.
-- **O4-06** Únava při plížení: Hunt je od 4a-1 v L3 nepřípustný ve
-  stupni Tired, ale lovec, který se během plížení do Tired dostane, se
-  podle X8 vzdá až při výpadu nebo stíhání. Je to záměr, nebo má únava
-  ukončit i plížení (např. v kroku ztrata)? Doporučení: ukončit už
-  v plížení stejným vzdáním `HuntGivenUpFatigue`.
+- **O4-06 (ROZHODNUTO (Jan), t204u)** Únava při plížení: lovec, který
+  se během plížení dostane do stupně Tired, vzdá lov už v plížení
+  stejným vzdáním `HuntGivenUpFatigue` s pauzou, nečeká až na výpad
+  nebo stíhání. Kontrola v kroku ztrata (sekce 5.2), zapisuje se jako
+  ODCHYLKA do DEV.
 - **O4-07** Postup lovu (sekce 5.3): vzorec, nebo nula do úlovku.
-- **O4-08 (ROZHODNUTO PLÁNEM, k potvrzení Janem při schválení plánu)**
-  Objem logu: tiché smyčky, jen opuštění smyčky se loguje (sekce 5.1).
+- **O4-08 (ROZHODNUTO (Jan), t204u)** Objem logu: tiché smyčky, jen
+  opuštění smyčky se loguje; samo-přechody TR.40, TR.73 a TR.64 se
+  každý tik nelogují (sekce 5.1).
   Zbývá náklad přepočtu L1 při trvalém Detected (nález auditu 3B).
 - **O4-09** Druhové modifikátory sazeb únavy a rychlosti (jelen
   s dvojnásobnou výdrží na běh, vlk s dvojnásobnou rychlostí, bonusy
@@ -1254,14 +1276,14 @@ po schválení příslušných návrhů:
 - **O4-11** Import `ActivitiesState`: ověřit v 4A, že žádný stávající test
   nevkládá `default(ActivitiesState)` a jaké je pořadí importu rozhodování
   a činností (validace kroku lovu čte stav rozhodování).
-- **O4-12** Rozsah stropu plížení. `StalkMaxTicks` 1 200 tiků platí pro
-  celý krok plizeni (obě pásma). Přiblížení ke **stojící** kořisti ze
-  150 m trvá 714 tiků v pásmu Walk (100 m při 1,4 m/s) a 667 tiků v pásmu
-  Sneak (40 m při 0,6 m/s), dohromady asi **1 381 tiků**; strop 1 200 tak
-  pokryje kořist stojící nejdál zhruba 125 m. Možnosti: měřit strop jen
-  v pásmu Sneak (667 tiků při stojící kořisti, strop 1 200 má velkou
-  rezervu), nebo zvýšit strop na asi 1 500. Čeká na Janovo potvrzení; do
-  té doby platí rozhodnutých 1 200 tiků pro celý krok.
+- **O4-12 (ROZHODNUTO (Jan), t204u)** Rozsah stropu plížení. Strop
+  `StalkMaxTicks` 1 200 tiků se měří **až v pásmu Sneak (pod 50 m)**;
+  `stalk_started_tick` se nastaví při přechodu do pásma Sneak
+  (sekce 4.5). Přiblížení ke **stojící** kořisti ze 150 m trvá 714 tiků
+  v pásmu Walk (100 m při 1,4 m/s) a 667 tiků v pásmu Sneak (40 m při
+  0,6 m/s), dohromady asi **1 381 tiků**; do stropu se počítá jen
+  667 tiků v pásmu Sneak, takže přiblížení z 150 m bez problému vyjde
+  a zároveň se zamezí nekonečnému plížení.
 - **O4-13** Konfigurace predátora s `TreatUnlistedAsThreat = false` musí
   mít skutečné hrozby (člověk, medvěd) v blacklistu jako `Threat`; ověřit
   v `ReferenceCreatures`.
@@ -1314,6 +1336,10 @@ Vyplní se po auditu větve `m06-rez-4b`, po vzoru sekce 14 plánu řezu 3.
 | Jan, bod 3 | dočasná pauza po úlovku, dokumentace v kódu a M06 | 3.1 bod 15, R4-07, 4.6, 8.1, 10 |
 | Jan, 4a-1 | Tired: Hunt v L3 nepřípustný | 3.1 bod 16, 4.4a, 4.7 |
 | Jan, 4b-2 | pásma Walk/Sneak na 50 m, strop plížení 1 200 tiků | 3.1 bod 17, R4-05, 4.4, 5.2, O4-12 |
+| Jan, t204u | prerekvizita `m03-sprint-fatigue` SLOUČENA do `main` (`c44812b`) | 1.4 |
+| Jan, t204u, O4-12 | strop plížení 1 200 tiků se měří až v pásmu Sneak pod 50 m | 3.1 bod 17, R4-05, 4.4, 4.5, 5.2, 9.2, 10 |
+| Jan, t204u, O4-08 | tiché smyčky: TR.40, TR.73, TR.64 se nelogují každý tik | 5.1, 9.2 |
+| Jan, t204u, O4-06 | vzdání lovu už v plížení při poklesu do Tired | 4.7, 5.2, 9.2 |
 | Jan, t201u až t203u | prerekvizita `m03-sprint-fatigue`, Run 30 a Sprint 60 | 1.4, 2.4, 3.1 bod 18 |
 | Audit R4-02 | hledání bez vnímání stojí na místě | R4-02, 5.2 |
 | Audit R4-05 | číslování od TR.Hunt.79, podmínky a pořadí vzdání ve výpadu | R4-05, 5.2, 9.3, R4-12 |
