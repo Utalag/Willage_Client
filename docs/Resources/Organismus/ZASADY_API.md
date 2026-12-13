@@ -26,7 +26,7 @@ API proto popisuje mechanismy a kontrakty, ne vlastnosti druhů.
 
 Veřejné API jádra `Willage.Organism` je **přesně množina veřejných typů**
 vyjmenovaná níže. Stav odpovídá větvi `m06-rez-3a` (main `01441ae` po merge
-řezu 2B plus řez 3A): 116 veřejných typů. Zařazení do skupin je
+řezu 2B plus řez 3A): 117 veřejných typů (oprava počtu 2026-12-13, výčet z kódu dává 117). Zařazení do skupin je
 podle účelu; seznam se generuje z kódu příkazem v sekci 1.10 a při každé
 změně povrchu se aktualizuje.
 
@@ -65,7 +65,7 @@ opravě 2A `internal`.
 Identita, anatomie, atributy: `SpeciesIdentity`, `SpeciesAnatomy`,
 `SpeciesAttributes`, `AttributeSet`, `AttributeBaseline`.
 Potřeby a výživa: `SpeciesNeeds`, `NeedProfileEntry`, `ReferenceNeedRates`,
-`FatigueRates`, `SpeciesNutrition`.
+`FatigueRates` (od větve `m03-sprint-fatigue` i vlastnost `Sprint` a volitelný parametr konstruktoru `sprint`), `SpeciesNutrition`.
 Vnímání: `SpeciesPerception`, `PerceptionActivityMultipliers`,
 `PerceptionActivityTables`, `PerceptionListRule`.
 Pohyb: `SpeciesMovement`.
@@ -98,7 +98,7 @@ konfigurace, ne vlastnost modulu (sekce 2).
 
 ### 1.9 Výčty
 
-`ActivityKind`, `ActivityOutcome`, `AllowedMovement`, `AttributeId`, `AwarenessPhase`, `CandidateOrigin`,
+`ActivityKind` (od větve `m03-sprint-fatigue` i hodnota `Sprint`), `ActivityOutcome`, `AllowedMovement`, `AttributeId`, `AwarenessPhase`, `CandidateOrigin`,
 `CompletionReason` (od auditu 3B, důvod dokončení v IntentCompleted), `DangerLevel`,
 `DecisionLayer`, `DietType`, `FatigueStage`, `Heading8`, `HungerLevel`,
 `InterruptReason`, `MovementMode`, `NeedId`, `PerceptionActivity`,
@@ -267,7 +267,7 @@ spoléhá:
 - Názvy `IPotreby` a `IVyziva` jsou české, novější rozhraní anglická.
   Přejmenování je rozhodnutí Jana, do té doby se nové české názvy typů
   nezavádějí.
-- Velikost povrchu: 116 veřejných typů včetně konkrétních modulů
+- Velikost povrchu: 117 veřejných typů včetně konkrétních modulů
   a pomocných tabulek. Zúžení se řeší u fasády pro Godot (rozhodnutí Jana
   12. 12. 2026).
 - **Dluh uložení stavu:** `ExportState`/`ImportState` má `DecisionModule`

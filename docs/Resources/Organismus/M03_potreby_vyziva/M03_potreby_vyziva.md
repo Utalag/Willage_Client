@@ -17,7 +17,7 @@ Klíče jsou snake_case a globálně jedinečné v celém modelu; sjednocení pr
 - KEY.potreby.social_contact | owner=potreby | type=float | unit=body 0 az 100, jen druhy se slotem | v1=v1 | src=kod
 - KEY.potreby.activity_level | owner=potreby | type=float | unit=A 0 az 1 | v1=v1 | src=kod
 - KEY.potreby.last_update_tick | owner=potreby | type=int | unit=tik, 10 Hz | v1=v1 | src=kod
-- KEY.potreby.activity_kind | owner=potreby | type=enum | unit=ActivityKind, Rest az MentalWork | v1=v1 | src=kod
+- KEY.potreby.activity_kind | owner=potreby | type=enum | unit=ActivityKind, Rest az Sprint | v1=v1 | src=kod
 - KEY.potreby.is_night | owner=potreby | type=bool | unit=zrcadlo hodnoty z M07 rozvrh, zdroj pravdy je rozvrh | v1=v1 | src=kod
 - KEY.potreby.is_sprinting | owner=potreby | type=bool | unit=zrcadlo rezimu Sprint z M05, zdroj pravdy je movement_mode | v1=v1 | src=kod
 - KEY.potreby.hunger_critical_hours | owner=potreby | type=float | unit=herni hodiny v pasmu Critical hladu | v1=v1 | src=kod
@@ -74,7 +74,8 @@ Událost Collapsed vydává modul, když body únavy překročí čtyřnásobek 
 - PAR.M03.activity_thirst_rate | unit=body za herni hodinu | default=0 | range=0 a vice | status=navrh | src=M03 docs, rozdeleni sazby ceka na Jana | code=cs/Willage.Organism/Needs/SpeciesNeeds.cs, ActivityThirstRate
 - PAR.M03.fatigue_rate_walk | unit=body za herni hodinu | default=1 | range=0 a vice | status=rozhodnuto | src=M03 docs, t16u bod 3, D3 strana 77 | code=cs/Willage.Organism/Needs/FatigueRates.cs, DefaultD3
 - PAR.M03.fatigue_rate_heavy_work | unit=body za herni hodinu | default=2 | range=1 az 3 | status=rozhodnuto | src=M03 docs, odsouhlaseno 2026-12-06, stred rozsahu D3 | code=cs/Willage.Organism/Needs/FatigueRates.cs, DefaultD3
-- PAR.M03.fatigue_rate_run | unit=body za herni hodinu | default=60 | range=0 a vice | status=rozhodnuto | src=M03 docs, t16u bod 3, D3 strana 77 | code=cs/Willage.Organism/Needs/FatigueRates.cs, DefaultD3
+- PAR.M03.fatigue_rate_run | unit=body za herni hodinu | default=30 | range=0 a vice | status=rozhodnuto | src=rozhodnuti Jana 2026-12-13 (0,5 bodu za realnou sekundu), dříve 60 z D3 strana 77 | code=cs/Willage.Organism/Needs/FatigueRates.cs, DefaultD3
+- PAR.M03.fatigue_rate_sprint | unit=body za herni hodinu | default=60 | range=0 a vice | status=rozhodnuto | src=rozhodnuti Jana 2026-12-13 (1,0 bod za realnou sekundu), nepredany sprint v konstruktoru FatigueRates se rovna behu | code=cs/Willage.Organism/Needs/FatigueRates.cs, DefaultD3, ActivityKind.Sprint
 - PAR.M03.fatigue_rate_trot | unit=body za herni hodinu | default=18 | range=0 a vice | status=rozhodnuto | src=M03 docs, D3 strana 77, 1 smena poklusu je 3 body | code=cs/Willage.Organism/Needs/FatigueRates.cs, DefaultD3
 - PAR.M03.fatigue_rate_mental_work | unit=body za herni hodinu | default=neuvedeno | range=1 az 3 | status=navrh | src=M03 docs, D3 strana 77, presne cislo nema odsouhlaseni | code=cs/Willage.Organism/Needs/FatigueRates.cs, MentalWork
 - PAR.M03.night_wake_rate | unit=body za herni hodinu | default=0.5 | range=0 a vice | status=rozhodnuto | src=M03 docs, odsouhlaseno 2026-12-06, bdeni v noci | code=cs/Willage.Organism/Needs/SpeciesNeeds.cs, NightWakeRate

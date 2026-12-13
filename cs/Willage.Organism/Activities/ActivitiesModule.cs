@@ -629,8 +629,9 @@ public sealed class ActivitiesModule : IActivities
     /// <summary>Mapování režimu pohybu na druh činnosti pro sazby únavy (plán řezu 3 sekce 4.5).</summary>
     internal static ActivityKind KindForMode(MovementMode mode) => mode switch
     {
+        MovementMode.Sprint => ActivityKind.Sprint,
+        MovementMode.Run => ActivityKind.Run,
         MovementMode.Trot => ActivityKind.Trot,
-        MovementMode.Run or MovementMode.Sprint => ActivityKind.Run,
         _ => ActivityKind.Walk,
     };
 

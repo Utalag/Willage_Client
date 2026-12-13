@@ -510,8 +510,8 @@ public static partial class ActivitiesTests
             && ActivitiesModule.KindForMode(MovementMode.Crawl) == Needs.ActivityKind.Walk
             && ActivitiesModule.KindForMode(MovementMode.Trot) == Needs.ActivityKind.Trot
             && ActivitiesModule.KindForMode(MovementMode.Run) == Needs.ActivityKind.Run
-            && ActivitiesModule.KindForMode(MovementMode.Sprint) == Needs.ActivityKind.Run,
-            "mapovani rezimu pohybu na ActivityKind podle tabulky planu 4.5");
+            && ActivitiesModule.KindForMode(MovementMode.Sprint) == Needs.ActivityKind.Sprint,
+            "mapovani rezimu pohybu na ActivityKind (Run a Sprint se rozlisuji, vetev m03-sprint-fatigue)");
 
         // Cinnost mimo ExecutedActivities: zamer obnoveny ze stavu, provadeni jen Idle.
         var rig = Build(new[] { ActivityIds.Idle }, Array.Empty<string>(), fatiguePoints: 30);
