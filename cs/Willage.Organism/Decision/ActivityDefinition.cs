@@ -139,6 +139,21 @@ public sealed class DecisionConfiguration
     /// Výchozí 25, pracovní hodnota; rozsah 0 (bez) až <see cref="FleeSafeDistanceM"/> včetně.
     /// </summary>
     public double FleeTriggerDistanceM { get; }
+    /// <summary>
+    /// Bere se vnímaná entita mimo whitelist a blacklist jako hrozba pro L1
+    /// a pro vyřazení cíle v nebezpečné zóně? Výchozí true zachovává chování
+    /// řezů 1 až 3B (plachá kořist). U predátora false: hrozbou je jen entita
+    /// se vztahem Threat, detekovaná kořist lovce nespustí útěk ani nevyřadí
+    /// Hunt (rozhodnutí Jana 13. 12. 2026, varianta 1a, řez 4). Skutečné hrozby
+    /// predátora pak musí být v blacklistu jeho vnímání.
+    /// </summary>
+    public bool TreatUnlistedAsThreat { get; }
+    /// <summary>
+    /// PAR.M06.hunt_give_up_fatigue_stage: stupeň únavy, od kterého je Hunt
+    /// v L3 nepřípustný a běžící hon se vzdává. Jediné místo hranice pro L3
+    /// i vzdání; specifikace dovoluje jen Tired (rozhodnuto), výchozí Tired.
+    /// </summary>
+    public FatigueStage HuntGiveUpFatigueStage { get; }
 
     /// <summary>Vytvoří konfiguraci; duplicitní činnost a hodnoty mimo rozsah odmítne výjimkou.</summary>
     /// <param name="activities">Činnosti organismu v pořadí sestavování kandidátů.</param>
@@ -149,9 +164,13 @@ public sealed class DecisionConfiguration
     /// <param name="fleeSafeDistanceM">Bezpečná vzdálenost útěku v metrech, konečné číslo &gt; 0.</param>
     /// <param name="fleeTriggerDistanceM">Vzdálenost spuštění útěku v metrech, konečné číslo &gt; 0
     /// a nejvýš <paramref name="fleeSafeDistanceM"/>.</param>
+    /// <param name="treatUnlistedAsThreat">Je entita mimo seznamy hrozbou? U predátora false.</param>
+    /// <param name="huntGiveUpFatigueStage">Stupeň únavy vzdání honu; specifikace dovoluje jen Tired.</param>
     public DecisionConfiguration(IReadOnlyList<ActivityDefinition> activities,
         double halfDistanceM = 25, double costWeightTime = 1, double costWeightFatigue = 1,
-        double costWeightMaterial = 1, double fleeSafeDistanceM = 30, double fleeTriggerDistanceM = 25)
+        double costWeightMaterial = 1, double fleeSafeDistanceM = 30, double fleeTriggerDistanceM = 25,
+        bool treatUnlistedAsThreat = true,
+        FatigueStage huntGiveUpFatigueStage = FatigueStage.Tired)
     {
         ArgumentNullException.ThrowIfNull(activities);
         _activities = new ActivityDefinition[activities.Count];
@@ -179,6 +198,11 @@ public sealed class DecisionConfiguration
             throw new ArgumentOutOfRangeException(nameof(fleeTriggerDistanceM), fleeTriggerDistanceM,
                 $"Vzdálenost spuštění útěku musí být konečné číslo > 0 a nejvýš bezpečná vzdálenost {fleeSafeDistanceM} m.");
         FleeTriggerDistanceM = fleeTriggerDistanceM;
+        TreatUnlistedAsThreat = treatUnlistedAsThreat;
+        if (huntGiveUpFatigueStage != FatigueStage.Tired)
+            throw new ArgumentOutOfRangeException(nameof(huntGiveUpFatigueStage), huntGiveUpFatigueStage,
+                "PAR.M06.hunt_give_up_fatigue_stage má rozsah Tired až Tired.");
+        HuntGiveUpFatigueStage = huntGiveUpFatigueStage;
     }
 
     /// <summary>

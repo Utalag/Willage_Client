@@ -109,6 +109,11 @@ public enum RejectionReason
     /// (rozhodnutí Jana 13. 12. 2026, varianta A proti kmitání na hranici útěku).
     /// </summary>
     TargetInDanger,
+    /// <summary>
+    /// Lovec je ve stupni únavy na hranici vzdání honu nebo horším, kandidát
+    /// ACT.Hunt je nepřípustný (rozhodnutí Jana 13. 12. 2026, řez 4).
+    /// </summary>
+    Fatigued,
 }
 
 /// <summary>Důvod přerušení záměru (payload M06.EV.IntentInterrupted).</summary>

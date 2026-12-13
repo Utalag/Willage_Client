@@ -314,7 +314,8 @@ public sealed partial class DecisionModule
     /// <summary>
     /// M06.OP.CheckAdmissibility jako vnitřní krok sestavování: tvrdá kontrola před
     /// skóre. Pořadí důvodů: neznámá činnost, nesplněný spouštěč, pauza po honu,
-    /// chybějící prostředek, neplatný cíl, cíl v nebezpečné zóně hrozby při Detected
+    /// únava lovce na hranici vzdání honu (řez 4), chybějící prostředek, neplatný
+    /// cíl, cíl v nebezpečné zóně hrozby při Detected
     /// (rozhodnutí Jana 13. 12. 2026). Dieta a podmínka dravce se v řezu 2
     /// nekontrolují (výslovný odklad, rozhodnutí Jana 12. 12. 2026).
     /// </summary>
@@ -325,6 +326,12 @@ public sealed partial class DecisionModule
         if (!triggerMet) return RejectionReason.TriggerNotMet;
         if (definition.ActivityId == ActivityIds.Hunt && IsHuntPaused(tick))
             return RejectionReason.HuntPaused;
+        // Unavený lovec lov nezačíná (rozhodnutí Jana 13. 12. 2026): ve stupni
+        // HuntGiveUpFatigueStage a horším je Hunt nepřípustný, lovec si zvolí
+        // například Rest a loví odpočatý, místo aby hon hned vzdal.
+        if (definition.ActivityId == ActivityIds.Hunt
+            && Needs.FatigueStage >= _configuration.HuntGiveUpFatigueStage)
+            return RejectionReason.Fatigued;
         if (!meansAvailable) return RejectionReason.MissingMeans;
         if (validateTarget && target.Kind == TargetKind.Entity && _worldQuery is not null)
         {

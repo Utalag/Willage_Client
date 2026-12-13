@@ -1,5 +1,6 @@
 using Willage.Organism.Anatomy;
 using Willage.Organism.Attributes;
+using Willage.Organism.Decision;
 using Willage.Organism.Identity;
 using Willage.Organism.Needs;
 using Willage.Organism.Movement;
@@ -126,6 +127,23 @@ public static class ReferenceCreatures
   public static PotrebyModule GrakNeeds() => new(GoblinNeeds, GrakAttributes(), 0);
   public static VyzivaModule GrakNutrition() => new(GoblinNutrition, GrakNeeds());
   public static MovementModule GrakMovement() => new(GoblinMovement, Grak(), GrakAnatomy(), GrakNeeds(), GrakAttributes());
+
+  /// <summary>
+  /// Rozhodovací konfigurace referenčního vlka (řez 4, pracovní testovací data):
+  /// loví, pije a odpočívá; entita mimo seznamy pro něj není hrozba
+  /// (TreatUnlistedAsThreat false, rozhodnutí Jana 13. 12. 2026), aby neutíkal
+  /// před detekovanou kořistí. Bezpečná vzdálenost vlka 30 m je rozhodnutá.
+  /// Krmení po úlovku (Feed) patří řezu 5, proto tu Eat ani Feed není.
+  /// </summary>
+  public static DecisionConfiguration WolfDecision { get; } = new(
+    new[]
+    {
+      ActivityCatalog.DefinitionFor(ActivityIds.Hunt),
+      ActivityCatalog.DefinitionFor(ActivityIds.Drink),
+      ActivityCatalog.DefinitionFor(ActivityIds.Rest),
+      ActivityCatalog.DefinitionFor(ActivityIds.Idle),
+    },
+    fleeSafeDistanceM: 30, treatUnlistedAsThreat: false);
 
   public static PerceptionModule HindPerception() => new(DeerPerception, Hind(), "jelen_evropsky", 0);
   public static PerceptionModule HarePerceptionModule() => new(HarePerception, Hare1(), "zajic_polni", 0);

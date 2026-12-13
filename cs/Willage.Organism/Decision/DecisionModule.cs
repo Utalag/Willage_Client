@@ -222,7 +222,7 @@ public sealed partial class DecisionModule : IDecision
             for (var i = 0; i < perceived.Count; i++)
             {
                 var entity = perceived[i];
-                if (entity.Relation != RelationKind.Safety && entity.Strength > 0
+                if (IsThreatRelation(entity.Relation) && entity.Strength > 0
                     && IsThreatInsideFleeDistance(entity.EntityId))
                     return new LayerCheck
                     {
@@ -253,6 +253,17 @@ public sealed partial class DecisionModule : IDecision
             FatigueStage = fatigue,
         };
     }
+
+    /// <summary>
+    /// Je vztah vnímané entity hrozbou pro L1 a nebezpečnou zónu cíle? Whitelist
+    /// (Safety) hrozbou není nikdy. Entita mimo seznamy (Unlisted) je hrozbou jen
+    /// při <see cref="DecisionConfiguration.TreatUnlistedAsThreat"/>; u predátora
+    /// je hrozbou jen blacklist (Threat), aby detekovaná kořist nespustila útěk
+    /// ani nevyřadila Hunt (rozhodnutí Jana 13. 12. 2026, varianta 1a, řez 4).
+    /// </summary>
+    bool IsThreatRelation(RelationKind relation)
+        => relation == RelationKind.Threat
+            || (relation == RelationKind.Unlisted && _configuration.TreatUnlistedAsThreat);
 
     /// <summary>
     /// Je vnímaná hrozba blíž než mez útěku? L1 vynutí Escape jen pro takovou hrozbu;
@@ -294,7 +305,7 @@ public sealed partial class DecisionModule : IDecision
         for (var i = 0; i < perceived.Count; i++)
         {
             var entity = perceived[i];
-            if (entity.Relation == RelationKind.Safety || entity.Strength <= 0) continue;
+            if (!IsThreatRelation(entity.Relation) || entity.Strength <= 0) continue;
             if (!_worldQuery.TryGetEntity(entity.EntityId, out var threat)) continue;
             var dx = target.X - threat.X;
             var dz = target.Z - threat.Z;
