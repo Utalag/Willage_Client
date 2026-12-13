@@ -18,15 +18,23 @@ internal sealed class WorldQueryStub : IWorldQuery
     /// <summary>Počet dotazů na zdroj.</summary>
     public int ResourceQueries;
 
-    /// <summary>Přidá entitu do světa.</summary>
-    public void AddEntity(string id, double x, double z, WorldEntityKind kind)
-        => _entities.Add(new WorldEntityInfo(id, x, z, kind));
+    /// <summary>Přidá entitu do světa, volitelně s rychlostí pohybu v m/s (řez 4).</summary>
+    public void AddEntity(string id, double x, double z, WorldEntityKind kind, double speedMS = 0)
+        => _entities.Add(new WorldEntityInfo(id, x, z, kind) { SpeedMS = speedMS });
 
-    /// <summary>Přesune existující entitu na novou polohu (pohybující se cíl).</summary>
-    public void MoveEntity(string id, double x, double z)
+    /// <summary>Přesune existující entitu na novou polohu a nastaví její rychlost (pohybující se cíl).</summary>
+    public void MoveEntity(string id, double x, double z, double speedMS = 0)
     {
         for (var i = 0; i < _entities.Count; i++)
-            if (_entities[i].EntityId == id) _entities[i] = _entities[i] with { X = x, Z = z };
+            if (_entities[i].EntityId == id)
+                _entities[i] = _entities[i] with { X = x, Z = z, SpeedMS = speedMS };
+    }
+
+    /// <summary>Nastaví rychlost pohybu existující entity bez přesunu (kořist začne utíkat).</summary>
+    public void SetEntitySpeed(string id, double speedMS)
+    {
+        for (var i = 0; i < _entities.Count; i++)
+            if (_entities[i].EntityId == id) _entities[i] = _entities[i] with { SpeedMS = speedMS };
     }
 
     /// <summary>Odebere entitu ze světa (ztráta cíle).</summary>

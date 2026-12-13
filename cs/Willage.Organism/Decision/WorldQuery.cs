@@ -28,12 +28,24 @@ public enum WorldEntityKind
     Other,
 }
 
-/// <summary>Odpověď světa na dotaz na entitu: poloha x;z v metrech a druh entity.</summary>
+/// <summary>
+/// Odpověď světa na dotaz na entitu: poloha x;z v metrech, druh entity
+/// a rychlost pohybu. Rychlost je pozorovatelný projev entity; lov podle ní
+/// pozná utíkající kořist (řez 4, R4-04), vnitřní stav kořisti svět nevystavuje.
+/// </summary>
 /// <param name="EntityId">Id entity.</param>
 /// <param name="X">Poloha X (m).</param>
 /// <param name="Z">Poloha Z (m).</param>
 /// <param name="Kind">Druh entity.</param>
-public readonly record struct WorldEntityInfo(string EntityId, double X, double Z, WorldEntityKind Kind);
+public readonly record struct WorldEntityInfo(string EntityId, double X, double Z, WorldEntityKind Kind)
+{
+    /// <summary>
+    /// Rychlost pohybu entity v m/s (reálná sekunda), jak ji zná svět; výchozí 0.
+    /// Nepoziční vlastnost, aby poziční konstruktor i čtyřprvková dekonstrukce
+    /// zůstaly beze změny; rovnost záznamu rychlost zahrnuje.
+    /// </summary>
+    public double SpeedMS { get; init; }
+}
 
 /// <summary>Odpověď světa na dotaz na zdroj prostředku: bod zdroje a dostupnost.</summary>
 /// <param name="ResourceId">Id zdroje.</param>
