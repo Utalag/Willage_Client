@@ -39,7 +39,7 @@ změně povrchu se aktualizuje.
 ### 1.2 Rozhraní modulů (dědí z `IOrganismModule`)
 
 `IIdentity`, `IAnatomy`, `IAttributes`, `IPotreby`, `IVyziva`, `IPerception`,
-`IMovement`, `IDecision` (od auditu 3B volitelný parametr `completionReason` v `NotifyEvent`), `IActivities`.
+`IMovement`, `IDecision` (od auditu 3B volitelný parametr `completionReason` v `NotifyEvent`; od řezu 4A důvod neúspěchu lovu i u `WorkflowFailed`), `IActivities`.
 
 ### 1.3 Konkrétní moduly
 
@@ -56,7 +56,7 @@ opravě 2A `internal`.
 
 ### 1.4 Služby světa a okolí (nejsou moduly)
 
-`IWorldQuery` s `WorldEntityInfo`, `WorldResourceInfo`, `WorldEntityKind`,
+`IWorldQuery` s `WorldEntityInfo` (od řezu 4A nepoziční vlastnost `SpeedMS`), `WorldResourceInfo`, `WorldEntityKind`,
 `ResourceKind`; `ITerrainSurface`; `IDecisionLogSink` s implementacemi
 `NullDecisionLogSink` a `BufferedDecisionLogSink`.
 
@@ -71,8 +71,11 @@ Vnímání: `SpeciesPerception`, `PerceptionActivityMultipliers`,
 Pohyb: `SpeciesMovement`.
 Rozhodování: `DecisionParameters`, `DecisionConfiguration` (od auditu 3B navíc
 `FleeSafeDistanceM` a `FleeTriggerDistanceM`, parametry konstruktoru
-`fleeSafeDistanceM = 30` a `fleeTriggerDistanceM = 25`), `ActivityDefinition`.
-Provádění: `ActivitiesConfiguration`.
+`fleeSafeDistanceM = 30` a `fleeTriggerDistanceM = 25`; od řezu 4A navíc
+`TreatUnlistedAsThreat` a `HuntGiveUpFatigueStage`), `ActivityDefinition`.
+Provádění: `ActivitiesConfiguration` (od řezu 4A navíc 11 parametrů lovu:
+pauza, stropy hledání, plížení a stíhání, hranice pásem, dosahy výpadu
+a úlovku, práh rychlosti kořisti a tři režimy pohybu lovu).
 
 ### 1.6 Katalogy a identifikátory
 
@@ -89,7 +92,7 @@ konfigurace, ne vlastnost modulu (sekce 2).
 `DecisionTrace`, `TraceCandidate`, `TraceCandidateBuffer`, `LayerCheck`,
 `PerceivedEntity`, `PerceptionInputs`, `PerceptionOutputs`, `PerceptionTargetInfo`,
 `InterestEntry`, `SuspicionSource`, `MoveTarget`, `ActivityStepResult`,
-`ActivityProgress`, `ActivitiesState`.
+`ActivityProgress`, `ActivitiesState` (od řezu 4A navíc pole `ChaseStartedTick` a `StalkStartedTick` s výchozí minus 1).
 
 ### 1.8 Záznamy logu
 
@@ -99,10 +102,10 @@ konfigurace, ne vlastnost modulu (sekce 2).
 ### 1.9 Výčty
 
 `ActivityKind` (od větve `m03-sprint-fatigue` i hodnota `Sprint`), `ActivityOutcome`, `AllowedMovement`, `AttributeId`, `AwarenessPhase`, `CandidateOrigin`,
-`CompletionReason` (od auditu 3B, důvod dokončení v IntentCompleted), `DangerLevel`,
+`CompletionReason` (od auditu 3B, důvod dokončení v IntentCompleted; od řezu 4A navíc `Caught`, čtyři důvody vzdání honu a `SearchTimeout` na konci výčtu), `DangerLevel`,
 `DecisionLayer`, `DietType`, `FatigueStage`, `Heading8`, `HungerLevel`,
 `InterruptReason`, `MovementMode`, `NeedId`, `PerceptionActivity`,
-`RecalculationReason`, `RejectionReason` (od auditu 3B i člen `TargetInDanger`), `RelationKind`, `SenseKind`, `Sex`,
+`RecalculationReason`, `RejectionReason` (od auditu 3B i člen `TargetInDanger`, od řezu 4A i člen `Fatigued` na konci výčtu), `RelationKind`, `SenseKind`, `Sex`,
 `SizeClass`, `SpeciesRarity`, `TargetKind`, `ThirstLevel`, `TriggerKind`.
 
 ### 1.10 Pravidla povrchu
