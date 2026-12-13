@@ -95,6 +95,14 @@ public sealed class ActivitiesModule : IActivities
             Require(worldQuery is not null, $"IWorldQuery pro prevalidovani zdroje pri {activityId}");
             Require(decision.Movement is not null, $"modul pohyb pro {activityId}");
         }
+        if (configuration.Executes(ActivityIds.Hunt))
+        {
+            // Lov čte polohu a rychlost kořisti ze světa, pohybuje se za ní
+            // a ztrátu kořisti pozná z vnímání (plán řezu 4 sekce 4.4).
+            Require(worldQuery is not null, "IWorldQuery pro polohu a rychlost koristi pri ACT.Hunt");
+            Require(decision.Movement is not null, "modul pohyb pro ACT.Hunt");
+            Require(decision.Perception is not null, "modul vnimani pro ACT.Hunt (ztrata koristi)");
+        }
         if (decision is DecisionModule decisionModule)
         {
             var activities = decisionModule.Configuration.Activities;

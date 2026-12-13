@@ -98,6 +98,71 @@ public static partial class ActivitiesTests
     static void Slice4A()
     {
         HuntDecisionConfiguration();
+        HuntConfiguration();
+    }
+
+    static void HuntConfiguration()
+    {
+        T.Section("M06 rez 4A: konfigurace lovu a uplnost slozeni pro Hunt");
+        var defaults = new ActivitiesConfiguration(new[] { ActivityIds.Hunt });
+        T.Is(defaults.HuntPauseTicks == 3000 && defaults.HuntMaxChaseTicks == 1800
+            && defaults.SearchLimitTicks == 300 && defaults.StalkMaxTicks == 1200
+            && defaults.StalkSneakDistanceM == 50 && defaults.LungeRangeM == 10
+            && defaults.CatchRangeM == 2 && defaults.PreyFleeSpeedThresholdMS == 2.0
+            && defaults.HuntApproachMode == MovementMode.Walk
+            && defaults.HuntStalkMode == MovementMode.Sneak
+            && defaults.HuntChaseMode == MovementMode.Sprint,
+            "vychozi parametry lovu podle planu rezu 4 (pauza 3000, strop plizeni 1200, pasma 50 m)");
+
+        var hunt = new[] { ActivityIds.Hunt };
+        T.Is(Throws<ArgumentOutOfRangeException>(() =>
+                new ActivitiesConfiguration(hunt, huntPauseTicks: 0)),
+            "pauza lovu 0 se odmitne");
+        T.Is(Throws<ArgumentOutOfRangeException>(() =>
+                new ActivitiesConfiguration(hunt, huntMaxChaseTicks: 1199))
+            && Throws<ArgumentOutOfRangeException>(() =>
+                new ActivitiesConfiguration(hunt, huntMaxChaseTicks: 3001)),
+            "strop stihani mimo 1200 az 3000 tiku se odmitne");
+        T.Is(Throws<ArgumentOutOfRangeException>(() =>
+                new ActivitiesConfiguration(hunt, searchLimitTicks: 0))
+            && Throws<ArgumentOutOfRangeException>(() =>
+                new ActivitiesConfiguration(hunt, stalkMaxTicks: 0)),
+            "limit hledani a strop plizeni 0 se odmitnou");
+        T.Is(Throws<ArgumentOutOfRangeException>(() =>
+                new ActivitiesConfiguration(hunt, catchRangeM: 11, lungeRangeM: 10))
+            && Throws<ArgumentOutOfRangeException>(() =>
+                new ActivitiesConfiguration(hunt, lungeRangeM: 11))
+            && Throws<ArgumentOutOfRangeException>(() =>
+                new ActivitiesConfiguration(hunt, catchRangeM: 0)),
+            "dosahy mimo 0 < ulovek <= vypad <= 10 se odmitnou");
+        T.Is(Throws<ArgumentOutOfRangeException>(() =>
+                new ActivitiesConfiguration(hunt, stalkSneakDistanceM: 5)),
+            "hranice pasem pod dosahem vypadku se odmitne");
+        T.Is(Throws<ArgumentOutOfRangeException>(() =>
+                new ActivitiesConfiguration(hunt, preyFleeSpeedThresholdMS: -1))
+            && Throws<ArgumentOutOfRangeException>(() =>
+                new ActivitiesConfiguration(hunt, huntChaseMode: (MovementMode)99)),
+            "zaporny prah uteku koristi a neznamy rezim lovu se odmitnou");
+        // Parametry lovu se validuji vzdy, i kdyz se Hunt neprovadi.
+        T.Is(Throws<ArgumentOutOfRangeException>(() =>
+                new ActivitiesConfiguration(new[] { ActivityIds.Rest }, huntPauseTicks: -1)),
+            "neplatny parametr lovu se odmitne i bez provadeneho Hunt");
+
+        // Slozeni: Hunt vyzaduje svet, pohyb a vnimani, chyba pri konstrukci.
+        T.Is(Throws<ArgumentException>(() => Build(
+                new[] { ActivityIds.Hunt, ActivityIds.Rest, ActivityIds.Idle },
+                new[] { ActivityIds.Hunt, ActivityIds.Escape, ActivityIds.Rest },
+                withPerception: true, withWorld: false)),
+            "Hunt bez IWorldQuery se odmitne pri sestaveni");
+        T.Is(Throws<ArgumentException>(() => Build(
+                new[] { ActivityIds.Hunt, ActivityIds.Rest, ActivityIds.Idle },
+                new[] { ActivityIds.Hunt, ActivityIds.Escape, ActivityIds.Rest },
+                withPerception: true, withMovement: false)),
+            "Hunt bez modulu pohyb se odmitne pri sestaveni");
+        T.Is(Throws<ArgumentException>(() => Build(
+                new[] { ActivityIds.Hunt, ActivityIds.Rest, ActivityIds.Idle },
+                new[] { ActivityIds.Hunt, ActivityIds.Rest })),
+            "Hunt bez modulu vnimani se odmitne pri sestaveni");
     }
 
     static void HuntDecisionConfiguration()
