@@ -1324,8 +1324,8 @@ Skeptický audit 13. 12. 2026 nad `6272a2a` (10 commitů nad `9063f85`).
 **Verdikt:** jádro 4A odpovídá plánu, kritické díry 1 (`TreatUnlistedAsThreat`
 v `CheckLayers` i `IsTargetInDanger`) a 2 (držení Hunt proti `Update`,
 `Detected`, `CombatStarted` a `TargetLost` cizího cíle) jsou zavřené
-a kryté testy. Opravy auditu jsou na větvi; 4B může začít po rozhodnutí
-bodů A4-01 a A4-02.
+a kryté testy. Opravy auditu jsou na větvi, body A4-01 a A4-02 jsou
+rozhodnuté Janem (13. 12. 2026) a větev je připravená pro start 4B.
 
 **Ověřeno v kódu:** pořadí kontrol v plížení, výpadu a stíhání podle
 sekce 5.2 (dosažení před vzdáním, vzdání v pořadí vnímání, únava a
@@ -1357,23 +1357,22 @@ sinkem i bez něj; žádné nové veřejné typy (117).
 4. Regresní test, že sprint lovu skončí při vzdání, úlovku, přerušení L1
    i L2 (chyba nenalezena, pojistka).
 
-**Otevřené pro Jana před 4B:**
+**Rozhodnutí Jana po auditu 4A (13. 12. 2026, t207u až t208u):**
 
-- **A4-01 (bod B, skóre Hunt na dálku).** Skóre Hunt je
-  s · h / (h + d) − 1/3 (s = naléhavost hladu, h = `HalfDistanceM`,
-  cena Hunt (0,5 + 0,5 + 0) / 3). Kladné je jen pro d < h · (3s − 1). Při
-  výchozím h = 25 m: hlad 80 do 35 m, hlad 100 do 50 m, pod hladem 34
-  nikdy. Celé pásmo Walk (50 až 150 m) je tedy výběrem nedosažitelné,
-  testy 4A to obcházejí h = 100 m. Specifikace má
-  `PAR.M06.half_distance_m` „dle druhu“ (1 až 500 m). Možnosti: vlastní
-  `HalfDistanceM` vlka (100 m: hlad 80 do 140 m; 150 m: hlad 80 do
-  210 m), nebo nižší cena Hunt. Model skórování 2B se tím nemění.
-- **A4-02 (pásmo Walk bez stropu).** Kořist, která odchází rychlostí
-  1,4 až 2,0 m/s (pod prahem útěku a ne pomaleji než chůze vlka 1,4 m/s),
-  drží lovce v pásmu Walk bez konce: strop plížení se tam neměří a únava
-  z chůze (1 bod za herní hodinu) dá Tired až zhruba po 18 herních
-  hodinách (asi 10 800 tiků). Držený Hunt mezitím blokuje L3, tedy
-  i žízeň. Návrh: strop celého kroku plizeni nebo celého Hunt.
+- **A4-01 (ROZHODNUTO, Jan): `HalfDistanceM = 100 m` v konfiguraci vlka (`WolfDecision`).**
+  Skóre Hunt je s · h / (h + d) − 1/3 (s = naléhavost hladu, h = `HalfDistanceM`,
+  cena Hunt (0,5 + 0,5 + 0) / 3). Kladné je pro d < h · (3s − 1). Při
+  `HalfDistanceM = 100 m` (datový parametr v `DecisionConfiguration` podle druhu,
+  rozsah 1 až 500 m; společný pro všechny L3 činnosti s cílem v prostoru,
+  nesouvisí s dosahy vnímání) vychází hlad 80 kladně do 140 m a hlad 100 do
+  200 m. Model skórování 2B se nemění; v 4B nastavit `HalfDistanceM = 100 m`
+  v `WolfDecision` a použít ho v SCN.08/09.
+- **A4-02 (ROZHODNUTO, Jan): pásmo Walk bez stropu vyřešit v 4B.**
+  Kořist odcházející rychlostí 1,4 až 2,0 m/s (pod prahem útěku a ne pomaleji
+  než chůze vlka 1,4 m/s) dnes drží lovce v pásmu Walk bez časového limitu
+  (únava z chůze dá Tired až kolem 10 800 tiků) a držený Hunt mezitím blokuje
+  L3 včetně žízně. Doplnit pojistný strop celého přiblížení (nebo celého Hunt)
+  v rámci 4B včetně testu.
 - O4-10 trvá (držené Escape a Rest mají v `NotifyEvent` stejnou mezeru).
 
 ## 14. Stav po auditu 4B
@@ -1405,3 +1404,5 @@ Vyplní se po auditu větve `m06-rez-4b`, po vzoru sekce 14 plánu řezu 3.
 | Audit O4-08 | objem logu: tiché smyčky | 5.1, O4-08 |
 | Audit drobnosti | test stavu rozhodování a činností, zákaz `UpdateTarget`, prodleva reakce, hlavička ZASADY_API | 9.1, 5.3, 6, 8.2 |
 | Audit R4-04 | pozor na čtyřprvkovou dekonstrukci `WorldEntityInfo` | R4-04, 4.8 |
+| Jan, t208u, A4-01 | `HalfDistanceM = 100 m` v `WolfDecision` (parametr konfigurace organismu) | 13 |
+| Jan, t207u, A4-02 | strop pásma Walk vyřešit v 4B | 13 |
