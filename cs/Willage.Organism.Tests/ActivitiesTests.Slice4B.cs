@@ -20,6 +20,8 @@ public static partial class ActivitiesTests
     static void Slice4B()
     {
         HuntApproachCeiling();
+        HuntApproachCeilingDefaultFreesL3();
+        HuntApproachCeilingSurvivesExportImport();
         Scenario08();
         Scenario09();
         HuntRealPerceptionTwoOrganisms();
@@ -40,10 +42,23 @@ public static partial class ActivitiesTests
         T.Is(Throws<ArgumentOutOfRangeException>(() => new ActivitiesConfiguration(
                 new[] { ActivityIds.Hunt }, huntApproachMaxTicks: 0)),
             "strop priblizeni mimo rozsah se odmitne");
+        // Audit 4B: zaporny strop a strop kratsi nez strop plizeni se odmitnou,
+        // jinak by strop plizeni (mereny od pozdejsiho vstupu do pasma Sneak) nikdy nezasahl.
+        T.Is(Throws<ArgumentOutOfRangeException>(() => new ActivitiesConfiguration(
+                new[] { ActivityIds.Hunt }, huntApproachMaxTicks: -1)),
+            "zaporny strop priblizeni se odmitne");
+        T.Is(Throws<ArgumentOutOfRangeException>(() => new ActivitiesConfiguration(
+                new[] { ActivityIds.Hunt }, stalkMaxTicks: 1200, huntApproachMaxTicks: 1199)),
+            "strop priblizeni kratsi nez strop plizeni se odmitne");
+        T.Is(new ActivitiesConfiguration(new[] { ActivityIds.Hunt }, stalkMaxTicks: 1200,
+                huntApproachMaxTicks: 1200).HuntApproachMaxTicks == 1200,
+            "strop priblizeni rovny stropu plizeni se prijme");
+        T.Is(new ActivitiesConfiguration(new[] { ActivityIds.Hunt }).HuntApproachMaxTicks == 3600,
+            "vychozi strop priblizeni je pracovni hodnota 3 600 tiku");
 
         var rig = BuildWolf(activitiesConfiguration: new ActivitiesConfiguration(
             new[] { ActivityIds.Hunt, ActivityIds.Escape, ActivityIds.Drink, ActivityIds.Rest },
-            drinkEffectPointsPerGameHour: 30, huntApproachMaxTicks: 100));
+            drinkEffectPointsPerGameHour: 30, stalkMaxTicks: 50, huntApproachMaxTicks: 100));
         PerceivePrey(rig, 80, speedMS: 1.4);
         rig.Decision.SelectIntent(0);
         T.Is(rig.Decision.GetCurrentIntent(0)?.ActivityId == ActivityIds.Hunt,
@@ -66,6 +81,100 @@ public static partial class ActivitiesTests
         trace = TraceFor(rig, 150, ActivityIds.Hunt);
         T.Is(trace is { Rejection: RejectionReason.HuntPaused },
             "po vzdani stropem priblizeni je Hunt v trace nepripustny s duvodem HuntPaused");
+    }
+
+    /// <summary>
+    /// Audit 4B (A4-02): výchozí strop 3 600 tiků s kořistí odcházející přesně
+    /// prahovou rychlostí 2,0 m/s (ještě neutíká). Do stropu drží vlk týž záměr
+    /// Hunt i proti kadenci, přestože je na dosah voda a žízeň roste; přesně
+    /// v tiku stropu hon vzdá důvodem HuntGivenUpStalkTimeout, nasadí pauzu
+    /// a uvolněné L3 zvolí Drink.
+    /// </summary>
+    static void HuntApproachCeilingDefaultFreesL3()
+    {
+        T.Section("M06 rez 4B audit: vychozi strop priblizeni uvolni L3 vcetne zizne (A4-02)");
+        var rig = BuildWolf(thirst: 60);
+        PerceivePrey(rig, 80, speedMS: 2.0);
+        rig.Decision.SelectIntent(0);
+        var start = rig.Decision.GetCurrentIntent(0);
+        T.Is(start?.ActivityId == ActivityIds.Hunt, "vlk zvoli Hunt na odchazejici korist");
+        var sequence = start!.Value.Sequence;
+        rig.World.AddResource(ResourceKind.Water, "voda-1", -20, 0);
+        var heldUntilCeiling = true;
+        long endTick = -1;
+        ActivityStepResult result = default;
+        for (long tick = 1; tick <= 4000; tick++)
+        {
+            rig.World.MoveEntity("jelen-1", rig.Movement.PositionX + 80, 0, speedMS: 2.0);
+            rig.Decision.Update(tick);
+            result = rig.Activities.StepActivity(tick, Terrain);
+            rig.Needs.Update(tick);
+            if (result.Outcome != ActivityOutcome.InProgress) { endTick = tick; break; }
+            var intent = rig.Decision.GetCurrentIntent(tick);
+            if (intent?.Sequence != sequence || intent?.ActivityId != ActivityIds.Hunt
+                || intent?.WorkflowStep != "ST.Hunt.plizeni")
+                heldUntilCeiling = false;
+        }
+        T.Is(heldUntilCeiling, "do stropu drzi vlk tyz zamer Hunt v kroku plizeni i proti kadenci");
+        T.Is(endTick == 3600 && result.Outcome == ActivityOutcome.Failed,
+            "hon skonci presne v tiku stropu 3 600, skoncil v tiku " + endTick);
+        T.Is(HuntEvents(rig).Any(e => e.EventId == DecisionEvents.IntentCompleted
+                && e.ActivityId == ActivityIds.Hunt
+                && e.CompletionReason == CompletionReason.HuntGivenUpStalkTimeout),
+            "vzdani stropem priblizeni nese duvod HuntGivenUpStalkTimeout");
+        rig.Decision.SelectIntent(endTick + 1);
+        T.Is(TraceFor(rig, endTick + 1, ActivityIds.Hunt) is { Rejection: RejectionReason.HuntPaused },
+            "po vzdani je Hunt v trace HuntPaused");
+        T.Is(rig.Decision.GetCurrentIntent(endTick + 1)?.ActivityId == ActivityIds.Drink,
+            "uvolnene L3 zvoli Drink, je " + rig.Decision.GetCurrentIntent(endTick + 1)?.ActivityId);
+        rig.Decision.SelectIntent(endTick + 3000);
+        T.Is(TraceFor(rig, endTick + 3000, ActivityIds.Hunt) is { Admissible: true },
+            "po pauze 3 000 tiku je Hunt znovu pripustny");
+    }
+
+    /// <summary>
+    /// Audit 4B (A4-02): strop přiblížení se měří od action_started_tick, který
+    /// je v exportu rozhodování; uložení a obnovení uprostřed přiblížení strop
+    /// neposune ani nevynuluje.
+    /// </summary>
+    static void HuntApproachCeilingSurvivesExportImport()
+    {
+        T.Section("M06 rez 4B audit: strop priblizeni prezije ulozeni a obnoveni stavu");
+        var config = new ActivitiesConfiguration(
+            new[] { ActivityIds.Hunt, ActivityIds.Escape, ActivityIds.Drink, ActivityIds.Rest },
+            drinkEffectPointsPerGameHour: 30, stalkMaxTicks: 50, huntApproachMaxTicks: 300);
+        var source = BuildWolf(activitiesConfiguration: config);
+        PerceivePrey(source, 80, speedMS: 1.4);
+        source.Decision.SelectIntent(0);
+        for (long tick = 1; tick <= 200; tick++)
+        {
+            source.World.MoveEntity("jelen-1", source.Movement.PositionX + 80, 0, speedMS: 1.4);
+            source.Activities.StepActivity(tick, Terrain);
+        }
+        var behavior = source.Decision.ExportState();
+        var activities = source.Activities.ExportState();
+        var target = BuildWolf(activitiesConfiguration: config);
+        PerceivePrey(target, 80, speedMS: 1.4);
+        target.Decision.ImportState(behavior);
+        target.Activities.ImportState(activities);
+        // BehaviorState nese DecisionTrace s inline polem, jeho == nelze volat;
+        // porovnávají se klíče, na kterých strop stojí.
+        var restored = target.Decision.ExportState();
+        T.Is(restored.ActionStartedTick == behavior.ActionStartedTick && behavior.ActionStartedTick == 0
+            && restored.WorkflowStep == "ST.Hunt.plizeni"
+            && target.Activities.ExportState() == activities,
+            "export po importu uprostred priblizeni drzi action_started_tick 0 a krok plizeni");
+        long endTick = -1;
+        for (long tick = 201; tick <= 400; tick++)
+        {
+            target.World.MoveEntity("jelen-1", target.Movement.PositionX + 80, 0, speedMS: 1.4);
+            if (target.Activities.StepActivity(tick, Terrain).Outcome != ActivityOutcome.InProgress)
+            {
+                endTick = tick;
+                break;
+            }
+        }
+        T.Is(endTick == 300, "obnoveny hon vzda strop priblizeni v puvodnim tiku 300, vzdal v " + endTick);
     }
 
     /// <summary>
@@ -354,9 +463,15 @@ public static partial class ActivitiesTests
         {
             var scene = HuntScene.Create(deerX: 60, fleeDelayTicks: delay);
             var sawChase = false;
+            var huntSequence = scene.WolfDecision.GetCurrentIntent(0)!.Value.Sequence;
+            var huntHeld = true;
             while (scene.DeerAlive && scene.Tick < 6000)
             {
                 scene.Step();
+                var current = scene.WolfDecision.GetCurrentIntent(scene.Tick);
+                if (scene.DeerAlive && (current?.ActivityId != ActivityIds.Hunt
+                        || current?.Sequence != huntSequence))
+                    huntHeld = false;
                 if (scene.WolfDecision.GetCurrentIntent(scene.Tick)?.WorkflowStep
                     == "ST.Hunt.stihani")
                     sawChase = true;
@@ -366,6 +481,10 @@ public static partial class ActivitiesTests
             T.Is(scene.WolfDetectedNotified,
                 "integrace: NotifyEvent(Detected) odeslán, zpoždění " + delay);
             T.Is(sawChase, "integrace: lov projde plížením do stíhání, zpoždění " + delay);
+            T.Is(huntHeld && scene.WolfSink.Events.ToArray().Count(e =>
+                    e.EventId == DecisionEvents.IntentSelected
+                    && e.ActivityId == ActivityIds.Hunt) == 1,
+                "integrace: NotifyEvent(Detected) držený lov neshodí ani znovu nezvolí, zpoždění " + delay);
             T.Is(!scene.DeerAlive, "integrace: úlovek, zpoždění " + delay);
             T.Is(!scene.WolfSink.Events.ToArray().Any(e =>
                     e.EventId == DecisionEvents.IntentSelected
@@ -413,6 +532,9 @@ public static partial class ActivitiesTests
                 }
             }
             for (long tick = 1; tick <= 100; tick++) TickAll(tick);
+            var sequences = new long[rigs.Length];
+            for (var i = 0; i < rigs.Length; i++)
+                sequences[i] = rigs[i].Decision.GetCurrentIntent(100)!.Value.Sequence;
             const int ticks = 200;
             var watch = Stopwatch.StartNew();
             for (long tick = 101; tick <= 100 + ticks; tick++) TickAll(tick);
@@ -420,9 +542,22 @@ public static partial class ActivitiesTests
             if (!measure) continue;
             var msPerTick = watch.Elapsed.TotalMilliseconds / ticks;
             Console.WriteLine($"  M06 tik 1 000 entit s rozhodnutim a krokem lovu, sink {(withSink ? "zapnuty" : "vypnuty")}: {msPerTick:F3} ms");
-            T.Is(rigs[0].Decision.GetCurrentIntent(100 + ticks)?.WorkflowStep == "ST.Hunt.stihani"
-                && rigs[999].Decision.GetCurrentIntent(100 + ticks)?.WorkflowStep == "ST.Hunt.stihani",
-                $"mereny tik je trvale stihani, sink {(withSink ? "zapnuty" : "vypnuty")}");
+            // Audit 4B: všech 1 000 lovců (ne jen první a poslední) je po měření
+            // v témže záměru Hunt, v kroku stihani a skutečně se pohnuli.
+            var allChasing = true;
+            for (var i = 0; i < rigs.Length; i++)
+            {
+                var intent = rigs[i].Decision.GetCurrentIntent(100 + ticks);
+                if (intent?.Sequence != sequences[i] || intent?.ActivityId != ActivityIds.Hunt
+                    || intent?.WorkflowStep != "ST.Hunt.stihani" || rigs[i].Movement.PositionX <= 0)
+                    allChasing = false;
+            }
+            T.Is(allChasing,
+                $"mereny tik je u vsech 1 000 lovcu trvale stihani tehoz zameru, sink {(withSink ? "zapnuty" : "vypnuty")}");
+            var tickBase = 101L + ticks;
+            var allocated = SteadyAllocatedBytes(TickAll, tickBase, 20, 50);
+            T.Is(allocated == 0,
+                $"tik 1 000 lovcu ve stihani nealokuje, sink {(withSink ? "zapnuty" : "vypnuty")} ({allocated} B)");
             T.Is(msPerTick < 2.5,
                 $"tik 1 000 entit s lovem pod 2,5 ms, sink {(withSink ? "zapnuty" : "vypnuty")} ({msPerTick:F3} ms)");
         }

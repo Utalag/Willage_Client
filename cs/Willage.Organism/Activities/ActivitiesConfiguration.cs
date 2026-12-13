@@ -107,7 +107,9 @@ public sealed class ActivitiesConfiguration
     /// <param name="huntMaxChaseTicks">Strop výpadu a stíhání v ticích, rozsah 1 200 až 3 000.</param>
     /// <param name="searchLimitTicks">Limit hledání kořisti v ticích, &gt; 0.</param>
     /// <param name="stalkMaxTicks">Strop plížení v pásmu Sneak v ticích, &gt; 0.</param>
-    /// <param name="huntApproachMaxTicks">Strop celého přiblížení od začátku záměru v ticích, &gt; 0.</param>
+    /// <param name="huntApproachMaxTicks">Strop celého přiblížení od začátku záměru v ticích, &gt; 0
+    /// a nejméně <paramref name="stalkMaxTicks"/>: strop plížení se měří od pozdějšího
+    /// vstupu do pásma Sneak, kratší strop přiblížení by ho tiše vyřadil.</param>
     /// <param name="stalkSneakDistanceM">Hranice pásem přiblížení v metrech, konečná a nejméně dosah výpadu.</param>
     /// <param name="lungeRangeM">Dosah výpadu v metrech; platí 0 &lt; dosah úlovku ≤ dosah výpadu ≤ 10.</param>
     /// <param name="catchRangeM">Dosah úlovku v metrech, &gt; 0.</param>
@@ -202,6 +204,9 @@ public sealed class ActivitiesConfiguration
         if (huntApproachMaxTicks <= 0)
             throw new ArgumentOutOfRangeException(nameof(huntApproachMaxTicks), huntApproachMaxTicks,
                 "Strop celého přiblížení musí být kladný počet tiků.");
+        if (huntApproachMaxTicks < stalkMaxTicks)
+            throw new ArgumentOutOfRangeException(nameof(huntApproachMaxTicks), huntApproachMaxTicks,
+                "Strop celého přiblížení nesmí být kratší než strop plížení, jinak by strop plížení nikdy nezasáhl.");
         HuntApproachMaxTicks = huntApproachMaxTicks;
         if (!double.IsFinite(catchRangeM) || catchRangeM <= 0)
             throw new ArgumentOutOfRangeException(nameof(catchRangeM), catchRangeM,
