@@ -987,6 +987,7 @@ DEV záznamy posbírané z modulů (DEV.01 až DEV.100) a vlastní odchylky a sj
 - DEV.125 | where=S10 modulu, X7 | from=Muse: OPEN a DEV zapsany v modulech i v CROSS, RULE.M06.DecisionTrace dvakrat | to=plny zaznam jen v CROSS (OPEN, DEV) nebo jen v M06 (RULE), jinde OPENREF, DEVREF, RULEREF | reason=kazde ID je definovane prave jednou | authority=zadani sekce 7
 - DEV.126 | where=X10 RES | from=Muse: status resolved i u pracovnich navrhu | to=resolved jen s basis=jan nebo fakt, jinak proposed s jan_decision=none | reason=navrh se nesmi tvarit jako rozhodnuti Jana | authority=zadani sekce 10
 - DEV.127 | where=S5 a S6 modulu M02, M03, M04, M05, M07, M08, M10, M11 | from=MiniMax M4: ceske nazvy PAR a RULE | to=prevzato s anglickym kodovym ID, src oznacen MiniMax M4, cesty code overeny v ea02b90 | reason=sjednoceni stylu ID (navrh OPEN.68) | authority=navrh, OPEN.68
+- DEV.128 | where=M06 S5 PAR.M06.hunt_pause_s a S6 WF.Hunt krok ulovek, rez 4 | from=specifikace a rozhodnuti Jana: hlad klesa az krmenim a ulovek pauzu lovu nenasazuje | to=DOCASNE do rezu 5 krok ulovek nasazuje pauzu lovu i po ulovku (Caught) jako nahradu sytosti, v kodu oznaceno TODO(rez 5) | reason=bez krmeni by se lov teze nebo dalsi koristi opakoval kazdych par tiku, hlad ulovkem neklesa | authority=rozhodnuto Janem 2026-12-13, plan rezu 4 sekce 4.6; podminka odstraneni je zavedeni krmeni WF.Feed v rezu 5
 
 ## X13 Sebekontrola
 
