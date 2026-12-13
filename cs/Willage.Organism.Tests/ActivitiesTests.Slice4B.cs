@@ -23,6 +23,7 @@ public static partial class ActivitiesTests
         Scenario08();
         Scenario09();
         HuntRealPerceptionTwoOrganisms();
+        HuntTickPerformance1000();
     }
 
     /// <summary>
@@ -378,6 +379,52 @@ public static partial class ActivitiesTests
                         targetInDanger = true;
             T.Is(!targetInDanger,
                 "integrace: Hunt není odmítnut TargetInDanger, zpoždění " + delay);
+        }
+    }
+
+    /// <summary>
+    /// Tik 1 000 lovců v ustáleném stíhání (tichá smyčka WF.Hunt) včetně
+    /// rozhodnutí v kadenci, kroku činností a dotazu do světa, sink zapnutý
+    /// i vypnutý. Rozpočet 2,5 ms na tik podle řezu 1. První průchody jsou
+    /// zahřátí a neměří se, stejně jako u tiku s Restem v řezu 3A.
+    /// </summary>
+    static void HuntTickPerformance1000()
+    {
+        T.Section("M06 rez 4B: tik 1000 entit s krokem lovu");
+        foreach (var (withSink, measure) in new[] { (false, false), (true, false), (false, true), (true, true) })
+        {
+            var rigs = new HuntRig[1000];
+            for (var i = 0; i < rigs.Length; i++)
+            {
+                rigs[i] = BuildWolf(withSink: withSink, sinkCapacity: 256,
+                    needsSpecies: HuntNeeds(100, 0, 100000));
+                PerceivePrey(rigs[i], 50, speedMS: 5);
+                rigs[i].Decision.SelectIntent(0);
+                rigs[i].Activities.StepActivity(0, Terrain);
+            }
+            void TickAll(long tick)
+            {
+                for (var i = 0; i < rigs.Length; i++)
+                {
+                    rigs[i].World.MoveEntity("jelen-1",
+                        rigs[i].Movement.PositionX + 50, 0, speedMS: 5);
+                    rigs[i].Decision.Update(tick);
+                    rigs[i].Activities.StepActivity(tick, Terrain);
+                }
+            }
+            for (long tick = 1; tick <= 100; tick++) TickAll(tick);
+            const int ticks = 200;
+            var watch = Stopwatch.StartNew();
+            for (long tick = 101; tick <= 100 + ticks; tick++) TickAll(tick);
+            watch.Stop();
+            if (!measure) continue;
+            var msPerTick = watch.Elapsed.TotalMilliseconds / ticks;
+            Console.WriteLine($"  M06 tik 1 000 entit s rozhodnutim a krokem lovu, sink {(withSink ? "zapnuty" : "vypnuty")}: {msPerTick:F3} ms");
+            T.Is(rigs[0].Decision.GetCurrentIntent(100 + ticks)?.WorkflowStep == "ST.Hunt.stihani"
+                && rigs[999].Decision.GetCurrentIntent(100 + ticks)?.WorkflowStep == "ST.Hunt.stihani",
+                $"mereny tik je trvale stihani, sink {(withSink ? "zapnuty" : "vypnuty")}");
+            T.Is(msPerTick < 2.5,
+                $"tik 1 000 entit s lovem pod 2,5 ms, sink {(withSink ? "zapnuty" : "vypnuty")} ({msPerTick:F3} ms)");
         }
     }
 }
