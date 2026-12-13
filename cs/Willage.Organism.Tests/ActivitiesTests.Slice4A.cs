@@ -99,6 +99,105 @@ public static partial class ActivitiesTests
     {
         HuntDecisionConfiguration();
         HuntConfiguration();
+        HuntHoldingAndReasons();
+    }
+
+    /// <summary>
+    /// Lovec s běžícím lovem posunutým do stíhání. Krok workflow se nastaví
+    /// obnovením stavu rozhodování, protože provádění WF.Hunt testuje až
+    /// další část řezu 4A; držení lovu je vlastnost rozhodování.
+    /// </summary>
+    static HuntRig HeldHuntRig()
+    {
+        var rig = BuildWolf();
+        PerceivePrey(rig, 20);
+        rig.Decision.SelectIntent(0);
+        var state = rig.Decision.ExportState() with { WorkflowStep = "ST.Hunt.stihani" };
+        rig.Decision.ImportState(state);
+        return rig;
+    }
+
+    static void HuntHoldingAndReasons()
+    {
+        T.Section("M06 rez 4A: drzeni lovu proti kadenci a udalostem, duvody ukonceni");
+
+        // Kadence drzeny lov neprepocita, i kdyz by L3 zvolila jinak (zizen).
+        var cadence = HeldHuntRig();
+        var sequence = cadence.Decision.GetCurrentIntent(0)!.Value.Sequence;
+        var decisionsBefore = cadence.Sink.Decisions.Length;
+        T.Is(!cadence.Decision.Update(10)
+            && cadence.Decision.GetCurrentIntent(10)?.Sequence == sequence
+            && cadence.Sink.Decisions.Length == decisionsBefore,
+            "kadence drzeny lov neprepocita a nezapise rozhodnuti");
+
+        // Detected detekovane koristi (neni hrozba) drzeny lov neshodi.
+        var detected = HeldHuntRig();
+        detected.Perception.Phase = AwarenessPhase.Detected;
+        decisionsBefore = detected.Sink.Decisions.Length;
+        detected.Decision.NotifyEvent(5, DecisionEventKind.Detected);
+        T.Is(detected.Decision.GetCurrentIntent(5)?.ActivityId == ActivityIds.Hunt
+            && detected.Decision.GetCurrentIntent(5)?.WorkflowStep == "ST.Hunt.stihani"
+            && detected.Sink.Decisions.Length == decisionsBefore,
+            "NotifyEvent Detected drzeny lov neprepocita, nezasahne-li L1 ani L2");
+
+        // CombatStarted a TargetLost ciziho cile take ne; zaznamy udalosti zustavaji.
+        var events = HeldHuntRig();
+        decisionsBefore = events.Sink.Decisions.Length;
+        events.Decision.NotifyEvent(5, DecisionEventKind.CombatStarted);
+        events.Decision.NotifyEvent(6, DecisionEventKind.TargetLost, "jiny-cil");
+        T.Is(events.Decision.GetCurrentIntent(6)?.ActivityId == ActivityIds.Hunt
+            && events.Sink.Decisions.Length == decisionsBefore
+            && HuntEvents(events).Any(e => e.EventId == DecisionEvents.CombatStarted)
+            && HuntEvents(events).Any(e => e.EventId == DecisionEvents.TargetLost),
+            "CombatStarted a TargetLost ciziho cile drzeny lov neprepocitaji, udalosti se zapisou");
+
+        // L1 drzeny lov prerusi: skutecna hrozba blizko pri Detected.
+        var interrupted = HeldHuntRig();
+        interrupted.World.AddEntity("clovek-1", 5, 0, WorldEntityKind.Threat);
+        interrupted.Perception.Perceived = new[]
+        {
+            new PerceivedEntity("jelen-1", 0.9, RelationKind.Unlisted),
+            new PerceivedEntity("clovek-1", 0.9, RelationKind.Threat),
+        };
+        interrupted.Perception.Phase = AwarenessPhase.Detected;
+        interrupted.Decision.NotifyEvent(5, DecisionEventKind.Detected);
+        T.Is(interrupted.Decision.GetCurrentIntent(5)?.ActivityId == ActivityIds.Escape
+            && interrupted.Decision.ExportState().DeferredAction.Length == 0,
+            "L1 drzeny lov prerusi do Escape a lov se neulozi jako odlozeny (OPEN.14 B)");
+
+        // L2 drzeny lov prerusi a lov se odlozi.
+        var exhausted = HeldHuntRig();
+        exhausted.Needs.AddFatigue(1, 60);
+        T.Is(exhausted.Needs.FatigueStage >= FatigueStage.FullyExhausted,
+            "nastaveni testu: unava na prahu L2");
+        exhausted.Decision.Update(10);
+        T.Is(exhausted.Decision.GetCurrentIntent(10)?.ActivityId == ActivityIds.Rest
+            && exhausted.Decision.ExportState().DeferredAction == ActivityIds.Hunt,
+            "L2 vynuceny Rest drzeny lov prerusi a lov se odlozi");
+
+        // Duvod neuspechu lovu u WorkflowFailed zapise IntentCompleted s duvodem.
+        var failed = HeldHuntRig();
+        failed.Decision.NotifyEvent(5, DecisionEventKind.WorkflowFailed,
+            completionReason: CompletionReason.HuntGivenUpFatigue);
+        T.Is(HuntEvents(failed).Any(e => e.EventId == DecisionEvents.IntentCompleted
+                && e.ActivityId == ActivityIds.Hunt
+                && e.CompletionReason == CompletionReason.HuntGivenUpFatigue
+                && e.Producer == ModuleIds.Activities),
+            "WorkflowFailed s duvodem vzdani zapise IntentCompleted s timto duvodem");
+
+        // Bez duvodu se IntentCompleted nezapise (hashe existujicich testu).
+        var plain = HeldHuntRig();
+        plain.Decision.NotifyEvent(5, DecisionEventKind.WorkflowFailed);
+        T.Is(!HuntEvents(plain).Any(e => e.EventId == DecisionEvents.IntentCompleted),
+            "WorkflowFailed bez duvodu IntentCompleted nezapise jako driv");
+
+        // Jine duvody u WorkflowFailed dal konci vyjimkou.
+        var invalid = HeldHuntRig();
+        T.Is(Throws<ArgumentException>(() => invalid.Decision.NotifyEvent(5,
+                DecisionEventKind.WorkflowFailed, completionReason: CompletionReason.Caught))
+            && Throws<ArgumentException>(() => invalid.Decision.NotifyEvent(5,
+                DecisionEventKind.Detected, completionReason: CompletionReason.SearchTimeout)),
+            "duvod Caught u WorkflowFailed a duvod lovu u Detected se odmitnou");
     }
 
     static void HuntConfiguration()

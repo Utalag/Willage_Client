@@ -134,9 +134,13 @@ public enum InterruptReason
 }
 
 /// <summary>
-/// Důvod dokončení záměru (payload události IntentCompleted). Vyplňuje ho provádění
+/// Důvod ukončení záměru (payload události IntentCompleted). Vyplňuje ho provádění
 /// u WF.Escape podle podmínky SafeReached (plán řezu 3 sekce 5.4, rozhodnutí Jana
-/// 13. 12. 2026); ostatní dokončení mají <see cref="None"/>.
+/// 13. 12. 2026) a u WF.Hunt podle výsledku lovu (plán řezu 4, R4-08); ostatní
+/// dokončení mají <see cref="None"/>. Důvody neúspěchu lovu
+/// (<see cref="HuntGivenUpPerceptionLost"/> až <see cref="SearchTimeout"/>) nese
+/// událost IntentCompleted i při selhání workflow, úspěch a neúspěch rozliší
+/// důvod a výsledek provádění.
 /// </summary>
 public enum CompletionReason
 {
@@ -148,6 +152,18 @@ public enum CompletionReason
     ThreatGone,
     /// <summary>Hrozba je za dosahem vidění, který je menší než bezpečná vzdálenost, a není vnímaná.</summary>
     ThreatOutOfSight,
+    /// <summary>Kořist ulovena (WF.Hunt, krok ulovek); hlad klesá až krmením v řezu 5.</summary>
+    Caught,
+    /// <summary>Hon vzdán: kořist zmizela z vnímání nebo ze světa.</summary>
+    HuntGivenUpPerceptionLost,
+    /// <summary>Hon vzdán: únava lovce na hranici vzdání nebo prázdný sprint.</summary>
+    HuntGivenUpFatigue,
+    /// <summary>Hon vzdán: uplynul časový strop výpadu a stíhání.</summary>
+    HuntGivenUpTimeout,
+    /// <summary>Hon vzdán: uplynul časový strop plížení v pásmu Sneak.</summary>
+    HuntGivenUpStalkTimeout,
+    /// <summary>Hledání kořisti skončilo limitem bez vnímání kořisti, bez pauzy lovu.</summary>
+    SearchTimeout,
 }
 
 /// <summary>Typ cíle záměru (RULE.M06.TargetTypes); Idle má <see cref="None"/>.</summary>

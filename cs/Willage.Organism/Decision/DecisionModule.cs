@@ -171,8 +171,9 @@ public sealed partial class DecisionModule : IDecision
     {
         ValidateTick(tick);
         if (!_cadence.ShouldRun(tick)) return false;
-        // Držení Escape a vynuceného Restu proti L3 (rozhodnutí Jana 12. 12. 2026,
-        // plán řezu 3 sekce 4.8): držený záměr běží do konce svého workflow, kadence
+        // Držení Escape, vynuceného Restu a lovu proti L3 (rozhodnutí Jana
+        // 12. a 13. 12. 2026, plán řezu 3 sekce 4.8 a řezu 4 R4-06): držený záměr
+        // běží do konce svého workflow, kadence
         // nepřepočítává a nezapíše záznam rozhodnutí. L1 držení přeruší stávající
         // cestou SelectIntent, L2 nepřerušuje běžící Escape (X6), kromě kolapsu:
         // Collapsed přeruší i držený Escape a vynutí Rest (rozhodnutí Jana 12. 12. 2026).
@@ -188,17 +189,33 @@ public sealed partial class DecisionModule : IDecision
 
     /// <summary>
     /// Je běžící záměr držený proti přepočtu v kadenci? Držený je Escape zvolený
-    /// vrstvou L1 a Rest zvolený vrstvou L2, a to až od prvního posunu kroku workflow
-    /// prováděním (krok už není Start). Bez provádění se tedy chování řezů 1 a 2
-    /// nemění. Běžný Rest L3 držený není.
+    /// vrstvou L1, Rest zvolený vrstvou L2 a běžící Hunt, a to až od prvního posunu
+    /// kroku workflow prováděním (krok už není Start). Bez provádění se tedy
+    /// chování řezů 1 a 2 nemění. Běžný Rest L3 držený není. Držení lovu proti
+    /// kadenci i událostem rozhodl Jan 13. 12. 2026 (R4-06): přepnout záměr
+    /// uprostřed stíhání kvůli žízni by vzdání honu připravilo o pauzu i důvod;
+    /// L1 a L2 lov dál přerušují a kroky lovu mají vlastní časové stropy.
     /// </summary>
     bool IsHeldIntent()
     {
         var held = (_currentAction == ActivityIds.Escape && _currentSelectionLayer == DecisionLayer.Layer1Escape)
-            || (_currentAction == ActivityIds.Rest && _currentSelectionLayer == DecisionLayer.Layer2ForcedRest);
+            || (_currentAction == ActivityIds.Rest && _currentSelectionLayer == DecisionLayer.Layer2ForcedRest)
+            || _currentAction == ActivityIds.Hunt;
         return held && _workflowStep.Length > 0
             && _workflowStep != ActivityCatalog.StartStepFor(_currentWorkflow);
     }
+
+    /// <summary>
+    /// Blokuje držený lov přepočet z události? Při drženém Hunt se nejprve
+    /// zkontrolují vrstvy: vrátí-li <see cref="CheckLayers"/> L3 (L1 ani L2
+    /// nezasáhly, například detekovaná entita není hrozba podle
+    /// TreatUnlistedAsThreat nebo je dál než mez útěku), událost přepočet
+    /// nevyvolá a lov běží dál bez záznamu rozhodnutí. Vrátí-li L1 nebo L2,
+    /// jde se stávající cestou SelectIntent a lov se přeruší (R4-06).
+    /// </summary>
+    bool HeldHuntBlocksRecalculation(long tick)
+        => _currentAction == ActivityIds.Hunt && IsHeldIntent()
+            && CheckLayers(tick).Layer == DecisionLayer.Layer3Utility;
 
     /// <inheritdoc />
     public LayerCheck CheckLayers(long tick)
@@ -702,19 +719,31 @@ public sealed partial class DecisionModule : IDecision
         if (!Enum.IsDefined(completionReason))
             throw new ArgumentOutOfRangeException(nameof(completionReason), completionReason,
                 "Neznámý důvod dokončení.");
-        if (completionReason != CompletionReason.None && kind != DecisionEventKind.WorkflowCompleted)
-            throw new ArgumentException("Důvod dokončení patří jen k události WorkflowCompleted.",
+        // Důvod neúspěchu lovu smí nést i WorkflowFailed (plán řezu 4, R4-08):
+        // zapíše se do IntentCompleted před výstupním přechodem. Ostatní důvody
+        // patří jen k WorkflowCompleted, bez důvodu se chování nemění a hashe
+        // existujících testů zůstávají.
+        var huntFailureReason = completionReason is CompletionReason.HuntGivenUpPerceptionLost
+            or CompletionReason.HuntGivenUpFatigue or CompletionReason.HuntGivenUpTimeout
+            or CompletionReason.HuntGivenUpStalkTimeout or CompletionReason.SearchTimeout;
+        if (completionReason != CompletionReason.None && kind != DecisionEventKind.WorkflowCompleted
+            && !(kind == DecisionEventKind.WorkflowFailed && huntFailureReason))
+            throw new ArgumentException(
+                "Důvod dokončení patří jen k události WorkflowCompleted, důvod neúspěchu lovu i k WorkflowFailed.",
                 nameof(completionReason));
         switch (kind)
         {
             case DecisionEventKind.Detected:
-                SelectIntent(tick, RecalculationReason.Detected);
+                if (!HeldHuntBlocksRecalculation(tick))
+                    SelectIntent(tick, RecalculationReason.Detected);
                 break;
             case DecisionEventKind.CombatStarted:
                 // Řez 1: okamžitý přepočet; vlastní přerušení bojem včetně Rest a Escape je řez 6 (INT.33).
+                // Držený lov událost nepřepočítá, nezasáhne-li L1 ani L2 (R4-06); záznam události se píše jako dnes.
                 WriteEvent(tick, DecisionEvents.CombatStarted, "boj", _currentAction, _currentTarget,
                     0, 0, InterruptReason.CombatStarted, Needs.FatigueStage);
-                SelectIntent(tick, RecalculationReason.CombatStarted);
+                if (!HeldHuntBlocksRecalculation(tick))
+                    SelectIntent(tick, RecalculationReason.CombatStarted);
                 break;
             case DecisionEventKind.TargetLost:
                 WriteEvent(tick, DecisionEvents.TargetLost, ModuleIds.Activities, _currentAction,
@@ -728,8 +757,13 @@ public sealed partial class DecisionModule : IDecision
                     WriteTransition(tick, _currentWorkflow, _workflowStep, "",
                         ExitTransitionId(_currentAction, DecisionLayer.Layer3Utility), _currentAction);
                     ClearCurrent();
+                    SelectIntent(tick, RecalculationReason.TargetLost);
                 }
-                SelectIntent(tick, RecalculationReason.TargetLost);
+                else if (!HeldHuntBlocksRecalculation(tick))
+                {
+                    // Ztráta cizího cíle držený lov nepřepočítá, nezasáhne-li L1 ani L2 (R4-06).
+                    SelectIntent(tick, RecalculationReason.TargetLost);
+                }
                 break;
             case DecisionEventKind.WorkflowCompleted:
                 // Dokončení bez přímé obnovy: odložený záměr vstupuje do následného rozhodnutí
@@ -741,6 +775,10 @@ public sealed partial class DecisionModule : IDecision
             case DecisionEventKind.WorkflowFailed:
                 if (_currentAction.Length > 0)
                 {
+                    if (completionReason != CompletionReason.None)
+                        WriteEvent(tick, DecisionEvents.IntentCompleted, ModuleIds.Activities,
+                            _currentAction, _currentTarget, _scoreAtSelection, _plannedTicks,
+                            InterruptReason.None, Needs.FatigueStage, completionReason);
                     WriteTransition(tick, _currentWorkflow, _workflowStep, "",
                         ExitTransitionId(_currentAction, DecisionLayer.Layer3Utility), _currentAction);
                     ClearCurrent();
