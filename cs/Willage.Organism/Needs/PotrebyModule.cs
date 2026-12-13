@@ -445,7 +445,7 @@ public sealed class PotrebyModule : IPotreby
     }
 
     static bool IsShadowActivity(ActivityKind kind) =>
-        kind is ActivityKind.Run or ActivityKind.Trot or ActivityKind.MentalWork;
+        kind is ActivityKind.Run or ActivityKind.Sprint or ActivityKind.Trot or ActivityKind.MentalWork;
 
     bool IsProducingShadowFatigue() => IsShadowActivity(_activityKind) || _isSprinting;
 

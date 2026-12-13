@@ -203,10 +203,11 @@ ne tiše přizpůsobí v kódu:
   - `ReportActivity(tick, ActivityKind, activityLevel)` nastaví trvalý
     druh a úroveň činnosti, podle kterých roste únava při dalším
     posunu času; druh Rest navíc ukončí sprint. `ActivityKind` má
-    hodnoty Rest, Walk, HeavyWork, Run, Trot, MentalWork; výchozí druh
+    hodnoty Rest, Walk, HeavyWork, Run, Trot, MentalWork (od větve
+    `m03-sprint-fatigue` i Sprint); výchozí druh
     v `PotrebyModule` je Rest. Sazby únavy `FatigueRates.DefaultD3()`:
-    Rest 0, Walk 1, HeavyWork 2, Run 60, Trot 18 (MentalWork podle
-    konstruktoru).
+    Rest 0, Walk 1, HeavyWork 2, Run 30, Sprint 60, Trot 18 (MentalWork podle
+    konstruktoru; do 2026-12-13 bylo Run 60 a Sprint se mapoval na Run).
   - **Dvojí obnova únavy nehrozí tak, jak tvrdil původní plán:**
     `ReportActivity(Rest)` únavu nesnižuje, jen ji nenechá růst (sazba 0)
     a ukončí sprint; body únavy snižuje jen `Rest(hours)`. Kontrakt
@@ -738,7 +739,7 @@ public sealed class ActivitiesConfiguration
 
 | Fáze | `ActivityKind` | `activityLevel` |
 | --- | --- | --- |
-| Přesun (`MoveToward`) a útěk (`MoveAway`) | podle skutečného režimu pohybu: Sneak, Walk, Crawl → Walk; Trot → Trot; Run, Sprint → Run | `movingActivityLevel` |
+| Přesun (`MoveToward`) a útěk (`MoveAway`) | podle skutečného režimu pohybu: Sneak, Walk, Crawl → Walk; Trot → Trot; Run → Run; Sprint → Sprint (od větve `m03-sprint-fatigue`, dříve Run, Sprint → Run) | `movingActivityLevel` |
 | Eating, Drinking | Walk | `feedingActivityLevel` |
 | LieDown, Resting, WakeUp | Rest | 0 |
 | Idle (Waiting) | Rest | 0 |
