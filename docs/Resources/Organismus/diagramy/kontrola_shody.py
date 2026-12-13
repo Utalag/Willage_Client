@@ -7,8 +7,8 @@ uzlům grafu, stavy uzlů v X8 existují, tabulka přechodů v ActivityCatalog
 odpovídá X8 i sjednocení grafů workflow (včetně směru každého přechodu),
 kód obsahuje id přechodů, kroků, událostí a pojmů uvedených v grafech
 (mimo komentáře) a vygenerované grafy odpovídají generátoru. Neshoda
-znamená nehotový řez; skript končí kódem 1. Žádná výjimka: dokud v X8
-chybí TR.Hunt.79/80, kontrola kvůli nim záměrně selhává.
+znamená nehotový řez; skript končí kódem 1. Žádná výjimka: TR.Hunt.79/80
+jsou od řezu 4B v X8 (DEV.131) a reálná data musí projít bez chyby.
 
 Použití: python3 kontrola_shody.py [--self-test]
 --self-test na kopiích dat ověří, že kontrola záměrnou neshodu v grafu
@@ -162,7 +162,7 @@ def collect_errors(inputs: dict) -> tuple[list, dict]:
         if not from_step.startswith("ST." + workflow_id.removeprefix("WF.") + "."):
             errors.append(f"radek tabulky {tr_id}: krok {from_step} nepatri do {workflow_id}")
         # Směr grafu proti katalogu přímo, ne jen přes X8: shoda platí
-        # i pro přechod, který v X8 zatím chybí (TR.Hunt.79/80).
+        # i pro přechod, který by v X8 chyběl.
         graph_row = graph_transitions.get(tr_id)
         if graph_row is not None and graph_row[:2] != (from_step, to_step):
             errors.append(
@@ -233,21 +233,6 @@ def load_inputs() -> dict:
     }
 
 
-# Řádky, které musí do X8 přibýt pro TR.Hunt.79/80 (R4-05, plán řezu 4
-# sekce 5.2). Používají se jen v kopii dat self-testu, aby ověřil, že
-# kontrola po doplnění X8 projde; skutečná kontrola žádnou výjimku nemá.
-X8_DOPLNENI = (
-    "- TR.Hunt.79 | from=ST.Hunt.vypad | cond=kořist utíká (SpeedMS nad prahem) "
-    "a vzdálenost > LungeRangeM, výpad přechází ve stíhání "
-    "[R4-05, plán řezu 4 sekce 5.2] | to=ST.Hunt.stihani | layer=none | "
-    "event=none | v1=v1 | src=new\n"
-    "- TR.Hunt.80 | from=ST.Hunt.vypad | cond=výpad vzdán: kořist "
-    "nevnímaná/mimo svět, únava Tired nebo prázdný sprint, nebo uplynul "
-    "HuntMaxChaseTicks [R4-05, plán řezu 4 sekce 5.2] | to=ST.Hunt.vzdani | "
-    "layer=none | event=none | v1=v1 | src=new\n"
-)
-
-
 def _replace_once(text: str, old: str, new: str) -> str:
     if old not in text:
         raise ValueError(f"self-test: v kopii dat chybi {old!r}, data se zmenila")
@@ -266,31 +251,21 @@ def self_test() -> int:
     inputs = load_inputs()
     failures = []
 
-    # Reálná data smí selhat nejvýše na chybějících TR.Hunt.79/80 v X8.
+    # Od řezu 4B (DEV.131) jsou TR.Hunt.79/80 v X8, reálná data musí projít
+    # bez jediné chyby; dřívější tolerance chybějících řádků by kontrolu oslabila.
     real_errors, _ = collect_errors(inputs)
-    unexpected = [
-        e for e in real_errors if "TR.Hunt.79" not in e and "TR.Hunt.80" not in e
-    ]
-    if unexpected:
-        failures.append(f"realna data: neocekavane chyby {unexpected}")
-    else:
-        print(
-            "self-test OK: realna data selhavaji nejvyse na TR.Hunt.79/80 v X8 "
-            f"({len(real_errors)} chyb)"
-        )
-
-    # Základ pro mutace: kopie X8 s doplněnými řádky 79/80 musí projít.
-    base = _copy_inputs(inputs)
-    if "TR.Hunt.79" not in base["koncept"]:
-        base["koncept"] += X8_DOPLNENI
-    base_errors, _ = collect_errors(base)
-    if base_errors:
-        failures.append(f"kopie s doplnenou X8 neprochazi: {base_errors}")
-        print("self-test SELHAL: kopie s doplnenou X8 neprochazi")
-        for error in base_errors:
+    if real_errors:
+        failures.append(f"realna data: chyby {real_errors}")
+        print("self-test SELHAL: realna data neprochazi")
+        for error in real_errors:
             print(" -", error)
+    else:
+        print("self-test OK: realna data prochazi bez chyby (0 chyb)")
+
+    # Základ pro mutace je kopie reálných dat; mutace musí neshodu odhalit.
+    if real_errors:
         return 1
-    print("self-test OK: kopie s doplnenymi radky TR.Hunt.79/80 v X8 prochazi")
+    base = _copy_inputs(inputs)
 
     def mutate_graph(name, old, new):
         def apply(copied):
@@ -319,6 +294,14 @@ def self_test() -> int:
         )
         if "to=ST.Hunt.vzdani | layer=none | event=none | v1=v1 | src=e_zt_ne" not in copied["koncept"]:
             raise ValueError("self-test: radek TR.Hunt.40 v X8 se zmenil")
+
+    def mutate_x8_missing_79(copied):
+        # Audit 4B: řádek TR.Hunt.79 v X8 je od řezu 4B povinný (DEV.131).
+        copied["koncept"] = re.sub(
+            r"^- TR\.Hunt\.79 \|.*\n", "", copied["koncept"], count=1, flags=re.MULTILINE
+        )
+        if "- TR.Hunt.79 |" in copied["koncept"]:
+            raise ValueError("self-test: radek TR.Hunt.79 v X8 se nepodarilo odebrat")
 
     def mutate_activities(copied):
         copied["activities_code"] = copied["activities_code"].replace(
@@ -372,6 +355,7 @@ def self_test() -> int:
             "TR.Hunt.79",
         ),
         ("X8: smer TR.Hunt.40", mutate_x8_direction, "TR.Hunt.40"),
+        ("X8: chybi radek TR.Hunt.79", mutate_x8_missing_79, "TR.Hunt.79"),
         ("kod cinnosti: chybi krok ST.Hunt.vypad", mutate_activities, "ST.Hunt.vypad"),
         ("graf vlk: zastaraly vuci generatoru", mutate_stale_graph, "neodpovida generatoru"),
     ]

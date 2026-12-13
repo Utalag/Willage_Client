@@ -29,9 +29,9 @@ patří do zdroje a do dat generátoru.
   přechodů v `ActivityCatalog` (proti sjednocení grafů jelena a vlka,
   včetně směru každého přechodu) a kroky v kódu činností.
   Použití: `python3 kontrola_shody.py` (neshoda končí kódem 1 a znamená
-  nehotový řez). Kontrola nemá žádnou výjimku: dokud v X8 chybí řádky
-  TR.Hunt.79/80, záměrně selhává právě na nich.
+  nehotový řez). Kontrola nemá žádnou výjimku; řádky TR.Hunt.79/80 jsou
+  od řezu 4B v X8 (DEV.131), takže reálná data musí projít bez chyby.
   Negativní test kontroly: `python3 kontrola_shody.py --self-test`
   na kopiích dat ověří, že kontrola záměrnou neshodu v grafu jelena
-  i vlka, v katalogu, v X8 a v kódu činností odhalí, a že kopie X8
-  s doplněnými řádky TR.Hunt.79/80 prochází.
+  i vlka, v katalogu, v X8 (včetně chybějícího řádku TR.Hunt.79) a v kódu
+  činností odhalí, a že reálná data procházejí bez chyby.

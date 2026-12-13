@@ -1377,7 +1377,69 @@ sinkem i bez něj; žádné nové veřejné typy (117).
 
 ## 14. Stav po auditu 4B
 
-Vyplní se po auditu větve `m06-rez-4b`, po vzoru sekce 14 plánu řezu 3.
+Skeptický audit 13. 12. 2026 nad `300f256` (5 commitů 4B nad `84e40ef`,
+větev `m06-rez-4`, 4B se vedlo na téže větvi místo samostatné
+`m06-rez-4b`). **Verdikt:** 4B odpovídá sekcím 8.2, 9.2 a 9.3, bez
+kritické chyby; opravy auditu jsou na větvi a akceptační kritéria sekce 12
+(body 1 až 9) jsou splněná. Bod 10 (ohlášení a merge do main) čeká na Jana.
+
+**Ověřeno v kódu a během:**
+
+- A4-01: `ReferenceCreatures.WolfDecision` má `HalfDistanceM = 100`, rig
+  SCN.08/09 a integrační test ho používají přímo (bez přepsání), vlk volí
+  Hunt ze 120 m.
+- A4-02: `HuntApproachMaxTicks` (výchozí 3 600 tiků, pracovní hodnota) se
+  měří od `action_started_tick` záměru, který je v exportu rozhodování
+  a podržení téhož záměru ho nenuluje; nový klíč stavu ani alokace nepřibyly.
+  Vzdání nese `HuntGivenUpStalkTimeout` a nasazuje pauzu 3 000 tiků.
+- SCN.08 a SCN.09 běží přes skutečné `DecisionModule`, `ActivitiesModule`,
+  `MovementModule` a `PotrebyModule` obou organismů a skutečné
+  `PerceptionModule` vlka; jelen má skriptované vnímání podle sekce 9.2.
+  SCN.08 končí `Caught`, hlad neklesne, svět kořist odebere a následné
+  rozhodnutí má Hunt `HuntPaused`; SCN.09 končí
+  `HuntGivenUpPerceptionLost`, `HuntPaused` a po 3 000 tikách je Hunt
+  přípustný. Hash logů obou organismů je ve dvou bězích stejný.
+- V cestě lovu není `System.Random` ani hod (v `cs/Willage.Organism` není
+  `Random` vůbec).
+- Výkonový test měří 1 000 lovců v ustáleném stíhání téhož záměru, včetně
+  rozhodnutí v kadenci a kroku činností.
+- `m06-workflow-vlk.mmd` i ostatní grafy odpovídají generátoru (přegenerování
+  nedá diff), `kontrola_shody.py` projde, TR.Hunt.79/80 jsou v X8,
+  DEV.128 až DEV.138 v X12 (DEV.138 je A4-02), počet veřejných typů 117
+  odpovídá kódu.
+
+**Opravy auditu:**
+
+1. Validace `HuntApproachMaxTicks`: kromě `> 0` nově nejméně
+   `StalkMaxTicks`; kratší strop přiblížení by strop plížení (měřený od
+   pozdějšího vstupu do pásma Sneak) tiše vyřadil. Testy záporné hodnoty,
+   hodnoty pod stropem plížení, rovnosti a výchozí hodnoty.
+2. Regresní test výchozího stropu: kořist odchází přesně prahovou
+   rychlostí 2,0 m/s, vlk drží týž Hunt i proti kadenci, přestože je na
+   dosah voda a žízeň roste, hon skončí přesně v tiku 3 600, Hunt je
+   `HuntPaused`, uvolněné L3 zvolí Drink a po pauze je Hunt přípustný.
+3. Regresní test, že strop přiblížení přežije `ExportState`/`ImportState`
+   uprostřed přiblížení a vzdání nastane v původním tiku.
+4. Integrační test se skutečným vnímáním nově ověřuje, že
+   `NotifyEvent(Detected)` držený lov neshodí ani znovu nezvolí (týž
+   záměr a jediné `IntentSelected` Hunt až do úlovku).
+5. Výkonový test kontroluje všech 1 000 lovců (dřív jen první a poslední):
+   týž záměr Hunt, krok stihani a skutečný posun; nově měří i alokace
+   celého tiku (rozhodnutí a krok) s výsledkem 0 B se sinkem i bez něj.
+6. `kontrola_shody.py --self-test`: zrušena tolerance chybějících
+   TR.Hunt.79/80 (reálná data musí projít s 0 chybami), přidána mutace
+   chybějícího řádku TR.Hunt.79 v X8; aktualizován docstring a README.
+
+**Poznámky mimo rozsah 4B (bez opravy):**
+
+- `BehaviorState` je `record struct` s `DecisionTrace`, který nese inline
+  pole; `==` na `BehaviorState` končí `NotSupportedException`. Testy
+  porovnávají jednotlivé klíče. Kandidát na samostatnou opravu rovnosti.
+- Alokační test `WorldQuery` v `DecisionAssemblyTests.cs` občas jednorázově
+  hlásí 24 624 B (viděno i při mergi `m03-sprint-fatigue`); při opakování
+  prochází, 4B se ho netýká.
+- M06 nemá PAR řádky pro parametry lovu z 4A ani `HuntApproachMaxTicks`
+  (kromě pauzy); doplnit při kalibraci po řezu 6.
 
 ## 15. Zapracování auditu plánu a rozhodnutí Jana (13. 12. 2026)
 
