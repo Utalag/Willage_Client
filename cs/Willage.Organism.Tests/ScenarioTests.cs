@@ -75,6 +75,10 @@ public static partial class ScenarioTests
     {
         var world = new WorldQueryStub();
         world.AddResource(ResourceKind.Food, "pastvina", distance, 0);
+        // Hrozby scénářů L1 jsou ve světě blíž než bezpečná vzdálenost 30 m: L1 vynutí
+        // Escape jen pro takovou hrozbu (rozhodnutí Jana 13. 12. 2026, B1 varianta A).
+        world.AddEntity("vlk-1", 0, 10, WorldEntityKind.Threat);
+        world.AddEntity("clovek-1", 0, 10, WorldEntityKind.Threat);
         return world;
     }
 

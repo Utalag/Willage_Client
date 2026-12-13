@@ -142,6 +142,7 @@ public static partial class ActivitiesTests
         T.Section("M06 rez 3A audit: kolaps ma prednost pred L1 Escape (X6, rozhodnuti Jana 12. 12. 2026)");
         var rig = Build(new[] { ActivityIds.Rest, ActivityIds.Idle },
             new[] { ActivityIds.Escape, ActivityIds.Rest }, withPerception: true);
+        rig.World.AddEntity("vlk-1", 10, 0, WorldEntityKind.Threat);
         rig.Perception!.Phase = AwarenessPhase.Detected;
         rig.Perception.Perceived = new[] { new PerceivedEntity("vlk-1", 0.9, RelationKind.Unlisted) };
         rig.Decision.SelectIntent(0);
@@ -164,6 +165,7 @@ public static partial class ActivitiesTests
         // FullyExhausted (kapacita na pohyb) a konec Detected: drzeny Escape dal drzi.
         var tired = Build(new[] { ActivityIds.Rest, ActivityIds.Idle },
             new[] { ActivityIds.Escape, ActivityIds.Rest }, withPerception: true);
+        tired.World.AddEntity("vlk-1", 10, 0, WorldEntityKind.Threat);
         tired.Perception!.Phase = AwarenessPhase.Detected;
         tired.Perception.Perceived = new[] { new PerceivedEntity("vlk-1", 0.9, RelationKind.Unlisted) };
         tired.Decision.SelectIntent(0);
@@ -185,6 +187,7 @@ public static partial class ActivitiesTests
         T.Is(rest.Decision.GetCurrentIntent(0)?.WorkflowStep == "ST.Rest.Resting"
             && rest.Decision.ExportState().CurrentSelectionLayer == DecisionLayer.Layer2ForcedRest,
             "vynuceny Rest L2 bezi a je drzeny");
+        rest.World.AddEntity("vlk-1", 10, 0, WorldEntityKind.Threat);
         rest.Perception!.Phase = AwarenessPhase.Detected;
         rest.Perception.Perceived = new[] { new PerceivedEntity("vlk-1", 0.9, RelationKind.Unlisted) };
         T.Is(rest.Decision.Update(10) && rest.Decision.GetCurrentIntent(10)?.ActivityId == ActivityIds.Escape

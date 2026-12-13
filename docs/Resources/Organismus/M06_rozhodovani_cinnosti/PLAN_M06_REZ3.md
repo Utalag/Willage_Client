@@ -1,11 +1,10 @@
-<!-- Aktuální výchozí stav větve m06-rez-3a -->
-> **Výchozí stav této větve (`m06-rez-3a`, aktualizováno 2026-12-12 po mergi 2B):**
-> - Větev vychází z `origin/main` na commitu `01441ae` (`Merge branch 'm06-rez-2b' into main`). Řezy 1, 2A i 2B jsou už v `main`.
-> - Výchozí testy na `main`: **OK 1 072, chyb 0**, 0 B alokací, `kontrola_shody.py` OK.
-> - Z 2B je v `main` hotové: `ResourceId` v `IntentTarget`, `EvaluateCandidates`, odstraněný testovací šev a vážený průměr ceny (`DecisionConfiguration.WeightedCost`, výchozí váhy `1, 1, 1`).
-> - Závazné zásady API jsou přímo v repu: `docs/Resources/Organismus/ZASADY_API.md`.
-> - Rozsah této větve: implementace **řezu 3A** (začíná refaktorem `MovementModule.GetAllowedModesCore`), následný skeptický audit přímo na této větvi a po souhlasu Jana merge `--no-ff` do `main`.
-> - **Po auditu 3A (12. 12. 2026):** opravy B1 (konec Restu), kolaps nad Escape, validace obnovy stavu a sladění `Interrupted` jsou popsané v sekci 13.
+<!-- Aktuální výchozí stav větve m06-rez-3b -->
+> **Výchozí stav této větve (`m06-rez-3b`, aktualizováno 2026-12-12 po mergi 3A):**
+> - Větev vychází z `origin/main` na commitu `ef5c34e` (`Merge branch 'm06-rez-3a' into main`). Řezy 1, 2A, 2B i 3A jsou už v `main`.
+> - Výchozí testy na `main`: **OK 1 162, chyb 0**, 0 B alokací (`ConcurrentGarbageCollection=false` v test runneru), `kontrola_shody.py` OK, 116 veřejných typů sedí na `docs/Resources/Organismus/ZASADY_API.md`.
+> - Z 3A je v `main` hotové: `MovementModule.GetAllowedModesCore` (0 B), provádění `Idle` a `Rest` (včetně opravy B1 a `StartFatigueStage`), `Collapsed` nad `Escape` (X6), držení `Escape` a vynuceného `Rest`, validace `TryAdvanceWorkflow` (X8) i `ImportState`, `IntentState.Sequence`.
+> - **Po auditu 3B (13. 12. 2026):** L1 jen pro hrozbu blíž než bezpečná vzdálenost (B1 varianta A) s prostorovou hysterezí a vyřazením nebezpečných cílů L3 proti kmitání (A + B), důvod dokončení útěku v `IntentCompleted` (D2) a potvrzený přísnější konec útěku podle dosahu vidění (D3) popisuje sekce 14.
+> - Rozsah této větve: implementace **řezu 3B** (provádění `Escape`, `Eat`, `Drink`, čímž zmizí i přechodná smyčka `Escape` z 3A, a ověření bezpečné vzdálenosti vs dosah vidění pod 30 m), následný skeptický audit přímo na této větvi a po souhlasu Jana merge `--no-ff` do `main`.
 
 # Plán řezu 3 modulu M06: krok workflow, strana jelena (opraveno)
 
@@ -513,7 +512,8 @@ public readonly record struct ActivityProgress(
   `Caught`; v řezu 3 se `Caught` nikdy nenastavuje (patří řezu 4), ale
   enum se nedefinuje dvakrát ani ořezaně.
 - **`Progress`/`Fraction` není součástí logu ani hashe.** Žádný proud logu
-  postup nenese a řez 3 formát logu nemění. Postup je jen návratová
+  postup nenese. Formát logu mění jen rozšíření události IntentCompleted
+  o důvod dokončení (rozhodnutí Jana 13. 12. 2026, sekce 14). Postup je jen návratová
   hodnota `StepActivity` a `GetProgress`; determinismus postupu ověřují
   jednotkové testy rovností hodnot ze dvou běhů. Hodnota je vždy
   0 až 1, nikdy `NaN`. Vzorce jsou předepsané, ne „na implementaci“:
@@ -609,7 +609,8 @@ bool TryAdvanceWorkflow(
   tiku): krok provádění pro tento záměr končí bez zápisu, výsledek je
   `Interrupted`.
 - Přechod se zapisuje jako `WorkflowTransitionLogEntry` se společným
-  pořadovým číslem; formát logu z řezu 1 se nemění.
+  pořadovým číslem; formát záznamu přechodu z řezu 1 se nemění. Záznam
+  události nese od auditu 3B navíc `CompletionReason` (sekce 14).
 - **Dokončení, selhání a ztráta cíle jen přes `NotifyEvent`**
   **[rozhodnutí Jana 12. 12. 2026]**. Provádění **nevolá**
   `CompleteIntent` ani `CancelIntent`; `CompleteIntent` by odložený záměr
@@ -800,7 +801,9 @@ nejbližší kadenci, jakmile skončí `Detected` nebo `FullyExhausted`
   držený, **nepřepočítává**: nezapíše záznam rozhodnutí ani událost,
   trace zůstává z posledního rozhodnutí a `Update` vrátí false.
 - **Co držení přeruší:**
-  - L1 (`Detected` s hrozbou): vynucený Rest přeruší Escape (stávající
+  - L1 (`Detected` s hrozbou blíž než vzdálenost spuštění, u běžícího
+    útěku blíž než bezpečná vzdálenost, sekce 14):
+    vynucený Rest přeruší Escape (stávající
     přechod TR.Prehled.17, odložený záměr podle OPEN.14 B); běžící Escape
     se při L1 znovu zvolí s aktuální hrozbou jako dnes.
   - Boj (`NotifyEvent(CombatStarted)`): přepočet bez držení stávající
@@ -904,10 +907,15 @@ kroku je chyba implementace a test ho ověří počtem záznamů logu.
 - **SafeReached** (dokončení podle sekce 4.2), když platí aspoň jedno:
   1. vzdálenost k aktuální poloze hrozby ≥ `FleeSafeDistanceM` (jelen 30 m,
      rozhodnuto);
-  2. hrozba ve světě není (`TryGetEntity` vrací false), důvod se zapíše;
-  3. dosah vidění druhu je menší než `FleeSafeDistanceM` a hrozba už není
-     mezi vnímanými entitami (pracovní výklad rozhodnutí Jana
-     z 10. 12. 2026 „porovnávají se s dosahem vidění“).
+  2. hrozba ve světě není (`TryGetEntity` vrací false); důvod se zapíše
+     jako `CompletionReason.ThreatGone` v události IntentCompleted
+     (rozhodnutí Jana 13. 12. 2026, sekce 14);
+  3. dosah vidění druhu je menší než `FleeSafeDistanceM`, vzdálenost
+     k hrozbě je **aspoň rovna dosahu vidění** a hrozba zároveň není mezi
+     vnímanými entitami (přísnější výklad potvrzený Janem 13. 12. 2026:
+     nevnímaná hrozba uvnitř dosahu vidění útěk neukončí).
+  Důvod dokončení v IntentCompleted: bod 1 `SafeDistanceReached`, bod 2
+  `ThreatGone`, bod 3 `ThreatOutOfSight`; ostatní dokončení `None`.
   Samotný konec fáze `Detected` útěk neukončí: Escape je držený (sekce 4.8).
   Pak `Stop`, návrat do M06 a okamžitý přepočet.
 - Terénem zablokovaný útěk: pohyb řeší alternativy v modulu pohyb; když
@@ -950,7 +958,10 @@ kroku je chyba implementace a test ho ověří počtem záznamů logu.
 | Mezera N tiků | elapsed +N, účinek za N tiků, **pohyb dožene N tiků smyčkou**, kontrola dorazení po kroku |
 | Konfigurace s Escape bez WorldQuery nebo pohybu | výjimka při sestavení |
 | Konfigurace s Eat/Drink bez WorldQuery nebo pohybu | výjimka při sestavení |
-| Hrozba zmizela ze světa | Escape dokončen jako bezpečný (SafeReached) |
+| Hrozba zmizela ze světa | Escape dokončen jako bezpečný (SafeReached, `ThreatGone` v IntentCompleted); L1 ji dál nevynutí ani při trvajícím `Detected` |
+| Hrozba v bezpečné vzdálenosti nebo dál při `Detected` | L1 Escape nevynutí, platí L3 (B1 varianta A, sekce 14) |
+| Hrozba v pásmu `FleeTriggerDistanceM` až `FleeSafeDistanceM` při `Detected` | běžící Escape pokračuje do bezpečné vzdálenosti; neutíkající jedinec L1 nespustí (hystereze B, sekce 14) |
+| Cíl L3 blíž k `Detected` hrozbě než `FleeSafeDistanceM` | kandidát nepřípustný, `RejectionReason.TargetInDanger` (varianta A, sekce 14) |
 | Konec `Detected` během Escape | Escape pokračuje (držení) do bezpečné vzdálenosti |
 | Zdroj nedostupný nebo jiné `ResourceId` | `Failed`, TargetLost, přepočet |
 | Kolaps mimo Rest a Escape | `InProgress` bez pokroku, `ReportActivity(Rest, 0)`, L2 zasáhne v kadenci |
@@ -1296,3 +1307,65 @@ Skeptický audit větve `m06-rez-3a` a opravy schválené Janem téhož dne:
    souběžný GC: alokační testy (i ty z 2A a 2B) dřív zhruba v každém
    třetím běhu zachytily 1,6 až 24 KB i na nezměněném kódu, bez
    souběžného GC bylo 8 z 8 běhů čistých. Kód modulu se tím nemění.
+
+## 14. Stav po auditu 3B (13. 12. 2026)
+
+Skeptický audit větve `m06-rez-3b` a rozhodnutí Jana téhož dne:
+
+1. **B1, smyčka útěku (varianta A):** L1 vynutí Escape jen pro vnímanou
+   hrozbu, která je ve světě blíž než bezpečná vzdálenost (ostré `<`,
+   stejná mez, na které provádění útěk dokončí). Hrozba v bezpečné
+   vzdálenosti nebo dál a hrozba, kterou svět nezná, L1 nespustí; platí L3
+   i při trvajícím `Detected`. Z více hrozeb se přeskočí vzdálené a L1 cílí
+   na první blízkou. Tím zmizela smyčka „vybrat Escape, hned SafeReached,
+   znovu vybrat“ každý tik po dosažení bezpečné vzdálenosti, při první
+   detekci dál než bezpečná vzdálenost i po zmizení hrozby ze světa.
+   Bez dotazu na svět nebo bez pohybu se vzdálenost změřit nedá a L1
+   platí jako v řezech 1 a 2.
+   - Bezpečná vzdálenost je zkopírovaná do konfigurace rozhodování:
+     `DecisionConfiguration.FleeSafeDistanceM` (parametr konstruktoru
+     `fleeSafeDistanceM = 30`, konečné číslo > 0, jinak výjimka). Sestavení
+     `ActivitiesModule` s prováděným Escape odmítne neshodu s
+     `ActivitiesConfiguration.FleeSafeDistanceM` výjimkou.
+   - Testovací scénáře L1 (SCN.03, SCN.04, OPEN.14 B, držení 3A, kolaps
+     nad Escape) mají hrozbu nově ve stubu světa do 30 m; jejich aserce se
+     nezměnily. Test 3A „hrozba mimo svět dokončí Escape“ odebere hrozbu
+     ze světa až po zvolení Escape.
+   - **Kmitání na hranici útěku (uzavřeno, rozhodnutí Jana 13. 12. 2026,
+     kombinace A + B):** dřív L3 po útěku volila cíl uvnitř nebezpečné zóny
+     (např. Eat u zdroje 9 m od trvale `Detected` hrozby), jedinec se vrátil
+     pod 30 m a L1 znovu zvolila Escape zhruba jednou za kadenci. Řešení:
+     - **B, prostorová hystereze L1:** `DecisionConfiguration.FleeTriggerDistanceM`
+       (parametr `fleeTriggerDistanceM = 25`, pracovní; konečné číslo > 0
+       a nejvýš `FleeSafeDistanceM`, rovnost povolena, jinak výjimka).
+       Neutíkající jedinec spustí L1 jen pro hrozbu blíž než vzdálenost
+       spuštění (< 25 m). Běžící Escape drží L1 s mezí `FleeSafeDistanceM`
+       (< 30 m), takže útěk zahájený na 15 m doběhne přes pásmo 25 až 30 m
+       až na 30 m. Po dokončení útěk neběží a hrozba v pásmu 25 až 30 m L1
+       nespustí, až pod 25 m.
+     - **A, nebezpečné cíle L3:** při `Detected` je kandidát (L3 i běžící
+       nebo odložený záměr v přípustnosti), jehož cíl s polohou (bod nebo
+       entita) leží blíž k některé vnímané hrozbě se známou polohou ve světě
+       než `FleeSafeDistanceM`, nepřípustný s novým důvodem
+       `RejectionReason.TargetInDanger` (poslední v pořadí kontrol
+       přípustnosti). Hrozba je jako u L1 vnímaná entita mimo whitelist se
+       silou > 0. Idle bez cíle zůstává vždy přípustný; Rest na místě uvnitř
+       nebezpečné zóny se vyřadí, mimo ni zůstává. Po konci `Detected` jsou
+       cíle znovu přípustné. Vynucené záměry L1 a L2 se kontrolou nevyřazují.
+     - **Časový debounce v M06 je odložen** (rozhodnutí Jana 13. 12. 2026);
+       A + B kmitání v testech odstraňují bez něj (300+ tiků bez nového
+       zvolení Escape i cíle v nebezpečné zóně).
+2. **D2, důvod dokončení útěku:** nový výčet `CompletionReason` (None,
+   SafeDistanceReached, ThreatGone, ThreatOutOfSight), pole
+   `DecisionEventLogEntry.CompletionReason` (součást hashe logu) a volitelný
+   parametr `IDecision.NotifyEvent(..., CompletionReason completionReason
+   = CompletionReason.None)`. Jiný důvod než None smí jen
+   `WorkflowCompleted`, jinak `ArgumentException` bez zápisu. Provádění
+   předává důvod podle podmínky SafeReached (sekce 5.4). Bez alokací.
+3. **D3, konec útěku podle dosahu vidění:** kód beze změny; sekce 5.4 bod 3
+   popisuje potvrzený přísnější výklad (vzdálenost ≥ dosah vidění
+   a hrozba není vnímaná).
+4. **Testy z auditu:** alokační a výkonové testy Escape měří skutečný útěk
+   v Running (dřív hrozba za bezpečnou vzdáleností dokončila útěk hned
+   a měřil se jen výběr a dokončení), výkon Eat pro 1 000 entit, zmizení
+   hrozby během útěku, regresní testy B1 a D2.

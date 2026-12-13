@@ -86,8 +86,12 @@ public interface IDecision : IOrganismModule
     /// </summary>
     /// <param name="tick">Aktuální tik; nesmí běžet zpět.</param>
     /// <param name="kind">Druh události.</param>
-    /// <param name="targetId">Id ztraceného cíle u ztráty cíle; jinak null.</param>
-    void NotifyEvent(long tick, DecisionEventKind kind, string? targetId = null);
+    /// <param name="targetId">Id ztraceného cíle u ztráty cíle: id entity, u bodového cíle se zdrojem
+    /// jeho <see cref="IntentTarget.ResourceId"/>; null ukončí běžící záměr bez porovnání. Jinak null.</param>
+    /// <param name="completionReason">Důvod dokončení zapsaný do IntentCompleted; smí být jiný než
+    /// None jen u <see cref="DecisionEventKind.WorkflowCompleted"/>, jinak ArgumentException.</param>
+    void NotifyEvent(long tick, DecisionEventKind kind, string? targetId = null,
+        CompletionReason completionReason = CompletionReason.None);
 
     /// <summary>
     /// Nastaví pauzu po honu do daného tiku (klíč hunt_pause_until_tick drží modul
