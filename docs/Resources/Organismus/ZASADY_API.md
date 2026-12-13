@@ -56,7 +56,7 @@ opravě 2A `internal`.
 
 ### 1.4 Služby světa a okolí (nejsou moduly)
 
-`IWorldQuery` s `WorldEntityInfo` (od řezu 4A nepoziční vlastnost `SpeedMS`), `WorldResourceInfo`, `WorldEntityKind`,
+`IWorldQuery` s `WorldEntityInfo` (od řezu 4A nepoziční vlastnost `SpeedMS`, konečná a nezáporná), `WorldResourceInfo`, `WorldEntityKind`,
 `ResourceKind`; `ITerrainSurface`; `IDecisionLogSink` s implementacemi
 `NullDecisionLogSink` a `BufferedDecisionLogSink`.
 

@@ -615,7 +615,7 @@ používá:
   provádění).
 - `stalk_started_tick` (NÁVRH, není ve specifikaci, ODCHYLKA v sekci 10):
   tik vstupu do pásma Sneak (vzdálenost ke kořisti ≤ 50 m, tedy pod
-  nebo na `StalkSneakDistanceM`), −1 mimo plížení a v pásmu Walk;
+  nebo na `StalkSneakDistanceM`), −1 mimo plížení a v pásmu Walk před prvním vstupem do pásma Sneak (návrat kořisti do pásma Walk ho nenuluje, audit 4A, bod A);
   základ časového stropu `StalkMaxTicks` (ROZHODNUTO, Jan, t204u,
   O4-12). Nastavuje se při prvním tiku plížení, kdy je lovec v pásmu
   Sneak (při vstupu do plizeni z kroku utika, je-li už pod 50 m, jinak
@@ -1320,7 +1320,61 @@ po schválení příslušných návrhů:
 
 ## 13. Stav po auditu 4A
 
-Vyplní se po auditu větve `m06-rez-4a`, po vzoru sekce 13 plánu řezu 3.
+Skeptický audit 13. 12. 2026 nad `6272a2a` (10 commitů nad `9063f85`).
+**Verdikt:** jádro 4A odpovídá plánu, kritické díry 1 (`TreatUnlistedAsThreat`
+v `CheckLayers` i `IsTargetInDanger`) a 2 (držení Hunt proti `Update`,
+`Detected`, `CombatStarted` a `TargetLost` cizího cíle) jsou zavřené
+a kryté testy. Opravy auditu jsou na větvi; 4B může začít po rozhodnutí
+bodů A4-01 a A4-02.
+
+**Ověřeno v kódu:** pořadí kontrol v plížení, výpadu a stíhání podle
+sekce 5.2 (dosažení před vzdáním, vzdání v pořadí vnímání, únava a
+sprint, čas); tiché smyčky TR.40, TR.73 a TR.64 se nelogují; 33 řádků
+WF.Hunt včetně TR.Hunt.79 a TR.Hunt.80 bez kolize s TR.Hunt.77 a 78;
+hledání stojí a polohu neviděné kořisti nečte, limit 300 tiků; pauza
+3 000 tiků po vzdání i DOČASNĚ po úlovku (`TODO(řez 5)`, DEV.128,
+poznámky v M06, test); `WorkflowFailed` zapíše `IntentCompleted` jen
+s důvodem lovu, ostatní důvody dál končí `ArgumentException`
+(`ActivitiesTests.Audit3B.cs` beze změny); lov nevolá `UpdateTarget`;
+`ImportState` kontroluje tiky lovu proti kroku workflow a
+`LastStepTick`; alokační test měří skutečný ustálený krok stíhání
+(stejné pořadové číslo záměru a krok stihani po 1 200 ticích), 0 B se
+sinkem i bez něj; žádné nové veřejné typy (117).
+
+**Opravy auditu:**
+
+1. `WorldEntityInfo.SpeedMS` odmítne NaN, nekonečno a zápornou hodnotu
+   (`ArgumentOutOfRangeException` v `init`, platí i pro `with`): NaN by
+   lov tiše četl jako stojící kořist a nekonečno jako utíkající.
+2. Bod A: `stalk_started_tick` se návratem kořisti do pásma Walk vědomě
+   nenuluje, strop běží od prvního vstupu do pásma Sneak; kořist kmitající
+   kolem 50 m by jinak strop odkládala donekonečna. Upřesněna dokumentace
+   v kódu a v sekci 4.5, regresní test.
+3. Bod C (O4-13): referenční vlk má člověka (`clovek`) v blacklistu, takže
+   s `TreatUnlistedAsThreat = false` před ním utíká; medvěd v referenčních
+   druzích není. Regresní test se skutečným `PerceptionModule` a
+   `WolfDecision`. Stávající testy se nezměnily.
+4. Regresní test, že sprint lovu skončí při vzdání, úlovku, přerušení L1
+   i L2 (chyba nenalezena, pojistka).
+
+**Otevřené pro Jana před 4B:**
+
+- **A4-01 (bod B, skóre Hunt na dálku).** Skóre Hunt je
+  s · h / (h + d) − 1/3 (s = naléhavost hladu, h = `HalfDistanceM`,
+  cena Hunt (0,5 + 0,5 + 0) / 3). Kladné je jen pro d < h · (3s − 1). Při
+  výchozím h = 25 m: hlad 80 do 35 m, hlad 100 do 50 m, pod hladem 34
+  nikdy. Celé pásmo Walk (50 až 150 m) je tedy výběrem nedosažitelné,
+  testy 4A to obcházejí h = 100 m. Specifikace má
+  `PAR.M06.half_distance_m` „dle druhu“ (1 až 500 m). Možnosti: vlastní
+  `HalfDistanceM` vlka (100 m: hlad 80 do 140 m; 150 m: hlad 80 do
+  210 m), nebo nižší cena Hunt. Model skórování 2B se tím nemění.
+- **A4-02 (pásmo Walk bez stropu).** Kořist, která odchází rychlostí
+  1,4 až 2,0 m/s (pod prahem útěku a ne pomaleji než chůze vlka 1,4 m/s),
+  drží lovce v pásmu Walk bez konce: strop plížení se tam neměří a únava
+  z chůze (1 bod za herní hodinu) dá Tired až zhruba po 18 herních
+  hodinách (asi 10 800 tiků). Držený Hunt mezitím blokuje L3, tedy
+  i žízeň. Návrh: strop celého kroku plizeni nebo celého Hunt.
+- O4-10 trvá (držené Escape a Rest mají v `NotifyEvent` stejnou mezeru).
 
 ## 14. Stav po auditu 4B
 
