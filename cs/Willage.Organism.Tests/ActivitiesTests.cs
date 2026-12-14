@@ -122,7 +122,7 @@ public static partial class ActivitiesTests
         IVyziva? vyziva = null;
         for (var i = 0; i < executedActivities.Length; i++)
         {
-            if (executedActivities[i] is ActivityIds.Feed or ActivityIds.Hunt or ActivityIds.Eat)
+            if (executedActivities[i] is ActivityIds.Feed or ActivityIds.Hunt)
             {
                 vyziva = new VyzivaModule(nutrition, needs);
                 break;
@@ -185,6 +185,7 @@ public static partial class ActivitiesTests
         Slice4A();
         Slice4B();
         Slice5AAudit();
+        Slice5BAudit();
         AllocationsAndPerformance();
     }
 

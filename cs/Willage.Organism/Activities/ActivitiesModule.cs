@@ -118,8 +118,14 @@ public sealed class ActivitiesModule : IActivities
         if (configuration.Executes(ActivityIds.Eat))
         {
             if (vyziva is null)
+            {
                 Require(configuration.EatEffectPointsPerGameHour > 0,
                     "ACT.Eat bez IVyziva vyžaduje eatEffectPointsPerGameHour > 0 (legacy druhy bez vyziva, Q3)");
+                // Q3 A: legacy Eat bez IVyziva jen pro druh bez vyziva; druh, jehož
+                // potreby čtou hlad z vyziva, jí povinnou rychlostí druhu v kJ/h.
+                Require(decision.Needs is not PotrebyModule { HasHungerSource: true },
+                    "ACT.Eat u druhu s vyziva vyžaduje IVyziva (Q3 A, R5-50 A)");
+            }
             else
             {
                 if (!ReferenceEquals(vyziva.Needs, decision.Needs))
@@ -599,6 +605,18 @@ public sealed class ActivitiesModule : IActivities
         }
         var needValue = isEat ? Decision.Needs.Hunger : Decision.Needs.Thirst;
         var plannedElapsed = intent.PlannedTicks > 0 && _elapsedTicks >= intent.PlannedTicks;
+        if (needValue <= 0 || plannedElapsed)
+        {
+            movement.Stop();
+            if (!Decision.TryAdvanceWorkflow(tick, intent.Sequence, step, doneStep, trPrefix + ".04"))
+                return Interrupted(intent);
+            _outcome = ActivityOutcome.Completed;
+            var result = ResultFor(intent, _outcome, doneStep);
+            Decision.NotifyEvent(tick, DecisionEventKind.WorkflowCompleted);
+            return result;
+        }
+        // Plný žaludek až po hladu 0 (plán 5.7 a 6.1: v násobicím tvaru nastávají
+        // současně a platí hlad 0 s důvodem None); StomachFull je pojistka.
         if (isEat && _vyziva is not null && _vyziva.StomachFreePoints(tick) <= 0)
         {
             movement.Stop();
@@ -609,16 +627,6 @@ public sealed class ActivitiesModule : IActivities
             Decision.NotifyEvent(tick, DecisionEventKind.WorkflowCompleted,
                 completionReason: CompletionReason.StomachFull);
             return full;
-        }
-        if (needValue <= 0 || plannedElapsed)
-        {
-            movement.Stop();
-            if (!Decision.TryAdvanceWorkflow(tick, intent.Sequence, step, doneStep, trPrefix + ".04"))
-                return Interrupted(intent);
-            _outcome = ActivityOutcome.Completed;
-            var result = ResultFor(intent, _outcome, doneStep);
-            Decision.NotifyEvent(tick, DecisionEventKind.WorkflowCompleted);
-            return result;
         }
         _outcome = ActivityOutcome.InProgress;
         return ResultFor(intent, _outcome, step);
@@ -716,6 +724,10 @@ public sealed class ActivitiesModule : IActivities
             }
         }
 
+        // Pořadí konců podle plánu 6.1: hlad 0 (Sated), vyčerpaná mrtvola
+        // (CarcassDepleted), plný žaludek (StomachFull) jako pojistka.
+        if (Decision.Needs.Hunger <= 0)
+            return CompleteFeedWorkflow(tick, intent, step, CompletionReason.Sated);
         if (!SourceValid(kind, intent))
         {
             if (TryCompleteFeedDepleted(tick, intent, step, out var depleted)) return depleted;
@@ -723,8 +735,6 @@ public sealed class ActivitiesModule : IActivities
         }
         if (vyziva.StomachFreePoints(tick) <= 0)
             return CompleteFeedWorkflow(tick, intent, step, CompletionReason.StomachFull);
-        if (Decision.Needs.Hunger <= 0)
-            return CompleteFeedWorkflow(tick, intent, step, CompletionReason.Sated);
         _outcome = ActivityOutcome.InProgress;
         return ResultFor(intent, _outcome, step);
     }

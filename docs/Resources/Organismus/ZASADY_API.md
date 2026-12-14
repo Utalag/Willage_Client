@@ -200,6 +200,7 @@ konfigurace, ne vlastnost modulu (sekce 2).
   `CandidateCount` kandidátů, smetí za nimi se ignoruje. Samotný
   `TraceCandidateBuffer` porovnává všech 16 slotů. Porovnání, hash i
   `HashSet` nealokují. Počet veřejných typů se tím nemění (jen členy).
+- **Řez 5 fáze 5B (členy, bez nových typů):** `IVyziva` nese čtení žaludku a zásobníku s tikem (`Hunger`, `StomachPoints`, `StomachFreePoints`, `StomachKJ`, `EnergyStoreKJ`, `EnergyStoreFraction`, `IsStarving`, `IsReserveDeclining`) a bez tiku (`EnergyStoreReferenceKJ`, `EnergyStoreStartKJ`, `HungerPointsPerKg`), `Eat` vrací přijatou energii. `VyzivaModule` nemá veřejný člen navíc oproti `IVyziva`. `IWorldQuery` má nový člen `TryGetResource` (dotaz na zdroj podle id, Q1 A), každá implementace světa ho musí doplnit.
 
 ## 6. Kontrakty chování
 

@@ -205,8 +205,8 @@ public static partial class ActivitiesTests
         var eatingTick = tick - 1;
         var afterHour = rig.Activities.StepActivity(eatingTick + 600, Terrain);
         var drop = hungerAtEating - rig.Needs.Hunger;
-        T.Is(afterHour.Outcome == ActivityOutcome.InProgress && drop > 18 && drop < 40,
-            $"Eating snizi hlad pres zaludek za herni hodinu ({drop:F2})");
+        T.Is(afterHour.Outcome == ActivityOutcome.InProgress && drop > 18 && drop <= 20,
+            $"Eating snizi hlad o rychlost krat tiky/600 ({drop:F2} bodu za herni hodinu)");
 
         // Dokonceni na nule.
         var doneTick = eatingTick + 600;
@@ -218,24 +218,24 @@ public static partial class ActivitiesTests
             done = rig.Activities.StepActivity(doneTick, Terrain);
         } while (done.Outcome == ActivityOutcome.InProgress && ++guard < 20);
         T.Is(done.Outcome == ActivityOutcome.Completed && done.WorkflowStep == "ST.Eat.Done"
-            && TransitionIds(rig).Contains("TR.Eat.04")
-            && (rig.Needs.Hunger <= 0.01 || Events(rig).Any(e => e.CompletionReason == CompletionReason.StomachFull)),
-            "Eat se dokonci pres Done pri hladu 0 nebo plnem zaludku (5B)");
+            && TransitionIds(rig).Contains("TR.Eat.04") && rig.Needs.Hunger <= 0.01,
+            "Eat se dokonci pres Done, kdyz hlad klesne na 0");
         T.Is(Events(rig).Any(e => e.EventId == DecisionEvents.IntentCompleted
                 && e.ActivityId == ActivityIds.Eat && e.Producer == ModuleIds.Activities),
             "IntentCompleted Eat od cinnosti v logu");
 
-        // Jednotky: 6 tiku je 1/100 herni hodiny, pokles hladu je umerny IntakeRateKJPerHour.
+        // Jednotky: rychlost 6000 bodu za herni hodinu a mezera 6 tiku je 60 bodu,
+        // ne 60krat vic ani min (zamena realnych a hernich sekund je chyba radu 60x).
         var units = Build(new[] { ActivityIds.Eat, ActivityIds.Idle },
-            new[] { ActivityIds.Eat }, hunger: 80);
+            new[] { ActivityIds.Eat }, hunger: 80,
+            activitiesConfiguration: new ActivitiesConfiguration(new[] { ActivityIds.Eat },
+                eatEffectPointsPerGameHour: 6000));
         units.World.AddResource(ResourceKind.Food, "pastvina", 0, 0);
         units.Decision.SelectIntent(0);
         units.Activities.StepActivity(0, Terrain);
-        var hungerBefore = units.Needs.Hunger;
         units.Activities.StepActivity(6, Terrain);
-        var kj = ReferenceCreatures.DeerNutrition.IntakeRateKJPerHour!.Value * 6 / ModuleCadence.TicksPerGameHour;
-        T.Is(units.Needs.Hunger < hungerBefore - kj / ReferenceCreatures.DeerNutrition.StomachPointKJ * 0.5,
-            $"ucinek Eat je kJ/h krat tiky/600 ({units.Needs.Hunger:F3} z {hungerBefore:F3})");
+        T.Is(Math.Abs(units.Needs.Hunger - 20) < 0.05,
+            $"ucinek Eat je rate krat tiky/600 ({units.Needs.Hunger:F3} bodu po 6 ticich)");
 
         // Planovane tiky ukonci Eat driv nez nula hladu.
         var plannedDefinition = new ActivityDefinition(ActivityIds.Eat, NeedId.Hunger, TriggerKind.Need,
@@ -396,12 +396,11 @@ public static partial class ActivitiesTests
     {
         var rig = Build(new[] { ActivityIds.Eat, ActivityIds.Drink, ActivityIds.Rest, ActivityIds.Idle },
             new[] { ActivityIds.Escape, ActivityIds.Eat, ActivityIds.Drink, ActivityIds.Rest },
-            hunger: 80, thirst: 55, fatiguePoints: 16, withPerception: true,
-            deerNutrition: ReferenceCreatures.DeerFastEatNutrition,
+            hunger: 70, thirst: 50, fatiguePoints: 20, withPerception: true,
             decisionParameters: new DecisionParameters { CommitmentTicks = 1000 },
             activitiesConfiguration: new ActivitiesConfiguration(
                 new[] { ActivityIds.Escape, ActivityIds.Eat, ActivityIds.Drink, ActivityIds.Rest },
-                drinkEffectPointsPerGameHour: 300));
+                eatEffectPointsPerGameHour: 200, drinkEffectPointsPerGameHour: 300));
         rig.World.AddResource(ResourceKind.Food, "pastvina", 4, 0);
         rig.World.AddResource(ResourceKind.Water, "potok", -4, 0);
         rig.Decision.SelectIntent(0);
@@ -418,7 +417,7 @@ public static partial class ActivitiesTests
         // Eat, Drink a Rest po sobe podle potreb; kazde dokonceni spusti nove
         // rozhodnuti pres NotifyEvent. Konec faze je Idle s uspokojenymi potrebami.
         var guard = 0;
-        while (rig.Decision.GetCurrentIntent(tick)?.ActivityId != ActivityIds.Idle && ++guard < 120000)
+        while (rig.Decision.GetCurrentIntent(tick)?.ActivityId != ActivityIds.Idle && ++guard < 30000)
             Step();
 
         // Hlad znovu vzroste a jelen zacne jist; behem Eating se objevi hrozba.
@@ -452,22 +451,22 @@ public static partial class ActivitiesTests
         var transitions = TransitionIds(rig);
         foreach (var tr in new[]
                  {
-                     "TR.Eat.01", "TR.Eat.02", "TR.Eat.03",
+                     "TR.Eat.01", "TR.Eat.02", "TR.Eat.03", "TR.Eat.04",
                      "TR.Drink.01", "TR.Drink.02", "TR.Drink.03", "TR.Drink.04",
                      "TR.Rest.01", "TR.Rest.02", "TR.Rest.03", "TR.Rest.04",
                      "TR.Escape.01", "TR.Escape.02", "TR.Escape.03", "TR.Escape.04",
                  })
             T.Is(transitions.Contains(tr), $"SCN.07 log nese prechod {tr}");
-        T.Is(transitions.Contains("TR.Eat.04") || transitions.Contains("TR.Eat.03"),
-            "SCN.07 Eat projde az Eating (5B muze dokoncit plny zaludek az v dalsi fazi)");
-        T.Is(transitions.IndexOf("TR.Drink.04") < transitions.IndexOf("TR.Rest.04")
+        T.Is(transitions.IndexOf("TR.Eat.04") < transitions.IndexOf("TR.Drink.04")
+            && transitions.IndexOf("TR.Drink.04") < transitions.IndexOf("TR.Rest.04")
             && transitions.IndexOf("TR.Rest.04") < transitions.IndexOf("TR.Escape.01"),
-            "SCN.07 poradi workflow je Drink, Rest a nakonec Escape");
+            "SCN.07 poradi workflow je Eat, Drink, Rest a nakonec Escape");
         var completed = Events(rig).Where(e => e.EventId == DecisionEvents.IntentCompleted)
             .Select(e => e.ActivityId).ToList();
-        T.Is(completed.Contains(ActivityIds.Drink)
+        T.Is(completed.Count(a => a == ActivityIds.Eat) == 1
+            && completed.Contains(ActivityIds.Drink)
             && completed.Contains(ActivityIds.Rest) && completed.Contains(ActivityIds.Escape),
-            "SCN.07 Drink, Rest i Escape se dokonci; druhe Eat muze skoncit prerusenim (5B)");
+            "SCN.07 Eat, Drink, Rest i Escape se dokonci; prerusene druhe Eat IntentCompleted nema");
         T.Is(Events(rig).Any(e => e.EventId == DecisionEvents.IntentInterrupted
                 && e.ActivityId == ActivityIds.Eat),
             "SCN.07 Detected prerusi bezici Eat pres IntentInterrupted");
@@ -525,8 +524,8 @@ public static partial class ActivitiesTests
             // Eat v ustalenem stavu: zdroj u jelena, hlad velky, ucinek bezi porad.
             var eat = Build(new[] { ActivityIds.Eat, ActivityIds.Idle },
                 new[] { ActivityIds.Eat }, hunger: 100, withSink: withSink,
-                deerNutrition: ReferenceCreatures.DeerSlowEatNutrition,
-                activitiesConfiguration: new ActivitiesConfiguration(new[] { ActivityIds.Eat }));
+                activitiesConfiguration: new ActivitiesConfiguration(new[] { ActivityIds.Eat },
+                    eatEffectPointsPerGameHour: 0.001));
             eat.World.AddResource(ResourceKind.Food, "pastvina", 0, 0);
             eat.Decision.SelectIntent(0);
             var eatActivities = eat.Activities;
@@ -576,8 +575,8 @@ public static partial class ActivitiesTests
                 {
                     rigs[i] = Build(new[] { ActivityIds.Eat, ActivityIds.Idle },
                         new[] { ActivityIds.Eat }, hunger: 100, withSink: withSink, sinkCapacity: 256,
-                        deerNutrition: ReferenceCreatures.DeerSlowEatNutrition,
-                        activitiesConfiguration: new ActivitiesConfiguration(new[] { ActivityIds.Eat }));
+                        activitiesConfiguration: new ActivitiesConfiguration(new[] { ActivityIds.Eat },
+                            eatEffectPointsPerGameHour: 0.001));
                     rigs[i].World.AddResource(ResourceKind.Food, "pastvina", 0, 0);
                     rigs[i].Decision.SelectIntent(0);
                     rigs[i].Activities.StepActivity(0, Terrain);

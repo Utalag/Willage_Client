@@ -61,12 +61,6 @@ public static class ReferenceCreatures
   /// <summary>Celková denní voda odsouhlasena Janem 2026-12-06 (laň 12 000 ml).</summary>
   public static SpeciesNutrition DeerNutrition { get; } = new(DietType.Herbivore, 27000, 12000, 25_380,
       energyStoreDays: 5, stomachEmptyingHours: 21, intakeRateKJPerHour: 10_152);
-  /// <summary>Pomalé žraní jen pro výkonnostní testy (rychlost těsně nad C/T).</summary>
-  public static SpeciesNutrition DeerSlowEatNutrition { get; } = new(DietType.Herbivore, 27000, 12000, 25_380,
-      energyStoreDays: 5, stomachEmptyingHours: 21, intakeRateKJPerHour: 1210);
-  /// <summary>Rychlé dokončení WF.Eat ve scénářích (stále &gt; C/T).</summary>
-  public static SpeciesNutrition DeerFastEatNutrition { get; } = new(DietType.Herbivore, 27000, 12000, 25_380,
-      energyStoreDays: 5, stomachEmptyingHours: 21, intakeRateKJPerHour: 20_000);
   /// <summary>Celková denní voda odsouhlasena Janem 2026-12-06 (zajíc 1 000 ml).</summary>
   public static SpeciesNutrition HareNutrition { get; } = new(DietType.Herbivore, 3200, 1000, 284.8,
       energyStoreDays: 3, stomachEmptyingHours: 1.335, intakeRateKJPerHour: 684);

@@ -391,6 +391,9 @@ public sealed class PotrebyModule : IPotreby
         _hungerSource = source;
     }
 
+    /// <summary>Je připojený zdroj hladu z modulu <c>vyziva</c>?</summary>
+    internal bool HasHungerSource => _hungerSource is not null;
+
     /// <summary>Přepíše signál hladu podle žaludku a zásobníku.</summary>
     internal void SyncHungerFromSource(long tick) => _hunger = _hungerSource!.HungerAt(tick);
 

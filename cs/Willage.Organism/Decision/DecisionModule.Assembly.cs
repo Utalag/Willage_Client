@@ -366,22 +366,39 @@ public sealed partial class DecisionModule
             return RejectionReason.TargetInvalid;
         if (IsTargetInDanger(target)) return RejectionReason.TargetInDanger;
         if (definition.RequiresStomachSpace && _vyziva is not null
-            && IsStomachBlocked(tick, origin))
+            && IsStomachBlocked(tick, definition, target, origin))
             return RejectionReason.StomachFull;
         return RejectionReason.None;
     }
 
-    bool IsStomachBlocked(long tick, CandidateOrigin origin)
+    /// <summary>
+    /// Brzda plného žaludku (5.7, 6.3). Běžící záměr se posuzuje podle shody
+    /// s aktuálním záměrem, ne podle původu při sestavení: čerstvý kandidát
+    /// shodný s běžícím záměrem se na Current přeznačí až v MarkExistingOrigins
+    /// (N-04), jinak by práh obnovy přerušil rozjedené jídlo.
+    /// </summary>
+    bool IsStomachBlocked(long tick, in ActivityDefinition definition, in IntentTarget target,
+        CandidateOrigin origin)
     {
         var free = _vyziva!.StomachFreePoints(tick);
-        if (origin == CandidateOrigin.Current)
+        var running = origin == CandidateOrigin.Current
+            || (origin != CandidateOrigin.Deferred && _currentAction.Length > 0
+                && definition.ActivityId == _currentAction && SameTarget(target, _currentTarget));
+        if (running)
             return free <= 0;
-        var threshold = StomachResumeThreshold();
-        return free < threshold * 50;
+        return free < StomachResumeThreshold(definition.ActivityId) * 50;
     }
 
-    double StomachResumeThreshold()
+    /// <summary>
+    /// Práh obnovy pro nový kandidát: odvozený práh R5-49 A
+    /// <c>max(StomachResumeFraction, MinMealHours · (v − r) / C)</c> oříznutý na 1
+    /// jen pro Eat a Feed (S-04); ostatní činnosti s příznakem (Hunt) mají
+    /// <c>StomachResumeFraction</c>.
+    /// </summary>
+    internal double StomachResumeThreshold(string activityId)
     {
+        var fraction = _configuration.StomachResumeFraction;
+        if (activityId is not (ActivityIds.Eat or ActivityIds.Feed)) return fraction;
         var species = _vyziva!.Species;
         var derived = 0.0;
         if (species.IntakeRateKJPerHour is { } rate)
@@ -390,8 +407,7 @@ public sealed partial class DecisionModule
             var c = species.StomachCapacityKJ;
             derived = _configuration.MinMealHours * (rate - r) / c;
         }
-        var fraction = _configuration.StomachResumeFraction;
-        return derived > fraction ? derived : fraction;
+        return Math.Min(1, derived > fraction ? derived : fraction);
     }
 
     /// <summary>

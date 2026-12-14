@@ -191,22 +191,15 @@ public static partial class ActivitiesTests
 
         // Ostatni dokonceni nesou None.
         var eat = Build(new[] { ActivityIds.Eat, ActivityIds.Idle }, new[] { ActivityIds.Eat }, hunger: 80,
-            deerNutrition: ReferenceCreatures.DeerFastEatNutrition,
-            activitiesConfiguration: new ActivitiesConfiguration(new[] { ActivityIds.Eat }));
+            activitiesConfiguration: new ActivitiesConfiguration(new[] { ActivityIds.Eat },
+                eatEffectPointsPerGameHour: 6000));
         eat.World.AddResource(ResourceKind.Food, "pastvina", 0, 0);
         eat.Decision.SelectIntent(0);
         eat.Activities.StepActivity(0, Terrain);
-        long eatTick = 0;
-        ActivityStepResult eatResult;
-        do
-        {
-            eatTick += 60;
-            eatResult = eat.Activities.StepActivity(eatTick, Terrain);
-        } while (eatResult.Outcome == ActivityOutcome.InProgress && eatTick < 20_000);
+        eat.Activities.StepActivity(12, Terrain);
         var eatEvents = Events(eat).Where(e => e.EventId == DecisionEvents.IntentCompleted).ToList();
-        T.Is(eatEvents.Count == 1 && eatEvents[0].CompletionReason is CompletionReason.None
-                or CompletionReason.StomachFull or CompletionReason.Sated,
-            $"dokonceni Eat nese ocekavany duvod (5B), byl {eatEvents.FirstOrDefault().CompletionReason}");
+        T.Is(eatEvents.Count == 1 && eatEvents[0].CompletionReason == CompletionReason.None,
+            "dokonceni Eat nese duvod None");
 
         // Kontrakt NotifyEvent: duvod jen u WorkflowCompleted, neznama hodnota se odmitne.
         var contract = EscapeRig(threatX: 10);

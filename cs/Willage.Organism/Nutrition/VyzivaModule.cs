@@ -174,6 +174,7 @@ public sealed class VyzivaModule : IVyziva, IHungerSource
         var absorbedKg = energyKJPer100g > 0 ? accepted / (10 * energyKJPer100g) : 0;
         _stomachKJ += accepted;
         _stomachKg += absorbedKg;
+        SnapFull();
         ApplyWater(tick, massKg, waterFraction);
         if (Needs is PotrebyModule potreby) potreby.SyncHungerFromSource(tick);
         return accepted;
@@ -201,11 +202,15 @@ public sealed class VyzivaModule : IVyziva, IHungerSource
         if (kJ > free) kJ = free;
         if (kJ <= 0) return;
         _stomachKJ += kJ;
+        SnapFull();
         if (Needs is PotrebyModule pm) pm.SyncHungerFromSource(tick);
     }
 
     /// <inheritdoc />
-    public void AdvanceDigestionTo(long tick)
+    void IHungerSource.AdvanceDigestionTo(long tick) => AdvanceDigestionTo(tick);
+
+    /// <summary>Líný dopočet trávení k tiku (vnitřní, ZASADY_API 1.3: bez nového veřejného členu třídy).</summary>
+    void AdvanceDigestionTo(long tick)
     {
         if (tick < _digestionTick)
             throw new ArgumentOutOfRangeException(nameof(tick), tick, "Tik nesmí běžet zpět v čase trávení.");
@@ -214,6 +219,16 @@ public sealed class VyzivaModule : IVyziva, IHungerSource
         DigestionMath.Advance(ref _stomachKJ, ref _stomachKg, ref _energyStoreKJ, gameHours, _capacityKJ, _energyPerHour, _flowPerHour);
         _digestionTick = tick;
         RefreshDayAgoSample(tick);
+    }
+
+    /// <summary>
+    /// Plnění oříznuté volným místem skončí přesně na kapacitě: zaokrouhlení
+    /// v pohyblivé čárce by jinak nechalo nepatrný hlad i volné místo a krok
+    /// by nikdy nepoznal souběh hladu 0 a plného žaludku (plán 6.1).
+    /// </summary>
+    void SnapFull()
+    {
+        if (_stomachKJ > _capacityKJ * (1 - 1e-12)) _stomachKJ = _capacityKJ;
     }
 
     void ApplyWater(long tick, double massKg, double waterFraction)

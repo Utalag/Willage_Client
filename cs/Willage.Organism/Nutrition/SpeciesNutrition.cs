@@ -23,21 +23,21 @@ public sealed class SpeciesNutrition
     public double? IntakeRateKJPerHour { get; }
 
     /// <summary>Energie za herní hodinu e = E / 24.</summary>
-    public double EnergyPerGameHour => DailyEnergyNeedKJ / 24;
+    internal double EnergyPerGameHour => DailyEnergyNeedKJ / 24;
 
     /// <summary>Startovací rezerva ve dnech; bez dat se nečte.</summary>
-    public double? EffectiveEnergyStoreDays => EnergyStoreDays;
+    internal double? EffectiveEnergyStoreDays => EnergyStoreDays;
 
     /// <summary>Dolní mez optima rezervy ve dnech pro Bref.</summary>
-    public double EffectiveEnergyStoreMinDays =>
+    internal double EffectiveEnergyStoreMinDays =>
         EnergyStoreMinDays ?? EnergyStoreDays
         ?? throw new InvalidOperationException("Chybí EnergyStoreDays pro výpočet Bref.");
 
     /// <summary>Reference deficitu rezervy Bref = E · dolní mez (R5-52 a A).</summary>
-    public double EnergyStoreReferenceKJ => DailyEnergyNeedKJ * EffectiveEnergyStoreMinDays;
+    internal double EnergyStoreReferenceKJ => DailyEnergyNeedKJ * EffectiveEnergyStoreMinDays;
 
     /// <summary>Startovací rezerva energie E · d (R5-52 b A).</summary>
-    public double EnergyStoreStartKJ
+    internal double EnergyStoreStartKJ
     {
         get
         {
@@ -48,7 +48,7 @@ public sealed class SpeciesNutrition
     }
 
     /// <summary>Průtok trávení r = C / T (kJ/h).</summary>
-    public double DigestionFlowKJPerHour
+    internal double DigestionFlowKJPerHour
     {
         get
         {
@@ -71,7 +71,7 @@ public sealed class SpeciesNutrition
     }
 
     /// <summary>Bod žaludku v kJ: C / 50.</summary>
-    public double StomachPointKJ => StomachCapacityKJ / 50;
+    internal double StomachPointKJ => StomachCapacityKJ / 50;
 
     /// <summary>Vytvoří definici výživy.</summary>
     public SpeciesNutrition(DietType dietType, double dailyEnergyNeedKJ, double dailyWaterNeedMl, double stomachCapacityKJ,
