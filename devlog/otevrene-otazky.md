@@ -36,5 +36,5 @@ Otázky čekající na Jana, jak jsou zapsané v deníku a v `PROP.md`. Nic z to
 ## Zdroje
 
 - [`DENIK.md`](../DENIK.md) – „Další krok“ u položek A/2, A/3, A/6
-- [`blueprint-studie/PROP.md`](../blueprint-studie/PROP.md) – otevřené otázky v1, v2, v2.1, v3
-- [`navrhy/format-bloku-wvb1.md`](../navrhy/format-bloku-wvb1.md)
+- [`blueprint-studie/PROP.md`](../geo/studie/blueprint-studie/PROP.md) – otevřené otázky v1, v2, v2.1, v3
+- [`navrhy/format-bloku-wvb1.md`](../geo/navrhy/format-bloku-wvb1.md)

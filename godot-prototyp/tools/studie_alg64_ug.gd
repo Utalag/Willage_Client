@@ -18,7 +18,7 @@ func _init() -> void:
 	var v := String(p.p58_var); var dz := float(p.p58_dz); var tol := float(p.p58_tol)
 	var nv := int(p.s64_voda_n); var nu := int(p.p52_ug_n); var budget := int(p.p64_budget)
 	var oldref := bool(p.p64_oldref)
-	var js = JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://../blueprint-studie/shots/alg58/calls_s%d_u%d_e61.json" % [nv, nu])))
+	var js = JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://../geo/studie/blueprint-studie/shots/alg58/calls_s%d_u%d_e61.json" % [nv, nu])))
 	var d := C.load_data(ProjectSettings.globalize_path(String(p.p52_cache)))
 	var Gs := V.grid(d.blocks, d.T, d.n, nv, false)
 	var ug := F.from_world(C.world_of(d), d.blocks, d.n, nu, p)

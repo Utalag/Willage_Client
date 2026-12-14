@@ -10,7 +10,7 @@ Značky v textu:
 - **ve zkoušce** – je to vyzkoušené, ale ještě bez rozhodnutí
 - **hypotéza** – v deníku označené 💡, nápad, ne rozhodnutí
 
-Zdroje: [`DENIK.md`](../DENIK.md), [`blueprint-studie/`](../blueprint-studie/), [`godot-prototyp/`](../godot-prototyp/), [`navrhy/format-bloku-wvb1.md`](../navrhy/format-bloku-wvb1.md), [`teren-bloky-bunky.md`](../teren-bloky-bunky.md).
+Zdroje: [`DENIK.md`](../DENIK.md), [`blueprint-studie/`](../geo/studie/blueprint-studie/), [`godot-prototyp/`](../godot-prototyp/), [`navrhy/format-bloku-wvb1.md`](../geo/navrhy/format-bloku-wvb1.md), [`teren-bloky-bunky.md`](../teren-bloky-bunky.md).
 
 ---
 

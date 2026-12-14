@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """E66b: obrázek podzemního tělesa ostrova z shots/66_parita/teleso_e66.json (tools/teleso_e66.gd)
-→ ../blueprint-studie/shots/66b_teleso.png: mapa (které sloupce patří do největšího tělesa), řez přes ostrov
+→ ../geo/studie/blueprint-studie/shots/66b_teleso.png: mapa (které sloupce patří do největšího tělesa), řez přes ostrov
 (pásma podle materiálu, propustná pásma tělesa šrafovaná) a podíl jednotlivých vrstev."""
 import json, os
 import numpy as np
@@ -75,6 +75,6 @@ for m, _ in top:
     y -= 0.065
 fig.suptitle("Proč je pod ostrovem jedno velké podzemní těleso: souvislé propustné vrstvy (křemenný pískovec 52, jeskynní vápenec 5, hlubinný vápenec 44)\n"
              "procházejí všemi 4 bloky (navázání mocností přes švy) a půda + tráva je spojí shora – stejně jako ve studii svet64 (1 těleso přes 16358 z 16384 sloupců)", fontsize=12, y=0.985)
-out = os.path.join(D, "../../blueprint-studie/shots/66b_teleso.png")
+out = os.path.join(D, "../../geo/studie/blueprint-studie/shots/66b_teleso.png")
 fig.savefig(out, dpi=90)
 print("uloženo", os.path.normpath(out))

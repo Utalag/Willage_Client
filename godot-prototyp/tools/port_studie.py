@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""E66: přenos modulů terénu a vody z ../blueprint-studie/scripts do prototypu (kopie beze změny logiky).
+"""E66: přenos modulů terénu a vody z ../geo/studie/blueprint-studie/scripts do prototypu (kopie beze změny logiky).
 
 Mění se jen cesty: res://scripts/<složka studie>/x.gd -> res://scripts/<cíl>/x.gd, res://data/ -> res://data/teren/,
 res://shots/ -> res://shots/66_parita/ (výstupy testů parity). Na začátek se přidá řádek s původem kopie.
@@ -11,7 +11,7 @@ import hashlib, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROTO = os.path.dirname(HERE)
-STUDY = os.path.normpath(os.path.join(PROTO, "..", "blueprint-studie"))
+STUDY = os.path.normpath(os.path.join(PROTO, "..", "geo", "studie", "blueprint-studie"))
 
 ROOTS = [
     # terén: funkce vrstev, navázání, minerály, dutiny
@@ -41,7 +41,7 @@ PATCHES = [
 
 # nástroje studie pro test parity E64 (čtou záznam volání a cache světa přímo ze studie, píšou do shots/66_parita/)
 TOOL_PORTS = [("tools/alg64_ug.gd", "tools/studie_alg64_ug.gd",
-               [('"res://shots/alg58/', '"res://../blueprint-studie/shots/alg58/'), ('"res://shots/e64/', '"res://shots/66_parita/')])]
+               [('"res://shots/alg58/', '"res://../geo/studie/blueprint-studie/shots/alg58/'), ('"res://shots/e64/', '"res://shots/66_parita/')])]
 
 def dest(rel):
     d, f = rel.split("/")

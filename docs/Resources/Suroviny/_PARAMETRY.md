@@ -8,7 +8,7 @@ Skupina **dědí** [kvalitu](../Spolecne/Kvalita_PARAMETRY.md): výchozí výsle
 
 Tato skupina obsahuje **jen nerostné a anorganické** suroviny: kámen, hlínu, jíl, písek, rudy, vodu a později další položky z katalogu těžby. **Dřevo, plody, zrno a vlákna sem nepatří** — jsou to [produkty rostlin](../Rostliny/Produkty/_PARAMETRY.md) (také směřují do téhož katalogu materiálů, zatím ve vlastní složce).
 
-Identifikátory, které už existují ve `tezba-studie/data/horniny_tezba_navrh.json`, se přebírají beze změny. Katalog hornin a výnosy buněk zůstávají ve studii těžby; tady jde o herní předmět (co hráč nese, skládá a dává do receptu).
+Identifikátory, které už existují ve `geo/studie/tezba-studie/data/horniny_tezba_navrh.json`, se přebírají beze změny. Katalog hornin a výnosy buněk zůstávají ve studii těžby; tady jde o herní předmět (co hráč nese, skládá a dává do receptu).
 
 V aktuálním konceptu hry (rovina, bez kopání) ještě není zdroj nerostů ve světě. Výskyt (výchoz, ložisko, vodní těleso) je typ [zdroje](../Spolecne/Zdroje_PARAMETRY.md); konkrétní výskyty a postupy těžby **dořešit po geologii**. Vodu ve světě koncept taky ještě nemá.
 

@@ -17,7 +17,7 @@ V tůních, kde voda neproudí, se materiál usazuje. Odplavení i usazení záv
 ## Zdroje a snímky
 
 - [`DENIK.md`](../DENIK.md) – A/2 E47; nápady 20:18 (náchylnost k erozi) a 20:20 (usazování)
-- [`blueprint-studie/PROP.md`](../blueprint-studie/PROP.md) – E47 výsledky a otevřená otázka, zda erozi počítat po blocích nebo na hrubém světě
+- [`blueprint-studie/PROP.md`](../geo/studie/blueprint-studie/PROP.md) – E47 výsledky a otevřená otázka, zda erozi počítat po blocích nebo na hrubém světě
 - původní snímky: `blueprint-studie/shots/47_voda_eroze_*`
 
 ![Eroze povrchu při generování](img/47_voda_eroze_iso.jpg)

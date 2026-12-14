@@ -24,11 +24,11 @@ Horniny berou pořadí z tabulky (`data/poradi_hornin.json`: 64 hornin a navíc 
 
 ## Zdroje a snímky
 
-- [`blueprint-studie/README.md`](../blueprint-studie/README.md)
-- [`blueprint-studie/PROP.md`](../blueprint-studie/PROP.md) – cíl, výsledky v1–v2.2, otevřené otázky
-- [`blueprint-studie/ZDROJE.md`](../blueprint-studie/ZDROJE.md)
+- [`blueprint-studie/README.md`](../geo/studie/blueprint-studie/README.md)
+- [`blueprint-studie/PROP.md`](../geo/studie/blueprint-studie/PROP.md) – cíl, výsledky v1–v2.2, otevřené otázky
+- [`blueprint-studie/ZDROJE.md`](../geo/studie/blueprint-studie/ZDROJE.md)
 - [`DENIK.md`](../DENIK.md) – A/2 položky Blueprint až v2.2
-- původní snímky: [`blueprint-studie/shots/46_horniny_*`](../blueprint-studie/shots/), GIFy funkcí `48_funkce_*.gif`
+- původní snímky: [`blueprint-studie/shots/46_horniny_*`](../geo/studie/blueprint-studie/shots/), GIFy funkcí `48_funkce_*.gif`
 
 ![Řezy typů terénu s vrstvami hornin](img/46_horniny_iso.jpg)
 

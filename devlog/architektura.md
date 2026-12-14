@@ -24,7 +24,7 @@ Validátor gen-v3 běží při každém vložení bloku (**rozhodnuto** 17. 11. 
 
 ## Zdroje a snímky
 
-- [`navrhy/format-bloku-wvb1.md`](../navrhy/format-bloku-wvb1.md)
+- [`navrhy/format-bloku-wvb1.md`](../geo/navrhy/format-bloku-wvb1.md)
 - [`sdilene/`](../sdilene/)
 - [`DENIK.md`](../DENIK.md) – A/1 prototyp a uzly, A/2 validátor, A/3 požadavek 20:09
 - [`godot-prototyp/`](../godot-prototyp/)
