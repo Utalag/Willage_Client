@@ -1,21 +1,64 @@
 # Plán řezu 5 M06: krmení (WF.Feed), mrtvola a konec dočasné pauzy po úlovku
 
-Stav: **návrh k schválení Janem**, 14. 12. 2026. Plán leží na větvi
+Stav: **revidovaný návrh k schválení Janem** (revize 14. 12. 2026 po rozhodnutích Jana, sekce 0). Plán leží na větvi
 `m06-rez-5` (z `main` `c2feb9d`) jako první commit podle
 workflow řezů (plán, pak kód, pak skeptický audit a opravy na téže větvi,
-merge `--no-ff` jen se souhlasem Jana). Kód se nepíše, dokud Jan
-nerozhodne návrhy R5-01 až R5-14 a kontrolorem doplněný R5-15 (sekce 15), případně nepotvrdí doporučení. Nezávislá kontrola plánu je v sekci 16 (nálezy K-01 až K-14).
+merge `--no-ff` jen se souhlasem Jana). Kód se nepíše, dokud Jan nepotvrdí otevřené návrhy v sekci 15 (nově R5-16 až R5-22) nebo jejich doporučení; rozhodnuté body jsou v sekci 0. Nezávislá kontrola plánu je v sekci 16 (nálezy K-01 až K-14).
 
 Značení původu tvrzení (stejné jako v plánech řezů 3 a 4):
 
 - **ROZHODNUTO**: rozhodnutí Jana se zdrojem, plán ho znovu neotevírá.
 - **OVĚŘENO**: přečteno v repu nebo spuštěno na `main` `c2feb9d` 14. 12. 2026.
 - **PRACOVNÍ**: pracovní hodnota ke kalibraci, není rozhodnutí.
-- **NÁVRH**: návrh k rozhodnutí Jana, číslovaný R5-01 až R5-14 (sekce 15),
+- **NÁVRH**: návrh k rozhodnutí Jana, číslovaný R5-01 až R5-22 (sekce 15),
   s variantami, doporučením a zdůvodněním.
 - **ODHAD**: číslo spočtené nebo odhadnuté při psaní plánu, ne změřené.
 - **ODCHYLKA**: vědomý rozdíl proti specifikaci, zapisuje se jako DEV záznam
   v X12 `KONCEPT_ORGANISMU.md` v rámci řezu, ne tiše.
+
+## 0. Revize plánu po rozhodnutích Jana z 14. 12. 2026
+
+Zdroj všech položek níže: „Jan 14. 12. 2026“. Sekce 16 (kontrola plánu) popisuje stav před těmito rozhodnutími; číslování R5-01 až R5-15 se nemění, nové návrhy jsou R5-16 až R5-22.
+
+### 0.1 Rozhodnuto (ROZHODNUTO, Jan 14. 12. 2026)
+
+| Bod | Rozhodnutí | Kde v plánu |
+|---|---|---|
+| R5-15 C | Feed se **nedrží** proti dalším rozhodnutím (R5-10 A), ale jeho skóre se upraví tak, aby krmení u mrtvoly vydrželo do hladu 0 a skončilo `Sated`; útěk, vynucený odpočinek a silnější potřeba krmení přerušují | 5.6 (návrh úpravy a experiment) |
+| R5-04 | Jak krmení snižuje hlad | A podle snědené hmoty a energie (kg za hodinu); **B body hladu za herní hodinu jako Eat a hmotu dopočítat** | **ROZHODNUTO Janem 14. 12. 2026: B.** Plán: `FeedEffectPointsPerGameHour`, hmota = body / `HungerPointsPerKg(E)` odvozené z RULE.M03.EatConversion (sekce 5.7); K-14 uzavřeno |
+| R5-09 B | **Zásobník trávení se zavádí už v řezu 5** | 5.7, R5-16 až R5-21 |
+| R5-08 A, R5-10 A | konec krmení při hladu 0; Feed se nedrží; ostatní R5-01 až R5-14 podle doporučení | 15 |
+| Pach mrtvoly | Mrtvola má pachovou stopu, jejíž výstupní rádius **roste se stářím** mrtvoly (záměr); **v řezu 5 jen jako data** (svět, PAR, testy), použití pro hledání se odkládá | 5.8, R5-22, 8 |
+| Hledání zdrojů | Zdroje se mají hledat touláním a smysly, M08 si pamatuje jen nalezená místa bez záruky, že tam zdroj příště bude. Dnešní `TryGetNearestResource` je vševědoucí zkratka; hledání a paměť se zavedou **až po řezu 6**, do té doby zkratka platí i pro mrtvolu v řezu 5 | 8, 11 |
+| Výměna informací | Záměr: organismy ve skupině budou mít výsledek cílené výměny informací (kde je potrava, voda, co je nebezpečné); jde o záměrnou činnost mezi organismy, ne o automatické sdílení | 8 (jen záznam záměru) |
+
+### 0.2 Co se v plánu změnilo
+
+- **Skóre Feed** (R5-15 C): nový člen `ActivityDefinition.ContinuationCostFactor`, Feed 0, ostatní činnosti 1 (beze změny chování). Sekce 5.6.
+- **Účinek krmení** (R5-04 B): `FeedEffectPointsPerGameHour` místo `FeedIntakeKgPerGameHour`; ubraná hmota se odvodí z bodů hladu a energie mrtvoly (`HungerPointsPerKg`), nový parametr pro vazbu není. Sekce 5.1, 6.1, 7.
+- **Zásobník trávení** (R5-09 B): nová sekce 5.7, fáze 5B, nový konec `StomachFull`, dopad na `IVyziva`, `DecisionModule`, klíče stavu a API.
+- **Pach mrtvoly**: `WorldResourceInfo.SmellOutputRadiusM` jako data, 3 řádky PAR M14, testy stubu. Organismus ho v řezu 5 nečte. Sekce 5.8.
+- Drobné nálezy K-xx z kontroly plánu jsou zapracovány už v předchozí verzi (sekce 16.4); v této revizi doplněno: K-04 (postup Feed), K-05, K-06, K-08, K-09, K-11 platí beze změny.
+- Odloženo (sekce 8): hledání zdrojů touláním a smysly s pamětí míst po řezu 6, výměna informací ve skupině jako záměr.
+
+### 0.3 Experiment mimo repo (OVĚŘENO spuštěním 14. 12. 2026)
+
+Prototyp v kopii `Willage.Organism` v `/tmp/exp5b` (mimo repo, plán ho nepřebírá jako kód): `StepFeed`, `IWorldCarcassAccess` ve stubu, zásobník ve `VyzivaModule`, `ContinuationCostFactor`, odstranění pauzy po úlovku. Reálná smyčka: každý tik `DecisionModule.Update` (kadenci řídí modul), `ActivitiesModule.StepActivity`, `PotrebyModule.Update`; konfigurace rozhodování Feed, Escape, Drink, Rest, Idle; mrtvola 60 kg, 502 kJ / 100 g, 30 bodů hladu za herní hodinu, voda ve světě 20 m.
+
+| Případ | Výsledek |
+|---|---|
+| Skóre jako dnes (faktor 1), hlad 50, 40, 30 | Feed skončí přerušením (Idle) při hladu asi 25: tik 560, 350, 150; `Sated` nikdy. **Potvrzuje K-01.** |
+| Faktor 0, hlad 40 a 30 | Feed vydrží do hladu 0, důvod `Sated`, tik 837 a 629 |
+| Faktor 0, hlad 20 | Feed nezačne (Idle): práh startu zůstává (nový kandidát nemá slevu) |
+| Faktor 0, hlad 100 a 50 | krmení se zastaví plným zásobníkem (27 600 kJ, tik asi 920), hlad zůstane nenulový (z 100 na asi 43), ne `Sated` |
+| Žízeň 85 při startu | Drink vyhraje, Feed až po napití (tik 1940); při růstu žízně Feed v tiku 2970 vystřídá Drink (přerušení běžícího Feed silnější potřebou) |
+| Únava 100 při startu | Rest vyhraje (vynucený odpočinek); přerušení **běžícího** Feed L2 není měřeno, odhad podle sdílené vrstvy L2 s Eat |
+| Útěk v tiku 300 | Escape (`SafeDistanceReached`), po konci hrozby Feed pokračuje (tik 340) |
+| Mrtvola 3 kg | `CarcassDepleted` v tiku 469, hlad 83,8 |
+| Zásobník s prahem návratu 5 % kapacity | Feed a Idle se střídají po asi 80 tiků (blikání), proto hystereze v R5-18 |
+| Stávající testy s prototypem | 1 526 OK, 5 chyb: 3 očekávané po odstranění pauzy (`HuntCatchTemporaryPause`, SCN.08 dvakrát), 2 v integračním testu 4B „NotifyEvent(Detected) držený lov“ (zpoždění 0 a 30), **příčina neověřena**, ověřit v 5A. Testy Eat a Drink beze změny |
+
+Přepočet (z kódu): 100 bodů hladu = 13 kg masa = asi 65 200 kJ; plný zásobník 27 600 kJ = asi 42 bodů hladu.
 
 ## 1. Kontext a zdroje pravdy
 
@@ -150,7 +193,7 @@ jsou jen referenční testovací data v `ReferenceCreatures`.
    „platí (první verze bez zásobníku trávení potvrzena i v R-2026-12-06-08)“;
    M03 spec: „bez zásobníku trávení“, `PAR.M03.stomach_capacity` „zásobník je
    odložen“. Řez 5 přináší mrtvolu, proto je to otevřená otázka R5-09.
-   Přesné citace (kontrola plánu): `ROZHODNUTI.md` ř. 190 „Zásobník trávení až s mrtvolou / kořistí (do té doby jídlo snižuje hlad okamžitě).“; ř. 195 „platí (první verze bez zásobníku trávení potvrzena i v R-2026-12-06-08)“; ř. 421 (R-2026-12-06-08) „bez zásobníku trávení“; `M03_potreby_vyziva.md` ř. 5 „příjem snižuje hlad a žízeň hned, bez zásobníku trávení“; ř. 94 `PAR.M03.stomach_capacity` „zasobnik traveni je odlozen“; `ZADANI_KOD_M03.md` ř. 226 „zásobník trávení se nezavádí“. Rozpor je skutečný: R-2026-12-05-10 váže zásobník na příchod mrtvoly, pozdější potvrzení řeší jen první verzi M03.
+   Přesné citace (kontrola plánu): `ROZHODNUTI.md` ř. 190 „Zásobník trávení až s mrtvolou / kořistí (do té doby jídlo snižuje hlad okamžitě).“; ř. 195 „platí (první verze bez zásobníku trávení potvrzena i v R-2026-12-06-08)“; ř. 421 (R-2026-12-06-08) „bez zásobníku trávení“; `M03_potreby_vyziva.md` ř. 5 „příjem snižuje hlad a žízeň hned, bez zásobníku trávení“; ř. 94 `PAR.M03.stomach_capacity` „zasobnik traveni je odlozen“; `ZADANI_KOD_M03.md` ř. 226 „zásobník trávení se nezavádí“. Rozpor je skutečný: R-2026-12-05-10 váže zásobník na příchod mrtvoly, pozdější potvrzení řeší jen první verzi M03. **Rozhodnuto Janem 14. 12. 2026 (R5-09 B): zásobník se zavádí v řezu 5**, rozpor je tím vyřešen; zbývá nerozhodnuté (R5-16 až R5-21), plán sekce 5.7.
 6. **INT.37 „M06 zruší záměr na mrtvou entitu“.** Jiný lovec téže kořisti dnes
    pozná zmizení kořisti ze světa jako ztrátu vnímání (R4-09) a vzdá se
    s pauzou 3 000 tiků. Řez 5 to nemění (O5-03).
@@ -172,8 +215,7 @@ jsou jen referenční testovací data v `ReferenceCreatures`.
    hodnota (Jan 14. 12. 2026, t213u), ostatní parametry lovu beze změny.
 4. **Jednotka účinku jídla a pití: body za herní hodinu** (Jan 12. 12. 2026,
    plán řezu 3); relevantní pro R5-04 variantu B.
-5. **Příjem potravy snižuje hlad okamžitě, bez zásobníku trávení** v první
-   verzi (R-2026-12-05-10, R-2026-12-06-08); s výhradou bodu 2.4.5 (R5-09).
+5. **Příjem potravy snižuje hlad okamžitě** (R-2026-12-05-10, R-2026-12-06-08); zásobník trávení se podle Jana 14. 12. 2026 (R5-09 B) zavádí už v řezu 5, vztah zásobníku a hladu je otevřený (R5-16, doporučení: hlad klesá hned, zásobník je strop příjmu).
 6. **Dieta a podmínka dravce se nekontrolují** (odklad z řezu 2, Jan
    12. 12. 2026); přípustnost ACT.Feed „dieta dovoluje kořist“ tedy zůstává
    odložená, Feed smí mít každý, komu ho dá konfigurace.
@@ -188,13 +230,21 @@ jsou jen referenční testovací data v `ReferenceCreatures`.
    DEV.139); fingerprinty a goldeny jen se souhlasem Jana; workflow řezu
    (Jan 12. 12. 2026): plán, kód, nezávislý audit, merge `--no-ff` se souhlasem.
 
+10. **R5-15 C** (Jan 14. 12. 2026): Feed se nedrží (R5-10 A), jeho skóre se upraví, aby krmení vydrželo do hladu 0 a skončilo `Sated` (R5-08 A); L1, L2 a silnější potřeba krmení přerušují.
+11. **R5-04 B** (Jan 14. 12. 2026): krmení ubírá body hladu za herní hodinu jako Eat; mrtvola přesto ubývá.
+12. **R5-09 B** (Jan 14. 12. 2026): zásobník trávení se zavádí v řezu 5.
+13. **Pach mrtvoly roste se stářím** (Jan 14. 12. 2026, záměr); v řezu 5 jen jako data světa.
+14. **Hledání zdrojů touláním a smysly s pamětí míst (M08) až po řezu 6** (Jan 14. 12. 2026); do té doby zůstává vševědoucí zkratka `TryGetNearestResource`, i pro mrtvolu.
+
 ### 3.2 Co rozhodnuto není
 
 OPEN.19 (doba trvání mrtvoly) a OPEN.38 (kažení) mají `jan_decision=none`;
 X11 doporučuje variantu A (pevná doba), hodnota je otevřená. Vlastník
-mrtvoly, zápis do světa, přepočet krmení na hlad, převzetí, konec krmení,
-zásobník trávení a další body jsou v sekci 15 jako R5-01 až R5-14. Dokud Jan
-nerozhodne, kód se nezačíná.
+mrtvoly, zápis do světa, převzetí a další body jsou v sekci 15 jako R5-02,
+R5-03, R5-06, R5-07 a spol. Po rozhodnutích 14. 12. 2026 jsou otevřené navíc
+návrhy k zásobníku trávení (R5-16 až R5-21: vztah k hladu, rychlost trávení,
+plný žaludek, dopad na Eat a jelena, stav a vlastník, kapacity druhů) a průběh
+pachu mrtvoly (R5-22). Dokud Jan nerozhodne, kód se nezačíná.
 
 ## 4. Cíl a rozsah
 
@@ -202,7 +252,7 @@ nerozhodne, kód se nezačíná.
 
 Lovec, který chytí kořist, ohlásí usmrcení světu, svět místo živé kořisti
 vytvoří mrtvolu s hmotou a energií, rozhodování v témže přepočtu zvolí Feed,
-lovec se krmí, hlad klesá podle snědené hmoty, hmota mrtvoly klesá o totéž,
+lovec se krmí, hlad klesá krmením (body za herní hodinu jako Eat, zásobník trávení omezuje příjem), hmota mrtvoly klesá o odpovídající díl,
 krmení končí nasycením, vyčerpáním mrtvoly nebo přerušením a mrtvolu může
 převzít jiný hladový tvor s Feed. Dočasná pauza po úlovku zmizí. Vše
 čitelné z logu (TR.Feed.*, důvod konce) a deterministické.
@@ -215,7 +265,8 @@ převzít jiný hladový tvor s Feed. Dočasná pauza po úlovku zmizí. Vše
   hranice ve SCN.08).
 - Kandidát Feed v sestavování (zrušení výjimky ř. 50 až 55), definice Feed
   s `ResourceKind.Carcass`.
-- Provádění WF.Feed (sekce 5) a účinek na hlad (R5-04).
+- Provádění WF.Feed (sekce 6) a účinek na hlad v bodech za herní hodinu (R5-04 B), úprava skóre Feed (R5-15 C, sekce 5.6).
+- Zásobník trávení (R5-09 B, sekce 5.7) a data pachu mrtvoly (sekce 5.8).
 - Odstranění dočasné pauzy po úlovku se všemi náležitostmi DEV.128.
 - Validace složení pro Feed a pro Hunt (R5-12).
 - Řádky TR.Feed.01 až 03 v `WorkflowTransitions`, graf, `kontrola_shody.py`, PAR.
@@ -225,8 +276,7 @@ převzít jiný hladový tvor s Feed. Dočasná pauza po úlovku zmizí. Vše
 
 Sekce 8. Stručně: boj a přerušení bojem (řez 6), modul M14 `korist` a M12
 smrt jako moduly organismu (podle R5-02), kažení a čerstvost (OPEN.38),
-zásobník trávení (podle R5-09), dieta, sociální sdílení a spory o mrtvolu,
-vnímání mrtvoly smysly, produkční svět.
+zásobník trávení pro Eat (R5-19), dieta, sociální sdílení a spory o mrtvolu, hledání zdrojů touláním a paměť míst, výměna informací ve skupině, použití pachu při hledání, produkční svět.
 
 ## 5. Kontrakty a nová API (návrh signatur podle doporučení R5)
 
@@ -263,13 +313,13 @@ public interface IWorldCarcassAccess
 Rozšíření stávajících typů (bez nových typů):
 
 - `ResourceKind` + `Carcass` **na konec výčtu** (Food = 0, Water = 1 beze změny).
-- `WorldResourceInfo` + dvě **nepoziční** vlastnosti `{ get; init; }` po vzoru
-  `WorldEntityInfo.SpeedMS`: `RemainingMassKg` a `EnergyKJPer100g`, výchozí 0,
+- `WorldResourceInfo` + tři **nepoziční** vlastnosti `{ get; init; }` po vzoru
+  `WorldEntityInfo.SpeedMS`: `RemainingMassKg`, `EnergyKJPer100g` a `SmellOutputRadiusM` (pach, jen data, sekce 5.8), výchozí 0,
   validace v `init` (konečné, ≥ 0, jinak `ArgumentOutOfRangeException`; platí i pro
   `with`). Poziční konstruktor a čtyřprvkový `Deconstruct` zůstávají, Food
   a Water je nevyužívají. Pozor: přidané vlastnosti vstupují do rovnosti
   `record struct`; stávající porovnání mají obě hodnoty 0, takže se nemění.
-- `ActivitiesModule` konstruktor + dva volitelné parametry **na konec**:
+- `DecisionModule` konstruktor + volitelný parametr `IVyziva? nutrition = null` (přípustnost Feed podle zásobníku, sekce 5.7); `ActivitiesModule` konstruktor + dva volitelné parametry **na konec**:
   `IWorldCarcassAccess? carcassAccess = null`, `IVyziva? nutrition = null`;
   stávající volání zůstanou platná. `OptionalDependencies` činností + `vyziva`.
   Graf modulů: `cinnosti → vyziva → potreby`, `vyziva` na `cinnosti` ani
@@ -301,43 +351,112 @@ Rozšíření stávajících typů (bez nových typů):
   Feed u mrtvoly (d ≈ 0 až 2 m): s − 0,233. Hunt na jinou kořist (d ≥ 0):
   nejvýše s − 0,333. Při stejné naléhavosti hladu Feed u mrtvoly vždy vede;
   test to ověří s druhou vnímanou kořistí na 60 m (náhrada stávající aserce SCN.08).
-- Držení: Feed **není** držený záměr (R5-10 A), běží stávající závazek
-  a hystereze L3.
+- Držení: Feed **není** držený záměr (R5-10 A, R5-15 C), běží stávající závazek a hystereze L3; aby krmení vydrželo do hladu 0, upravuje se jeho **skóre** (sekce 5.6), ne držení.
 
 ### 5.3 Výsledky a důvody
 
-- `CompletionReason` + `Sated` a `CarcassDepleted` **na konec výčtu**
+- `CompletionReason` + `Sated`, `CarcassDepleted` a `StomachFull` **na konec výčtu**
   (formát záznamu logu se nemění, jen hodnoty). Krok Eat dál končí bez důvodu
   (`None`), aby se nezměnily hashe řezu 3.
 - `ActivityOutcome`: beze změny (Completed, Failed, Interrupted).
-- `NotifyEvent`: `WorkflowCompleted` s důvodem `Sated` nebo `CarcassDepleted`
-  zapíše `IntentCompleted` jako dnes `Caught`; povolení důvodů pro `WorkflowFailed`
+- `NotifyEvent`: `WorkflowCompleted` s důvodem `Sated`, `CarcassDepleted` nebo `StomachFull`
+  zapíše `IntentCompleted` jako dnes `Caught` (důvod `StomachFull` stejně); povolení důvodů pro `WorkflowFailed`
   se nemění.
 
 ### 5.4 Klíče stavu a Export/Import
 
-**Žádný nový klíč.** Krmení používá `action_arrived`, `action_elapsed_ticks`,
-`action_outcome`; id mrtvoly je v `IntentTarget.ResourceId` (export
-rozhodování), hmota a energie se čtou ze světa každý krok. `ActivitiesState` se
-nemění. Stav mrtvoly je stav světa; jeho uložení a obnovení je odpovědnost
-světa (ve stubu není potřeba). Test: `ExportState`/`ImportState` uprostřed krmení
-pokračuje ve stejném kroku a se stejnou spotřebou.
+**Feed samotný nepřidává klíč činností.** Krmení používá `action_arrived`,
+`action_elapsed_ticks`, `action_outcome`; id mrtvoly je v `IntentTarget.ResourceId`
+(export rozhodování), hmota, energie a pach se čtou ze světa každý krok.
+`ActivitiesState` se nemění. Stav mrtvoly je stav světa; jeho uložení a obnovení je
+odpovědnost světa (ve stubu není potřeba).
+
+**Nové klíče přináší zásobník trávení (R5-09 B, R5-20 A):** `vyziva` dnes
+nevlastní žádnou hodnotu (M03 ř. 28, `OwnedValues` prázdné, kadence OnEvent) a po
+řezu 5 vlastní `stomach_contents_kj` a `stomach_updated_tick` (trávení se počítá líně při čtení
+a příjmu, kadence se nemění). Dopad: `OwnedValues` a Export/Import `vyziva`
+(nové), rozšíření seznamu V1 M03 (DEV, sekce 11), žádný mrtvý klíč (oba se čtou a zapisují).
+Test: `ExportState`/`ImportState` uprostřed krmení pokračuje ve stejném kroku, se
+stejnou spotřebou a stejným obsahem zásobníku.
 
 ### 5.5 Povrch API (dopad na 117 veřejných typů)
 
 | Změna | Typy |
 |---|---|
 | nové rozhraní `IWorldCarcassAccess` | **+1 → 118** |
-| `ResourceKind.Carcass`, `CompletionReason.Sated`, `CompletionReason.CarcassDepleted` | 0 (hodnoty výčtů) |
-| `WorldResourceInfo.RemainingMassKg`, `.EnergyKJPer100g` | 0 (členy) |
-| `ActivitiesConfiguration` + `FeedIntakeKgPerGameHour` | 0 (člen) |
-| `ActivitiesModule` konstruktor + 2 volitelné parametry | 0 (člen) |
-| `IActivities`, `IDecision`, `IPotreby`, `IVyziva` | beze změny |
+| `ResourceKind.Carcass`, `CompletionReason.Sated`, `CarcassDepleted`, `StomachFull`, `RejectionReason.StomachFull` (návrh) | 0 (hodnoty výčtů) |
+| `WorldResourceInfo.RemainingMassKg`, `.EnergyKJPer100g`, `.SmellOutputRadiusM` | 0 (členy) |
+| `ActivityDefinition.ContinuationCostFactor` + volitelný parametr konstruktoru (R5-15 C) | 0 (člen) |
+| `ActivitiesConfiguration` + `FeedEffectPointsPerGameHour` | 0 (člen) |
+| `DecisionParameters` + `FeedResumeStomachFraction` (R5-18, umístění ověřit v 5A) | 0 (člen) |
+| `ActivitiesModule` konstruktor + 2 volitelné parametry, `DecisionModule` konstruktor + 1 volitelný | 0 (člen) |
+| `IVyziva` + 4 členy (`StomachContentsKJ`, `StomachFreeKJ`, `HungerPointsPerKg`, `Ingest`), `VyzivaModule` stav a Export/Import | 0 typů, ale **změna rozhraní** (každá implementace `IVyziva`, i testovací, ji musí doplnit) |
+| `IActivities`, `IDecision`, `IPotreby` | beze změny |
 
 `ZASADY_API.md`: sekce 1 (počet 118, skupina 1.4 Služby světa), 1.9 výčty,
 sekce 4 (svět nově má úzkou zápisovou službu, vyjmenovat, co se vědomě
 nedefinuje: obecná spotřeba Food/Water, rezervace zdroje, vlastnictví
-mrtvoly, kažení). Report větve vyjmenuje každou změnu povrchu.
+mrtvoly, kažení, použití pachu při hledání), změna `IVyziva`. Report větve vyjmenuje každou změnu povrchu.
+
+### 5.6 Skóre Feed (R5-15 C, ROZHODNUTO Jan 14. 12. 2026; konkrétní vzorec je NÁVRH)
+
+**Příčina (OVĚŘENO, K-01 a experiment 0.3):** skóre kandidáta je
+`s · h / (h + d) − cena / 3`; cena Feed 0,3 / 0,1 / 0,3 dává u mrtvoly (d ≈ 0)
+`s − 0,233`, tedy skóre 0 při hladu asi 24 a vyhraje Idle.
+
+**Návrh úpravy:** skóre = `s · h / (h + d) − k · cena / 3`, kde `k` je
+`ActivityDefinition.ContinuationCostFactor` **jen pro kandidáta s původem `Current`**
+(běžící záměr); pro všechny ostatní kandidáty je `k = 1`. Výchozí hodnota člena je 1
+(žádná činnost se nemění), **Feed má 0** (PAR.M06.feed_continuation_cost_factor, PRACOVNÍ).
+Změna je jeden řádek v `ComputeScore` a volitelný parametr konstruktoru definice.
+
+Důsledky (OVĚŘENO experimentem 0.3, kromě označeného):
+
+- nový Feed začíná jen při hladu nad asi 24 (nový kandidát cenu platí, práh startu beze změny), běžící Feed pokračuje až do hladu 0: přirozená hystereze startu a konce;
+- krmení končí `Sated` v kroku Feed (hlad ≤ 0 po účinku tiku), ne přerušením rozhodováním;
+- silnější potřeba (žízeň) běžící Feed přeruší (tik 2970), útěk ho přeruší a po útěku se Feed vrátí; vynucený Rest vyhraje (L2); přerušení běžícího Feed L2 uprostřed krmení **není měřeno** (ODHAD, vrstva je společná s Eat);
+- ostatní činnosti mají `k = 1`, jejich skóre a hashe se nemění; testy Eat a Drink s prototypem beze změny (sekce 0.3);
+- vedlejší účinek: běžící Feed je proti čerstvým kandidátům (jiný Hunt, Drink s nízkou žízní) zvýhodněn o `cena / 3`; hodnota 0 je nejjednodušší, jiné hodnoty (např. 0,5) nebyly měřeny.
+
+### 5.7 Zásobník trávení (R5-09 B, ROZHODNUTO Jan 14. 12. 2026; podrobnosti jsou NÁVRHY R5-16 až R5-21)
+
+**Co je rozhodnuto a co říká specifikace (OVĚŘENO čtením):**
+
+- Jan 14. 12. 2026: zásobník se zavádí v řezu 5 (R5-09 B). R-2026-12-05-10 (`ROZHODNUTI.md` ř. 190): „zásobník trávení až s mrtvolou / kořistí (do té doby jídlo snižuje hlad okamžitě)“.
+- `ROZHODNUTI.md` ř. 195 a 421 (R-2026-12-06-08) a `M03_potreby_vyziva.md` ř. 5, 94: první verze bez zásobníku, `PAR.M03.stomach_capacity` „zásobník trávení je odložen“ (status návrh); `ZADANI_KOD_M03.md` ř. 226 „zásobník se nezavádí“, `StomachCapacityKJ` je jen uložené pole. Tyto formulace platí pro první verzi M03 a rozhodnutím R5-09 B se pro řez 5 překonávají (DEV, sekce 11).
+- Kapacity (status **návrh**, ne rozhodnuto): laň 4 500, zajíc 800, **vlk 27 600**, člověk 6 000, skřet 5 000 kJ (`SpeciesNutrition.StomachCapacityKJ` existuje, `ReferenceCreatures.WolfNutrition`).
+- **Nerozhodnuto** (specifikace mlčí): rychlost trávení, vztah zásobníku k hladu, chování při plném žaludku, uložení stavu, dopad na Eat a jelena. Viz R5-16 až R5-21; nic z toho plán nevymýšlí jako rozhodnutí, pracovní čísla jsou označena.
+
+**Navržený tvar (doporučené varianty, prototyp v 0.3):**
+
+- `IVyziva` + `StomachContentsKJ(tick)`, `StomachFreeKJ(tick)`, `HungerPointsPerKg(energyKJPer100g)` a `Ingest(tick, energyKJPer100g, massKg)` (vrací přijatou hmotu, nejvýše podle volného místa; hlad sníží přes RULE.M03.EatConversion o přijatou energii; hlad klesá hned, R5-16 A).
+- Trávení se počítá líně: při čtení a příjmu se od `stomach_updated_tick` odečte `rychlost · Δtik / 600` (R5-17), bez Update a bez alokace.
+- **Vazba body hladu a hmota mrtvoly (R5-04 B):** za tik `body = min(FeedEffectPointsPerGameHour · Δ / 600, hlad)`; `kg = body / HungerPointsPerKg(E)`, kde `HungerPointsPerKg(E) = E · 10 / DailyEnergyNeedKJ · (denní růst hladu v bodech)` je odvozeno ze stávajících dat M03, **bez nového parametru**; `kg` se omezí volným místem zásobníku `/ (E · 10)`; `ConsumeCarcass(kg)` ubere skutečnou hmotu; `Ingest(skutečná hmota)` sníží hlad o stejné body. Vlk: 7,70 bodu na kg při 502 kJ / 100 g (OVĚŘENO výpočtem z kódu a experimentem), takže při pracovních 30 bodech za hodinu je to 3,9 kg za hodinu (PRACOVNÍ, ODHAD).
+- Konec `StomachFull`, když volné místo klesne na 0. Přípustnost nového Feed: volné místo ≥ `FeedResumeStomachFraction` · kapacita (pracovně 0,25, R5-18); běžící Feed jen volné místo > 0. `DecisionModule` k tomu dostane volitelné `IVyziva` (sekce 5.1; graf modulů `rozhodovani → vyziva → potreby`, cyklus nevzniká, ověřit testem).
+- Eat se zásobníku nedotýká (R5-19 A); hashe řezu 3 se nemění.
+- **Herní dopad (OVĚŘENO):** plný zásobník vlka je asi 42 bodů hladu; hlad nad tuto hodnotu se jedním krmením nenasytí, krmení skončí `StomachFull` (z hladu 100 asi na 43). Je to důsledek hodnot (kapacita návrh, růst hladu 25 bodů za den), ne chyba; Jan ho má vědět před schválením (R5-18).
+
+### 5.8 Pach mrtvoly: pouze data v řezu 5 (Jan 14. 12. 2026)
+
+**Rozhodnuto (záměr):** mrtvola má pachovou stopu, jejíž výstupní rádius roste se
+stářím mrtvoly. **Rozhodnuto:** hledání zdrojů touláním a smysly s pamětí míst přijde až po
+řezu 6, do té doby platí vševědoucí zkratka přes svět, i pro mrtvolu. Pach se proto
+v řezu 5 **nepoužívá k hledání**.
+
+**Ověřeno v kódu:** `IWorldQuery.TryGetNearestResource(kind, x, z, out info)` nemá dosah
+vnímání ani pozorovatele; používá ho sestavování kandidátů
+(`DecisionModule.Assembly.cs` ř. 297) a kroky Eat, Drink i Feed. M04 už má pravidlo
+`StimulusRules.EffectiveSmellRadius = SmellInputRadiusM pozorovatele + SmellOutputRadiusM cíle`
+(bez větru, M04-1 B) a `SpeciesPerception.SmellOutputRadiusM` (laň 10 m, vlk 10 m);
+vlk má vstup čichu 120 m.
+
+**Co řez 5 dělá (jen data):**
+
+- `WorldResourceInfo.SmellOutputRadiusM` (`{ get; init; }`, konečné ≥ 0, výchozí 0; Food a Water 0).
+- Svět (stub) drží stáří mrtvoly (tik vzniku) a při dotazu vrátí `min(strop, počátek + růst · stáří v herních hodinách)`; čistá aritmetika, bez alokace. Stáří žije ve světě, organismus ho nezná.
+- PAR M14 (`code=none`, žije ve světě; kontrola_shody je nekontroluje), PRACOVNÍ hodnoty, ne rozhodnutí: `PAR.M14.carcass_smell_start_m` 10 m (jako výstup pachu živé laně), `PAR.M14.carcass_smell_growth_m_per_game_hour` 5 m, `PAR.M14.carcass_smell_max_m` 150 m (strop za 28 herních hodin, před koncem doby trvání 48 h). Průběh růstu a hodnoty: R5-22.
+- Organismus (rozhodování, činnosti) pole **nečte**; použití přijde s hledáním po řezu 6 (sekce 8). Pole není mrtvé v testech: stub ho plní a testy ověřují validaci a růst.
+- Testy: validace `init` (NaN, nekonečno, záporné); stub vrací počátek při stáří 0, lineární růst a strop; Food a Water mají 0; **regresní test zkratky:** vlk najde Feed na mrtvolu daleko za jakýmkoli dosahem čichu (např. 500 m), protože hledání zkratkou je dočasně rozhodnuté. 0 B: stub čte pole bez alokace, organismus se nemění.
 
 ## 6. WF.Feed: stavy, přechody a sémantika
 
@@ -347,16 +466,17 @@ mrtvoly, kažení). Report větve vyjmenuje každou změnu povrchu.
 |---|---|---|---|
 | ST.Feed.Start | start | vstup záměru; řetězí hned | TR.Feed.01 → GoToCarcass |
 | ST.Feed.GoToCarcass | step | přesun `TravelMode` k mrtvole; dorazení v `ArrivalToleranceM`; při přesunu kontrola, že nějaká mrtvola existuje, při dorazení převalidování podle `ResourceId` (vzor Eat) | TR.Feed.02 → Feeding |
-| ST.Feed.Feeding | step | každý tik s `delta > 0`: požadavek `FeedIntakeKgPerGameHour · delta / 600`, `ConsumeCarcass`, skutečná hmota do `IVyziva.Eat` s `EnergyKJPer100g` mrtvoly (energie z téhož dotazu `TryGetNearestResource`, který v tomto kroku prošel `SourceValid`, ne z druhého dotazu; K-13); únava `ActivityKind.Walk` s `FeedingActivityLevel` | TR.Feed.03 → Done |
-| ST.Feed.Done | end | `NotifyEvent(WorkflowCompleted)` s důvodem `Sated` nebo `CarcassDepleted` | návrat do M06 |
+| ST.Feed.Feeding | step | každý tik s `delta > 0` (R5-04 B, R5-09 B): `body = min(FeedEffectPointsPerGameHour · delta / 600, hlad)`; `kg = body / HungerPointsPerKg(E)`, omezeno volným místem zásobníku `/ (E · 10)`; `ConsumeCarcass(kg)`; skutečná hmota do `IVyziva.Ingest` (hlad klesne o stejné body); energie `E` z téhož dotazu `TryGetNearestResource`, který v tomto kroku prošel `SourceValid` (K-13); únava `ActivityKind.Walk` s `FeedingActivityLevel` | TR.Feed.03 → Done |
+| ST.Feed.Done | end | `NotifyEvent(WorkflowCompleted)` s důvodem `Sated`, `CarcassDepleted` nebo `StomachFull` | návrat do M06 |
 
 Konec v kroku Feeding, **v tomto pořadí** (první splněná podmínka):
 
-1. hlad ≤ 0 po účinku tohoto tiku → TR.Feed.03, `Sated` (R5-08 A);
-2. `ConsumeCarcass` vrátil méně, než se žádalo, a mrtvola už není (`RemainingMassKg`
-   0 nebo zdroj zmizel) → TR.Feed.03, `CarcassDepleted`; snědená část se
-   započte (hmota i hlad);
-3. jinak krmení pokračuje.
+1. hlad ≤ 0 po účinku tohoto tiku → TR.Feed.03, `Sated` (R5-08 A; díky R5-15 C dosažitelné, OVĚŘENO);
+2. po spotřebě mrtvola už není `Available` (vyčerpaná) → TR.Feed.03, `CarcassDepleted`; snědená část se započte (hmota i hlad);
+3. volné místo zásobníku ≤ 0 → TR.Feed.03, `StomachFull` (R5-09 B);
+4. jinak krmení pokračuje.
+
+Hmota a hlad se vždy berou z téže skutečné snědené hmoty: svět odebere `kg`, zásobník přijme právě `kg` (test: součet snědeného vlky ≤ výchozí hmota, hlad klesl přesně o `kg · HungerPointsPerKg`).
 
 Mrtvola zmizí **před dorazením** (doba trvání, jiný tvor ji dojedl) → ztráta
 cíle `NotifyEvent(TargetLost)` jako u Eat (výstup TR.Prehled.20), bez TR.Feed.03.
@@ -399,6 +519,9 @@ TR.Hunt.52 (uloveni → ulovek) a id kroků se nemění.
 - **Mrtvola s `EnergyKJPer100g` 0:** hmota ubývá, hlad ne; dovoleno (data světa),
   krmení skončí vyčerpáním. Test.
 
+- **Plný zásobník:** nový Feed se nenabídne, dokud volné místo nedosáhne `FeedResumeStomachFraction` kapacity (R5-18); kandidát je vyřazen důvodem `StomachFull` (návrh, prototyp používal `MissingMeans`). Hladový vlk s plným žaludkem tedy zvolí jinou činnost (Idle, Drink, Rest). Test.
+- **Pach mrtvoly** nemění přípustnost ani výběr Feed (sekce 5.8): mrtvolu najde zkratka světa.
+
 ### 6.4 Determinismus, alokace a výkon
 
 - Žádné `System.Random`, žádné LINQ ani řetězcové operace v kroku krmení;
@@ -408,6 +531,7 @@ TR.Hunt.52 (uloveni → ulovek) a id kroků se nemění.
   krok je opravdu `ST.Feed.Feeding` téhož záměru a hmota opravdu ubývá.
 - Výkon: tik 1 000 krmících entit (rozhodnutí v kadenci a krok) pod 2,5 ms;
   stávající výkonové testy lovu a Restu beze změny limitu.
+- Trávení líně, jen aritmetika nad dvěma čísly (obsah, tik); `Ingest` bez alokací (ODHAD, ověřit 0 B v 5B).
 - Stub světa: `ConsumeCarcass` a `TryGetNearestResource` bez alokací (indexovaný
   průchod, úprava položky na místě).
 
@@ -415,31 +539,32 @@ TR.Hunt.52 (uloveni → ulovek) a id kroků se nemění.
 
 ### 7.1 Nové a změněné parametry
 
-`ActivitiesConfiguration` + 1 parametr (na konec konstruktoru, s výchozí hodnotou):
+| Parametr | Kde | Typ | Výchozí | Validace | Původ |
+|---|---|---|---|---|---|
+| `FeedEffectPointsPerGameHour` | `ActivitiesConfiguration` (na konec konstruktoru) | double | 0 | konečné ≥ 0; > 0, když se Feed provádí (vzor Eat/Drink) | R5-04 B (Jan 14. 12. 2026: jako Eat); hodnota PRACOVNÍ |
+| `ContinuationCostFactor` | `ActivityDefinition` (volitelný parametr konstruktoru) | double | 1 (Feed 0 v katalogu) | konečné, 0 až 1 | R5-15 C; hodnota 0 je NÁVRH |
+| `FeedResumeStomachFraction` | `DecisionParameters` (umístění ověřit v 5A) | double | 0,25 | konečné, 0 až 1 | R5-18 A, PRACOVNÍ |
+| rychlost trávení | odvozená z `DailyEnergyNeedKJ / 24` (R5-17 B), bez parametru; při variantě A parametr druhu | | | | R5-17 |
 
-| Parametr | Typ | Výchozí | Validace | Původ |
-|---|---|---|---|---|
-| `FeedIntakeKgPerGameHour` | double | 0 | konečné ≥ 0; > 0, když se Feed provádí (vzor Eat/Drink) | PRACOVNÍ, R5-05; výchozí 0 = neprovádí se |
+Řádky PAR (kontrola_shody je vyžaduje, jinak skript selže; parametr a řádek v jednom commitu):
 
-Řádky S5 M06 (kontrola_shody je vyžaduje, jinak skript selže):
-
-- nový: `PAR.M06.feed_intake_kg_per_game_hour | unit=kg za herni hodinu | default=0 | range=0 az neomezene, nad 0 kdyz se Feed provadi | status=pracovni | src=plan rezu 5 R5-05; referencni vlk 5 kg za herni hodinu je pracovni | code=ActivitiesConfiguration.cs:FeedIntakeKgPerGameHour`
-- upravit poznámku k `PAR.M06.hunt_pause_s` (ř. 123): pauza po úlovku **odstraněna
-  v řezu 5** (DEV.128 vyřešeno), pauza platí jen po vzdání honu.
+- nový: `PAR.M06.feed_effect_points_per_game_hour | unit=body hladu za herni hodinu | default=0 | range=0 az neomezene, nad 0 kdyz se Feed provadi | status=pracovni | src=Jan 2026-12-14 R5-04 (jako Eat); referencni vlk 30 je pracovni | code=ActivitiesConfiguration.cs:FeedEffectPointsPerGameHour`
+- nový: `PAR.M06.feed_continuation_cost_factor | unit=podil 0 az 1 | default=0 pro Feed, 1 pro ostatni cinnosti | range=0 az 1 | status=navrh | src=Jan 2026-12-14 R5-15 C; hodnota 0 je navrh | code=ActivityDefinition.cs:ContinuationCostFactor`
+- nový: `PAR.M06.feed_resume_stomach_fraction | unit=podil 0 az 1 | default=0.25 | range=0 az 1 | status=pracovni | src=plan rezu 5 R5-18 | code=DecisionParameters.cs:FeedResumeStomachFraction` (soubor ověřit v 5A)
+- upravit: `PAR.M03.stomach_capacity` (ř. 94): src „zásobník trávení zaveden v řezu 5 M06, Jan 14. 12. 2026, R5-09 B“, status zůstává navrh (R5-21); upravit i větu v M03 ř. 5 a 28 (vyziva v první verzi bez zásobníku a bez hodnoty).
+- upravit poznámku k `PAR.M06.hunt_pause_s` (ř. 123): pauza po úlovku **odstraněna v řezu 5** (DEV.128 vyřešeno), pauza platí jen po vzdání honu.
 - `PAR.M06.feeding_activity_level`: src doplnit „platí i pro krmení z mrtvoly“.
+- Při R5-17 A navíc `PAR.M03.digestion_rate_kj_per_game_hour` (`code=SpeciesNutrition.cs`); při R5-17 B (doporučení) nový PAR není, rychlost je odvozená z `PAR.M03` denní energie.
 
-PAR M14 (`M14_korist.md` S5, skript je nekontroluje): `carcass_lifetime_s` podle
-R5-06 (status navrh nebo pracovni, `code=-`, protože žije ve světě, ne
-v `cs/Willage.Organism`); `freshness_start`, `spoilage_rate` beze změny (OPEN.38
-odloženo). Testovací data mrtvoly (hmota, energie) nejsou PAR, jsou to
-data stubu světa.
+PAR M14 (`M14_korist.md` S5, skript je nekontroluje, `code=none`, žijí ve světě): `carcass_lifetime_s` podle R5-06 (status navrh nebo pracovni); **nové (pach, sekce 5.8, R5-22):** `carcass_smell_start_m` 10, `carcass_smell_growth_m_per_game_hour` 5, `carcass_smell_max_m` 150, vše `status=pracovni`, `src=Jan 2026-12-14 (pach roste se stářím, záměr); hodnoty plan rezu 5`; `freshness_start`, `spoilage_rate` beze změny (OPEN.38 odloženo). Testovací data mrtvoly (hmota, energie) nejsou PAR, jsou to data stubu světa.
 
 ### 7.2 Pracovní hodnoty (ODHAD, ne rozhodnutí)
 
-- `FeedIntakeKgPerGameHour` referenčního vlka **5 kg za herní hodinu**.
-- Energie masa mrtvoly ve stubu **502 kJ na 100 g** (zdroj: `M03_potreby_vyziva/ZADANI_KOD_M03.md` ř. 287, „1 kg zvěřiny 502 kJ / 100 g = 5 020 kJ“; původní návrh 550 byl odhad bez zdroje, opraveno v kontrole plánu, sekce 16).
-- Jedlá hmota mrtvoly referenčního jelena ve stubu **60 kg** (laň 63 až 240 kg v `ReferenceCreatures.DeerAnatomy`). Podíl jedlé hmoty je **vymyšlený**: `PAR.M14.yield_mass_fraction` má ve specifikaci `default=neurceno`, takže 60 kg je jen pracovní testovací hodnota (kontrola plánu).
-- Přepočet (OVĚŘENO z kódu při kontrole plánu): vlk 16 300 kJ za den (`ReferenceCreatures.WolfNutrition`), hlad 0 → 100 za 96 herních hodin (`ReferenceRates` 48 h krát `hungerMult` 2), tedy 25 bodů za den; 1 kg při 502 kJ / 100 g = 5 020 kJ ≈ **7,7 bodu hladu**. Hlad 80 → 0 by dalo ≈ 10,4 kg ≈ 2,08 herní hodiny ≈ **1 250 tiků** krmení (původních 8,4 bodu/kg, 9,5 kg a 1 140 tiků vycházelo z neověřených 550 kJ / 100 g). Pozor: v běžící smyčce rozhodování krmení končí dřív, než hlad klesne na 0 (nález K-01, sekce 16). Mrtvola 60 kg nasytí zhruba šest hladových vlků (60 / 10,4), převzetí jiným vlkem má co převzít.
+- `FeedEffectPointsPerGameHour` referenčního vlka **30 bodů hladu za herní hodinu** (stejně jako Drink vlka, jelen Eat 20); při 7,70 bodu na kg je to 3,9 kg za hodinu, hlad 80 → 0 za 2,7 herní hodiny, tedy **1 600 tiků**. Předchozí hodnota 5 kg/h je zrušena (R5-04 B).
+- Energie masa mrtvoly ve stubu **502 kJ na 100 g** (zdroj: `ZADANI_KOD_M03.md` ř. 287, „1 kg zvěřiny 502 kJ / 100 g = 5 020 kJ“).
+- Jedlá hmota mrtvoly referenčního jelena ve stubu **60 kg** (laň 63 až 240 kg v `ReferenceCreatures.DeerAnatomy`). Podíl jedlé hmoty je **vymyšlený**: `PAR.M14.yield_mass_fraction` má ve specifikaci `default=neurceno`, 60 kg je jen pracovní testovací hodnota.
+- Přepočet (OVĚŘENO z kódu a experimentem): vlk 16 300 kJ za den, hlad 25 bodů za den (96 herních hodin z 0 na 100), 1 kg při 502 kJ / 100 g = 5 020 kJ = **7,70 bodu hladu**; 100 bodů = 13 kg = asi 65 200 kJ; plný zásobník 27 600 kJ = 5,5 kg = asi **42 bodů**. Mrtvola 60 kg nasytí asi 4,6 vlka od hladu 100 nebo víc od nižšího hladu, převzetí má co převzít.
+- Zásobník (PRACOVNÍ, ODHAD): rychlost trávení vlka při R5-17 A 2 300 kJ za herní hodinu (prázdný za 12 h, použito v experimentu), při R5-17 B 679 kJ za herní hodinu (prázdný za 40,6 h); `FeedResumeStomachFraction` 0,25 (hodnota 0,05 způsobila blikání, ověřeno; 0,25 není měřeno).
 - Doba trvání mrtvoly ve stubu podle R5-06 (návrh 28 800 tiků = 48 herních hodin).
 
 ## 8. Výslovně odloženo
@@ -452,13 +577,13 @@ data stubu světa.
 - **Moduly M12 `zdravi` (smrt) a M14 `korist` v organismu** (podle R5-02):
   `CreateCarcass`, `ConsumePart`, `GetCarcassState` jako operace světa; přechod na
   modul je samostatný krok, kontrakt `IWorldCarcassAccess` ho nepředjímá.
-- **Kažení, čerstvost, pach** (OPEN.38, `TickDecay`, `CarcassSpoiled`, v1=později).
-- **Zásobník trávení** (podle R5-09).
+- **Kažení a čerstvost** (OPEN.38, `TickDecay`, `CarcassSpoiled`, v1=později); pach jako data viz 5.8, jeho vliv na kažení ne.
+- **Zásobník trávení pro Eat a další druhy potravy** (R5-19), kalibrace kapacit a rychlosti trávení (R5-17, R5-21).
 - **Dieta** u Feed i Eat (odklad Jana z řezu 2).
 - **Sdílení, spory a hierarchie u mrtvoly, smečka** (OPEN.01, po v1); v1 jen
   nezávislí osamělí vlci bez výlučnosti (R5-07).
-- **Vnímání mrtvoly smysly** (zrak, čich, mrchožrouti): Feed hledá mrtvolu jako
-  zdroj světa bez vnímání, stejně jako Eat hledá jídlo (OPEN.16 C).
+- **Hledání zdrojů touláním a smysly + paměť míst, po řezu 6, rozhodnuto Janem 14. 12. 2026.** Zdroje se mají hledat touláním a smysly (zrak, sluch, čich) a M08 si pamatuje jen nalezená místa, bez záruky, že tam zdroj příště bude. Dnešní `TryGetNearestResource` je vševědoucí zkratka, která **zůstává i pro mrtvolu v řezu 5** (Feed ji hledá jako Eat jídlo, OPEN.16 C). Navazují činnosti ACT.SeekFood a ACT.SeekWater s WF.SeekFood (v1=později; `M06_rozhodovani_cinnosti.md` ř. 247, 284, 380, `KONCEPT_ORGANISMU.md` ř. 98). Sem patří i **použití pachu mrtvoly při hledání** (efektivní dosah čichu `EffectiveSmellRadius`, mrchožrouti, vnímání mrtvoly jako podnět M04); v řezu 5 jsou k dispozici jen data pachu (5.8).
+- **Výměna informací ve skupině (záměr, Jan 14. 12. 2026):** organismy ve skupině budou mít informace (kde je potrava, kde voda, co je nebezpečné) jako **výsledek cílené výměny**, tedy záměrné činnosti mezi organismy, ne automatického sdílení. Navazuje na paměť míst (M08) a sociální vazby (M09), patří k řezu hledání a paměti zdrojů po řezu 6. Zapsáno jen jako záměr, nic se nenavrhuje a řez 5 se ho nedotýká.
 - **Spotřeba Food a Water ve světě** (Eat a Drink dál nespotřebovávají zdroj).
 - **Rozklad na části a materiály** (`part_potential`, Resources).
 - **Události `CarcassCreated`/`CarcassDepleted` jako veřejné události rozhodování**
@@ -469,42 +594,47 @@ data stubu světa.
 
 ## 9. Rozdělení a pořadí commitů
 
-NÁVRH R5-01: **jedna větev `m06-rez-5`** (workflow Jana 12. 12. 2026), uvnitř dvě
+NÁVRH R5-01: **jedna větev `m06-rez-5`** (workflow Jana 12. 12. 2026), uvnitř tři
 fáze, každá samostatně zelená. Audit je nezávislý a proběhne na téže větvi
-po 5B (s volitelným mezi-auditem po 5A, R5-01).
+po 5C (s mezi-auditem po 5A a volitelně po 5B, R5-01).
 
-### 9.1 Fáze 5A: kontrakty, jádro krmení, konec pauzy
+### 9.1 Fáze 5A: kontrakty, jádro krmení, skóre, konec pauzy
 
-1. `WorldQuery.cs`: `ResourceKind.Carcass`, vlastnosti `WorldResourceInfo`,
+1. `WorldQuery.cs`: `ResourceKind.Carcass`, vlastnosti `WorldResourceInfo` (včetně `SmellOutputRadiusM`, jen data),
    `IWorldCarcassAccess`; stub světa (`AddCarcass`, `TryReportKill`, `ConsumeCarcass`,
-   počítadla volání, doba trvání mrtvoly jako parametr stubu); testy validace
-   `init` a stubu.
-2. `ActivitiesConfiguration.FeedIntakeKgPerGameHour` + validace + řádek PAR v S5
-   (ve stejném commitu, jinak `kontrola_shody.py` padá).
+   stáří a pach mrtvoly, počítadla volání, doba trvání jako parametr stubu); testy validace
+   `init`, růstu pachu a stubu.
+2. `ActivitiesConfiguration.FeedEffectPointsPerGameHour` + validace + řádek PAR v S5
+   (ve stejném commitu, jinak `kontrola_shody.py` padá); `ActivityDefinition.ContinuationCostFactor` + řádek PAR, úprava `ComputeScore` (5.6) s testem, že ostatní činnosti mají skóre beze změny.
 3. Katalog Feed s `Carcass`, sestavování Feed, test kapacity 16 kořistí.
 4. `ActivitiesModule`: konstruktor, `OptionalDependencies` + `vyziva`,
-   validace složení (R5-12), `StepFeed` podle sekce 6.1, `ProgressFor` Feed
-   (oprava z kontroly plánu, K-04: `1 − Hunger / 100` jako u Eat; „hlad na začátku záměru“ by byl nový skrytý stav mimo `ActivitiesState`).
+   validace složení (R5-12), `StepFeed` podle sekce 6.1 **bez zásobníku** (hlad přes stávající převod M03 a nová čistá funkce `HungerPointsPerKg`), `ProgressFor` Feed (K-04: `1 − Hunger / 100` jako u Eat).
 5. `CompletionReason.Sated`, `CarcassDepleted`.
 6. **DEV.128:** `CompleteHuntCaught` bez pauzy, s `TryReportKill`; přepis testu
    `HuntCatchTemporaryPause` (sekce 10.3); M06 S5 poznámka, M06 S6 krok
-   ulovek, DEV.128 doplnit o „vyřešeno v řezu 5, commit ...“ (záznam se
-   nemaže, mění se jeho stav).
+   ulovek, DEV.128 doplnit o „vyřešeno v řezu 5, commit ...“ (záznam se nemaže).
 7. Řádky TR.Feed.01 až 03 v `WorkflowTransitions` (tabulka 53 řádků).
-8. Úprava dotčených testů 4A a 4B a `ReferenceCreatures` (sekce 10.3).
+8. Úprava dotčených testů 4A a 4B a `ReferenceCreatures` (sekce 10.3), vyšetření 2 chyb integračního testu 4B (příčina neověřena).
 
-### 9.2 Fáze 5B: scénáře, graf, dokumentace
+### 9.2 Fáze 5B: zásobník trávení (R5-09 B)
 
-1. SCN.10 a SCN.11 (sekce 10.2), integrační test se skutečným vnímáním lovce.
+1. `IVyziva` + členy, `VyzivaModule` stav, líné trávení, `OwnedValues`, Export/Import (R5-20), V1 M03, testy modulu (příjem do kapacity, trávení v čase, determinismus, Export/Import).
+2. `CompletionReason.StomachFull`, `RejectionReason.StomachFull` (návrh), `DecisionParameters.FeedResumeStomachFraction` + PAR, `DecisionModule` + volitelné `IVyziva`, přípustnost Feed (hystereze R5-18).
+3. `StepFeed` přechází z převodu M03 na `Ingest`; test blikání (Feed/Idle) při plném žaludku a návratu volného místa.
+4. Alokační a výkonový test s trávením; změna `ZASADY_API.md` pro `IVyziva`.
+
+### 9.3 Fáze 5C: scénáře, graf, dokumentace
+
+1. SCN.10, SCN.11 a SCN.12 (sekce 10.2), integrační test se skutečným vnímáním lovce.
 2. Generátor: graf vlka + WF.Feed (36 přechodů), přegenerovat `.mmd`;
    `kontrola_shody.py` pro WF.Feed + nová mutace self-testu (chybějící řádek
    TR.Feed.02 v X8), tedy 15 mutací.
 3. Alokační a výkonový test krmení.
 4. DEV záznamy (sekce 11), `ZASADY_API.md`, M06 S6 WF.Feed (implementační
-   poznámka), M14 S5 a S10 poznámka o vlastníku mrtvoly, README diagramů,
+   poznámka), M14 S5 a S10 poznámka o vlastníku mrtvoly a pachu, M03 poznámky o zásobníku, README diagramů,
    sekce „Stav po auditu“ v tomto plánu.
 
-### 9.3 Pravidla práce na větvi
+### 9.4 Pravidla práce na větvi
 
 Klon `/workspace/audit-3a-clone`; malé commity; po každém commitu build
 a testy; `kontrola_shody.py` a `--self-test` po každé změně katalogu, PAR nebo
@@ -514,15 +644,15 @@ GitHub Actions; větev se pushuje, merge do `main` až po auditu a souhlasu Jana
 
 ## 10. Testy a kritéria
 
-### 10.1 Jednotkové testy 5A
+### 10.1 Jednotkové testy 5A a 5B
 
 - Kontrakt: `WorldResourceInfo` odmítne NaN, nekonečno a zápor v obou nových
   vlastnostech; `ResourceKind.Carcass` je poslední hodnota (Food 0, Water 1).
 - Stub: `TryReportKill` odebere entitu a vytvoří mrtvolu na její poloze,
   podruhé vrátí false; `ConsumeCarcass` nikdy nevrátí víc než zbytek ani zápor,
   hmota se zachová (součet).
-- Konfigurace: `FeedIntakeKgPerGameHour` záporné, NaN, 0 při prováděném Feed
-  odmítnuto; výchozí 0.
+- Konfigurace: `FeedEffectPointsPerGameHour` záporné, NaN, 0 při prováděném Feed
+  odmítnuto; výchozí 0; `ContinuationCostFactor` mimo 0 až 1 odmítnut.
 - Složení (R5-12): Feed prováděný bez `IWorldQuery`, bez `IWorldCarcassAccess`,
   bez `IVyziva`, bez pohybu odmítnut; Hunt bez Feed v konfiguraci odmítnut
   se srozumitelnou zprávou; graf modulů bez cyklu.
@@ -544,7 +674,12 @@ GitHub Actions; větev se pushuje, merge do `main` až po auditu a souhlasu Jana
   mrtvolu; po vzdání honu pauza 3 000 tiků trvá (regresní).
 - Dva lovci, jedna kořist ve stejném tiku: jedna mrtvola, druhý lovec se vzdá (R4-09) a krmí se z téže mrtvoly; `TryReportKill` podruhé přímo na stubu vrací false.
 
-### 10.2 Scénáře 5B
+- **Skóre Feed (R5-15 C):** v reálné smyčce (rozhodování každý tik, krok, potřeby) vlk s hladem 40 u mrtvoly skončí `Sated` při hladu 0 (ne Idle při hladu asi 25); s `ContinuationCostFactor` 1 skončí přerušením (regresní důkaz K-01); hlad 20 Feed nezačne; činnosti s faktorem 1 mají skóre i hash beze změny; žízeň a útěk běžící Feed přeruší, po útěku se Feed vrátí; Rest při vyčerpání vyhraje.
+- **Vazba body a hmota (R5-04 B):** za tik se sníží hlad o `min(body za hodinu · Δ / 600, hlad)` a hmota mrtvoly o `body / HungerPointsPerKg(E)`; dva krmící snědí v součtu nejvýše výchozí hmotu; mrtvola s energií 0 hmota ubývá a hlad ne (dovoleno, krmení skončí vyčerpáním).
+- **Zásobník (R5-09 B, fáze 5B):** příjem omezený volným místem; trávení v čase uvolní místo přesně podle rychlosti; hlad 100 vede k `StomachFull` a nenulovému hladu; nový Feed až při volném místu ≥ `FeedResumeStomachFraction` (žádné blikání Feed/Idle); běžící Feed pokračuje při volném místu > 0; Export/Import uprostřed krmení zachová obsah a tik; Eat je beze změny (hashe řezu 3); 0 B v ustáleném kroku krmení s trávením.
+- **Pach (data, 5.8):** viz sekce 5.8; organismus pach nečte, test zkratky (mrtvola 500 m daleko se pořád najde).
+
+### 10.2 Scénáře 5C (SCN.12 v 5B)
 
 - **SCN.10 vlk a jelen: úlovek, mrtvola, krmení.** Skutečné `DecisionModule`,
   `ActivitiesModule`, `MovementModule`, `PotrebyModule`, `VyzivaModule` vlka
@@ -552,12 +687,13 @@ GitHub Actions; větev se pushuje, merge do `main` až po auditu a souhlasu Jana
   na místě jelena, Feed bez prodlevy kadence, TR.Feed.01 až 03, hlad z 80 na 0
   krmením (ne úlovkem), hmota mrtvoly klesne přesně o snědené, konec `Sated`;
   po nasycení s druhým vnímaným jelenem Hunt nevzniká (skóre Hunt ≤ 0, práh proti Idle; samotný spouštěč je nesplněn jen při hladu přesně 0), ne kvůli pauze. Hash logů ze dvou běhů stejný.
-- **POZOR (kontrola plánu, K-01):** s `WolfDecision.Update` v každé kadenci krmení skončí přerušením rozhodováním přibližně při hladu 24, ne `Sated` při hladu 0 (ověřeno experimentem s Eat). Očekávání SCN.10 „hlad z 80 na 0, konec `Sated`“ platí jen po rozhodnutí R5-15 (varianta B).
+- **K-01 vyřešeno rozhodnutím R5-15 C (sekce 5.6):** s upraveným skórem Feed krmení v běžící smyčce končí `Sated` při hladu 0 (OVĚŘENO prototypem pro hlad do asi 42, výš končí `StomachFull`). SCN.10 proto startuje s hladem v rozsahu jednoho zásobníku (např. 40) nebo očekává `StomachFull`; hlad 80 → 0 jedním krmením po zavedení zásobníku neplatí.
 - **SCN.11 převzetí mrtvoly.** Vlk A se krmí, člověk z blacklistu (`clovek`,
   referenční data O4-13) ho vyžene útěkem; hladový vlk B (bez lovu) zvolí Feed na
   tutéž mrtvolu a dojí ji (`CarcassDepleted`); vlk A po útěku už mrtvolu nemá
   (`MissingMeans`). Druhá varianta: doba trvání mrtvoly vyprší dřív, než vlk B
   dorazí = `TargetLost`. Součet snědeného A + B = výchozí hmota.
+- **SCN.12 plný zásobník (5B).** Hladový vlk (hlad 100) se krmí do plného zásobníku, skončí `StomachFull`, hlad zůstane nenulový, vlk nezačne znovu krmit, dokud trávení neuvolní `FeedResumeStomachFraction` kapacity; po návratu volného místa se vrátí k mrtvolce (pokud existuje).
 - SCN.08 a SCN.09 dál procházejí (SCN.08 s upravenou koncovou asercí).
 
 ### 10.3 Dopad na existující testy (OVĚŘENO grepem, úplný seznam ověřit v 5A)
@@ -580,32 +716,38 @@ GitHub Actions; větev se pushuje, merge do `main` až po auditu a souhlasu Jana
 | `ScenarioTests.EventPaths.cs` | ř. 112 komentář „bez mrtvoly (řez 5)“ | jen text |
 | výkonové a alokační testy lovu | `ActivitiesTests.Slice4B.cs` | rig se změní (Feed v konfiguraci), měření a limity beze změny |
 
+**Ověřeno prototypem (sekce 0.3):** po odstranění pauzy a přidání Feed do prototypu selhaly 3 očekávané testy (`HuntCatchTemporaryPause`, SCN.08 dvakrát) a 2 aserce integračního testu 4B „NotifyEvent(Detected) držený lov neshodí ani znovu nezvolí“ (zpoždění 0 a 30); příčina druhých dvou **není ověřena** (podezření: po úlovku už není pauza a lovec zvolí jiný záměr), vyšetřit v 5A. Testy Eat, Drink, Rest a Escape prototyp neovlivnil. Změna `IVyziva` ve fázi 5B: doplnit každou testovací implementaci `IVyziva` (grep v 5B).
+
 Testy, které musí zůstat beze změny: SCN.01 až SCN.07, SCN.09 (kromě složení
 rigu), všechny testy jelena, `ActivitiesTests.Audit3B.cs`.
 
 ### 10.4 Odhad rozsahu (ODHAD)
 
-Zhruba 45 až 70 nových asercí (z 1 531 na asi 1 580 až 1 600), 15 až 20 upravených testovacích míst (kontrola plánu, K-03: původně 8 až 12), 1 nový veřejný typ, 1 konfigurační parametr,
-3 řádky přechodů, 1 až 2 řádky PAR, 4 až 6 DEV záznamů.
+Zhruba 45 až 70 nových asercí (z 1 531 na asi 1 610 až 1 650), 15 až 20 upravených testovacích míst (kontrola plánu, K-03: původně 8 až 12), 1 nový veřejný typ, 3 nové parametry (`FeedEffectPointsPerGameHour`, `ContinuationCostFactor`, `FeedResumeStomachFraction`), 4 nové členy `IVyziva`,
+3 řádky přechodů, asi 3 nové řádky PAR M06 a 1 upravený M03 (a 3 řádky M14 mimo kontrolu), 4 až 6 DEV záznamů.
 
 ### 10.5 Akceptační kritéria (definice hotovosti)
 
-1. Všechny testy procházejí lokálně, včetně SCN.10, SCN.11 a upravených
+1. Všechny testy procházejí lokálně, včetně SCN.10, SCN.11, SCN.12 a upravených
    testů; report vyjmenuje každý změněný stávající test a důvod.
 2. `TODO(řez 5)` v kódu není (`grep -rn "TODO(řez 5)" cs/` prázdné); po úlovku
    neplatí `HuntPaused`; DEV.128 je označený jako vyřešený, M06 S5 a S6 jsou
    aktualizované; pauza po vzdání honu dál 3 000 tiků.
-3. (Podmíněno rozhodnutím R5-15, K-01.) Hlad klesá jen krmením: v tiku úlovku beze změny, při krmení přesně podle
-   snědené hmoty; hmota mrtvoly klesá o totéž; součet snědeného ≤ výchozí hmota.
-4. Mrtvola přetrvává po přerušení krmení a jiný tvor s Feed ji převezme.
-5. Ustálený krok krmení 0 B se sinkem i bez; tik 1 000 entit s krmením
+3. Hlad klesá jen krmením (R5-04 B): v tiku úlovku beze změny, při krmení o body za herní
+   hodinu podle `FeedEffectPointsPerGameHour`; hmota mrtvoly klesá o `body / HungerPointsPerKg`;
+   součet snědeného ≤ výchozí hmota.
+4. Krmení u mrtvoly v reálné smyčce skončí `Sated` při hladu 0 (R5-15 C), pokud se vejde do zásobníku, jinak `StomachFull`; bez blikání Feed/Idle; žízeň, útěk a vynucený odpočinek krmení přeruší; skóre a hashe činností s faktorem 1 beze změny.
+5. Mrtvola přetrvává po přerušení krmení a jiný tvor s Feed ji převezme.
+6. Zásobník trávení (R5-09 B) funguje podle rozhodnutí Jana k R5-16 až R5-21; Export/Import zachová stav; Eat podle R5-19.
+7. `SmellOutputRadiusM` je ve světě (stub) a roste se stářím podle PAR; organismus ho nečte a hledání zdrojů zůstává zkratkou (regresní test).
+8. Ustálený krok krmení (i s trávením) 0 B se sinkem i bez; tik 1 000 entit s krmením
    i s lovem pod 2,5 ms; stávající alokační testy 0 B.
-6. `kontrola_shody.py` exit 0 (tabulka 53 řádků, PAR 42 řádků, grafy podle
+9. `kontrola_shody.py` exit 0 (tabulka 53 řádků, PAR počet podle nových řádků, grafy podle
    generátoru), `--self-test` exit 0 s 15 mutacemi; `.mmd` se ručně neupravují.
-7. Povrch 118 veřejných typů odpovídá `ZASADY_API.md`; jediné varování buildu CS8509.
-8. DEV záznamy sekce 11 v X12; plán má sekci stavu po auditu.
-9. Žádný `System.Random` ani hod v krmení; determinismus hashem logu dvou běhů.
-10. Merge do `main` až po nezávislém auditu a souhlasu Jana.
+10. Povrch 118 veřejných typů odpovídá `ZASADY_API.md` včetně změny `IVyziva`; jediné varování buildu CS8509.
+11. DEV záznamy sekce 11 v X12; plán má sekci stavu po auditu.
+12. Žádný `System.Random` ani hod v krmení; determinismus hashem logu dvou běhů.
+13. Merge do `main` až po nezávislém auditu a souhlasu Jana.
 
 ## 11. Odchylky proti specifikaci (DEV k zápisu v řezu 5)
 
@@ -621,12 +763,15 @@ Zhruba 45 až 70 nových asercí (z 1 531 na asi 1 580 až 1 600), 15 až 20 upr
    a WF.Feed (v1): řez 5 jde podle WF.Feed; návrh doplnit ST.Prehled.Feed
    a přechod Hunt → Feed se předloží Janovi zvlášť.
 5. **DEV.128 vyřešeno:** pauza po úlovku odstraněna (stav záznamu, ne smazání).
-6. **Zásobník trávení** podle R5-09 (při odkladu: R-2026-12-05-10 váže zásobník
-   na mrtvolu, řez 5 ho vědomě nezavádí).
+6. **Zásobník trávení zaveden v řezu 5** (R5-09 B, Jan 14. 12. 2026) proti M03 v1 „bez zásobníku“ (`M03_potreby_vyziva.md` ř. 5, 28, 94) a `ZADANI_KOD_M03.md` ř. 226; `vyziva` nově vlastní 2 klíče stavu, rozšíření V1 M03, změna `IVyziva`.
 7. **Převzetí bez výlučnosti** podle R5-07 (spec převzetí popisuje po přerušení prvního vlka, souběh neřeší).
 8. **TR.Feed.03 a přerušení** (kontrola plánu, K-10): X8 má v podmínce TR.Feed.03 „nasycení nebo mrtvola spotřebována nebo přerušeno“; plán vede přerušení (L1, L2, L3) stávající cestou rozhodování (výstupní přechod TR.Prehled.20 a spol.), do `ST.Feed.Done` jde jen `Sated` a `CarcassDepleted`.
 9. **`ConsumeCarcass` ořezává, `ConsumePart` hlásí chybu** (M14.OP.ConsumePart: „mass je vetsi nez zbytek“ je chyba): řez 5 vrací skutečně odebranou hmotu místo chyby (K-10).
-10. **Jednotka kg za herní hodinu u Feed** proti rozhodnuté jednotce body za herní hodinu u Eat a Drink (R5-04, K-14).
+10. **Jednotka Feed** je body hladu za herní hodinu jako Eat a Drink (R5-04 B, Jan 14. 12. 2026); původní K-14 (kg za hodinu) je tím uzavřeno.
+
+11. **Vševědoucí hledání zdroje** (`TryGetNearestResource` bez dosahu vnímání) proti principu hledání touláním a smysly s pamětí míst: zkratka zůstává i pro mrtvolu; hledání a paměť až po řezu 6 (Jan 14. 12. 2026), ACT.SeekFood a ACT.SeekWater jsou v1=později. Poznámka v DEV, ne oprava.
+12. **Skóre Feed** s `ContinuationCostFactor` (R5-15 C): rozšíření vzorce skóre M06 o činnost-specifický faktor pokračování; doplnit poznámku k RULE.M06 skóre.
+13. **Pach mrtvoly jako data světa** (Jan 14. 12. 2026): M14 pach jen navrhuje (`CarcassFreshness`, `SpoilageRate`, pach); řez 5 přidává růst výstupního rádia pachu se stářím jako pracovní PAR M14, bez použití v organismu.
 
 ## 12. Rizika (checklist auditu plánu)
 
@@ -636,15 +781,21 @@ Zhruba 45 až 70 nových asercí (z 1 531 na asi 1 580 až 1 600), 15 až 20 upr
 | Kapacita kandidátů: Feed vytlačený 15 kandidáty Hunt | 5.2 | Feed před Hunt v konfiguraci, test 16 kořistí |
 | Hunt po úlovku na jinou kořist se podrží dřív, než vznikne mrtvola | 6.2, R5-03 | ohlášení usmrcení před `NotifyEvent`, test výběru Feed v tiku úlovku |
 | Hlad sníží víc, než mrtvola dala (dva krmící) | 5.1 | `ConsumeCarcass` vrací skutečnou hmotu, hlad až z ní; test součtu |
-| Jednotky: kg za herní hodinu vs tiky, kJ na 100 g | 6.1, 7.2 | přepočet `delta / TicksPerGameHour` (600), RULE.M03.EatConversion beze změny; test přesné hodnoty |
+| Jednotky: body za herní hodinu vs tiky, převod bodů na kg a kJ | 6.1, 7.2 | přepočet `delta / TicksPerGameHour` (600), `HungerPointsPerKg` z RULE.M03.EatConversion; test přesné hodnoty (7,70 bodu na kg při 502 kJ / 100 g) |
 | Dvojí spotřeba v opakovaném kroku téhož tiku | 6.1 | stávající idempotence kroku; test |
 | Rovnost `WorldResourceInfo` po přidání vlastností | 5.1 | výchozí 0; test, že Food a Water se porovnávají jako dřív |
 | Podhodnocený dopad na testy | 10.3 | grep `ActivityIds.Hunt` (91 výskytů v 10 souborech), `DecisionConfiguration.Default` (7), `new ActivitiesModule(` (9) na začátku 5A, seznam do reportu |
 | `kontrola_shody.py` padne na nový parametr bez PAR | 7.1 | parametr a řádek PAR v jednom commitu |
 | Změna hashů a trace u testů s `Default` | R5-13 | doporučení ponechat `Default`; při A vyjmenovat změny |
-| Feed nikdy nekončí, když hlad roste rychleji než příjem | 6.1 | validace > 0; ODHAD 7,7 bodu/kg × 5 kg/h = 38,5 bodu/h ≫ růst hladu 1,04 bodu/h; test |
+| Feed nikdy nekončí, když hlad roste rychleji než příjem | 6.1 | validace > 0; 30 bodů za hodinu ≫ růst hladu 1,04 bodu za hodinu; konec i plným zásobníkem nebo vyčerpáním; test |
 | Mrtvola s energií 0 nebo extrémní hmotou | 6.3 | validace `init`, test |
 | Ztráta stavu mrtvoly při uložení | 5.4 | stav světa, mimo organismus; vyjmenovat v ZASADY_API |
+| Skóre Feed s faktorem 0 zvýhodní běžící Feed proti čerstvým kandidátům | 5.6 | jen Feed má 0, ostatní 1; test skóre a trace; hodnoty mezi 0 a 1 neměřeny |
+| Blikání Feed/Idle při plném zásobníku | 5.7, R5-18 | hystereze `FeedResumeStomachFraction` (0,05 ověřeně bliká, 0,25 neměřeno); test |
+| Hlad nad asi 42 bodů se jedním krmením nenasytí | 5.7 | důsledek kapacity (návrh) a růstu hladu; Jan to musí vědět před schválením R5-18, R5-21 |
+| Změna `IVyziva` rozbije další implementace | 5.5 | grep implementací v 5B, doplnit testovací |
+| `vyziva` začne vlastnit stav (dnes nevlastní nic) | 5.4 | nové klíče, Export/Import, V1 M03, DEV; žádný mrtvý klíč |
+| Pach jako mrtvá data | 5.8 | zamýšleně jen data; stub ho plní, testy ověřují růst a strop; použití po řezu 6, jinak odstranit |
 | Řez 6 musí posunout vznik mrtvoly za boj | 8 | `TryReportKill` zůstává v `ulovek`, který je za `boj_vysl` |
 
 ## 13. Otevřené body (bez nutnosti rozhodnutí před kódem)
@@ -656,6 +807,8 @@ Zhruba 45 až 70 nových asercí (z 1 531 na asi 1 580 až 1 600), 15 až 20 upr
 - **O5-03** Jiný lovec, kterému kořist usmrtil soused, se vzdá s pauzou
   3 000 tiků (R4-09, O4-04); krmení pauza neblokuje. Změna až s M12.
 - **O5-04** Vnímání mrtvoly a mrchožrouti (jelen mrtvolu ignoruje, protože nemá Feed).
+- **O5-06** Nalezení jiné mrtvoly se starším (větším) pachem: v řezu 5 se pach nepoužívá, otázka „nejbližší nebo nejlépe cítěná mrtvola“ patří k hledání po řezu 6.
+- **O5-07** Umístění `FeedResumeStomachFraction` (`DecisionParameters` nebo jinde) a jméno `RejectionReason.StomachFull` ověřit při 5B.
 - **O5-05** Hmota a energie mrtvoly podle druhu a hmotnosti těla
   (`yield_mass_fraction`, Resources) jsou ve stubu pevné.
 
@@ -663,30 +816,39 @@ Zhruba 45 až 70 nových asercí (z 1 531 na asi 1 580 až 1 600), 15 až 20 upr
 
 Doplní se po skeptickém auditu větve `m06-rez-5`.
 
-## 15. Návrhy k rozhodnutí Jana (R5-01 až R5-14, R5-15 doplnil kontrolor)
+## 15. Návrhy k rozhodnutí Jana (R5-01 až R5-15, nově R5-16 až R5-22; rozhodnuté 14. 12. 2026 jsou označeny)
 
 Každý návrh: varianty, doporučení, zdůvodnění. Bez rozhodnutí se kód nezačíná.
 
 | ID | Otázka | Varianty | Doporučení a zdůvodnění |
 |---|---|---|---|
-| R5-01 | Jak řez rozdělit | A jedna větev `m06-rez-5`, fáze 5A a 5B, jeden audit na konci; B totéž s mezi-auditem po 5A; C dvě větve 5A a 5B s mergem mezi | **B**: workflow Jana je jedna větev na řez; mezi-audit po 5A chytí chyby kontraktu světa dřív, než na něm stojí scénáře, a nevyžaduje merge navíc |
+| R5-01 | Jak řez rozdělit | A jedna větev `m06-rez-5`, fáze 5A, 5B a 5C, jeden audit na konci; B totéž s mezi-auditem po 5A (a volitelně po 5B); C samostatné větve s mergem mezi | **B**: workflow Jana je jedna větev na řez; mezi-audit po 5A chytí chyby kontraktu světa dřív, než na něm stojí scénáře, a nevyžaduje merge navíc |
 | R5-02 | Kde žije mrtvola a jak se ubírá hmota | A svět za úzkým rozhraním `IWorldCarcassAccess` (+1 typ); B modul M14 `korist` v organismu už teď (potřebuje i M12 smrt a volání mezi organismy); C zápis přes `ActivityStepResult`, svět ho uplatní po kroku | **A**: nejmenší povrch, hmota se ubere dřív, než klesne hlad (zachování hmoty i se dvěma krmícími); B je správný cíl, ale bez M12 a orchestrace mezi organismy je to velký krok navíc; C dovolí sníst víc, než mrtvola má |
 | R5-03 | Kdo a kdy vytvoří mrtvolu | A lovec ohlásí usmrcení světu v kroku `ulovek` před přepočtem; B svět pozná `Caught` až po kroku a mrtvolu vytvoří sám | **A**: při B přepočet v tiku úlovku mrtvolu ještě nevidí; vidí-li lovec jinou kořist, zvolí Hunt, který se po prvním kroku podrží, a krmení se odloží o celý další lov (bez pauzy reálné riziko) |
 | R5-04 | Jak krmení snižuje hlad | A podle snědené hmoty a energie přes `IVyziva.Eat` (RULE.M03.EatConversion); B body hladu za herní hodinu jako Eat a hmotu dopočítat | **A**: spec (M14 ConsumePart, SCN.WD.11 M03.OP.Eat) i zachování hmoty počítají s hmotou; převzetí jiným vlkem dává smysl jen, když hmota ubývá; B by měl dvě nezávislé sazby |
-| R5-05 | Rychlost krmení | `FeedIntakeKgPerGameHour` pracovně 5 kg/h (hlad 80 → 0 asi 1 250 tiků při 502 kJ / 100 g); jiná hodnota | **5 kg/h jako PRACOVNÍ** hodnota referenčního vlka, kalibrace po řezu 6; výchozí v kódu 0 (neprovádí se) po vzoru Eat a Drink |
+| R5-05 | Rychlost krmení | `FeedEffectPointsPerGameHour` pracovně 30 bodů za herní hodinu (= 3,9 kg za hodinu, hlad 40 → 0 asi 800 tiků, hlad 80 → 0 asi 1 600 tiků); jiná hodnota | **30 jako PRACOVNÍ** hodnota referenčního vlka, kalibrace po řezu 6; výchozí v kódu 0 (neprovádí se) po vzoru Eat a Drink; původní 5 kg/h zrušeno rozhodnutím R5-04 B |
 | R5-06 | Doba trvání mrtvoly (OPEN.19) | A pevná doba v herních hodinách (X11 doporučení); B do snědení; C do snědení nebo rozkladu podle počasí | **A**, hodnota jako parametr světa (stub), pracovně 48 herních hodin = 28 800 tiků; organismus jen správně reaguje na zmizení mrtvoly; kažení (OPEN.38) později |
 | R5-07 | Převzetí jiným vlkem | A bez výlučnosti: kdo má Feed a hlad, krmí se, svět dělí hmotu v pořadí kroků; B výlučnost (zábor), druhý čeká; C převzetí až po odchodu prvního | **A**: v1 má nezávislé osamělé vlky bez sociální osy (OPEN.01 A); výlučnost a spory jsou sociální chování po v1; A pokrývá převzetí po přerušení i souběh |
-| R5-08 | Kdy krmení končí nasycením | A hlad ≤ 0 (jako Eat); B práh sytosti jako parametr (např. hlad ≤ 20) | **A**: konzistentní s Eat a spouštěčem hladu (naléhavost > 0); B přidá parametr bez dat ke kalibraci. **Kontrola plánu (K-01):** hlad 0 je kódově dosažitelný jen při držení Feed (R5-15 B), jinak krmení skončí dřív přerušením rozhodováním |
-| R5-09 | Zásobník trávení s mrtvolou (R-2026-12-05-10) | A odložit, hlad klesá hned (M03 v1, R-2026-12-06-08), zapsat DEV; B zavést zásobník (`StomachCapacityKJ` existuje); C jen strop jednoho krmení kapacitou žaludku | **A**: M03 spec v1 výslovně bez zásobníku, B mění M03 a všechny testy hladu; C bez trávení nic neřeší (vlk se hned vrátí). Rozpor s formulací „až s mrtvolou“ ale musí rozhodnout Jan |
-| R5-10 | Držet Feed proti přepočtu L3 | A nedržet, běžný závazek a hystereze; B držet jako Hunt | **A**: krmení je podle rozhodnutí přerušitelné, žízeň má mít možnost ho vystřídat; mrtvola zůstává, takže přerušení nic neztrácí. **Kontrola plánu (K-01):** nedržený Feed ale končí přerušením, jakmile skóre Feed klesne na 0 (hlad asi 24), viz R5-15 |
+| R5-08 | Kdy krmení končí nasycením | A hlad ≤ 0 (jako Eat); B práh sytosti jako parametr | **ROZHODNUTO Janem 14. 12. 2026: A** (díky R5-15 C dosažitelné, ověřeno prototypem); krmení může skončit dřív plným zásobníkem (`StomachFull`) nebo vyčerpáním mrtvoly |
+| R5-09 | Zásobník trávení s mrtvolou (R-2026-12-05-10) | A odložit; **B zavést zásobník** (`StomachCapacityKJ` existuje); C jen strop jednoho krmení kapacitou | **ROZHODNUTO Janem 14. 12. 2026: B.** Plán sekce 5.7, fáze 5B; podrobnosti nerozhodnuté v R5-16 až R5-21 |
+| R5-10 | Držet Feed proti přepočtu L3 | **A nedržet**; B držet jako Hunt | **ROZHODNUTO Janem 14. 12. 2026: A** (spolu s R5-15 C: nedržet, ale upravit skóre; žízeň a silnější potřeba přerušují, ověřeno) |
 | R5-11 | Náhrada pauzy po úlovku | A odstranit bez náhrady, sytost plyne z poklesu hladu; B krátká pauza lovu po krmení | **A**: nízký hlad vypne Hunt i Feed přes skóre ≤ 0 (práh proti Idle; samotný spouštěč je nesplněn jen při hladu přesně 0, K-09), pauza by byla druhá, nesledovaná brzda; DEV.128 se uzavře čistě |
 | R5-12 | Validace složení | A Hunt v konfiguraci rozhodování vyžaduje Feed a prováděný Hunt vyžaduje `IWorldCarcassAccess`, prováděný Feed vyžaduje svět, zápisovou službu, `IVyziva` (jejíž `Needs` je tatáž instance jako `Decision.Needs`, jinak by hlad klesal v jiném modulu, než ho krok čte; K-06) a pohyb; B jen Feed, Hunt bez Feed dovolit | **A**: bez pauzy by lovec bez Feed zabíjel opakovaně a hlad by neklesal; chyba při konstrukci, ne za běhu (vzor řezů 3 a 4); cena je úprava rigů a validačních testů 4A (sekce 10.3) |
 | R5-13 | Přidat Feed do `DecisionConfiguration.Default` | A přidat (Default obsahuje Hunt, s R5-12 A by s prováděním jinak neprošel); B nepřidat, Default zůstane jen pro rozhodování bez provádění lovu | **B**: Default s prováděnými činnostmi dnes žádný test nesestavuje (OVĚŘENO: `new ActivitiesModule(` s konfigurací jen v rizích 4A, 4B a `ActivitiesTests.cs`); A mění trace testů s Default bez užitku. Doplnit XML dokumentaci, že Default s prováděným Hunt neprojde validací |
 | R5-14 | Rozsah dokumentace spec v řezu 5 | A jen DEV záznamy a poznámky v M06, M14, X8 beze změny; B rovnou upravit X8 přehled (ST.Prehled.Feed) a M14 S2/S4 | **A**: spec se nemění potichu (ZASADY_API 8); návrh úpravy X8 a M14 se předloží Janovi zvlášť po auditu |
-| R5-15 (doplnil kontrolor) | Jak krmení končí a zda se Feed drží proti přepočtu L3 (K-01) | A nedržet: krmení končí přerušením rozhodováním, jakmile skóre Feed klesne na 0 (hlad asi 24), `Sated` při hladu 0 je v praxi nedosažitelný a Feed s Idle se mohou střídat v každé kadenci; B držet Feed jako Hunt (rozšířit `IsHeldIntent` a držení v `NotifyEvent`), L1 a L2 ho přerušují, končí `Sated` nebo `CarcassDepleted`; C jiné skóre Feed (nižší cena nebo práh sytosti jako parametr, R5-08 B) | **Rozhodnutí patří Janovi.** Doporučení kontrolora: **B**, protože odpovídá slovům specifikace (SCN.WD.11 „hlad klesl krmením“, TR.Feed.03 „nasycení“), dává smysl R5-08 A a nevyrábí blikání Feed/Idle; cena: žízeň krmení nevystřídá (L1 a L2 ano), zásah do rozhodování a testy držení. Doporučení R5-08 a R5-10 se pak čtou společně s touto volbou |
+| R5-15 (doplnil kontrolor) | Jak krmení končí a zda se Feed drží proti přepočtu L3 (K-01) | A nedržet, skóre beze změny; B držet jako Hunt; **C jiné skóre Feed** | **ROZHODNUTO Janem 14. 12. 2026: C** (Feed se nedrží, skóre se upraví, aby krmení vydrželo do hladu 0). Konkrétní úprava (`ContinuationCostFactor`, Feed 0, sekce 5.6) je NÁVRH ověřený experimentem; Jan potvrdí konkrétní vzorec a hodnotu 0 |
 
+| R5-16 | Vztah zásobníku k hladu (nově, k R5-09 B) | A hlad klesá hned při požití, zásobník je strop příjmu a trávením se uvolňuje místo (prototyp); B hlad klesá postupně podle trávení (krmení naplní žaludek, hlad klesá dál po konci krmení); C hybrid (část hned, zbytek trávením) | **A**: souhlasí s rozhodnutím „jídlo snižuje hlad okamžitě“ (R-2026-12-05-10), s R5-04 B (body za hodinu jako Eat) a s R5-15 C (krmení do hladu 0); u B by hlad 0 při krmení nebyl dosažitelný |
+| R5-17 | Rychlost trávení | A parametr druhu v kJ za herní hodinu (vlk pracovně 2 300 = prázdný za 12 h, ODHAD bez zdroje, použito v experimentu); B odvodit z `DailyEnergyNeedKJ / 24` (vlk 679 kJ za hodinu, prázdný za 40,6 h, plný zásobník asi 42 bodů hladu = asi 1,7 dne růstu hladu); C jedna globální hodnota | **B**: bez nových dat pro jelena, zajíce, člověka a skřeta (hodnoty by se vymýšlely), energeticky konzistentní; A jen chce-li Jan druhové rozdíly. Experiment běžel s A, B je pomalejší, kvalitativní závěry (strop zásobníkem) platí, číselně neověřeno |
+| R5-18 | Chování při plném žaludku | A konec `StomachFull`, nový Feed až při volném místu ≥ `FeedResumeStomachFraction` (pracovně 0,25), běžící jen při volném místu > 0; B bez hystereze (ověřeno: při 5 % Feed a Idle blikají po asi 80 tiků); C zásobník Feed nebrzdí, jen ořízne příjem | **A**. Jan má vědět o důsledku: hlad nad asi 42 bodů (27 600 kJ ≈ 5,5 kg) se jedním krmením nenasytí (z hladu 100 asi na 43) |
+| R5-19 | Dopad na Eat a jelena | A zásobník jen pro Feed, Eat dál okamžitý (hashe řezu 3 beze změny); B zásobník i pro Eat (laň 4 500 kJ, mění testy a hashe Eat, kapacity jsou návrh) | **A**: B až po potvrzení kapacit a kalibraci; rozpor s větou M03 „příjem snižuje hlad hned“ řeší DEV |
+| R5-20 | Vlastník a uložení stavu | A `vyziva` drží `stomach_contents_kj` a `stomach_updated_tick`, trávení líně (kadence OnEvent, 0 B); B stav v `potreby`; C trávení každý tik v Update | **A**: `vyziva` dnes nevlastní žádnou hodnotu, přibydou 2 klíče, Export/Import a rozšíření V1 M03 (DEV); C by změnilo kadenci a výkon |
+| R5-21 | Kapacity druhů | A potvrdit stávající hodnoty `PAR.M03.stomach_capacity` jako pracovní (laň 4 500, zajíc 800, vlk 27 600, člověk 6 000, skřet 5 000 kJ); B potvrdit jen vlka | **A pracovně**: v řezu 5 Feed používá jen vlk, ostatní hodnoty zůstávají; `ZADANI_KOD_M03.md` ř. 226 je překonáno R5-09 B |
+| R5-22 | Průběh a hodnoty pachu mrtvoly (jen data, Jan 14. 12. 2026) | A lineárně od počátku se stropem (10 m, +5 m za herní hodinu, strop 150 m); B lineárně bez stropu; C nasycení (rychlý růst, pak zpomalení); D prodleva (čerstvá nevoní, růst od hodiny X); hodnoty vždy PRACOVNÍ | **A**: nejjednodušší, čistá aritmetika bez alokace, počátek jako živá laň (10 m), strop brání neomezenému dosahu; kažení (OPEN.38) může křivku později nahradit. Použití pachu při hledání se v řezu 5 neřeší (sekce 8) |
 
 ## 16. Kontrola plánu (nezávislý skeptický recenzent, 14. 12. 2026)
+
+*Poznámka k revizi: sekce 16 popisuje plán před rozhodnutími Jana z 14. 12. 2026 (sekce 0). Nález K-01 je vyřešen rozhodnutím R5-15 C, K-14 rozhodnutím R5-04 B; stanoviska k R5-04, R5-05, R5-08, R5-09, R5-10 níže jsou překonána sekcí 15.*
 
 Kontroloval jsem plán na `m06-rez-5` HEAD `1a29f8c` nad `main` `c2feb9d`, klon `/workspace/audit-3a-clone`. Značení: **OVĚŘENO** = přečteno v kódu a docs nebo spuštěno, **TVRZENO** = převzato z plánu bez ověření, **NEOVĚŘENO** = nešlo ověřit.
 
