@@ -28,7 +28,7 @@ public static partial class ActivitiesTests
 
     /// <summary>
     /// Alokace v ustáleném stavu: tenký obal nad sdíleným <see cref="AllocationProbe"/>
-    /// (zahřátí, pauza na JIT, druhé zahřátí, minimum ze 3 oken po <paramref name="measured"/> krocích).
+    /// (zahřátí, pauza na JIT, druhé zahřátí, okno <paramref name="measured"/> kroků, po nenulovém výsledku až 3 pokusy a minimum).
     /// </summary>
     static long SteadyAllocatedBytes(Action<long> step, long fromTick, int warmup, int measured,
         [System.Runtime.CompilerServices.CallerFilePath] string callerFile = "",

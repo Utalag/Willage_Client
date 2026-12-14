@@ -155,8 +155,7 @@ public static partial class ActivitiesTests
                 runningDecision.Update(t);
                 runningActivities.StepActivity(t, Terrain);
             };
-            // 3 okna po 3 334 krocích: celkem jako dřív asi 10 000 kroků, běžící útěk by delší běh dokončil.
-            allocated = SteadyAllocatedBytes(step, 0, 1000, 3334);
+            allocated = SteadyAllocatedBytes(step, 0, 1000, 10000);
             T.Is(runningDecision.GetCurrentIntent(11000)?.ActivityId == ActivityIds.Escape && allocated == 0,
                 $"bezici utek s hysterezi L1 v kadenci nealokuje, sink {sinkLabel} ({allocated} B)");
         }

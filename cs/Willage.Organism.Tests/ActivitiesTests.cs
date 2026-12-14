@@ -609,9 +609,9 @@ public static partial class ActivitiesTests
             rig.Decision.SelectIntent(0);
             var activities = rig.Activities;
             Action<long> restStep = tick => activities.StepActivity(tick, Terrain);
-            // 3 okna po 3 334 krocích (celkem jako dřív asi 10 000): Rest dokončí kolem tiku 25 100
-            // (jednorázový přechod WakeUp, 264 B), to už není ustálený stav.
-            allocated = SteadyAllocatedBytes(restStep, 0, 1000, 3334);
+            // Okno 10 000 kroků jako dřív: Rest dokončí kolem tiku 25 100 (jednorázový přechod
+            // WakeUp, 264 B), to už není ustálený stav; opakovaný pokus po šumu by ho přešel.
+            allocated = SteadyAllocatedBytes(restStep, 0, 1000, 10000);
             T.Is(allocated == 0,
                 $"krok Restu v ustalenem stavu nealokuje, sink {(withSink ? "zapnuty" : "vypnuty")} ({allocated} B)");
         }
