@@ -50,8 +50,8 @@ Sdílené vodní tabulky nesahá. Graphviz (`dot`) v prostředí není, obrázky
 | `data/horniny_tezba_navrh.json` | návrh tabulky (sem patří; není ve `sdilene/`) |
 | `tools/horniny65.py` | generátor tabulky a grafu |
 | `shots/65_horniny_tezba.png` | Mohs × UCS a pevnost podle nástroje |
-| `navrhy/horniny-vlastnosti-tezba.md` | návrh modelu těžby a zpracování |
-| `navrhy/katalog-materialu.md` | výrobky, jednotky, laditelné parametry, recepty |
+| `../../navrhy/horniny-vlastnosti-tezba.md` | návrh modelu těžby a zpracování |
+| `../../navrhy/katalog-materialu.md` | výrobky, jednotky, laditelné parametry, recepty |
 | `data/strom_rozkladu.json` | T02 strom: uzly a hrany (složení, výnosy, zpracování) |
 | `tools/strom02.py` | sestavení stromu, validace, mermaid, obrázky |
 | `navrhy/strom-hornin.md` | český strom po skupinách (mermaid) |
@@ -105,5 +105,5 @@ Doplněno při úklidu repa 2026-12-14 z dokumentů studie. Studie je záznam
 možností, které se zkoušely, a toho, co přinesly.
 
 - Co se zkoušelo: Těžba a rozklad hornin: tvrdost, nástroje, suroviny, mineralogie, identifikace a katalog materiálů. Záznamy T01 až T03, dříve E65 v blueprint-studii.
-- Co přinesla: Vznikly návrhy vlastností hornin, stromu rozkladu, zařízení a katalogu materiálů v navrhy/, po úklidu v geo/navrhy/.
+- Co přinesla: Vznikly návrhy vlastností hornin, stromu rozkladu, zařízení a katalogu materiálů v geo/navrhy/.
 - Co platí dál: Podle README návrh T01 až T03 čeká na Jana. Nic z toho zatím není závazné rozhodnutí.

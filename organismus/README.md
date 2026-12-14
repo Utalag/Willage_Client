@@ -61,5 +61,5 @@ to pokyny k další práci. Další krok určuje Jan.
 - [../docs/Resources](../docs/Resources): herní obsah jako data, skupiny a vazby.
   Organismus je vlastní oblast, zbytek Resources není jeho součást. Odkazy
   specifikace do `docs/Resources/Spolecne/` a dalších oblastí zůstávají.
-- [../navrhy/koncept-uceni-a-predavani-znalosti.md](../navrhy/koncept-uceni-a-predavani-znalosti.md):
+- [navrhy/koncept-uceni-a-predavani-znalosti.md](navrhy/koncept-uceni-a-predavani-znalosti.md):
   koncept učení a předávání znalostí, návrh bez rozhodnutí v repu.

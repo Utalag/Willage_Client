@@ -2,7 +2,7 @@
 
 Stav: **návrh**, čeká na Jana. Sdílené tabulky vody se nepřepisují.
 
-Datum: 19. 11. 2026, Europe/Berlin (CET). Studie tezba-studie, záznam T01 (dříve blueprint-studie E65). Čísla zdrojů [1]–[28] podle `ZDROJE.md` této studie. Značky [10], [38]–[41] jsou v `../blueprint-studie/ZDROJE.md`.
+Datum: 19. 11. 2026, Europe/Berlin (CET). Studie tezba-studie, záznam T01 (dříve blueprint-studie E65). Čísla zdrojů [1]–[28] podle `../studie/tezba-studie/ZDROJE.md`. Značky [10], [38]–[41] jsou v `../studie/blueprint-studie/ZDROJE.md`.
 
 Toto není herní kód. Je to tabulka a model k rozhodnutí.
 
