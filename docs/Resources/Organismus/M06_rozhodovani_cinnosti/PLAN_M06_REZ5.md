@@ -337,8 +337,13 @@ R5-03, R5-06, R5-07 a spol. **Stav po 14. 12. 2026 (10:21):** všechny otázky R
 ### 4.1 Cíl řezu
 
 Lovec, který chytí kořist, ohlásí usmrcení světu, svět místo živé kořisti
-vytvoří mrtvolu s hmotou a energií, rozhodování v témže přepočtu zvolí Feed,
-lovec se krmí, hlad klesá krmením (body za herní hodinu jako Eat, zásobník trávení omezuje příjem), hmota mrtvoly klesá o odpovídající díl,
+vytvoří mrtvolu s hmotou a energií a přepočet v témže tiku mrtvolu vidí jako
+zdroj pro Feed. Feed v přepočtu zpravidla zvítězí (u mrtvoly má při stejné
+naléhavosti hladu nižší cenu než Hunt na další kořist, 5.2), není to ale
+bezpodmínečné: silnější potřeba, útěk, vynucený odpočinek, plný žaludek
+(5B) nebo hlad pod prahem startu mohou zvolit jinou činnost. Lovec se krmí,
+hlad klesá krmením (jednotky příjmu podle fáze a druhu, 5.7 a 6.1), hmota
+mrtvoly klesá o odpovídající díl,
 krmení končí nasycením, vyčerpáním mrtvoly nebo přerušením a mrtvolu může
 převzít jiný hladový tvor s Feed. Dočasná pauza po úlovku zmizí. Vše
 čitelné z logu (TR.Feed.*, důvod konce) a deterministické.
@@ -351,7 +356,10 @@ převzít jiný hladový tvor s Feed. Dočasná pauza po úlovku zmizí. Vše
   hranice ve SCN.08).
 - Kandidát Feed v sestavování (zrušení výjimky ř. 50 až 55), definice Feed
   s `ResourceKind.Carcass`.
-- Provádění WF.Feed (sekce 6) a účinek na hlad v bodech za herní hodinu (R5-04 B), úprava skóre Feed (R5-15 C, sekce 5.6).
+- Provádění WF.Feed (sekce 6) a účinek na hlad: v 5A body za herní hodinu
+  jako Eat (R5-04 B), v 5B u druhu s `vyziva` povinná rychlost žraní
+  v kJ za herní hodinu (R5-50 A), u druhu bez `vyziva` dál body za herní
+  hodinu; úprava skóre Feed (R5-15 C, sekce 5.6).
 - Zásobník trávení (R5-09 B, sekce 5.7) a data pachu mrtvoly (sekce 5.8).
 - Odstranění dočasné pauzy po úlovku se všemi náležitostmi DEV.128.
 - Validace složení pro Feed a pro Hunt (R5-12).
@@ -465,9 +473,9 @@ Rozšíření stávajících typů (bez nových typů):
 | `ActivitiesConfiguration` + `FeedEffectPointsPerGameHour` | 0 (člen) |
 | `DecisionParameters` + `StomachResumeFraction` (`DecisionTrace.cs`) | 0 (člen) |
 | `ActivitiesModule` konstruktor + 2 volitelné parametry, `DecisionModule` konstruktor + 1 volitelný (`IVyziva`) | 0 (člen) |
-| `IVyziva` + `StomachPoints` (0 až 50), `StomachFreePoints`, `HungerPointsPerKg` (body žaludku na kg, `e · 10 / (C / 50)`); **bez nového `Ingest`** (příjem jde přes existující `Eat` a `SatisfyNeed`); `SpeciesNutrition` (existující) + volitelné `StomachEmptyingHours` a `EnergyStoreDays` (`StomachCapacityKJ` už existuje, mění se jen hodnoty a pole se začne číst; R5-33 až R5-35); `VyzivaModule` nově drží `DigestionState`; `IVyziva.Eat` (existující) se mění na příjem do žaludku a vrací přijatou energii; `VyzivaModule` + volitelné parametry konstruktoru stavu a (R5-31 A) tři klíče v `OwnedValues`; neveřejné `IHungerSource` (internal, 0 typů) | 0 typů; změna rozhraní s **jedinou implementací** `VyzivaModule` (N-09, OVĚŘENO grepem), jiné implementace neexistují |
+| `IVyziva` + `StomachPoints` (0 až 50), `StomachFreePoints`, `HungerPointsPerKg` (body žaludku na kg, `e · 10 / (C / 50)`); **bez nového `Ingest`** (příjem jde přes existující `Eat` a `SatisfyNeed`); `SpeciesNutrition` (existující) + `StomachEmptyingHours`, `EnergyStoreDays` (start), `EnergyStoreMinDays`, `EnergyStoreMaxDays` a `IntakeRateKJPerHour` (fakticky povinná pro druh s `vyziva`, vynucení v konstruktoru `VyzivaModule`, 7.1; `StomachCapacityKJ` už existuje, mění se jen hodnoty a pole se začne číst; R5-33 až R5-35, R5-50, R5-52); `VyzivaModule` nově drží `DigestionState`; `IVyziva.Eat` (existující) se mění na příjem do žaludku a vrací přijatou energii; `VyzivaModule` + volitelné parametry konstruktoru stavu a (R5-31 A) tři klíče v `OwnedValues`; neveřejné `IHungerSource` (internal, 0 typů) | 0 typů; změna rozhraní s **jedinou implementací** `VyzivaModule` (N-09, OVĚŘENO grepem), jiné implementace neexistují |
 | **5K:** `ResponseCurveKind` (výčet `Linear`, `Power`, `Logistic`), `ResponseCurve` (readonly struct, `Evaluate(double)`); `ActivityDefinition.NeedCurve` (volitelný parametr nebo `init`, výchozí lineární) | **+2 → 120** |
-| `VyzivaModule` veřejné členy (P-01, výčet): `DigestionState` jako stav, čtecí `StomachKJ`, `EnergyStoreKJ`, `EnergyStoreMaxKJ`, `IsStarving`, `StomachPoints`, `StomachFreePoints`; `EnergyStoreFraction`, `IsReserveDeclining` (R5-48); `SpeciesNutrition.IntakeRateKJPerHour` (R5-50, nové volitelné pole), `SpeciesNutrition.IntakeFlowRatio` (odvozené, varování v datech) | 0 (členy) |
+| `VyzivaModule` veřejné členy (P-01, výčet): `DigestionState` jako stav, čtecí `StomachKJ`, `EnergyStoreKJ`, `EnergyStoreMaxKJ`, `IsStarving`, `StomachPoints`, `StomachFreePoints`; `EnergyStoreFraction` (`B / Bref`), `IsReserveDeclining` (R5-48), `EnergyStoreReferenceKJ` (`Bref`), `EnergyStoreStartKJ` (`E · EnergyStoreDays`); `EnergyStoreMaxKJ` se nezavádí (rezerva nemá strop); `SpeciesNutrition.IntakeRateKJPerHour` (R5-50), `SpeciesNutrition.IntakeFlowRatio` (odvozené, varování v datech), `SpeciesNutrition.EnergyStoreMinDays`, `SpeciesNutrition.EnergyStoreMaxDays` (R5-52 c A, horní mez jen datum) | 0 (členy) |
 | `IActivities`, `IDecision`, `IPotreby` | beze změny |
 
 Po řezu 5 je typů **120** (118 z 5A a 5B, +2 křivky odezvy 5K) a řádků ve `ZASADY_API.md` 1.10 **121** (grep počítá `DecisionModule` dvakrát, partial; N-08). `ZASADY_API.md`: sekce 1 (počet), 1.9 výčty, sekce 4 (zápisová služba světa, co se nedefinuje: obecná spotřeba Food/Water, rezervace zdroje, vlastnictví mrtvoly, kažení, použití pachu při hledání), změna `IVyziva`. Report větve vyjmenuje každou změnu povrchu.
@@ -478,11 +486,51 @@ Po řezu 5 je typů **120** (118 z 5A a 5B, +2 křivky odezvy 5K) a řádků ve 
 `s · h / (h + d) − cena / 3`; cena Feed 0,3 / 0,1 / 0,3 dává u mrtvoly (d ≈ 0)
 `s − 0,233`, tedy skóre 0 při hladu asi 24 a vyhraje Idle.
 
-**Návrh úpravy:** skóre = `s · h / (h + d) − k · cena / 3`, kde `k` je
+**Návrh úpravy:** skóre = priorita − `k · WeightedCost(...)`, kde `k` je
 `ActivityDefinition.ContinuationCostFactor` **jen pro kandidáta s původem `Current`**
 (běžící záměr); pro všechny ostatní kandidáty je `k = 1`. Výchozí hodnota člena je 1
-(žádná činnost se nemění), **Feed má 0** (PAR.M06.feed_continuation_cost_factor, PRACOVNÍ).
-Změna **není jeden řádek**: `ComputeScore(in IntentCandidate)` (`DecisionModule.Assembly.cs` ř. 152) nemá odkaz na definici činnosti. Prototyp řeší 3 řádky s lineárním `TryGetActivity` (bez alokace). Čistší je nést faktor v cenových polích kandidáta při jeho sestavení pro původ `Current` (`ExistingIntentOption`, cena × k), takže `ComputeScore` zůstane beze změny a ostatní činnosti mají skóre identické (N-05). Cena je `WeightedCost` (vážený průměr složek), `cena / 3` v textu platí jen při stejných vahách. Vzorec nemá žádnou konstantu vlka: závisí jen na síle potřeby (hlad / 100), faktoru vzdálenosti, cenách z katalogu a faktoru `k` činnosti; hystereze `StomachResumeFraction` je podíl kapacity daného druhu.
+(žádná činnost se nemění), **Feed a Eat mají 0** (PAR.M06.continuation_cost_factor, PRACOVNÍ;
+R5-37 A). Cena je `WeightedCost` (vážený průměr složek), zápis `cena / 3`
+v starších částech plánu platí jen při stejných vahách.
+
+**Kde se faktor aplikuje (opravná revize před 5A, OVĚŘENO v kódu):**
+faktor se **neaplikuje do cenových polí při sestavení kandidáta**. Běžící
+Feed nebo Eat se totiž zpravidla sestaví jako čerstvý katalogový kandidát
+s původem `Need` a plnou cenou (`BuildOption`) a na `Current` se přeznačí
+až v `MarkExistingOrigins`; `ExistingIntentOption` se použije jen tehdy,
+když se běžící záměr znovu nesestavil. Úprava cen v `ExistingIntentOption`
+by proto hlavní cestu minula. Pořadí v `AssembleCandidates` je
+`MarkExistingOrigins` a teprve potom `ScoreOptions`, takže faktor patří do
+`ScoreOptions`, respektive do `ComputeScore`, kde už je původ konečný:
+pro kandidáta s původem `Current` se definice činnosti dohledá lineárně
+přes `_configuration.TryGetActivity(ActivityId, out var definition)`
+(bez alokace, konfigurace je malé pole) a cena se násobí
+`definition.ContinuationCostFactor`; pro ostatní původy a pro činnost
+mimo konfiguraci je `k = 1`. Vynucení kandidáti L1 a L2 (původ `Forced`,
+cesta `Evaluate`) faktor nikdy nedostanou. Cenová pole kandidáta
+(`CostTime`, `CostFatigue`, `CostMaterial`) se nemění a nesou vždy
+původní složky z katalogu.
+
+**Sémantika trace a hash logu:** `TraceCandidate` nese **původní,
+nesnížené složky ceny** z kandidáta a vedle nich výsledné `Score`, ve
+kterém už je faktor započtený. Složky a skóre tedy u běžícího Feed nebo
+Eat záměrně nesedí prostým odečtem ceny; rozdíl vysvětluje původ
+`Current` a faktor definice. Do hashe logu vstupují obojí (složky i
+skóre, `DecisionLog`), takže hash běžícího Feed a Eat se proti stavu bez
+faktoru změní právě přes skóre, zatímco složky zůstanou bitově stejné.
+Činnosti s faktorem 1 a všichni kandidáti mimo původ `Current` mají
+skóre, trace i hash beze změny. Test 5A ověří obě cesty běžícího záměru:
+znovu sestavený katalogový kandidát přeznačený na `Current` i kandidát
+z `ExistingIntentOption`, plus čerstvý kandidát téže činnosti s plnou
+cenou.
+
+**`default(ActivityDefinition)`:** výchozí hodnota struktury obchází
+konstruktor, takže nový člen by v ní byl 0, ne 1. Čtení faktoru proto
+normalizuje: definice s prázdným `ActivityId` (tedy `default`) se čte
+jako faktor 1 a stejně se normalizuje `NeedCurve` na lineární identitu
+(9.0). Konstruktor navíc faktor validuje (konečné, 0 až 1). Totéž platí
+pro definici vrácenou z `TryGetActivity` při neúspěchu: volající ji při
+`false` nesmí použít bez normalizace.
 
 Důsledky (OVĚŘENO experimentem 0.3, kromě označeného):
 
@@ -496,13 +544,51 @@ Důsledky (OVĚŘENO experimentem 0.3, kromě označeného):
 
 **Rozhodnuto (Jan 14. 12. 2026, 3.1 body 21 až 27):** žaludek drží potravu v kg a kJ do kapacity druhu a jídlo (Feed i Eat) plní jen žaludek; trávení přesouvá kJ do zásobníku energie těla rychlostí daných druhem; zásobník ubývá denní potřebou `DailyEnergyNeedKJ`; hlad 0 až 100 je signál z obou; smrt vyhladověním se nezavádí. Stavba **na existujících prvcích** (sekce 20.1): žaludek je `DigestionState` modulu `vyziva` (plánovaný stav M03, `Moduly_navrh.md` ř. 88), kapacita je existující `SpeciesNutrition.StomachCapacityKJ`, příjem prochází existující `VyzivaModule.Eat` a švem `SatisfyNeed`. **Specifikace (OVĚŘENO čtením):** `ROZHODNUTI.md` ř. 190, 195, 421 (R-2026-12-05-10, R-2026-12-06-08, dávka M03), `ZADANI_KOD_M03.md` ř. 13, 32, 44, 63, 226 a 230 mluví o první verzi bez zásobníku trávení; nové rozhodnutí Jana je ruší pro řez 5 (DEV, sekce 11 a 20.1).
 
-**Veličiny (vše datum druhu nebo stav, obecně, bez konstant vlka):** `E` = `DailyEnergyNeedKJ` (existuje), `e = E / 24` kJ/h; **`C` = `StomachCapacityKJ` (existuje jako nepoužité pole, mění se jeho hodnoty na `E · b`, R5-35)**; `T` = `StomachEmptyingHours` (nové volitelné pole `SpeciesNutrition`), průtok `r = C / T` kJ/h; `d` = `EnergyStoreDays` (nové pole, **datum druhu**: vlk, člověk, skřet, laň 5, zajíc 3; 3.1 body 23 a 34), `Bmax = E · d` kJ. **Stav `DigestionState` (vyziva):** `S` (obsah žaludku v kJ a podle R5-36 v kg) a `B` (zásobník energie, kJ; **jediná nová stavová veličina** mimo plánované prvky, zdůvodnění v 20.1; nové jsou i pole, parametry a čtecí členy z 5.5 a 7.1).
+**Veličiny (vše datum druhu nebo stav, obecně, bez konstant vlka):** `E` = `DailyEnergyNeedKJ` (existuje), `e = E / 24` kJ/h; **`C` = `StomachCapacityKJ` (existuje jako nepoužité pole, mění se jeho hodnoty na `E · b`, R5-35)**; `T` = `StomachEmptyingHours` (nové volitelné pole `SpeciesNutrition`), průtok `r = C / T` kJ/h; `d` = `EnergyStoreDays` (nové pole, **startovací datum druhu**: vlk, člověk, skřet, laň 5, zajíc 3; 3.1 body 23 a 34) a rozsah optima podle R5-52 c A: `EnergyStoreMinDays` (dolní mez) a `EnergyStoreMaxDays` (horní mez), obě nová volitelná pole druhu. Reference deficitu je `Bref = E · EnergyStoreMinDays`; bez zadané dolní meze platí `EnergyStoreMinDays = EnergyStoreDays`, tedy `Bref = E · d` a dnešní čísla tabulek se nemění. Horní mez se v řezu 5 nikde nečte, je to jen datum a řádek PAR M03 (bez postihů obezity). Pojem `Bmax` jako strop rezervy po rozhodnutí 09:57 neexistuje; kde starší texty a tabulky píší `Bmax`, myslí se startovací rezerva `E · d`, ne horní hranice. Člen `EnergyStoreMaxKJ` se proto **nezavádí**: po zrušení stropu by neměl význam; místo něj `IVyziva` čte `EnergyStoreReferenceKJ` (tedy `Bref`) a `EnergyStoreStartKJ` (tedy `E · d`), viz 5.5 a 9.2. **Stav `DigestionState` (vyziva):** `S` (obsah žaludku v kJ a podle R5-36 v kg) a `B` (zásobník energie, kJ; **jediná nová stavová veličina** mimo plánované prvky, zdůvodnění v 20.1; nové jsou i pole, parametry a čtecí členy z 5.5 a 7.1).
 
 **Dynamika (líná, po částech lineární, bez alokace):** trávení přesouvá ze `S` do `B` rychlostí `r`; zásobník ubývá `e`. **Bez horního stropu rezervy (Jan 09:57, bod 40):** je-li `S > 0`: `S` klesá o `r` a `B` se mění o `r − e` (roste, je-li `r > e`; strop `Bmax` není); je-li `S = 0`: `B` klesá o `e`; při `B = 0` a `S = 0` je neuhrazená potřeba a příznak hladovění. Segmenty se řeší při čtení a příjmu (vzor `AdvanceTo` v `potreby`).
 
-**Hlad (ROZHODNUTO Jan 14. 12. 2026, R5-32, násobicí tvar):** `H = (1 − S / C) · (50 + 50 · (1 − B / Bmax))`. Plný žaludek dává hlad 0 vždy, i při prázdném zásobníku; prázdný žaludek dává 50 (plný zásobník) až 100 (prázdný). Prázdnota žaludku tedy škáluje naléhavost danou zásobníkem. **Bod žaludku** = `C / 50` kJ; jeden bod žaludku sníží hlad o `(50 + 50 · (1 − B / Bmax)) / 50` bodu (1 při plném zásobníku, 2 při prázdném). [HISTORIE: aditivní NÁVRH `50 · (1 − S / C) + 50 · (1 − B / Bmax)` z revize 4 nahrazen.] **Aktualizace 09:57 (bod 40): deficit je `max(0, 1 − B / Bref)` (nad optimem 0), rezerva nemá horní strop; `Bref` je reference deficitu (R5-52 a; dnes `Bmax = E · EnergyStoreDays`, čísla tabulek zůstávají).**
+**Hlad (ROZHODNUTO Jan 14. 12. 2026, R5-32 násobicí tvar a R5-52 a A):** `H = (1 − S / C) · (50 + 50 · max(0, 1 − B / Bref))`, kde `Bref = E · EnergyStoreMinDays` a bez dolní meze `Bref = E · EnergyStoreDays`. Plný žaludek dává hlad 0 vždy, i při prázdném zásobníku; prázdný žaludek dává 50 (rezerva na dolní mezi optima i nad ní, včetně nad horní mezí podle R5-52 d A) až 100 (prázdná rezerva). Prázdnota žaludku tedy škáluje naléhavost danou deficitem rezervy. **Bod žaludku** = `C / 50` kJ; jeden bod žaludku sníží hlad o `(50 + 50 · max(0, 1 − B / Bref)) / 50` bodu (1 při rezervě na referenci i nad ní, 2 při prázdné). [HISTORIE: aditivní NÁVRH a tvar s `Bmax` bez `max(0, ...)` jsou nahrazené.]
 
-**Příjem (jediná cesta):** všechny cesty končí ve společné vnitřní operaci `vyziva` „přidej do žaludku kJ (a kg), nejvýše do volného místa“: (1) **existující `IVyziva.Eat(tick, energyKJPer100g, massKg, waterFraction)`** (kJ = `massKg · 10 · energyKJPer100g`, voda jako dnes) se mění z „body hladu přes denní potřebu“ na „kJ do žaludku“ a vrací přijatou energii; **Feed volá `Eat` se skutečnými kg a energií mrtvoly** (`ConsumeCarcass` nejdřív, pak `Eat` s ubranou hmotou); (2) **`NeedsModule.SatisfyNeed(Hunger, points)`** (šev používaný `StepEatDrink` pro Eat, beze změny řezu 3) se pro druh s `vyziva` překládá na přidání `points · C / 50` kJ do žaludku (Food nemá v datech světa hmotu ani energii). Tím se **sjednotí `StepEatDrink`, `SatisfyNeed` a `Eat`** a nevzniká žádná paralelní cesta; nový veřejný `Ingest` z revizí 2 a 3 odpadá. **kg na bod žaludku** = `C / 50 / (e_potravy · 10)` (informativně `HungerPointsPerKg(e) = e · 10 / (C / 50)` pro Feed v 5A/5B). **Krok Feed:** `p = min(FeedEffectPointsPerGameHour · Δ / 600, volné místo)`; `kg = p / HungerPointsPerKg(E)`; `ConsumeCarcass(kg)`; `Eat(tick, E, skutečná hmota)`. **Krok Eat:** beze změny (`SatisfyNeed` s body, omezené volným místem).
+**Příjem (jediná cesta, jednotky podle fáze a druhu):** všechny cesty příjmu
+končí ve společné vnitřní operaci `vyziva` „přidej do žaludku kJ (a kg),
+nejvýše do volného místa“: (1) **existující `IVyziva.Eat(tick, energyKJPer100g, massKg, waterFraction)`**
+(kJ = `massKg · 10 · energyKJPer100g`, voda jako dnes) se v 5B mění z „body
+hladu přes denní potřebu“ na „kJ do žaludku“ a vrací přijatou energii;
+**Feed volá `Eat` se skutečnými kg a energií mrtvoly** (`ConsumeCarcass`
+nejdřív, pak `Eat` s ubranou hmotou); (2) **`PotrebyModule.SatisfyNeed(tick, Hunger, points)`**
+(šev používaný `StepEatDrink` pro Eat) se pro druh s `vyziva` překládá na
+přidání `points · C / 50` kJ do žaludku (Food nemá v datech světa hmotu ani
+energii). Tím se **sjednotí `StepEatDrink`, `SatisfyNeed` a `Eat`** a
+nevzniká žádná paralelní cesta; nový veřejný `Ingest` z revizí 2 a 3 odpadá.
+
+Rychlost příjmu se řídí výslovně třemi režimy, které se nesmí míchat:
+
+- **5A (mezistav bez žaludku):** Feed i Eat jedou v bodech za herní hodinu
+  z `ActivitiesConfiguration` (`FeedEffectPointsPerGameHour`,
+  `EatEffectPointsPerGameHour`) přes `SatisfyNeed`; hmota mrtvoly se
+  dopočítá přes `HungerPointsPerKg = e · 10 · g / E` podle
+  RULE.M03.EatConversion (9.1 bod 4). `IntakeRateKJPerHour` se v 5A nečte.
+- **5B, druh s `vyziva`:** rychlost žraní je povinné datum druhu
+  `SpeciesNutrition.IntakeRateKJPerHour` v kJ za herní hodinu (R5-50 A se
+  S-03). Krok Feed: požadovaná energie
+  `min(IntakeRateKJPerHour · Δ / 600, volné místo žaludku v kJ)`, z ní
+  `kg = kJ / (e · 10)` pro energii mrtvoly `e` (při `e = 0` viz 6.1),
+  `ConsumeCarcass(kg)` a `Eat(tick, e, skutečná hmota)`. Krok Eat: stejná
+  rychlost v kJ za hodinu, přepočtená na body žaludku
+  (`kJ / (C / 50)`) pro šev `SatisfyNeed`, omezená volným místem; krok Eat
+  se tedy v 5B **mění** (čte rychlost druhu), věta „krok Eat beze změny“
+  ze starších revizí neplatí. Body za hodinu z konfigurace se u druhu
+  s `vyziva` pro příjem nečtou (osud jejich validace řeší 7.1).
+- **5B, druh bez `vyziva`:** žaludek nemá, Eat i Feed jedou dál v bodech
+  za herní hodinu z `ActivitiesConfiguration` přes legacy `SatisfyNeed`
+  a hmota mrtvoly se dopočítá jako v 5A. Takový druh ale nesmí mít
+  prováděný Feed bez `IVyziva` (validace R5-12, 5.1 a 9.2), takže režim
+  bez `vyziva` se v praxi týká Eat; Feed bez `vyziva` validace odmítne.
+
+**kg na bod žaludku** = `C / 50 / (e_potravy · 10)` (informativně
+`HungerPointsPerKg(e) = e · 10 / (C / 50)` bodů žaludku na kg, jen 5B
+s `vyziva`; v 5A platí převod přes EatConversion výše).
 
 **Konce:** Feed: hlad 0 (`Sated`), mrtvola vyčerpána (`CarcassDepleted`), žaludek plný (`StomachFull`). Eat: hlad 0 (důvod None jako dnes), žaludek plný (`StomachFull`). **Důsledek násobicího tvaru (OVĚŘENO, 21.2):** hlad 0 = plný žaludek, takže `Sated` a `StomachFull` nastávají současně a platí `Sated` (pořadí kontrol); vlk z hladu 100 skončí `Sated` po 1 082 tikách a 9,42 kg masa (aditivní tvar končil `StomachFull` při hladu 48,7). Příznak `ActivityDefinition.RequiresStomachSpace` (Hunt, Eat, Feed): nový kandidát (původ Fresh nebo Deferred) vyžaduje volné místo ≥ `StomachResumeFraction · 50` bodů (R5-38), běžící záměr (původ `Current`) jen volné místo > 0; důvod vyřazení `RejectionReason.StomachFull` (návrh).
 
@@ -510,9 +596,9 @@ Důsledky (OVĚŘENO experimentem 0.3, kromě označeného):
 
 **Čísla:** data druhů, zdroje a rozdíl proti M03 v 20.2, výsledky prototypu v 20.3. Příklad (OVĚŘENO, 22.3): z plného žaludku a plného zásobníku vlk dosáhne hladu 50 za 64,8 h a hladu 100 za 184,8 h; laň (D2) za 22,6 h a 142,6 h; zajíc (rezerva 3 dny) za 2,1 h a **74,2 h**; člověk za 14,4 h a 134,4 h. Doplnění prázdné rezervy při stále plném žaludku trvá `d / (f − 1)` dní: laň 67 dní (`T` 21 h; 15 dní při 17 h; při 25 h nikdy, `f` 0,90), zajíc 5,0 dne, vlk 2,9, člověk 2,7.
 
-**Rychlost žraní (R5-50 A včetně S-03, **ROZHODNUTO Janem 14. 12. 2026, 10:21**; Jan 14. 12. 2026, 3.1 bod 37):** žraní má rychlost **podle druhu**, jako datum druhu `SpeciesNutrition.IntakeRateKJPerHour` (kJ potravy za herní hodinu; **povinné pro každý druh s `vyziva`**, druh s `vyziva` bez rychlosti se odmítne při sestavení, S-03). Příjem za krok je `rychlost · Δt` oříznutý volným místem žaludku (kg se dopočítá z energie potravy: u masa 502 kJ/100 g je 26 406 kJ/h asi 5,3 kg/h). Rychlost se uplatní v `StepEatDrink` a `StepFeed` místo globálních bodů za hodinu z `ActivitiesConfiguration` (ty zůstanou pro druhy bez `vyziva` a pro 5A). **Validace (výjimka při sestavení):** rychlost > `C / T` (jinak by žaludek nešel naplnit nad průtok trávení); **varování v datech:** rychlost < 2 · `C / T`. Hodnoty 22.4. **Upřesnění S-04 (upřesnění návrhu v souladu s rozhodnutím):** horní mez rychlosti je jen **varování v datech**, nikdy výjimka (varování, když odvozený práh obnovy je větší než 0,9, R5-49; PRACOVNÍ, hodnota meze se kalibruje); odvozený práh obnovy se použije jen u Eat a Feed. **Upřesnění S-03 (přijato Janem 10:21):** pro druh s `vyziva` je rychlost povinná, nebo se validace počítá i z efektivní rychlosti (body za hodinu · `C` / 50); jinak by se vrátil problém sdíleného tempa (20 bodů za hodinu dá zajíci 114 kJ/h < jeho průtok 213 kJ/h).
+**Rychlost žraní (R5-50 A včetně S-03, **ROZHODNUTO Janem 14. 12. 2026, 10:21**; Jan 14. 12. 2026, 3.1 bod 37):** žraní má rychlost **podle druhu**, jako datum druhu `SpeciesNutrition.IntakeRateKJPerHour` (kJ potravy za herní hodinu; **povinné pro každý druh s `vyziva`**, druh s `vyziva` bez rychlosti se odmítne při sestavení, S-03). Příjem za krok je `rychlost · Δt` oříznutý volným místem žaludku (kg se dopočítá z energie potravy: u masa 502 kJ/100 g je 26 406 kJ/h asi 5,3 kg/h). Rychlost se uplatní v `StepEatDrink` (jen Eat) a `StepFeed` místo globálních bodů za hodinu z `ActivitiesConfiguration` (ty zůstanou pro druhy bez `vyziva` a pro 5A); přesné tři režimy příjmu jsou výše v odstavci Příjem. **Validace (výjimka při sestavení):** rychlost > `C / T` (jinak by žaludek nešel naplnit nad průtok trávení); **varování v datech:** rychlost < 2 · `C / T`. Hodnoty 22.4. **Upřesnění S-04 (upřesnění návrhu v souladu s rozhodnutím):** horní mez rychlosti je jen **varování v datech**, nikdy výjimka (varování, když odvozený práh obnovy je větší než 0,9, R5-49; PRACOVNÍ, hodnota meze se kalibruje); odvozený práh obnovy se použije jen u Eat a Feed. **Upřesnění S-03 (přijato Janem 10:21):** pro druh s `vyziva` je rychlost povinná, nebo se validace počítá i z efektivní rychlosti (body za hodinu · `C` / 50); jinak by se vrátil problém sdíleného tempa (20 bodů za hodinu dá zajíci 114 kJ/h < jeho průtok 213 kJ/h).
 
-**Skrytý pokles rezervy (R5-48; poznámka a příznak):** násobicí hlad je při plném žaludku vždy 0, i když zásobník klesá (laň při `T` 25 h má hlad v průměru 13, a přesto rezerva za 20 dní klesne na 61 %; laň po půstu při `T` 21 h má rezervu 45 % po 30 dnech a hlad průměr 13, OVĚŘENO 22.6). **Hlad tedy nesignalizuje dlouhodobý deficit.** Proto `VyzivaModule` vedle `IsStarving` čte `EnergyStoreFraction(tick)` (`B / Bmax`) a `IsReserveDeclining(tick)` (NÁVRH: `B` je menší než před 24 herními hodinami; do stavu přibudou `energy_store_day_ago_kj` a `energy_store_day_ago_tick` obnovené líně nejvýše jednou za 24 h; práh pokles > 0, PRACOVNÍ). Příznak v řezu 5 nic nemění (žádný postih); je podkladem pro řez se zdravím (sekce 8). **Test:** laň při `T` 25 h 20 dní na pastvě: příznak svítí a hlad zůstane pod 25; laň při `T` 21 h a 17 h z plného stavu: příznak nesvítí; po půstu rezerva roste a příznak nesvítí; data s `f < 1` dají varování.
+**Skrytý pokles rezervy (R5-48; poznámka a příznak):** násobicí hlad je při plném žaludku vždy 0, i když zásobník klesá (laň při `T` 25 h má hlad v průměru 13, a přesto rezerva za 20 dní klesne na 61 %; laň po půstu při `T` 21 h má rezervu 45 % po 30 dnech a hlad průměr 13, OVĚŘENO 22.6). **Hlad tedy nesignalizuje dlouhodobý deficit.** Proto `IVyziva` vedle `IsStarving(tick)` čte `EnergyStoreFraction(tick)` definovanou jako `B / Bref`, tedy podíl vůči referenci deficitu (dolní mezi optima, bez dat vůči startovací rezervě); hodnota 1 znamená rezervu na dolní mezi optima, větší než 1 nad ní, bez horního stropu. Jmenovatel není `EnergyStoreMaxDays` ani start, když je dolní mez zadaná; test s dolní mezí odlišnou od startu to ověří a `IsReserveDeclining(tick)` (NÁVRH: `B` je menší než před 24 herními hodinami; do stavu přibudou `energy_store_day_ago_kj` a `energy_store_day_ago_tick` obnovené líně nejvýše jednou za 24 h; práh pokles > 0, PRACOVNÍ). Příznak v řezu 5 nic nemění (žádný postih); je podkladem pro řez se zdravím (sekce 8). **Test:** laň při `T` 25 h 20 dní na pastvě: příznak svítí a hlad zůstane pod 25; laň při `T` 21 h a 17 h z plného stavu: příznak nesvítí; po půstu rezerva roste a příznak nesvítí; data s `f < 1` dají varování.
 
 **Vztah k `RULE.M03.EatConversion` a `hunger_time_multiplier`:** pro druhy s `vyziva` hlad neroste podle `g` ani neklesá podle `EatConversion`, plyne ze stavu `S` a `B`; 5A je mezistav bez žaludku (Feed přes `EatConversion`). Osud `hunger_time_multiplier` a `reference_hunger_hours` je R5-39.
 
@@ -547,13 +633,13 @@ vlk má vstup čichu 120 m.
 |---|---|---|---|
 | ST.Feed.Start | start | vstup záměru; řetězí hned | TR.Feed.01 → GoToCarcass |
 | ST.Feed.GoToCarcass | step | přesun `TravelMode` k mrtvole; dorazení v `ArrivalToleranceM`; při přesunu kontrola, že nějaká mrtvola existuje, při dorazení převalidování podle `ResourceId` (vzor Eat) | TR.Feed.02 → Feeding |
-| ST.Feed.Feeding | step | každý tik s `delta > 0`: **5A (bez žaludku):** `p = min(FeedEffectPointsPerGameHour · delta / 600, hlad)`, `Needs.SatisfyNeed`, `HungerPointsPerKg = e · 10 · g / E`. **5B (se žaludkem, model 5.7):** `p = min(FeedEffectPointsPerGameHour · delta / 600, volné místo žaludku v bodech)`; `kg = p / HungerPointsPerKg(E)` (`HungerPointsPerKg = e · 10 / (C / 50)`); `ConsumeCarcass(kg)`; `Eat(tick, E, skutečná hmota)` (existující operace, žaludek vzroste o energii snědené hmoty); energie `E` z téhož dotazu `TryGetNearestResource`, který v tomto kroku prošel `SourceValid` (K-13); únava `ActivityKind.Walk` s `FeedingActivityLevel` | TR.Feed.03 → Done |
+| ST.Feed.Feeding | step | každý tik s `delta > 0`, jednotky podle režimu z 5.7: **5A (bez žaludku):** `p = min(FeedEffectPointsPerGameHour · delta / 600, hlad)`, hmota `p / HungerPointsPerKg` s `HungerPointsPerKg = e · 10 · g / E` (EatConversion), `ConsumeCarcass` a teprve ze skutečně odebrané hmoty `Needs.SatisfyNeed` o `skutečná hmota · HungerPointsPerKg` bodů. **5B s `vyziva` (model 5.7, R5-50):** požadovaná energie `min(IntakeRateKJPerHour · delta / 600, volné místo žaludku v kJ)`; `kg = kJ / (e · 10)`; `ConsumeCarcass(kg)`; `Eat(tick, e, skutečná hmota)` (žaludek vzroste o energii snědené hmoty). `FeedEffectPointsPerGameHour` se v tomto režimu nečte. **5B bez `vyziva`:** jako 5A, ale prováděný Feed bez `IVyziva` validace R5-12 odmítá, takže režim je jen obrana kontraktu. Energie `e` z téhož dotazu `TryGetNearestResource`, který v tomto kroku prošel `SourceValid` (K-13); únava `ActivityKind.Walk` s `FeedingActivityLevel` | TR.Feed.03 → Done |
 | ST.Feed.Done | end | `NotifyEvent(WorkflowCompleted)` s důvodem `Sated`, `CarcassDepleted` nebo `StomachFull` | návrat do M06 |
 
 Konec v kroku Feeding, **v tomto pořadí** (první splněná podmínka):
 
 1. hlad ≤ 0 po účinku tohoto tiku → TR.Feed.03, `Sated` (R5-08 A; díky R5-15 C dosažitelné, OVĚŘENO);
-2. po spotřebě mrtvola už není `Available` (vyčerpaná) → TR.Feed.03, `CarcassDepleted`; snědená část se započte (hmota i hlad);
+2. po spotřebě mrtvola už není `Available`, nebo její zbývající hmota je 0 → TR.Feed.03, `CarcassDepleted`; snědená část se započte (hmota i hlad). Platí i při **přesné rovnosti** požadované a zbývající hmoty: `ConsumeCarcass` vrátí celou zbývající hmotu, mrtvola se vyčerpá v témže kroku a konec je `CarcassDepleted`, ne další krok s nulovou spotřebou. Stejně když `ConsumeCarcass` vrátí méně, než krok požadoval, protože mrtvola mezitím došla;
 3. (od fáze 5B) volné místo žaludku ≤ 0 → TR.Feed.03, `StomachFull` (R5-09 B). **Souběh hladu 0 a plného žaludku v témže tiku** je v násobicím tvaru pravidlo (hlad 0 = plný žaludek, R5-32): platí pořadí, tedy `Sated` (bod 1 před bodem 3); `StomachFull` zůstává pro žaludek předplněný jiným jídlem a jako pojistka (OVĚŘENO, 21.2). Test kontroluje `CompletionReason`, ne jen stav (M-05, M-08);
 4. jinak krmení pokračuje.
 
@@ -622,15 +708,17 @@ TR.Hunt.52 (uloveni → ulovek) a id kroků se nemění.
 
 | Parametr | Kde | Typ | Výchozí | Validace | Původ |
 |---|---|---|---|---|---|
-| `FeedEffectPointsPerGameHour` | `ActivitiesConfiguration` (na konec konstruktoru) | double | 0 | konečné ≥ 0; > 0, když se Feed provádí (vzor Eat/Drink) | R5-04 B; hodnota PRACOVNÍ |
-| `ContinuationCostFactor` | `ActivityDefinition` (volitelný parametr konstruktoru) | double | 1 (Feed a Eat 0 v katalogu) | konečné, 0 až 1 | R5-15 C, R5-24 A, R5-37 A (Jan 14. 12. 2026) |
+| `FeedEffectPointsPerGameHour` | `ActivitiesConfiguration` (na konec konstruktoru) | double | 0 | konečné ≥ 0; > 0, když se Feed provádí **v režimu bodů za hodinu** (5A a druh bez `vyziva`); v 5B s `vyziva` se nečte a smí být 0 (viz níže) | R5-04 B; hodnota PRACOVNÍ |
+| `ContinuationCostFactor` | `ActivityDefinition` (volitelný parametr konstruktoru) | double | 1 (Feed a Eat 0 v katalogu) | konečné, 0 až 1; `default(ActivityDefinition)` se při čtení normalizuje na 1 (5.6) | R5-15 C, R5-24 A, R5-37 A (Jan 14. 12. 2026) |
 | `RequiresStomachSpace` | `ActivityDefinition` (volitelný parametr konstruktoru) | bool | false (Hunt, Eat, Feed true) | | R5-25 A (Jan 14. 12. 2026) |
 | `NeedCurve` (`ResponseCurve`: `Kind`, `Exponent`, `Midpoint`, `Steepness`) | `ActivityDefinition` (5K, volitelný) | struct | lineární identita | `Power`: exponent konečný > 0; `Logistic`: střed 0 až 1, strmost konečná > 0 | Jan 14. 12. 2026 (3.1 bod 32), 21.4 |
 | `StomachResumeFraction` | `DecisionParameters` (`DecisionTrace.cs`, OVĚŘENO) | double | 0,25 | konečné, 0 až 1 | R5-29, PRACOVNÍ |
 | `StomachEmptyingHours` (`T`) | `SpeciesNutrition` (nový volitelný parametr konstruktoru na konci) | double | bez výchozí (datum druhu) | konečné > 0; **bez tvrdé kontroly `f`** (R5-48): odvozené `IntakeFlowRatio = 24 · b / T` jen jako varování v datech při `f < 1` | hodnoty 22.2: člověk a laň se zdrojem, vlk, zajíc, skřet PRACOVNÍ |
 | `IntakeRateKJPerHour` | `SpeciesNutrition` (nový parametr konstruktoru na konci; **povinný pro druh s `vyziva`**, R5-50 A se S-03, Jan 10:21) | double | bez výchozí (datum druhu; druh s `vyziva` bez hodnoty je chyba sestavení; body za hodinu z konfigurace jen pro druhy bez `vyziva` a pro 5A) | konečné > 0 a **> `C / T`** (výjimka); varování < 2 · `C / T` | vlk 26 406, laň 10 152, člověk 3 156, skřet 2 736, zajíc 684 kJ/h (PRACOVNÍ, 22.4) |
 | `MinMealHours` (R5-49) | `DecisionParameters` (`DecisionTrace.cs`) | double | 0,25 (PRACOVNÍ) | konečné ≥ 0; odvozený práh obnovy `max(StomachResumeFraction, MinMealHours · (v − r) / C)` oříznutý na 1 | R5-49 A (Jan 14. 12. 2026, 10:21); práh jen pro Eat a Feed (S-04) |
-| `EnergyStoreDays` (`d`) | `SpeciesNutrition` (nový volitelný parametr) | double | bez výchozí (datum druhu: vlk, člověk, skřet, laň 5, zajíc 3) | konečné > 0 | Jan 14. 12. 2026 (bod 23, upřesněno bodem 34), R5-34 |
+| `EnergyStoreDays` (`d`, startovací rezerva) | `SpeciesNutrition` (nový parametr na konci; fakticky povinný pro druh s `vyziva`, 7.1 níže) | double | bez výchozí (datum druhu: vlk, člověk, skřet, laň 5, zajíc 3) | konečné > 0 | Jan 14. 12. 2026 (bod 23, upřesněno bodem 34), R5-34, R5-52 b A |
+| `EnergyStoreMinDays` (dolní mez optima) | `SpeciesNutrition` (nový volitelný parametr na konci) | double | bez výchozí; bez zadání platí `EnergyStoreDays` | konečné > 0 a ≤ `EnergyStoreMaxDays`, je-li zadaná; smí být nad i pod startem | R5-52 a A a c A (Jan 10:21); `Bref = E · EnergyStoreMinDays` |
+| `EnergyStoreMaxDays` (horní mez optima) | `SpeciesNutrition` (nový volitelný parametr na konci) | double | bez výchozí | konečné > 0 a ≥ `EnergyStoreMinDays`, je-li zadaná; v řezu 5 se nikde nečte, jen datum a PAR M03 | R5-52 c A a d A (Jan 10:21); postihy obezity až zdravotní řez |
 | `StomachCapacityKJ` | `SpeciesNutrition` (**existuje**, dosud nepoužité pole) | double | beze změny deklarace | beze změny | mění se hodnoty na `E · b` (20.2, R5-35) a pole se začne číst |
 
 Řádky PAR (kontrola_shody je vyžaduje, jinak skript selže; parametr a řádek v jednom commitu; `default=` se bere z `codeval=`, N-11). Počet řádků PAR M06 se zvýší ze 41 na **49** (tři nové M06, N-07, čtyři pro křivku odezvy 5K, 21.4, a jeden `min_meal_hours` pro R5-49 A rozhodnuté 10:21; ODHAD: jak skript páruje `codeval` u výčtu a struktury, ověří 5K); tabulka přechodů z 50 na 53, graf vlka z 33 na 36, self-test z 14 na 15 mutací:
@@ -639,12 +727,25 @@ TR.Hunt.52 (uloveni → ulovek) a id kroků se nemění.
 - nový: `PAR.M06.continuation_cost_factor | unit=podil 0 az 1 | default=1 | codeval=1 | range=0 az 1 (Feed a Eat maji v katalogu 0, ostatni cinnosti 1) | status=rozhodnuto | src=Jan 2026-12-14 R5-15 C, R5-24 A, R5-37 A | code=ActivityDefinition.cs:ContinuationCostFactor`
 - nový: `PAR.M06.stomach_resume_fraction | unit=podil 0 az 1 | default=0.25 | range=0 az 1 | status=pracovni | src=plan rezu 5 R5-29 | code=DecisionTrace.cs:StomachResumeFraction`
 - nové (5K, 21.4): `PAR.M06.need_curve_kind` (default=Linear), `PAR.M06.need_curve_exponent` (default=1), `PAR.M06.need_curve_midpoint` (default=0.5), `PAR.M06.need_curve_steepness` (default=10); `unit=bez jednotky`, `status=pracovni`, `src=Jan 2026-12-14 krivky odezvy`, `code=ResponseCurve.cs:Kind`, `ResponseCurve.cs:Exponent`, `:Midpoint`, `:Steepness` (skript vyžaduje tvar `Soubor.cs:Člen` a najde výchozí hodnotu jako `parametr = hodnota` nebo `Člen { get; init; } = hodnota;`; výčet psát `default=Linear` s velkým L, skript rozlišuje velikost písmen, Q-04); výchozí křivka katalogu je lineární, ostatní hodnoty platí jen pro `Power` a `Logistic`.
-- ~~`PAR.M03.stomach_flow_min_ratio`~~ **zrušeno** (R5-48: žádná tvrdá kontrola `f`). Nové řádky M03 jsou tři: `PAR.M03.stomach_emptying_hours`, `PAR.M03.energy_store_days` (per druh, vlk 5, člověk 5, skřet 5, laň 5, zajíc 3) a `PAR.M03.intake_rate_kj_per_hour` (per druh, 22.4), vše `status=pracovni`, `src=Jan 2026-12-14, Willage-source `9`.
+- ~~`PAR.M03.stomach_flow_min_ratio`~~ **zrušeno** (R5-48: žádná tvrdá kontrola `f`). Nových řádků PAR M03 je **pět**: `PAR.M03.stomach_emptying_hours`, `PAR.M03.energy_store_days` (start, per druh, vlk 5, člověk 5, skřet 5, laň 5, zajíc 3), `PAR.M03.intake_rate_kj_per_hour` (per druh, 22.4), `PAR.M03.energy_store_min_days` a `PAR.M03.energy_store_max_days` (R5-52 c A, rozsah optima jen jako data), vše `status=pracovni`, `src=Jan 2026-12-14, Willage-source `9`. K tomu jeden upravený řádek `PAR.M03.stomach_capacity` níže, celkem tedy 5 nových a 1 upravený.
 - nový M06 (R5-49 A, Jan 14. 12. 2026, 10:21): `PAR.M06.min_meal_hours | unit=herni hodina | default=0.25 | range=0 az neomezene | status=pracovni | src=plan rezu 5 R5-49 | code=DecisionTrace.cs:MinMealHours` (M06 pak 49 řádků místo 48).
-- upravit: `PAR.M03.stomach_capacity` (ř. 94, **existující řádek zůstává**): nové hodnoty (20.2), `src` „zásobník trávení v řezu 5 M06, Jan 14. 12. 2026; kapacita = `DailyEnergyNeedKJ` krát dny druhu, Willage-source“, status pracovni; upravit věty v M03 ř. 5 a 28; přidat dva řádky M03 `PAR.M03.stomach_emptying_hours` a `PAR.M03.energy_store_days` (pracovní) a `RULE.M03.StomachEnergyStore` (žaludek, trávení, zásobník, signál hladu, bez smrti vyhladověním; pravidla 21 až 26 rozhodnuto, tvar signálu NÁVRH). `RULE.M03.EatConversion` se pro druhy s `vyziva` překonává (R5-39). **Ověřit na začátku 5B, zda `kontrola_shody.py` počítá řádky PAR M03** (ODHAD: počítá jen M06).
+- upravit: `PAR.M03.stomach_capacity` (ř. 94, **existující řádek zůstává**): nové hodnoty (20.2), `src` „zásobník trávení v řezu 5 M06, Jan 14. 12. 2026; kapacita = `DailyEnergyNeedKJ` krát dny druhu, Willage-source“, status pracovni; upravit věty v M03 ř. 5 a 28; přidat pět nových řádků M03 podle předchozího bodu a `RULE.M03.StomachEnergyStore` (žaludek, trávení, zásobník, signál hladu, bez smrti vyhladověním; pravidla 21 až 26 rozhodnuto, tvar signálu NÁVRH). `RULE.M03.EatConversion` se pro druhy s `vyziva` překonává (R5-39). **Ověřit na začátku 5B, zda `kontrola_shody.py` počítá řádky PAR M03** (ODHAD: počítá jen M06).
 - upravit poznámku k `PAR.M06.hunt_pause_s` (ř. 123): pauza po úlovku **odstraněna v řezu 5** (DEV.128 vyřešeno), pauza platí jen po vzdání honu.
 - `PAR.M06.feeding_activity_level`: src doplnit „platí i pro krmení z mrtvoly“.
 - Rychlost trávení a kapacity jsou data druhu (`SpeciesNutrition`), ne globální PAR M06; globální násobek trávení (R5-27) odpadá.
+- **Body za hodinu po 5B (opravná revize, technické rozhodnutí):**
+  `EatEffectPointsPerGameHour` a `FeedEffectPointsPerGameHour` se u druhu
+  s `vyziva` pro příjem nečtou (rychlost je `IntakeRateKJPerHour`), takže
+  jejich validace „> 0, když se činnost provádí“ se v 5B uvolní: při
+  přítomné `IVyziva` smí být 0 a konfigurace se neodmítne. Důvod: povinná
+  mrtvá hodnota by nutila každý rig udržovat číslo, které nic nedělá, a
+  sváděla by k závěru, že řídí příjem. Bez `IVyziva` (a v 5A) validace
+  > 0 dál platí beze změny. Uvolnění se týká jen validace v
+  `ActivitiesModule` při sestavení, protože teprve tam je známá přítomnost
+  `vyziva`; samotná `ActivitiesConfiguration` dál validuje konečné ≥ 0.
+  Řádky PAR obou parametrů zůstávají, mění se jen poznámka o rozsahu
+  platnosti. Test: druh s `vyziva`, prováděný Eat i Feed a obě hodnoty 0
+  projde; bez `vyziva` tytéž hodnoty odmítne.
 
 PAR M14 (`M14_korist.md` S5, skript je nekontroluje, `code=none`, žijí ve světě): `carcass_lifetime_s` podle R5-06; **nové (pach, sekce 5.8, R5-22):** `carcass_smell_start_m` 10, `carcass_smell_growth_m_per_game_hour` 5, `carcass_smell_max_m` 150, vše `status=pracovni`, `src=Jan 2026-12-14 (pach roste se stářím, záměr); hodnoty plan rezu 5`; `freshness_start`, `spoilage_rate` beze změny (OPEN.38 odloženo). Testovací data mrtvoly (hmota, energie) nejsou PAR.
 
@@ -695,7 +796,7 @@ po 5C (s mezi-auditem po 5A a volitelně po 5B, R5-01).
 
 Samostatná malá fáze, protože mění jen výpočet síly potřeby a s výchozí křivkou nemění chování (OVĚŘENO: celá sada 1 531 / 0, 21.4). Jde před 5A, aby 5A a 5B stavěly na hotovém `ComputeScore`.
 
-1. `ResponseCurveKind`, `ResponseCurve` (`Evaluate` čistá funkce bez alokace), validace parametrů; `ActivityDefinition.NeedCurve` (výchozí lineární).
+1. `ResponseCurveKind`, `ResponseCurve` (`Evaluate` čistá funkce bez alokace), validace parametrů; `ActivityDefinition.NeedCurve` (výchozí lineární). **`default(ResponseCurve)` i `default(ActivityDefinition)` se normalizují na lineární identitu** (a faktor pokračování na 1, 5.6): výchozí hodnota struktury obchází konstruktor, takže `Kind` v ní je první hodnota výčtu a parametry jsou 0; `Evaluate` proto pro `default` vrací vstup beze změny a čtení `NeedCurve` z `default` definice dává identitu. Test 5K obě normalizace ověří, jinak by zapomenutá inicializace tiše změnila skóre.
 2. `DecisionModule.TriggerMet`: `strength = Clamp(NeedCurve.Evaluate(urgency) · importance, 0, 1)`; spouštěč dál `urgency > 0` (křivka nemění přípustnost).
 3. Čtyři řádky PAR M06 v témž commitu; `ZASADY_API.md` 1 a 1.9 (+2 typy).
 4. Testy (21.4): identita výchozí křivky (celá sada a hash logu rozhodování beze změny), hodnoty křivek, monotonie a okraje, validace, 0 B, determinismus, trace ukazuje sílu po křivce.
@@ -714,19 +815,30 @@ Samostatná malá fáze, protože mění jen výpočet síly potřeby a s výcho
 6. **DEV.128:** `CompleteHuntCaught` bez pauzy, s `TryReportKill`; přepis testu
    `HuntCatchTemporaryPause` (sekce 10.3); M06 S5 poznámka, M06 S6 krok
    ulovek, DEV.128 doplnit o „vyřešeno v řezu 5, commit ...“ (záznam se nemaže).
-7. Řádky TR.Feed.01 až 03 v `WorkflowTransitions` (tabulka 53 řádků).
+7. Řádky TR.Feed.01 až 03 v `WorkflowTransitions` (tabulka 53 řádků) **a
+   v témže kroku graf vlka s WF.Feed přes generátor** (`generuj_diagramy.py`,
+   přegenerované `.mmd`, graf vlka 33 → 36 přechodů). Důvod přesunu z 5C
+   (opravná revize před 5A, OVĚŘENO v `kontrola_shody.py`): kontrola
+   vyžaduje rovnost tabulky přechodů katalogu a sjednocení grafů workflow
+   (jelena a vlka) včetně směru a zároveň kroky grafů v kódu činností.
+   Kdyby katalog měl TR.Feed.01 až 03 už v 5A a graf vlka až v 5C, byla by
+   každá fáze mezi tím vůči kontrole červená. Každá fáze proto musí být
+   samostatně zelená: 5A dodá katalog, `StepFeed` s kroky ST.Feed.* a graf
+   vlka najednou. Nová mutace self-testu (chybějící TR.Feed.02) může
+   zůstat v 5C, protože self-test běží nad hotovými daty a jeho rozšíření
+   shodu nerozbije.
 8. Úprava dotčených testů 4A a 4B a `ReferenceCreatures` (sekce 10.3), oprava harnessu kvůli 2 chybám integračního testu 4B (příčina nalezena kontrolou N-10: druhý `IntentSelected` Hunt v tiku úlovku, harness odstraní jelena až po kroku).
 
 ### 9.2 Fáze 5B: žaludek (DigestionState), trávení a zásobník energie v modulu `vyziva`, příjem přes `Eat` a `SatisfyNeed`, brzda lovu (Jan 14. 12. 2026, R5-19 B, R5-25 A)
 
 Rozhodnutí o fázi (Eat přes žaludek, bod 3 od Jana): Eat jde přes žaludek **v 5B, ne dřív**, protože 5A (Feed, mrtvola, pauza) je samostatně smysluplný a testovatelný celek bez stavu žaludku. **Vlastník stavu: `vyziva`** (R5-31 A): data druhu už má (`SpeciesNutrition`), převádí jídlo (`Eat`) a je to modul, kterému Moduly_navrh.md přiřazuje `DigestionState`; `potreby` drží hlad jako signál a čtou ho z `vyziva`. Alternativa B (stav v `potreby`) by do `potreby` vnesla data výživy druhu.
 
-1. **Existující `SpeciesNutrition`:** `StomachCapacityKJ` se začne číst (hodnoty podle 20.2), parametry `StomachEmptyingHours` a `EnergyStoreDays` (volitelné) a `IntakeRateKJPerHour` (**povinný pro druh s `vyziva`**, R5-50 A se S-03) na konec konstruktoru (validace: kladná; rychlost > `C / T`; **bez tvrdé kontroly `f`**, jen varování v datech, R5-48, R5-50); `ReferenceCreatures` nové hodnoty.
+1. **Existující `SpeciesNutrition`:** `StomachCapacityKJ` se začne číst (hodnoty podle 20.2), parametry `StomachEmptyingHours`, `EnergyStoreDays` (start), `EnergyStoreMinDays`, `EnergyStoreMaxDays` (R5-52 c A) a `IntakeRateKJPerHour` (**povinný pro druh s `vyziva`**, R5-50 A se S-03) na konec konstruktoru (validace: kladná; rychlost > `C / T`; dolní mez ≤ horní mez, jsou-li zadané; **bez tvrdé kontroly `f`**, jen varování v datech, R5-48, R5-50; fakticky povinná pole vynutí konstruktor `VyzivaModule`, 7.1); `ReferenceCreatures` nové hodnoty. Hlad se počítá s `Bref = E · EnergyStoreMinDays` (bez dolní meze start), `EnergyStoreFraction = B / Bref`, `EnergyStoreMaxKJ` se nezavádí (5.7).
 2. **`VyzivaModule`:** `DigestionState` (žaludek `S` v kJ a kg, zásobník energie `B` v kJ, čas), líné po částech lineární trávení, čtecí `StomachPoints`, `StomachFreePoints`, `StomachKJ`, `EnergyStoreKJ`, `IsStarving`; klíče v `OwnedValues` (R5-31); obnova z parametrů konstruktoru (seed ze `hunger:` podle R5-42).
 3. **Jednotný příjem:** `IVyziva.Eat` (existující) = příjem energie do žaludku, vrací přijatou energii (změna návratového typu, 0 nových typů); `SatisfyNeed(Hunger)` pro druh s `vyziva` = příjem bodů do téhož žaludku (`StepEatDrink` se **nemění**); Feed volá `Eat` se skutečnými kg. Testy modulu: příjem, strop, trávení v čase, účet energie, obnova ze stavu, přijatá energie z `Eat` a z `SatisfyNeed` souhlasí.
 4. **`IHungerSource` (internal) v `PotrebyModule`:** hlad čtený z `vyziva`, legacy růst hladu jen bez `vyziva`; `IPotreby` beze změny.
 5. `ActivityDefinition.RequiresStomachSpace` (Hunt, Eat, Feed), `CompletionReason.StomachFull`, `RejectionReason.StomachFull`, `DecisionParameters.StomachResumeFraction` + PAR, `DecisionModule` + volitelné `IVyziva`, přípustnost podle původu kandidáta (5.7, 6.3).
-6. `StepFeed` přechází z `SatisfyNeed` s `EatConversion` (5A) na `Eat` se skutečnou hmotou a energií a `HungerPointsPerKg = e · 10 / (C / 50)`; konec `StomachFull`. Množství snězené hmoty se proti 5A mění (vlk 5,7 bodu žaludku na kg místo 7,70 bodu hladu podle EatConversion), je to viditelná odchylka, kterou potvrdí Jan v R5-39.
+6. `StepFeed` přechází z bodů za hodinu a `SatisfyNeed` s `EatConversion` (5A) na rychlost žraní druhu v kJ za hodinu (R5-50), `Eat` se skutečnou hmotou a energií a `HungerPointsPerKg = e · 10 / (C / 50)` bodů žaludku na kg; `FeedEffectPointsPerGameHour` se u druhu s `vyziva` přestane číst a jeho validace se uvolní (7.1). Konec `StomachFull`. Množství snězené hmoty se proti 5A mění (vlk 5,7 bodu žaludku na kg místo 7,70 bodu hladu podle EatConversion), je to viditelná odchylka, kterou potvrdí Jan v R5-39.
 7. Validace složení: prováděný Eat vyžaduje `IVyziva` se stejnou instancí `Needs` (jako Feed, R5-12); úprava dotčených testů (10.3).
 8. Alokační a výkonový test s trávením (0 B, tik 1 000 entit); `ZASADY_API.md` pro `IVyziva`; **DEV a nové rozhodnutí v ROZHODNUTI.md (20.1).**
 9. **Hlad násobením** (R5-32, 5.7) a **vypnutí kritického pásma pro druhy s `vyziva`** (R5-39): v `PotrebyModule` se `HungerSleepFactor` a `TrackHungerCriticalHours` použijí jen bez zdroje hladu z `vyziva`; testy: únava hladovějícího a sytého druhu s `vyziva` je stejná (ve spánku i bdění), `hunger_critical_hours` zůstává 0, druh bez `vyziva` beze změny (stávající testy Critical).
@@ -738,9 +850,9 @@ Rozhodnutí o fázi (Eat přes žaludek, bod 3 od Jana): Eat jde přes žaludek 
 ### 9.3 Fáze 5C: scénáře, graf, dokumentace
 
 1. SCN.10, SCN.11 a SCN.12 (sekce 10.2), integrační test se skutečným vnímáním lovce.
-2. Generátor: graf vlka + WF.Feed (36 přechodů), přegenerovat `.mmd`;
-   `kontrola_shody.py` pro WF.Feed + nová mutace self-testu (chybějící řádek
-   TR.Feed.02 v X8), tedy 15 mutací.
+2. `kontrola_shody.py` pro WF.Feed (graf vlka s WF.Feed už dodala 5A, bod 7
+   v 9.1) + nová mutace self-testu (chybějící řádek TR.Feed.02 v X8), tedy
+   15 mutací. Grafy se v 5C jen znovu ověří, `.mmd` se ručně neupravují.
 3. Alokační a výkonový test krmení.
 4. DEV záznamy (sekce 11), `ZASADY_API.md`, M06 S6 WF.Feed (implementační
    poznámka), M14 S5 a S10 poznámka o vlastníku mrtvoly a pachu, M03 poznámky o zásobníku, README diagramů,
@@ -1773,13 +1885,13 @@ Prototyp 5A a model s křivkami a Eat faktor podle konfigurace prototypu (v text
 | Veřejné typy | 117 | **120** (+1 5A, +2 5K), beze změny proti 21.8 |
 | Řádky grep `ZASADY_API.md` 1.10 | 118 | **121** |
 | PAR M06 | 41 | **49** (ODHAD; R5-49 A rozhodnuto 10:21: `min_meal_hours`) |
-| PAR M03 | | 1 upravený, 3 nové (`stomach_emptying_hours`, `energy_store_days`, `intake_rate_kj_per_hour`); `stomach_flow_min_ratio` zrušen |
+| PAR M03 | | 1 upravený, **5 nových** (`stomach_emptying_hours`, `energy_store_days`, `intake_rate_kj_per_hour`, `energy_store_min_days`, `energy_store_max_days`); `stomach_flow_min_ratio` zrušen |
 | Přechody X8 | 50 | 53 |
 | Graf vlka | 33 | 36 |
 | Mutace self-testu | 14 | 15 |
 | Aserce | 1 531 | asi 1 610 až 1 650 (ODHAD) |
 | Veřejné členy (0 nových typů) | | `IntakeRateKJPerHour`, `IntakeFlowRatio`, `EnergyStoreFraction`, `IsReserveDeclining`, `MinMealHours` (R5-49 A), `EnergyStoreMinDays`, `EnergyStoreMaxDays` (R5-52 c A) |
-| Rozsah rezervy (R5-52 a A, b A, c A, d A, ROZHODNUTO 10:21) | | při souhlasu s A: M03 +2 řádky PAR (`energy_store_min_days`, `energy_store_max_days`) a 2 volitelná pole `SpeciesNutrition` (`EnergyStoreMinDays` čte hladový vzorec, `EnergyStoreMaxDays` jen data); M06 beze změny (PAR 48 nebo 49), 0 nových typů |
+| Rozsah rezervy (R5-52 a A, b A, c A, d A, ROZHODNUTO 10:21) | | M03 +2 řádky PAR (`energy_store_min_days`, `energy_store_max_days`, započtené v pěti nových výše) a 2 volitelná pole `SpeciesNutrition` (`EnergyStoreMinDays` čte hladový vzorec přes `Bref`, `EnergyStoreMaxDays` jen data); M06 beze změny (PAR 49), 0 nových typů |
 | Rezerva bez stropu (09:57, ROZHODNUTO) | | 0 nových členů a typů; změna dynamiky v 5.7; +6 až 8 asercí (12e), součást odhadu 1 610 až 1 650 |
 
 ### 22.9 Otevřené otázky a dotaz Willage-source
