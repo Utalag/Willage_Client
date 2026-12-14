@@ -401,12 +401,11 @@ public static partial class ScenarioTests
             var bufferedSink = buffered ? MeasurementSink(16_384, 1_024, 16_384, 16_384) : null;
             var sink = bufferedSink ?? (IDecisionLogSink)NullDecisionLogSink.Instance;
             var entities = BuildEntities(100, sink);
-            for (long tick = 0; tick < 200; tick++)
+            // Zahřátí 2 x 100 tiků a 3 okna po 334 tikách: dohromady 1 202 tiků jako dřív (buffer sinku vystačí).
+            var allocated = AllocationProbe.Measure(tick =>
+            {
                 foreach (var e in entities) e.Update(tick);
-            var before = GC.GetAllocatedBytesForCurrentThread();
-            for (long tick = 200; tick < 1200; tick++)
-                foreach (var e in entities) e.Update(tick);
-            var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            }, 0, 100, 334, buffered ? "ustálený tik se sinkem" : "ustálený tik bez sinku");
             T.Is(allocated == 0,
                 $"ustálený tik nealokuje ({(buffered ? "zapnutý bufferovaný" : "vypnutý")} sink): {allocated} B");
             if (bufferedSink is not null)

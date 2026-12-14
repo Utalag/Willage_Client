@@ -145,4 +145,21 @@ Zapisují se průběžně v sekci 6 (stav po implementaci).
 
 ## 6. Stav po implementaci
 
-(doplní se po dokončení bodů 1 až 3)
+### 6.1 Bod 1: měření alokací (hotovo, commit viz git log)
+
+- ROZHODNUTO (Jan, 14. 12. 2026, přes řídicího agenta): původní 24 624 B ani 5 856 B se
+  **nepodařilo zopakovat** a další pátrání se neprovádí. Oprava je **preventivní zpevnění
+  měření**, ne ověřená oprava konkrétní příčiny; JIT hypotéza zůstává nepotvrzená.
+- OVĚŘENO (spuštěno na starém kódu `71a8aa9`): 0 alokačních selhání ve 32 během s 8 paralelními
+  procesy, 40 během s 20 paralelními procesy (jen časové limity) a 16 během na 2 jádrech
+  (taskset, jen časové limity).
+- OVĚŘENO (nový kód): 10 sériových běhů v Release a 16 běhů ve 2 kolech po 8 paralelních procesech:
+  vždy `OK 1503, chyb 0`, žádné okno měření nenulové.
+- Počet testů 1 499 na 1 503 (4 kontroly sebekontroly `AllocationProbe`).
+- ODCHYLKA proti návrhu: u měření, kde je krok závislý na stavu (hon má strop 1 800 tiků,
+  Rest dokončí kolem tiku 25 100, běžící útěk), jsou okna kratší (334 a 3 334 kroků), aby
+  celkový počet kroků zůstal jako dřív. Jinak by se měřilo i legitimní jednorázové dokončení
+  (264 B při přechodu Rest na WakeUp), které není ustálený stav.
+- `<TieredPGO>false</TieredPGO>` se nepřidává: nic nenasvědčuje, že je potřeba.
+
+(body 2 a 3 se doplní po dokončení)

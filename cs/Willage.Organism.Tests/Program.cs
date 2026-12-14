@@ -13,6 +13,7 @@ ShadowFatigueTests.Run();
 DeterminismTests.Run();
 PerceptionTests.Run();
 MovementTests.Run();
+AllocationProbe.SelfCheck();
 ScenarioTests.Run();
 DecisionAssemblyTests.Run();
 ActivitiesTests.Run();

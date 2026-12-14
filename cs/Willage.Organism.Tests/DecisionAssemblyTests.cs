@@ -60,15 +60,15 @@ public static class DecisionAssemblyTests
             "GetImportance neaktivní a chybějící potřeby je 0");
         T.Is(needs.GetUrgency(NeedId.Hunger) == 0 && needs.HasNeed(NeedId.Hunger),
             "nulová naléhavost aktivní potřeby se liší od chybějící potřeby");
-        var before = GC.GetAllocatedBytesForCurrentThread();
         var sum = 0.0;
-        for (var i = 0; i < 10_000; i++)
+        var calls = 0L;
+        var allocated = AllocationProbe.Measure(tick =>
         {
             if (needs.HasNeed(NeedId.Hunger)) sum += needs.GetImportance(NeedId.Hunger);
             sum += needs.GetImportance(NeedId.SocialContact);
-        }
-        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-        T.Is(allocated == 0 && sum == 20_000, $"HasNeed a GetImportance nealokují ({allocated} B)");
+            calls++;
+        }, 0, 1_000, 10_000, "HasNeed a GetImportance");
+        T.Is(allocated == 0 && calls > 0 && sum == 2.0 * calls, $"HasNeed a GetImportance nealokují ({allocated} B)");
     }
 
     static void WorldQueryContract()
@@ -91,15 +91,15 @@ public static class DecisionAssemblyTests
         var empty = new WorldQueryStub();
         T.Is(!empty.TryGetNearestResource(ResourceKind.Food, 0, 0, out _),
             "bez zdroje TryGetNearestResource vrací false");
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        var hits = 0;
-        for (var i = 0; i < 10_000; i++)
+        var hits = 0L;
+        var queries = 0L;
+        var allocated = AllocationProbe.Measure(tick =>
         {
             if (world.TryGetEntity("jelen-1", out _)) hits++;
             if (world.TryGetNearestResource(ResourceKind.Food, 0, 0, out _)) hits++;
-        }
-        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-        T.Is(allocated == 0 && hits == 20_000, $"dotazy stubu WorldQuery nealokují ({allocated} B)");
+            queries++;
+        }, 0, 1_000, 10_000, "dotazy stubu WorldQuery");
+        T.Is(allocated == 0 && queries > 0 && hits == 2 * queries, $"dotazy stubu WorldQuery nealokují ({allocated} B)");
     }
 
     static void ActivityCatalogData()
@@ -680,10 +680,9 @@ public static class DecisionAssemblyTests
         T.Is(config.Activities is not ActivityDefinition[] && config.Activities.Count == 5
             && ReferenceEquals(config.Activities, config.Activities),
             "Activities je pohled jen pro cteni vytvoreny jednou, nejde pretypovat na pole");
-        var before = GC.GetAllocatedBytesForCurrentThread();
         var n = 0;
-        for (var i = 0; i < 10_000; i++) n += config.Activities[i % 5].ActivityId.Length;
-        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        var allocated = AllocationProbe.Measure(tick => n += config.Activities[(int)(tick % 5)].ActivityId.Length,
+            0, 1_000, 10_000, "cteni Activities");
         T.Is(allocated == 0 && n > 0, $"cteni Activities nealokuje ({allocated} B)");
         var flags = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance;
         T.Is(typeof(DecisionModule).GetProperty("Configuration", flags) is null
@@ -706,12 +705,12 @@ public static class DecisionAssemblyTests
         var movement = ReferenceCreatures.WolfMovementModule();
         var decision = new DecisionModule(WolfNeeds(hunger: 80, thirst: 50), perception, movement,
             entityId: "vlk-1", worldQuery: world);
-        Span<IntentOption> buffer = new IntentOption[DecisionTrace.MaxCandidates];
-        for (var i = 0; i < 1_000; i++) decision.AssembleCandidates(i, buffer, out _);
-        var before = GC.GetAllocatedBytesForCurrentThread();
+        var optionBuffer = new IntentOption[DecisionTrace.MaxCandidates];
+        Span<IntentOption> buffer = optionBuffer;
         var total = 0;
-        for (var i = 0; i < 10_000; i++) total += decision.AssembleCandidates(i, buffer, out _);
-        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        var allocated = AllocationProbe.Measure(
+            tick => total += decision.AssembleCandidates(tick, optionBuffer, out _),
+            0, 1_000, 10_000, "sestavovani a dotazy WorldQuery");
         T.Is(allocated == 0 && total > 0, $"sestavovani a dotazy WorldQuery nealokuji ({allocated} B)");
         var entities = new DecisionModule[1000];
         for (var i = 0; i < entities.Length; i++)
