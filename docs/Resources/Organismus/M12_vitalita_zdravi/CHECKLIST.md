@@ -14,6 +14,7 @@ Popis oblasti: [M12_vitalita_zdravi.md](M12_vitalita_zdravi.md). Oblast je jen d
 
 ## Modul `zdravi`
 
+- [ ] **Otevřený bod (Jan 14. 12. 2026):** postihy za hladovění (slabost, ztráta síly a rychlosti, úbytek zdraví) a případná smrt vyhladověním (`RULE.M12.DeathCause`, příčina `hlad`) se MUSÍ dořešit tam, kde vznikne zdraví; v M06 řezu 5 hladovění nemá postih a smrt vyhladověním se nezavádí (`M06_rozhodovani_cinnosti/PLAN_M06_REZ5.md`, sekce 8 a 20.6)
 - [ ] Pole definice / genetiky / instance odsouhlasena Janem
 - [ ] Povinné a volitelné závislosti zapsané
 - [ ] Rozhraní popsané v docs a odkázané na typy v C#

@@ -708,4 +708,6 @@ Tento soubor otevřené body nerozhoduje. Níže jsou jen odkazy na to, co docs 
 - Základ pohyblivosti zajíce je pracovní hodnota 13 — [R-2026-12-07-01](#r-2026-12-07-01). Ostatní druhové základy pohyblivosti čekají na doladnění — [R-2026-12-06-30](#r-2026-12-06-30)
 - Další úpravy rychlosti přes dovednosti (např. efektivní sprint) — návrh na později, [R-2026-12-06-31](#r-2026-12-06-31)
 
+- Postihy za hladovění a případná smrt vyhladověním: v M06 řezu 5 se nezavádějí (Jan 14. 12. 2026), musí se dořešit v řezu 6 nebo tam, kde vznikne zdraví (M12): [PLAN_M06_REZ5.md](M06_rozhodovani_cinnosti/PLAN_M06_REZ5.md), sekce 8 a 20.6
+
 Další otevřené položky jsou v [TODODodo.md](TODODodo.md) a v CHECKLIST jednotlivých modulů.
