@@ -3,7 +3,7 @@ using Willage.Organism.Needs;
 namespace Willage.Organism.Nutrition;
 
 /// <summary>Převody výživy podle RULE.M03.EatConversion (řez 5A: Feed bez žaludku).</summary>
-public static class NutritionConversion
+internal static class NutritionConversion
 {
     /// <summary>
     /// Body hladu snížené za jeden kg potravy o energii <paramref name="energyKJPer100g"/>

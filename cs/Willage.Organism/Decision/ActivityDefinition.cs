@@ -45,8 +45,11 @@ public readonly record struct ActivityDefinition
     public ResponseCurve NeedCurve { get; }
     /// <summary>
     /// Faktor ceny pokračování běžícího záměru (0 až 1); výchozí 1. Feed a Eat mají 0 (R5-15 C).
+    /// <c>default(ActivityDefinition)</c> (prázdné id, konstruktor neproběhl) se čte jako 1 (plán 5.6).
     /// </summary>
-    public double ContinuationCostFactor { get; }
+    public double ContinuationCostFactor => ActivityId is null ? 1 : _continuationCostFactor;
+
+    readonly double _continuationCostFactor;
 
     /// <summary>Vytvoří definici činnosti; složky ceny mimo rozsah 0 až 1 odmítne výjimkou.</summary>
     /// <param name="activityId">Id činnosti katalogu.</param>
@@ -100,7 +103,7 @@ public readonly record struct ActivityDefinition
         if (!double.IsFinite(continuationCostFactor) || continuationCostFactor < 0 || continuationCostFactor > 1)
             throw new ArgumentOutOfRangeException(nameof(continuationCostFactor), continuationCostFactor,
                 "Faktor ceny pokračování musí být konečné číslo v rozsahu 0 až 1.");
-        ContinuationCostFactor = continuationCostFactor;
+        _continuationCostFactor = continuationCostFactor;
     }
 
     static double ValidateCost(double value, string name)

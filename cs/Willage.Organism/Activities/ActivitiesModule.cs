@@ -122,6 +122,9 @@ public sealed class ActivitiesModule : IActivities
             Require(decision.Perception is not null, "modul vnimani pro ACT.Hunt (ztrata koristi)");
             Require(worldQuery is IWorldCarcassAccess,
                 "IWorldCarcassAccess pro ohlaseni usmrceni pri ACT.Hunt (rez 5)");
+            // R5-12 (b): prováděný Hunt bez prováděného Feed by zabíjel opakovaně a hlad by neklesal.
+            Require(configuration.Executes(ActivityIds.Feed),
+                "ACT.Feed v ExecutedActivities pri provadenem ACT.Hunt (R5-12)");
         }
         if (configuration.Executes(ActivityIds.Feed))
         {

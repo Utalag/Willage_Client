@@ -26,7 +26,7 @@ API proto popisuje mechanismy a kontrakty, ne vlastnosti druhů.
 
 Veřejné API jádra `Willage.Organism` je **přesně množina veřejných typů**
 vyjmenovaná níže. Stav odpovídá větvi `m06-rez-3a` (main `01441ae` po merge
-řezu 2B plus řez 3A, řez 5 fáze 5K a 5A): 121 veřejných typů (oprava počtu 2026-12-14, výčet z kódu dává 121). Zařazení do skupin je
+řezu 2B plus řez 3A, řez 5 fáze 5K a 5A): 120 veřejných typů (oprava počtu 2026-12-14, výčet z kódu dává 120; NutritionConversion je od auditu 5A vnitřní). Zařazení do skupin je
 podle účelu; seznam se generuje z kódu příkazem v sekci 1.10 a při každé
 změně povrchu se aktualizuje.
 

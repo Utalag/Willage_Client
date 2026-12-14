@@ -180,6 +180,7 @@ public static partial class ActivitiesTests
         Audit3B();
         Slice4A();
         Slice4B();
+        Slice5AAudit();
         AllocationsAndPerformance();
     }
 
