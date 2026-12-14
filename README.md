@@ -35,13 +35,13 @@ Obecný model živého organismu složeného z modulů M01 až M20 a jeho simula
 chování. Index oblasti je [organismus/README.md](organismus/README.md).
 
 - Kód: [cs/Willage.Organism](cs/Willage.Organism), testy [cs/Willage.Organism.Tests](cs/Willage.Organism.Tests).
-- Specifikace a moduly: [docs/Resources/Organismus](docs/Resources/Organismus),
-  rozcestník [Organismus.md](docs/Resources/Organismus/Organismus.md),
-  koncept [KONCEPT_ORGANISMU.md](docs/Resources/Organismus/KONCEPT_ORGANISMU.md),
-  rozhodnutí [ROZHODNUTI.md](docs/Resources/Organismus/ROZHODNUTI.md),
-  zásady API [ZASADY_API.md](docs/Resources/Organismus/ZASADY_API.md),
-  diagramy [diagramy](docs/Resources/Organismus/diagramy).
-- Plány řezů M06: [M06_rozhodovani_cinnosti](docs/Resources/Organismus/M06_rozhodovani_cinnosti).
+- Specifikace a moduly: [organismus](organismus),
+  rozcestník [Organismus.md](organismus/Organismus.md),
+  koncept [KONCEPT_ORGANISMU.md](organismus/KONCEPT_ORGANISMU.md),
+  rozhodnutí [ROZHODNUTI.md](organismus/ROZHODNUTI.md),
+  zásady API [ZASADY_API.md](organismus/ZASADY_API.md),
+  diagramy [diagramy](organismus/diagramy).
+- Plány řezů M06: [M06_rozhodovani_cinnosti](organismus/M06_rozhodovani_cinnosti).
   Řezy 1 až 5 jsou dokončené a sloučené do `main`, plány zůstávají jako záznam.
 - Debug harness organismu do repa nepatří, drží se jen lokálně.
 

@@ -79,7 +79,7 @@ Tento soubor **nic nového nerozhoduje**. Jen přepisuje to, co už je zapsané 
 - **Varianty:** neuvedeno
 - **Proč:** neuvedeno
 - **Čeho se týká:** M04 `vnimani`; později i M09 (trvalé vazby, stádovost)
-- **Jak by se dalo vrátit:** nové rozhodnutí, které schéma změní, a oprava [M04_vnimani.md](M04_vnimani/M04_vnimani.md) a [Vsimavost_PARAMETRY.md](../Spolecne/Vsimavost_PARAMETRY.md)
+- **Jak by se dalo vrátit:** nové rozhodnutí, které schéma změní, a oprava [M04_vnimani.md](M04_vnimani/M04_vnimani.md) a [Vsimavost_PARAMETRY.md](../docs/Resources/Spolecne/Vsimavost_PARAMETRY.md)
 - **Stav:** platí (rozsah první verze a čísla upřesňují [R-2026-12-06-13](#r-2026-12-06-13) a [R-2026-12-06-19](#r-2026-12-06-19); vítr v první verzi se ignoruje)
 - **Zapsáno v:** [M04_vnimani.md](M04_vnimani/M04_vnimani.md#odsouhlasená-rozhodnutí)
 

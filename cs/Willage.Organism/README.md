@@ -1,6 +1,6 @@
 # Willage.Organism
 
-Obecný model organismu skládaný z modulů (net9.0, bez Godotu, bez NuGet). Rozhodnutí: [docs/Resources/Organismus/](../../docs/Resources/Organismus/Organismus.md).
+Obecný model organismu skládaný z modulů (net9.0, bez Godotu, bez NuGet). Rozhodnutí: [organismus/](../../organismus/Organismus.md).
 
 ## Stav: M01–M05 (identita, anatomie, atributy, potřeby, výživa, vnímání, pohyb)
 

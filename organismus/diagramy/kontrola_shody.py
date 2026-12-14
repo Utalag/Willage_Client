@@ -27,9 +27,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 KONCEPT = HERE.parent / "KONCEPT_ORGANISMU.md"
-CODE_DIR = HERE.parents[3] / "cs" / "Willage.Organism" / "Decision"
-ACTIVITIES_DIR = HERE.parents[3] / "cs" / "Willage.Organism" / "Activities"
-ORGANISM_DIR = HERE.parents[3] / "cs" / "Willage.Organism"
+CODE_DIR = HERE.parents[1] / "cs" / "Willage.Organism" / "Decision"
+ACTIVITIES_DIR = HERE.parents[1] / "cs" / "Willage.Organism" / "Activities"
+ORGANISM_DIR = HERE.parents[1] / "cs" / "Willage.Organism"
 M06_DOC = HERE.parent / "M06_rozhodovani_cinnosti" / "M06_rozhodovani_cinnosti.md"
 GRAPH = HERE / "m06-kostra-rozhodovani.mmd"
 WORKFLOW_GRAPHS = {

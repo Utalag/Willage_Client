@@ -13,7 +13,7 @@ Přejmenování `Animal*` → `Organism*` v [Organismus.md](Organismus.md) až p
 - **Entita** = `OrganismInstance`; druh = `OrganismDefinition`; vrozené korekce jedince = `OrganismGenetics`. Každá z nich je **soubor částí modulů**: `<Modul>.definice`, `<Modul>.genetika`, `<Modul>.instance`.
 - **Definice:** sdílená, neměnná, na druh. **Genetika:** korekce vůči druhu (násobič nebo posun; vzorec dědičnosti zatím není). **Instance:** měnící se stav jedince.
 - Efektivní hodnota = definice upravená genetikou (+ případně získanou zkušeností). Obecný vzorec se nezavádí, dokud se neuzavře `Effective` u psychiky ([TODODodo → 4](TODODodo.md)).
-- **Neduplikuje se katalog modulů.** [Moduly_PARAMETRY](../Spolecne/Moduly_PARAMETRY.md) (+ [Tvor](../Spolecne/Tvor_PARAMETRY.md)) zůstává autoritou `Id`, fází a profilů. Níže se používají **jeho `Id`** a návrh jen **seskupuje** související `Id` do oblastí a přiřazuje jim parametry z Organismu.
+- **Neduplikuje se katalog modulů.** [Moduly_PARAMETRY](../docs/Resources/Spolecne/Moduly_PARAMETRY.md) (+ [Tvor](../docs/Resources/Spolecne/Tvor_PARAMETRY.md)) zůstává autoritou `Id`, fází a profilů. Níže se používají **jeho `Id`** a návrh jen **seskupuje** související `Id` do oblastí a přiřazuje jim parametry z Organismu.
 - Nová `Id` jsou označená **nový**. Kde Moduly nechává „otevřené“ (`zdravi`), návrh dává tvar.
 
 ## 2. Přehled oblastí a modulů
@@ -100,7 +100,7 @@ Pozn.: slova typu termoregulace, bolest, dýchání jsou v Organismu jen jako **
 
 ### M4 Vnímání — `vnimani`
 - **Účel:** co entita zjistí (výstupy pach / zvuk / viditelnost, vstupy čich / sluch / zrak), podezření, seznamy.
-- **Z Organismu:** *Vnímání — všímavost*, část *Události a reakce* (`WorldEvent` → `PerceivedEvent`), `InteractionProfile.CommunicationRange` ([Všímavost](../Spolecne/Vsimavost_PARAMETRY.md) je autorita).
+- **Z Organismu:** *Vnímání — všímavost*, část *Události a reakce* (`WorldEvent` → `PerceivedEvent`), `InteractionProfile.CommunicationRange` ([Všímavost](../docs/Resources/Spolecne/Vsimavost_PARAMETRY.md) je autorita).
 - **D:** `PerceptionProfile`, výchozí whitelist / blacklist. **G:** korekce rádiusů a úhlu. **I:** `PerceptionState` (podezření, aktivní vnímání, whitelist / blacklist, seznam zájmu).
 - **Závislosti:** M1, M2 (velikost → viditelnost), M5 (činnost mění výstupy). **První:** ano.
 - **Otázky:** čísla rádiusů, prahy `AwarenessPhase`, kdo smí událost převést na `PerceivedEvent`.
@@ -266,10 +266,10 @@ Pozn.: slova typu termoregulace, bolest, dýchání jsou v Organismu jen jako **
 
 ### M15 Lidské schopnosti — `povolani`, `dovednosti`, `znalosti_dialog` (nový)
 - **Účel:** povolání, dovednosti a fondy, znalosti a kontext pro dialog.
-- **Z Organismu:** *Znalosti a AI Context* (`KnowledgeRecord`, `BeliefState`), hranice *Memory a Learning*; povolání a dovednosti jsou v [Postava](../Postava/_PARAMETRY.md), ne v Organismu.
-- **D:** povolání, rozsah dovedností. **G:** vrozené vlohy (`Vlohy`). **I:** úroveň dovedností, plán rozvoje, znalosti. Inventář zůstává v [Vybavení](../Vybaveni/_PARAMETRY.md) a [Postava](../Postava/_PARAMETRY.md).
+- **Z Organismu:** *Znalosti a AI Context* (`KnowledgeRecord`, `BeliefState`), hranice *Memory a Learning*; povolání a dovednosti jsou v [Postava](../docs/Resources/Postava/_PARAMETRY.md), ne v Organismu.
+- **D:** povolání, rozsah dovedností. **G:** vrozené vlohy (`Vlohy`). **I:** úroveň dovedností, plán rozvoje, znalosti. Inventář zůstává v [Vybavení](../docs/Resources/Vybaveni/_PARAMETRY.md) a [Postava](../docs/Resources/Postava/_PARAMETRY.md).
 - **Závislosti:** M2, M6, M8, M10. **První:** vesničan (jen `povolani` / zástupná práce).
-- **Otázky:** kam patří inventář (modul, nebo mimo organismus); hranice dialogu a `AI` ([AI_NPC_POZNAMKY](../AI/AI_NPC_POZNAMKY.md)).
+- **Otázky:** kam patří inventář (modul, nebo mimo organismus); hranice dialogu a `AI` ([AI_NPC_POZNAMKY](../docs/Resources/AI/AI_NPC_POZNAMKY.md)).
 - **Chybějící parametry (návrh):** všechny **nový** (v Organismu ani ve `Spolecne` nejsou).
   - `Skills` s úrovní, zkušeností a vášní / sklonem (RimWorld) — nový; fond a plán rozvoje neříkají, co postava ráda dělá.
   - `Languages` a `Literacy` — nový; dialog, obchod, čtení.
@@ -327,7 +327,7 @@ Značky: ● povinný, ○ slot / zjednodušeně, — nezapojen. Návrh; rozhodu
 | M15 lidské schopnosti | — | — | — | ○ povolání | — |
 | M16 magie | — | — | — | — | — |
 
-Nestvůra není třetí biologie ([Tvor](../Spolecne/Tvor_PARAMETRY.md)): zde jde o zvířecí typ (vlk z divočiny z [Nestvůr](../Nestvury/_PARAMETRY.md)), humanoidní nestvůra by měla sloupec vesničana s `boj` a `korist`.
+Nestvůra není třetí biologie ([Tvor](../docs/Resources/Spolecne/Tvor_PARAMETRY.md)): zde jde o zvířecí typ (vlk z divočiny z [Nestvůr](../docs/Resources/Nestvury/_PARAMETRY.md)), humanoidní nestvůra by měla sloupec vesničana s `boj` a `korist`.
 
 ## 5. Nejdůležitější chybějící parametry (návrh)
 

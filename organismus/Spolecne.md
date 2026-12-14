@@ -25,7 +25,7 @@ V historických záznamech `TODODodo.md` a `Moduly_navrh.md` zůstávají staré
 
 ## Princip implementace (odsouhlaseno 2026-12-05, Jan, t1303u)
 
-Každý modul má v C# vlastní rozhraní (definice, genetika, instance a výpočet výsledných hodnot). Ostatní systémy (simulace, boj, UI) pracují s organismem jen přes tato rozhraní a přes fasádu entity, nikdy přímo s daty modulu. Navazuje na `ModuleSet` ve [Spolecne/Moduly](../Spolecne/Moduly_PARAMETRY.md).
+Každý modul má v C# vlastní rozhraní (definice, genetika, instance a výpočet výsledných hodnot). Ostatní systémy (simulace, boj, UI) pracují s organismem jen přes tato rozhraní a přes fasádu entity, nikdy přímo s daty modulu. Navazuje na `ModuleSet` ve [Spolecne/Moduly](../docs/Resources/Spolecne/Moduly_PARAMETRY.md).
 
 ## Hierarchie (odsouhlaseno 2026-12-05, Jan, t1316u)
 
@@ -49,7 +49,7 @@ Pevný deterministický tik 10 Hz zůstává; každý modul má vlastní frekven
 
 ## Hranice vůči Resources (odsouhlaseno 2026-12-05, Jan, t1320u)
 
-M14 `korist` si nechá jen stav těla po smrti (čerstvost, poškození) a potenciál částí druhu. Katalog materiálů, postupy (Extraction, Decomposition, Processing), výtěžnost a zachování hmoty patří do samostatné oblasti [Resources](../Resources/README.md). Dovednosti a nářadí jsou společné systémy (M15). Výsledná šarže patří do skladu / inventáře. Crafting je samostatný systém. Strom i ruda jdou stejným postupem.
+M14 `korist` si nechá jen stav těla po smrti (čerstvost, poškození) a potenciál částí druhu. Katalog materiálů, postupy (Extraction, Decomposition, Processing), výtěžnost a zachování hmoty patří do samostatné oblasti [Resources](../docs/Resources/Resources/README.md). Dovednosti a nářadí jsou společné systémy (M15). Výsledná šarže patří do skladu / inventáře. Crafting je samostatný systém. Strom i ruda jdou stejným postupem.
 
 ## Vztahy a ochočení (odsouhlaseno 2026-12-05, Jan, t1322u)
 
@@ -75,7 +75,7 @@ Z `TODODodo.md` → 0. Architektura (včetně jedné otevřené položky: vzorec
   **Záznam rozhodnutí (obecný organismus a moduly):**
   - Obecné objekty `OrganismDefinition` (definice), `OrganismGenetics` (genetika) a `OrganismInstance` (jedinec) **místo** `Animal*`. Přejmenování textu v `Organismus.md` až po odsouhlasení seznamu modulů.
   - Parametry se dělí do **modulů**. Každý modul nese **všechny tři skupiny dat**: část definice (druh), genetickou korekci a část jedince.
-  - Entita = **sada modulů** (`ModuleSet`), navazuje na [Moduly](../Spolecne/Moduly_PARAMETRY.md) a [Tvor](../Spolecne/Tvor_PARAMETRY.md); katalog modulů se nekopíruje.
+  - Entita = **sada modulů** (`ModuleSet`), navazuje na [Moduly](../docs/Resources/Spolecne/Moduly_PARAMETRY.md) a [Tvor](../docs/Resources/Spolecne/Tvor_PARAMETRY.md); katalog modulů se nekopíruje.
   - Simulace (`Willage.Sim`) je **důkaz funkčnosti** a zdroj poznatků, neomezuje model. Seznam modulů a rozložení parametrů se **mohou měnit** (moduly přibývat, parametry se přesouvat).
 
 - [x] Kanonická jména typů a polí: anglické objekty modelu (`OrganismInstance`, `HungerState`) vs česká pole ve `Spolecne` a v jádru simulace (doplněno Willage-ideas) — **odsouhlaseno 2026-12-05 (Jan)** (podle doporučení)
@@ -163,7 +163,7 @@ Mimo organismus (z `TODODodo.md`, oddíly Ekologie, Populace, Runtime, Scénář
 
 ## Mimo tento model
 
-Budovy, obchod, suroviny, rostliny (Pěstování), nářadí, recepty, inventář a oblast [Resources](../Resources/README.md) (katalog materiálů, postupy, výtěžnost; t1320u) zůstávají mimo datový model organismu. Sem do modelu živočichů se nepřenášejí. M14 si nechá jen stav těla po smrti a potenciál částí druhu.
+Budovy, obchod, suroviny, rostliny (Pěstování), nářadí, recepty, inventář a oblast [Resources](../docs/Resources/Resources/README.md) (katalog materiálů, postupy, výtěžnost; t1320u) zůstávají mimo datový model organismu. Sem do modelu živočichů se nepřenášejí. M14 si nechá jen stav těla po smrti a potenciál částí druhu.
 
 ## Podrobný model (přesunuto z Organismu.md)
 
@@ -183,7 +183,7 @@ Stav: **návrh k odsouhlasení** (rozhodnutí jednotlivých modulů viz soubory 
 Pracovní katalog je v tomto souboru níže. Oficiální `_PARAMETRY.md` se odtud nemění.
 Číselníky jsou sekce téhož sešitu. Checklist: [TODODodo.md](TODODodo.md).
 
-**Skladba entity** (Resources): živá bytost = **jádro + zapojené moduly** ([Moduly](../Spolecne/Moduly_PARAMETRY.md), [Tvor](../Spolecne/Tvor_PARAMETRY.md)). Tento sešit drží **datová pole** druhu/jedince; katalog modulů v Spolecne se nekopíruje — mapování je v [Mapování Spolecne](#mapování-spolecne).
+**Skladba entity** (Resources): živá bytost = **jádro + zapojené moduly** ([Moduly](../docs/Resources/Spolecne/Moduly_PARAMETRY.md), [Tvor](../docs/Resources/Spolecne/Tvor_PARAMETRY.md)). Tento sešit drží **datová pole** druhu/jedince; katalog modulů v Spolecne se nekopíruje — mapování je v [Mapování Spolecne](#mapování-spolecne).
 
 ##### Tři úrovně
 
@@ -361,17 +361,17 @@ Oficiální bloky v `Spolecne/` → kam v tomto modelu. Soubory se nemění.
 
 | Soubor | Do modelu živočicha? | Kam |
 | --- | --- | --- |
-| [ZivaBytost](../Spolecne/ZivaBytost_PARAMETRY.md) | **ano** | Fyziologie + Psychologie (stavy 0–100, povaha, vlastnosti) |
-| [Moduly](../Spolecne/Moduly_PARAMETRY.md) | **ano (odkaz)** | `ModuleSet` + fáze; katalog se nekopíruje |
-| [Tvor](../Spolecne/Tvor_PARAMETRY.md) | **ano** | jádro specifikace zvěře; `VitalityLevel` 1:1; `Conviction`; Movement/Combat |
-| [Vsimavost](../Spolecne/Vsimavost_PARAMETRY.md) | **ano** | [Vnímání](M04_vnimani/M04_vnimani.md#vnímání--všímavost) |
-| [Vyziva](../Spolecne/Vyziva_PARAMETRY.md) | **ano (potrava)** | `FoodNutrition` na materiálu / části → Digestion intake |
-| [Casti](../Spolecne/Casti_PARAMETRY.md) | **ano** | `AnatomyPart` + Harvesting |
-| [Chov](../Spolecne/Chov_PARAMETRY.md) | **ano u `prace`** | [HusbandryProfile](M20_chov/M20_chov.md#chov--husbandryprofile) |
-| [Kvalita](../Spolecne/Kvalita_PARAMETRY.md) | vazba | [Kvalita při získání](M14_korist/M14_korist.md#kvalita-při-získání-části); vzorec ve Spolecne |
-| [Zdroje](../Spolecne/Zdroje_PARAMETRY.md) | vazba | organismus = zdroj; `LootProfile` + `cinnosti` |
-| [Materialy](../Spolecne/Materialy_PARAMETRY.md) | odkaz | šarže výstupů Casti; ne stav organismu |
-| [Pestovani](../Spolecne/Pestovani_PARAMETRY.md) | **ne** | rostliny — mimo model živočicha |
+| [ZivaBytost](../docs/Resources/Spolecne/ZivaBytost_PARAMETRY.md) | **ano** | Fyziologie + Psychologie (stavy 0–100, povaha, vlastnosti) |
+| [Moduly](../docs/Resources/Spolecne/Moduly_PARAMETRY.md) | **ano (odkaz)** | `ModuleSet` + fáze; katalog se nekopíruje |
+| [Tvor](../docs/Resources/Spolecne/Tvor_PARAMETRY.md) | **ano** | jádro specifikace zvěře; `VitalityLevel` 1:1; `Conviction`; Movement/Combat |
+| [Vsimavost](../docs/Resources/Spolecne/Vsimavost_PARAMETRY.md) | **ano** | [Vnímání](M04_vnimani/M04_vnimani.md#vnímání--všímavost) |
+| [Vyziva](../docs/Resources/Spolecne/Vyziva_PARAMETRY.md) | **ano (potrava)** | `FoodNutrition` na materiálu / části → Digestion intake |
+| [Casti](../docs/Resources/Spolecne/Casti_PARAMETRY.md) | **ano** | `AnatomyPart` + Harvesting |
+| [Chov](../docs/Resources/Spolecne/Chov_PARAMETRY.md) | **ano u `prace`** | [HusbandryProfile](M20_chov/M20_chov.md#chov--husbandryprofile) |
+| [Kvalita](../docs/Resources/Spolecne/Kvalita_PARAMETRY.md) | vazba | [Kvalita při získání](M14_korist/M14_korist.md#kvalita-při-získání-části); vzorec ve Spolecne |
+| [Zdroje](../docs/Resources/Spolecne/Zdroje_PARAMETRY.md) | vazba | organismus = zdroj; `LootProfile` + `cinnosti` |
+| [Materialy](../docs/Resources/Spolecne/Materialy_PARAMETRY.md) | odkaz | šarže výstupů Casti; ne stav organismu |
+| [Pestovani](../docs/Resources/Spolecne/Pestovani_PARAMETRY.md) | **ne** | rostliny — mimo model živočicha |
 
 ##### ZivaBytost → pole
 
@@ -434,7 +434,7 @@ Hodnoty/stav často žijí v Physiology / Health / Social / Psychology — Needs
 
 ##### Resources & Crafting — materiálový svět
 
-Odsouhlaseno 2026-12-05 (Jan, t1320u): samostatná oblast [Resources](../Resources/README.md) vedle Organismu (podrobný návrh později). Níže je původní náčrt; platná hranice je v oddílu [Hranice vůči Resources](#hranice-vůči-resources-odsouhlaseno-2026-12-05-jan-t1320u).
+Odsouhlaseno 2026-12-05 (Jan, t1320u): samostatná oblast [Resources](../docs/Resources/Resources/README.md) vedle Organismu (podrobný návrh později). Níže je původní náčrt; platná hranice je v oddílu [Hranice vůči Resources](#hranice-vůči-resources-odsouhlaseno-2026-12-05-jan-t1320u).
 
 Samostatná větev vedle organismu. Princip:
 

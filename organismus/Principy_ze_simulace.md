@@ -6,7 +6,7 @@ Organismus je **širší cílový datový model** a vznikl nezávisle na simulac
 
 Každá položka je označená **ověřeno v simulaci (větev …)**. Odkazy míří na kód v `cs/Willage.Sim` a na PROP v `docs/Resources/Simulace/`. Čísla níže jsou naměřená, ne odhad.
 
-Související: [Organismus.md](Organismus.md), plán jádra (`docs/Resources/Simulace/PLAN_IMPLEMENTACE_JADRA.md` na větvích `sim-*`, např. [sim-zver](https://github.com/Utalag/Willage_Client/blob/sim-zver/docs/Resources/Simulace/PLAN_IMPLEMENTACE_JADRA.md); do `main` zatím nepatří), [PROP simulace vesnice](../Simulace/PROP_SIMULACE_VESNICE.md).
+Související: [Organismus.md](Organismus.md), plán jádra (`docs/Resources/Simulace/PLAN_IMPLEMENTACE_JADRA.md` na větvích `sim-*`, např. [sim-zver](https://github.com/Utalag/Willage_Client/blob/sim-zver/docs/Resources/Simulace/PLAN_IMPLEMENTACE_JADRA.md); do `main` zatím nepatří), [PROP simulace vesnice](../docs/Resources/Simulace/PROP_SIMULACE_VESNICE.md).
 
 ## Tvar dat a běh
 
@@ -32,7 +32,7 @@ Související: [Organismus.md](Organismus.md), plán jádra (`docs/Resources/Sim
 
 ## Vnímání, útěk, lov
 
-- **Vnímání je zatím zástupný poloměr** (`polomerHledaniM`). Entita mimo něj pro rozhodování neexistuje; uvnitř platí whitelist / blacklist / seznam zájmu. Plné vstupy a výstupy (čich, sluch, zrak, vítr, podezření) čekají na krok `sim-vsimavost` podle [Všímavosti](../Spolecne/Vsimavost_PARAMETRY.md). **Ověřeno v simulaci (větve `sim-rozhodovani`, `sim-zver`; čísla poloměrů u zvěře jsou návrh k potvrzení).**
+- **Vnímání je zatím zástupný poloměr** (`polomerHledaniM`). Entita mimo něj pro rozhodování neexistuje; uvnitř platí whitelist / blacklist / seznam zájmu. Plné vstupy a výstupy (čich, sluch, zrak, vítr, podezření) čekají na krok `sim-vsimavost` podle [Všímavosti](../docs/Resources/Spolecne/Vsimavost_PARAMETRY.md). **Ověřeno v simulaci (větve `sim-rozhodovani`, `sim-zver`; čísla poloměrů u zvěře jsou návrh k potvrzení).**
 - **Útěk a lov.** Útěk končí v bezpečné vzdálenosti uvnitř poloměru vnímání (jinak zvíře kmitá). Lov: plížení, honička, po dostižení právě jedno z **smrt, nebo útěk živá**; po neúspěchu pauza (`pauzaPoNeuspechuS`, u vlka 600 herních s). Šance dostižení je z hashe (u vlka 0,5, čeká na potvrzení). Mrtvola a kořist zatím nejsou — smrt ruší entitu, hlad lovce klesne hned. **Ověřeno v simulaci (větev `sim-cinnosti`, rozsah t1256 / t1257; produkční profily a opravy honičky ve `sim-zver`).** `Cinnosti/UtikatCinnost.cs`, `Cinnosti/LovitCinnost.cs`.
 
 ## Výkon

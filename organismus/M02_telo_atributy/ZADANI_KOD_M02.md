@@ -1,7 +1,7 @@
 # Zadání kódu M02 — `anatomie`, `atributy` (pro cloud agenta)
 
 Větev práce: `organismus-m02-anatomie-atributy` (z `origin/main` `d44026e`, s merge docs `organismus-m02-docs` `df66644`, který obsahuje hodnoty atributů `905221b`).
-Zadání vychází z **horní části** [M02_telo_atributy.md](M02_telo_atributy.md) (Janova odsouhlasená rozhodnutí a opravený „Podrobný model“ v `df66644`), ze vzoru M01 v `cs/Willage.Organism` a z [AGENTS.md](../../../../AGENTS.md). Spodní historický model ber jen tam, kde ho horní část výslovně potvrzuje. Hodnoty 33–40 a čísla pěti tvorů viz níže (provizorium / testovací data).
+Zadání vychází z **horní části** [M02_telo_atributy.md](M02_telo_atributy.md) (Janova odsouhlasená rozhodnutí a opravený „Podrobný model“ v `df66644`), ze vzoru M01 v `cs/Willage.Organism` a z [AGENTS.md](../../AGENTS.md). Spodní historický model ber jen tam, kde ho horní část výslovně potvrzuje. Hodnoty 33–40 a čísla pěti tvorů viz níže (provizorium / testovací data).
 
 Toto zadání **jen popiš a implementuj**. Cloud agenta nespouštěj znovu, do `main` nemergeuj, nepushuj na `main`. Žádné GitHub Actions ani CI.
 

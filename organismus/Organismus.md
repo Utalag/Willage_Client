@@ -21,12 +21,12 @@ Odsouhlaseno 2026-12-05 (Jan):
 ## Modul a entita
 
 - **Modul** nese všechny tři skupiny dat: `<Modul>.definice`, `<Modul>.genetika`, `<Modul>.instance` (odsouhlaseno 2026-12-05, Jan, t1285u).
-- **Entita** je sada modulů (`ModuleSet`); navazuje na [Moduly](../Spolecne/Moduly_PARAMETRY.md) a [Tvor](../Spolecne/Tvor_PARAMETRY.md) ve `Spolecne`. Katalog modulů se nekopíruje.
+- **Entita** je sada modulů (`ModuleSet`); navazuje na [Moduly](../docs/Resources/Spolecne/Moduly_PARAMETRY.md) a [Tvor](../docs/Resources/Spolecne/Tvor_PARAMETRY.md) ve `Spolecne`. Katalog modulů se nekopíruje.
 - **Efektivní hodnota** = definice upravená genetikou (+ případně získaná zkušenost).
 
 ## Princip implementace
 
-Odsouhlaseno 2026-12-05 (Jan, t1303u): každý modul má v C# vlastní rozhraní (definice, genetika, instance a výpočet výsledných hodnot). Ostatní systémy (simulace, boj, UI) pracují s organismem jen přes tato rozhraní a přes fasádu entity, nikdy přímo s daty modulu. Navazuje na `ModuleSet` ve [Spolecne/Moduly](../Spolecne/Moduly_PARAMETRY.md).
+Odsouhlaseno 2026-12-05 (Jan, t1303u): každý modul má v C# vlastní rozhraní (definice, genetika, instance a výpočet výsledných hodnot). Ostatní systémy (simulace, boj, UI) pracují s organismem jen přes tato rozhraní a přes fasádu entity, nikdy přímo s daty modulu. Navazuje na `ModuleSet` ve [Spolecne/Moduly](../docs/Resources/Spolecne/Moduly_PARAMETRY.md).
 
 ## Hierarchie: oblast, modul, datový blok, rozhraní
 
@@ -86,7 +86,7 @@ Odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupin�
 
 ## Hranice vůči oblasti Resources
 
-Odsouhlaseno 2026-12-05 (Jan, t1320u). M14 `korist` si nechá jen stav těla po smrti (čerstvost, poškození) a potenciál částí druhu. Katalog materiálů, postupy získávání (Extraction, Decomposition, Processing), výtěžnost a zachování hmoty patří do samostatné oblasti [Resources](../Resources/README.md) (vedle Organismu). Dovednosti a nářadí jsou společné systémy (dovednosti postavy: M15). Výsledná šarže patří do skladu / inventáře. Crafting je samostatný systém. Strom i ruda jdou stejným postupem; potenciál dodá jejich definice.
+Odsouhlaseno 2026-12-05 (Jan, t1320u). M14 `korist` si nechá jen stav těla po smrti (čerstvost, poškození) a potenciál částí druhu. Katalog materiálů, postupy získávání (Extraction, Decomposition, Processing), výtěžnost a zachování hmoty patří do samostatné oblasti [Resources](../docs/Resources/Resources/README.md) (vedle Organismu). Dovednosti a nářadí jsou společné systémy (dovednosti postavy: M15). Výsledná šarže patří do skladu / inventáře. Crafting je samostatný systém. Strom i ruda jdou stejným postupem; potenciál dodá jejich definice.
 
 ## Vztahy a ochočení
 
@@ -126,6 +126,6 @@ M14 (kořist), M19 (ochočení) a M20 (chov) vznikly rozdělením původního M1
 - [ROZHODNUTI.md](ROZHODNUTI.md) — chronologický soupis Janových rozhodnutí k Organismu (kdy, co, varianty, stav, jak vrátit).
 - [Spolecne.md](Spolecne.md) — to, co nepatří jednomu modulu: schéma polí, vlastnictví hodnoty, mapování na `Spolecne/*`, principy běhu, hranice vůči Resources, přejmenování `Animal*` → `Organism*`.
 - [Principy_ze_simulace.md](Principy_ze_simulace.md) — ověřené principy z jádra `Willage.Sim`.
-- [Resources](../Resources/README.md) — samostatná oblast materiálů a postupů (hranice vůči M14, t1320u); podrobný návrh později.
+- [Resources](../docs/Resources/Resources/README.md) — samostatná oblast materiálů a postupů (hranice vůči M14, t1320u); podrobný návrh později.
 - [TODODodo.md](TODODodo.md) — hlavní seznam otevřených otázek.
 - [Moduly_navrh.md](Moduly_navrh.md) — záznam diskuse o modulech (platná rozhodnutí jsou ve složkách `Mxx_*/`); obsahuje i příklady sad modulů pro laň, zajíce, vlka, vesničana a nestvůru.

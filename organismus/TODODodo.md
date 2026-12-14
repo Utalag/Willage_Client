@@ -16,7 +16,7 @@ Stav oblastí: **1 pole odsouhlasena (2026-12-06)**. **2–8 kostra.** Spolecne 
   **Záznam rozhodnutí (obecný organismus a moduly):**
   - Obecné objekty `OrganismDefinition` (definice), `OrganismGenetics` (genetika) a `OrganismInstance` (jedinec) **místo** `Animal*`. Přejmenování textu v `Organismus.md` až po odsouhlasení seznamu modulů.
   - Parametry se dělí do **modulů**. Každý modul nese **všechny tři skupiny dat**: část definice (druh), genetickou korekci a část jedince.
-  - Entita = **sada modulů** (`ModuleSet`), navazuje na [Moduly](../Spolecne/Moduly_PARAMETRY.md) a [Tvor](../Spolecne/Tvor_PARAMETRY.md); katalog modulů se nekopíruje.
+  - Entita = **sada modulů** (`ModuleSet`), navazuje na [Moduly](../docs/Resources/Spolecne/Moduly_PARAMETRY.md) a [Tvor](../docs/Resources/Spolecne/Tvor_PARAMETRY.md); katalog modulů se nekopíruje.
   - Simulace (`Willage.Sim`) je **důkaz funkčnosti** a zdroj poznatků, neomezuje model. Seznam modulů a rozložení parametrů se **mohou měnit** (moduly přibývat, parametry se přesouvat).
 
 - [x] Kanonická jména typů a polí: anglické objekty modelu (`AnimalInstance`, `HungerState`) vs česká pole ve `Spolecne` a v jádru simulace (doplněno Willage-ideas) — **odsouhlaseno 2026-12-05 (Jan)** (podle doporučení)
@@ -32,14 +32,14 @@ Stav oblastí: **1 pole odsouhlasena (2026-12-06)**. **2–8 kostra.** Spolecne 
 - [x] Úložiště — **odsouhlaseno 2026-12-05 (Jan, t1318u):** zatím JSON a in-memory paměť, později databáze na serveru.
   **Návrh, čeká na potvrzení:** přístup k úložišti za rozhraním `IEntityStore`.
 - [x] Jeden vlastník hodnoty — **odsouhlaseno 2026-12-05 (Jan, t1319u):** každou hodnotu vlastní právě jeden modul; jen ten ji ukládá a mění; ostatní čtou přes rozhraní nebo vyvolají definovanou operaci (např. `PridejUnavu(body)`). Viz [Organismus.md](Organismus.md#vlastnictví-hodnot).
-- [x] Hranice M14 vůči oblasti Resources — **odsouhlaseno 2026-12-05 (Jan, t1320u):** M14 si nechá stav těla po smrti a potenciál částí; katalog materiálů, postupy a výtěžnost jdou do [Resources](../Resources/README.md).
+- [x] Hranice M14 vůči oblasti Resources — **odsouhlaseno 2026-12-05 (Jan, t1320u):** M14 si nechá stav těla po smrti a potenciál částí; katalog materiálů, postupy a výtěžnost jdou do [Resources](../docs/Resources/Resources/README.md).
 
   `Organismus.md` je teď jen rozcestník; každý modul má vlastní soubor ve složkách `M01_identita/` až `M20_chov/`, společné části jsou v [Spolecne.md](Spolecne.md) (tam je i tabulka přejmenování). [Moduly_navrh.md](Moduly_navrh.md) zůstává jako záznam diskuse.
 - [x] Hierarchie oblast → modul → datový blok → rozhraní — **odsouhlaseno 2026-12-05 (Jan, t1316u)**. Viz [Organismus.md](Organismus.md#hierarchie-oblast-modul-datový-blok-rozhraní).
 - [x] Složky oblastí — **odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage):** `Moduly/` se přesunulo do `M01_identita/` až `M20_chov/`, každá složka má `CHECKLIST.md`.
 - [x] Kontrola závislostí — **odsouhlaseno 2026-12-06 (Jan, rozhodnutí předané Willage-managerem ve skupině Willage):** povinné závislosti se kontrolují už při načtení druhu, ne jen v `Compose`; cyklus přes volitelnou závislost je chyba.
 - [x] Princip implementace — **odsouhlaseno 2026-12-05 (Jan, t1303u)**
-  Každý modul má v C# vlastní rozhraní (definice, genetika, instance a výpočet výsledných hodnot). Ostatní systémy (simulace, boj, UI) pracují s organismem jen přes tato rozhraní a přes fasádu entity, nikdy přímo s daty modulu. Navazuje na `ModuleSet` ve [Spolecne/Moduly](../Spolecne/Moduly_PARAMETRY.md).
+  Každý modul má v C# vlastní rozhraní (definice, genetika, instance a výpočet výsledných hodnot). Ostatní systémy (simulace, boj, UI) pracují s organismem jen přes tato rozhraní a přes fasádu entity, nikdy přímo s daty modulu. Navazuje na `ModuleSet` ve [Spolecne/Moduly](../docs/Resources/Spolecne/Moduly_PARAMETRY.md).
 
 ## 1. Identita a herní skupiny
 
@@ -259,4 +259,4 @@ Mimo simulaci zvířete. Hranice pro pozdější NPC.
 
 ## Mimo tento model
 
-Budovy, obchod, suroviny, rostliny (Pěstování), nářadí, recepty, inventář a oblast [Resources](../Resources/README.md) (katalog materiálů, postupy, výtěžnost; t1320u) zůstávají mimo datový model organismu. M14 si nechá jen stav těla po smrti a potenciál částí druhu.
+Budovy, obchod, suroviny, rostliny (Pěstování), nářadí, recepty, inventář a oblast [Resources](../docs/Resources/Resources/README.md) (katalog materiálů, postupy, výtěžnost; t1320u) zůstávají mimo datový model organismu. M14 si nechá jen stav těla po smrti a potenciál částí druhu.
