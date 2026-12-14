@@ -15,6 +15,7 @@ public static class DecisionTraceEqualityTests
         TraceEquality();
         GarbageBeyondCount();
         BufferEquality();
+        FloatingPointAndFieldCoverage();
         HashSetUsage();
         BehaviorStateEquality();
         EqualityAllocations();
@@ -105,6 +106,45 @@ public static class DecisionTraceEqualityTests
         b[10] = Candidate(9);
         T.Is(a != b && !a.Equals(b) && !a.Equals(null) && !a.Equals("jiný typ"),
             "samotný buffer porovnává všech 16 slotů, tedy i slot za platnými kandidáty");
+    }
+
+    static void FloatingPointAndFieldCoverage()
+    {
+        // NaN a znaménková nula: rovnost kandidáta jde přes double.Equals, hash musí s ní souhlasit.
+        var nan = Trace(3);
+        var nanBuffer = nan.Candidates;
+        nanBuffer[1] = nanBuffer[1] with { Score = double.NaN, NeedStrength = double.NaN };
+        nan = nan with { Candidates = nanBuffer };
+        var nanCopy = nan with { };
+        T.Is(nan == nanCopy && nan.GetHashCode() == nanCopy.GetHashCode()
+            && new HashSet<DecisionTrace> { nan }.Contains(nanCopy),
+            "záznam s NaN ve skóre je rovný sám sobě a má stejný hash (rovnost je reflexivní)");
+        var positiveZero = Trace(2);
+        var zeroBuffer = positiveZero.Candidates;
+        zeroBuffer[0] = zeroBuffer[0] with { Score = 0.0 };
+        positiveZero = positiveZero with { Candidates = zeroBuffer };
+        zeroBuffer[0] = zeroBuffer[0] with { Score = -0.0 };
+        var negativeZero = positiveZero with { Candidates = zeroBuffer };
+        T.Is(positiveZero == negativeZero && positiveZero.GetHashCode() == negativeZero.GetHashCode(),
+            "kladná a záporná nula ve skóre jsou rovné a mají stejný hash (konzistence Equals a GetHashCode)");
+
+        // Vlastní Equals a GetHashCode záznamu se nepíšou generátorem: nové pole by se do rovnosti
+        // samo nedostalo. Tento počet vlastností se musí změnit spolu s Equals a GetHashCode.
+        var properties = typeof(DecisionTrace).GetProperties(
+            System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)
+            .Where(p => p.Name != nameof(DecisionTrace.HasDecision)).Select(p => p.Name).Order().ToArray();
+        T.Is(properties.SequenceEqual(new[]
+            {
+                nameof(DecisionTrace.Candidates), nameof(DecisionTrace.CandidateCount),
+                nameof(DecisionTrace.DroppedCandidates), nameof(DecisionTrace.EntityId),
+                nameof(DecisionTrace.Layer), nameof(DecisionTrace.Reason),
+                nameof(DecisionTrace.SelectedActivityId), nameof(DecisionTrace.Tick),
+            }.Order()),
+            "DecisionTrace má právě 8 datových vlastností, které ručně psaná rovnost porovnává; po přidání pole uprav Equals a GetHashCode: " + string.Join(", ", properties));
+        var a = Trace(3);
+        T.Is(a != a with { Layer = DecisionLayer.Layer1Escape } && a != a with { SelectedActivityId = ActivityIds.Eat }
+            && a != a with { CandidateCount = 2 },
+            "rozdíl ve vrstvě, zvolené činnosti a počtu kandidátů se pozná");
     }
 
     static void HashSetUsage()
