@@ -22,7 +22,7 @@ Navrhnout, jak se ve hře budou chovat horniny při těžbě a zpracování: jak
 
 ## Mimo rozsah
 
-- vodní vlastnosti a režimy průsaku (zůstávají v `../../sdilene/materialy_voda.json`, `../../sdilene/horniny_voda.json` a v blueprint-studii)
+- vodní vlastnosti a režimy průsaku (zůstávají v `../../../sdilene/materialy_voda.json`, `../../../sdilene/horniny_voda.json` a v blueprint-studii)
 - generování masivu a pořadí vrstev (`../blueprint-studie/data/poradi_hornin.json`)
 - počasí, vegetace, cesty
 

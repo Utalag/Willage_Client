@@ -4,7 +4,7 @@ Mění perm, por, ret, ero_v, sed_v (+ nová pole K_ms, Sy, skupina, t_1m_realne
 beze změny. Vzduch, sníh a minerály (id ≥ 100) beze změny. Měkké horniny (spraš, kopcový písek, suť) dostanou ero_vol jako
 hlína / písek, ostatní horniny ero_vol nemají (zůstanou pro erozi tvrdé)."""
 import json, os
-R = os.path.join(os.path.dirname(__file__), "..", "..", "..", "sdilene")
+R = os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "sdilene")
 N = json.load(open(f"{R}/materialy_voda_navrh.json"))["materials"]
 T_OK, T_HOR = 10.0, 30 * 24 * 60.0   # reálné minuty
 def rez(m): return "okamzite" if m < T_OK else ("udalost" if m < T_HOR else "nepropustne")

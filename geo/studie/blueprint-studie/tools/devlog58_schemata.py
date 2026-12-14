@@ -3,7 +3,7 @@
 import os, numpy as np, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle, FancyArrowPatch, Circle
-OUT = os.path.join(os.path.dirname(__file__), "..", "..", "devlog", "img")
+OUT = os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "devlog", "img")
 os.makedirs(OUT, exist_ok=True)
 MC = {"tráva": "#6a3", "hlína": "#a7764a", "písek": "#e3c770", "jíl": "#9a8c7a", "vápenec": "#cfcab8", "žula": "#8b8b93", "dutina": "#ffffff"}
 

@@ -1,5 +1,5 @@
 extends RefCounted
-## KOPIE kódu z voda-studie/scripts/params.gd; vodní vlastnosti materiálů z JEDINÉ sdílené tabulky ../../sdilene/materialy_voda.json.
+## KOPIE kódu z voda-studie/scripts/params.gd; vodní vlastnosti materiálů z JEDINÉ sdílené tabulky ../../../sdilene/materialy_voda.json.
 ## VŠECHNY parametry studie vody na jednom místě. Každý jde přepsat z příkazové řádky: -- --klic=hodnota
 ## (např. -- --perm_sand=0.5 --res_grass=0.9 --rain=0.03 --scen=2)
 ## Rychlosti jsou „za tik“; délka tiku v sekundách je jen pro hraní v reálném čase (tick_s).
@@ -38,7 +38,7 @@ static var P := {
 	"draw_min": 0.02,        # tenčí voda se nekreslí
 	# --- materiály: propustnost (0 nepropustí – 1 jako vzduch), pórovitost (kolik vody buňka pojme, × objem),
 	# --- odpor povrchu (0 hladký – 1 voda po něm skoro neteče) ------------------------------
-	# perm_*, por_*, res_* NEJSOU tady: načtou se ze sdílené tabulky ../../sdilene/materialy_voda.json (apply_shared_table)
+	# perm_*, por_*, res_* NEJSOU tady: načtou se ze sdílené tabulky ../../../sdilene/materialy_voda.json (apply_shared_table)
 	# --- průchodnost (backend: hledání cest a kopání) -------------------------------------
 	"walk_slow_m": 0.05,     # od této hloubky vody (m) se jde pomaleji
 	"walk_deep_m": 0.30,     # od této hloubky je buňka neprůchozí (plná vrstva vody = 0,5 m)
@@ -67,7 +67,7 @@ static func i(k: String) -> int:
 
 ## ---------- vodní vlastnosti materiálů ze SDÍLENÉ tabulky (Jan 19:18: jedna tabulka pro gen-v3 i voda-studie)
 ## zdroj: willage-ideas/sdilene/materialy_voda.json (vedle složky projektu); bez ní běh skončí chybou (žádná druhá kopie hodnot).
-const SHARED_TABLE := "../../sdilene/materialy_voda.json"
+const SHARED_TABLE := "../../../sdilene/materialy_voda.json"
 
 static func shared_table_path() -> String:
 	return ProjectSettings.globalize_path("res://").path_join(SHARED_TABLE).simplify_path()

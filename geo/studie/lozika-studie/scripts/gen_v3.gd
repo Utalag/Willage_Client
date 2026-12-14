@@ -23,7 +23,7 @@ const ORES := [Mat.COPPER, Mat.IRON]
 const CAVE_KEY := 0          # vzduch pod povrchem = jeskyně (MaterialId 0)
 const S = preload("res://scripts/gen3_stack.gd")
 # pórovitost = kolik vody buňka pojme (voda-studie por_*), vzduch 1
-## kapacita vody podle MaterialId ze SDÍLENÉ tabulky ../../sdilene/materialy_voda.json (Jan 19:18): pórovitost, když perm > perm_leak, jinak 0
+## kapacita vody podle MaterialId ze SDÍLENÉ tabulky ../../../sdilene/materialy_voda.json (Jan 19:18): pórovitost, když perm > perm_leak, jinak 0
 const VPar = preload("res://scripts/voda_params.gd")
 static var CAPS := PackedFloat32Array()
 static var PROF := {}

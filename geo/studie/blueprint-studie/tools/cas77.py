@@ -5,7 +5,7 @@ Faktor se čte z jednoho místa (scripts/voda/cas_hry.gd, FAKTOR). Mění jen po
 jako E61). Kód hry tato pole nečte (simulace je v herních sekundách)."""
 import json, os, re
 D = os.path.dirname(__file__)
-R = os.path.join(D, "..", "..", "..", "sdilene")
+R = os.path.join(D, "..", "..", "..", "..", "sdilene")
 F = float(re.search(r"const FAKTOR := ([0-9.]+)", open(os.path.join(D, "..", "scripts", "voda", "cas_hry.gd")).read()).group(1))
 def rez(m, d):
     return "okamzite" if m < d.get("rezim_okamzite_min", 10.0) else ("udalost" if m < d.get("rezim_nepropustne_min", 43200.0) else "nepropustne")

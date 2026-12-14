@@ -81,7 +81,7 @@ Zásobník louka 101 (pořadí, materiál × počet): ložiskový jíl 43 · vzd
 - **Stratum (e):** klíč = z + hladký 2D šum (amp, scale), buňky UNSET seřazené podle klíče (přihrádky), vezme se prvních `count` odspodu. Žádné BFS, přesný počet zadarmo.
 - Na konci `_swap_specks` (místní hledání do vzdálenosti 4): osamělé buňky kamene a hlíny se vymění se sousedem stejného materiálu, počty se nemění.
 
-## Jedna tabulka vlastností (Jan 19:18, `../../sdilene/materialy_voda.json`, verze 3)
+## Jedna tabulka vlastností (Jan 19:18, `../../../sdilene/materialy_voda.json`, verze 3)
 Jediný zdroj pravdy pro gen-v3, cave-v0 i voda-studie (`voda_params.apply_shared_table`, bez souboru chyba). Vápenec **perm 0, por 0** (dřív 0,10 / 0,15).
 | materiál | perm | por | res | ret |
 |---|---|---|---|---|
@@ -275,5 +275,5 @@ Doplněno při úklidu repa 2026-12-14 z dokumentů studie. Studie je záznam
 možností, které se zkoušely, a toho, co přinesly.
 
 - Co se zkoušelo: Generování podzemí. Zkoušely se ore-v0, cave-v0 a gen-v3 jako zásobník materiálů ze serveru.
-- Co přinesla: Podle README gen-v3 nahrazuje ore-v0 i cave-v0, ty zůstávají jako archiv a zdroj kódu. Jedna sdílená tabulka vlastností vody je v ../../sdilene/.
+- Co přinesla: Podle README gen-v3 nahrazuje ore-v0 i cave-v0, ty zůstávají jako archiv a zdroj kódu. Jedna sdílená tabulka vlastností vody je v ../../../sdilene/.
 - Co platí dál: Nic z toho není schválené Janem ani zapojené v prototypu. Závazná rozhodnutí generování jsou v docs/sjednoceni.
