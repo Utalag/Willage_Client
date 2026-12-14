@@ -84,7 +84,7 @@ Jan schválil nový model hladu: **žaludek** drží potravu v kg a kJ do kapaci
 
 Jan rozhodl otázky R5-31 až R5-43 a nálezy P-02 až P-05 (3.1 body 28 až 35, sekce 15, podrobně **sekce 21**):
 
-- **Hlad násobením (R5-32):** `H = (1 − S / C) · (50 + 50 · (1 − B / Bmax))`. Plný žaludek dává hlad 0 vždy, i při prázdném zásobníku; prázdný žaludek dává 50 až 100 podle zásobníku. Hladovějící vlk plným žaludkem hlad zažene, jen se vrátí dřív. Hlad 0 je teď totéž co plný žaludek.
+- **Hlad násobením (R5-32):** `H = (1 − S / C) · (50 + 50 · (1 − B / Bmax))`. Plný žaludek dává hlad 0 vždy, i při prázdném zásobníku; prázdný žaludek dává 50 až 100 podle zásobníku. Hladovějící vlk plným žaludkem hlad zažene, jen se vrátí dřív. Hlad 0 je teď totéž co plný žaludek. **[Aktualizace 09:57: deficit je `max(0, 1 − B / Bref)`, rezerva nemá horní strop, 22.10.]**
 - **[NAHRAZENO 0.8, data D2] Býložravci D1 (P-03, R5-33, R5-35):** laň `b` 0,94 a `T` 12 h, zajíc `b` 0,09 a `T` 1 h; validace `f ≥ 1,5`.
 - **Kritické pásmo hladu vypnuté pro druhy s žaludkem (R5-39, P-05):** celý postih pásma Critical včetně poloviční regenerace únavy ve spánku se v řezu 5 pro druhy s `vyziva` nepoužije; řeší se v řezu zdraví spolu s postihy hladovění.
 - **Eat jí do sytosti jako Feed (R5-37 A):** `ContinuationCostFactor` 0 i pro Eat.
@@ -106,6 +106,8 @@ Po kontrole b61e2c7 (21.10) a nových datech Willage-source (`organismus-hlad-za
 - **Směr pro řez se zdravím (09:50):** zásoby v řádu dnů, při 0 smrt, předtím příznaky podvýživy; jen poznámka v sekci 8, checklistech a ROZHODNUTI.md.
 
 **OVĚŘENO prototypem (22.3 až 22.6):** laň na pastvě je v rovnováze (příjem 1,00 výdeje při `T` 17 a 21 h, 0,89 při 25 h s tichým poklesem rezervy na 61 % za 20 dní); zajíc s potřebami laně (izolace od únavy zajíce) 0,99 výdeje, hlad průměr 21, 0 krátkých startů při lineární křivce; s mocninnou křivkou 0,25 odvozený práh obnovy změní 157 krátkých startů na 0; **referenční potřeby zajíce ho přitom drží 70 až 76 % času v Rest a zajíc hladoví (příjem 0,61 výdeje) bez ohledu na rychlost žraní**, nová otázka R5-51. Nové otázky **R5-49 až R5-51**.
+
+**Doplnění 09:57 a 09:59 (ROZHODNUTO Janem):** `EnergyStoreDays` je optimální (startovací) rezerva, ne strop; 0 = smrt; nad prahem obezity postihy ve zdravotním řezu; **horní strop rezervy nebude**; deficit rezervy ve vzorci hladu je zdola omezený nulou, v řezu 5 žádné postihy obezity. Optimum je **rozsah** (dolní a horní mez ve dnech potřeby) a startovací hodnota, vše datum druhu. **Otevřeno (nerozhodnuto, jen návrhy):** R5-52 (reference deficitu, startovací hodnota, rozsah v řezu 5, hlad nad horní mezí) a R5-53 (návrh Jana 10:06 až 10:11: rezerva ve dnech vzorcem z velikosti a Odolnosti). Měření v 22.10, nezávislá kontrola v 22.11 (nálezy S-01 až S-08).
 
 ## 1. Kontext a zdroje pravdy
 
@@ -298,7 +300,7 @@ jsou jen referenční testovací data v `ReferenceCreatures`.
 26. **Dál platí:** krmení končí hladem 0 (bez záporného), plným žaludkem nebo vyčerpanou mrtvolou; plný žaludek blokuje Hunt, Eat i Feed obecným příznakem; vše obecně z dat druhu, žádné vlčí konstanty; pach mrtvoly jen data; hledání a paměť zdrojů až po řezu 6.
 27. **Podklad dat (Jan 14. 12. 2026):** reálná data Willage-source (`mechaniky/organismus-hlad-zaludek-realne.md`, výpočty `prace-hlad-zaludek/`); kapacitu žaludku navrhnout v kJ jako `DailyEnergyNeedKJ` krát počet dní druhu. Hodnoty zůstávají NÁVRH nebo PRACOVNÍ (20.2).
 
-28. **Hlad násobením (Jan 14. 12. 2026, 09:13, R5-32):** `H = (1 − S / C) · (50 + 50 · (1 − B / Bmax))`. Plný žaludek = hlad 0 vždy (i s prázdným zásobníkem); prázdný žaludek = 50 až 100 podle zásobníku. Krmení končí hladem 0 (= plný žaludek), plným žaludkem nebo vyčerpanou mrtvolou.
+28. **Hlad násobením (Jan 14. 12. 2026, 09:13, R5-32):** `H = (1 − S / C) · (50 + 50 · (1 − B / Bmax))`. Plný žaludek = hlad 0 vždy (i s prázdným zásobníkem); prázdný žaludek = 50 až 100 podle zásobníku. Krmení končí hladem 0 (= plný žaludek), plným žaludkem nebo vyčerpanou mrtvolou. **[Aktualizace 09:57, bod 40: deficit `max(0, 1 − B / Bref)`, bez horního stropu rezervy.]**
 29. **[NAHRAZENO bodem 34, Jan 14. 12. 2026 09:46] Data býložravců D1 (Jan, P-03, R5-33, R5-35):** laň `b` 0,94 a `T` 12 h, zajíc `b` 0,09 a `T` 1 h, PRACOVNÍ do odpovědi Willage-source; validace druhu `f = 24 · b / T ≥ 1,5` místo `T ≤ 24 · C / E`; Willage-source dostane dotaz na maximální trvalý příjem býložravců (DQ-2, 21.6).
 30. **Kritické pásmo hladu je pro druhy se žaludkem (`vyziva`) v řezu 5 vypnuté (Jan, R5-39):** `RULE.M03.CriticalEffect` a celý postih kritického pásma (poloviční regenerace únavy ve spánku, +2 únavy za den po 14 dnech, čítač hodin v pásmu) se pro ně nepoužije; řeší se v řezu zdraví spolu s postihy hladovění. Druhy bez `vyziva` beze změny.
 31. **Eat jí do sytosti jako Feed (Jan, R5-37 A):** `ContinuationCostFactor` 0 i pro Eat (dopad na řez 3 v 21.5).
@@ -310,6 +312,9 @@ jsou jen referenční testovací data v `ReferenceCreatures`.
 37. **Rychlost žraní je datum druhu (Jan 14. 12. 2026, 09:46):** obecné, ne vlčí konstanta; jednotka a validace (návrh kJ/h, rychlost > `C / T`) jsou R5-50; hodnoty pro 5 druhů jsou PRACOVNÍ, vlk, laň a člověk jako ekvivalenty dnešních bodů za hodinu, takže se jejich chování ani testy nemění (22.4).
 38. **Směr pro řez se zdravím (Jan 14. 12. 2026, 09:50; jen poznámka, v řezu 5 se neimplementuje):** energetické zásoby jsou v řádu dnů (datum druhu); při dosažení 0 organismus umírá; předtím příznaky podvýživy (postupné postihy). Řeší se později v řezu se zdravím (sekce 8, checklisty M12 a M06, ROZHODNUTI.md). Bod 25 (v řezu 5 smrt a postihy ne) platí beze změny.
 39. **Krátké starty zajíce s nelineární křivkou (Jan 14. 12. 2026, 09:46):** návrh řešení z dat druhu a ověření prototypem jsou R5-49 (rozhodnutí patří Janovi), poznámka o skrytém poklesu rezervy a test jsou v 5.7.
+40. **Rezerva bez stropu (Jan 14. 12. 2026, 09:57):** `EnergyStoreDays` je optimální (startovací) rezerva, ne strop; 0 = smrt (zdravotní řez); nad prahem obezity (datum druhu, zdravotní řez) postihy; **horní strop rezervy nebude**. V řezu 5: strop `Bmax` zrušen, deficit rezervy ve vzorci hladu omezen zdola nulou (nad optimem 0), žádné postihy obezity (22.10).
+41. **Rozsah optima rezervy (Jan 14. 12. 2026, 09:59):** organismus má denní výdej (`DailyEnergyNeedKJ`) a optimální provozní energetickou kapacitu jako **rozsah** (dolní a horní mez optima ve dnech potřeby) a startovací hodnotu (data druhu); pod dolní mezí později podvýživa, nad horní obezita, 0 smrt, bez stropu. **Nic dalšího není rozhodnuto:** reference deficitu, způsob startovací hodnoty a rozsah v řezu 5 jsou R5-52 (návrhy a doporučení v 22.10).
+42. **[NÁVRH Jana, NEROZHODNUTO] R5-53 (10:06 až 10:11):** rezerva ve dnech = (6 + bonus Odolnosti) · násobitel velikosti (A0 0,5; A 1; B 1,5; C 2; D 2,5; E 3; F 3,5), minimum 1 den; zajíc A0, vlk A, laň B (22.10.4).
 
 ### 3.2 Co rozhodnuto není
 
@@ -484,9 +489,9 @@ Důsledky (OVĚŘENO experimentem 0.3, kromě označeného):
 
 **Veličiny (vše datum druhu nebo stav, obecně, bez konstant vlka):** `E` = `DailyEnergyNeedKJ` (existuje), `e = E / 24` kJ/h; **`C` = `StomachCapacityKJ` (existuje jako nepoužité pole, mění se jeho hodnoty na `E · b`, R5-35)**; `T` = `StomachEmptyingHours` (nové volitelné pole `SpeciesNutrition`), průtok `r = C / T` kJ/h; `d` = `EnergyStoreDays` (nové pole, **datum druhu**: vlk, člověk, skřet, laň 5, zajíc 3; 3.1 body 23 a 34), `Bmax = E · d` kJ. **Stav `DigestionState` (vyziva):** `S` (obsah žaludku v kJ a podle R5-36 v kg) a `B` (zásobník energie, kJ; **jediná nová stavová veličina** mimo plánované prvky, zdůvodnění v 20.1; nové jsou i pole, parametry a čtecí členy z 5.5 a 7.1).
 
-**Dynamika (líná, po částech lineární, bez alokace):** trávení přesouvá ze `S` do `B` rychlostí `r`; zásobník ubývá `e`. Je-li `B < Bmax` (nebo `r < e`): `S` klesá o `r`, `B` se mění o `r − e`; je-li `B = Bmax` a `r ≥ e`: `S` klesá jen o `e`; je-li `S = 0`: `B` klesá o `e`; při `B = 0` a `S = 0` je neuhrazená potřeba a příznak hladovění. Segmenty se řeší při čtení a příjmu (vzor `AdvanceTo` v `potreby`).
+**Dynamika (líná, po částech lineární, bez alokace):** trávení přesouvá ze `S` do `B` rychlostí `r`; zásobník ubývá `e`. **Bez horního stropu rezervy (Jan 09:57, bod 40):** je-li `S > 0`: `S` klesá o `r` a `B` se mění o `r − e` (roste, je-li `r > e`; strop `Bmax` není); je-li `S = 0`: `B` klesá o `e`; při `B = 0` a `S = 0` je neuhrazená potřeba a příznak hladovění. Segmenty se řeší při čtení a příjmu (vzor `AdvanceTo` v `potreby`).
 
-**Hlad (ROZHODNUTO Jan 14. 12. 2026, R5-32, násobicí tvar):** `H = (1 − S / C) · (50 + 50 · (1 − B / Bmax))`. Plný žaludek dává hlad 0 vždy, i při prázdném zásobníku; prázdný žaludek dává 50 (plný zásobník) až 100 (prázdný). Prázdnota žaludku tedy škáluje naléhavost danou zásobníkem. **Bod žaludku** = `C / 50` kJ; jeden bod žaludku sníží hlad o `(50 + 50 · (1 − B / Bmax)) / 50` bodu (1 při plném zásobníku, 2 při prázdném). [HISTORIE: aditivní NÁVRH `50 · (1 − S / C) + 50 · (1 − B / Bmax)` z revize 4 nahrazen.]
+**Hlad (ROZHODNUTO Jan 14. 12. 2026, R5-32, násobicí tvar):** `H = (1 − S / C) · (50 + 50 · (1 − B / Bmax))`. Plný žaludek dává hlad 0 vždy, i při prázdném zásobníku; prázdný žaludek dává 50 (plný zásobník) až 100 (prázdný). Prázdnota žaludku tedy škáluje naléhavost danou zásobníkem. **Bod žaludku** = `C / 50` kJ; jeden bod žaludku sníží hlad o `(50 + 50 · (1 − B / Bmax)) / 50` bodu (1 při plném zásobníku, 2 při prázdném). [HISTORIE: aditivní NÁVRH `50 · (1 − S / C) + 50 · (1 − B / Bmax)` z revize 4 nahrazen.] **Aktualizace 09:57 (bod 40): deficit je `max(0, 1 − B / Bref)` (nad optimem 0), rezerva nemá horní strop; `Bref` je reference deficitu (R5-52 a; dnes `Bmax = E · EnergyStoreDays`, čísla tabulek zůstávají).**
 
 **Příjem (jediná cesta):** všechny cesty končí ve společné vnitřní operaci `vyziva` „přidej do žaludku kJ (a kg), nejvýše do volného místa“: (1) **existující `IVyziva.Eat(tick, energyKJPer100g, massKg, waterFraction)`** (kJ = `massKg · 10 · energyKJPer100g`, voda jako dnes) se mění z „body hladu přes denní potřebu“ na „kJ do žaludku“ a vrací přijatou energii; **Feed volá `Eat` se skutečnými kg a energií mrtvoly** (`ConsumeCarcass` nejdřív, pak `Eat` s ubranou hmotou); (2) **`NeedsModule.SatisfyNeed(Hunger, points)`** (šev používaný `StepEatDrink` pro Eat, beze změny řezu 3) se pro druh s `vyziva` překládá na přidání `points · C / 50` kJ do žaludku (Food nemá v datech světa hmotu ani energii). Tím se **sjednotí `StepEatDrink`, `SatisfyNeed` a `Eat`** a nevzniká žádná paralelní cesta; nový veřejný `Ingest` z revizí 2 a 3 odpadá. **kg na bod žaludku** = `C / 50 / (e_potravy · 10)` (informativně `HungerPointsPerKg(e) = e · 10 / (C / 50)` pro Feed v 5A/5B). **Krok Feed:** `p = min(FeedEffectPointsPerGameHour · Δ / 600, volné místo)`; `kg = p / HungerPointsPerKg(E)`; `ConsumeCarcass(kg)`; `Eat(tick, E, skutečná hmota)`. **Krok Eat:** beze změny (`SatisfyNeed` s body, omezené volným místem).
 
@@ -496,7 +501,7 @@ Důsledky (OVĚŘENO experimentem 0.3, kromě označeného):
 
 **Čísla:** data druhů, zdroje a rozdíl proti M03 v 20.2, výsledky prototypu v 20.3. Příklad (OVĚŘENO, 22.3): z plného žaludku a plného zásobníku vlk dosáhne hladu 50 za 64,8 h a hladu 100 za 184,8 h; laň (D2) za 22,6 h a 142,6 h; zajíc (rezerva 3 dny) za 2,1 h a **74,2 h**; člověk za 14,4 h a 134,4 h. Doplnění prázdné rezervy při stále plném žaludku trvá `d / (f − 1)` dní: laň 67 dní (`T` 21 h; 15 dní při 17 h; při 25 h nikdy, `f` 0,90), zajíc 5,0 dne, vlk 2,9, člověk 2,7.
 
-**Rychlost žraní (R5-50, NÁVRH; Jan 14. 12. 2026, 3.1 bod 37):** žraní má rychlost **podle druhu**, jako datum druhu `SpeciesNutrition.IntakeRateKJPerHour` (kJ potravy za herní hodinu, volitelné). Příjem za krok je `rychlost · Δt` oříznutý volným místem žaludku (kg se dopočítá z energie potravy: u masa 502 kJ/100 g je 26 406 kJ/h asi 5,3 kg/h). Rychlost se uplatní v `StepEatDrink` a `StepFeed` místo globálních bodů za hodinu z `ActivitiesConfiguration` (ty zůstanou pro druhy bez `vyziva` a pro 5A). **Validace (výjimka při sestavení):** rychlost > `C / T` (jinak by žaludek nešel naplnit nad průtok trávení); **varování v datech:** rychlost < 2 · `C / T`. Hodnoty 22.4.
+**Rychlost žraní (R5-50, NÁVRH; Jan 14. 12. 2026, 3.1 bod 37):** žraní má rychlost **podle druhu**, jako datum druhu `SpeciesNutrition.IntakeRateKJPerHour` (kJ potravy za herní hodinu, volitelné). Příjem za krok je `rychlost · Δt` oříznutý volným místem žaludku (kg se dopočítá z energie potravy: u masa 502 kJ/100 g je 26 406 kJ/h asi 5,3 kg/h). Rychlost se uplatní v `StepEatDrink` a `StepFeed` místo globálních bodů za hodinu z `ActivitiesConfiguration` (ty zůstanou pro druhy bez `vyziva` a pro 5A). **Validace (výjimka při sestavení):** rychlost > `C / T` (jinak by žaludek nešel naplnit nad průtok trávení); **varování v datech:** rychlost < 2 · `C / T`. Hodnoty 22.4. **Upřesnění kontroly (S-03, NÁVRH):** pro druh s `vyziva` je rychlost povinná, nebo se validace počítá i z efektivní rychlosti (body za hodinu · `C` / 50); jinak by se vrátil problém sdíleného tempa (20 bodů za hodinu dá zajíci 114 kJ/h < jeho průtok 213 kJ/h).
 
 **Skrytý pokles rezervy (R5-48; poznámka a příznak):** násobicí hlad je při plném žaludku vždy 0, i když zásobník klesá (laň při `T` 25 h má hlad v průměru 13, a přesto rezerva za 20 dní klesne na 61 %; laň po půstu při `T` 21 h má rezervu 45 % po 30 dnech a hlad průměr 13, OVĚŘENO 22.6). **Hlad tedy nesignalizuje dlouhodobý deficit.** Proto `VyzivaModule` vedle `IsStarving` čte `EnergyStoreFraction(tick)` (`B / Bmax`) a `IsReserveDeclining(tick)` (NÁVRH: `B` je menší než před 24 herními hodinami; do stavu přibudou `energy_store_day_ago_kj` a `energy_store_day_ago_tick` obnovené líně nejvýše jednou za 24 h; práh pokles > 0, PRACOVNÍ). Příznak v řezu 5 nic nemění (žádný postih); je podkladem pro řez se zdravím (sekce 8). **Test:** laň při `T` 25 h 20 dní na pastvě: příznak svítí a hlad zůstane pod 25; laň při `T` 21 h a 17 h z plného stavu: příznak nesvítí; po půstu rezerva roste a příznak nesvítí; data s `f < 1` dají varování.
 
@@ -650,7 +655,7 @@ PAR M14 (`M14_korist.md` S5, skript je nekontroluje, `code=none`, žijí ve svě
   o tělo, obnova po boji (OPEN.07). Řez 5 nesmí měnit sémantiku kroků lovu
   před `ulovek`; `TryReportKill` v řezu 6 zůstane v kroku `ulovek` (po
   vyhraném boji), takže řez 6 ho jen přesune za výsledek M11.
-- **POSTIHY ZA HLADOVĚNÍ A SMRT VYHLADOVĚNÍM (otevřený bod pro řez 6 a modul zdraví; Jan 14. 12. 2026):** **Směr (Jan 14. 12. 2026, 09:50):** energetické zásoby jsou v řádu dnů (datum druhu); při dosažení 0 organismus umírá; předtím příznaky podvýživy (postupné postihy); řeší se později v řezu se zdravím, v řezu 5 se nic neimplementuje. Podkladem jsou `IsStarving`, `EnergyStoreFraction` a `IsReserveDeclining`. **Prahy rezervy (Jan 14. 12. 2026, 09:55):** ve zdravotním řezu dostane každý druh v datech **prahy energetické rezervy**: pod prahem začíná podvýživa, nad prahem obezita. V řezu 5 je rezerva shora omezená `EnergyStoreDays` (strop `Bmax`), takže obezita bude vyžadovat povolit rezervu nad tento strop (otázka pro zdravotní řez, nic se v řezu 5 neimplementuje). v řezu 5 hladovění (prázdný zásobník energie i žaludek, `IsStarving`) **nemá žádný postih a smrt vyhladověním se nezavádí** (rozhodnuto Janem 14. 12. 2026). V **řezu 6 (boj, zranění) nebo tam, kde vznikne zdraví (M12 `zdravi`, kde už je příčina smrti `hlad` v `RULE.M12.DeathCause`)** se **MUSÍ dořešit**: postihy za hladovění (slabost, ztráta síly a rychlosti, úbytek zdraví), případná smrt vyhladověním a vztah k existujícímu `RULE.M03.CriticalEffect` (únava v kritickém pásmu hladu). Nic z toho se v řezu 5 nenavrhuje ani neimplementuje. Stejný bod je zapsán jako otevřený v M12 `CHECKLIST.md`, M06 `CHECKLIST.md` a v `ROZHODNUTI.md`, část Otevřené body (20.6).
+- **POSTIHY ZA HLADOVĚNÍ A SMRT VYHLADOVĚNÍM (otevřený bod pro řez 6 a modul zdraví; Jan 14. 12. 2026):** **Směr (Jan 14. 12. 2026, 09:50):** energetické zásoby jsou v řádu dnů (datum druhu); při dosažení 0 organismus umírá; předtím příznaky podvýživy (postupné postihy); řeší se později v řezu se zdravím, v řezu 5 se nic neimplementuje. Podkladem jsou `IsStarving`, `EnergyStoreFraction` a `IsReserveDeclining`. **Prahy rezervy (Jan 14. 12. 2026, 09:55):** ve zdravotním řezu dostane každý druh v datech **prahy energetické rezervy**: pod prahem začíná podvýživa, nad prahem obezita. **Rezerva nemá horní strop (Jan 14. 12. 2026, 09:57):** `EnergyStoreDays` je optimální (startovací) rezerva, ne strop; nad prahem obezity (datum druhu) přijdou postihy ve zdravotním řezu; v řezu 5 žádné postihy obezity. **Rozsah (Jan 09:59):** optimum je rozsah (dolní a horní mez ve dnech potřeby, datum druhu) a startovací hodnota; pod dolní mezí podvýživa, nad horní obezita, 0 smrt (PLAN_M06_REZ5.md, 22.10, R5-52). V řezu 5 hladovění (prázdný zásobník energie i žaludek, `IsStarving`) **nemá žádný postih a smrt vyhladověním se nezavádí** (rozhodnuto Janem 14. 12. 2026). V **řezu 6 (boj, zranění) nebo tam, kde vznikne zdraví (M12 `zdravi`, kde už je příčina smrti `hlad` v `RULE.M12.DeathCause`)** se **MUSÍ dořešit**: postihy za hladovění (slabost, ztráta síly a rychlosti, úbytek zdraví), případná smrt vyhladověním a vztah k existujícímu `RULE.M03.CriticalEffect` (únava v kritickém pásmu hladu). Nic z toho se v řezu 5 nenavrhuje ani neimplementuje. Stejný bod je zapsán jako otevřený v M12 `CHECKLIST.md`, M06 `CHECKLIST.md` a v `ROZHODNUTI.md`, část Otevřené body (20.6).
 - **Moduly M12 `zdravi` (smrt) a M14 `korist` v organismu** (podle R5-02):
   `CreateCarcass`, `ConsumePart`, `GetCarcassState` jako operace světa; přechod na
   modul je samostatný krok, kontrakt `IWorldCarcassAccess` ho nepředjímá.
@@ -849,6 +854,7 @@ Zhruba 80 až 115 nových asercí včetně 5K (z 1 531 na asi 1 610 až 1 650; r
 12b. **Násobicí hlad a kritické pásmo:** plný žaludek = hlad 0 i při prázdném zásobníku; krmení končí `Sated` při plném žaludku; u druhů s `vyziva` hlad nad 90 nemá postih (únava stejná jako u sytého, čítač 0); seed `hunger:` dává stejný hlad (73 míst).
 12c. **Rychlost žraní a data druhů (R5-50, bod 37):** příjem podle `IntakeRateKJPerHour` druhu; vlk, laň a člověk beze změny proti dnešním bodům za hodinu (kromě konce Eat laně, který určuje nové `T` 21 h, 22.5); rychlost ≤ `C / T` odmítnuta; žádná vlčí konstanta v kódu.
 12d. **Rezerva (R5-48):** `f < 1` dá varování v datech, ne výjimku; `IsReserveDeclining` svítí u laně s `T` 25 h na pastvě a nesvítí s `T` 21 a 17 h; hlad u laně s klesající rezervou zůstává pod 25 (test dokládá, proč příznak existuje).
+12e. **Rezerva bez stropu (Jan 09:57, bod 40):** vlk s plným žaludkem trvale: po 20 dnech `B` o 554 200 kJ víc (780 %); vlk krmený jednou za 2 dny do plna: +114 100 kJ (240 %); laň T 17 h a 21 h po 20 dnech na pastvě 231 % a 130 % (příjem 1,33 a 1,07 výdeje); hlad při `B ≥ Bref` a prázdném žaludku 50; `EnergyStoreFraction` větší než 1; účet energie `S + B = start + příjem − výdej` do 1e-5 kJ; případný dnešní test »rezerva nepřeroste `Bmax`« se zruší.
 13. Merge do `main` až po nezávislém auditu a souhlasu Jana.
 
 ## 11. Odchylky proti specifikaci (DEV k zápisu v řezu 5)
@@ -998,6 +1004,8 @@ Každý návrh: varianty, doporučení, zdůvodnění. Bez rozhodnutí se kód n
 | R5-49 | **Nová (revize 6):** krátké starty zajíce s nelineární křivkou (obecně, z dat druhu) | A odvozený práh obnovy `max(StomachResumeFraction, MinMealHours · (v − r) / C)` s `MinMealHours` 0,25 h (PAR M06, PRACOVNÍ); B ponechat fixní 0,25 a nepovažovat 100 tiků za krátký start u druhů s malým žaludkem; C minimální délka krmení (běžící Eat nesmí skončit dřív než po `T / 4`) | **A**: OVĚŘENO prototypem (22.5): zajíc, `Power` 0,25, rychlost 684 kJ/h: fixní 0 479 startů z toho 367 krátkých, fixní 0,25 271 a 157, odvozený 0,41 **196 a 0**; `Power` 0,5 28 a 0; vlk, laň a člověk mají odvozený práh 0,25, tedy beze změny (výpočet). Při příliš vysoké rychlosti (1 200 kJ/h) práh vyjde 0,87 (hlad průměr 24, rezerva plná): varování v datech, když práh > 0,9. B skrývá chování v metrice, C by šlo proti krmení přerušenému žízní. Rozhodnutí je Janovo (nový PAR M06, +1 člen `DecisionParameters`). |
 | R5-50 | **Nová (revize 6):** jednotka, validace a přednost rychlosti žraní podle druhu | A `IntakeRateKJPerHour` v kJ/h v `SpeciesNutrition`, validace rychlost > `C / T`, druh s `vyziva` má přednost před konfigurací; B kg/h (potřeba energie potravy při každém kroku, rychlost závisí na potravě); C zlomek žaludku za hodinu (bezrozměrné, `rychlost / C`) | **A**: stav a příjem jsou v kJ, kg se dopočítá z potravy (u masa 502 kJ/100 g); B závisí na druhu potravy (tráva proti masu), C skrývá kapacitu. Hodnoty: vlk 26 406 (30 bodů, 14,4krát `C / T`), laň 10 152 (20 bodů, 8,4krát), člověk 3 156 (20 bodů, 2,0krát), skřet 2 736, zajíc 684 (3,2krát; PRACOVNÍ); vlk, laň a člověk beze změny proti testům. NÁVRH, Jan potvrdí jednotku. |
 | R5-51 | **Nová (revize 6):** referenční potřeby zajíce (únava) při pastvě | A řez 5 je nechá (hladovění zajíce je důsledek potřeb, ne výživy) a test zajíce je jen na modulu výživy; B kalibrovat potřeby zajíce (únava, Rest) v M03 před řezem 5; C reference zajíce bere potřeby laně | **A**: OVĚŘENO: s referenčními potřebami zajíc tráví 70 až 76 % času v Rest, příjem 0,61 výdeje při každé rychlosti žraní a každém `T` (rychlost 6 000 kJ/h dává 0,84); s potřebami laně 0,99. Kalibrace potřeb zajíce patří do dat M03 (dotaz DQ-3). |
+| R5-52 | **Nová (revize 6, Jan 09:57 a 09:59):** rozsah optima rezervy: reference deficitu, startovací hodnota, rozsah v řezu 5, hlad nad horní mezí | **(a) reference deficitu:** A dolní mez optima (bez dat = start); B startovací hodnota; C horní mez. **(b) start:** A samostatné datum (dnešní `EnergyStoreDays`); B střed rozsahu. **(c) rozsah v řezu 5:** A jen data (`EnergyStoreMinDays` čte hladový vzorec, `EnergyStoreMaxDays` jen datum a PAR M03), bez postihů; B kód i s příznaky pásma; C nic. **(d) hlad nad horní mezí:** A neklesá (rezerva roste bez omezení); B klesá (satiace rezervou) | **ROZHODNUTO jen:** rezerva bez stropu, deficit zdola nula, start je optimální rezerva, optimum je rozsah jako data druhu (Jan 09:57 a 09:59). **Zbytek NEROZHODNUTO; doporučení: a A, b A, c A, d A.** OVĚŘENO prototypem (22.10.2): a) deficit od dolní meze dává hlad 50 v celém optimu, od startu 50 až 100 už pod startem, od horní meze 75 hned při startovní rezervě (zvíře uprostřed optima by trvale hladovělo); pastva a návrat rezervy jsou ve všech třech stejné. b) střed rozsahu by vlku (2 až 10 dní) změnil rozhodnutých 5 dní na 6. c) minimální rozsah změn (+2 řádky PAR M03). d) bez stropu vlk +240 % za 20 dní (jednou za 2 dny do plna), laň T 17 h 231 %, zajíc 188 % za 10 dní; obezitu řeší zdravotní řez. |
+| R5-53 | **Nová (revize 6, NÁVRH Jana 10:06 až 10:11):** rezerva ve dnech vzorcem z velikosti a Odolnosti | **A** vzorec `max(1, (6 + bonus Odolnosti) · m)` (m: A0 0,5 až F 3,5, krok 0,5) jako výchozí hodnota při vytváření druhu bez dat, reálné datum druhu má přednost; Odolnost jedince relativně k průměru druhu a min a max jako data druhu až ve zdravotním řezu; B vzorec jako jediný zdroj; C bez vzorce, vše datum druhu | **NEROZHODNUTO; doporučení A.** Výpočet 22.10.4: zajíc 3,0 (bonus 0; s Odolností z repa 6 / −2 jen 2,0), vlk 6,0 (odhad z tuku asi 10,8), laň 9,0 (třída podle Jana B; z rozměrů repa A = 6,0), člověk 9,0 (tuk asi 35 dní), skřet 5,0 (bonus −1) nebo 6,0. Nejvíc ujíždí člověk (faktor asi 4), vlk (−45 %) a konce stupnice (velké třídy, nejmenší); víc než lineární tvar to dělá šířka tříd (třída A pokrývá 40násobek hmotnosti; skutečná doba roste asi jako M^0,36, z literatury, neověřeno). Třída velikosti se v repu dopočítává z rozměrů a F tam není (zajíc vychází A, laň A). V řezu 5 mají všech 5 druhů data, vzorec nic nemění. |
 
 ### 15.1 R5-23: rozhodnutý model a srovnání s variantami recenzenta
 > **NAHRAZENO (14. 12. 2026, druhé rozhodnutí Jana, sekce 0.6 a 20):** model 1 bod žaludku = 2 body hladu a varianty R5-30 A až E už neplatí; text zůstává jako historie větve.
@@ -1658,6 +1666,8 @@ Výchozí stav: kontrola b61e2c7 (902329e, sekce 21.10). Prototyp mimo repo v `/
 
 ### 22.2 Data druhů D2 (nahrazuje tabulky 20.2 a 21.6; PRACOVNÍ, kde je uvedeno)
 
+**[Aktualizace 09:57: sloupec »Doplnění z 0« je doba návratu na startovací hodnotu; rezerva pak roste dál bez stropu (22.10).]**
+
 Obecně: `C = E · b`, `Bmax = E · d`, `e = E / 24`, `r = C / T`, `f = r / e = 24 · b / T`, doplnění prázdné rezervy `d / (f − 1)` dní.
 
 | Druh | `E` kJ/den | `b` | `C` kJ | `T` h | `d` dní | `Bmax` kJ | `f` | Doplnění z 0 | kJ na bod žaludku |
@@ -1700,6 +1710,8 @@ Vlk, laň a člověk jsou **ekvivalenty dnešních testovacích hodnot**, příj
 
 ### 22.5 Pastva, hlad a krátké starty (OVĚŘENO prototypem, 10 dní = 144 000 tiků, pokud není uvedeno jinak)
 
+**[Aktualizace 09:57: tabulky laně a zajíce níže počítají se stropem rezervy; bez stropu (rozhodnuto) platí 22.10.1: příjem laně 1,33 (T 17 h) a 1,07 (T 21 h), rezerva 231 % a 130 % po 20 dnech, zajíc příjem 1,26 a rezerva 188 % po 10 dnech, hlad zajíce 29,9. Počty startů a krátkých startů R5-49 jsou ve 22.11.]**
+
 **Laň (rychlost 10 152 kJ/h, lineární křivka, prah 0,25, z plného stavu, 20 dní):**
 
 | `T` | `f` | Starty (krátké) | Hlad průměr (max) | Rezerva po 20 dnech | Příjem / výdej |
@@ -1735,11 +1747,13 @@ Rychlost 1 200 kJ/h: odvozený práh vyjde 0,87 a dává 104 startů a 0 krátk�
 
 ### 22.6 Skrytý pokles rezervy a příznak (OVĚŘENO)
 
+**[Aktualizace 09:57: hodnoty rezervy po půstu T 17 h (100 %) a příjem 1,15 platí se stropem; bez stropu 196 % a 1,33 (VÝPOČET). Příznak `IsReserveDeclining` nesvítí ani bez stropu při T 17 a 21 h (OVĚŘENO, 22.11).]**
+
 Tabulky 22.5: laň při `T` 25 h má hlad v průměru 13,2 a max 24, a přesto rezerva klesne za 20 dní na 61 %; laň po půstu (`T` 21 h) má za 30 dní hlad průměr 13,0, ale rezervu 45 %. **Násobicí hlad plného žaludku je 0 bez ohledu na zásobník, takže hlad pokles rezervy neukáže.** Proto `IsStarving` (`B = 0` a `S = 0`), `EnergyStoreFraction` a `IsReserveDeclining` (5.7); v řezu 5 bez postihu. Test: laň s `T` 25 h na pastvě 20 dní (příznak svítí, hlad pod 25), laň s `T` 21 a 17 h z plného stavu (příznak nesvítí), po půstu se rezerva zvyšuje (příznak nesvítí), data s `f < 1` dají varování (ne výjimku).
 
 ### 22.7 Celá sada testů (OVĚŘENO spuštěním na prototypu)
 
-Prototyp 5A a model s křivkami a Eat faktor 1 a s daty D2: **1 524 OK, 7 chyb** (2 hodnotové testy `NutritionTests` a 5 plánovaných v 5A, tytéž jako v 21.5); data D2 tedy nemění počet ani druh chyb. Kopie jen s křivkami (1 531 / 0) a kopie s modelem a Eat faktor 0 nejsou s D2 znovu spuštěny (TVRZENO: D2 jsou data referenčních druhů laně a zajíce, které neovlivňují kopii jen s křivkami).
+Prototyp 5A a model s křivkami a Eat faktor podle konfigurace prototypu (v textu autora »1«, rozhodnuto je 0, R5-37 A; kontrola S-06) a s daty D2: **1 524 OK, 7 chyb** (2 hodnotové testy `NutritionTests` a 5 plánovaných v 5A, tytéž jako v 21.5); data D2 tedy nemění počet ani druh chyb. **Kontrola 22.10.1: i bez stropu rezervy 1 524 OK / 7 chyb (tytéž).** Kopie jen s křivkami (1 531 / 0) a kopie s modelem a Eat faktor 0 nejsou s D2 znovu spuštěny (TVRZENO: D2 jsou data referenčních druhů laně a zajíce, které neovlivňují kopii jen s křivkami).
 
 ### 22.8 Počty po revizi 6 (plán)
 
@@ -1754,9 +1768,125 @@ Prototyp 5A a model s křivkami a Eat faktor 1 a s daty D2: **1 524 OK, 7 chyb**
 | Mutace self-testu | 14 | 15 |
 | Aserce | 1 531 | asi 1 610 až 1 650 (ODHAD) |
 | Veřejné členy (0 nových typů) | | `IntakeRateKJPerHour`, `IntakeFlowRatio`, `EnergyStoreFraction`, `IsReserveDeclining`, `MinMealHours` (s R5-49 A) |
+| Rozsah rezervy (R5-52, NEROZHODNUTO) | | při souhlasu s A: M03 +2 řádky PAR (`energy_store_min_days`, `energy_store_max_days`) a 2 volitelná pole `SpeciesNutrition` (`EnergyStoreMinDays` čte hladový vzorec, `EnergyStoreMaxDays` jen data); M06 beze změny (PAR 48 nebo 49), 0 nových typů |
+| Rezerva bez stropu (09:57, ROZHODNUTO) | | 0 nových členů a typů; změna dynamiky v 5.7; +6 až 8 asercí (12e), součást odhadu 1 610 až 1 650 |
 
 ### 22.9 Otevřené otázky a dotaz Willage-source
 
 - **R5-49** odvozený práh obnovy (doporučení A), **R5-50** jednotka rychlosti žraní (A, kJ/h), **R5-51** potřeby zajíce (A, řez 5 je nekalibruje). Žádná není rozhodnutá za Jana.
-- **DQ-3 (návrh textu, posílá koordinátor):** „U zajíce potřebujeme (1) dobu průchodu potravy žaludkem nebo celým traktem a skutečný denní příjem energie v létě, (2) jak rychle zajíc jí (kg čerstvé potravy nebo kJ za hodinu při pastvě) a kolik času denně pase, (3) kolik času denně odpočívá a jak se mu s aktivitou mění únava. U laně rychlost žraní na pastvě (kg sušiny za hodinu) a velikost tukové rezervy v kJ. Jde o pracovní hodnoty rychlosti žraní a potřeb zajíce v řezu 5.“
+- **R5-52** rozsah optima rezervy a reference deficitu (doporučení a A, b A, c A, d A), **R5-53** vzorec rezervy z velikosti a Odolnosti (doporučení A: výchozí hodnota, reálné datum má přednost); Jan 09:57 a 09:59 jsou ROZHODNUTÉ jen v rozsahu 22.10 (bez stropu, rozsah jako data), zbytek je návrh (22.10.2 až 22.10.5).
+- **DQ-3 (návrh textu, posílá koordinátor):** „U zajíce potřebujeme (1) dobu průchodu potravy žaludkem nebo celým traktem a skutečný denní příjem energie v létě, (2) jak rychle zajíc jí (kg čerstvé potravy nebo kJ za hodinu při pastvě) a kolik času denně pase, (3) kolik času denně odpočívá a jak se mu s aktivitou mění únava. U laně rychlost žraní na pastvě (kg sušiny za hodinu) a velikost tukové rezervy v kJ. (4) Pro vlka, laň, zajíce a člověka: tuková rezerva v kJ a ve dnech potřeby, dolní mez optima (od které začíná podvýživa), horní mez (od které obezita) a sezónnost. Jde o pracovní hodnoty rychlosti žraní a potřeb zajíce v řezu 5.“
 
+
+### 22.10 Rezerva bez stropu a rozsah optima (rozhodnutí Jana 09:57 a 09:59; R5-52; návrh Jana 10:06 až 10:11, R5-53)
+
+**ROZHODNUTO (Jan 14. 12. 2026, 09:57):** `EnergyStoreDays` je **optimální (startovací) rezerva, ne strop**. 0 = smrt (řeší zdravotní řez). Nad prahem obezity (datum druhu, zdravotní řez) přijdou postihy. **Horní strop rezervy nebude.** Pro řez 5 z toho plyne: strop `Bmax` se **ruší**, deficit rezervy ve vzorci hladu je omezený zdola nulou (nad optimem 0), žádné postihy obezity v řezu 5.
+
+**ROZHODNUTO (Jan 14. 12. 2026, 09:59):** organismus má denní energetický výdej (existující `DailyEnergyNeedKJ`) a **optimální provozní energetickou kapacitu jako ROZSAH** (dolní a horní mez optima rezervy ve dnech potřeby, datum druhu) a **startovací hodnotu**; pod dolní mezí později podvýživa, nad horní obezita, 0 smrt, bez stropu. **Nerozhodnuto** (jen návrhy): reference deficitu, způsob startovací hodnoty, rozsah v řezu 5 (R5-52) a vzorec pro výchozí hodnotu (R5-53).
+
+**Co se mění v modelu (5.7, OVĚŘENO prototypem):** (1) **dynamika:** při `S > 0` trvá trávení vždy rychlostí `r` a `B` se mění o `r − e` bez horní hranice (dříve při `B = Bmax` klesalo `S` jen o `e`); při `S = 0` `B` klesá o `e`; při `B = 0` a `S = 0` příznak hladovění. (2) **hlad:** `H = (1 − S / C) · (50 + 50 · max(0, 1 − B / Bref))`, kde `Bref` je reference deficitu (R5-52 a; dnes `Bref = Bmax = E · EnergyStoreDays`, tedy se stejnými čísly jako dřív pro `B ≤ Bmax`). (3) `EnergyStoreFraction` může být větší než 1 (rozsah 0 až neomezeně). (4) Čtení ze seedu a `SetState` bez horního ořezu. Účet energie `S + B = start + příjem − výdej` platí (reziduum do 2e-6 kJ po 20 dnech).
+
+#### 22.10.1 Dopad na prototyp (OVĚŘENO, /tmp/s6: kopie prototypu 5B s přepínačem stropu; žízeň zapnutá; 20 dní z plného stavu, lineární křivka, práh 0,25)
+
+**Laň (rychlost 10 152 kJ/h):** se stropem je reprodukce 22.5 (OVĚŘENO shodou), bez stropu platí:
+
+| `T` | Strop | Starty (krátké) | Hlad průměr (max) | Rezerva po 5 / 10 / 20 dnech | Příjem / výdej |
+|---|---|---|---|---|---|
+| 17 h | se stropem | 46 (0) | 13,6 (24) | 100 / 100 / 100 % | 1,00 |
+| 17 h | **bez stropu** | 58 (1) | 13,7 (24) | **133 / 165 / 231 %** | **1,33** |
+| 21 h | se stropem | 46 (0) | 13,6 (24) | 100 / 100 / 100 % | 1,00 |
+| 21 h | **bez stropu** | 48 (0) | 13,5 (24) | **107 / 115 / 130 %** | **1,07** |
+| 25 h | obojí | 48 (0 až 1) | 13,2 (24) | 90 / 80 / 61 % | 0,90 |
+
+Příjem laně na pastvě je tedy `f · e` (1,33 a 1,07), ne `e`: rezerva roste o `(f − 1) · e` denně (analyticky T 17 h: +8 830 kJ/den = +6,5 % `Bmax`/den; T 21 h: +2 006 kJ/den = +1,5 %/den; shoda s měřením). **Hlad zůstává v pásmu 0 až 24** (max), příznak `IsReserveDeclining` nesvítí (T 17 a 21 h) a svítí 100 % času (T 25 h). **Laň po půstu (rezerva 0, plný žaludek, 30 dní; VÝPOČET, nespuštěno):** T 17 h 196 % (dřív 100 %), T 21 h 45 % a T 25 h 0 % beze změny.
+
+**Zajíc s potřebami laně (684 kJ/h, `T` 1,335 h, lineární křivka, práh 0,25, 10 dní):** se stropem 140 startů (2 krátké), hlad 21,1 (max 47), příjem / výdej 1,00; **bez stropu 136 startů (0 krátkých), hlad 29,9 (max 50), rezerva 163 % po 5 a 188 % po 10 dnech, příjem / výdej 1,26.** Bez stropu se žaludek zajíce vyprazdňuje rychlostí `r` (ne `e`), je častěji prázdný a hlad je vyšší, ale nepřekročí 50 (deficit 0).
+
+**Vlk (modul, žaludek plný při každém krmení, 20 dní; OVĚŘENO shodou s analytikou):**
+
+| Krmení | Se stropem | **Bez stropu** (rezerva po 20 dnech) | Přírůstek |
+|---|---|---|---|
+| plný žaludek trvale | 100 % | **780 %** (10 dní: 440 %) | +554 200 kJ = `(r − e) · 480 h` |
+| 1krát denně do plna | 100 % | **780 %** | +554 200 kJ |
+| **1krát za 2 dny do plna** | 100 % | **240 %** (10 dní: 170 %) | **+114 100 kJ** = 10 · (44 010 − 32 600) |
+
+Důsledek: bez stropu a bez snížení hladu nad optimem rezerva u druhů s `f > 1` roste, dokud je potrava (laň 1,5 až 6,5 %/den, zajíc asi 13 %/den v prvních 5 dnech, vlk při jídle jednou za 2 dny +7 %/den `Bmax`). Žádný postih v řezu 5 (rozhodnuto), obezitu řeší zdravotní řez (R5-52 d).
+
+**Celá sada testů (OVĚŘENO):** prototyp 5A a model, strop vypnut: **1 524 OK, 7 chyb**, tytéž (2 hodnotové `NutritionTests` řádky 26 a 32, 5 plánovaných v 5A: SCN.08 dvakrát, DOČASNĚ do řezu 5, dvě integrační Detected); zrušení stropu tedy nemění počet ani druh chyb (žádný dnešní test na strop nespoléhá).
+
+#### 22.10.2 R5-52 (a): od které hodnoty se počítá deficit (OVĚŘENO prototypem; meze jsou jen NÁVRH)
+
+Pro ilustraci `L` = 0,4 · start (vlk 2 dny proti 5), `U` = 2 · start (10 dní). Hlad s prázdným žaludkem podle rezervy (platí pro všechny druhy, jde o poměr):
+
+| Rezerva (% startu) | 100 | 70 | 40 | 20 | 10 | 0 |
+|---|---|---|---|---|---|---|
+| deficit od `L` (dolní mez) | 50 | 50 | 50 | 75 | 88 | 100 |
+| deficit od startu | 50 | 65 | 80 | 90 | 95 | 100 |
+| deficit od `U` (horní mez) | **75** | 82 | 90 | 95 | 98 | 100 |
+
+Vlk po 4 dnech půstu, pak hostina do plna (hlad těsně před jídlem; rezerva): 1krát denně: od `L` 50, 50, 50 ...; od startu 63, 50, 50 ...; od `U` 82, 73, 64, 56, 50. **1krát za 2 dny:** od `L` stále 50; od startu 63, 56, 50; od `U` 82 až 60 ještě při rezervě 158 %. Laň po 3 dnech půstu (rezerva 59 %) a 10 dnech pastvy: hlad po půstu 50 (od `L`), 71 (od startu), 85 (od `U`), ale **pastva 12,6 až 15,7 %, hlad průměr 11,1 až 11,3 a návrat rezervy na start (T 17 h 6,4 dne, T 21 h 27,9 dne) jsou ve všech třech případech stejné**: reference mění jen výši hladu v deficitu, ne dlouhodobý příjem (ten omezuje žaludek). Od `U` je hlad 75 už při prázdném žaludku a startovací rezervě, tedy zvíře uprostřed optima by trvale „hladovělo“ proti Janovu pojetí rozsahu. Doba do hladu 100 (`C / e + 24 · start`) se nemění; hlad nad 90 u vlka (z plného stavu, `L` = 2 dny): 175,2 h místo 160,8 h.
+
+#### 22.10.3 Návrhy mezí rozsahu optima pro dnešní druhy (jen NÁVRH, nic z toho není rozhodnuto ani zdrojové, kromě uvedených)
+
+| Druh | Start (dnes) | Dolní mez `L` | Horní mez `U` | Zdroj a spolehlivost |
+|---|---|---|---|---|
+| vlk | 5 | neznámá (pracovně 2) | asi 10 až 11 | tuk ≥ 15 % hmotnosti (Kreeger 1997 přes P&C, Willage-source `1.4 a `9 bod 3, střední): 30 kg · 0,15 · asi 39 kJ/g = asi 175 500 kJ = asi 10,8 dne `E` (**můj výpočet, neověřeno**); dolní mez bez zdroje |
+| laň | 5 (PRACOVNÍ) | neznámá | neznámá | tuk v kg neznámý (`9); nepřímo index tuku kolem ledvin 4,0 až 4,7 (+17 %, podzim až listopad); sezónní |
+| zajíc | 3 | neznámá | neznámá | tuk v prosinci 255,9 g = 6,40 % = asi 3,0 dne (Myrcha 1968, střední); přes léto se spotřebovává (sezónní) |
+| člověk | 5 | neznámá | neznámá | zdroj jen přežití 40 až 70 dní (smrt, ne optimum); tuk 15 % hmotnosti ≈ 35 dní potřeby (můj odhad, neověřeno) |
+| skřet | 5 | neznámá | neznámá | bez zdroje, jako člověk |
+
+Dotaz Willage-source: přidán k DQ-3 (22.9, bod 4).
+
+#### 22.10.4 R5-53: rezerva ve dnech vzorcem (NÁVRH Jana 10:06 až 10:11, **NEROZHODNUTO**)
+
+**Vzorec Jana:** `dny = max(1, (6 + bonus Odolnosti) · m)`, násobitel velikosti `m`: A0 0,5; A 1; B 1,5; C 2; D 2,5; E 3; F 3,5 (krok 0,5). **Repo (OVĚŘENO čtením):** `SizeClass` má jen A0, A, B, C, D, E (**F v kódu není**), třídu **dopočítává** `SizeClassRules` z `max(výška, délka)` (mez 0,25; 1,5; 2; 3; 20 m provizorium), ručně se neukládá. Odolnost (`AttributeId.Toughness`) je stupeň 1 až 32, bonus z `AttributeBonusTable` (10 až 12 dává 0; 8 až 9 dává −1; 6 až 7 dává −2).
+
+| Druh | Třída podle Jana / podle repa (rozměry) | Odolnost: stupeň / bonus (repo) | Vzorec s bonusem z repa | Vzorec s bonusem 0 | Dnešní data (start) | Reálný odhad |
+|---|---|---|---|---|---|---|
+| zajíc | A0 / **A** (0,35 × 0,5 m) | 6 / −2 | **2,0** | **3,0** | 3 | 3,0 (tuk v prosinci, střední) |
+| vlk | A / A (0,8 × 1,1) | 10 / 0 | 6,0 | 6,0 | 5 | asi 10,8 (z tuku, neověřeno) |
+| laň | B / **A** (1,1 × 1,4) | 12 / 0 | 9,0 (s třídou repa A: 6,0) | 9,0 | 5 (PRACOVNÍ) | neznámá |
+| člověk | B / B (1,75 × 0,5) | 11 / 0 | 9,0 | 9,0 | 5 | týdny; tuk asi 35 dní při 15 % tuku (můj odhad) |
+| skřet | A / A (1,25 × 0,4) | 8 / −1 | 5,0 | 6,0 | 5 | neznámá |
+
+**Zjištění:** (1) **třída podle Jana neodpovídá třídě z rozměrů v repu:** zajíc vychází jako A (délka 0,5 m > 0,25), laň jako A (1,4 m ≤ 1,5); A0 pro zajíce a B pro laň vyžaduje změnu rozměrů nebo uložit třídu jako datum (dnes se neukládá), jinak vzorec dá zajíci 2,0 až 3,0 (s bonusem −2 jen 2 dny, o třetinu míň než zdroj) a laň 6,0 místo 9,0. (2) **Bonus 0 dává zajíci přesně 3 dny**, ale zajíc má v repu Odolnost 6 (bonus −2), takže s Odolností z repa vyjde 2,0; shoda s reálnými daty tedy platí jen při bonusu 0. (3) **Nejvíc vzorec ujíždí u člověka** (9 dní proti asi 35 dnům z tuku, faktor asi 4; lidé mají nadprůměrný podíl tuku, lineární násobitel velikosti to nezachytí) a u vlka (6 proti asi 10,8, o 45 % méně). (4) **Šířka tříd:** třída A pokrývá zajíce (2 až 5 kg) i vlka (12 až 80 kg) i laň (63 až 240 kg), tedy hmotnost v rozsahu asi 40násobku, ale dává stejný násobitel; skutečná doba kolísá s hmotností jako asi `M^0,36` (Lindstedt a Boyce 1985, vytrvalost v půstu; **z literatury, ne z Willage-source, neověřeno tady**): při kotvě zajíc 3,0 dne (3,5 kg) vychází vlk 30 kg asi 6,5 dne, laň 120 kg asi 10,7, člověk 81 kg asi 9,3, skřet 70 kg asi 8,8. Lineární vzorec s Janovými třídami tomu **zhruba odpovídá** pro vlka (6), laň (9) a člověka (9), **nejvíc ujíždí na koncích:** skřet (5 až 6 proti 8,8; Odolnost 8) a hlavně velké třídy (D, E, F: asi 15 až 21 dní proti asi 50 a více dnům z `M^0,36` pro 10 tun) a nejmenší (A0 s bonusem pod 0 klesne na minimum 1 den). Rozdíl proti alometrii tedy dělá víc **šířka a hrubost tříd** než lineární tvar. (5) `F` není v kódu (veřejný výčet; rozšíření výčtu je změna veřejného API).
+
+#### 22.10.5 Otázky R5-52 a R5-53 (znění v sekci 15)
+
+**R5-52** (rozsah optima, reference deficitu; doporučení **a A** dolní mez `L` (bez dat `L` = start, takže dnešní tabulky platí beze změny), **b A** startovací hodnota jako samostatné datum (dnešní `EnergyStoreDays`; střed rozsahu by vlku změnil rozhodnutých 5 dní), **c A** v řezu 5 rozsah jen jako data: `EnergyStoreMinDays` čte hladový vzorec, `EnergyStoreMaxDays` jen datum a PAR M03 bez čtení v kódu, žádné postihy a příznaky pásma, **d A** hlad nad horní mezí neklesá, rezerva roste bez omezení (řeší zdravotní řez s obezitou)). **R5-53** (vzorec rezervy; doporučení **A**: vzorec jen jako výchozí hodnota při vytváření druhu bez dat, reálné datum druhu má přednost; Odolnost jedince relativně k průměru druhu a min a max jako data druhu až ve zdravotním řezu; v řezu 5 všech pět druhů data má, tedy vzorec nic nemění a stačí ho zapsat jako návrh). Doporučení k `F` a třídám: třídu nejdřív sladit s rozměry (zajíc 0,25 m a méně nebo datum), pak teprve vzorec.
+
+### 22.11 Kontrola revize 6 (4c060e6): co je OVĚŘENO a co TVRZENO
+
+Kontrola nad `ed67ed5` a `4c060e6` (od `902329e`). Kód MiniMax jsem nečetl. Prototyp: /tmp/s6 (kopie prototypu 5B autora, rozšířená o přepínač stropu a referenci deficitu; mimo repo, nic se z něj nekomituje).
+
+| Tvrzení autora | Stav | Poznámka |
+|---|---|---|
+| `kontrola_shody.py` exit 0 | **OVĚŘENO** | na `4c060e6` i po mých úpravách (41 řádků PAR.M06 proti kódu; self-test OK) |
+| Tabulka 22.2 (`C`, `Bmax`, `f`, doplnění, kJ na bod) | **OVĚŘENO přepočtem** | všech 5 řádků sedí (laň `f` 1,074, 67,3 dne; zajíc 1,600, 5,0 dne) |
+| 22.3 časy hladu (laň prázdný, zajíc) | **OVĚŘENO analyticky** | např. zajíc hlad 100 po 2,136 + 72 = 74,1 h; laň prázdný 22,6 h |
+| 22.4 rychlosti a násobky `C / T` | **OVĚŘENO přepočtem** | člověk 2,0 je přesně na hranici varování »rychlost < 2 · C / T« (varování nevzniká) |
+| Laň Eat 1 710 místo 1 902 tiků | **OVĚŘENO analyticky** | `C / (v − r)` = 25 380 / 8 943 = 2,838 h = 1 703 tiků (+7 krok) |
+| 22.5 laň se stropem (46 startů, 0 krátkých, hlad 13,6, max 24, 61 %) | **OVĚŘENO nezávisle** | mé spuštění: shoda (T 25 h 48 startů, 1 krátký proti 0) |
+| 22.5 zajíc a R5-49 (140, 142, 187, 196, 271/157 ...) | **OVĚŘENO s tolerancí ±2 krátké starty** | pow 0,25 s prahem 0,41: můj běh 196 startů a 2 krátké (autor 0), logistická 6 (autor 4); jde o okrajovou metriku 100 tiků |
+| Odvozený práh `max(0,25; MinMealHours · (v − r) / C)`: vlk 0,14, laň 0,088, člověk 0,05, zajíc 0,41, 0,87 | **OVĚŘENO přepočtem** | vzorec nemá žádnou konstantu zajíce; čte jen `v`, `r`, `C` z dat druhu |
+| R5-49 účinný i bez stropu | **OVĚŘENO** | bez stropu zajíc `Power` 0,25: práh 0,25 dává 229 startů (40 krátkých), odvozený 0,41 205 startů (1 krátký); 1 200 kJ/h: 383 (256) proti 155 (2) |
+| 1 524 OK / 7 chyb | **OVĚŘENO** | i se zrušeným stropem (22.10.1) |
+| Příznak `IsReserveDeclining` (porovnání s hodnotou před 24 h) nebliká | **OVĚŘENO** | hodinové vzorkování, 20 dní: laň T 17 a 21 h 0 % času, T 25 h 100 %; zajíc 0 %; tolerance 0 stačí |
+| 22.9 DQ-3 odeslat Willage-source | TVRZENO, odeslání patří koordinátorovi | text doplněn o rozsah rezervy (bod 4) |
+| Počty 120 typů, PAR M06 48 (49 s R5-49), přechody 53, graf vlka 36, mutace 15, aserce 1 610 až 1 650 | **TVRZENO (plánované hodnoty, ne měřitelné před kódem)** | aritmetika sedí (41 + 7 = 48, 50 + 3 = 53, 33 + 3 = 36, 14 + 1 = 15); revize rozsahu rezervy přidá jen řádky PAR.M03 (kontrola_shody je nekontroluje) |
+
+**Nálezy**
+
+| Č. | Závažnost | Stav | Nález a oprava |
+|---|---|---|---|
+| S-01 | **Vysoká** | OVĚŘENO měřením | **Rozhodnutí 09:57 (bez stropu) zneplatňuje věty a tabulky 22.5 a 22.6 o příjmu 1,00 výdeje a rezervě 100 %** (laň T 17 a 21 h, zajíc, poznámka »laň po půstu T 17 h 100 %«). Nová čísla v 22.10.1; v 22.5 a 22.6 doplněna poznámka NAHRAZENO. Dynamika v 5.7 a hlad v 5.7, bodě 28 a 0.8 opraveny. |
+| S-02 | Střední | OVĚŘENO čtením | Věta »V řezu 5 je rezerva shora omezená `EnergyStoreDays` (strop `Bmax`), takže obezita bude vyžadovat povolit rezervu nad strop« (poznámka Jana 09:55) je po 09:57 **chybná**; opravena v sekci 8, M12 `CHECKLIST.md`, M06 `CHECKLIST.md` a `ROZHODNUTI.md`. |
+| S-03 | Střední | OVĚŘENO čtením a výpočtem | **Rychlost žraní R5-50 je »volitelný« parametr a plán neříká, co se stane bez ní:** při návratu k bodům za hodinu z `ActivitiesConfiguration` se vrací problém sdíleného tempa (20 bodů/h dá zajíci 114 kJ/h, což je méně než jeho průtok 213 kJ/h, takže žaludek nejde naplnit; laň a vlk to unesou). Návrh: pro druh s `vyziva` je rychlost povinná, nebo se validace »rychlost > `C / T`« počítá i z efektivní rychlosti (body · `C` / 50). Zapsáno do 7.1 jako upřesnění NÁVRHU (R5-50 zůstává otevřená). |
+| S-04 | Střední | OVĚŘENO měřením | **Odvozený práh obnovy je degenerovaný při vysoké rychlosti:** u zajíce při 2 400 kJ/h vyjde `φ` 1,0 (zvíře začíná jídlo jen s prázdným žaludkem): hlad průměr 28 (max 50), 102 až 144 startů, 1 až 3 krátké. R5-49 už varuje při prahu > 0,9, to stačí; doporučuji doplnit, že práh se týká jen Eat a Feed (plán to nespecifikuje; u vlka je 0,14, tedy ve všech případech 0,25) a že validace dat má i horní mez rychlosti (varování v datech). |
+| S-05 | Nízká | OVĚŘENO čtením | M06 `CHECKLIST.md`: vložená věta »Směr pro řez se zdravím« rozbila původní větu (»v řezu 6 ...« malým písmenem uprostřed). Opraveno, text zachován. |
+| S-06 | Nízká | OVĚŘENO čtením | 22.7 uvádí »model s křivkami a Eat faktor 1«, ale rozhodnuto je Eat faktor 0 (R5-37 A, bod 28). Z textu nelze poznat, který běh to byl; věta v 22.7 upravena, autor potvrdí faktor. |
+| S-07 | Střední | OVĚŘENO čtením | **Bez stropu roste rezerva neomezeně a hlad ji nebrzdí** (22.10.1: vlk 240 až 780 % za 20 dní, zajíc 188 % za 10 dní). Je to důsledek rozhodnutí Jana, ne chyba; do R5-52 d jako otevřená otázka (satiace rezervou nad horní mezí) s doporučením nechat zdravotnímu řezu. |
+| S-08 | Střední | OVĚŘENO čtením repa | **Třídy velikosti podle Jana (zajíc A0, laň B) se liší od třídy z rozměrů v repu (A, A) a F v kódu není** (22.10.4, R5-53). Nerozhodnuto. |
+
+**Připravenost ke schválení Janem:** plán je konzistentní s rozhodnutími 09:46 až 09:59 (data D2, rychlost žraní jako datum druhu, R5-48 B, bez stropu rezervy). **Před schválením zbývají k rozhodnutí R5-49 (A), R5-50 (A, s upřesněním S-03), R5-51 (A) a nově R5-52 a R5-53 (R5-53 může počkat na zdravotní řez; v řezu 5 nic nemění).** DEV: nic nového mimo 12e (test bez stropu) a změnu 5.7 (zrušená horní hranice `B`).
