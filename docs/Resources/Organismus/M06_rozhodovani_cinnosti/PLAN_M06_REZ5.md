@@ -2372,3 +2372,38 @@ bodů za hodinu při přítomné `vyziva`, sémantika trace u faktoru
 pokračování, deterministické id mrtvoly ve stubu) jsou zapsaná v plánu
 s odůvodněním a Jan je může při auditu 5A přehodnotit, aniž by se měnil
 rozsah řezu.
+
+
+## 24. Nezávislý audit kódu 5K a 5A (14. 12. 2026, Willage-manager)
+
+Audit nad `b48a9cb` (5K `cdbfe9d`, 5A `b48a9cb`), opravy na téže větvi v commitu ce02a1e.
+
+**Ověřeno (OVĚŘENO během auditu):**
+
+- Testy na `b48a9cb`: Organism 2 003 / 0, Gen 754 / 0, `kontrola_shody.py` OK (53 přechodů, graf vlka 36, PAR M06 47), self-test 14 / 14.
+- 5K samostatně (`cdbfe9d`): 1 988 / 0 a commit nemění žádný existující test (jen `Program.cs` a nový `ResponseCurveTests.cs`). Všech 1 531 testů z `main` včetně hashů logu tedy prochází beze změny, lineární křivka zachovává dřívější chování.
+- Skok 1 531 → 2 003: 5K přidává 457 asercí, z toho 412 pochází z jednoho cyklu monotonie (4 křivky × 103 asercí); 5A přidává čistě 15. Jde o počet asercí, ne o počet testů.
+- PAR M06 47 = 41 + 4 (křivky) + 2 (`feed_effect_points_per_game_hour`, `continuation_cost_factor`). Na 49 se dostane až v 5B (`stomach_resume_fraction`, `min_meal_hours`), v souladu s 10.4 a 22.8.
+- Rozhodnutí R5-01 až R5-53 se obsahově nezměnila (diff `08eaadf..65912b5`: u R5-01 až R5-14 jen štítek ROZHODNUTO, u R5-21 štítek NAHRAZENO).
+- Produkční kód nemá konstanty vlka; faktor pokračování se aplikuje v `ComputeScore` po `MarkExistingOrigins`, trace nese původní složky ceny; Eat i Feed mají v katalogu faktor 0 (R5-37 A).
+
+**Nálezy a opravy:**
+
+| Id | Závažnost | Nález | Stav |
+|---|---|---|---|
+| A-01 | Vysoká | 5A nemělo žádný test chování `StepFeed`: pořadí TR.Feed.01 až 03, konec `Sated` a `CarcassDepleted`, vazba snědené hmoty a hladu, dva krmící, mrtvola s energií 0 (6.3 „Test.“), 16 kořistí (9.1 bod 3), faktor pokračování ve skóre (9.1 bod 2) | Opraveno: `ActivitiesTests.Slice5AAudit.cs` (vlk i býložravec) |
+| A-02 | Střední | R5-12 (b) chyběla: prováděný Hunt bez prováděného Feed prošel, když Hunt nebyl v konfiguraci rozhodování | Opraveno ve `ValidateCompleteness` a testem (před opravou test padal) |
+| A-03 | Nízká | `default(ActivityDefinition).ContinuationCostFactor` vracel 0, plán 5.6 a 9.0 bod 1 chtějí 1 a test | Opraveno a testem (před opravou test padal) |
+| A-04 | Nízká | `NutritionConversion` byl nový veřejný typ mimo plán (5A plánuje jen `IWorldCarcassAccess`) | Změněno na `internal`, `ZASADY_API.md` 121 → 120 typů (ověřeno výčtem z kódu) |
+| A-05 | Nízká, info | `EnergyStoreDays`, `EnergyStoreMinDays`, `EnergyStoreMaxDays` a 5 řádků PAR M03 jsou předsunuté z 5B; dva řádky odkazují na členy, které přijdou až v 5B (přiznáno jako DEV.163) | Ponecháno, jen data, kód je nečte |
+| A-06 | Otázka | Druhý krmící, kterému mrtvolu dojí jiný tvor mezi jeho kroky, končí `TargetLost` (Failed) bez TR.Feed.03; 6.1 tento případ přesně neurčuje | Otázka Q1 |
+| A-07 | Otázka | Při `HungerPointsPerKg` ≤ 0 (mrtvola s energií 0) krok ubírá pevně 1 kg za krok bez ohledu na délku kroku (skrytá konstanta) | Otázka Q2 |
+| A-08 | Otázka | Technické rozhodnutí „legacy Eat bez `IVyziva`“ může od 5B kolidovat s R5-50 A a S-03 | Otázka Q3 |
+
+**Otázky pro Jana (s doporučením):**
+
+- **Q1 (A-06):** Jak končí krmení, když mrtvolu během krmení dojí jiný tvor? Doporučení: `CarcassDepleted` s TR.Feed.03, když běží Feeding a mrtvola s týmž id existuje s hmotou 0; `TargetLost` jen při zmizení nebo expiraci. Odpovídá bodu 2 v 6.1 („mrtvola mezitím došla“).
+- **Q2 (A-07):** Co s mrtvolou s energií 0? Doporučení: svět ji jako zdroj Feed nehlásí (validace `EnergyKJPer100g > 0` u mrtvoly v datech světa) a věta v 6.3 se upraví. Důvod: rychlost ubývání hmoty bez energie nejde z dat odvodit a v 5B by výpočet `kg = kJ / (e · 10)` dělil nulou.
+- **Q3 (A-08):** Má od 5B prováděný Eat druhu s `vyziva` vyžadovat `IVyziva`? Při legacy Eat bez `IVyziva` by druh s `vyziva` jedl body za hodinu z `ActivitiesConfiguration`, ne povinnou rychlostí druhu v kJ za hodinu (R5-50 A, S-03). Doporučení: legacy Eat bez `IVyziva` jen pro druhy bez `vyziva`; je-li `Needs` napojené na `vyziva`, prováděný Eat vyžaduje tutéž instanci `IVyziva`. Zbylá tři technická rozhodnutí revize (uvolnění validace bodů za hodinu, trace s původní cenou, deterministické id mrtvoly ve stubu) jsou s rozhodnutími Jana v souladu.
+
+**Verdikt:** po opravách lze pokračovat 5B. Q1 a Q2 se týkají jen hraničních případů 5A a 5B na ně nečeká; Q3 je potřeba rozhodnout před bodem 7 v 9.2 (validace složení v 5B).
