@@ -120,3 +120,12 @@ Režim `-- --block` (`scripts/block_test.gd`) vezme horu seed 7777 32 × 32 × 6
 3. LOD: vzdálené bloky s 1 vzorkem na buňku (4× méně trojúhelníků), přepínat podle kamery.
 4. Výběr buňky při kopání: Surface Nets nemají přesné hrany buněk, proto potřebujeme zvýraznění (rámeček) a raycast do voxelů, ne do meshe.
 5. Na hranách teras zůstávají drobné travnaté schůdky (stejně jako v `--res-test` prototypu). Pomohlo by vyhlazení výškové mapy nebo převod strmých buněk na skálu.
+
+## Záznam studie
+
+Doplněno při úklidu repa 2026-12-14 z dokumentů studie. Studie je záznam
+možností, které se zkoušely, a toho, co přinesly.
+
+- Co se zkoušelo: Vzhled skály místo otexturovaných kostiček. Srovnávaly se přístupy A kostky, B kostky s rozbitím, C Surface Nets a D hybrid podle souvislých komponent, nad stejným vzorkem buněk.
+- Co přinesla: Srovnání přístupů a snímky jsou v tomto README a ve složce shots. Studie ukázala možnosti zobrazení skály od kostek po souvislý povrch.
+- Co platí dál: Který přístup platí dál, je k doplnění Janem. Závazná rozhodnutí generování jsou v docs/sjednoceni.
