@@ -1,3 +1,5 @@
+> **UZAVŘENO.** Řez 3 je dokončený a sloučený do `main`. Tento plán zůstává jako záznam rozhodnutí a auditu, není to pokyn k další práci. Označeno při úklidu repa 2026-12-14, viz `docs/UKLID_REPA.md`.
+
 <!-- Aktuální výchozí stav větve m06-rez-3b -->
 > **Výchozí stav této větve (`m06-rez-3b`, aktualizováno 2026-12-12 po mergi 3A):**
 > - Větev vychází z `origin/main` na commitu `ef5c34e` (`Merge branch 'm06-rez-3a' into main`). Řezy 1, 2A, 2B i 3A jsou už v `main`.
