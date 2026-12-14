@@ -1,9 +1,11 @@
 # Plán řezu 6 M06: boj jako zástupná akce a přerušení činností
 
-Stav: NÁVRH k rozhodnutí Jana, **revize po auditu plánu A6 a po rozhodnutích
-Jana 2026-12-14** (R6P-01, R6P-02 až R6P-06, R6P-08, R6P-09 rozhodnuto;
-R6P-07, R6P-10, R6P-11, R6P-12 a R6P-13 zůstávají otevřené, sekce 11).
-**Start fáze 6A blokuje otevřený R6P-07.** Boj provedeme jako zástupnou
+Stav: NÁVRH ke schválení Janem, **revize po auditu plánu A6, po druhém review
+B6 a po rozhodnutích Jana 2026-12-14** (R6P-01 až R6P-14 rozhodnuto,
+sekce 11.1; otevřené otázky rozhodnutí Jana už nejsou).
+**Start fáze 6A už neblokuje žádné otevřené rozhodnutí Jana**; zbývá jen
+schválení plánu Janem a nezávislý audit této revize. Návrhy plánu, které
+Jan zatím nepotvrdil, jsou v sekci 11.2. Boj provedeme jako zástupnou
 akci, zástupné akce dobře označit a definovat, který bod má danou část
 nahradit. Větev `m06-rez-6` z `main` `26492a7` (úklid repa sloučen). Řezy 1 až 5
 jsou v `main`, řez 5 krmení a mrtvola jako `f5a0167`. Původní verze tohoto
@@ -27,8 +29,8 @@ s odkazem na náhradní bod a DEV záznamem.
 Co řez 6 přidá: metodu `IDecision.NotifyCombatStarted` (R6P-01 A) s výsledkem
 boje jako zástupným parametrem, vstup do ACT.Fight a WF.Fight přerušením
 běžícího záměru, držení boje, zástupné provedení boje na 30 tiků (R6P-06),
-čtyři výsledky boje OpponentKilled, OpponentFled, SelfFled a Disengaged
-(R6P-02), výsledek boje v lovu včetně TR.Hunt.46 (kořist uteče živá),
+pět výsledků boje OpponentKilled, OpponentFled, SelfFled, Disengaged
+a SelfKilled (R6P-02 A a R6P-14), výsledek boje v lovu včetně TR.Hunt.46 (kořist uteče živá),
 převzetí mrtvoly vítězem přes stávající L3 výběr Feed, scénáře s hashem
 celého logu porovnaným mezi dvěma běhy, alokaci 0 B a tik 1000 entit.
 
@@ -44,11 +46,13 @@ jinak:
 3. **Obnova po boji je restart přes odloženého kandidáta** (R6P-08 A, Jan).
    Je to odchylka od INT.33 („uloží přerušený krok“), zapsaná jako DEV.170.
 
-Zástupná verze neřeší, jak se boj chová vůči L1 (útěk) a L2 (únava). To je
-otevřené rozhodnutí **R6P-07 a blokuje start 6A**, protože mění pravidla
-držení a návrat. Otevřené jsou ještě R6P-10 (druh činnosti pro únavu
-v boji), R6P-11 (přechod lovce po SelfFled a Disengaged), R6P-12 (osud
-NotifyEvent s CombatStarted) a R6P-13 (rozsah scénářů). Původní návrhy
+Jan 2026-12-14 rozhodl i zbylé otázky: **R6P-07 A** (boj drží proti L1 i L2
+kromě Collapsed, DEV.174), **R6P-10 B** (boj hlásí `ActivityKind.Walk`,
+DEV.175), **R6P-11 A** (nový `TR.Hunt.81`, DEV.173), **R6P-12 A**
+(`NotifyEvent(CombatStarted)` vyhodí výjimku) a **R6P-13 A** (SCN.13 až
+SCN.16). Nově **R6P-14**: pátý výsledek `SelfKilled` (organismus v boji
+zemřel) je platný stav bez mechaniky, jak k němu dojde. Důsledky smrti jsou
+**NÁVRH plánu** (sekce 6.9), ne rozhodnutí Jana. Původní návrhy
 R6-01 až R6-14 plného boje jsou v sekci 12 označené jako odložené do řezu
 boje a zdraví.
 
@@ -149,13 +153,14 @@ protože nic z toho nemá kde žít, dokud M11 a M12 neexistují.
 
 - Přerušení bojem v M06: vstup do WF.Fight z jakékoli činnosti
   včetně Feed, Rest, Escape a Hunt, uložení odloženého záměru (jen hlavní záměr, R6P-09),
-  držení boje proti kadenci a L3 (L1 a L2 podle R6P-07), návrat po boji přes odloženého
+  držení boje proti kadenci, L3, L1 a L2 kromě Collapsed (R6P-07 A), návrat po boji přes odloženého
   kandidáta.
 - ZÁSTUPNÉ workflow boje: pevný počet tiků, výsledek zvenku,
   žádný výpočet. Označení a náhradní bod podle sekce 5.
 - Výsledek boje v lovu: kořist zabita zástupně, kořist uteče živá
-  přes TR.Hunt.46, lovec uteče. Smrt lovce zástupná verze nemá,
-  viz sekce 4.3.
+  přes TR.Hunt.46, lovec uteče nebo boj vzdá přes TR.Hunt.81 (R6P-11 A).
+  Smrt lovce je platný výsledek SelfKilled bez mechaniky (R6P-14),
+  důsledky jsou NÁVRH plánu v sekci 6.9.
 - Diagram zástupného workflow a TR.Hunt.46 v katalogu, generátoru,
   grafech a kontrole shody včetně negativního testu.
 
@@ -195,14 +200,20 @@ protože nic z toho nemá kde žít, dokud M11 a M12 neexistují.
    změní), R6P-02 až R6P-06 podle doporučení auditu, R6P-08 A (restart přes
    odloženého kandidáta, DEV.170), R6P-09 A (do odloženého slotu jen hlavní
    záměr) a úpravy asercí lovu při nesnížení počtu testů.
+10. Rozhodnuto Janem 2026-12-14 (sekce 11.1): R6P-07 A (boj drží proti L1
+   i L2 kromě Collapsed), R6P-10 B (boj hlásí `ActivityKind.Walk`),
+   R6P-11 A (nový `TR.Hunt.81`), R6P-12 A (`NotifyEvent(CombatStarted)`
+   vyhodí výjimku, úprava dotčených testových souborů schválena),
+   R6P-13 A (SCN.13 až SCN.16) a R6P-14 (pátý výsledek `SelfKilled` jako
+   platný stav bez mechaniky).
 
 ### 3.2 Co rozhodnuto není
 
-Jen věci zástupné verze, předkládá je sekce 11.2: R6P-07 (L1 a L2 během
-boje, **blokuje start 6A**), R6P-10 (druh činnosti pro únavu a sprint),
-R6P-11 (přechod lovce po SelfFled a Disengaged), R6P-12 (aserce mimo
-seznam lovu a osud `NotifyEvent(CombatStarted)`) a R6P-13 (rozsah
-scénářů). Vše o skutečném boji je odložené v sekci 12.
+Otázky rozhodnutí Jana už nejsou otevřené. Zbývají jen návrhy plánu, které
+Jan zatím nepotvrdil (sekce 11.2): důsledky smrti z R6P-14 (6.9),
+OpponentKilled mimo lov (6.2), rozšíření neukládaných činností o Fight
+(6.4), chování `CompleteIntent` a `CancelIntent` během boje (6.4a) a
+chybějící ACT.Fight (7.5). Vše o skutečném boji je odložené v sekci 12.
 
 ## 4. Cíl a rozsah
 
@@ -224,14 +235,16 @@ vymění jen vnitřek workflow.
 
 - M06: přerušení bojem z jakékoli činnosti, uložení odloženého
   záměru, vstup do WF.Fight, držení boje proti kadenci, L3
-  i Detected (vůči L1 a L2 podle R6P-07), návrat po boji, důvody ukončení a log.
+  i Detected, držení proti L1 a L2 kromě Collapsed (R6P-07 A), stav mrtvý
+  po SelfKilled (R6P-14, důsledky NÁVRH 6.9), návrat po boji, důvody ukončení a log.
 - ZÁSTUPNÉ workflow boje WF.Fight: kroky podle X8, pevná délka
   v ticích z konfigurace, výsledek zvenku jako vstup scénáře,
   konec podle výsledku. Označení Placeholder a náhradní bod
   podle sekce 5.
 - Lov: ST.Hunt.boj jako zástupný boj, TR.Hunt.46 kořist uteče
   živá do pauzy, zástupné zabití kořisti do uloveni a mrtvoly,
-  útěk lovce do pauzy. Důvody ukončení a pauza podle R6P-04.
+  útěk nebo vzdání lovce do pauzy přes TR.Hunt.81 (R6P-11 A), smrt lovce
+  jako SelfKilled (R6P-14). Důvody ukončení a pauza podle R6P-04.
 - Krmení: přerušení Feed bojem, mrtvola zůstává ve světě,
   převzetí vítězem přes stávající L3 výběr Feed, návrat
   poraženého po boji podle skóre, žádná výlučnost.
@@ -249,10 +262,12 @@ vymění jen vnitřek workflow.
 
 - Skutečný boj, kola a vzorce, iniciativa, útok, obrana,
   zranitelnost, situační bonusy. Moduly M11 a M12 nevznikají.
-- Zdraví a zranění, životy, smrt z boje, smrt lovce, Péče o tělo
-  a léčení. Zástupné výsledky SelfFled a Disengaged neznamenají smrt,
-  znamenají útěk nebo vzdání podle R6P-02. Mrtvola vzniká jen dosavadní
-  cestou lovu, smrt mimo lov se nezavádí.
+- Zdraví a zranění, životy, mechanika smrti, Péče o tělo a léčení.
+  Zástupné výsledky SelfFled a Disengaged neznamenají smrt, znamenají útěk
+  nebo vzdání podle R6P-02. **Smrt v boji je podle R6P-14 platný výsledek
+  `SelfKilled` jako stav bez logiky, jak k němu dojde**; mrtvola lovce,
+  zranění, smrt mimo boj a vliv na svět patří do řezu zdraví (vedle R5-53)
+  jako OPEN.70 (NÁVRH čísla, 6.9). Mrtvola vzniká jen dosavadní cestou lovu.
 - Spor o mrtvolu skutečným bojem, skupinový boj, sociální osa,
   kalibrace parametrů boje, orchestrace dvojice organismů.
 - Žádné poloviční zdraví ani parametry boje, které by se
@@ -320,8 +335,9 @@ CombatInfo? GetCombat(long tick);
 
 - `CombatOutcome` je trvalý výčet: `None = 0` (technická nula, žádný boj, jako
   výsledek se nepředává), `OpponentKilled`, `OpponentFled`, `SelfFled`,
-  `Disengaged` (R6P-02 A). `SelfKilled` se nezavádí, výčet se při náhradě
-  rozšíří na konci.
+  `Disengaged` (R6P-02 A) a `SelfKilled` (R6P-14, Jan 2026-12-14: organismus
+  v boji zemřel, platný stav bez logiky, jak k němu dojde). Výčet má tedy
+  **5 výsledků** plus technickou nulu `None`; při náhradě se rozšíří na konci.
 - `CombatPlaceholderOutcome` je ZÁSTUPNÝ hodnotový typ `readonly record struct
   CombatPlaceholderOutcome(CombatOutcome Value)` (Z2). Samostatný typ drží
   zástupnost viditelnou v signatuře a v grepu.
@@ -365,21 +381,24 @@ plánu, ostatní je důsledek rozhodnutí):
 | --- | --- | --- | --- |
 | OpponentKilled | kořist zástupně zabita: TR.Hunt.45, TR.Hunt.52, `Caught`, ohlášení usmrcení (Z3), WorkflowCompleted | **zakázáno** výjimkou, viz níže | **zakázáno** výjimkou |
 | OpponentFled | TR.Hunt.46 do pauzy, důvod `PreyEscapedCombat`, **WorkflowFailed** | WF.Fight končí, důvod `CombatOpponentFled`, M06 rozhodne znovu | totéž, spáč rozhodne znovu |
-| SelfFled | podle R6P-11 (sekce 6.6) | WF.Fight končí, `CombatSelfFled`, rozhodnutí znovu, Escape jen z L1 | totéž |
-| Disengaged | podle R6P-11 (sekce 6.6) | WF.Fight končí, `CombatDisengaged` | totéž |
+| SelfFled | TR.Hunt.81 do vzdani a pauzy, `HuntGivenUpCombat`, WorkflowFailed (R6P-11 A, 6.6) | WF.Fight končí, `CombatSelfFled`, rozhodnutí znovu, Escape jen z L1 | totéž |
+| Disengaged | TR.Hunt.81 do vzdani a pauzy, `HuntGivenUpCombat`, WorkflowFailed (R6P-11 A, 6.6) | WF.Fight končí, `CombatDisengaged` | totéž |
+| **SelfKilled** (R6P-14) | lovec zemřel v boji: `CombatEnded` s `CombatSelfKilled`, lovec přejde do stavu mrtvý, Hunt se ukončí bez úlovku a bez mrtvoly kořisti (NÁVRH 6.9) | tvor zemřel v boji: `CombatEnded` s `CombatSelfKilled`, stav mrtvý (NÁVRH 6.9) | totéž |
 
 **Poznámka k ostatním kontextům mimo lov (B6-06).** Pro Eat, Drink, Escape,
 Idle a Hunt mimo krok boje platí stejná pravidla jako pro spor o mrtvolu
 a napadení spícího tvora: boj přeruší běžící záměr a vstoupí do WF.Fight.
 OpponentKilled je **zakázáno** výjimkou (NÁVRH níže). OpponentFled, SelfFled
 a Disengaged ukončí WF.Fight s odpovídajícím důvodem `Combat*` a M06 rozhodne
-znovu. Rozdíl je jen v odloženém slotu (6.4): Eat, Drink a Hunt mimo krok boje
+znovu. SelfKilled (R6P-14) ukončí WF.Fight s `CombatSelfKilled` a tvor přejde
+do stavu mrtvý, bez dalšího rozhodnutí (NÁVRH 6.9). Rozdíl je jen v odloženém slotu (6.4): Eat, Drink a Hunt mimo krok boje
 jsou hlavní záměr a uloží se, Escape a Idle se neuloží a starší odložený záměr
 zůstává. Escape po boji se nevrací přes slot, jen přes L1, když hrozba trvá.
 
 **OpponentKilled mimo lov (NÁVRH):** zakázat. `NotifyCombatStarted` vyhodí
-`InvalidOperationException` s textem, že smrt mimo lov se v řezu 6 nezavádí
-(sekce 4.3). Důvod: tichá náhrada za `Disengaged` by schovala chybu vstupu
+`InvalidOperationException` s textem, že smrt protivníka mimo lov se v řezu 6 nezavádí
+(sekce 4.3). Zákaz se týká jen smrti **protivníka**; smrt vlastního organismu
+je SelfKilled a je povolená v každém kontextu (R6P-14). Důvod: tichá náhrada za `Disengaged` by schovala chybu vstupu
 scénáře a přidala by druhý význam jedné hodnotě. Alternativa je definovat
 OpponentKilled mimo lov jako Disengaged; plán ji nedoporučuje.
 Rozhodnutí o kontextu je technické, Jan ho nemusí potvrzovat, ale
@@ -422,7 +441,7 @@ hodnotu vrstvy** a sdílí s L1 a L2 stávající tělo `SelectIntent`.
   beze změny pro vrstvu Combat a ukládá jen hlavní záměr, viz 6.4. Nová je
   podmínka `IntentInterrupted` s `InterruptReason.CombatStarted` (dnes
   ternární výraz zná jen L1 a L2) a výjimka „Fight se jako odložený
-  neukládá“ (nález při ověření, viz 15.2).
+  neukládá“ (nález při ověření, viz 15.1).
 - `EnterTransitionId` a `ExitTransitionId`: pro vrstvu Combat vrací prázdné
   id (přechod do WF.Fight nese TR.Fight.01 ve workflow, přechody TR.Prehled.25
   až 27 jsou v X8 `v1=pozdeji` a řez 6 je nezavádí).
@@ -432,29 +451,31 @@ hodnotu vrstvy** a sdílí s L1 a L2 stávající tělo `SelectIntent`.
   proti `Detected` ve stejném tiku).
 - `Update` a nová pomocná `HeldCombatBlocksRecalculation` (obdoba
   `HeldHuntBlocksRecalculation`): boj nepřepočítává kadence ani události
-  `Detected` a `TargetLost` cizího cíle. Co dělají vrstvy L1 a L2, určí
-  **R6P-07**, viz níže.
+  `Detected` a `TargetLost` cizího cíle. Vrstvy L1 a L2 boj nepřeruší, kromě
+  Collapsed (**R6P-07 A**, viz níže).
 - Přerušení lovu bojem: lov mimo krok ST.Hunt.boj boj z vnějšku přeruší a
   uloží jako odložený (Hunt je hlavní záměr). To je změna proti R4-06
   (držený lov blokuje `CombatStarted`); aserce v `ActivitiesTests.Slice4A.cs`
   kolem řádku 214 se upraví, viz 10.3.
-- Stará cesta `NotifyEvent(CombatStarted)`: viz R6P-12.
+- Stará cesta `NotifyEvent(CombatStarted)`: vyhodí `ArgumentException` s odkazem
+  na `NotifyCombatStarted` (**R6P-12 A**).
 
 **Oprava původního tvrzení (A6-03).** Původní plán psal, že boj „drží stejně
 jako držený lov“. To neplatí: lov L1 a L2 přerušují (R4-06, kód `Update` a
 `HeldHuntBlocksRecalculation` vracejí blokaci jen při `Layer3Utility`). Chování
 boje vůči L1 a L2 je proto samostatné rozhodnutí, ne dědictví po lovu.
 
-**R6P-07, L1 a L2 během zástupného boje (OTEVŘENO, blokuje 6A).**
-
-| Var. | Chování | Důsledek |
-| --- | --- | --- |
-| A | Boj drží proti L1 i L2 kromě Collapsed. Collapsed boj ukončí jako `CombatSelfFled` a padne do L2. | Odchylka od X6 (Detected přerušuje jakoukoli činnost), zapsaná jako DEV.174. Nejjednodušší, scénáře deterministické. |
-| B | L1 ukončí boj jako SelfFled a spustí Escape. L2 boj nepřeruší kromě Collapsed. | Bližší X6, ale L1 smaže odložený slot (OPEN.14 B) a napadený jelen uteče hned, zástupný boj nikdy neproběhne celých 30 tiků. |
-| C | L1 boj přeruší, L2 kromě Collapsed ne. | Totéž co B bez kolapsu navíc, nejméně testovatelné. |
-
-**Doporučení: A.** Ostatní části 6.3 až 6.6 platí pro všechny varianty, kromě
-vět označených „podle R6P-07“.
+**R6P-07 A, L1 a L2 během zástupného boje (ROZHODNUTO Janem 2026-12-14).**
+Boj drží proti L1 i L2 kromě Collapsed. Collapsed boj ukončí jako SelfFled
+(`CombatEnded` s `CombatSelfFled`) a tvor padne do L2 vynuceného Restu.
+Je to odchylka od X6 (Detected přerušuje jakoukoli činnost), zapsaná jako
+DEV.174, která už není podmíněná. Prakticky: `HeldCombatBlocksRecalculation`
+a `Update` drží boj, i když `CheckLayers` vrátí L1 nebo L2 s únavou jinou
+než Collapsed. Při Collapsed se boj ukončí, stav boje se vyčistí a
+`SelectIntent` proběhne s L2. Odložený slot se při Collapsed chová jako u L2
+(uložený hlavní záměr zůstává, pokud ho L2 nepřepíše). Držený boj v lovu
+(krok ST.Hunt.boj) se chová stejně: Collapsed ho ukončí jako SelfFled a
+vede cestou R6P-11 A (TR.Hunt.81).
 
 ### 6.4 Odložený slot a návrat (R6P-08 A a R6P-09 A, ROZHODNUTO Janem)
 
@@ -477,8 +498,8 @@ kontroly prázdnosti). Důsledky pro boj:
   starší odložený záměr zmizí.
 - Přerušený Rest, Escape, Idle nebo Fight se **neuloží a starší odložený záměr
   zůstává** beze změny (neuloží se, ale ani se nesmaže).
-- Vstup do `Escape` vrstvou L1 slot maže (OPEN.14 B), pro boj platí jen ve
-  variantách B a C z R6P-07.
+- Vstup do `Escape` vrstvou L1 slot maže (OPEN.14 B). Boj L1 nepřeruší
+  (R6P-07 A), takže se to během boje nestane.
 - Po skončení boje vstoupí uložený záměr jako kandidát s původem Deferred
   a vyhraje, jen když je pořád přípustný a jeho skóre stačí. Dopad na
   potřebové činnosti: Rest ani Escape se z boje **nevracejí přes slot**,
@@ -505,7 +526,7 @@ proti R6P-08 A.
 
 | Volání | Fight (WF.Fight) | Hunt v kroku ST.Hunt.boj |
 | --- | --- | --- |
-| `CompleteIntent(tick)` | zapíše `CombatEnded` s `CombatDisengaged`, ukončí Fight s důvodem `CombatDisengaged`, vyčistí stav boje a **neobnoví** odložený záměr přímo; M06 rozhodne znovu přes `SelectIntent` v témže tiku, odložený záměr vstoupí jako kandidát Deferred (R6P-08 A). Vrací zvolený záměr, ne obnovený odložený. | totéž pro Hunt: `CombatEnded` s `CombatDisengaged`, Hunt se ukončí jako neúspěch s pauzou a `HuntGivenUpCombat` (cesta podle R6P-11), pak rozhodnutí znovu přes `SelectIntent`. |
+| `CompleteIntent(tick)` | zapíše `CombatEnded` s `CombatDisengaged`, ukončí Fight s důvodem `CombatDisengaged`, vyčistí stav boje a **neobnoví** odložený záměr přímo; M06 rozhodne znovu přes `SelectIntent` v témže tiku, odložený záměr vstoupí jako kandidát Deferred (R6P-08 A). Vrací zvolený záměr, ne obnovený odložený. | totéž pro Hunt: `CombatEnded` s `CombatDisengaged`, Hunt se ukončí jako neúspěch s pauzou a `HuntGivenUpCombat` (cesta R6P-11 A: TR.Hunt.81, pauza), pak rozhodnutí znovu přes `SelectIntent`. |
 | `CancelIntent(tick)` | zapíše `CombatEnded` s `CombatDisengaged`, ukončí Fight a smaže odložený slot jako dnes (zrušení zvenku odložený záměr zahazuje). | totéž pro Hunt, bez pauzy a bez nového rozhodnutí (dnešní význam Cancel). |
 
 Alternativa je odmítnout obě volání výjimkou během boje. Plán ji nedoporučuje,
@@ -540,23 +561,17 @@ délky boje a pak rozhodne podle výsledku (6.6). Událost CombatStarted lovu
 tedy vzniká voláním `NotifyCombatStarted` z lovu, ne jinou cestou, a je to
 jediné volání v kódu organismu kromě vstupu zvenku (scénář nebo budoucí M11).
 
-**Druh činnosti pro únavu a sprint (R6P-10, OTEVŘENO).** Boj hlásí do
-`Needs.ReportActivity` každý tik kroku Combat (u lovu i WF.Fight) jednu
-hodnotu `ActivityKind`. `ActivityKind` dnes zná Rest, Walk, HeavyWork, Run,
-Trot, MentalWork, Sprint. Varianty:
-
-| Var. | Hlášení | Důsledek |
-| --- | --- | --- |
-| A | Rest, úroveň 0 | Únava neroste, sprint se obnovuje. Zástupná verze únavu nemění, jak psal původní návrh. Lovec bojem dobíjí sprint. |
-| B | Walk, úroveň `MovingActivityLevel` | Zástupná hodnota s DEV.175: únava roste jako při chůzi, kořist bez prázdného sprintu. Skutečný boj dostane vlastní druh při náhradě. |
-| C | Nový `ActivityKind.Combat` na konec výčtu | Správný model, ale potřebuje sazby únavy v M03 (FatigueRates), tedy rozšíření mimo zástupnou verzi. |
-
-**Doporučení: B.** A přeceňuje odpočinek lovce, C přidává nový druh a sazby,
-které by se po náhradě znovu kalibrovaly. Pohyb: během boje se volá
+**Druh činnosti pro únavu a sprint (R6P-10 B, ROZHODNUTO Janem 2026-12-14).**
+Boj hlásí do `Needs.ReportActivity` každý tik kroku Combat (u lovu i WF.Fight)
+hodnotu **`ActivityKind.Walk` na úrovni `MovingActivityLevel`**. Je to
+zástupná hodnota, zapsaná jako DEV.175 (už ne podmíněná): únava roste jako
+při chůzi a sprint se bojem nedobíjí. Skutečný boj dostane vlastní druh
+při náhradě (R6-14). Varianty A (Rest) a C (nový `ActivityKind.Combat`)
+nebyly vybrány. Pohyb: během boje se volá
 `movement.Stop()` a `movement.Step` jednou za krok (stejný vzor jako
 `StopHuntMovement`), aby tvor nedojel z boje.
 
-### 6.6 Výsledek boje v lovu a přechod lovce (R6P-11 OTEVŘENO, A6-04)
+### 6.6 Výsledek boje v lovu a přechod lovce (R6P-11 A, ROZHODNUTO Janem 2026-12-14, A6-04)
 
 Lov po skončení délky boje projde `TR.Hunt.42` do `ST.Hunt.boj_vysl` a pak:
 
@@ -573,17 +588,18 @@ Lov po skončení délky boje projde `TR.Hunt.42` do `ST.Hunt.boj_vysl` a pak:
   SearchTimeout). **`PreyEscapedCombat` a `HuntGivenUpCombat` se do whitelistu
   musí přidat**, jinak `NotifyEvent` vyhodí `ArgumentException` (ověřeno v kódu
   `NotifyEvent`). Combat* důvody boje mimo lov patří jen k `WorkflowCompleted`.
-- **SelfFled a Disengaged (R6P-11):** lovec boj opustil nebo se boj rozešel.
-  Kterou cestou dál:
-
-| Var. | Přechod | Důsledek |
-| --- | --- | --- |
-| A | Nový `TR.Hunt.81` `ST.Hunt.boj_vysl` do `ST.Hunt.vzdani` podle vzoru TR.Hunt.79 a TR.Hunt.80 (řádek v X8 s `src=new`), pak TR.Hunt.65 a TR.Hunt.66, pauza, `WorkflowFailed` s `HuntGivenUpCombat` | Lovec boj vzdá bez útěku, pauza jako po vzdání honu. DEV.173 zapisuje odchylku od TR.Prehled.15 (prohraný boj lovce vede do Escape, v1=v1). |
-| B | Použít `TR.Hunt.46` i pro lovce | Nový přechod není, ale TR.Hunt.46 je definován jako „kořist přežila a unikla“, lovec by ho použil proti jeho smyslu. |
-| C | Escape podle TR.Prehled.15 | Věrné X8, ale L1 Escape nastává jen z Detected a hrozby (6.3 původní verze), zástupná verze by musela útěk spustit sama a měnit pravidla L1. |
-
-**Doporučení: A.** Pauza po SelfFled a Disengaged je stejná jako po vzdání honu
-(R6P-04 A, `HuntPauseTicks` bez nového parametru).
+- **SelfFled a Disengaged (R6P-11 A):** nový přechod **`TR.Hunt.81`**
+  `ST.Hunt.boj_vysl` do `ST.Hunt.vzdani` podle vzoru TR.Hunt.79 a TR.Hunt.80
+  (řádek v X8 s `src=new`), pak TR.Hunt.65 a TR.Hunt.66, pauza přes
+  `HuntPauseTicks` (R6P-04 A, bez nového parametru) a **`WorkflowFailed`**
+  s důvodem `HuntGivenUpCombat`. Lovec boj vzdá bez útěku. DEV.173 zapisuje
+  odchylku od TR.Prehled.15 (prohraný boj lovce vede do Escape, v1=v1) a už není
+  podmíněná. Varianty B (TR.Hunt.46 i pro lovce) a C (Escape podle
+  TR.Prehled.15) nebyly vybrány. Whitelist `huntFailureReason` v `NotifyEvent`
+  se doplní o `PreyEscapedCombat` a `HuntGivenUpCombat`.
+- **SelfKilled (R6P-14):** lovec v boji zemřel. Cesta a důsledky jsou NÁVRH
+  plánu, viz 6.9. Lov skončí bez úlovku, bez mrtvoly kořisti a bez pauzy,
+  protože mrtvý lovec už neloví.
 
 ### 6.7 Krmení a převzetí mrtvoly
 
@@ -619,16 +635,83 @@ Zástupná verze nemá orchestraci dvojice (R6-03 odloženo). Scénáře ji děl
 | OpponentFled (A) | SelfFled (B utekl sám) | kořist uteče lovci (SCN.13); obránce uteče útočníkovi (SCN.15, SCN.16) |
 | SelfFled (A utekl sám) | OpponentFled (B) | lovec uteče z boje, kořist zůstává; napadený obránce uteče, útočník vidí útěk protivníka |
 | Disengaged (A) | Disengaged (B) | boj se rozejde bez vítěze, obě strany stejně |
-| OpponentKilled na straně obránce (B není lovec) | **nepřípustné**: `NotifyCombatStarted` na straně B vyhodí výjimku (6.2), pomocník takový vstup odmítne jako chybu testu | smrt útočníka se v řezu 6 nezavádí |
+| OpponentKilled na straně obránce (B není lovec) | **nepřípustné**: `NotifyCombatStarted` na straně B vyhodí výjimku (6.2), pomocník takový vstup odmítne jako chybu testu | smrt útočníka jako vstup obránce se nezadává; zadává se SelfKilled na straně útočníka |
+| SelfKilled (A zemřel, A je lovec) | OpponentKilled (B, kořist vidí smrt protivníka): kořist je v boji mimo kontext lovu, kde je OpponentKilled zakázaný (6.2), proto **NÁVRH**: B se v tomto případě nenotifikuje výsledkem OpponentKilled, ale `Disengaged`, nebo se nenotifikuje vůbec; plán doporučuje `Disengaged` | lovec zemřel v boji s kořistí (R6P-14) |
+| SelfKilled (A zemřel, A není lovec) | Disengaged (B), NÁVRH ze stejného důvodu | napadený tvor zemřel v boji mimo lov |
+| SelfKilled na obou stranách | nepřípustné, chyba testu | obě strany nemohou zároveň zemřít v témže zástupném boji, dokud řez zdraví neurčí jinak |
 
   Ostatní kombinace (například obě strany SelfFled, nebo OpponentKilled
   s notifikací druhé strany) jsou **rozpor** a pomocník je odmítne chybou testu.
   Součet: povolené páry jsou (OpponentKilled, nenotifikováno), (OpponentFled,
-  SelfFled), (SelfFled, OpponentFled) a (Disengaged, Disengaged). Obránce
-  (není lovec) nikdy nedostane OpponentKilled, protože jeho protivník v řezu 6
-  neumírá.
+  SelfFled), (SelfFled, OpponentFled), (Disengaged, Disengaged) a (SelfKilled,
+  Disengaged) jako NÁVRH. Obránce
+  (není lovec) nikdy nedostane OpponentKilled; když jeho protivník zemře (SelfKilled),
+  dostane podle NÁVRHu výše Disengaged.
 - Výběr zrcadla je tabulka v testu, ne logika modulu. M11 v řezu boje a
   zdraví převezme párování a pomocník zanikne (Z4).
+
+### 6.9 Smrt v boji: výsledek SelfKilled (R6P-14, ROZHODNUTO Janem 2026-12-14; důsledky jsou NÁVRH plánu)
+
+**Rozhodnutí Jana, doslova:** „Boj a smrt lovce bych dal zatím jako stav bez
+logiky jak k tomu dojde, protože je to důsledek boje. Ale stav je za mě
+validní. (Jde o podcenění kořisti a přecenění schopností)“.
+
+**Co je rozhodnuté:** pátý výsledek boje `SelfKilled` (organismus v boji
+zemřel) je **platná hodnota** výčtu `CombatOutcome`. Mechanika, jak k němu
+dojde, se nezavádí. Výsledek je v zástupné verzi zadaný zvenku jako ostatní,
+tedy parametrem `NotifyCombatStarted`, a v lovu také volitelně přes
+`ActivitiesConfiguration.PlaceholderHuntCombatOutcome` (hodnota `SelfKilled`
+je tam platná). Platí pro Fight i pro Hunt (tabulka 6.2).
+
+**Důsledky smrti jsou NÁVRH plánu, ne rozhodnutí Jana**, v minimálním rozsahu:
+
+1. Konec boje zapíše `CombatEnded` s výsledkem `SelfKilled` (důvod
+   `CombatSelfKilled` v `CompletionReason`, 7.4) a stav boje se vyčistí.
+2. Organismus přejde do **stavu mrtvý**: nové pole `BehaviorState.IsDead`
+   (bool), klíč `is_dead`, výchozí `false` v `Empty` i v `default`.
+   Přidává **1 klíč**, viz 7.3.
+3. Rozhodování se dál nespouští. NÁVRH chování po smrti, definovaně a bez
+   výjimky:
+   - `Update` vrátí `false` a nic nezapíše;
+   - `SelectIntent` nic nezmění a vrátí `null`;
+   - `NotifyEvent` a `NotifyCombatStarted` nic nezmění (`NotifyCombatStarted`
+     vrátí `false`), událost se nezapíše;
+   - `CompleteIntent`, `CancelIntent`, `UpdateTarget` a `SetHuntPauseUntil`
+     nic nezmění (`CompleteIntent` vrátí `null`);
+   - `StepActivity` v `ActivitiesModule` nic neprovede, nehne se a vrátí
+     `None` (čte `IsDead` přes rozhodování, případně přes getter
+     `IDecision.IsDead`, NÁVRH nového člena);
+   - tik se dál validuje jako jinde (nesmí běžet zpět).
+   Alternativa (výjimka po smrti) by nutila volající rigy smrt ošetřovat,
+   proto ji plán nedoporučuje.
+4. Odložený slot se smaže, běžící záměr (Fight nebo Hunt) se ukončí a
+   vyčistí. Návrat přes odloženého kandidáta se nekoná.
+5. U lovu: Hunt skončí bez úlovku, bez mrtvoly kořisti (kořist žije) a bez
+   pauzy. Přechod v grafu se nezavádí, konec jde mimo tabulku přechodů jako
+   ukončení záměru (NÁVRH), takže tabulka zůstává na 59 řádcích.
+6. Export a import zachová `IsDead`; import mrtvého stavu s běžícím bojem
+   nebo běžícím záměrem se odmítne výjimkou (NÁVRH validace).
+
+**Mimo rozsah, jako OPEN.70 (NÁVRH čísla, další volné po OPEN.69):** mrtvola
+lovce či jiného tvora, zranění, smrt mimo boj a vliv smrti na svět (odstranění
+entity, záznam úmrtí). Patří do řezu zdraví vedle R5-53.
+
+**Vztah k dokumentaci.** Ověřeno v docs: smrt popisuje INT.37
+(`M12.EV.Death`: přeruší cokoli, entita končí, M14 vytvoří mrtvolu, M18
+zapíše úmrtí), RULE.M12.DeathCause (příčiny hlad, žízeň, zranění, nemoc,
+stáří), DEV.65 a DEV.75 (smrt řeší M12, mrtvolu vlastní M14) a OPEN.35
+(smrt ve stupni Collapsed). Výsledek boje se smrtí vlastního tvora docs
+nepopisují; TR.Hunt.49 zná jen prohraný boj lovce vedoucí k útěku
+(v1=pozdeji). Plán se od INT.37 odchyluje v tom, že entita po smrti
+nekončí ve světě a mrtvola nevzniká: jen příznak stavu. To zapisuje
+**DEV.176** (navržené). V kódu smrt dnes neexistuje (ověřeno: hledání
+`smrt|death|dead` v `cs/Willage.Organism` našlo jen zmínky o mrtvole).
+
+**Testy (10.1):** Fight se SelfKilled a Hunt se SelfKilled, oba pro vlka
+i býložravce; chování po smrti pro každou metodu z bodu 3; odložený slot
+prázdný; export a import mrtvého stavu; `PlaceholderHuntCombatOutcome =
+SelfKilled` v lovu. Samostatný scénář se nepřidává, protože jednotkové testy
+stačí a rozsah SCN.13 až SCN.16 je rozhodnutý (R6P-13 A).
 
 ## 7. Kontrakty a nová API
 
@@ -641,16 +724,16 @@ alokací, žádné `IEnumerable` v kroku. Nové názvy typů anglicky, zástupn�
 
 | Typ nebo člen | Soubor (návrh) | Trvalé / zástupné |
 | --- | --- | --- |
-| `enum CombatOutcome` (None, OpponentKilled, OpponentFled, SelfFled, Disengaged) | nový `Decision/CombatOutcome.cs` | trvalý |
+| `enum CombatOutcome` (None, OpponentKilled, OpponentFled, SelfFled, Disengaged, SelfKilled) | nový `Decision/CombatOutcome.cs` | trvalý |
 | `readonly record struct CombatPlaceholderOutcome(CombatOutcome Value)` | `Decision/CombatOutcome.cs` | ZÁSTUPNÉ Z2, zmizí |
 | `readonly record struct CombatInfo(string OpponentId, CombatOutcome Outcome, long StartedTick)` | `Decision/CombatOutcome.cs` | trvalý |
 | `IDecision.NotifyCombatStarted(long tick, string opponentId, CombatPlaceholderOutcome placeholderOutcome)` vrací `bool` | `IDecision.cs` | trvalá metoda, parametr ZÁSTUPNÝ Z2 |
 | `IDecision.GetCombat(long tick)` vrací `CombatInfo?` | `IDecision.cs` | trvalé |
 | `DecisionLayer.Combat = 4` | `DecisionEnums.cs` | trvalé |
 | `DecisionEvents.CombatEnded = "M11.EV.CombatEnded"`, `DecisionEvents.CombatRejected = "M06.EV.CombatRejected"` | `IntentTarget.cs` | trvalé (CombatRejected je DEV.172) |
-| `CompletionReason`: `PreyEscapedCombat`, `HuntGivenUpCombat`, `CombatOpponentKilled`, `CombatOpponentFled`, `CombatSelfFled`, `CombatDisengaged` na **konec** výčtu za `StomachFull` | `DecisionEnums.cs` | trvalé |
+| `CompletionReason`: `PreyEscapedCombat`, `HuntGivenUpCombat`, `CombatOpponentKilled`, `CombatOpponentFled`, `CombatSelfFled`, `CombatDisengaged`, `CombatSelfKilled` na **konec** výčtu za `StomachFull` | `DecisionEnums.cs` | trvalé |
 | `ActivitiesConfiguration`: `PlaceholderCombatDurationTicks`, `PlaceholderHuntCombatOutcome` | `ActivitiesConfiguration.cs` | ZÁSTUPNÉ Z5 a Z2 |
-| `ActivityCatalog.WorkflowTransitions`: `TR.Fight.01` až `TR.Fight.04`, `TR.Hunt.46` a podle R6P-11 A `TR.Hunt.81` | `ActivityCatalog.cs` | trvalé |
+| `ActivityCatalog.WorkflowTransitions`: `TR.Fight.01` až `TR.Fight.04`, `TR.Hunt.46` a `TR.Hunt.81` (R6P-11 A) | `ActivityCatalog.cs` | trvalé |
 
 Povrch API roste o **3 veřejné typy** (CombatOutcome, CombatPlaceholderOutcome,
 CombatInfo). Výčet v ZASADY_API (sekce 1, aktuálně 120 typů) se aktualizuje v
@@ -669,10 +752,11 @@ stavu po exportu a importu. `ActivitiesState` se **nemění**, délka boje se
 počítá z `CombatInfo.StartedTick` a z `PlaceholderCombatDurationTicks`.
 
 Konec boje píše `DecisionModule`: při `WorkflowCompleted` boje, při přerušení
-boje L1 nebo L2 (podle R6P-07), při `TargetLost` protivníka (výsledek
+boje kolapsem (Collapsed, R6P-07 A, výsledek `SelfFled`), při `TargetLost` protivníka (výsledek
 `Disengaged`), při `CancelIntent` (`Disengaged`) a při selhání provádění
-Fight (`Failed`, výsledek `Disengaged`). V každém případě zapíše událost
-`M11.EV.CombatEnded` a stav vyčistí.
+Fight (`Failed`, výsledek `Disengaged`) a při výsledku `SelfKilled` (6.9).
+V každém případě zapíše událost `M11.EV.CombatEnded` a stav vyčistí. Po smrti
+(`IsDead`) už konec boje nenastává, protože boj nemůže začít.
 
 ### 7.3 Nová pole stavu a klíče (A6-02, A6-07; nahrazuje tvrzení „žádné klíče navíc“)
 
@@ -685,6 +769,7 @@ specifikace, zapíšou se jako DEV.172):
 | `CombatOpponentId` (string) | `combat_opponent_id` | `""` |
 | `CombatOutcome` (`CombatOutcome`) | `combat_outcome` | `None` |
 | `CombatStartedTick` (long) | `combat_started_tick` | `-1` |
+| `IsDead` (bool), NÁVRH 6.9 | `is_dead` | `false` |
 
 **`BehaviorState.Empty` a `default` (B6-08).** `BehaviorState.Empty` nastaví
 `CombatStartedTick = -1` a `CombatOutcome = None`, `CombatOpponentId = ""`.
@@ -696,7 +781,9 @@ jako bez boje (`-1` a `""`), tedy normalizované. Kontrola tiku zahájení
 platí jen při výsledku jiném než `None`.
 
 - Klíče se přidají do `Owned` v `DecisionModule` (dnes 14 klíčů) a do testu
-  vlastněných klíčů. Klíče **nenesou** Placeholder: po náhradě Z2 zůstávají,
+  vlastněných klíčů. Přibudou **4 klíče**: tři pro boj a `is_dead` pro stav
+  mrtvý (NÁVRH 6.9), tedy **18 klíčů**. Test `ScenarioTests.cs` řádek 321
+  (dnes 14) se přepíše na 18 (R6P-12 A počítal s 17 bez smrti). Klíče **nenesou** Placeholder: po náhradě Z2 zůstávají,
   M11 jen mění zdroj hodnoty.
 - Validace v `ImportState` (odmítne výjimkou, netiše neopraví): `CombatOutcome`
   musí být definovaná hodnota; `None` znamená bez boje a pak `CombatOpponentId`
@@ -704,7 +791,9 @@ platí jen při výsledku jiném než `None`.
   (tolerance vůči `default` struktuře jako u ostatních polí, viz výše); jinak je `CombatOpponentId` neprázdné, `CombatStartedTick >=
   ActionStartedTick`, a boj odpovídá stavu workflow: běžící `ACT.Fight` s
   workflow `WF.Fight`, nebo `ACT.Hunt` v kroku `ST.Hunt.boj`.
-  `_lastTickSeen` po importu zahrne i `CombatStartedTick`.
+  `_lastTickSeen` po importu zahrne i `CombatStartedTick`. Při `IsDead = true`
+  musí být stav bez boje (`CombatOutcome = None`), bez běžícího záměru a bez
+  odloženého záměru, jinak výjimka (NÁVRH 6.9).
 - `DecisionTraceEqualityTests` hlídá počet **vlastností `DecisionTrace` (8)**, ne
   `BehaviorState`. `DecisionTrace` se nemění, test zůstává beze změny.
   `BehaviorState` je `record struct` s generovanou rovností, nové pole se do
@@ -717,7 +806,7 @@ platí jen při výsledku jiném než `None`.
 
 | Var. | Nosič | Důsledek |
 | --- | --- | --- |
-| 1 | Nové hodnoty `CompletionReason` na konec výčtu (`CombatOpponentKilled`, `CombatOpponentFled`, `CombatSelfFled`, `CombatDisengaged` a pro lov `PreyEscapedCombat`, `HuntGivenUpCombat`) | `DecisionEventLogEntry` se nemění, `ComputeHash` už `CompletionReason` míchá (ověřeno v `DecisionLog.cs`), hashe bez boje zůstávají, žádná nová alokace. |
+| 1 | Nové hodnoty `CompletionReason` na konec výčtu (`CombatOpponentKilled`, `CombatOpponentFled`, `CombatSelfFled`, `CombatDisengaged`, `CombatSelfKilled` a pro lov `PreyEscapedCombat`, `HuntGivenUpCombat`) | `DecisionEventLogEntry` se nemění, `ComputeHash` už `CompletionReason` míchá (ověřeno v `DecisionLog.cs`), hashe bez boje zůstávají, žádná nová alokace. |
 | 2 | Nové pole `CombatOutcome` v `DecisionEventLogEntry` a jeho míchání do `ComputeHash` | Rozšíří záznam o pole, které by většina událostí nesla jako 0, a změní tvar zápisu do sinku a testy logu. |
 
 **Doporučení: varianta 1.** Výsledek nese `IntentCompleted` (důvod ukončení
@@ -726,9 +815,9 @@ záměru) i událost `M11.EV.CombatEnded` (`DecisionEvents.CombatEnded`, výrobc
 výsledku bez ohledu na to, jak záměr skončil, `IntentCompleted` lovu nese
 `Caught`, `PreyEscapedCombat` nebo `HuntGivenUpCombat`. Důvody neúspěchu lovu se
 přidají do whitelistu `huntFailureReason` v `NotifyEvent` (6.6); `Combat*` patří
-jen k `WorkflowCompleted`. Přerušení boje vrstvou L1 nebo L2 (podle R6P-07)
-zapíše `IntentInterrupted` s důvodem vrstvy a navíc `CombatEnded` s
-`CombatSelfFled`, takže log říká, že boj skončil přerušením, ne dokončením.
+jen k `WorkflowCompleted`. Ukončení boje kolapsem (Collapsed, R6P-07 A) zapíše `CombatEnded` s
+`CombatSelfFled` a pak `IntentInterrupted` s důvodem L2, takže log říká, že boj
+skončil kolapsem, ne dokončením. L1 a L2 kromě Collapsed boj nepřeruší.
 
 ### 7.5 Konfigurace boje (A6-07, R6P-03, R6P-04, R6P-06)
 
@@ -744,7 +833,8 @@ CombatOutcome placeholderHuntCombatOutcome = CombatOutcome.OpponentKilled // Z2,
 - Pauza po boji v lovu je stávající `HuntPauseTicks` (R6P-04), **žádný nový
   parametr** (3 000 tiků z DEV.129).
 - Chyba při konstrukci **jen u neplatných hodnot**: `placeholderCombatDurationTicks
-  <= 0` a `placeholderHuntCombatOutcome` rovné `None` nebo nedefinované. Bez těchto
+  <= 0` a `placeholderHuntCombatOutcome` rovné `None` nebo nedefinované. `SelfKilled` je
+  platná hodnota (R6P-14), výchozí zůstává `OpponentKilled`. Bez těchto
   parametrů se konfigurace nevaliduje na přítomnost boje a **47 volání**
   `new ActivitiesConfiguration(...)` v 11 testovacích souborech se nemění
   (dopad nulový, ověřeno grepem: 47 volání v 11 souborech).
@@ -774,7 +864,7 @@ CombatOutcome placeholderHuntCombatOutcome = CombatOutcome.OpponentKilled // Z2,
   konfigurační parametr má řádek PAR s výchozí hodnotou souhlasící s kódem
   (dnes **49** řádků). Přibudou **2 řádky** (celkem 51):
   - `PAR.M06.placeholder_combat_duration_ticks | unit=tik | default=30 | range=nad 0 | status=pracovni | src=R6P-06 Jan 2026-12-14, ZASTUPNE Z5 | code=ActivitiesConfiguration.cs:PlaceholderCombatDurationTicks`
-  - `PAR.M06.placeholder_hunt_combat_outcome | unit=vysledek boje | default=OpponentKilled | range=OpponentKilled, OpponentFled, SelfFled, Disengaged | status=rozhodnuto | src=R6P-03, ZASTUPNE Z2 | code=ActivitiesConfiguration.cs:PlaceholderHuntCombatOutcome`
+  - `PAR.M06.placeholder_hunt_combat_outcome | unit=vysledek boje | default=OpponentKilled | range=OpponentKilled, OpponentFled, SelfFled, Disengaged, SelfKilled | status=rozhodnuto | src=R6P-03, ZASTUPNE Z2 | code=ActivitiesConfiguration.cs:PlaceholderHuntCombatOutcome`
   Řádky se zapíší **ve stejném commitu** jako parametry, jinak kontrola
   shody selže (novým parametrem bez řádku se zabývá i mutace self-testu
   „PAR: novy konfiguracni parametr bez radku“).
@@ -791,19 +881,22 @@ provede přechody podle 6.6. Žádná nová veřejná operace nevzniká.
 ### 7.7 Dopad na nálezy a shrnutí změn rozhraní
 
 - `IDecision`: +2 členy (`NotifyCombatStarted`, `GetCombat`).
-- `DecisionModule`: `Owned` +3 klíče, `ExportState`/`ImportState` +3 pole.
+- `DecisionModule`: `Owned` +4 klíče (3 boj, 1 `is_dead`), `ExportState`/`ImportState` +4 pole.
+- `IDecision`: případně getter `IsDead` (NÁVRH 6.9), pak +3 členy.
 - `IActivities` a `ActivitiesState`: beze změny.
 - `NotifyEvent`: whitelist `huntFailureReason` +2 hodnoty, osud
-  `DecisionEventKind.CombatStarted` viz R6P-12.
+  `DecisionEventKind.CombatStarted` vyhodí `ArgumentException` (R6P-12 A).
 - `ActivityCatalog.WorkflowTransitions`: +5 řádků (`TR.Fight.01` až `04`,
-  `TR.Hunt.46`), +1 řádek `TR.Hunt.81` při R6P-11 A.
+  `TR.Hunt.46`) a `TR.Hunt.81`, celkem +6 řádků (53 na 59).
 
 ## 8. Výslovně odloženo
 
 Do řezu boje a zdraví podle sekce 12: moduly M11 a M12, kola
 a vzorce, zdraví, zranění a smrt, Péče o tělo a léčení, spor
 o mrtvolu skutečným bojem, orchestrace dvojice, situační bonusy,
-práh útěku z životů, kalibrace parametrů boje.
+práh útěku z životů, kalibrace parametrů boje. Mrtvola po smrti v boji,
+zranění, smrt mimo boj a vliv smrti na svět jsou OPEN.70 v řezu zdraví
+(vedle R5-53); řez 6 má jen stav mrtvý (R6P-14, NÁVRH 6.9).
 Mimo dráhu M06: kalibrace úspěšnosti lovu, integrace do Godotu
 a serveru, produkční svět, sociální osa, paměť a hledání zdrojů,
 fasáda API a přejmenování `IPotreby` a `IVyziva`.
@@ -815,17 +908,19 @@ Rozsah je malý, ale fázování drží stejný důvod jako u řezů 4 a 5: mech
 přerušení musí být ověřený sám, než se na něj naváže lov a krmení, jinak se
 chyby přerušení a chyby integrace hledají najednou. Každá fáze samostatně
 zelená včetně kontroly shody diagramů. Pokud 6A projde bez nálezů, 6B a 6C může
-audit spojit, rozhodnutí auditu, ne plánu. **Start 6A čeká na rozhodnutí
-R6P-07** (mění pravidla držení a návrat, 6.3) a na potvrzení R6P-12.
+audit spojit, rozhodnutí auditu, ne plánu. **Start 6A už nečeká na žádné otevřené rozhodnutí Jana** (R6P-07 a R6P-12
+jsou rozhodnuté); čeká na schválení plánu Janem a na nezávislý audit této revize.
 
 ### 9.1 Fáze 6A: mechanismus přerušení a zástupné workflow
 
 1. Typy `CombatOutcome`, `CombatPlaceholderOutcome`, `CombatInfo`, hodnoty
    `DecisionLayer.Combat`, `CompletionReason` a `DecisionEvents` podle 7.1,
-   tři pole `BehaviorState` s validací importu (7.3), parametry
+   čtyři pole `BehaviorState` (tři pro boj a `IsDead`) s validací importu (7.3), parametry
    `placeholderCombatDurationTicks` a `placeholderHuntCombatOutcome` s řádky PAR (7.5).
 2. Přerušení v rozhodování: `NotifyCombatStarted`, vstup přes vrstvu Combat
-   (6.3), uložení odloženého záměru podle R6P-09 (6.4), držení (podle R6P-07),
+   (6.3), uložení odloženého záměru podle R6P-09 (6.4), držení proti L1 a L2 kromě
+   Collapsed (R6P-07 A), výjimka staré cesty `NotifyEvent(CombatStarted)` (R6P-12 A),
+   stav mrtvý po SelfKilled (R6P-14, NÁVRH 6.9),
    odmítnutí druhého boje, konec boje (7.2), události CombatStarted,
    CombatEnded a CombatRejected.
 3. Katalog: přechody `TR.Fight.01` až `TR.Fight.04` v `ActivityCatalog`, zástupné
@@ -839,7 +934,8 @@ R6P-07** (mění pravidla držení a návrat, 6.3) a na potvrzení R6P-12.
 ### 9.2 Fáze 6B: integrace do lovu a krmení
 
 1. Lov přes zástupný boj: krok `ST.Hunt.boj` (`StepPlaceholderHuntCombat`),
-   `TR.Hunt.46`, podle R6P-11 přechod pro SelfFled a Disengaged, důvody
+   `TR.Hunt.46`, `TR.Hunt.81` pro SelfFled a Disengaged (R6P-11 A), SelfKilled
+   v lovu (R6P-14), důvody
    `PreyEscapedCombat` a `HuntGivenUpCombat` ve whitelistu `NotifyEvent`, pauza přes
    `HuntPauseTicks`, přepis dotčených testů lovu podle 10.3.
 2. Krmení přerušené bojem a převzetí mrtvoly vítězem přes L3, návrat poraženého
@@ -850,12 +946,11 @@ R6P-07** (mění pravidla držení a návrat, 6.3) a na potvrzení R6P-12.
 
 ### 9.3 Fáze 6C: scénáře, diagramy a dokumentace
 
-1. Scénáře SCN.13 až SCN.16 podle sekce 10.2 (rozsah podle R6P-13),
+1. Scénáře SCN.13 až SCN.16 podle sekce 10.2 (rozsah R6P-13 A),
    determinismus hashem celého logu mezi dvěma běhy, tik 1000 entit s krokem
    zástupného boje.
 2. Diagramy a kontrola shody podle 10.6.
-3. Srovnání specifikace: M06 podle skutečného chování, řádky PAR, X8 (TR.Hunt.81
-   při R6P-11 A) a X12 DEV záznamy zástupné verze, ZASADY_API povrch s označením
+3. Srovnání specifikace: M06 podle skutečného chování, řádky PAR, X8 (TR.Hunt.81) a X12 DEV záznamy zástupné verze, ZASADY_API povrch s označením
    zástupných typů. Štítky v1 boje se nemění na hotové, ACT.Fight zůstává
    castecne do řezu boje a zdraví.
 4. Sekce stavu po auditu v tomto plánu a verdikt uzavření dráhy M06 jako
@@ -889,12 +984,13 @@ býložravce (Eat místo Feed, Escape místo Hunt).
   Drink, Hunt) a u Rest, Escape, Idle a Fight se neuloží a starší slot
   zůstává; uložený hlavní záměr přepíše starší odložený (R6P-09, 6.4).
 - Držení boje: kadence a `Detected` boj neshodí; chování L1 a L2 podle vybrané
-  varianty R6P-07 (testuje se obě strany: boj drží, kde má, a končí, kde má);
+  R6P-07 A: boj drží proti L1 i L2 kromě Collapsed, Collapsed ho ukončí jako
+  SelfFled a tvor padne do L2;
   druhý boj se odmítne (`false`, událost CombatRejected, stav beze změny).
 - Návrat: po boji odložený kandidát vyhraje i prohraje podle skóre a
   přípustnosti, mrtvola mezitím zmizelá návrat ke krmení zruší, hlad kleslý pod
   práh stejně; Rest a Escape se z boje vracejí přes L3, ne přes slot.
-- Konec boje: pro každý ze čtyř výsledků a každý kontext z tabulky 6.2
+- Konec boje: pro každý z pěti výsledků a každý kontext z tabulky 6.2
   správný důvod ukončení, událost CombatEnded a pravidlo o OpponentKilled
   mimo lov (výjimka).
 - Zástupné workflow: délka v ticích přesně podle konfigurace, výsledek se
@@ -902,7 +998,7 @@ býložravce (Eat místo Feed, Escape místo Hunt).
   hash mezi dvěma běhy, validace importu (7.3) odmítne neplatné kombinace.
 - Lov: kořist zástupně zabita a mrtvola vznikne, kořist uteče živá přes
   TR.Hunt.46 do pauzy s `PreyEscapedCombat` (WorkflowFailed), lovec uteče nebo
-  boj rozejde podle R6P-11, hlad úlovkem neklesne ani v zástupné verzi;
+  boj rozejde přes TR.Hunt.81 s `HuntGivenUpCombat` (R6P-11 A), hlad úlovkem neklesne ani v zástupné verzi;
   whitelist `NotifyEvent` přijme oba nové důvody neúspěchu.
 - Krmení: přerušení Feed bojem, mrtvola ve světě zůstává, vítěz se krmí přes L3,
   poražený se vrátí, jen když skóre stačí.
@@ -912,6 +1008,19 @@ býložravce (Eat místo Feed, Escape místo Hunt).
 - Alokace kroku zástupného boje 0 B se sinkem i bez, ověřeno měřením
   ustáleného kroku jako u lovu a krmení.
 - Označení: grepy z 5 (tabulka výskytů) vracejí očekávané počty.
+- Smrt v boji (R6P-14, NÁVRH 6.9), pro vlka i býložravce: Fight se SelfKilled
+  a Hunt se SelfKilled (i přes `PlaceholderHuntCombatOutcome = SelfKilled`)
+  zapíší `CombatEnded` s `CombatSelfKilled`, nastaví `IsDead`, smažou
+  odložený slot a ukončí běžící záměr; lov skončí bez úlovku a bez mrtvoly
+  kořisti. Po smrti `Update` vrací `false`, `SelectIntent` a
+  `CompleteIntent` vracejí `null`, `NotifyEvent`, `NotifyCombatStarted`,
+  `CancelIntent` nic nezmění a `StepActivity` nic neprovede; log se
+  nezmění. Export a import mrtvého stavu dá stejný stav, neplatná kombinace
+  (mrtvý s běžícím bojem) se odmítne.
+- Stará cesta `NotifyEvent(CombatStarted)` vyhodí `ArgumentException`
+  (R6P-12 A).
+- Druh činnosti: boj hlásí `ActivityKind.Walk` na úrovni
+  `MovingActivityLevel` (R6P-10 B), ověřeno únavou po boji.
 
 ### 10.2 Scénáře 6C
 
@@ -934,7 +1043,8 @@ býložravce (Eat místo Feed, Escape místo Hunt).
 - Každý scénář: orchestrace dvojice podle 6.8 (jeden tik, zrcadlové výsledky,
   shoda `StartedTick` a tiku `CombatEnded`), log aserce přechodů a událostí,
   hash celého logu stejný ve dvou bězích, výsledek boje jako vstup scénáře
-  označený v testu jako zástupný (TODO Z2). Rozsah SCN.13 až SCN.16 je R6P-13.
+  označený v testu jako zástupný (TODO Z2). Rozsah SCN.13 až SCN.16 je rozhodnutý
+  (R6P-13 A). Smrt v boji (SelfKilled) se ověřuje jednotkovými testy, ne scénářem.
 
 ### 10.3 Dopad na existující testy (A6-11)
 
@@ -944,14 +1054,21 @@ Změní se tyto soubory:
 
 | Soubor | Co se mění |
 | --- | --- |
-| `ActivitiesTests.Slice4A.cs` | Aserce, že lov nepřepočítá `CombatStarted` (kolem řádku 214, držený lov) se přepíše: boj z vnějšku lov přeruší a uloží; testy úlovku dostižením v témže tiku čekají délku boje. **Řádek 970 (B6-04):** aserce `WorkflowTransitions.Count(t => t.WorkflowId == "WF.Hunt") == 33` čeká 33 řádků WF.Hunt (ověřeno v katalogu: 33). S `TR.Hunt.46` jich bude **34**, s `TR.Hunt.81` (R6P-11 A) **35**; aserce se přepíše na nový počet, počet asercí neklesne. |
+| `ActivitiesTests.Slice4A.cs` | Aserce, že lov nepřepočítá `CombatStarted` (kolem řádku 214, držený lov) se přepíše: boj z vnějšku lov přeruší a uloží; testy úlovku dostižením v témže tiku čekají délku boje. **Řádek 970 (B6-04):** aserce `WorkflowTransitions.Count(t => t.WorkflowId == "WF.Hunt") == 33` čeká 33 řádků WF.Hunt (ověřeno v katalogu: 33). S `TR.Hunt.46` a `TR.Hunt.81` (R6P-11 A) jich bude **35**; aserce se přepíše na nový počet, počet asercí neklesne. |
 | `ActivitiesTests.Audit4A.cs` | Aserce úlovku a `Caught` v témže tiku. |
 | `ActivitiesTests.Slice4B.cs` | SCN.08 a SCN.09: trajektorie a tik úlovku se posunou o délku boje, aserce pořadí přechodů dostanou kroky boje. |
 | `ActivitiesTests.Slice5C.cs` | SCN.10: úlovek a `hungerAtCatch` se měří v tiku konce boje, ne v tiku dostižení. |
 
-**Dalších souborů mimo schválený seznam si všímá R6P-12**
-(ScenarioTests.EventPaths.cs, ScenarioTests.cs). Počet Organism testů
-2103 **vzroste**, nic neklesne.
+**Další soubory (R6P-12 A, úpravu schválil Jan 2026-12-14):**
+
+| Soubor | Co se mění |
+| --- | --- |
+| `ScenarioTests.EventPaths.cs` řádky 151 až 165 | Sekce „NotifyEvent CombatStarted“ čeká záznam události a okamžitý přepočet. Nově `NotifyEvent(CombatStarted)` vyhodí `ArgumentException`; aserce se přepíšou na očekávanou výjimku a na chování `NotifyCombatStarted`, počty asercí neklesnou. |
+| `ScenarioTests.EventPaths.cs` řádek 271 | Alokační test volá `NotifyEvent(CombatStarted)` v cyklu 50 entit a měří 0 B. Smyčka přejde na `NotifyCombatStarted` s platným protivníkem a výsledkem (druhý boj v běžícím boji vrátí `false`), nebo se výjimka testuje mimo měřené okno. Test musí dál měřit 0 B. |
+| `ActivitiesTests.Slice4A.cs` řádek 214 | Test drženého lovu volá `NotifyEvent(CombatStarted)`; převede se na `NotifyCombatStarted`, který lov mimo krok boje přeruší a uloží. |
+| `ScenarioTests.cs` řádek 321 | Počet klíčů rozhodování 14 se přepíše na **18** (3 klíče boje a `is_dead`). |
+
+Počet Organism testů 2103 **vzroste**, nic neklesne.
 
 - Určující je změna chování: lov po výpadu nebo dostižení čeká v kroku boje
   30 tiků (výchozí OpponentKilled), úlovek nastane o délku boje později než
@@ -966,8 +1083,7 @@ Změní se tyto soubory:
   jen tam, kde scénář loví. Přímé vytvoření mrtvoly ve stubu zůstává pro
   testy krmení bez lovu.
 - Katalog a tabulka přechodů: tabulka `ActivityCatalog.WorkflowTransitions` roste
-  z 53 na 58 řádků (`TR.Fight.01` až `04`, `TR.Hunt.46`), při R6P-11 A na 59
-  (`TR.Hunt.81`); počty řádků v grafech a mutace self-testu viz 10.6.
+  z 53 na 59 řádků (`TR.Fight.01` až `04`, `TR.Hunt.46`, `TR.Hunt.81`); počty řádků v grafech a mutace self-testu viz 10.6.
 - Výčet `CompletionReason` roste na konci, číselné hodnoty stávajících se
   nemění, hashe bez boje zůstávají shodné mezi běhy.
 
@@ -995,13 +1111,19 @@ Všechny níže jsou **navržené DEV**.
 - DEV.172 nová pole a klíče stavu rozhodovani (`combat_opponent_id`,
   `combat_outcome`, `combat_started_tick`), `DecisionLayer.Combat`, události
   `CombatEnded` a `CombatRejected`, nové hodnoty `CompletionReason`.
-- DEV.173 (podmíněné R6P-11 A) nový přechod `TR.Hunt.81` `boj_vysl` do `vzdani`,
+- DEV.173 (R6P-11 A, rozhodl Jan) nový přechod `TR.Hunt.81` `boj_vysl` do `vzdani`,
   odchylka od TR.Prehled.15 (prohraný boj lovce do Escape); důvody
   `PreyEscapedCombat` a `HuntGivenUpCombat` ve whitelistu neúspěchu lovu.
-- DEV.174 (podmíněné R6P-07 A) boj drží proti L1 a L2 kromě Collapsed,
+- DEV.174 (R6P-07 A, rozhodl Jan) boj drží proti L1 a L2 kromě Collapsed,
   odchylka od X6 (Detected přerušuje jakoukoli činnost).
-- DEV.175 (podmíněné R6P-10 B) boj hlásí `ActivityKind.Walk` jako zástupnou
+- DEV.175 (R6P-10 B, rozhodl Jan) boj hlásí `ActivityKind.Walk` jako zástupnou
   hodnotu místo vlastního druhu.
+- DEV.176 (NÁVRH, R6P-14) výsledek `SelfKilled` nastaví stav mrtvý
+  (`is_dead`) a rozhodování se zastaví; odchylka od INT.37 (`M12.EV.Death`:
+  entita končí, M14 vytvoří mrtvolu, M18 zapíše úmrtí), protože mrtvola,
+  odstranění entity a záznam úmrtí patří do řezu zdraví (OPEN.70).
+- DEV.177 (R6P-12 A, rozhodl Jan) `NotifyEvent(CombatStarted)` vyhodí
+  `ArgumentException`; zahájení boje jde jen přes `NotifyCombatStarted`.
 - Uzavření DEV.132 provedením TR.Hunt.46 bez nového čísla.
 - Štítky v1 ACT.Fight a WF.Fight zůstávají castecne, srovnání až v řezu boje
   a zdraví.
@@ -1013,7 +1135,7 @@ Všechny níže jsou **navržené DEV**.
   mutací roste, nesmí klesnout) a **dotnet build bez chyb**. Každá fáze samostatně.
 - Alokace kroku zástupného boje 0 B, tik 1000 entit s krokem boje pod 2,5 ms
   se sinkem i bez.
-- Scénáře SCN.13 až SCN.16 (rozsah R6P-13) procházejí s hashem logu ve dvou
+- Scénáře SCN.13 až SCN.16 (rozsah R6P-13 A) procházejí s hashem logu ve dvou
   bězích a ověřují přerušení a návrat, ne výsledek boje.
 - Každá zástupná část označená Placeholder, TODO a DEV podle sekce 5, **grepy
   z tabulky v sekci 5 vracejí očekávané počty**, žádný mrtvý klíč, žádný nový
@@ -1027,7 +1149,7 @@ Všechny níže jsou **navržené DEV**.
   generovaného z `generuj_diagramy.py` (Fight je činnost jelena i vlka, vlastní
   graf drží jedno místo pravdy). Grafy `m06-workflow-jelen.mmd` a
   `m06-workflow-vlk.mmd` se nemění o WF.Fight, vlk dostane `TR.Hunt.46` a
-  (R6P-11 A) `TR.Hunt.81`.
+  `TR.Hunt.81` (R6P-11 A).
 - **Přepis popisu `ST.Hunt.boj`** v grafu vlka (`generuj_diagramy.py` kolem řádku
   127, dnes „rez 4 retezi vysledek, M11 az rez 6“): nový popis uzlu je zástupný
   boj na 30 tiků, M11 až řez boje a zdraví; uzel `ST.Hunt.boj_vysl` (dnes „rez 4
@@ -1036,18 +1158,19 @@ Všechny níže jsou **navržené DEV**.
 - **Kontrola shody:** dnes 18 přechodů grafu rozhodování, 8 s id TR, **49 řádků
   PAR**, graf jelen 17 a vlk 36 přechodů, **tabulka 53 řádků** proti X8
   (výstup spuštěný 2026-12-14 na větvi s touto revizí plánu: OK, self-test
-  15/15). Po řezu 6: PAR 51 řádků, tabulka 58 (59 při R6P-11 A), vlk 38 (37 při
-  R6P-11 B a C), nový graf boje 4 přechody; sjednocení grafů pro porovnání
+  15/15). Po řezu 6: PAR 51 řádků (smrt žádný parametr nepřidává), tabulka 59, vlk 38
+  (TR.Hunt.46 a TR.Hunt.81), nový graf boje 4 přechody; sjednocení grafů pro porovnání
   s tabulkou se rozšíří z dvou na tři grafy.
 - **Self-test:** dnes 15 záměrných neshod. Přibudou nejméně 2 mutace: chybějící
   řádek `TR.Fight.03` v tabulce katalogu a chybějící `TR.Hunt.46` v grafu vlka
   (celkem 17, přesný seznam určí 6C). Negativní test pro nový graf je součástí
   6C.
 
-## 11. Rozhodnutí Jana a otevřené návrhy R6P
+## 11. Rozhodnutí Jana a návrhy plánu R6P
 
 Rozhodnuto Janem 2026-12-14: R6P-01 A, R6P-02 až R6P-06 podle doporučení,
-R6P-08 A, R6P-09 A, úpravy asercí lovu. Technické věci mimo tuto sekci
+R6P-07 A, R6P-08 A, R6P-09 A, R6P-10 B, R6P-11 A, R6P-12 A, R6P-13 A,
+R6P-14, úpravy asercí lovu. Technické věci mimo tuto sekci
 rozhoduje plán.
 
 ### 11.1 ROZHODNUTO Janem 2026-12-14
@@ -1063,22 +1186,26 @@ rozhoduje plán.
 | R6P-08 | Obnova činnosti po boji (OPEN.07) | **A** restart přes odloženého kandidáta jako u L2; OPEN.07 uzavřeno pro zástupnou verzi; odchylka od INT.33 je DEV.170. |
 | R6P-09 | Co se uloží do odloženého záměru | **A** jen hlavní záměr podle dnešního pravidla (Escape, Rest, Idle se neukládají); potřebové činnosti se vracejí přes L3; popis přepisu jediného slotu v 6.4. |
 | Aserce lovu | Úpravy asercí v existujících testech lovu | **Schváleno**, počty testů nesmí klesnout (10.3). |
+| R6P-07 | L1 a L2 během zástupného boje | **A** boj drží proti L1 i L2 kromě Collapsed; Collapsed boj ukončí jako SelfFled a padne do L2; DEV.174 platí (6.3). |
+| R6P-10 | Druh činnosti pro únavu a sprint v boji | **B** boj hlásí `ActivityKind.Walk` na úrovni `MovingActivityLevel`; DEV.175 platí (6.5). |
+| R6P-11 | Přechod lovce po SelfFled a Disengaged | **A** nový `TR.Hunt.81` boj_vysl do vzdani, `WorkflowFailed` s `HuntGivenUpCombat`; DEV.173 platí; whitelist `huntFailureReason` doplnit o `PreyEscapedCombat` a `HuntGivenUpCombat` (6.6). |
+| R6P-12 | Osud `NotifyEvent(CombatStarted)` a aserce mimo seznam lovu | **A** `NotifyEvent(CombatStarted)` vyhodí `ArgumentException` s odkazem na `NotifyCombatStarted`; převést testová místa `ScenarioTests.EventPaths.cs` řádky 151 až 165 a alokační test řádek 271 (dál měří 0 B), `ActivitiesTests.Slice4A.cs` řádek 214 a `ScenarioTests.cs` řádek 321 (klíče 14 na 18 kvůli `is_dead`). Počty asercí nesmí klesnout. Jan tím schválil úpravu těchto souborů (10.3). |
+| R6P-13 | Rozsah scénářů | **A** SCN.13 až SCN.16 (10.2). |
+| R6P-14 | Smrt v boji | Jan doslova: „Boj a smrt lovce bych dal zatím jako stav bez logiky jak k tomu dojde, protože je to důsledek boje. Ale stav je za mě validní. (Jde o podcenění kořisti a přecenění schopností)“. Pátý výsledek `SelfKilled` je platná hodnota výčtu, bez mechaniky, zadaná jako ostatní, i přes `PlaceholderHuntCombatOutcome`. Důsledky smrti jsou NÁVRH plánu (6.9). |
 
-### 11.2 OTEVŘENÉ (Jan zatím nerozhodl, plán za něj nerozhoduje)
+### 11.2 NÁVRHY PLÁNU, které Jan zatím nepotvrdil
 
-| ID | Otázka | Varianty | Doporučení |
-| --- | --- | --- | --- |
-| **R6P-07** (**blokuje start 6A**) | L1 a L2 během zástupného boje | **A** boj drží proti L1 i L2 kromě Collapsed, odchylka od X6 jako DEV.174; **B** L1 ukončí boj jako SelfFled a spustí Escape; **C** L1 přeruší, L2 kromě Collapsed ne | **A**: zástupný boj se pak vždy dohraje, scénáře jsou deterministické a návrat se testuje bez větvení. B a C smažou odložený slot (OPEN.14 B) a boj by skončil dřív, než ověří návrat, ke kterému řez je. |
-| R6P-10 | Druh činnosti pro únavu a sprint v boji (6.5) | **A** Rest; **B** Walk jako zástupná hodnota s DEV.175; **C** nový `ActivityKind.Combat` | **B**: únava v boji roste, bez nových sazeb M03. A přeceňuje odpočinek, C potřebuje sazby mimo rozsah. |
-| R6P-11 | Přechod lovce po SelfFled a Disengaged (6.6) | **A** nový `TR.Hunt.81` podle vzoru TR.Hunt.79 a 80 s DEV.173 pro odchylku od TR.Prehled.15; **B** použít TR.Hunt.46; **C** Escape podle TR.Prehled.15 | **A**: jediná varianta, která nemění pravidla L1 a nezneužívá TR.Hunt.46. K ní patří přidání `PreyEscapedCombat` a `HuntGivenUpCombat` do whitelistu `huntFailureReason` v `NotifyEvent`. Kořist, která uteče, je `WorkflowFailed`. |
-| R6P-12 | Aserce mimo seznam lovu a osud `NotifyEvent(CombatStarted)` | **A** `NotifyEvent(CombatStarted)` vyhodí `ArgumentException` s odkazem na `NotifyCombatStarted`, upraví se aserce v `ScenarioTests.EventPaths.cs` (kolem řádků 151 až 165 a 271; řádek 271 je alokační test, který volá `NotifyEvent(CombatStarted)` v cyklu 50 entit a měří 0 B: smyčka přejde na `NotifyCombatStarted` s platným protivníkem a výsledkem, nebo se výjimka testuje mimo měřené okno; test musí dál měřit 0 B a počty asercí nesmí klesnout) a v `ScenarioTests.cs` kolem řádku 321 (počet klíčů rozhodovani 14 na 17); **B** ponechat starou cestu bez přerušení | **A**: dvě cesty zahájení boje se dvěma významy jsou past. Aserce se jen přepisují, počty se nesnižují. Tyto dva soubory nejsou na seznamu schválených souborů lovu, proto je to potřeba potvrdit. |
-| R6P-13 | Rozsah scénářů (dříve nerozhodnuto v 3.2) | **A** SCN.13 až SCN.16 podle 10.2; **B** jen SCN.13 a SCN.16 | **A**: čtyři scénáře pokrývají lov, úlovek, spor o mrtvolu i potřebovou činnost. Rozhodnutí je potřeba až před 6C. |
+Otázky rozhodnutí Jana už nejsou otevřené. Zůstávají návrhy plánu. Nejsou to
+rozhodnutí Jana a implementace je provede, jen pokud je Jan nezmění.
 
-Doporučení není rozhodnutí, dokud ho Jan nepotvrdí. Start fáze 6A čeká na
-R6P-07 a potvrzení R6P-12. R6P-10, R6P-11 a R6P-13 se musí rozhodnout před
-fází, ve které se použijí: R6P-10 před bodem 9.1.3 (provedení WF.Fight
-hlásí druh činnosti), R6P-11 před 6B, R6P-13 před 6C. Zbytek 6A (typy,
-rozhodování, přerušení, stav, testy) blokuje jen R6P-07 a R6P-12.
+| Návrh | Obsah | Kde |
+| --- | --- | --- |
+| Důsledky smrti (R6P-14) | `CombatEnded` s `CombatSelfKilled`, stav mrtvý (`is_dead`), rozhodování se zastaví definovaně bez výjimky, odložený slot se smaže; mrtvola, zranění, smrt mimo boj a vliv na svět jako OPEN.70 v řezu zdraví | 6.9, 7.3 |
+| Zrcadlo SelfKilled ve dvojici | druhá strana dostane Disengaged | 6.8 |
+| OpponentKilled mimo lov | zakázat výjimkou | 6.2 |
+| Fight se neukládá jako odložený | rozšíření pravidla R6P-09 A | 6.4 |
+| `CompleteIntent` a `CancelIntent` během boje | boj skončí jako Disengaged | 6.4a |
+| Chybějící ACT.Fight | bez povinnosti při konstrukci, chování popsat a otestovat | 7.5 |
 
 ## 12. Odložené návrhy plného boje R6-01 až R6-14
 
@@ -1099,12 +1226,12 @@ tohoto plánu v historii větve.
 | R6-08 | Obnova činnosti po boji, OPEN.07 | **řeší R6P-08 A (Jan 2026-12-14)** a DEV.170, po náhradě platí dál |
 | R6-09 | Situační bonusy, OPEN.31 | řez boje a zdraví, M11 |
 | R6-10 | Pauza a důvody po boji v lovu | zástupná verze R6P-04, kalibrace se skutečným bojem |
-| R6-11 | Smrt a mrtvola mimo lov | řez boje a zdraví, zobecněná služba smrti |
+| R6-11 | Smrt a mrtvola mimo lov | řez boje a zdraví, zobecněná služba smrti; stav mrtvý po SelfKilled řeší R6P-14 a NÁVRH 6.9, mrtvola a vliv na svět OPEN.70 |
 | R6-12 | Spor o mrtvolu skutečným bojem | zástupná verze přerušení a převzetí, skutečný spor řez boje a zdraví |
 | R6-13 | Zranění a Péče o tělo | řez zdraví včetně R5-53 |
-| R6-14 | Únava z boje, ActivityKind.Combat | řez boje a zdraví, zástupná verze únavu nemění |
+| R6-14 | Únava z boje, ActivityKind.Combat | řez boje a zdraví; zástupná verze hlásí Walk (R6P-10 B, DEV.175) |
 
-Rozsah scénářů zástupné verze (dříve v 3.2 jako nerozhodnutý) je R6P-13 v sekci 11.2.
+Rozsah scénářů zástupné verze (dříve v 3.2 jako nerozhodnutý) je R6P-13 A (sekce 11.1).
 
 Rozpory specifikace z původní verze plánu trvají a zástupná verze
 je neřeší ani nezametá: délka kola proti tiku, vzorce čísel
@@ -1204,4 +1331,4 @@ ověření proti kódu na `main` `26492a7`. Číslování A6-01 až A6-16. Ově�
 | B6-08 | `BehaviorState.Empty` a `default` pro nová pole | 7.3 |
 | B6-09 | Úplná tabulka zrcadlení výsledků | 6.8 |
 
-R6P-07, R6P-10, R6P-11, R6P-12 a R6P-13 zůstávají otevřené.
+R6P-07, R6P-10, R6P-11, R6P-12 a R6P-13 jsou od 2026-12-14 rozhodnuté (sekce 11.1), stejně jako nové R6P-14.
