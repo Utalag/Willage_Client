@@ -178,17 +178,17 @@ internal sealed class WorldQueryStub : IWorldQuery, IWorldCarcassAccess
     }
 
     /// <inheritdoc />
-    public bool TryGetResource(ResourceKind kind, string resourceId, out WorldResourceInfo resource)
+    public bool TryGetCarcass(string carcassId, out WorldResourceInfo carcass)
     {
         ExpireCarcasses();
         for (var i = 0; i < _resources.Count; i++)
         {
             var row = _resources[i];
-            if (row.Kind != kind || row.Info.ResourceId != resourceId) continue;
-            resource = PresentResource(row);
+            if (row.Kind != ResourceKind.Carcass || row.Info.ResourceId != carcassId) continue;
+            carcass = PresentResource(row);
             return true;
         }
-        resource = default;
+        carcass = default;
         return false;
     }
 

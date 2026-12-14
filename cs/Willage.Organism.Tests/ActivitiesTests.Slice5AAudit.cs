@@ -115,7 +115,7 @@ public static partial class ActivitiesTests
             result = rig.Activities.StepActivity(tick, Terrain);
             tick += 6;
         } while (result.Outcome == ActivityOutcome.InProgress && ++guard < 5000);
-        rig.World.TryGetResource(ResourceKind.Carcass, "mrtvola-1", out var left);
+        rig.World.TryGetCarcass("mrtvola-1", out var left);
         var hours = last / (double)ModuleCadence.TicksPerGameHour;
         var account = v.StomachKJ(last) + v.EnergyStoreKJ(last) - s0 - b0 + v.Species.EnergyPerGameHour * hours;
         T.Is(result.Outcome == ActivityOutcome.Completed && left.RemainingMassKg == 0 && !left.Available,

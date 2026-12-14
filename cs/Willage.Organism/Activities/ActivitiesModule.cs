@@ -588,10 +588,22 @@ public sealed class ActivitiesModule : IActivities
                 var kj = rateKj * deltaTicks / ModuleCadence.TicksPerGameHour;
                 var freeKj = _vyziva.StomachFreePoints(tick) * species.StomachPointKJ;
                 if (kj > freeKj) kj = freeKj;
-                if (kj > 0)
+                if (kj > 0
+                    && _worldQuery!.TryGetNearestResource(ResourceKind.Food, movement.PositionX,
+                        movement.PositionZ, out var food)
+                    && food.ResourceId == intent.Target.ResourceId)
                 {
-                    var points = kj / species.StomachPointKJ;
-                    Decision.Needs.SatisfyNeed(tick, NeedId.Hunger, points);
+                    if (food.EnergyKJPer100g > 0)
+                    {
+                        var massKg = kj / (10 * food.EnergyKJPer100g);
+                        _vyziva.Eat(tick, food.EnergyKJPer100g, massKg);
+                    }
+                    else
+                    {
+                        // Pastva bez energie ve světě: jen kJ do žaludku, stomach_kg ne (B-09).
+                        var points = kj / species.StomachPointKJ;
+                        Decision.Needs.SatisfyNeed(tick, NeedId.Hunger, points);
+                    }
                 }
             }
             else
@@ -1113,7 +1125,8 @@ public sealed class ActivitiesModule : IActivities
 
     bool TryCompleteFeedDepleted(long tick, IntentState intent, string step, out ActivityStepResult result)
     {
-        if (_worldQuery!.TryGetResource(ResourceKind.Carcass, intent.Target.ResourceId, out var carcass)
+        if (_worldQuery is IWorldCarcassAccess carcassQuery
+            && carcassQuery.TryGetCarcass(intent.Target.ResourceId, out var carcass)
             && carcass.RemainingMassKg <= 0)
         {
             result = CompleteFeedWorkflow(tick, intent, step, CompletionReason.CarcassDepleted);

@@ -127,6 +127,9 @@ public interface IWorldCarcassAccess
     /// Odebere z mrtvoly nejvýše requestedKg hmoty a vrátí skutečně odebranou hmotu.
     /// </summary>
     double ConsumeCarcass(long tick, string carcassId, double requestedKg);
+
+    /// <summary>Stav mrtvoly podle id (Q4, řez 5C); false, když ve světě není.</summary>
+    bool TryGetCarcass(string carcassId, out WorldResourceInfo carcass);
 }
 
 /// <summary>
@@ -150,7 +153,4 @@ public interface IWorldQuery
     /// <param name="z">Poloha jedince Z (m).</param>
     /// <param name="resource">Bod zdroje a dostupnost.</param>
     bool TryGetNearestResource(ResourceKind kind, double x, double z, out WorldResourceInfo resource);
-
-    /// <summary>Zdroj prostředku podle id; false, když ve světě není (řez 5B).</summary>
-    bool TryGetResource(ResourceKind kind, string resourceId, out WorldResourceInfo resource);
 }
