@@ -54,11 +54,32 @@ public sealed class OrganismFacade
             throw new ComposeException(ComposeError.ModuleMismatch,
                 "Modul rozhodovani musí používat tentýž objekt IPotreby jako modul potreby v sadě.",
                 ModuleIds.Decision);
-        if (set.Find<IActivities>() is { } activities && set.Find<IDecision>() is { } activitiesDecision
-            && !ReferenceEquals(activities.Decision, activitiesDecision))
+        var activitiesModule = set.Find<IActivities>() as ActivitiesModule;
+        var activitiesDecision = set.Find<IDecision>();
+        if (activitiesModule is not null && activitiesDecision is not null
+            && !ReferenceEquals(activitiesModule.Decision, activitiesDecision))
             throw new ComposeException(ComposeError.ModuleMismatch,
                 "Modul cinnosti musí používat tentýž objekt IDecision jako modul rozhodovani v sadě.",
                 ModuleIds.Activities);
+        if (set.Find<IVyziva>() is { } composedNutrition)
+        {
+            if (activitiesModule is not null
+                && (activitiesModule.Vyziva is null || !ReferenceEquals(activitiesModule.Vyziva, composedNutrition)))
+                throw new ComposeException(ComposeError.ModuleMismatch,
+                    "Provádění musí používat tentýž objekt IVyziva jako modul vyziva v sadě.",
+                    ModuleIds.Activities);
+            if (activitiesDecision is DecisionModule decisionModule
+                && (decisionModule.Vyziva is null || !ReferenceEquals(decisionModule.Vyziva, composedNutrition)))
+                throw new ComposeException(ComposeError.ModuleMismatch,
+                    "Rozhodování musí používat tentýž objekt IVyziva jako modul vyziva v sadě.",
+                    ModuleIds.Decision);
+            if (activitiesModule is not null && activitiesDecision is DecisionModule dm
+                && activitiesModule.Vyziva is not null && dm.Vyziva is not null
+                && !ReferenceEquals(activitiesModule.Vyziva, dm.Vyziva))
+                throw new ComposeException(ComposeError.ModuleMismatch,
+                    "Rozhodování a provádění musí sdílet tentýž objekt IVyziva.",
+                    ModuleIds.Decision);
+        }
         return new OrganismFacade(set);
     }
 

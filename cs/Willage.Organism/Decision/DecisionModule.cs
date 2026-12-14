@@ -1,5 +1,6 @@
 using Willage.Organism.Movement;
 using Willage.Organism.Needs;
+using Willage.Organism.Nutrition;
 using Willage.Organism.Perception;
 
 namespace Willage.Organism.Decision;
@@ -48,7 +49,7 @@ public sealed partial class DecisionModule : IDecision
     public const string HuntPauseUntilTickKey = "hunt_pause_until_tick";
 
     static readonly string[] RequiredDeps = { ModuleIds.Needs };
-    static readonly string[] OptionalDeps = { ModuleIds.Perception, ModuleIds.Movement };
+    static readonly string[] OptionalDeps = { ModuleIds.Perception, ModuleIds.Movement, ModuleIds.Nutrition };
     static readonly string[] Owned =
     {
         CurrentActionKey, CurrentTargetKey, ScoreAtSelectionKey, ActionStartedTickKey, PlannedTicksKey,
@@ -61,6 +62,7 @@ public sealed partial class DecisionModule : IDecision
 
     readonly DecisionConfiguration _configuration;
     readonly IWorldQuery? _worldQuery;
+    readonly IVyziva? _vyziva;
     readonly ModuleCadence _cadence;
     readonly IntentOption[] _options = new IntentOption[DecisionTrace.MaxCandidates];
 
@@ -104,12 +106,14 @@ public sealed partial class DecisionModule : IDecision
     /// <param name="worldQuery">Dotaz na svět (OPEN.64); null bez světa, kandidáti s cílem Entita nevznikají a Eat/Drink vyřadí přípustnost.</param>
     public DecisionModule(IPotreby needs, IPerception? perception = null, IMovement? movement = null,
         string entityId = "", DecisionParameters? parameters = null, IDecisionLogSink? logSink = null,
-        long initialTick = 0, DecisionConfiguration? configuration = null, IWorldQuery? worldQuery = null)
+        long initialTick = 0, DecisionConfiguration? configuration = null, IWorldQuery? worldQuery = null,
+        IVyziva? vyziva = null)
     {
         ArgumentNullException.ThrowIfNull(needs);
         Needs = needs;
         _configuration = configuration ?? DecisionConfiguration.Default;
         _worldQuery = worldQuery;
+        _vyziva = vyziva;
         Perception = perception;
         Movement = movement;
         EntityId = entityId ?? throw new ArgumentNullException(nameof(entityId));
@@ -149,6 +153,8 @@ public sealed partial class DecisionModule : IDecision
     public ModuleCadence Cadence => _cadence;
     /// <inheritdoc />
     public IPotreby Needs { get; }
+    /// <summary>Modul výživy téhož jedince; volitelný pro brzdu žaludku v L3 (řez 5B).</summary>
+    public IVyziva? Vyziva => _vyziva;
     /// <inheritdoc />
     public IPerception? Perception { get; }
     /// <inheritdoc />

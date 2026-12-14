@@ -26,7 +26,7 @@ API proto popisuje mechanismy a kontrakty, ne vlastnosti druhů.
 
 Veřejné API jádra `Willage.Organism` je **přesně množina veřejných typů**
 vyjmenovaná níže. Stav odpovídá větvi `m06-rez-3a` (main `01441ae` po merge
-řezu 2B plus řez 3A): 117 veřejných typů (oprava počtu 2026-12-13, výčet z kódu dává 117). Zařazení do skupin je
+řezu 2B plus řez 3A, řez 5 fáze 5K a 5A): 120 veřejných typů (oprava počtu 2026-12-14, výčet z kódu dává 120; NutritionConversion je od auditu 5A vnitřní). Zařazení do skupin je
 podle účelu; seznam se generuje z kódu příkazem v sekci 1.10 a při každé
 změně povrchu se aktualizuje.
 
@@ -56,8 +56,8 @@ opravě 2A `internal`.
 
 ### 1.4 Služby světa a okolí (nejsou moduly)
 
-`IWorldQuery` s `WorldEntityInfo` (od řezu 4A nepoziční vlastnost `SpeedMS`, konečná a nezáporná), `WorldResourceInfo`, `WorldEntityKind`,
-`ResourceKind`; `ITerrainSurface`; `IDecisionLogSink` s implementacemi
+`IWorldQuery` s `WorldEntityInfo` (od řezu 4A nepoziční vlastnost `SpeedMS`, konečná a nezáporná), `WorldResourceInfo` (od řezu 5A `RemainingMassKg`, `EnergyKJPer100g`, `SmellOutputRadiusM`), `WorldEntityKind`,
+`ResourceKind`; od řezu 5A zápisová služba `IWorldCarcassAccess` (včetně `TryGetCarcass` od 5C, Q4); `ITerrainSurface`; `IDecisionLogSink` s implementacemi
 `NullDecisionLogSink` a `BufferedDecisionLogSink`.
 
 ### 1.5 Konfigurace jako data
@@ -72,7 +72,8 @@ Pohyb: `SpeciesMovement`.
 Rozhodování: `DecisionParameters`, `DecisionConfiguration` (od auditu 3B navíc
 `FleeSafeDistanceM` a `FleeTriggerDistanceM`, parametry konstruktoru
 `fleeSafeDistanceM = 30` a `fleeTriggerDistanceM = 25`; od řezu 4A navíc
-`TreatUnlistedAsThreat` a `HuntGiveUpFatigueStage`), `ActivityDefinition`.
+`TreatUnlistedAsThreat` a `HuntGiveUpFatigueStage`), `ActivityDefinition`,
+`ResponseCurve` (řez 5 fáze 5K: křivka odezvy síly potřeby; `ContinuationCostFactor` od 5A).
 Provádění: `ActivitiesConfiguration` (od řezu 4A navíc 11 parametrů lovu:
 pauza, stropy hledání, plížení a stíhání, hranice pásem, dosahy výpadu
 a úlovku, práh rychlosti kořisti a tři režimy pohybu lovu; od řezu 4B
@@ -107,7 +108,8 @@ konfigurace, ne vlastnost modulu (sekce 2).
 `CompletionReason` (od auditu 3B, důvod dokončení v IntentCompleted; od řezu 4A navíc `Caught`, čtyři důvody vzdání honu a `SearchTimeout` na konci výčtu), `DangerLevel`,
 `DecisionLayer`, `DietType`, `FatigueStage`, `Heading8`, `HungerLevel`,
 `InterruptReason`, `MovementMode`, `NeedId`, `PerceptionActivity`,
-`RecalculationReason`, `RejectionReason` (od auditu 3B i člen `TargetInDanger`, od řezu 4A i člen `Fatigued` na konci výčtu), `RelationKind`, `SenseKind`, `Sex`,
+`RecalculationReason`, `RejectionReason` (od auditu 3B i člen `TargetInDanger`, od řezu 4A i člen `Fatigued` na konci výčtu), `RelationKind`,
+`ResponseCurveKind` (řez 5 fáze 5K), `SenseKind`, `Sex`,
 `SizeClass`, `SpeciesRarity`, `TargetKind`, `ThirstLevel`, `TriggerKind`.
 
 ### 1.10 Pravidla povrchu
@@ -198,6 +200,8 @@ konfigurace, ne vlastnost modulu (sekce 2).
   `CandidateCount` kandidátů, smetí za nimi se ignoruje. Samotný
   `TraceCandidateBuffer` porovnává všech 16 slotů. Porovnání, hash i
   `HashSet` nealokují. Počet veřejných typů se tím nemění (jen členy).
+- **Řez 5 fáze 5B (členy, bez nových typů):** `IVyziva` nese čtení žaludku a zásobníku s tikem (`Hunger`, `StomachPoints`, `StomachFreePoints`, `StomachKJ`, `EnergyStoreKJ`, `EnergyStoreFraction`, `IsStarving`, `IsReserveDeclining`) a bez tiku (`EnergyStoreReferenceKJ`, `EnergyStoreStartKJ`, `HungerPointsPerKg`), `Eat` vrací přijatou energii. `VyzivaModule` nemá veřejný člen navíc oproti `IVyziva`.
+- **Řez 5 fáze 5C (členy, bez nových typů):** dotaz na mrtvolu podle id je na `IWorldCarcassAccess.TryGetCarcass` (Q4, přesun z dočasného `IWorldQuery.TryGetResource` ve 5B); `IWorldQuery` zůstává jen entita a nejbližší zdroj podle druhu.
 
 ## 6. Kontrakty chování
 

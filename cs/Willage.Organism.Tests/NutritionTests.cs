@@ -22,14 +22,16 @@ public static class NutritionTests
     var vyziva = new VyzivaModule(ReferenceCreatures.HumanNutrition, needs);
     GrowHunger(needs, 80);
     var tick = needs.LastUpdateTick;
+    var humanHungerBefore = needs.Hunger;
     vyziva.Eat(tick, energyKJPer100g: 1315, massKg: 1);
-    T.Is(needs.Hunger > 28 && needs.Hunger < 35, "člověk 13150 kJ → cca −50 hlad");
+    T.Is(humanHungerBefore - needs.Hunger > 40 && needs.Hunger < 5,
+        "člověk 1 kg (13150 kJ) naplní žaludek, hlad klesne téměř na 0 (řez 5B)");
     var wolfAttrs = ReferenceCreatures.WolfAttributesModule();
     var wolfNeeds = new PotrebyModule(ReferenceCreatures.WolfNeeds, wolfAttrs, 0);
     var wolfV = new VyzivaModule(ReferenceCreatures.WolfNutrition, wolfNeeds);
     GrowHunger(wolfNeeds, 50);
     wolfV.Eat(wolfNeeds.LastUpdateTick, 1630, 1);
-    T.Is(Math.Abs(wolfNeeds.Hunger - 25) < Eps, "vlk 16300 kJ → −25 hlad");
+    T.Is(Math.Abs(wolfNeeds.Hunger - 31.5) < 0.5, "vlk 16300 kJ do prázdného žaludku → hlad ~31,5 (násobicí model)");
     GrowHunger(wolfNeeds, 45);
     var before = wolfNeeds.Hunger;
     wolfV.Eat(wolfNeeds.LastUpdateTick, 502, 1);

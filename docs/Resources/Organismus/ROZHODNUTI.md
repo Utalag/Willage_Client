@@ -192,7 +192,7 @@ Tento soubor **nic nového nerozhoduje**. Jen přepisuje to, co už je zapsané 
 - **Proč:** neuvedeno
 - **Čeho se týká:** M03, M07
 - **Jak by se dalo vrátit:** neuvedeno
-- **Stav:** platí (první verze bez zásobníku trávení potvrzena i v [R-2026-12-06-08](#r-2026-12-06-08))
+- **Stav:** platí částečně (bod „zásobník trávení až s mrtvolou“ naplněn a nahrazen [R-2026-12-14-01](#r-2026-12-14-01) v řezu 5 M06; zbytek platí)
 - **Zapsáno v:** [M03_potreby_vyziva.md](M03_potreby_vyziva/M03_potreby_vyziva.md#odsouhlasená-rozhodnutí)
 
 ### R-2026-12-05-11
@@ -423,7 +423,7 @@ Tento soubor **nic nového nerozhoduje**. Jen přepisuje to, co už je zapsané 
 - **Proč:** neuvedeno (zvolena doporučená varianta a)
 - **Čeho se týká:** M03 `potreby` a `vyziva`
 - **Jak by se dalo vrátit:** vrátit jednotlivé body na jiné varianty z `m03_otevrene_body.md` a opravit M03
-- **Stav:** platí (čísla sazeb a sprintu: [R-2026-12-06-09](#r-2026-12-06-09); stínová únava a význam `DailyWaterNeedMl` potvrzeny [R-2026-12-06-10](#r-2026-12-06-10))
+- **Stav:** platí (čísla sazeb a sprintu: [R-2026-12-06-09](#r-2026-12-06-09); stínová únava a význam `DailyWaterNeedMl` potvrzeny [R-2026-12-06-10](#r-2026-12-06-10); bod „bez zásobníku trávení“ zrušen [R-2026-12-14-01](#r-2026-12-14-01))
 - **Zapsáno v:** [M03_potreby_vyziva.md](M03_potreby_vyziva/M03_potreby_vyziva.md#odsouhlasená-rozhodnutí)
 
 ### R-2026-12-06-09
@@ -693,6 +693,20 @@ Tento soubor **nic nového nerozhoduje**. Jen přepisuje to, co už je zapsané 
 - **Stav:** platí
 - **Navazuje na:** [R-2026-12-06-30](#r-2026-12-06-30)
 - **Zapsáno v:** odpověď Jana na kartu v DM Willage-backend, 2026-12-07 13:09
+
+## 2026-12-14
+
+### R-2026-12-14-01
+
+- **Datum a čas:** 2026-12-14 (Jan, rozhodnutí v konverzaci o plánu řezu 5 M06; plán schválen 10:21)
+- **Co se rozhodlo:** Žaludek drží potravu v kg a kJ do kapacity druhu (`StomachCapacityKJ`), jídlo plní jen žaludek. Trávení přesouvá kJ do zásobníku energie těla rychlostí `C / T` (doba vyprázdnění žaludku je datum druhu). Zásobník ubývá `DailyEnergyNeedKJ` a nemá strop; startovní a referenční rezerva jsou data druhu (`EnergyStoreDays`, `EnergyStoreMinDays`). Hlad 0 až 100 je signál z obou: `(1 − S / C) · (50 + 50 · max(0, 1 − B / Bref))` (násobicí tvar R5-32 nahradil původní návrh 0 až 50 žaludek a 50 až 100 zásobník). Rychlost žraní je povinné datum druhu v kJ/h. Smrt vyhladověním se nezavádí, vznikne jen příznak bez postihu (postihy a smrt otevřené pro řez 6 a zdraví).
+- **Varianty:** viz [PLAN_M06_REZ5.md](M06_rozhodovani_cinnosti/PLAN_M06_REZ5.md) sekce 20 až 22 a rozhodnutí R5-31 až R5-52
+- **Proč:** mrtvola přichází v řezu 5, a tedy nastal okamžik zásobníku trávení předpokládaný v [R-2026-12-05-10](#r-2026-12-05-10)
+- **Čeho se týká:** M03 (`vyziva`, `DigestionState`), M06 řez 5
+- **Jak by se dalo vrátit:** ponechat `StomachCapacityKJ` nepoužité a jídlo snižovat hlad přes `EatConversion`
+- **Stav:** platí
+- **Navazuje na:** [R-2026-12-05-10](#r-2026-12-05-10) a [R-2026-12-06-08](#r-2026-12-06-08), **ruší v nich bod „bez zásobníku trávení“**
+- **Zapsáno v:** [PLAN_M06_REZ5.md](M06_rozhodovani_cinnosti/PLAN_M06_REZ5.md) sekce 20 až 22, DEV.144 v X12 [KONCEPT_ORGANISMU.md](KONCEPT_ORGANISMU.md)
 
 ## Otevřené body
 

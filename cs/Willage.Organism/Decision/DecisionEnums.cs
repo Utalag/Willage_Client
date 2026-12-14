@@ -114,6 +114,8 @@ public enum RejectionReason
     /// ACT.Hunt je nepřípustný (rozhodnutí Jana 13. 12. 2026, řez 4).
     /// </summary>
     Fatigued,
+    /// <summary>Žaludek je plný podle prahu obnovy (řez 5B).</summary>
+    StomachFull,
 }
 
 /// <summary>Důvod přerušení záměru (payload M06.EV.IntentInterrupted).</summary>
@@ -164,6 +166,12 @@ public enum CompletionReason
     HuntGivenUpStalkTimeout,
     /// <summary>Hledání kořisti skončilo limitem bez vnímání kořisti, bez pauzy lovu.</summary>
     SearchTimeout,
+    /// <summary>Krmení ukončeno sycím tvorem (hlad ≤ 0).</summary>
+    Sated,
+    /// <summary>Mrtvola je vyčerpaná.</summary>
+    CarcassDepleted,
+    /// <summary>Žaludek je plný; u Feed před hladem 0 (řez 5B).</summary>
+    StomachFull,
 }
 
 /// <summary>Typ cíle záměru (RULE.M06.TargetTypes); Idle má <see cref="None"/>.</summary>

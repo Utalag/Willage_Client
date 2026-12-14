@@ -169,6 +169,20 @@ HUNT_EDGES = [
     ("HuntPauza", "HuntM06", "navrat do rozhodovani M06", "TR.Hunt.66"),
 ]
 
+# WF.Feed (rez 5A): stejna tabulka prechodu jako v ActivityCatalog.
+FEED_NODES = {
+    "FeedStart": ("ST.Feed.Start<br/>WF.Feed", "box"),
+    "FeedGoToCarcass": ("ST.Feed.GoToCarcass<br/>presun k mrtvole", "box"),
+    "FeedFeeding": ("ST.Feed.Feeding<br/>ucinek a spotreba mrtvoly", "box"),
+    "FeedDone": ("ST.Feed.Done<br/>navrat do M06", "round"),
+}
+
+FEED_EDGES = [
+    ("FeedStart", "FeedGoToCarcass", "cesta k mrtvole", "TR.Feed.01"),
+    ("FeedGoToCarcass", "FeedFeeding", "tvor u mrtvoly", "TR.Feed.02"),
+    ("FeedFeeding", "FeedDone", "nasyceni nebo mrtvola spotrebovana", "TR.Feed.03"),
+]
+
 
 def _render_workflow(nodes, edges, note: str) -> str:
     lines = [
@@ -198,9 +212,11 @@ def render_workflow() -> str:
 
 
 def render_workflow_vlk() -> str:
+    nodes = {**HUNT_NODES, **FEED_NODES}
+    edges = [*HUNT_EDGES, *FEED_EDGES]
     return _render_workflow(
-        HUNT_NODES,
-        HUNT_EDGES,
+        nodes,
+        edges,
         "    %% Zpetne hrany tichych smycek TR.Hunt.40/73/64 se v logu nezapisuji (plan rezu 4, sekce 5.1).",
     )
 
@@ -235,7 +251,8 @@ def main() -> None:
     print(f"zapsano {workflow.name}: {len(WORKFLOW_NODES)} uzlu, {len(WORKFLOW_EDGES)} prechodu")
     vlk = HERE / "m06-workflow-vlk.mmd"
     vlk.write_text(render_workflow_vlk(), encoding="utf-8")
-    print(f"zapsano {vlk.name}: {len(HUNT_NODES)} uzlu, {len(HUNT_EDGES)} prechodu")
+    print(f"zapsano {vlk.name}: {len(HUNT_NODES) + len(FEED_NODES)} uzlu, "
+          f"{len(HUNT_EDGES) + len(FEED_EDGES)} prechodu")
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@ using Willage.Organism.Activities;
 using Willage.Organism.Decision;
 using Willage.Organism.Movement;
 using Willage.Organism.Needs;
+using Willage.Organism.Nutrition;
 using Willage.Organism.Perception;
 
 namespace Willage.Organism.Tests;
@@ -40,21 +41,26 @@ public static partial class ActivitiesTests
         DecisionConfiguration? decisionConfiguration = null,
         bool withSink = true,
         int sinkCapacity = 8192,
-        SpeciesNeeds? needsSpecies = null)
+        SpeciesNeeds? needsSpecies = null,
+        WorldQueryStub? sharedWorld = null,
+        double positionX = 0,
+        DecisionConfiguration? decisionConfigurationOverride = null)
     {
         var attrs = ReferenceCreatures.WolfAttributesModule();
         var needs = new PotrebyModule(needsSpecies ?? ReferenceCreatures.WolfNeeds, attrs, 0,
             hunger: hunger, thirst: thirst, fatiguePoints: fatiguePoints);
         var movement = new MovementModule(ReferenceCreatures.WolfMovement,
-            ReferenceCreatures.Wolf1(), ReferenceCreatures.WolfAnatomyModule(), needs, attrs);
+            ReferenceCreatures.Wolf1(), ReferenceCreatures.WolfAnatomyModule(), needs, attrs, positionX: positionX);
         var perception = new StubPerception();
-        var world = new WorldQueryStub();
+        var world = sharedWorld ?? new WorldQueryStub();
         var sink = new BufferedDecisionLogSink(sinkCapacity);
+        var vyziva = new VyzivaModule(ReferenceCreatures.WolfNutrition, needs);
         var decision = new DecisionModule(needs, perception, movement,
             entityId: "vlk-1", logSink: withSink ? sink : null,
-            configuration: decisionConfiguration ?? new DecisionConfiguration(
+            configuration: decisionConfigurationOverride ?? decisionConfiguration ?? new DecisionConfiguration(
                 new[]
                 {
+                    ActivityCatalog.DefinitionFor(ActivityIds.Feed),
                     ActivityCatalog.DefinitionFor(ActivityIds.Hunt),
                     ActivityCatalog.DefinitionFor(ActivityIds.Drink),
                     ActivityCatalog.DefinitionFor(ActivityIds.Rest),
@@ -62,11 +68,12 @@ public static partial class ActivitiesTests
                 },
                 halfDistanceM: 100, fleeSafeDistanceM: 30,
                 treatUnlistedAsThreat: treatUnlistedAsThreat),
-            worldQuery: world);
+            worldQuery: world, vyziva: vyziva);
         var activities = new ActivitiesModule(decision, world,
             activitiesConfiguration ?? new ActivitiesConfiguration(
-                new[] { ActivityIds.Hunt, ActivityIds.Escape, ActivityIds.Drink, ActivityIds.Rest },
-                drinkEffectPointsPerGameHour: 30));
+                new[] { ActivityIds.Feed, ActivityIds.Hunt, ActivityIds.Escape, ActivityIds.Drink, ActivityIds.Rest },
+                drinkEffectPointsPerGameHour: 30),
+            vyziva: vyziva);
         return new HuntRig
         {
             Decision = decision, Activities = activities, Needs = needs, Movement = movement,
@@ -310,18 +317,15 @@ public static partial class ActivitiesTests
 
         // Slozeni: Hunt vyzaduje svet, pohyb a vnimani, chyba pri konstrukci.
         T.Is(Throws<ArgumentException>(() => Build(
-                new[] { ActivityIds.Hunt, ActivityIds.Rest, ActivityIds.Idle },
-                new[] { ActivityIds.Hunt, ActivityIds.Escape, ActivityIds.Rest },
+                HuntDecisionActivities(), HuntExecutedActivities(),
                 withPerception: true, withWorld: false)),
             "Hunt bez IWorldQuery se odmitne pri sestaveni");
         T.Is(Throws<ArgumentException>(() => Build(
-                new[] { ActivityIds.Hunt, ActivityIds.Rest, ActivityIds.Idle },
-                new[] { ActivityIds.Hunt, ActivityIds.Escape, ActivityIds.Rest },
+                HuntDecisionActivities(), HuntExecutedActivities(),
                 withPerception: true, withMovement: false)),
             "Hunt bez modulu pohyb se odmitne pri sestaveni");
         T.Is(Throws<ArgumentException>(() => Build(
-                new[] { ActivityIds.Hunt, ActivityIds.Rest, ActivityIds.Idle },
-                new[] { ActivityIds.Hunt, ActivityIds.Rest })),
+                HuntDecisionActivities(), new[] { ActivityIds.Hunt, ActivityIds.Feed, ActivityIds.Rest })),
             "Hunt bez modulu vnimani se odmitne pri sestaveni");
     }
 
@@ -397,10 +401,16 @@ public static partial class ActivitiesTests
             "referencni vlk ma TreatUnlistedAsThreat=false a hranici vzdani Tired");
     }
 
+    static string[] HuntDecisionActivities() =>
+        new[] { ActivityIds.Feed, ActivityIds.Hunt, ActivityIds.Rest, ActivityIds.Idle };
+
+    static string[] HuntExecutedActivities() =>
+        new[] { ActivityIds.Feed, ActivityIds.Hunt, ActivityIds.Escape, ActivityIds.Rest };
+
     static ActivitiesConfiguration HuntActivities(
         long stalkMaxTicks = 1200, long huntMaxChaseTicks = 1800, long searchLimitTicks = 300)
-        => new(new[] { ActivityIds.Hunt, ActivityIds.Escape, ActivityIds.Drink, ActivityIds.Rest },
-            drinkEffectPointsPerGameHour: 30, stalkMaxTicks: stalkMaxTicks,
+        => new(new[] { ActivityIds.Feed, ActivityIds.Hunt, ActivityIds.Escape, ActivityIds.Drink, ActivityIds.Rest },
+            drinkEffectPointsPerGameHour: 30, feedEffectPointsPerGameHour: 30, stalkMaxTicks: stalkMaxTicks,
             huntMaxChaseTicks: huntMaxChaseTicks, searchLimitTicks: searchLimitTicks);
 
     /// <summary>Potřeby lovce s nastavitelnou zásobou a sazbou sprintu pro testy stíhání.</summary>
@@ -824,7 +834,7 @@ public static partial class ActivitiesTests
     /// </summary>
     static void HuntCatchTemporaryPause()
     {
-        T.Section("M06 rez 4A: ulovek, hlad beze zmeny a DOCASNA pauza po ulovku do rezu 5");
+        T.Section("M06 rez 5A: ulovek, mrtvola a Feed misto docasne pauzy po ulovku");
         var rig = BuildWolf(hunger: 80);
         PerceivePrey(rig, 9);
         rig.Decision.SelectIntent(0);
@@ -836,15 +846,23 @@ public static partial class ActivitiesTests
             result = rig.Activities.StepActivity(tick, Terrain);
             tick++;
         } while (result.Outcome == ActivityOutcome.InProgress && ++guard < 100);
-        var paused = TraceFor(rig, tick - 1, ActivityIds.Hunt);
+        rig.Perception.Perceived = Array.Empty<PerceivedEntity>();
+        rig.Decision.SelectIntent(tick);
+        var hunt = TraceFor(rig, tick, ActivityIds.Hunt);
+        var feed = TraceFor(rig, tick, ActivityIds.Feed);
         T.Is(result.Outcome == ActivityOutcome.Caught
             && HuntEvents(rig).Any(e => e.EventId == DecisionEvents.IntentCompleted
                 && e.CompletionReason == CompletionReason.Caught)
             && rig.Needs.Hunger >= 80 && rig.Needs.Hunger < 80.1,
-            "ulovek ma outcome a duvod Caught a hlad ulovkem neklesne");
-        T.Is(paused is { Admissible: false, Rejection: RejectionReason.HuntPaused }
-            && rig.Decision.GetCurrentIntent(tick - 1)?.ActivityId != ActivityIds.Hunt,
-            "DOCASNE do rezu 5: po ulovku plati pauza lovu v trace jako HuntPaused");
+            "ulovek ma outcome Caught a hlad ulovkem neklesne");
+        T.Is(hunt is null or { Admissible: true, Rejection: not RejectionReason.HuntPaused },
+            "po ulovku Hunt neni HuntPaused (trace: " + hunt?.Rejection + ")");
+        T.Is(rig.World.TryGetNearestResource(ResourceKind.Carcass, rig.Movement.PositionX,
+                rig.Movement.PositionZ, out var carcass) && carcass.Available && carcass.RemainingMassKg > 0,
+            "po ulovku existuje mrtvola");
+        T.Is(feed is { Admissible: true, Selected: true }
+            && rig.Decision.GetCurrentIntent(tick)?.ActivityId == ActivityIds.Feed,
+            "po ulovku zviti Feed");
     }
 
     static void HuntStateMidChase()
@@ -893,6 +911,7 @@ public static partial class ActivitiesTests
         var wrong = BuildWolf(decisionConfiguration: new DecisionConfiguration(
             new[]
             {
+                ActivityCatalog.DefinitionFor(ActivityIds.Feed),
                 pointHunt,
                 ActivityCatalog.DefinitionFor(ActivityIds.Rest),
                 ActivityCatalog.DefinitionFor(ActivityIds.Idle),
@@ -1049,18 +1068,20 @@ public static partial class ActivitiesTests
             var world = new WorldQueryStub();
             world.AddEntity("jelen-1", 20, 0, WorldEntityKind.Prey, speedMS: 5);
             var sink = new BufferedDecisionLogSink(8192);
+            var vyziva = new VyzivaModule(ReferenceCreatures.WolfNutrition, needs);
             var decision = new DecisionModule(needs, perception, movement, entityId: "vlk-1",
                 logSink: sink,
                 configuration: new DecisionConfiguration(
                     new[]
                     {
+                        ActivityCatalog.DefinitionFor(ActivityIds.Feed),
                         ActivityCatalog.DefinitionFor(ActivityIds.Hunt),
                         ActivityCatalog.DefinitionFor(ActivityIds.Drink),
                         ActivityCatalog.DefinitionFor(ActivityIds.Rest),
                         ActivityCatalog.DefinitionFor(ActivityIds.Idle),
                     }, fleeSafeDistanceM: 30, treatUnlistedAsThreat: treatUnlisted),
                 worldQuery: world);
-            var activities = new ActivitiesModule(decision, world, HuntActivities());
+            var activities = new ActivitiesModule(decision, world, HuntActivities(), vyziva: vyziva);
             if (!treatUnlisted)
             {
                 T.Is(relation == RelationKind.Unlisted

@@ -442,6 +442,14 @@ def self_test() -> int:
         if "- TR.Hunt.79 |" in copied["koncept"]:
             raise ValueError("self-test: radek TR.Hunt.79 v X8 se nepodarilo odebrat")
 
+    def mutate_x8_missing_feed_02(copied):
+        # Řez 5C: řádek TR.Feed.02 v X8 musí sedět s grafem WF.Feed.
+        copied["koncept"] = re.sub(
+            r"^- TR\.Feed\.02 \|.*\n", "", copied["koncept"], count=1, flags=re.MULTILINE
+        )
+        if "- TR.Feed.02 |" in copied["koncept"]:
+            raise ValueError("self-test: radek TR.Feed.02 v X8 se nepodarilo odebrat")
+
     def mutate_activities(copied):
         copied["activities_code"] = copied["activities_code"].replace(
             "ST.Hunt.vypad", "ST.Hunt.vypadX"
@@ -533,6 +541,7 @@ def self_test() -> int:
         ("PAR: code= ukazuje na neexistujici clen", mutate_par_unknown_identifier, "CatchRangeXM"),
         ("PAR: novy konfiguracni parametr bez radku", mutate_par_new_member, "NovyParametrM nema radek PAR"),
         ("PAR: default stalk_max_ticks nesouhlasi s kodem", mutate_par_default, "PAR.M06.stalk_max_ticks"),
+        ("X8: chybi radek TR.Feed.02", mutate_x8_missing_feed_02, "TR.Feed.02"),
     ]
     for name, mutate, expected in cases:
         copied = _copy_inputs(base)

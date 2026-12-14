@@ -25,7 +25,7 @@ Vlastník (t1319u): hlad, žízeň, body únavy, potřeba `Bezpeci`. Únava = ul
 
 ## Modul `vyziva`
 
-- [x] Do zavedení zásobníku trávení jídlo snižuje hlad okamžitě (2026-12-05, t1287u)
+- [x] Do zavedení zásobníku trávení jídlo snižuje hlad okamžitě (2026-12-05, t1287u); zásobník trávení a energie zaveden v řezu 5 M06 (R-2026-12-14-01, RULE.M03.HungerSignal a RULE.M03.StomachEnergyStore), okamžitý převod platí jen pro druhy bez `vyziva`
 - [x] Pole definice / genetiky / instance odsouhlasena Janem (2026-12-06, t16u, body 2 a 11; pracovní id jsou návrh)
 - [x] Povinné a volitelné závislosti zapsané (povinná `potreby`; volitelná `anatomie`; 2026-12-06, t16u, bod 11)
 - [x] Kadence zapsaná (`Event`; zásobník trávení až později; 2026-12-06, t16u, bod 8)

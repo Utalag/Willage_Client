@@ -54,14 +54,19 @@ public static class ReferenceCreatures
   public static SpeciesNeeds HareNeeds { get; } = BuildNeeds(1.0 / 3.0, 1, nightMult: 0, withSocial: false);
   public static SpeciesNeeds WolfNeeds { get; } = BuildNeeds(2, 1, nightMult: 0, withSocial: true);
 
-  public static SpeciesNutrition HumanNutrition { get; } = new(DietType.Omnivore, 13150, 2500, 6000);
-  public static SpeciesNutrition GoblinNutrition { get; } = new(DietType.Omnivore, 11400, 2200, 5000);
+  public static SpeciesNutrition HumanNutrition { get; } = new(DietType.Omnivore, 13150, 2500, 7890,
+      energyStoreDays: 5, stomachEmptyingHours: 5, intakeRateKJPerHour: 3156);
+  public static SpeciesNutrition GoblinNutrition { get; } = new(DietType.Omnivore, 11400, 2200, 6840,
+      energyStoreDays: 5, stomachEmptyingHours: 5, intakeRateKJPerHour: 2736);
   /// <summary>Celková denní voda odsouhlasena Janem 2026-12-06 (laň 12 000 ml).</summary>
-  public static SpeciesNutrition DeerNutrition { get; } = new(DietType.Herbivore, 27000, 12000, 4500);
+  public static SpeciesNutrition DeerNutrition { get; } = new(DietType.Herbivore, 27000, 12000, 25_380,
+      energyStoreDays: 5, stomachEmptyingHours: 21, intakeRateKJPerHour: 10_152);
   /// <summary>Celková denní voda odsouhlasena Janem 2026-12-06 (zajíc 1 000 ml).</summary>
-  public static SpeciesNutrition HareNutrition { get; } = new(DietType.Herbivore, 3200, 1000, 800);
+  public static SpeciesNutrition HareNutrition { get; } = new(DietType.Herbivore, 3200, 1000, 284.8,
+      energyStoreDays: 3, stomachEmptyingHours: 1.335, intakeRateKJPerHour: 684);
   /// <summary>Celková denní voda odsouhlasena Janem 2026-12-06 (vlk 2 400 ml).</summary>
-  public static SpeciesNutrition WolfNutrition { get; } = new(DietType.Carnivore, 16300, 2400, 27600);
+  public static SpeciesNutrition WolfNutrition { get; } = new(DietType.Carnivore, 16300, 2400, 44_010,
+      energyStoreDays: 5, stomachEmptyingHours: 24, intakeRateKJPerHour: 26_406);
 
   static SpeciesPerception CommonPerception(
       double visionAngleDeg, double visionRangeM, double hearingIn, double smellIn, double soundOut, double smellOut,
@@ -139,13 +144,14 @@ public static class ReferenceCreatures
   /// loví, pije a odpočívá; entita mimo seznamy pro něj není hrozba
   /// (TreatUnlistedAsThreat false, rozhodnutí Jana 13. 12. 2026), aby neutíkal
   /// před detekovanou kořistí. Bezpečná vzdálenost vlka 30 m je rozhodnutá.
-  /// Krmení po úlovku (Feed) patří řezu 5, proto tu Eat ani Feed není.
+  /// Krmení po úlovku (Feed) je před Huntem (řez 5, R5-12).
   /// HalfDistanceM 100 m je rozhodnutí Jana A4-01 (13. 12. 2026): při hladu 80
   /// je skóre Hunt kladné do 140 m, při hladu 100 do 200 m.
   /// </summary>
   public static DecisionConfiguration WolfDecision { get; } = new(
     new[]
     {
+      ActivityCatalog.DefinitionFor(ActivityIds.Feed),
       ActivityCatalog.DefinitionFor(ActivityIds.Hunt),
       ActivityCatalog.DefinitionFor(ActivityIds.Drink),
       ActivityCatalog.DefinitionFor(ActivityIds.Rest),

@@ -1,4 +1,5 @@
 using Willage.Organism.Attributes;
+using Willage.Organism.Nutrition;
 
 namespace Willage.Organism.Needs;
 
@@ -46,6 +47,7 @@ public sealed class PotrebyModule : IPotreby
     double _thirstCriticalHours;
     int _hungerCriticalDaysCompleted;
     int _thirstCriticalDaysCompleted;
+    IHungerSource? _hungerSource;
 
     /// <summary>Kadence <c>potreby</c>: každou sekundu.</summary>
     public static ModuleCadence DefaultCadence => ModuleCadence.EverySeconds(1);
@@ -183,7 +185,15 @@ public sealed class PotrebyModule : IPotreby
         if (points <= 0 || !double.IsFinite(points)) throw new ArgumentOutOfRangeException(nameof(points), points, "Počet bodů musí být kladné konečné číslo.");
         switch (need)
         {
-            case NeedId.Hunger: _hunger = Math.Max(0, _hunger - points); break;
+            case NeedId.Hunger:
+                if (_hungerSource is not null)
+                {
+                    _hungerSource.IngestStomachPoints(tick, points);
+                    SyncHungerFromSource(tick);
+                }
+                else
+                    _hunger = Math.Max(0, _hunger - points);
+                break;
             case NeedId.Thirst: _thirst = Math.Max(0, _thirst - points); break;
             case NeedId.Safety: _safety = Math.Max(0, _safety - points); break;
             case NeedId.SocialContact:
@@ -315,7 +325,7 @@ public sealed class PotrebyModule : IPotreby
         var fraction = Math.Min(1, hours / fullSleepHours);
         var reduction = fraction * Attributes.GetEndurance();
         if (IsThirstCritical()) reduction = 0;
-        else if (IsHungerCritical()) reduction *= HungerSleepFactor();
+        else if (IsHungerCritical() && _hungerSource is null) reduction *= HungerSleepFactor();
         if (reduction <= 0) return;
         ReduceFatigue(reduction);
     }
@@ -364,8 +374,28 @@ public sealed class PotrebyModule : IPotreby
         if (tick < _lastUpdateTick) throw new ArgumentOutOfRangeException(nameof(tick), tick, "Tik nesmí běžet zpět v čase.");
         if (tick == _lastUpdateTick) return;
         ApplySimulation(_lastUpdateTick, tick);
+        if (_hungerSource is not null)
+        {
+            _hungerSource.AdvanceDigestionTo(tick);
+            SyncHungerFromSource(tick);
+        }
         _lastUpdateTick = tick;
     }
+
+    /// <summary>Připojení zdroje hladu z modulu <c>vyziva</c> (jen jednou).</summary>
+    internal void ConnectHungerSource(IHungerSource source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        if (_hungerSource is not null)
+            throw new InvalidOperationException("Zdroj hladu je už připojený.");
+        _hungerSource = source;
+    }
+
+    /// <summary>Je připojený zdroj hladu z modulu <c>vyziva</c>?</summary>
+    internal bool HasHungerSource => _hungerSource is not null;
+
+    /// <summary>Přepíše signál hladu podle žaludku a zásobníku.</summary>
+    internal void SyncHungerFromSource(long tick) => _hunger = _hungerSource!.HungerAt(tick);
 
     void ApplySimulation(long fromTick, long toTick)
     {
@@ -424,14 +454,16 @@ public sealed class PotrebyModule : IPotreby
         var hungerBefore = _hunger;
         var thirstBefore = _thirst;
 
-        _hunger = Clamp100(_hunger + hungerRate * gameHours);
+        if (_hungerSource is null)
+            _hunger = Clamp100(_hunger + hungerRate * gameHours);
         _thirst = Clamp100(_thirst + thirstRate * gameHours);
         if (Species.SafetyGrowthRate is { } sg) _safety = Clamp100(_safety + sg * gameHours);
         if (Species.SafetyDecayRate is { } sd) _safety = Clamp100(_safety - sd * gameHours);
         if (Species.HasSocialContactSlot && Species.SocialContactGrowthRate is { } sc)
             _socialContact = Clamp100(_socialContact + sc * gameHours);
         ApplyFatigueOverGameHours(gameHours);
-        TrackHungerCriticalHours(gameHours, wasHungerCritical, hungerBefore, hungerRate);
+        if (_hungerSource is null)
+            TrackHungerCriticalHours(gameHours, wasHungerCritical, hungerBefore, hungerRate);
         TrackThirstCriticalHours(gameHours, wasThirstCritical, thirstBefore, thirstRate);
     }
 

@@ -113,6 +113,10 @@ Každý řádek PAR nese `code=` s odkazem na kód v `cs/Willage.Organism` ve tv
 - PAR.M06.arrival_tolerance_m | unit=m | default=1.0 | range=0 az 10 | status=pracovni | src=kod | code=ActivitiesConfiguration.cs:ArrivalToleranceM
 - PAR.M06.eat_effect_points_per_game_hour | unit=body hladu za herni hodinu | default=0 | range=0 az neomezene, nad 0 kdyz se Eat provadi | status=pracovni | src=jednotka rozhodnuta Janem 2026-12-12, kalibrace pracovni; vychozi 0 znamena neprovadi se | code=ActivitiesConfiguration.cs:EatEffectPointsPerGameHour
 - PAR.M06.drink_effect_points_per_game_hour | unit=body zizne za herni hodinu | default=0 | range=0 az neomezene, nad 0 kdyz se Drink provadi | status=pracovni | src=jednotka rozhodnuta Janem 2026-12-12, kalibrace pracovni; vychozi 0 znamena neprovadi se | code=ActivitiesConfiguration.cs:DrinkEffectPointsPerGameHour
+- PAR.M06.feed_effect_points_per_game_hour | unit=body hladu za herni hodinu | default=0 | range=0 az neomezene, nad 0 kdyz se Feed provadi | status=pracovni | src=Jan 2026-12-14 R5-04 (jako Eat); referencni vlk 30 je pracovni | code=ActivitiesConfiguration.cs:FeedEffectPointsPerGameHour
+- PAR.M06.continuation_cost_factor | unit=podil 0 az 1 | default=1 | codeval=1 | range=0 az 1 (Feed a Eat maji v katalogu 0, ostatni cinnosti 1) | status=rozhodnuto | src=Jan 2026-12-14 R5-15 C, R5-24 A, R5-37 A | code=ActivityDefinition.cs:ContinuationCostFactor
+- PAR.M06.stomach_resume_fraction | unit=podil 0 az 1 | default=0.25 | range=0 az 1 | status=pracovni | src=plan rezu 5 R5-38 A | code=ActivityDefinition.cs:StomachResumeFraction
+- PAR.M06.min_meal_hours | unit=herni hodina | default=0.25 | range=0 az neomezene | status=pracovni | src=plan rezu 5 R5-49 A, Jan 2026-12-14 | code=ActivityDefinition.cs:MinMealHours
 - PAR.M06.rest_complete_stage | unit=stupen | default=Tired | range=Rested az Exhausted | status=rozhodnuto | src=rozhodnuti Jana 2026-12-12 (vychozi Tired), kod prijima Rested az Exhausted | code=ActivitiesConfiguration.cs:RestCompleteStage
 - PAR.M06.feeding_activity_level | unit=0 az 1 | default=0.3 | range=0 az 1 | status=pracovni | src=kod, OPEN.18 | code=ActivitiesConfiguration.cs:FeedingActivityLevel
 - PAR.M06.moving_activity_level | unit=0 az 1 | default=1.0 | range=0 az 1 | status=pracovni | src=kod, OPEN.18 | code=ActivitiesConfiguration.cs:MovingActivityLevel
@@ -120,7 +124,7 @@ Každý řádek PAR nese `code=` s odkazem na kód v `cs/Willage.Organism` ve tv
 - PAR.M06.escape_mode | unit=rezim pohybu | default=Run | range=povolene rezimy | status=pracovni | src=kod | code=ActivitiesConfiguration.cs:EscapeMode
 - PAR.M06.hunt_pause_s | unit=tik | default=3000 | range=nad 0 | status=rozhodnuto | src=rozhodnuti Jana 2026-12-13, plan rezu 4 R4-03, DEV.129; klic zustava kvuli stabilite, jednotka je tik | code=ActivitiesConfiguration.cs:HuntPauseTicks
 
-Poznámka řezu 4 k PAR.M06.hunt_pause_s (DOČASNÉ, rozhodnutí Jana 2026-12-13): pauza lovu se do řezu 5 nasazuje i po úlovku (krok ulovek workflow WF.Hunt), jako náhrada sytosti, protože hlad úlovkem neklesá a krmení WF.Feed zatím není. Po zavedení krmení v řezu 5 se pauza po úlovku odstraní nebo nahradí sytostí; pauza po vzdání honu zůstává. Plná odchylka je DEV.128 v KONCEPT_ORGANISMU.md X12 a plán řezu 4 sekce 4.6. Délka pauzy je 3 000 tiků podle rozhodnutí Jana 2026-12-13 (DEV.129).
+Poznámka řezu 5 k PAR.M06.hunt_pause_s: pauza po úlovku (krok ulovek) byla dočasná odchylka DEV.128 a v řezu 5A je odstraněná; po úlovku následuje WF.Feed. Pauza po vzdání honu zůstává (3 000 tiků, DEV.129).
 
 - PAR.M06.hunt_max_chase_s | unit=herni s | default=180 | range=120 az 300 | status=pracovni | src=rozhodnuty je jen rozsah 2 az 5 minut (M06 souhrn bod 1); hodnota 180 s (1800 tiku) je pracovni, Jan 2026-12-14 | codeval=1800 | code=ActivitiesConfiguration.cs:HuntMaxChaseTicks
 - PAR.M06.search_limit_ticks | unit=tik | default=300 | range=nad 0 | status=pracovni | src=OPEN.06 varianta A | code=ActivitiesConfiguration.cs:SearchLimitTicks
@@ -139,6 +143,10 @@ Poznámka řezu 4 k PAR.M06.hunt_pause_s (DOČASNÉ, rozhodnutí Jana 2026-12-13
 - PAR.M06.flee_safe_distance_vlk | unit=m | default=30 | range=30 az 30 | status=rozhodnuto | src=M06 souhrn bod 2 | per=druh | code=ActivitiesConfiguration.cs:FleeSafeDistanceM
 - PAR.M06.flee_safe_distance_clovek | unit=m | default=35 | range=35 az 35 | status=rozhodnuto | src=M06 souhrn bod 2 | per=druh | code=ActivitiesConfiguration.cs:FleeSafeDistanceM
 - PAR.M06.flee_safe_distance_skret | unit=m | default=30 | range=30 az 30 | status=rozhodnuto | src=M06 souhrn bod 2 | per=druh | code=ActivitiesConfiguration.cs:FleeSafeDistanceM
+- PAR.M06.need_curve_kind | unit=bez jednotky | default=Linear | range=Linear, Power, Logistic | status=pracovni | src=Jan 2026-12-14 krivky odezvy | code=ResponseCurve.cs:Kind
+- PAR.M06.need_curve_exponent | unit=bez jednotky | default=1 | range=nad 0 | status=pracovni | src=Jan 2026-12-14 krivky odezvy | code=ResponseCurve.cs:Exponent
+- PAR.M06.need_curve_midpoint | unit=bez jednotky | default=0.5 | range=0 az 1 | status=pracovni | src=Jan 2026-12-14 krivky odezvy | code=ResponseCurve.cs:Midpoint
+- PAR.M06.need_curve_steepness | unit=bez jednotky | default=10 | range=nad 0 | status=pracovni | src=Jan 2026-12-14 krivky odezvy | code=ResponseCurve.cs:Steepness
 
 ### M06.S6 Pravidla a vzorce
 
@@ -263,6 +271,8 @@ WF.Reproduce (Rozmnožování): stavy start (jen člen skupiny), najít partnera
 WF.Fight (Obecný boj): stavy start (událost napadení), probudit se nebo zareagovat, vyhodnotit situaci a modifikátory, bránit se nebo utéct, vést boj do konce, po skončení potřeba Péče o tělo (end, návrat do M06). Vlastníkem vyhodnocení boje je M11; M06 vlastní jen vstup z události a návrat po boji.
 
 WF.Feed (Krmení po úlovku): stavy start (mrtvola existuje), dojít k mrtvole, krmit se, nasycení nebo mrtvola spotřebována nebo krmení přerušeno (end, návrat do M06).
+
+Implementační poznámka řezu 5 (DEV.142, DEV.147, DEV.149): přechody TR.Feed.01 až 03, do konce vede jen `Sated` (hlad 0) a `CarcassDepleted` (hmota 0), `StomachFull` je pojistka; přerušení jde cestou rozhodování. Příjem je rychlost žraní druhu v kJ/h do žaludku (`IVyziva`), mrtvolu drží svět (`IWorldCarcassAccess.ConsumeCarcass`, `TryGetCarcass`). Feed, Eat a Hunt vyřazuje příznak `RequiresStomachSpace` podle volného místa v žaludku.
 
 WF.Hide (Skrývání): stavy start, najít úkryt, skrýt se, hrozba pominula (end, návrat do M06).
 

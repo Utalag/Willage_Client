@@ -1,4 +1,5 @@
 using Willage.Organism.Needs;
+using Willage.Organism.Nutrition;
 using Willage.Organism.Perception;
 
 namespace Willage.Organism.Decision;
@@ -47,11 +48,10 @@ public sealed partial class DecisionModule
         {
             var definition = activities[a];
             // Činnosti, které řez 2 nesestavuje: Escape jen vynuceně vrstvou L1,
-            // Feed patří řezu 5, spouštěče parent/event/command/threshold kandidáta
+            // Spouštěče parent/event/command/threshold kandidáta
             // samostatného záměru netvoří a fallback řeší konec sestavování.
             if (definition.Trigger != TriggerKind.Need
-                || definition.ActivityId == ActivityIds.Escape
-                || definition.ActivityId == ActivityIds.Feed)
+                || definition.ActivityId == ActivityIds.Escape)
                 continue;
             AssembleActivity(tick, definition, destination, regularCap,
                 ref count, ref dropped);
@@ -157,8 +157,28 @@ public sealed partial class DecisionModule
             return _deferredScore;
         var priority = candidate.NeedStrength * candidate.TargetValue * candidate.DistanceFactor
             * candidate.Weight * candidate.Multiplier;
-        var cost = _configuration.WeightedCost(candidate.CostTime, candidate.CostFatigue, candidate.CostMaterial);
+        var costTime = candidate.CostTime;
+        var costFatigue = candidate.CostFatigue;
+        var costMaterial = candidate.CostMaterial;
+        if (candidate.Origin == CandidateOrigin.Current)
+        {
+            var factor = ContinuationCostFactorFor(candidate.ActivityId);
+            costTime *= factor;
+            costFatigue *= factor;
+            costMaterial *= factor;
+        }
+        var cost = _configuration.WeightedCost(costTime, costFatigue, costMaterial);
         return priority - cost;
+    }
+
+    /// <summary>Faktor ceny pokračování; výchozí definice a neznámá činnost mají faktor 1 (5.6).</summary>
+    double ContinuationCostFactorFor(string activityId)
+    {
+        if (_configuration.TryGetActivity(activityId, out var definition))
+            return definition.ContinuationCostFactor;
+        if (ActivityCatalog.TryGetDefinition(activityId, out definition))
+            return definition.ContinuationCostFactor;
+        return 1;
     }
 
     static bool AnyPositiveScore(Span<IntentOption> destination, int count)
@@ -295,7 +315,8 @@ public sealed partial class DecisionModule
             if (triggerMet && _worldQuery is not null && Movement is { } movement)
             {
                 if (_worldQuery.TryGetNearestResource(resource, movement.PositionX, movement.PositionZ,
-                        out var source) && source.Available)
+                        out var source) && source.Available
+                    && (resource != ResourceKind.Carcass || source.EnergyKJPer100g > 0))
                 {
                     candidateTarget = IntentTarget.Point(source.X, source.Z, source.ResourceId);
                     meansAvailable = true;
@@ -320,7 +341,8 @@ public sealed partial class DecisionModule
     /// nekontrolují (výslovný odklad, rozhodnutí Jana 12. 12. 2026).
     /// </summary>
     RejectionReason CheckAdmissibility(long tick, in ActivityDefinition definition, bool inConfiguration,
-        bool triggerMet, bool meansAvailable, in IntentTarget target, bool validateTarget)
+        bool triggerMet, bool meansAvailable, in IntentTarget target, bool validateTarget,
+        CandidateOrigin origin = CandidateOrigin.Need)
     {
         if (!inConfiguration) return RejectionReason.UnknownActivity;
         if (!triggerMet) return RejectionReason.TriggerNotMet;
@@ -343,7 +365,49 @@ public sealed partial class DecisionModule
             && target.Kind != definition.TargetKind)
             return RejectionReason.TargetInvalid;
         if (IsTargetInDanger(target)) return RejectionReason.TargetInDanger;
+        if (definition.RequiresStomachSpace && _vyziva is not null
+            && IsStomachBlocked(tick, definition, target, origin))
+            return RejectionReason.StomachFull;
         return RejectionReason.None;
+    }
+
+    /// <summary>
+    /// Brzda plného žaludku (5.7, 6.3). Běžící záměr se posuzuje podle shody
+    /// s aktuálním záměrem, ne podle původu při sestavení: čerstvý kandidát
+    /// shodný s běžícím záměrem se na Current přeznačí až v MarkExistingOrigins
+    /// (N-04), jinak by práh obnovy přerušil rozjedené jídlo.
+    /// </summary>
+    bool IsStomachBlocked(long tick, in ActivityDefinition definition, in IntentTarget target,
+        CandidateOrigin origin)
+    {
+        var free = _vyziva!.StomachFreePoints(tick);
+        var running = origin == CandidateOrigin.Current
+            || (origin != CandidateOrigin.Deferred && _currentAction.Length > 0
+                && definition.ActivityId == _currentAction && SameTarget(target, _currentTarget));
+        if (running)
+            return free <= 0;
+        return free < StomachResumeThreshold(definition.ActivityId) * 50;
+    }
+
+    /// <summary>
+    /// Práh obnovy pro nový kandidát: odvozený práh R5-49 A
+    /// <c>max(StomachResumeFraction, MinMealHours · (v − r) / C)</c> oříznutý na 1
+    /// jen pro Eat a Feed (S-04); ostatní činnosti s příznakem (Hunt) mají
+    /// <c>StomachResumeFraction</c>.
+    /// </summary>
+    internal double StomachResumeThreshold(string activityId)
+    {
+        var fraction = _configuration.StomachResumeFraction;
+        if (activityId is not (ActivityIds.Eat or ActivityIds.Feed)) return fraction;
+        var species = _vyziva!.Species;
+        var derived = 0.0;
+        if (species.IntakeRateKJPerHour is { } rate)
+        {
+            var r = species.DigestionFlowKJPerHour;
+            var c = species.StomachCapacityKJ;
+            derived = _configuration.MinMealHours * (rate - r) / c;
+        }
+        return Math.Min(1, derived > fraction ? derived : fraction);
     }
 
     /// <summary>
@@ -361,8 +425,9 @@ public sealed partial class DecisionModule
             return true;
         }
         var urgency = Needs.GetUrgency(need);
-        // Síla kandidáta je naléhavost upravená důležitostí potřeby z profilu druhu.
-        strength = Math.Clamp(urgency * Needs.GetImportance(need), 0, 1);
+        // Síla kandidáta je naléhavost po křivce odezvy upravená důležitostí potřeby z profilu druhu.
+        var shaped = definition.NeedCurve.Evaluate(urgency);
+        strength = Math.Clamp(shaped * Needs.GetImportance(need), 0, 1);
         return Needs.HasNeed(need) && urgency > 0;
     }
 
@@ -383,7 +448,7 @@ public sealed partial class DecisionModule
             Interruptible = definition.Interruptible,
         };
         var rejection = CheckAdmissibility(tick, definition, inConfiguration: true,
-            triggerMet, meansAvailable, target, validateTarget: false);
+            triggerMet, meansAvailable, target, validateTarget: false, origin);
         return new IntentOption
         {
             Candidate = candidate,
@@ -439,7 +504,7 @@ public sealed partial class DecisionModule
             Interruptible = definition.Interruptible,
         };
         var rejection = CheckAdmissibility(tick, definition, inConfiguration,
-            triggerMet, meansAvailable: true, target, validateTarget: true);
+            triggerMet, meansAvailable: true, target, validateTarget: true, origin);
         return new IntentOption
         {
             Candidate = candidate,

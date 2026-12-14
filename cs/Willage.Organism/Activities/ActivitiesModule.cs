@@ -1,6 +1,7 @@
 using Willage.Organism.Decision;
 using Willage.Organism.Movement;
 using Willage.Organism.Needs;
+using Willage.Organism.Nutrition;
 
 namespace Willage.Organism.Activities;
 
@@ -33,7 +34,8 @@ public sealed class ActivitiesModule : IActivities
     public const string StalkStartedTickKey = "stalk_started_tick";
 
     static readonly string[] RequiredDeps = { ModuleIds.Decision };
-    static readonly string[] OptionalDeps = { ModuleIds.Movement, ModuleIds.Needs, ModuleIds.Perception };
+    static readonly string[] OptionalDeps =
+        { ModuleIds.Movement, ModuleIds.Needs, ModuleIds.Perception, ModuleIds.Nutrition };
     static readonly string[] Owned =
     {
         ActionOutcomeKey, ActionArrivedKey, ActionElapsedTicksKey,
@@ -41,6 +43,7 @@ public sealed class ActivitiesModule : IActivities
     };
 
     readonly IWorldQuery? _worldQuery;
+    readonly IVyziva? _vyziva;
     readonly ActivitiesConfiguration? _configuration;
 
     ActivityOutcome _outcome;
@@ -71,17 +74,19 @@ public sealed class ActivitiesModule : IActivities
     /// <param name="decision">Rozhodování téhož jedince (povinná závislost).</param>
     /// <param name="worldQuery">Dotaz na svět pro polohu hrozby a převalidování zdroje; null bez světa.</param>
     /// <param name="configuration">Konfigurace provádění jako data; null znamená vypnuté provádění.</param>
+    /// <param name="vyziva">Modul výživy téhož jedince; povinný při prováděném Feed (řez 5).</param>
     public ActivitiesModule(IDecision decision, IWorldQuery? worldQuery = null,
-        ActivitiesConfiguration? configuration = null)
+        ActivitiesConfiguration? configuration = null, IVyziva? vyziva = null)
     {
         ArgumentNullException.ThrowIfNull(decision);
         Decision = decision;
         _worldQuery = worldQuery;
+        _vyziva = vyziva;
         _configuration = configuration;
-        if (configuration is not null) ValidateCompleteness(decision, worldQuery, configuration);
+        if (configuration is not null) ValidateCompleteness(decision, worldQuery, vyziva, configuration);
     }
 
-    static void ValidateCompleteness(IDecision decision, IWorldQuery? worldQuery,
+    static void ValidateCompleteness(IDecision decision, IWorldQuery? worldQuery, IVyziva? vyziva,
         ActivitiesConfiguration configuration)
     {
         List<string>? missing = null;
@@ -110,24 +115,63 @@ public sealed class ActivitiesModule : IActivities
             Require(worldQuery is not null, $"IWorldQuery pro prevalidovani zdroje pri {activityId}");
             Require(decision.Movement is not null, $"modul pohyb pro {activityId}");
         }
+        if (configuration.Executes(ActivityIds.Eat))
+        {
+            if (vyziva is null)
+            {
+                Require(configuration.EatEffectPointsPerGameHour > 0,
+                    "ACT.Eat bez IVyziva vyžaduje eatEffectPointsPerGameHour > 0 (legacy druhy bez vyziva, Q3)");
+                // Q3 A: legacy Eat bez IVyziva jen pro druh bez vyziva; druh, jehož
+                // potreby čtou hlad z vyziva, jí povinnou rychlostí druhu v kJ/h.
+                Require(decision.Needs is not PotrebyModule { HasHungerSource: true },
+                    "ACT.Eat u druhu s vyziva vyžaduje IVyziva (Q3 A, R5-50 A)");
+            }
+            else
+            {
+                if (!ReferenceEquals(vyziva.Needs, decision.Needs))
+                    Require(false, "IVyziva.Needs musi byt stejna instance jako Decision.Needs pri ACT.Eat (Q3)");
+            }
+        }
+        if (configuration.Executes(ActivityIds.Feed) && vyziva is null)
+            Require(configuration.FeedEffectPointsPerGameHour > 0,
+                "ACT.Feed bez IVyziva vyžaduje feedEffectPointsPerGameHour > 0 (legacy, Q3)");
         if (configuration.Executes(ActivityIds.Hunt))
         {
-            // Lov čte polohu a rychlost kořisti ze světa, pohybuje se za ní
-            // a ztrátu kořisti pozná z vnímání (plán řezu 4 sekce 4.4).
             Require(worldQuery is not null, "IWorldQuery pro polohu a rychlost koristi pri ACT.Hunt");
             Require(decision.Movement is not null, "modul pohyb pro ACT.Hunt");
             Require(decision.Perception is not null, "modul vnimani pro ACT.Hunt (ztrata koristi)");
+            Require(worldQuery is IWorldCarcassAccess,
+                "IWorldCarcassAccess pro ohlaseni usmrceni pri ACT.Hunt (rez 5)");
+            // R5-12 (b): prováděný Hunt bez prováděného Feed by zabíjel opakovaně a hlad by neklesal.
+            Require(configuration.Executes(ActivityIds.Feed),
+                "ACT.Feed v ExecutedActivities pri provadenem ACT.Hunt (R5-12)");
+        }
+        if (configuration.Executes(ActivityIds.Feed))
+        {
+            Require(worldQuery is not null, "IWorldQuery pro prevalidovani mrtvoly pri ACT.Feed");
+            Require(worldQuery is IWorldCarcassAccess,
+                "IWorldCarcassAccess pro spotrebu mrtvoly pri ACT.Feed");
+            Require(decision.Movement is not null, "modul pohyb pro ACT.Feed");
+            Require(vyziva is not null, "IVyziva pro ACT.Feed (rez 5)");
+            Require(vyziva is not null && ReferenceEquals(vyziva.Needs, decision.Needs),
+                "IVyziva.Needs musi byt stejna instance jako Decision.Needs pri ACT.Feed");
         }
         if (decision is DecisionModule decisionModule)
         {
+            var hasHunt = false;
+            var hasFeed = false;
             var activities = decisionModule.Configuration.Activities;
             for (var i = 0; i < activities.Count; i++)
             {
                 var activityId = activities[i].ActivityId;
+                if (activityId == ActivityIds.Hunt) hasHunt = true;
+                if (activityId == ActivityIds.Feed) hasFeed = true;
                 if (activityId != ActivityIds.Idle)
                     Require(configuration.Executes(activityId),
                         $"{activityId} v ExecutedActivities (cinnost konfigurace rozhodovani)");
             }
+            if (hasHunt)
+                Require(hasFeed, "ACT.Feed v konfiguraci rozhodovani pri ACT.Hunt (R5-12)");
         }
         if (missing is not null)
             throw new ArgumentException(
@@ -147,6 +191,10 @@ public sealed class ActivitiesModule : IActivities
     public ModuleCadence Cadence => ModuleCadence.EveryTick;
     /// <inheritdoc />
     public IDecision Decision { get; }
+    /// <inheritdoc cref="IVyziva" />
+    public IVyziva? Vyziva => _vyziva;
+    /// <summary>Konfigurace provádění; null při vypnutém provádění.</summary>
+    internal ActivitiesConfiguration? Configuration => _configuration;
 
     /// <inheritdoc />
     public ActivityStepResult StepActivity(long tick, ITerrainSurface terrain)
@@ -206,6 +254,7 @@ public sealed class ActivitiesModule : IActivities
             ActivityIds.Eat when _configuration.Executes(ActivityIds.Eat) => StepEatDrink(tick, terrain, current, deltaTicks, isEat: true),
             ActivityIds.Drink when _configuration.Executes(ActivityIds.Drink) => StepEatDrink(tick, terrain, current, deltaTicks, isEat: false),
             ActivityIds.Hunt when _configuration.Executes(ActivityIds.Hunt) => StepHunt(tick, terrain, current),
+            ActivityIds.Feed when _configuration.Executes(ActivityIds.Feed) => StepFeed(tick, terrain, current, deltaTicks),
             _ => Fail(tick, current),
         };
         _lastResult = result;
@@ -532,11 +581,39 @@ public sealed class ActivitiesModule : IActivities
         Decision.Needs.ReportActivity(tick, ActivityKind.Walk, configuration.FeedingActivityLevel);
         if (deltaTicks > 0)
         {
-            var rate = isEat
-                ? configuration.EatEffectPointsPerGameHour
-                : configuration.DrinkEffectPointsPerGameHour;
-            Decision.Needs.SatisfyNeed(tick, isEat ? NeedId.Hunger : NeedId.Thirst,
-                rate * deltaTicks / ModuleCadence.TicksPerGameHour);
+            if (isEat && _vyziva is not null)
+            {
+                var species = _vyziva.Species;
+                var rateKj = species.IntakeRateKJPerHour!.Value;
+                var kj = rateKj * deltaTicks / ModuleCadence.TicksPerGameHour;
+                var freeKj = _vyziva.StomachFreePoints(tick) * species.StomachPointKJ;
+                if (kj > freeKj) kj = freeKj;
+                if (kj > 0
+                    && _worldQuery!.TryGetNearestResource(ResourceKind.Food, movement.PositionX,
+                        movement.PositionZ, out var food)
+                    && food.ResourceId == intent.Target.ResourceId)
+                {
+                    if (food.EnergyKJPer100g > 0)
+                    {
+                        var massKg = kj / (10 * food.EnergyKJPer100g);
+                        _vyziva.Eat(tick, food.EnergyKJPer100g, massKg);
+                    }
+                    else
+                    {
+                        // Pastva bez energie ve světě: jen kJ do žaludku, stomach_kg ne (B-09).
+                        var points = kj / species.StomachPointKJ;
+                        Decision.Needs.SatisfyNeed(tick, NeedId.Hunger, points);
+                    }
+                }
+            }
+            else
+            {
+                var rate = isEat
+                    ? configuration.EatEffectPointsPerGameHour
+                    : configuration.DrinkEffectPointsPerGameHour;
+                Decision.Needs.SatisfyNeed(tick, isEat ? NeedId.Hunger : NeedId.Thirst,
+                    rate * deltaTicks / ModuleCadence.TicksPerGameHour);
+            }
         }
         var needValue = isEat ? Decision.Needs.Hunger : Decision.Needs.Thirst;
         var plannedElapsed = intent.PlannedTicks > 0 && _elapsedTicks >= intent.PlannedTicks;
@@ -550,6 +627,126 @@ public sealed class ActivitiesModule : IActivities
             Decision.NotifyEvent(tick, DecisionEventKind.WorkflowCompleted);
             return result;
         }
+        // Plný žaludek až po hladu 0 (plán 5.7 a 6.1: v násobicím tvaru nastávají
+        // současně a platí hlad 0 s důvodem None); StomachFull je pojistka.
+        if (isEat && _vyziva is not null && _vyziva.StomachFreePoints(tick) <= 0)
+        {
+            movement.Stop();
+            if (!Decision.TryAdvanceWorkflow(tick, intent.Sequence, step, doneStep, trPrefix + ".04"))
+                return Interrupted(intent);
+            _outcome = ActivityOutcome.Completed;
+            var full = ResultFor(intent, _outcome, doneStep);
+            Decision.NotifyEvent(tick, DecisionEventKind.WorkflowCompleted,
+                completionReason: CompletionReason.StomachFull);
+            return full;
+        }
+        _outcome = ActivityOutcome.InProgress;
+        return ResultFor(intent, _outcome, step);
+    }
+
+    ActivityStepResult StepFeed(long tick, ITerrainSurface terrain, IntentState intent, long deltaTicks)
+    {
+        var configuration = _configuration!;
+        var movement = Decision.Movement!;
+        var vyziva = _vyziva!;
+        var carcassAccess = (IWorldCarcassAccess)_worldQuery!;
+        const ResourceKind kind = ResourceKind.Carcass;
+        var step = intent.WorkflowStep;
+        if (step == "ST.Feed.Start")
+        {
+            if (!Decision.TryAdvanceWorkflow(tick, intent.Sequence, step, "ST.Feed.GoToCarcass", "TR.Feed.01"))
+                return Interrupted(intent);
+            step = "ST.Feed.GoToCarcass";
+        }
+
+        var collapsed = Decision.Needs.FatigueStage == FatigueStage.Collapsed;
+        if (step == "ST.Feed.GoToCarcass" && !_arrived)
+        {
+            if (DistanceTo(movement, intent.Target) <= configuration.ArrivalToleranceM)
+            {
+                _arrived = true;
+                movement.Stop();
+            }
+            else if (collapsed)
+                Decision.Needs.ReportActivity(tick, ActivityKind.Rest, 0);
+            else
+            {
+                if (!_worldQuery!.TryGetNearestResource(kind, movement.PositionX, movement.PositionZ, out _))
+                    return LoseTarget(tick, intent);
+                if (movement.MovementMode != configuration.TravelMode)
+                    movement.SetMode(tick, configuration.TravelMode);
+                movement.MoveToward(new MoveTarget(intent.Target.X, intent.Target.Z));
+                Decision.Needs.ReportActivity(tick, KindForMode(movement.MovementMode),
+                    configuration.MovingActivityLevel);
+            }
+        }
+        movement.Step(tick, terrain);
+        if (step == "ST.Feed.GoToCarcass" && !_arrived
+            && DistanceTo(movement, intent.Target) <= configuration.ArrivalToleranceM)
+        {
+            _arrived = true;
+            movement.Stop();
+        }
+
+        if (step == "ST.Feed.GoToCarcass" && _arrived)
+        {
+            if (!SourceValid(kind, intent))
+            {
+                if (TryCompleteFeedDepleted(tick, intent, step, out var depleted)) return depleted;
+                return LoseTarget(tick, intent);
+            }
+            if (!Decision.TryAdvanceWorkflow(tick, intent.Sequence, step, "ST.Feed.Feeding", "TR.Feed.02"))
+                return Interrupted(intent);
+            step = "ST.Feed.Feeding";
+        }
+        if (step != "ST.Feed.Feeding")
+        {
+            _outcome = ActivityOutcome.InProgress;
+            return ResultFor(intent, _outcome, step);
+        }
+
+        if (collapsed)
+        {
+            Decision.Needs.ReportActivity(tick, ActivityKind.Rest, 0);
+            _outcome = ActivityOutcome.InProgress;
+            return ResultFor(intent, _outcome, step);
+        }
+        if (!SourceValid(kind, intent)
+            || !_worldQuery!.TryGetNearestResource(kind, movement.PositionX, movement.PositionZ,
+                out var resource))
+        {
+            if (TryCompleteFeedDepleted(tick, intent, step, out var depletedEarly)) return depletedEarly;
+            return LoseTarget(tick, intent);
+        }
+
+        Decision.Needs.ReportActivity(tick, ActivityKind.Walk, configuration.FeedingActivityLevel);
+        if (deltaTicks > 0 && resource.EnergyKJPer100g > 0)
+        {
+            var species = vyziva.Species;
+            var rateKj = species.IntakeRateKJPerHour!.Value;
+            var kj = rateKj * deltaTicks / ModuleCadence.TicksPerGameHour;
+            var freeKj = vyziva.StomachFreePoints(tick) * species.StomachPointKJ;
+            if (kj > freeKj) kj = freeKj;
+            if (kj > 0)
+            {
+                var requestedKg = kj / (10 * resource.EnergyKJPer100g);
+                var consumedKg = carcassAccess.ConsumeCarcass(tick, intent.Target.ResourceId, requestedKg);
+                if (consumedKg > 0)
+                    vyziva.Eat(tick, resource.EnergyKJPer100g, consumedKg);
+            }
+        }
+
+        // Pořadí konců podle plánu 6.1: hlad 0 (Sated), vyčerpaná mrtvola
+        // (CarcassDepleted), plný žaludek (StomachFull) jako pojistka.
+        if (Decision.Needs.Hunger <= 0)
+            return CompleteFeedWorkflow(tick, intent, step, CompletionReason.Sated);
+        if (!SourceValid(kind, intent))
+        {
+            if (TryCompleteFeedDepleted(tick, intent, step, out var depleted)) return depleted;
+            return LoseTarget(tick, intent);
+        }
+        if (vyziva.StomachFreePoints(tick) <= 0)
+            return CompleteFeedWorkflow(tick, intent, step, CompletionReason.StomachFull);
         _outcome = ActivityOutcome.InProgress;
         return ResultFor(intent, _outcome, step);
     }
@@ -884,11 +1081,8 @@ public sealed class ActivitiesModule : IActivities
         StopHuntMovement(tick, terrain);
         _arrived = true;
         _outcome = ActivityOutcome.Caught;
-        // TODO(řez 5): DOČASNĚ pauza po úlovku nahrazuje sytost do řezu 5,
-        // protože hlad úlovkem neklesá a krmení (WF.Feed) zatím není; po
-        // zavedení krmení pauzu odstranit nebo nahradit sytostí (plán řezu 4
-        // sekce 4.6, rozhodnutí Jana 13. 12. 2026).
-        Decision.SetHuntPauseUntil(tick + _configuration!.HuntPauseTicks);
+        if (_worldQuery is IWorldCarcassAccess carcassAccess)
+            carcassAccess.TryReportKill(tick, intent.Target.Id, out _);
         var result = ResultFor(intent, _outcome, "ST.Hunt.ulovek");
         Decision.NotifyEvent(tick, DecisionEventKind.WorkflowCompleted,
             completionReason: CompletionReason.Caught);
@@ -921,10 +1115,37 @@ public sealed class ActivitiesModule : IActivities
     bool SourceValid(ResourceKind kind, IntentState intent)
     {
         var movement = Decision.Movement!;
-        return _worldQuery!.TryGetNearestResource(kind, movement.PositionX, movement.PositionZ,
-                   out var resource)
-               && resource.Available
-               && resource.ResourceId == intent.Target.ResourceId;
+        if (!_worldQuery!.TryGetNearestResource(kind, movement.PositionX, movement.PositionZ,
+                out var resource))
+            return false;
+        if (!resource.Available || resource.ResourceId != intent.Target.ResourceId)
+            return false;
+        return kind != ResourceKind.Carcass || (resource.RemainingMassKg > 0 && resource.EnergyKJPer100g > 0);
+    }
+
+    bool TryCompleteFeedDepleted(long tick, IntentState intent, string step, out ActivityStepResult result)
+    {
+        if (_worldQuery is IWorldCarcassAccess carcassQuery
+            && carcassQuery.TryGetCarcass(intent.Target.ResourceId, out var carcass)
+            && carcass.RemainingMassKg <= 0)
+        {
+            result = CompleteFeedWorkflow(tick, intent, step, CompletionReason.CarcassDepleted);
+            return true;
+        }
+        result = default;
+        return false;
+    }
+
+    ActivityStepResult CompleteFeedWorkflow(long tick, IntentState intent, string step,
+        CompletionReason reason)
+    {
+        Decision.Movement?.Stop();
+        if (!Decision.TryAdvanceWorkflow(tick, intent.Sequence, step, "ST.Feed.Done", "TR.Feed.03"))
+            return Interrupted(intent);
+        _outcome = ActivityOutcome.Completed;
+        var done = ResultFor(intent, _outcome, "ST.Feed.Done");
+        Decision.NotifyEvent(tick, DecisionEventKind.WorkflowCompleted, completionReason: reason);
+        return done;
     }
 
     ActivityStepResult LoseTarget(long tick, IntentState intent)
@@ -983,6 +1204,7 @@ public sealed class ActivitiesModule : IActivities
         return intent.ActivityId switch
         {
             ActivityIds.Eat => arrived ? Clamp01(1 - Decision.Needs.Hunger / 100) : 0,
+            ActivityIds.Feed => arrived ? Clamp01(1 - Decision.Needs.Hunger / 100) : 0,
             ActivityIds.Drink => arrived ? Clamp01(1 - Decision.Needs.Thirst / 100) : 0,
             ActivityIds.Rest => arrived ? RestProgress() : 0,
             _ => 0,

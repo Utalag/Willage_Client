@@ -1,5 +1,7 @@
 # Zadání kódu M03 — `potreby`, `vyziva` (pro cloud agenta)
 
+> **Stav po řezu 5 M06 (2026-12-14, R-2026-12-14-01, DEV.144, DEV.145, DEV.158, DEV.159):** body tohoto zadání o okamžitém snížení hladu jídlem (ř. 13, 63, 226, 230, 287) platí jen pro druhy bez modulu `vyziva`. `VyzivaModule` drží žaludek a zásobník energie (`DigestionState`): `Eat` plní žaludek a vrací přijatou energii v kJ, trávení přesouvá energii do zásobníku rychlostí `C / T`, hlad je signál `(1 − S / C) · (50 + 50 · max(0, 1 − B / Bref))`. Nová povinná data druhu: `StomachEmptyingHours`, `IntakeRateKJPerHour` (> `C / T`), `EnergyStoreDays`, volitelně `EnergyStoreMinDays` a `EnergyStoreMaxDays`. Podrobnosti v `PLAN_M06_REZ5.md` 5.5 a 5.7.
+
 Větev práce: `organismus-m03-potreby` (z `organismus-m02-anatomie-atributy` `cb13494` = kód M02, zatím nemergnutý do `main`; s merge docs `organismus-m03-docs`, naposledy `0162317` (dávka Jana t16u a t17u a otevřené body zadání odsouhlasené 2026-12-06 v 01:50 Europe/Prague; předchozí schválený stav `51157de`).
 Zadání vychází z [M03_potreby_vyziva.md](M03_potreby_vyziva.md) (**horní část**: Účel, Únava, Hlad a žízeň, Rozhraní, Závislosti a časování, Odsouhlasená rozhodnutí, tabulka pěti tvorů), z kódu M01 a M02 v `cs/Willage.Organism` a z [AGENTS.md](../../../../AGENTS.md). Historický „Podrobný model“ dole v docs ber jen tam, kde ho horní část výslovně potvrzuje. Zdrojový podklad pro orientaci (mimo repo, do klienta ho nekopíruj): `mechaniky/organismus-m03-potreby-vyziva-realne.md` (Willage-source).
 
@@ -10,7 +12,7 @@ Toto zadání **jen implementuj**. Cloud agenta nespouštěj znovu, do `main` ne
 Doplnit obecný model organismu o dva moduly M03:
 
 - `potreby` — uložené stavy hladu, žízně, **bodů únavy**, sprintového zásobníku, potřeby `Safety` a slotu `SocialContact`; dopočtený stupeň únavy, postihy, naléhavost, štítky pásem; operace, kterými ostatní moduly stav mění (jen vlastník ukládá);
-- `vyziva` — druh stravy a převod jídla a pití na body hladu a žízně (příjem hned snižuje hlad / žízeň, bez zásobníku trávení).
+- `vyziva` — druh stravy a převod jídla a pití na body hladu a žízně (do řezu 5 M06 příjem hned snižoval hlad; od řezu 5 žaludek a zásobník energie, viz poznámka nahoře).
 
 Plus **malá změna M02** (`Endurance`, viz níže) a rozšíření fasády o postih z únavy. Výsledek musí jít složit s M01 `identita` a M02 `atributy` (a volitelnou `anatomie`) přes `OrganismFacade` / `OrganismDefinition`, bez drátování na konkrétní druhy v produkčním kódu.
 
@@ -41,7 +43,7 @@ Plus **malá změna M02** (`Endurance`, viz níže) a rozšíření fasády o po
 - Kouzla (M16), mimosmyslové schopnosti (M15): čtou jen stupeň únavy; žádný kód ani příznaky pro ně.
 - Omdlení a umírání na stupni `Collapsed` (M12, hod 1k6 ze seedu): `potreby` jen hlásí stupeň a zakáže pohyb.
 - Emoce a nálada (M10), stres, `socialni_vazby`, preference (M07), rozhodování (M06): žádné moduly, žádná závislost v kódu navíc.
-- Zásobník trávení (`DigestionState`), `Appetite`, `Satiety`, `Hydration`, `Energy`, `Nutrition`, `MaxEnergy`, samostatná hodnota `Sleep`, teplo, hygiena, nemoc z prochladnutí, jedovatost a kazivost jídla.
+- (Zásobník trávení `DigestionState` a zásobník energie zavedeny v řezu 5 M06, viz poznámka nahoře.) `Appetite`, `Satiety`, `Hydration`, `Energy`, `Nutrition`, `MaxEnergy` (zásobník energie je nový prvek, ne tyto názvy, DEV.153), samostatná hodnota `Sleep`, teplo, hygiena, nemoc z prochladnutí, jedovatost a kazivost jídla.
 - Šablony sazeb podle `DietType` / hmotnosti (sazby z hmotnosti „později“), genetika (`potreby.genetika`, `vyziva.genetika` jsou prázdné sloty, nic nevytvářej).
 - Omezení počtu spánků za den a pravidlo „po 24 h bez spánku se nicnedělání počítá jako procházka“ (odložené do M06 / M07; Jan vzal na vědomí). Stínová únava **není** mimo rozsah: patří do Kroku 2 po jádru.
 - Úložiště: JSON, `IEntityStore`, event bus. Událost „`Collapsed`“ se v této verzi neimplementuje (v kódu není infrastruktura událostí).

@@ -33,5 +33,5 @@ patří do zdroje a do dat generátoru.
   od řezu 4B v X8 (DEV.131), takže reálná data musí projít bez chyby.
   Negativní test kontroly: `python3 kontrola_shody.py --self-test`
   na kopiích dat ověří, že kontrola záměrnou neshodu v grafu jelena
-  i vlka, v katalogu, v X8 (včetně chybějícího řádku TR.Hunt.79) a v kódu
+  i vlka, v katalogu, v X8 (včetně chybějícího řádku TR.Hunt.79 a od řezu 5 TR.Feed.02, 15 mutací) a v kódu
   činností odhalí, a že reálná data procházejí bez chyby.
