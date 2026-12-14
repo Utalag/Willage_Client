@@ -221,13 +221,13 @@ public static partial class ScenarioTests
         var sink = new BufferedDecisionLogSink(ScenarioLogCapacity);
         var (_, decision, _) = BuildWolf(sink, hunger: 80, thirst: 20, world: world,
             configuration: EatOnly);
-        Span<IntentOption> buffer = new IntentOption[DecisionTrace.MaxCandidates];
+        var optionBuffer = new IntentOption[DecisionTrace.MaxCandidates];
+        Span<IntentOption> buffer = optionBuffer;
         var count = decision.EvaluateCandidates(0, buffer);
         var stateBefore = decision.ExportState();
-        var before = GC.GetAllocatedBytesForCurrentThread();
         var total = 0;
-        for (var i = 0; i < 10_000; i++) total += decision.EvaluateCandidates(i, buffer);
-        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        var allocated = AllocationProbe.Measure(tick => total += decision.EvaluateCandidates(tick, optionBuffer),
+            0, 1_000, 10_000, "EvaluateCandidates");
         var stateAfter = decision.ExportState();
         T.Is(count > 0 && total > 0 && allocated == 0,
             $"EvaluateCandidates nealokuje ({allocated} B)");

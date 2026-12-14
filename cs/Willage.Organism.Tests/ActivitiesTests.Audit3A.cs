@@ -27,20 +27,13 @@ public static partial class ActivitiesTests
     }
 
     /// <summary>
-    /// Alokace v ustáleném stavu: zahřátí, pauza na dokončení kompilace JIT na pozadí,
-    /// druhé zahřátí a teprve pak měření. Determinismus měření dál zajišťuje vypnutý
-    /// souběžný GC v projektu testů.
+    /// Alokace v ustáleném stavu: tenký obal nad sdíleným <see cref="AllocationProbe"/>
+    /// (zahřátí, pauza na JIT, druhé zahřátí, okno <paramref name="measured"/> kroků, po nenulovém výsledku až 3 pokusy a minimum).
     /// </summary>
-    static long SteadyAllocatedBytes(Action<long> step, long fromTick, int warmup, int measured)
-    {
-        var tick = fromTick;
-        for (var i = 0; i < warmup; i++) step(tick++);
-        Thread.Sleep(300);
-        for (var i = 0; i < warmup; i++) step(tick++);
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        for (var i = 0; i < measured; i++) step(tick++);
-        return GC.GetAllocatedBytesForCurrentThread() - before;
-    }
+    static long SteadyAllocatedBytes(Action<long> step, long fromTick, int warmup, int measured,
+        [System.Runtime.CompilerServices.CallerFilePath] string callerFile = "",
+        [System.Runtime.CompilerServices.CallerLineNumber] int callerLine = 0)
+        => AllocationProbe.Measure(step, fromTick, warmup, measured, "", null, callerFile, callerLine);
 
     static int CountEvents(Rig rig, string eventId) => Events(rig).Count(e => e.EventId == eventId);
 

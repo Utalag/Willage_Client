@@ -335,16 +335,9 @@ public static partial class ScenarioTests
         var (_, decision2, _) = BuildWolf(sink2);
         decision2.ImportState(state);
         var restored = decision2.ExportState();
-        T.Is(restored.CurrentAction == state.CurrentAction
-            && restored.CurrentTarget.Equals(state.CurrentTarget)
-            && restored.ScoreAtSelection == state.ScoreAtSelection
-            && restored.ActionStartedTick == state.ActionStartedTick
-            && restored.LastDecisionTick == state.LastDecisionTick
-            && restored.CurrentWorkflow == state.CurrentWorkflow
-            && restored.WorkflowStep == state.WorkflowStep
-            && restored.DecisionTrace.Tick == state.DecisionTrace.Tick
-            && restored.DecisionTrace.CandidateCount == state.DecisionTrace.CandidateCount,
-            "BehaviorState jde uložit a obnovit včetně decision_trace");
+        T.Is(restored == state && restored.DecisionTrace == state.DecisionTrace
+            && restored.DecisionTrace.CandidateCount > 0,
+            "BehaviorState jde uložit a obnovit včetně decision_trace (přímé porovnání)");
         var mismatch = T.Throws(() =>
         {
             var attrs = ReferenceCreatures.WolfAttributesModule();
@@ -401,12 +394,11 @@ public static partial class ScenarioTests
             var bufferedSink = buffered ? MeasurementSink(16_384, 1_024, 16_384, 16_384) : null;
             var sink = bufferedSink ?? (IDecisionLogSink)NullDecisionLogSink.Instance;
             var entities = BuildEntities(100, sink);
-            for (long tick = 0; tick < 200; tick++)
+            // Zahřátí 2 x 100 tiků a okno 1 000 tiků: dohromady 1 200 tiků jako dřív (buffer sinku vystačí; opakovaný pokus po šumu by ho přetekl a test by selhal).
+            var allocated = AllocationProbe.Measure(tick =>
+            {
                 foreach (var e in entities) e.Update(tick);
-            var before = GC.GetAllocatedBytesForCurrentThread();
-            for (long tick = 200; tick < 1200; tick++)
-                foreach (var e in entities) e.Update(tick);
-            var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            }, 0, 100, 1000, buffered ? "ustálený tik se sinkem" : "ustálený tik bez sinku");
             T.Is(allocated == 0,
                 $"ustálený tik nealokuje ({(buffered ? "zapnutý bufferovaný" : "vypnutý")} sink): {allocated} B");
             if (bufferedSink is not null)

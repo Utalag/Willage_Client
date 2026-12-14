@@ -52,16 +52,64 @@ public readonly record struct TraceCandidate
 /// 12. 12. 2026). Žádná alokace v tiku; kandidáti nad kapacitu se počítají
 /// jako zahození, ne růst bufferu. Poslední slot je vyhrazený pro fallback Idle.
 /// </summary>
+/// <remarks>
+/// Generovaná rovnost záznamů s <see cref="InlineArrayAttribute"/> selhává, proto má buffer
+/// vlastní obsahovou rovnost přes všech <see cref="DecisionTrace.MaxCandidates"/> slotů.
+/// Rovnost záznamu <see cref="DecisionTrace"/> porovnává jen platné kandidáty a smetí
+/// za <see cref="DecisionTrace.CandidateCount"/> ignoruje. Porovnání a hash nealokují.
+/// </remarks>
 [InlineArray(DecisionTrace.MaxCandidates)]
-public struct TraceCandidateBuffer
+public struct TraceCandidateBuffer : IEquatable<TraceCandidateBuffer>
 {
     TraceCandidate _element0;
+
+    /// <summary>Obsahová rovnost přes všechny sloty bufferu, včetně neplatných za počtem kandidátů.</summary>
+    /// <param name="other">Druhý buffer.</param>
+    public readonly bool Equals(TraceCandidateBuffer other) => PrefixEquals(this, other, DecisionTrace.MaxCandidates);
+
+    /// <inheritdoc />
+    public override readonly bool Equals(object? obj) => obj is TraceCandidateBuffer other && Equals(other);
+
+    /// <summary>Hash přes všechny sloty bufferu; souhlasí s <see cref="Equals(TraceCandidateBuffer)"/>.</summary>
+    public override readonly int GetHashCode() => PrefixHash(this, DecisionTrace.MaxCandidates);
+
+    /// <summary>Obsahová rovnost dvou bufferů.</summary>
+    /// <param name="left">Levý buffer.</param>
+    /// <param name="right">Pravý buffer.</param>
+    public static bool operator ==(TraceCandidateBuffer left, TraceCandidateBuffer right) => left.Equals(right);
+
+    /// <summary>Obsahová nerovnost dvou bufferů.</summary>
+    /// <param name="left">Levý buffer.</param>
+    /// <param name="right">Pravý buffer.</param>
+    public static bool operator !=(TraceCandidateBuffer left, TraceCandidateBuffer right) => !left.Equals(right);
+
+    /// <summary>Rovnost prvních <paramref name="count"/> slotů; buffery se předávají kopií kvůli CS9165.</summary>
+    internal static bool PrefixEquals(TraceCandidateBuffer left, TraceCandidateBuffer right, int count)
+    {
+        ReadOnlySpan<TraceCandidate> a = left;
+        ReadOnlySpan<TraceCandidate> b = right;
+        count = Math.Clamp(count, 0, DecisionTrace.MaxCandidates);
+        for (var i = 0; i < count; i++)
+            if (!a[i].Equals(b[i])) return false;
+        return true;
+    }
+
+    /// <summary>Hash prvních <paramref name="count"/> slotů; buffer se předává kopií kvůli CS9165.</summary>
+    internal static int PrefixHash(TraceCandidateBuffer buffer, int count)
+    {
+        ReadOnlySpan<TraceCandidate> a = buffer;
+        count = Math.Clamp(count, 0, DecisionTrace.MaxCandidates);
+        var hash = new HashCode();
+        for (var i = 0; i < count; i++) hash.Add(a[i]);
+        return hash.ToHashCode();
+    }
 }
 
 /// <summary>
 /// Záznam jednoho rozhodnutí (KEY.rozhodovani.decision_trace, X7): tik, vrstva,
 /// důvod přepočtu a kandidáti se složkami skóre. Poslední rozhodnutí drží modul;
-/// retence historie je OPEN.61.
+/// retence historie je OPEN.61. Rovnost a hash jsou obsahové a berou jen prvních
+/// <see cref="CandidateCount"/> kandidátů; smetí v bufferu za nimi se ignoruje.
 /// </summary>
 public readonly record struct DecisionTrace
 {
@@ -93,6 +141,32 @@ public readonly record struct DecisionTrace
 
     /// <summary>Je v záznamu rozhodnutí?</summary>
     public bool HasDecision => Tick >= 0;
+
+    /// <summary>
+    /// Obsahová rovnost: všechna pole a prvních <see cref="CandidateCount"/> kandidátů
+    /// (počet se ořízne na 0 až <see cref="MaxCandidates"/>). Bez alokací.
+    /// </summary>
+    /// <param name="other">Druhý záznam.</param>
+    public bool Equals(DecisionTrace other)
+        => Tick == other.Tick && Layer == other.Layer && Reason == other.Reason
+            && EntityId == other.EntityId && SelectedActivityId == other.SelectedActivityId
+            && CandidateCount == other.CandidateCount && DroppedCandidates == other.DroppedCandidates
+            && TraceCandidateBuffer.PrefixEquals(Candidates, other.Candidates, CandidateCount);
+
+    /// <summary>Hash souhlasící s <see cref="Equals(DecisionTrace)"/>: pole a prvních <see cref="CandidateCount"/> kandidátů.</summary>
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        hash.Add(Tick);
+        hash.Add(Layer);
+        hash.Add(Reason);
+        hash.Add(EntityId);
+        hash.Add(SelectedActivityId);
+        hash.Add(CandidateCount);
+        hash.Add(DroppedCandidates);
+        hash.Add(TraceCandidateBuffer.PrefixHash(Candidates, CandidateCount));
+        return hash.ToHashCode();
+    }
 
     /// <summary>Kandidát na indexu v bufferu.</summary>
     /// <param name="index">Index 0 až <see cref="CandidateCount"/>−1.</param>

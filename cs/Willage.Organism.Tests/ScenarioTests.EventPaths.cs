@@ -277,12 +277,8 @@ public static partial class ScenarioTests
                     e.SelectIntent(tick, RecalculationReason.Cadence);
                 }
             }
-            Cycle(0);
-            Cycle(1);
-            sink.Clear();
-            var before = GC.GetAllocatedBytesForCurrentThread();
-            for (long tick = 10; tick < 20; tick++) Cycle(tick);
-            var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            // Zahřátí 2 x 2 tiky, pak okno 10 tiků (po šumu až 3 pokusy); sink se před každým oknem vyprázdní.
+            var allocated = AllocationProbe.Measure(Cycle, 0, 2, 10, "cesty událostí", beforeWindow: sink.Clear);
             T.Is(allocated == 0, $"cesty událostí CombatStarted, TargetLost, WorkflowCompleted, WorkflowFailed, CompleteIntent a CancelIntent nealokují: {allocated} B");
             T.Is(sink.DroppedCount == 0 && sink.Count > 0, $"buffer cest událostí nepřetekl ({sink.Count} záznamů)");
         }

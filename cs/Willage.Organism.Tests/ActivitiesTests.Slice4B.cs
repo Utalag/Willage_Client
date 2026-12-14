@@ -157,10 +157,8 @@ public static partial class ActivitiesTests
         PerceivePrey(target, 80, speedMS: 1.4);
         target.Decision.ImportState(behavior);
         target.Activities.ImportState(activities);
-        // BehaviorState nese DecisionTrace s inline polem, jeho == nelze volat;
-        // porovnávají se klíče, na kterých strop stojí.
         var restored = target.Decision.ExportState();
-        T.Is(restored.ActionStartedTick == behavior.ActionStartedTick && behavior.ActionStartedTick == 0
+        T.Is(restored == behavior && behavior.ActionStartedTick == 0
             && restored.WorkflowStep == "ST.Hunt.plizeni"
             && target.Activities.ExportState() == activities,
             "export po importu uprostred priblizeni drzi action_started_tick 0 a krok plizeni");

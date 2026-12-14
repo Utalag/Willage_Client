@@ -1018,6 +1018,8 @@ public static partial class ActivitiesTests
                 world.MoveEntity("jelen-1", movement.PositionX + 50, 0, speedMS: 5);
                 activities.StepActivity(tick, Terrain);
             };
+            // Okno 1 000 kroků jako dřív; hon má strop 1 800 tiků (2 x 100 zahřátí + 1 000 měřených).
+            // Opakovaný pokus po šumu by strop přešel a test by selhal, ne prošel falešně.
             var allocated = SteadyAllocatedBytes(chaseStep, 0, 100, 1000);
             var intent = rig.Decision.GetCurrentIntent(1200);
             T.Is(intent?.Sequence == sequence && intent?.WorkflowStep == "ST.Hunt.stihani",
