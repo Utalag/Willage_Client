@@ -11,4 +11,14 @@ obj/
 godot-prototyp/**/*.translation
 godot-prototyp/**/*.csv.import
 
+# Provozní soubory, do gitu nepatří (úklid repa balík A, docs/UKLID_REPA.md)
+# Logy běhů studií, prototypu a nástrojů. Snímky shots/ v gitu zůstávají jako doklady.
+*.log
 __pycache__/
+*.pyc
+*.pyo
+.DS_Store
+*.tmp
+*.bak
+*~
+node_modules/
