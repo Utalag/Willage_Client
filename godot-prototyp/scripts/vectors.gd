@@ -156,7 +156,7 @@ const Gen3 = preload("res://scripts/gen3/gen3_proto.gd")
 const G3 = preload("res://scripts/gen3/gen_v3.gd")
 const S3 = preload("res://scripts/gen3/gen3_stack.gd")
 const WT = preload("res://scripts/gen3/water_table.gd")
-const STUDY_VECTORS := "../lozika-studie/vectors/gen_v3_vectors.json"
+const STUDY_VECTORS := "../geo/studie/lozika-studie/vectors/gen_v3_vectors.json"
 const GEN3_CASES := [
 	# recept, seed, zrcadlení, rotace, posun, ore_bonus (unikátní = 0.12 → bonus 50 %)
 	["louka", 101, false, 0, 0, 0.0], ["louka", 404, false, 0, 0, 0.0], ["kopec", 303, false, 0, 0, 0.0],

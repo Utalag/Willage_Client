@@ -1,7 +1,7 @@
 extends Node
 ## E66 terén a voda ze studie v prototypu (gen bp), přidá ho demo_runner.gd:
-##   -- --e66-shots   snímky ../blueprint-studie/shots/66_*.png: řeka, tůň, pramen, vodopád na okraji, rentgen řez
-##   -- --e66b-bok    bok ostrova před / po (nastavení side_plain) → ../blueprint-studie/shots/66b_bok.png
+##   -- --e66-shots   snímky ../geo/studie/blueprint-studie/shots/66_*.png: řeka, tůň, pramen, vodopád na okraji, rentgen řez
+##   -- --e66b-bok    bok ostrova před / po (nastavení side_plain) → ../geo/studie/blueprint-studie/shots/66b_bok.png
 ##   -- --e66-bench   měření vložení bloků, kopání u vody (lokální přepočet + kroky R) a kontrola proti plnému výpočtu
 ##                    → shots/66_parita/66_bench.txt
 
@@ -60,9 +60,9 @@ func _label(t: String) -> void:
 func _snap(name: String) -> void:
 	for i in 8:
 		await RenderingServer.frame_post_draw
-	var d := ProjectSettings.globalize_path("res://../blueprint-studie/shots/")
+	var d := ProjectSettings.globalize_path("res://../geo/studie/blueprint-studie/shots/")
 	m.get_viewport().get_texture().get_image().save_png(d + name)
-	print("uloženo blueprint-studie/shots/", name)
+	print("uloženo geo/studie/blueprint-studie/shots/", name)
 
 ## nejsilnější koryto (ne tůň), střed největší tůně, pramen, vodopád přes okraj (nejvyšší průtok)
 func _sites() -> Dictionary:
@@ -174,8 +174,8 @@ func _bok() -> void:
 	var out := Image.create(w * 2, h, false, a.get_format())
 	out.blit_rect(a, Rect2i(0, 0, w, h), Vector2i(0, 0))
 	out.blit_rect(b, Rect2i(0, 0, w, h), Vector2i(w, 0))
-	out.save_png(ProjectSettings.globalize_path("res://../blueprint-studie/shots/66b_bok.png"))
-	print("uloženo blueprint-studie/shots/66b_bok.png")
+	out.save_png(ProjectSettings.globalize_path("res://../geo/studie/blueprint-studie/shots/66b_bok.png"))
+	print("uloženo geo/studie/blueprint-studie/shots/66b_bok.png")
 	get_tree().quit()
 
 func _place(s: Vector2i, kind: String, seed: int) -> Dictionary:

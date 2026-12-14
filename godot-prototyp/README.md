@@ -11,7 +11,7 @@ $G --path /workspace/willage-ideas/godot-prototyp            # interaktivně (s 
 ./shoot.sh                                                     # demo bez okna -> shots/*.png (1280 × 800)
 $G --path . -- --gen=v3                                        # gen-v3 (dřív výchozí); --gen=proto = původní STRATA; výchozí je --gen=bp (E66)
 $G --headless --path . -- --e66-bench                          # E66 vložení bloků, kopání u vody, kontrola proti plnému výpočtu -> shots/66_parita/66_bench.txt
-xvfb-run -a -s "-screen 0 1280x800x24" $G --rendering-driver opengl3 --path . -- --e66-shots   # -> ../blueprint-studie/shots/66_*.png
+xvfb-run -a -s "-screen 0 1280x800x24" $G --rendering-driver opengl3 --path . -- --e66-shots   # -> ../geo/studie/blueprint-studie/shots/66_*.png
 $G --headless --path . -s res://tools/parita_e66.gd -- --test=vse   # parita přenesených modulů se studií (6 hashů E61)
 $G --headless --path . -s res://tools/voda_e66.gd -- --vykopu=12   # voda ostrova bez scény: výkopy + kontrola -> shots/66_parita/voda_e66.json
 python3 tools/port_studie.py [--check]                         # znovu přenést moduly studie (nebo jen ověřit, že kopie sedí)
@@ -19,7 +19,7 @@ tools/rez_gif.sh [--oblast=vse|x,y] [--krok=2] [--ms=750] [--pohled=izo|shora] [
                                                                # řezy → animovaný GIF (bez GPU, ~3–4 s): výchozí izometrie odspodu po řez, materiály, česká legenda, podzemní tělesa
 tools/rez_profil.sh [--oblast=vse|x,y] [--out=shots/rez/profil_x_y/] [--podzemi=1] [--voda=1] [--zdroje=hra|minima] [--px=N] [--bloky=...] [--bp.voda_e67=true]
                                                                # svislé řezy (~5 s): 3 kolmo na X a 3 kolmo na Y v 1/4, 1/2, 3/4 + řez přes výstup tělesa + prehled.png
-xvfb-run -a -s "-screen 0 1280x800x24" $G --rendering-driver opengl3 --path . -- --e66b-bok   # bok ostrova před / po -> ../blueprint-studie/shots/66b_bok.png
+xvfb-run -a -s "-screen 0 1280x800x24" $G --rendering-driver opengl3 --path . -- --e66b-bok   # bok ostrova před / po -> ../geo/studie/blueprint-studie/shots/66b_bok.png
 $G --headless --path . -s res://tools/teleso_e66.gd && python3 tools/teleso_obrazek.py   # diagnostika podzemního tělesa -> 66b_teleso.png
 $G --headless --path . -- --export-vectors                     # vektory -> vectors/vectors.json (proto), veg_vectors.json, gen_v3_vectors.json
 $G --headless --path . -- --genv3-bench --gen=v3 --tag=v3       # měření gen-v3 / proto -> shots/41_genv3_proto_bench_<tag>.txt
@@ -82,7 +82,7 @@ Strany: **S** = sever (−z), **V** = východ (+x), **J** = jih (+z), **Z** = z�
   jako MultiMesh s vlněním ve větru (`veg_wind.gdshader`), mech; keř, jehličnan, listnáč a kaktus z Blenderu (`blender/vegetace.py` → `assets/*.glb`).
   V panelu je souhrn druhů a „Rarita vegetace (původní / aktuální)“ jako samostatná skupina (zatímní). Pod domky a cestami se nevykresluje.
   Algoritmus přesně viz „Vegetace – specifikace“ níže.
-- **Tráva C na loukách** (2026-11-17, schválil Jan 13:05; převzato ze studie `../trava-studie/`, varianta C): každý travnatý sloupec
+- **Tráva C na loukách** (2026-11-17, schválil Jan 13:05; převzato ze studie `../geo/studie/trava-studie/`, varianta C): každý travnatý sloupec
   nese hustě instancované trsy z veg-v2 (24 na buňku ve vysoké, 50 v nízké trávě, výška 0,30 / 0,12 hrany buňky) a kvítky,
   vítr ze šumu a rozhrnování postavičkou (stopa v textuře: 0,35 s položená, návrat za 1,6 s). Jen vzhled, data vegetace se nemění.
   Podrobně viz „Tráva C“ níže.
@@ -164,7 +164,7 @@ Main (main.gd)                 propojení uzlů, vstup podle režimu, nápověda
 | `scripts/block.gd` | data bloku (typ, seed, volby, výšky, buňky, souhrn materiálů) |
 | `scripts/block_gen.gd` | generátor v2: výšky, transformace, napojení stran, vrstvy; `gen_version` (`--gen=proto\|v3`) |
 | `scripts/gen3/gen3_proto.gd` | gen-v3 v prototypu: zástupce serveru (souhrn, zásobník, přidělení vody, kontrola), volání generátoru, validátor |
-| `scripts/gen3/gen_v3.gd`, `gen3_stack.gd`, `gen3_server.gd`, `ore_v0.gd`, `cave_v0.gd` | kopie z `../lozika-studie/scripts/` (gen-v3-study-4), změny jen cesty a `SOIL_COLS` |
+| `scripts/gen3/gen_v3.gd`, `gen3_stack.gd`, `gen3_server.gd`, `ore_v0.gd`, `cave_v0.gd` | kopie z `../geo/studie/lozika-studie/scripts/` (gen-v3-study-4), změny jen cesty a `SOIL_COLS` |
 | `scripts/gen3/water_table.gd`, `data/materialy_voda.json` | načtení sdílené tabulky `../sdilene/materialy_voda.json` (kopie v `data/` pro export, `tools/sync_shared_table.sh`) |
 | `scripts/discovery.gd` | odkryté buňky (skrytí podzemí); od gen-v3 i jeskyně otevřené kopáním |
 | `scripts/demo/genv3_demo.gd` | `--genv3-shots` (snímky 41) a `--genv3-bench` |
@@ -198,7 +198,7 @@ Main (main.gd)                 propojení uzlů, vstup podle režimu, nápověda
 | `addons/dev_tuning/` | ladicí okno (samostatný doplněk, do exportu nejde) |
 
 ## Terén a voda ze studie (E66, gen bp, výchozí)
-Plán a výsledky: `../blueprint-studie/PROP.md` (E66). Moduly studie jsou **kopie beze změny logiky** (mění se jen cesty
+Plán a výsledky: `../geo/studie/blueprint-studie/PROP.md` (E66). Moduly studie jsou **kopie beze změny logiky** (mění se jen cesty
 `preload` / data / výstupy), přenáší je `tools/port_studie.py` (manifest `data/teren/port_manifest.json`, `--check` ověří shodu).
 - `scripts/teren/` – blueprint v2: vrstvy jako funkce (`geo_fn`, `geo2`), navázání mocností na sousedy s klíny, minerály,
   dutiny, validátor, `pipeline.gd`, svět slotů `world.gd`; `teren/zaklad/` (gen_v3, ore, cave, mat 256 id), `teren/svet/`
@@ -234,7 +234,7 @@ Plán a výsledky: `../blueprint-studie/PROP.md` (E66). Moduly studie jsou **kop
 - **E67 (jen větev `e67-podzemi-okraje`, čeká na Jana):** `--bp.voda_e67=true` zapne podzemí jako přetoky ve 3D (voda teče od tůně
   dolů a do stran podle propustnosti, stojí jen v uzavřených miskách po práh, vyteče z vrstvy ve stěně ostrova = vodopád do mlhy
   nebo v prameni); `--bp.p67_okraj=true` samotný výstup ve stěně se starým podzemím. Řezy: světle modrá = protékající voda.
-  Měření a obrázky: `blueprint-studie/PROP.md` (E67), `shots/67/`, `shots/rez/e67/`.
+  Měření a obrázky: `../geo/studie/blueprint-studie/PROP.md` (E67), `shots/67/`, `shots/rez/e67/`.
   **Prahy E67b (všechny laditelné, CLI `--bp.<klíč>=hodnota`, ladicí panel `-- --dev` → „Voda E67 (podzemí, prahy)“,
   zdroj `scripts/voda/voda_e67_params.gd`, hodnoty v `T.p` / `HRA` v `scripts/teren/ostrov_teren.gd`):**
 
@@ -255,7 +255,7 @@ Plán a výsledky: `../blueprint-studie/PROP.md` (E66). Moduly studie jsou **kop
   (hlína / písek / jíl = počty prototypu, rudy ore-v0.2, jeskyně cave-v0, kámen = zbytek objemu rozdělený poměrem kamenů STRATA),
   sestaví seřazený zásobník (`gen3_server.build_stack`), přidělí vodu `W = min(voda receptu, přidělení podle nejnižšího okraje)`
   a zásobník zkontroluje (`check_stack`). Klient `gen_v3.generate_bytes` z bajtů zásobníku rozmístí materiály a vsákne vodu.
-  Unikátní blok (`ore_bonus > 0`) = bonus 50 % na rudy, jeskyně a vodu. Podrobnosti formátu a pravidel: `../lozika-studie/README.md`.
+  Unikátní blok (`ore_bonus > 0`) = bonus 50 % na rudy, jeskyně a vodu. Podrobnosti formátu a pravidel: `../geo/studie/lozika-studie/README.md`.
 - **Rozdíl proti studii (`SOIL_COLS`):** položky u povrchu (`lzMin < 0`: hlína, písek, jíl, ložiskový jíl) se šíří jen ve sloupcích,
   kde má prototyp nahoře trávu, hlínu nebo písek, takže holý kámen a sníh hory zůstanou bez hlíny. Kvůli přesnému počtu může L4 položku
   výjimečně dosadit i jinam. Bez filtru (`gen3_proto.soil_filter = false`) vychází bloky **bit po bitu stejně jako vektory studie** (ověřeno v `gen_v3_vectors.json`, `studyCrossCheck`).
@@ -375,7 +375,7 @@ Vlastnost: náhoda závisí jen na zdrojovém sloupci, takže zrcadlení/rotace 
 kde se změní povrchový materiál (např. kámen/sníh nad výškou 46/49).
 
 ## Tráva C (louky)
-Převzato ze studie `../trava-studie/` (varianta C), studie zůstává samostatně pro další ladění vegetace.
+Převzato ze studie `../geo/studie/trava-studie/` (varianta C), studie zůstává samostatně pro další ladění vegetace.
 - **Kde:** povrchová buňka z trávy (`Mat.GRASS`), ne pod stavbami a cestami (`island.occ_fn`). Vysoká / nízká tráva podle hodnotového šumu
   ze seedu bloku (`mix(seed, "GRASS", …)`, skvrny ≈ 4 sloupce, ve zdrojových souřadnicích, takže zrcadlení a rotace trávu jen přenesou);
   podíl vysoké podle receptu: louka 0,55, kopec 0,40, hora 0,20, písčina 0,15. Rozmístění trsů v buňce: `RandomNumberGenerator` se seedem
@@ -403,8 +403,8 @@ Výkon (llvmpipe, bez GPU, 1280 × 800; „před“ = checkpoint `cp13-pred-trav
 | plný ostrov, detail louky | 66 ms | 154 ms |
 | stavba vegetace 1 bloku | 0,3 ms | 14–17 ms |
 
-## Povrch louka / písek / voda (napojení ze studie `../napojeni-studie/`)
-Studie `../napojeni-studie/` a `../trava-studie/` zůstávají samostatně, kód je do prototypu zkopírovaný a upravený.
+## Povrch louka / písek / voda (napojení ze studie `../geo/studie/napojeni-studie/`)
+Studie `../geo/studie/napojeni-studie/` a `../geo/studie/trava-studie/` zůstávají samostatně, kód je do prototypu zkopírovaný a upravený.
 - **Duální mřížka jen pro měkký povrch.** Rohy dlaždic leží ve středech buněk. Dlaždice je duální, když jsou všechny 4 rohy louka, písek
   nebo dno, nic na nich nestojí a rozdíl výšek je nejvýš `slope_max_layers` = 2 vrstvy (svah). Větší rozdíl = stěna z kostek.
   Kámen, útesy, kopání, stavby a cesty zůstávají na kostkách (`mesher.gd` vynechá čtvrtiny horních ploch a poloviny boků v duálních dlaždicích,
