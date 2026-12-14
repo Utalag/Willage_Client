@@ -51,17 +51,19 @@ Dnes je robustní jen `SteadyAllocatedBytes` v `ActivitiesTests.Audit3A.cs`
 `AllocationProbe.cs`, `internal`, nezvyšuje počet veřejných typů knihovny):
 
 - zahřátí, `Thread.Sleep(300)`, druhé zahřátí;
-- měření v **3 oknech** po zadaném počtu iterací, výsledek je **minimum** oken (stálá
-  alokace je ve všech oknech, jednorázový šum JIT jen v některém);
+- měření v jednom okně plné délky po zadaném počtu iterací; po nenulovém výsledku se okno
+  zopakuje (nejvýš 3 pokusy) a výsledek je **minimum** pokusů (stálá i pravidelná alokace je
+  v každém pokusu, jednorázový šum JIT jen v některém); původní návrh "minimum ze 3 krátkých
+  oken" se v auditu (sekce 8) opravil, protože neodhalil alokaci s periodou delší než okno;
 - smyčka oken s `MethodImplOptions.AggressiveOptimization`;
-- při nenulovém výsledku vypíše všechna tři okna, aby šlo šum odlišit od skutečné alokace;
+- při nenulovém výsledku vypíše všechny pokusy, aby šlo šum odlišit od skutečné alokace;
 - `SteadyAllocatedBytes` se stane tenkým obalem nad helperem (stejná signatura), takže
   stávající volání se nemění.
 
 Na helper se převedou všechna alokační měření (nalezená přes `GetAllocatedBytesForCurrentThread`
 v `cs/Willage.Organism.Tests`): `DecisionAssemblyTests.cs` (4 místa), `ScenarioTests.cs`,
 `ScenarioTests.Utility.cs`, `ScenarioTests.EventPaths.cs`. Buffery sinků ve scénářích
-musí unést 3 okna (kapacity se případně zvětší, přetečení se kontroluje jako dnes).
+musí unést zahřátí a jedno okno (jako dřív); opakovaný pokus po šumu je jen pojistka.
 
 **Sebekontrola:** test, že helper záměrně vloženou alokaci odhalí (krok alokující pole
 v každé iteraci vrátí > 0 a krok bez alokace 0) a že jednorázová alokace jen v prvním okně
@@ -131,7 +133,7 @@ prototyp MiniMax místo na `Willage.Organism`.
 1. Build bez nových varování (jediné povolené CS8509 v `AttributeBonusTable.cs`).
 2. Všechny testy OK, 0 chyb; základ 1 499, nový počet se uvede v reportu.
 3. Perf 1 000 entit s lovem pod 2,5 ms a 0 B alokací.
-4. `python3 kontrola_shody.py` i `--self-test` končí 0, self-test má 11 mutací.
+4. `python3 kontrola_shody.py` i `--self-test` končí 0, self-test měl 11 mutací (po auditu 14, sekce 8).
 5. Alokační testy: sada 10x v Release a několik běhů pod souběžnou zátěží bez selhání
    alokačních testů; výsledky zapsané v reportu a v sekci 6 tohoto plánu.
 6. Počet veřejných typů 117 (jinak aktualizovaný `ZASADY_API.md` se zdůvodněním).
@@ -156,10 +158,10 @@ Zapisují se průběžně v sekci 6 (stav po implementaci).
 - OVĚŘENO (nový kód): 10 sériových běhů v Release a 16 běhů ve 2 kolech po 8 paralelních procesech:
   vždy `OK 1503, chyb 0`, žádné okno měření nenulové.
 - Počet testů 1 499 na 1 503 (4 kontroly sebekontroly `AllocationProbe`).
-- ODCHYLKA proti návrhu: u měření, kde je krok závislý na stavu (hon má strop 1 800 tiků,
-  Rest dokončí kolem tiku 25 100, běžící útěk), jsou okna kratší (334 a 3 334 kroků), aby
-  celkový počet kroků zůstal jako dřív. Jinak by se měřilo i legitimní jednorázové dokončení
-  (264 B při přechodu Rest na WakeUp), které není ustálený stav.
+- ODCHYLKA proti návrhu (OPRAVENO v auditu, sekce 8): u měření závislých na stavu (hon má strop
+  1 800 tiků, Rest dokončí kolem tiku 25 100, běžící útěk) autor zkrátil okna na 334 a 3 334
+  kroků a bral minimum ze tří oken. Audit ukázal, že to oslabuje test (alokace s periodou
+  500 kroků se v krátkém okně neodhalila); okna mají znovu původní délku.
 - `<TieredPGO>false</TieredPGO>` se nepřidává: nic nenasvědčuje, že je potřeba.
 
 ### 6.2 Bod 2: obsahová rovnost (hotovo, commit viz git log)
@@ -197,7 +199,74 @@ Zapisují se průběžně v sekci 6 (stav po implementaci).
   jsou to data katalogu X5 (`cost_time`, `cost_fatigue`, `cost_material`), v S5 je to uvedeno.
   Zadání odhadovalo asi 45 řádků, skutečný počet je 41.
 
-## 7. Souhrn ověření (poslední běh)
+## 7. Souhrn ověření (poslední běh, před auditem)
 
 Počet testů 1 526, chyb 0; perf 1 000 entit s lovem 0,60 až 0,63 ms, 0 B alokací;
 `kontrola_shody.py` a `--self-test` končí 0 (11 mutací); jediné varování buildu CS8509.
+Stav po auditu viz sekce 8.5.
+
+## 8. Nezávislý audit (14. 12. 2026)
+
+### 8.1 AllocationProbe (opraveno)
+
+- NÁLEZ (střední, OVĚŘENO mutací): minimum ze tří krátkých oken (334 a 3 334 kroků) oslabilo
+  tři testy proti stavu před řezem. Do `StepActivity` a `DecisionModule.Update` se dočasně vložila
+  alokace jednou za 500 a 7 000 kroků: původní kód na `71a8aa9` ji odhalil v testech stíhání,
+  Restu a ustáleného tiku 100 entit, kód z `6916aa4` ne (okno 334 kroků nezasáhne každý
+  pokus, minimum bylo 0).
+- OPRAVA: helper měří jedno okno plné délky a po nenulovém výsledku ho zopakuje (nejvýš 3 pokusy,
+  výsledek je minimum). Délky oken jsou jako před řezem (1 000, 10 000). Jednorázový šum se tak
+  stále toleruje, stálá i pravidelná alokace ne. Sebekontrola má další případ (perioda 500
+  kroků). Opakovaný pokus přeběhne strop honu, dokončení Restu a buffer sinku, ale jen po
+  nenulovém výsledku, a tehdy test spíš selže, než aby falešně prošel.
+- OVĚŘENO: vložená alokace (do `GetImportance`, `HasNeed`, stubu `WorldQuery`,
+  `AssembleCandidates`, `DecisionModule.Update`, `StepActivity`, getteru `Activities`,
+  `CompleteIntent`, `SelectIntent`) shodí vždy příslušné převedené testy, periodické
+  (500, 2 000, 7 000 kroků) také.
+- OVĚŘENO: v `cs/Willage.Organism.Tests` už nezbývá žádné holé `GetAllocatedBytes` mimo helper
+  (`Willage.Gen.Testy` je jiný projekt a mimo rozsah řezu).
+
+### 8.2 Rovnost (doplněno)
+
+- OVĚŘENO: `Equals` a `GetHashCode` souhlasí (stejná pole a stejný počet kandidátů), smetí za
+  `CandidateCount` se ignoruje, `CandidateCount` se ořezává na 0 až 16.
+- Doplněny testy: NaN ve skóre (rovnost je reflexivní, hash stejný), +0 a -0 (rovné, stejný hash)
+  a hlídač počtu vlastností `DecisionTrace` (ručně psaná rovnost by nové pole sama nezahrnula).
+- `TraceCandidateBuffer` porovnává všech 16 slotů včetně smetí; je to zdokumentované v XML
+  komentáři a v `ZASADY_API.md`. Ignorování smetí platí až na úrovni `DecisionTrace`.
+- OVĚŘENO: počet veřejných typů je **117**. Reflexe nad přeloženou knihovnou dá 117 exportovaných
+  typů na `main` i na větvi. Autorův grep dával 118, protože `DecisionModule` je `partial`
+  ve dvou souborech (`DecisionModule.cs`, `DecisionModule.Assembly.cs`) a řádek se počítá dvakrát.
+  `ZASADY_API.md` (117) je správně a nemění se.
+
+### 8.3 PAR (drobnosti opraveny)
+
+- OVĚŘENO řádek po řádku (41 řádků, 35 konfiguračních členů): hodnota, jednotka, rozsah a `code=`
+  proti kódu a validacím konstruktorů. Žádný konfigurační člen nechybí.
+- NÁLEZ (nízký, opraveno): `rest_complete_stage` měl rozsah "Tired az Exhausted", kód přijímá
+  Rested až Exhausted (nejhorší povolený Exhausted). Rozsah v S5 opraven.
+- DOPLNĚNO: u `half_distance_m` poznámka, že 100 m u vlka je rozhodnutí A4-01 v konfiguraci druhu,
+  ne výchozí hodnota. Řádky `flee_safe_distance_<druh>` (per=druh) kód ani skript neověřují
+  (druhy v kódu nejsou), zdrojem je M06 souhrn bod 2.
+- `hunt_max_chase_s` je označen jako PRACOVNÍ (180 s = 1 800 tiků, rozsah 120 až 300 s rozhodnutý).
+- DEV.139 je konzistentní (rozsah DEV.01 až DEV.139 na třech místech); v seznamu (c) doplněno,
+  že DEV.139 je mini řez po 4B.
+- Skript: dočasné přidání nového členu do konfigurace bez řádku PAR (parametr konstruktoru
+  `ActivitiesConfiguration`, `DecisionConfiguration` i vlastnost init `DecisionParameters`) skript
+  odhalí. Odhalí i změněný default, smazaný řádek, neexistující identifikátor a záměnu členu.
+  Self-test má nově 14 mutací (přibyly: chybějící řádek, neexistující identifikátor, nový člen
+  bez řádku).
+- Známá mezera (nízká, nenapraveno): skript nekontroluje `range=` proti validacím v kódu ani
+  `unit=`; `range` je jen dokumentace. Člen, který není parametrem konstruktoru ani vlastností
+  `init`, by skript nezachytil. Existenci identifikátoru ověřuje jako slovo v souboru, ne jako
+  deklaraci.
+
+### 8.4 Otevřené body pro Jana
+
+- Žádné rozhodnutí navíc. Zvážit, zda `range=` v PAR řádcích má hlídat skript (mezera výše).
+
+### 8.5 Souhrn ověření po auditu
+
+Počet testů 1 531, chyb 0; `kontrola_shody.py` a `--self-test` končí 0 (14 mutací);
+jediné varování buildu CS8509. OVĚŘENO: 6 sériových Release běhů a 8 souběžných procesů na 8 jádrech,
+vždy 0 chyb a žádný výpis nenulového měření alokací; perf 1 000 entit s lovem 0,60 až 0,64 ms (limit 2,5 ms), 0 B.

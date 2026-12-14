@@ -1111,7 +1111,7 @@ DEV záznamy posbírané z modulů (DEV.01 až DEV.100) a vlastní odchylky a sj
 | OPEN.K15 | presety, kde ziji, semantika, osy, verzovani | varianta A, data vedle druhu a doplnovani jsou udrzitelne a verzovani chrani existujici instance |
 | OPEN.K16 | kdy a jak bude rozhodnuta geneticka korekce, ktera je nyni odlozena | varianta C, kalibrace po prvnim scenare da cisla z mereni, ne z odhadu |
 
-(c) Seznam odchylek: plné záznamy DEV.01 až DEV.139 jsou v X12 (DEV.01 až DEV.100 z modulů, DEV.101 až DEV.120 sjednocení v Muse, DEV.121 až DEV.127 sloučení 2026-12-11, DEV.128 až DEV.138 řez 4 M06).
+(c) Seznam odchylek: plné záznamy DEV.01 až DEV.139 jsou v X12 (DEV.01 až DEV.100 z modulů, DEV.101 až DEV.120 sjednocení v Muse, DEV.121 až DEV.127 sloučení 2026-12-11, DEV.128 až DEV.138 řez 4 M06, DEV.139 mini řez po 4B).
 
 (d) Položky, které nebyly ověřeny, a proč:
 

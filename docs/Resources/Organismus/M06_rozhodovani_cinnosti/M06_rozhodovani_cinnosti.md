@@ -102,7 +102,7 @@ Každý řádek PAR nese `code=` s odkazem na kód v `cs/Willage.Organism` ve tv
 - PAR.M06.no_movement_distance_factor | unit=bezrozmerne | default=1.0 | range=1 az 1 | status=pracovni | src=kod | code=DecisionTrace.cs:NoMovementDistanceFactor
 - PAR.M06.commitment_ticks | unit=tik | default=0 | range=0 az 1000 | status=pracovni | src=kod | code=DecisionTrace.cs:CommitmentTicks
 - PAR.M06.default_instinct_weight | unit=bezrozmerne | default=1.0 | range=0 az 10 | status=navrh | src=prototyp, v Willage.Organism zatim neni (nasobic kandidata je pevne 1, vahy dodava az M07) | code=-
-- PAR.M06.half_distance_m | unit=m | default=25 | range=1 az 500 | status=pracovni | src=kod | code=ActivityDefinition.cs:HalfDistanceM
+- PAR.M06.half_distance_m | unit=m | default=25 | range=1 az 500 | status=pracovni | src=kod; u vlka 100 m je rozhodnuti Jana A4-01 v konfiguraci druhu (ReferenceCreatures.WolfDecision v testovacim projektu), ne vychozi hodnota | code=ActivityDefinition.cs:HalfDistanceM
 - PAR.M06.cost_weight_time | unit=bezrozmerne | default=1 | range=0 az neomezene | status=pracovni | src=kod, OPEN.15 | code=ActivityDefinition.cs:CostWeightTime
 - PAR.M06.cost_weight_fatigue | unit=bezrozmerne | default=1 | range=0 az neomezene | status=pracovni | src=kod, OPEN.15 | code=ActivityDefinition.cs:CostWeightFatigue
 - PAR.M06.cost_weight_material | unit=bezrozmerne | default=1 | range=0 az neomezene | status=pracovni | src=kod, OPEN.15 | code=ActivityDefinition.cs:CostWeightMaterial
@@ -113,7 +113,7 @@ Každý řádek PAR nese `code=` s odkazem na kód v `cs/Willage.Organism` ve tv
 - PAR.M06.arrival_tolerance_m | unit=m | default=1.0 | range=0 az 10 | status=pracovni | src=kod | code=ActivitiesConfiguration.cs:ArrivalToleranceM
 - PAR.M06.eat_effect_points_per_game_hour | unit=body hladu za herni hodinu | default=0 | range=0 az neomezene, nad 0 kdyz se Eat provadi | status=pracovni | src=jednotka rozhodnuta Janem 2026-12-12, kalibrace pracovni; vychozi 0 znamena neprovadi se | code=ActivitiesConfiguration.cs:EatEffectPointsPerGameHour
 - PAR.M06.drink_effect_points_per_game_hour | unit=body zizne za herni hodinu | default=0 | range=0 az neomezene, nad 0 kdyz se Drink provadi | status=pracovni | src=jednotka rozhodnuta Janem 2026-12-12, kalibrace pracovni; vychozi 0 znamena neprovadi se | code=ActivitiesConfiguration.cs:DrinkEffectPointsPerGameHour
-- PAR.M06.rest_complete_stage | unit=stupen | default=Tired | range=Tired az Exhausted | status=rozhodnuto | src=rozhodnuti Jana 2026-12-12 | code=ActivitiesConfiguration.cs:RestCompleteStage
+- PAR.M06.rest_complete_stage | unit=stupen | default=Tired | range=Rested az Exhausted | status=rozhodnuto | src=rozhodnuti Jana 2026-12-12 (vychozi Tired), kod prijima Rested az Exhausted | code=ActivitiesConfiguration.cs:RestCompleteStage
 - PAR.M06.feeding_activity_level | unit=0 az 1 | default=0.3 | range=0 az 1 | status=pracovni | src=kod, OPEN.18 | code=ActivitiesConfiguration.cs:FeedingActivityLevel
 - PAR.M06.moving_activity_level | unit=0 az 1 | default=1.0 | range=0 az 1 | status=pracovni | src=kod, OPEN.18 | code=ActivitiesConfiguration.cs:MovingActivityLevel
 - PAR.M06.travel_mode | unit=rezim pohybu | default=Walk | range=povolene rezimy | status=pracovni | src=kod | code=ActivitiesConfiguration.cs:TravelMode

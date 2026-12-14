@@ -455,6 +455,30 @@ def self_test() -> int:
             "- PAR.M06.stalk_max_ticks | unit=tik | default=1300",
         )
 
+    def mutate_par_missing_row(copied):
+        # Chybí řádek PAR pro existující konfigurační parametr (catch_range_m).
+        lines = copied["par_doc"].split("\n")
+        kept = [line for line in lines if not line.startswith("- PAR.M06.catch_range_m |")]
+        if len(kept) == len(lines):
+            raise ValueError("self-test: v kopii dat chybi radek PAR.M06.catch_range_m, data se zmenila")
+        copied["par_doc"] = "\n".join(kept)
+
+    def mutate_par_unknown_identifier(copied):
+        # Řádek PAR odkazuje na člen, který v souboru neexistuje.
+        copied["par_doc"] = _replace_once(
+            copied["par_doc"], "ActivitiesConfiguration.cs:CatchRangeM", "ActivitiesConfiguration.cs:CatchRangeXM"
+        )
+
+    def mutate_par_new_member(copied):
+        # Nový konfigurační parametr v kódu bez řádku PAR.
+        files = dict(copied["organism_files"])
+        files["ActivitiesConfiguration.cs"] = _replace_once(
+            files["ActivitiesConfiguration.cs"],
+            "MovementMode huntChaseMode = MovementMode.Sprint)",
+            "MovementMode huntChaseMode = MovementMode.Sprint, double novyParametrM = 7)",
+        )
+        copied["organism_files"] = files
+
     def mutate_stale_graph(copied):
         copied["workflow_graphs"]["vlk"] = _replace_once(
             copied["workflow_graphs"]["vlk"], "stoji na miste", "stoji jinde"
@@ -505,6 +529,9 @@ def self_test() -> int:
         ("X8: chybi radek TR.Hunt.79", mutate_x8_missing_79, "TR.Hunt.79"),
         ("kod cinnosti: chybi krok ST.Hunt.vypad", mutate_activities, "ST.Hunt.vypad"),
         ("graf vlk: zastaraly vuci generatoru", mutate_stale_graph, "neodpovida generatoru"),
+        ("PAR: chybi radek catch_range_m", mutate_par_missing_row, "ActivitiesConfiguration.cs:CatchRangeM nema radek PAR"),
+        ("PAR: code= ukazuje na neexistujici clen", mutate_par_unknown_identifier, "CatchRangeXM"),
+        ("PAR: novy konfiguracni parametr bez radku", mutate_par_new_member, "NovyParametrM nema radek PAR"),
         ("PAR: default stalk_max_ticks nesouhlasi s kodem", mutate_par_default, "PAR.M06.stalk_max_ticks"),
     ]
     for name, mutate, expected in cases:
