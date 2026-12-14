@@ -170,8 +170,34 @@ Zapisují se průběžně v sekci 6 (stav po implementaci).
   zůstává generovaný `record struct` a využívá rovnost `DecisionTrace`.
 - ODCHYLKA proti zadání: samotný buffer nezná `CandidateCount`, proto porovnává všechny
   sloty včetně smetí; ignorování smetí platí na úrovni `DecisionTrace` a `BehaviorState`.
-- Nový soubor testů `DecisionTraceEqualityTests.cs` (22 kontrol). Ruční obcházení v
+- Nový soubor testů `DecisionTraceEqualityTests.cs` (23 kontrol). Ruční obcházení v
   `ScenarioTests.cs` a `ActivitiesTests.Slice4B.cs` nahrazeno přímým `==`. Počet testů 1 503 na 1 526.
 - `ZASADY_API.md`: doplněna věta o rovnosti; počet veřejných typů zůstává 117.
 
-(bod 3 se doplní po dokončení)
+### 6.3 Bod 3: PAR (hotovo, commit viz git log)
+
+- OVĚŘENO: S5 `M06_rozhodovani_cinnosti.md` má 41 řádků PAR (36 konfiguračních parametrů a
+  5 řádků hodnot podle druhu `flee_safe_distance_*`); před změnou jich bylo 19 a většina
+  odkazovala v `code=` na prototyp (`SpeciesDecision`, `SpeciesActivities`, `RozhodovaniModule`).
+  Všech 35 konfiguračních členů `DecisionParameters`, `DecisionConfiguration` a
+  `ActivitiesConfiguration` má řádek (rozdíl 35 proti 36: `flee_safe_distance_m` ukazuje na
+  dva členy a dva řádky mají `code=-`).
+- Opravené řádky: `catch_distance_m` nahrazen `catch_range_m` (2 m, OPEN.12);
+  `hunt_give_up_radius_m` odstraněn (DEV.38, kód poloměr nemá); `hunt_give_up_fatigue_stage`
+  má `code=`; `half_distance_m` má výchozí 25 (dřív "dle druhu"); `hunt_max_chase_s` je
+  PRACOVNÍ (rozsah 120 až 300 s rozhodnutý, hodnota 180 s = 1 800 tiků pracovní, pole
+  `codeval=1800`). Dva řádky bez implementace (`default_instinct_weight`, `treat_duration_s`)
+  mají status=navrh a `code=-`.
+- Nový záznam DEV.139 v X12 `KONCEPT_ORGANISMU.md` (rozsahy DEV.01 až DEV.139 aktualizované).
+- `kontrola_shody.py`: kontrola PAR (tvar a existence `code=`, shoda `default=` / `codeval=` s kódem,
+  pokrytí všech konfiguračních členů, `code=-` jen u status=navrh) a 1 nová mutace
+  (změněný default `stalk_max_ticks`); self-test má 11 mutací. Ručně ověřeno i odstranění řádku,
+  neexistující identifikátor, prázdné `code=`, špatný enum, špatný bool a špatné `codeval=`.
+- ODCHYLKA proti zadání: složky ceny jednotlivých činností (`ActivityCatalog`) nemají řádky PAR;
+  jsou to data katalogu X5 (`cost_time`, `cost_fatigue`, `cost_material`), v S5 je to uvedeno.
+  Zadání odhadovalo asi 45 řádků, skutečný počet je 41.
+
+## 7. Souhrn ověření (poslední běh)
+
+Počet testů 1 526, chyb 0; perf 1 000 entit s lovem 0,60 až 0,63 ms, 0 B alokací;
+`kontrola_shody.py` a `--self-test` končí 0 (11 mutací); jediné varování buildu CS8509.

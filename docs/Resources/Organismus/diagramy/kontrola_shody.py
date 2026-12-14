@@ -10,9 +10,15 @@ kód obsahuje id přechodů, kroků, událostí a pojmů uvedených v grafech
 znamená nehotový řez; skript končí kódem 1. Žádná výjimka: TR.Hunt.79/80
 jsou od řezu 4B v X8 (DEV.131) a reálná data musí projít bez chyby.
 
+Kontrola PAR (S5 M06): každý řádek PAR.M06.* má neprázdný code= ve tvaru
+Soubor.cs:Člen (víc odkazů odděleno středníkem), který existuje v
+cs/Willage.Organism; default= (nebo codeval=) souhlasí s výchozí hodnotou
+v kódu; každý konfigurační parametr DecisionParameters, DecisionConfiguration
+a ActivitiesConfiguration má řádek PAR. Řádek status=navrh smí mít code=-.
+
 Použití: python3 kontrola_shody.py [--self-test]
 --self-test na kopiích dat ověří, že kontrola záměrnou neshodu v grafu
-jelena i vlka, v katalogu, v X8 a v kódu činností skutečně odhalí.
+jelena i vlka, v katalogu, v X8, v kódu činností a v řádcích PAR skutečně odhalí.
 """
 
 import re
@@ -23,6 +29,8 @@ HERE = Path(__file__).resolve().parent
 KONCEPT = HERE.parent / "KONCEPT_ORGANISMU.md"
 CODE_DIR = HERE.parents[3] / "cs" / "Willage.Organism" / "Decision"
 ACTIVITIES_DIR = HERE.parents[3] / "cs" / "Willage.Organism" / "Activities"
+ORGANISM_DIR = HERE.parents[3] / "cs" / "Willage.Organism"
+M06_DOC = HERE.parent / "M06_rozhodovani_cinnosti" / "M06_rozhodovani_cinnosti.md"
 GRAPH = HERE / "m06-kostra-rozhodovani.mmd"
 WORKFLOW_GRAPHS = {
     "jelen": HERE / "m06-workflow-jelen.mmd",
@@ -46,6 +54,122 @@ CATALOG_RE = re.compile(
     r'new\("(WF\.[\w]+)",\s*"(ST\.[\w.]+)",\s*"(ST\.[\w.]+)",\s*"(TR\.[\w.]+)"\)'
 )
 ST_RE = re.compile(r"^- (ST\.[\w.]+) \|", re.MULTILINE)
+PAR_RE = re.compile(r"^- (PAR\.M06\.\w+) \| (.*)$", re.MULTILINE)
+PAR_STATUSES = {"pracovni", "rozhodnuto", "navrh"}
+# Třídy s konfigurací M06: soubor -> (způsob čtení parametrů, název typu).
+PAR_CONFIG_SOURCES = {
+    "DecisionTrace.cs": ("properties", "DecisionParameters"),
+    "ActivityDefinition.cs": ("constructor", "DecisionConfiguration"),
+    "ActivitiesConfiguration.cs": ("constructor", "ActivitiesConfiguration"),
+}
+# Parametry konstruktoru, které nejsou skalární konfigurační hodnotou (seznamy činností).
+PAR_SKIPPED_PARAMS = {"activities", "executedActivities"}
+
+
+def _par_normalize(value: str) -> str:
+    """Sjednotí zápis výchozí hodnoty: číslo, enum bez typu, bool malými písmeny."""
+    value = value.strip().replace("_", "")
+    value = value.split(".")[-1] if re.match(r"^[A-Za-z]\w*\.\w+$", value) else value
+    try:
+        number = float(value)
+        return repr(int(number)) if number == int(number) else repr(number)
+    except ValueError:
+        return value.lower() if value.lower() in ("true", "false") else value
+
+
+def _par_code_default(text: str, member: str):
+    """Výchozí hodnota členu v kódu: parametr konstruktoru, nebo inicializátor vlastnosti.
+
+    Vlastnost init bez inicializátoru má výchozí hodnotu 0. Vrací None, když ji nejde zjistit.
+    """
+    parameter = member[0].lower() + member[1:]
+    match = re.search(rf"\b{parameter}\s*=\s*([^,)\n]+?)\s*[,)\n]", text)
+    if match:
+        return match.group(1)
+    match = re.search(rf"\b{member}\s*{{\s*get;\s*init;\s*}}\s*=\s*([^;]+);", text)
+    if match:
+        return match.group(1)
+    if re.search(rf"\b{member}\s*{{\s*get;\s*init;\s*}}", text):
+        return "0"
+    return None
+
+
+def _par_config_members(files: dict) -> set:
+    """Všechny konfigurační členy M06 jako Soubor.cs:Člen (parametry konstruktorů a vlastnosti init)."""
+    members = set()
+    for file_name, (kind, type_name) in PAR_CONFIG_SOURCES.items():
+        text = files.get(file_name, "")
+        if kind == "properties":
+            body = text[text.find(f"record {type_name}"):]
+            for name in re.findall(r"public \w+ (\w+) {\s*get;\s*init;\s*}", body):
+                members.add(f"{file_name}:{name}")
+        else:
+            match = re.search(rf"public {type_name}\(([^)]*)\)", text, re.DOTALL)
+            if not match:
+                continue
+            for parameter in match.group(1).split(","):
+                words = parameter.split("=")[0].split()
+                if not words:
+                    continue
+                name = words[-1]
+                if name in PAR_SKIPPED_PARAMS:
+                    continue
+                members.add(f"{file_name}:{name[0].upper()}{name[1:]}")
+    return members
+
+
+def check_par(par_doc: str, files: dict) -> list:
+    """Řádky PAR.M06 v S5 proti kódu cs/Willage.Organism; vrací seznam chyb."""
+    errors = []
+    rows = PAR_RE.findall(par_doc)
+    if not rows:
+        return ["v S5 nejsou zadne radky PAR.M06"]
+    seen = set()
+    referenced = set()
+    for par_id, rest in rows:
+        if par_id in seen:
+            errors.append(f"{par_id}: radek je v S5 vicekrat")
+        seen.add(par_id)
+        fields = {}
+        for part in rest.split(" | "):
+            key, _, value = part.partition("=")
+            fields[key.strip()] = value.strip()
+        if fields.get("status") not in PAR_STATUSES:
+            errors.append(f"{par_id}: status {fields.get('status')!r} neni z {sorted(PAR_STATUSES)}")
+        code = fields.get("code", "")
+        if not code:
+            errors.append(f"{par_id}: prazdne code=")
+            continue
+        if code == "-":
+            if fields.get("status") != "navrh":
+                errors.append(f"{par_id}: code=- smi mit jen status=navrh")
+            continue
+        expected = fields.get("codeval", fields.get("default", ""))
+        for reference in code.split(";"):
+            file_name, separator, member = reference.strip().partition(":")
+            if not separator or not file_name.endswith(".cs") or not re.fullmatch(r"\w+", member):
+                errors.append(f"{par_id}: code={reference!r} neni ve tvaru Soubor.cs:Clen")
+                continue
+            text = files.get(file_name)
+            if text is None:
+                errors.append(f"{par_id}: soubor {file_name} v cs/Willage.Organism neexistuje")
+                continue
+            if not re.search(rf"\b{member}\b", text):
+                errors.append(f"{par_id}: identifikator {member} v {file_name} neexistuje")
+                continue
+            referenced.add(f"{file_name}:{member}")
+            if "per" in fields:
+                continue
+            literal = _par_code_default(text, member)
+            if literal is None:
+                errors.append(f"{par_id}: vychozi hodnotu {member} v {file_name} nejde zjistit")
+            elif _par_normalize(literal) != _par_normalize(expected):
+                errors.append(
+                    f"{par_id}: default {expected} neodpovida kodu {file_name}:{member} = {literal}"
+                )
+    for missing in sorted(_par_config_members(files) - referenced):
+        errors.append(f"konfiguracni parametr {missing} nema radek PAR v S5")
+    return errors
 
 
 def collect_errors(inputs: dict) -> tuple[list, dict]:
@@ -191,7 +315,10 @@ def collect_errors(inputs: dict) -> tuple[list, dict]:
                 f"graf workflow {name} neodpovida generatoru, spust generuj_diagramy.py"
             )
 
+    errors.extend(check_par(inputs["par_doc"], inputs["organism_files"]))
+
     stats = {
+        "par_rows": len(PAR_RE.findall(inputs["par_doc"])),
         "edges": len(edges),
         "checked_tr": checked_tr,
         "workflow_edge_counts": workflow_edge_counts,
@@ -212,6 +339,16 @@ def load_inputs() -> dict:
         for line in path.read_text(encoding="utf-8").splitlines()
         if not line.lstrip().startswith("//")
     )
+    # Soubory modelu organismu bez komentářů; klíč je název souboru (názvy jsou v modelu jedinečné).
+    organism_files = {}
+    for path in sorted(ORGANISM_DIR.rglob("*.cs")):
+        if {"bin", "obj"} & set(path.relative_to(ORGANISM_DIR).parts):
+            continue
+        organism_files[path.name] = "\n".join(
+            line
+            for line in path.read_text(encoding="utf-8").splitlines()
+            if not line.lstrip().startswith("//")
+        )
     sys.path.insert(0, str(HERE))
     import generuj_diagramy
 
@@ -225,6 +362,8 @@ def load_inputs() -> dict:
         "catalog_code": (CODE_DIR / "ActivityCatalog.cs").read_text(encoding="utf-8"),
         "code": code,
         "activities_code": activities_code,
+        "par_doc": M06_DOC.read_text(encoding="utf-8"),
+        "organism_files": organism_files,
         "generated_graph": generuj_diagramy.render(),
         "generated_workflows": {
             "jelen": generuj_diagramy.render_workflow(),
@@ -308,6 +447,14 @@ def self_test() -> int:
             "ST.Hunt.vypad", "ST.Hunt.vypadX"
         )
 
+    def mutate_par_default(copied):
+        # Řádek PAR s hodnotou, která už nesouhlasí s výchozí hodnotou v kódu.
+        copied["par_doc"] = _replace_once(
+            copied["par_doc"],
+            "- PAR.M06.stalk_max_ticks | unit=tik | default=1200",
+            "- PAR.M06.stalk_max_ticks | unit=tik | default=1300",
+        )
+
     def mutate_stale_graph(copied):
         copied["workflow_graphs"]["vlk"] = _replace_once(
             copied["workflow_graphs"]["vlk"], "stoji na miste", "stoji jinde"
@@ -358,6 +505,7 @@ def self_test() -> int:
         ("X8: chybi radek TR.Hunt.79", mutate_x8_missing_79, "TR.Hunt.79"),
         ("kod cinnosti: chybi krok ST.Hunt.vypad", mutate_activities, "ST.Hunt.vypad"),
         ("graf vlk: zastaraly vuci generatoru", mutate_stale_graph, "neodpovida generatoru"),
+        ("PAR: default stalk_max_ticks nesouhlasi s kodem", mutate_par_default, "PAR.M06.stalk_max_ticks"),
     ]
     for name, mutate, expected in cases:
         copied = _copy_inputs(base)
@@ -396,7 +544,8 @@ def main(argv: list) -> int:
     counts = stats["workflow_edge_counts"]
     print(
         f"kontrola shody OK: {stats['edges']} prechodu grafu rozhodovani, "
-        f"{stats['checked_tr']} s id TR overeno proti X8 a kodu; graf workflow "
+        f"{stats['checked_tr']} s id TR overeno proti X8 a kodu; {stats['par_rows']} radku PAR "
+        f"proti kodu; graf workflow "
         f"jelen {counts['jelen']} a vlk {counts['vlk']} prechodu, tabulka "
         f"prechodu {stats['catalog_rows']} radku proti X8, sjednoceni grafu "
         "a kodu cinnosti"

@@ -864,7 +864,7 @@ Všechny OPEN jako záznamová řádka. Každý má nejméně dvě varianty, dop
 
 ## X12 Odchylky od kódu a konceptu
 
-DEV záznamy posbírané z modulů (DEV.01 až DEV.100) a vlastní odchylky a sjednocovací opravy z rozsahu DEV.101 až DEV.138.
+DEV záznamy posbírané z modulů (DEV.01 až DEV.100) a vlastní odchylky a sjednocovací opravy z rozsahu DEV.101 až DEV.139.
 
 - DEV.01 | where=M02.S7 a M02.S1 | from=koncept, mapovani z 11. 12.: procedura je vykonavatelny krok a akce je synonymum | to=zadani sekce 4: procedura je obecna podcinnost (3. uroven), akce je druhove provedeni podle anatomie (4. uroven) | reason=sekce 4 zadani je zavazna a nemenna a prepisuje mapovani z konceptu | authority=zadani sekce 4
 - DEV.02 | where=M02.S5, PAR.M02.sizeclass_D | from=M02 docs: meze jen pro A0 az C | to=kod pridava horni mez D 20 m a tridu E nad 20 m jako provizorium | reason=bez meze D a E by nebylo mozno zaradit tvory nad 3 m | authority=kod, ZADANI_KOD_M02 bod 4
@@ -1000,6 +1000,7 @@ DEV záznamy posbírané z modulů (DEV.01 až DEV.100) a vlastní odchylky a sj
 - DEV.136 | where=M06 WF.Hunt tiche smycky TR.Hunt.40, TR.Hunt.73 a TR.Hunt.64, rez 4 | from=zpetne hrany jsou v tabulce, grafu a kodu | to=do logu se nezapisuji | reason=zapis kazdy tik by zaplnil log a zmenil hashe bez nove informace | authority=rozhodnuto Janem 2026-12-13, plan rezu 4 O4-08
 - DEV.137 | where=M06 drzeni Hunt v NotifyEvent, rez 4 | from=specifikace drzeni resi jen pro Update | to=drzeni beziciho lovu plati i v NotifyEvent, Detected drzeny lov neshodi | reason=detekce koristi nesmi lov prerusit, stejne pravidlo pro tik i udalost | authority=plan rezu 4 R4-06
 - DEV.138 | where=M06 WF.Hunt priblizeni, rez 4B | from=strop plizeni se meri az v pasmu Sneak (DEV.134), korist odchazejici v pasmu Walk drzi lovce bez limitu | to=pridan pojistny strop celeho priblizeni HuntApproachMaxTicks od zacatku zameru, po uplynuti vzdani HuntGivenUpStalkTimeout s pauzou | reason=odchazejici korist rychlosti chuze by hon drzela az do unavy Tired a blokovala ostatni potreby | authority=rozhodnuto Janem 2026-12-13 A4-02, plan rezu 4 sekce 13
+- DEV.139 | where=M06 S5 parametry (PAR.M06.*) a kontrola_shody.py, mini rez po 4B | from=S5 mela jen cast parametru, vetsina radku odkazovala v code= na prototyp MiniMax (SpeciesDecision, SpeciesActivities, RozhodovaniModule), catch_distance_m a hunt_give_up_radius_m kod nema, hunt_give_up_fatigue_stage mela prazdne code= | to=S5 ma radek PAR pro kazdy konfiguracni parametr DecisionParameters, DecisionConfiguration a ActivitiesConfiguration, code= odkazuje na cs/Willage.Organism (Soubor.cs:Clen), catch_distance_m nahradilo catch_range_m, hunt_give_up_radius_m je odstraneno (DEV.38), hunt_max_chase_s 180 s (1800 tiku) je pracovni hodnota v ramci rozhodnuteho rozsahu 2 az 5 minut; kontrola_shody.py kontroluje code= a shodu default= s kodem i pokryti parametru | reason=dokumentace a kod nesmi rozchazet a odkaz na prototyp nema v repu co dohledat | authority=schvaleni mini rezu Janem 2026-12-14 (t213u), plan PLAN_M06_DROBNOSTI_4B.md
 
 ## X13 Sebekontrola
 
@@ -1110,7 +1111,7 @@ DEV záznamy posbírané z modulů (DEV.01 až DEV.100) a vlastní odchylky a sj
 | OPEN.K15 | presety, kde ziji, semantika, osy, verzovani | varianta A, data vedle druhu a doplnovani jsou udrzitelne a verzovani chrani existujici instance |
 | OPEN.K16 | kdy a jak bude rozhodnuta geneticka korekce, ktera je nyni odlozena | varianta C, kalibrace po prvnim scenare da cisla z mereni, ne z odhadu |
 
-(c) Seznam odchylek: plné záznamy DEV.01 až DEV.138 jsou v X12 (DEV.01 až DEV.100 z modulů, DEV.101 až DEV.120 sjednocení v Muse, DEV.121 až DEV.127 sloučení 2026-12-11, DEV.128 až DEV.138 řez 4 M06).
+(c) Seznam odchylek: plné záznamy DEV.01 až DEV.139 jsou v X12 (DEV.01 až DEV.100 z modulů, DEV.101 až DEV.120 sjednocení v Muse, DEV.121 až DEV.127 sloučení 2026-12-11, DEV.128 až DEV.138 řez 4 M06).
 
 (d) Položky, které nebyly ověřeny, a proč:
 

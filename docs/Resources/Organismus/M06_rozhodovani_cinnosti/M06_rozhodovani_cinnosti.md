@@ -93,29 +93,52 @@ Události, které M06 vyrábí nebo přijímá. Událost boje M11.EV.CombatStart
 
 ### M06.S5 Parametry
 
-Každá pracovní hodnota z kódu MiniMaxu má PAR s code. Rozhodnutá čísla mají status=rozhodnuto a src s odkazem na souhrn nebo docs. Čísla, která kód bere z definice druhu bez výchozí hodnoty, mají default=dle druhu a status=pracovni, protože je nikdo nerozhodl; M06 si je nevymýšlí. Pauza po honu 600 herních sekund je rozhodnutá hodnota v herních sekundách; kód ji ukládá v ticích, přepočet je 600 krát frekvence tiku (10 Hz je 6000 tiků). Časový limit honu je rozhodnutý jako rozsah 2 až 5 herních minut s výchozí hodnotou 3 minuty.
+Každý řádek PAR nese `code=` s odkazem na kód v `cs/Willage.Organism` ve tvaru `Soubor.cs:Člen` (víc odkazů se odděluje středníkem); kód z prototypu MiniMax se nepoužívá a řádky na něj neodkazují. Řádek bez implementace má status=navrh a `code=-`. Pole `default=` musí souhlasit s výchozí hodnotou v kódu, kterou `kontrola_shody.py` čte z konstruktoru nebo inicializátoru vlastnosti; liší-li se jednotka, uvádí se hodnota v kódu v poli `codeval=`. Řádek s `per=druh` je hodnota pro konkrétní druh (výchozí hodnota v kódu je jiná) a její shodu skript nekontroluje. Kontrola také hlídá, že každý konfigurační parametr v `DecisionParameters`, `DecisionConfiguration` a `ActivitiesConfiguration` má řádek PAR. Čísla rozhodnutá Janem mají status=rozhodnuto a src s odkazem na souhrn nebo docs; ostatní jsou status=pracovni a nikdo je nerozhodl. Složky ceny jednotlivých činností (cost_time, cost_fatigue, cost_material) jsou data katalogu činností X5 a `ActivityCatalog`, ne parametry PAR. Jednotky: pauza po honu je rozhodnutá v tikách (3 000 tiků, DEV.129); strop honu je rozhodnutý rozsahem 2 až 5 herních minut s pracovní výchozí hodnotou 3 minuty (180 herních s, v kódu 1 800 tiků při 10 Hz).
 
-- PAR.M06.half_distance_m | unit=m | default=dle druhu | range=1 az 500 | status=pracovni | src=kod | code=SpeciesDecision.HalfDistanceM
-- PAR.M06.commitment_ticks | unit=tik | default=0 | range=0 az 1000 | status=pracovni | src=kod | code=SpeciesDecision.CommitmentTicks
-- PAR.M06.threat_urgency_floor | unit=0 az 1 | default=0.5 | range=0 az 1 | status=pracovni | src=kod | code=SpeciesDecision.ThreatUrgencyFloor
-- PAR.M06.default_instinct_weight | unit=bezrozmerne | default=1.0 | range=0 az 10 | status=pracovni | src=kod | code=SpeciesDecision.DefaultInstinctWeight
-- PAR.M06.no_need_strength | unit=0 az 1 | default=1.0 | range=0 az 1 | status=pracovni | src=kod | code=RozhodovaniModule.Score
-- PAR.M06.no_movement_distance_factor | unit=bezrozmerne | default=1.0 | range=1 az 1 | status=pracovni | src=kod | code=RozhodovaniModule.DistanceFactor
-- PAR.M06.flee_safe_distance_lan | unit=m | default=30 | range=30 az 30 | status=rozhodnuto | src=M06 souhrn bod 2 | code=SpeciesActivities.FleeSafeDistanceM
-- PAR.M06.flee_safe_distance_zajic | unit=m | default=20 | range=20 az 20 | status=rozhodnuto | src=M06 souhrn bod 2 | code=SpeciesActivities.FleeSafeDistanceM
-- PAR.M06.flee_safe_distance_vlk | unit=m | default=30 | range=30 az 30 | status=rozhodnuto | src=M06 souhrn bod 2 | code=SpeciesActivities.FleeSafeDistanceM
-- PAR.M06.flee_safe_distance_clovek | unit=m | default=35 | range=35 az 35 | status=rozhodnuto | src=M06 souhrn bod 2 | code=SpeciesActivities.FleeSafeDistanceM
-- PAR.M06.flee_safe_distance_skret | unit=m | default=30 | range=30 az 30 | status=rozhodnuto | src=M06 souhrn bod 2 | code=SpeciesActivities.FleeSafeDistanceM
-- PAR.M06.hunt_pause_s | unit=tik | default=3000 | range=3000 az 3000 | status=rozhodnuto | src=rozhodnuti Jana 2026-12-13, plan rezu 4 R4-03, DEV.129 | code=ActivitiesConfiguration.HuntPauseTicks
+- PAR.M06.decision_cadence_s | unit=s | default=1 | range=1 az 10 | status=pracovni | src=OPEN.17, kod | code=DecisionTrace.cs:DecisionCadenceSeconds
+- PAR.M06.decision_phase_ticks | unit=tik | default=0 | range=0 az kadence v tikach minus 1 | status=pracovni | src=kod, rozlozeni rozhodnuti mezi entity | code=DecisionTrace.cs:Phase
+- PAR.M06.threat_urgency_floor | unit=0 az 1 | default=0.5 | range=0 az 1 | status=pracovni | src=kod | code=DecisionTrace.cs:ThreatUrgencyFloor
+- PAR.M06.no_need_strength | unit=0 az 1 | default=1.0 | range=0 az 1 | status=pracovni | src=kod, OPEN.11, DEV.28 | code=DecisionTrace.cs:NoNeedStrength
+- PAR.M06.no_movement_distance_factor | unit=bezrozmerne | default=1.0 | range=1 az 1 | status=pracovni | src=kod | code=DecisionTrace.cs:NoMovementDistanceFactor
+- PAR.M06.commitment_ticks | unit=tik | default=0 | range=0 az 1000 | status=pracovni | src=kod | code=DecisionTrace.cs:CommitmentTicks
+- PAR.M06.default_instinct_weight | unit=bezrozmerne | default=1.0 | range=0 az 10 | status=navrh | src=prototyp, v Willage.Organism zatim neni (nasobic kandidata je pevne 1, vahy dodava az M07) | code=-
+- PAR.M06.half_distance_m | unit=m | default=25 | range=1 az 500 | status=pracovni | src=kod | code=ActivityDefinition.cs:HalfDistanceM
+- PAR.M06.cost_weight_time | unit=bezrozmerne | default=1 | range=0 az neomezene | status=pracovni | src=kod, OPEN.15 | code=ActivityDefinition.cs:CostWeightTime
+- PAR.M06.cost_weight_fatigue | unit=bezrozmerne | default=1 | range=0 az neomezene | status=pracovni | src=kod, OPEN.15 | code=ActivityDefinition.cs:CostWeightFatigue
+- PAR.M06.cost_weight_material | unit=bezrozmerne | default=1 | range=0 az neomezene | status=pracovni | src=kod, OPEN.15 | code=ActivityDefinition.cs:CostWeightMaterial
+- PAR.M06.flee_safe_distance_m | unit=m | default=30 | range=nad 0 | status=rozhodnuto | src=vychozi hodnota, rozhodnuti Jana 2026-12-10 a 2026-12-13; DecisionConfiguration a ActivitiesConfiguration musi mit stejnou hodnotu | code=ActivityDefinition.cs:FleeSafeDistanceM;ActivitiesConfiguration.cs:FleeSafeDistanceM
+- PAR.M06.flee_trigger_distance_m | unit=m | default=25 | range=nad 0 az flee_safe_distance_m | status=pracovni | src=rozhodnuti Jana 2026-12-13 (prostorova hystereze L1), hodnota pracovni | code=ActivityDefinition.cs:FleeTriggerDistanceM
+- PAR.M06.treat_unlisted_as_threat | unit=ano nebo ne | default=true | range=true, false | status=rozhodnuto | src=rozhodnuti Jana 2026-12-13 varianta 1a (u predatora false), DEV.135 | code=ActivityDefinition.cs:TreatUnlistedAsThreat
+- PAR.M06.hunt_give_up_fatigue_stage | unit=stupen | default=Tired | range=Tired az Tired | status=rozhodnuto | src=M06 souhrn bod 1, DEV.135 | code=ActivityDefinition.cs:HuntGiveUpFatigueStage
+- PAR.M06.arrival_tolerance_m | unit=m | default=1.0 | range=0 az 10 | status=pracovni | src=kod | code=ActivitiesConfiguration.cs:ArrivalToleranceM
+- PAR.M06.eat_effect_points_per_game_hour | unit=body hladu za herni hodinu | default=0 | range=0 az neomezene, nad 0 kdyz se Eat provadi | status=pracovni | src=jednotka rozhodnuta Janem 2026-12-12, kalibrace pracovni; vychozi 0 znamena neprovadi se | code=ActivitiesConfiguration.cs:EatEffectPointsPerGameHour
+- PAR.M06.drink_effect_points_per_game_hour | unit=body zizne za herni hodinu | default=0 | range=0 az neomezene, nad 0 kdyz se Drink provadi | status=pracovni | src=jednotka rozhodnuta Janem 2026-12-12, kalibrace pracovni; vychozi 0 znamena neprovadi se | code=ActivitiesConfiguration.cs:DrinkEffectPointsPerGameHour
+- PAR.M06.rest_complete_stage | unit=stupen | default=Tired | range=Tired az Exhausted | status=rozhodnuto | src=rozhodnuti Jana 2026-12-12 | code=ActivitiesConfiguration.cs:RestCompleteStage
+- PAR.M06.feeding_activity_level | unit=0 az 1 | default=0.3 | range=0 az 1 | status=pracovni | src=kod, OPEN.18 | code=ActivitiesConfiguration.cs:FeedingActivityLevel
+- PAR.M06.moving_activity_level | unit=0 az 1 | default=1.0 | range=0 az 1 | status=pracovni | src=kod, OPEN.18 | code=ActivitiesConfiguration.cs:MovingActivityLevel
+- PAR.M06.travel_mode | unit=rezim pohybu | default=Walk | range=povolene rezimy | status=pracovni | src=kod | code=ActivitiesConfiguration.cs:TravelMode
+- PAR.M06.escape_mode | unit=rezim pohybu | default=Run | range=povolene rezimy | status=pracovni | src=kod | code=ActivitiesConfiguration.cs:EscapeMode
+- PAR.M06.hunt_pause_s | unit=tik | default=3000 | range=nad 0 | status=rozhodnuto | src=rozhodnuti Jana 2026-12-13, plan rezu 4 R4-03, DEV.129; klic zustava kvuli stabilite, jednotka je tik | code=ActivitiesConfiguration.cs:HuntPauseTicks
 
 Poznámka řezu 4 k PAR.M06.hunt_pause_s (DOČASNÉ, rozhodnutí Jana 2026-12-13): pauza lovu se do řezu 5 nasazuje i po úlovku (krok ulovek workflow WF.Hunt), jako náhrada sytosti, protože hlad úlovkem neklesá a krmení WF.Feed zatím není. Po zavedení krmení v řezu 5 se pauza po úlovku odstraní nebo nahradí sytostí; pauza po vzdání honu zůstává. Plná odchylka je DEV.128 v KONCEPT_ORGANISMU.md X12 a plán řezu 4 sekce 4.6. Délka pauzy je 3 000 tiků podle rozhodnutí Jana 2026-12-13 (DEV.129).
-- PAR.M06.hunt_max_chase_s | unit=herni s | default=180 | range=120 az 300 | status=rozhodnuto | src=M06 souhrn bod 1 | code=SpeciesActivities.HuntGiveUpTicks
-- PAR.M06.hunt_give_up_fatigue_stage | unit=stupen | default=Tired | range=Tired az Tired | status=rozhodnuto | src=M06 souhrn bod 1 | code=
-- PAR.M06.arrival_tolerance_m | unit=m | default=dle druhu | range=0 az 10 | status=pracovni | src=kod | code=SpeciesActivities.ArrivalToleranceM
-- PAR.M06.catch_distance_m | unit=m | default=dle druhu | range=0 az 10 | status=pracovni | src=kod | code=SpeciesActivities.CatchDistanceM
-- PAR.M06.hunt_give_up_radius_m | unit=m | default=dle druhu | range=1 az 500 | status=pracovni | src=kod | code=SpeciesActivities.HuntGiveUpRadiusM
-- PAR.M06.decision_cadence_s | unit=s | default=1 | range=1 az 10 | status=navrh | src=Organismus.md casovani modulu | code=RozhodovaniModule.DefaultCadence
-- PAR.M06.treat_duration_s | unit=herni s | default=neurceno | range=neurceno | status=navrh | src=seznam diagramu chovani, doba_lecby | code=
+
+- PAR.M06.hunt_max_chase_s | unit=herni s | default=180 | range=120 az 300 | status=pracovni | src=rozhodnuty je jen rozsah 2 az 5 minut (M06 souhrn bod 1); hodnota 180 s (1800 tiku) je pracovni, Jan 2026-12-14 | codeval=1800 | code=ActivitiesConfiguration.cs:HuntMaxChaseTicks
+- PAR.M06.search_limit_ticks | unit=tik | default=300 | range=nad 0 | status=pracovni | src=OPEN.06 varianta A | code=ActivitiesConfiguration.cs:SearchLimitTicks
+- PAR.M06.stalk_max_ticks | unit=tik | default=1200 | range=nad 0 | status=rozhodnuto | src=rozhodnuti Jana 2026-12-13, O4-12 | code=ActivitiesConfiguration.cs:StalkMaxTicks
+- PAR.M06.hunt_approach_max_ticks | unit=tik | default=3600 | range=nejmene stalk_max_ticks | status=pracovni | src=strop rozhodnut Janem 2026-12-13 (A4-02), hodnota pracovni, DEV.138 | code=ActivitiesConfiguration.cs:HuntApproachMaxTicks
+- PAR.M06.stalk_sneak_distance_m | unit=m | default=50 | range=nejmene lunge_range_m | status=rozhodnuto | src=rozhodnuti Jana 2026-12-13 | code=ActivitiesConfiguration.cs:StalkSneakDistanceM
+- PAR.M06.lunge_range_m | unit=m | default=10 | range=catch_range_m az 10 | status=pracovni | src=OPEN.12 | code=ActivitiesConfiguration.cs:LungeRangeM
+- PAR.M06.catch_range_m | unit=m | default=2 | range=nad 0 | status=pracovni | src=OPEN.12; nahrazuje catch_distance_m | code=ActivitiesConfiguration.cs:CatchRangeM
+- PAR.M06.prey_flee_speed_threshold_ms | unit=m/s | default=2.0 | range=0 az neomezene | status=pracovni | src=O4-03 | code=ActivitiesConfiguration.cs:PreyFleeSpeedThresholdMS
+- PAR.M06.hunt_approach_mode | unit=rezim pohybu | default=Walk | range=povolene rezimy | status=rozhodnuto | src=rozhodnuti Jana 2026-12-13 | code=ActivitiesConfiguration.cs:HuntApproachMode
+- PAR.M06.hunt_stalk_mode | unit=rezim pohybu | default=Sneak | range=povolene rezimy | status=pracovni | src=plan rezu 4 | code=ActivitiesConfiguration.cs:HuntStalkMode
+- PAR.M06.hunt_chase_mode | unit=rezim pohybu | default=Sprint | range=povolene rezimy | status=pracovni | src=plan rezu 4 | code=ActivitiesConfiguration.cs:HuntChaseMode
+- PAR.M06.treat_duration_s | unit=herni s | default=neurceno | range=neurceno | status=navrh | src=seznam diagramu chovani, doba_lecby, v Willage.Organism zatim neni | code=-
+- PAR.M06.flee_safe_distance_lan | unit=m | default=30 | range=30 az 30 | status=rozhodnuto | src=M06 souhrn bod 2 | per=druh | code=ActivitiesConfiguration.cs:FleeSafeDistanceM
+- PAR.M06.flee_safe_distance_zajic | unit=m | default=20 | range=20 az 20 | status=rozhodnuto | src=M06 souhrn bod 2 | per=druh | code=ActivitiesConfiguration.cs:FleeSafeDistanceM
+- PAR.M06.flee_safe_distance_vlk | unit=m | default=30 | range=30 az 30 | status=rozhodnuto | src=M06 souhrn bod 2 | per=druh | code=ActivitiesConfiguration.cs:FleeSafeDistanceM
+- PAR.M06.flee_safe_distance_clovek | unit=m | default=35 | range=35 az 35 | status=rozhodnuto | src=M06 souhrn bod 2 | per=druh | code=ActivitiesConfiguration.cs:FleeSafeDistanceM
+- PAR.M06.flee_safe_distance_skret | unit=m | default=30 | range=30 az 30 | status=rozhodnuto | src=M06 souhrn bod 2 | per=druh | code=ActivitiesConfiguration.cs:FleeSafeDistanceM
 
 ### M06.S6 Pravidla a vzorce
 
@@ -201,7 +224,7 @@ K20. Zvolený záměr se v kódu jmenuje Action (ActionState, ActionCandidate, A
 - DEVREF.DEV.35 | note=M06.S7 WF seznam; plny zaznam v CROSS
 - DEVREF.DEV.36 | note=uvod a slovnik; plny zaznam v CROSS
 - DEVREF.DEV.37 | note=RULE.M06.FleeSafeDistance; plny zaznam v CROSS
-- DEVREF.DEV.38 | note=M06.S6 K10 a PAR.M06.hunt_give_up_radius_m; plny zaznam v CROSS
+- DEVREF.DEV.38 | note=M06.S6 K10; radek PAR.M06.hunt_give_up_radius_m odstranen, protoze kod polomer vzdani nema (v rezu 4 ho nahradila ztrata koristi); plny zaznam v CROSS
 - DEVREF.DEV.39 | note=M06.S6 K10 a M06 docs; plny zaznam v CROSS
 - DEVREF.DEV.40 | note=M06.S7 Sleep a Rest; plny zaznam v CROSS
 
