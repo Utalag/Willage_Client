@@ -150,4 +150,7 @@ public interface IWorldQuery
     /// <param name="z">Poloha jedince Z (m).</param>
     /// <param name="resource">Bod zdroje a dostupnost.</param>
     bool TryGetNearestResource(ResourceKind kind, double x, double z, out WorldResourceInfo resource);
+
+    /// <summary>Zdroj prostředku podle id; false, když ve světě není (řez 5B).</summary>
+    bool TryGetResource(ResourceKind kind, string resourceId, out WorldResourceInfo resource);
 }

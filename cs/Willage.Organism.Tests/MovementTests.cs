@@ -76,35 +76,38 @@ public static class MovementTests
     var needsB = new PotrebyModule(ReferenceCreatures.WolfNeeds, attrs, 0);
     var movementMismatch = new MovementModule(ReferenceCreatures.WolfMovement, ReferenceCreatures.Wolf1(),
       ReferenceCreatures.WolfAnatomyModule(), needsB, attrs);
+    var needsForMismatch = new PotrebyModule(ReferenceCreatures.WolfNeeds, attrs, 0);
     T.Throws(() => def.Compose(new IOrganismModule[]
     {
       ReferenceCreatures.Wolf1(),
       attrs,
       ReferenceCreatures.WolfAnatomyModule(),
-      needs,
-      new VyzivaModule(ReferenceCreatures.WolfNutrition, needs),
+      needsForMismatch,
+      new VyzivaModule(ReferenceCreatures.WolfNutrition, needsForMismatch),
       movementMismatch,
     }), ComposeError.ModuleMismatch, "jiný objekt IPotreby");
     var movementNoNeeds = new MovementModule(ReferenceCreatures.WolfMovement, ReferenceCreatures.Wolf1(),
       ReferenceCreatures.WolfAnatomyModule(), needs: null);
+    var needsNoMovementNeeds = new PotrebyModule(ReferenceCreatures.WolfNeeds, attrs, 0);
     T.Throws(() => def.Compose(new IOrganismModule[]
     {
       ReferenceCreatures.Wolf1(),
       attrs,
       ReferenceCreatures.WolfAnatomyModule(),
-      needs,
-      new VyzivaModule(ReferenceCreatures.WolfNutrition, needs),
+      needsNoMovementNeeds,
+      new VyzivaModule(ReferenceCreatures.WolfNutrition, needsNoMovementNeeds),
       movementNoNeeds,
     }), ComposeError.ModuleMismatch, "pohyb bez propojení na potreby v sadě");
+    var needsNoAttrs = new PotrebyModule(ReferenceCreatures.WolfNeeds, attrs, 0);
     var movementNoAttrs = new MovementModule(ReferenceCreatures.WolfMovement, ReferenceCreatures.Wolf1(),
-      ReferenceCreatures.WolfAnatomyModule(), needs, attributes: null);
+      ReferenceCreatures.WolfAnatomyModule(), needsNoAttrs, attributes: null);
     T.Throws(() => def.Compose(new IOrganismModule[]
     {
       ReferenceCreatures.Wolf1(),
       attrs,
       ReferenceCreatures.WolfAnatomyModule(),
-      needs,
-      new VyzivaModule(ReferenceCreatures.WolfNutrition, needs),
+      needsNoAttrs,
+      new VyzivaModule(ReferenceCreatures.WolfNutrition, needsNoAttrs),
       movementNoAttrs,
     }), ComposeError.ModuleMismatch, "pohyb bez propojení na atributy v sadě");
   }

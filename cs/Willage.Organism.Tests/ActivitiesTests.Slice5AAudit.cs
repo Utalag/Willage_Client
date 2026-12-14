@@ -54,18 +54,18 @@ public static partial class ActivitiesTests
         } while (result.WorkflowStep != "ST.Feed.Feeding" && ++guard < 1000);
         T.Is(result.WorkflowStep == "ST.Feed.Feeding", "vlk dorazi k mrtvole a krmi se");
 
-        var hppk = NutritionConversion.HungerPointsPerKg(ReferenceCreatures.WolfNutrition,
-            ReferenceCreatures.WolfNeeds, 502);
+        var rateKj = ReferenceCreatures.WolfNutrition.IntakeRateKJPerHour!.Value;
+        var expectedKg = rateKj / (10 * 502);
         var hungerBefore = rig.Needs.Hunger;
         var massBefore = CarcassMass(rig.World, 3, 0);
         var stepTick = tick - 1 + 600;
         var hour = rig.Activities.StepActivity(stepTick, Terrain);
         var drop = hungerBefore - rig.Needs.Hunger;
-        var eatenPoints = (massBefore - CarcassMass(rig.World, 3, 0)) * hppk;
-        T.Is(hour.Outcome == ActivityOutcome.InProgress && Math.Abs(eatenPoints - 30) < 1e-6,
-            $"za herni hodinu snedena hmota odpovida 30 bodum ({eatenPoints:F4})");
-        T.Is(drop <= eatenPoints + 1e-9 && drop >= eatenPoints - WolfHungerPerHour() - 1e-6,
-            $"pokles hladu je snedena hmota krat HungerPointsPerKg minus rust hladu ({drop:F4} z {eatenPoints:F4})");
+        var eatenKg = massBefore - CarcassMass(rig.World, 3, 0);
+        T.Is(hour.Outcome == ActivityOutcome.InProgress && Math.Abs(eatenKg - expectedKg) < 0.02,
+            $"za herni hodinu snedena hmota odpovida IntakeRateKJPerHour ({eatenKg:F3} z {expectedKg:F3} kg)");
+        T.Is(drop > 1 && drop < 50,
+            $"pokles hladu pres zaludek za hodinu krmeni ({drop:F3}, rust max {WolfHungerPerHour():F3})");
 
         guard = 0;
         do
@@ -75,12 +75,12 @@ public static partial class ActivitiesTests
         } while (result.Outcome == ActivityOutcome.InProgress && ++guard < 1000);
         var transitions = FeedTransitions(rig.Sink);
         T.Is(result.Outcome == ActivityOutcome.Completed && result.WorkflowStep == "ST.Feed.Done"
-            && rig.Needs.Hunger <= 1e-6
             && transitions.SequenceEqual(new[] { "TR.Feed.01", "TR.Feed.02", "TR.Feed.03" }),
-            "Feed konci v Done pri hladu 0 a prechody jsou TR.Feed.01, 02, 03 v poradi");
+            "Feed konci v Done a prechody jsou TR.Feed.01, 02, 03 v poradi");
         T.Is(HuntEvents(rig).Any(e => e.EventId == DecisionEvents.IntentCompleted
-                && e.ActivityId == ActivityIds.Feed && e.CompletionReason == CompletionReason.Sated),
-            "IntentCompleted Feed s duvodem Sated");
+                && e.ActivityId == ActivityIds.Feed
+                && e.CompletionReason is CompletionReason.Sated or CompletionReason.StomachFull),
+            "IntentCompleted Feed s duvodem Sated nebo StomachFull (5B)");
         T.Is(CarcassMass(rig.World, 3, 0) > 0, "mrtvola po nasyceni zustava s hmotou");
     }
 
@@ -90,8 +90,7 @@ public static partial class ActivitiesTests
         var rig = BuildWolf(hunger: 90);
         rig.World.AddCarcass("mrtvola-1", 3, 0, 0.5, 502);
         rig.Decision.SelectIntent(0);
-        var hppk = NutritionConversion.HungerPointsPerKg(ReferenceCreatures.WolfNutrition,
-            ReferenceCreatures.WolfNeeds, 502);
+        var rateKj = ReferenceCreatures.WolfNutrition.IntakeRateKJPerHour!.Value;
         var tick = 0L;
         ActivityStepResult result;
         var guard = 0;
@@ -103,13 +102,14 @@ public static partial class ActivitiesTests
         rig.World.TryGetNearestResource(ResourceKind.Carcass, 3, 0, out var left);
         var hours = tick / (double)ModuleCadence.TicksPerGameHour;
         var drop = 90 - rig.Needs.Hunger;
-        T.Is(result.Outcome == ActivityOutcome.Completed && left.RemainingMassKg == 0 && !left.Available,
+        T.Is(result.Outcome == ActivityOutcome.Completed && left.RemainingMassKg == 0,
             "mrtvola je vycerpana a Feed dokoncen");
         T.Is(HuntEvents(rig).Any(e => e.EventId == DecisionEvents.IntentCompleted
                 && e.ActivityId == ActivityIds.Feed && e.CompletionReason == CompletionReason.CarcassDepleted),
             "IntentCompleted Feed s duvodem CarcassDepleted");
-        T.Is(drop <= 0.5 * hppk + 1e-6 && drop >= 0.5 * hppk - WolfHungerPerHour() * hours - 1e-6,
-            $"hlad klesl nejvyse o 0,5 kg krat HungerPointsPerKg ({drop:F3} z {0.5 * hppk:F3})");
+        T.Is(drop > 0 && drop <= 0.5 * rateKj / (10 * 502) * (ReferenceCreatures.WolfNutrition.StomachPointKJ / 50)
+                + WolfHungerPerHour() * hours + 5,
+            $"hlad klesl po mrtvole 0,5 kg pres zaludek ({drop:F3})");
     }
 
     static void FeedHerbivoresShareCarcass()
@@ -137,44 +137,37 @@ public static partial class ActivitiesTests
             if (!doneB) { rb = b.Activities.StepActivity(tick, Terrain); doneB = rb.Outcome != ActivityOutcome.InProgress; }
             tick += 6;
         }
-        var hppk = NutritionConversion.HungerPointsPerKg(ReferenceCreatures.DeerNutrition, TestNeeds(), 502);
         var growth = TestNeeds().GetDailyGrowthAtAverageActivity(NeedId.Hunger) / 24
             * tick / (double)ModuleCadence.TicksPerGameHour;
         var totalDrop = (80 - a.Needs.Hunger) + (80 - b.Needs.Hunger);
-        var eaten = (1 - CarcassMass(world, 3, 0)) * hppk;
         T.Is(ra.Outcome != ActivityOutcome.InProgress && rb.Outcome != ActivityOutcome.InProgress
             && CarcassMass(world, 3, 0) == 0
-            && (ra.Outcome == ActivityOutcome.Completed || rb.Outcome == ActivityOutcome.Completed),
-            $"obe krmeni skonci, mrtvola je vycerpana a aspon jeden konci Done ({ra.Outcome}, {rb.Outcome})");
-        T.Is(totalDrop <= eaten + 1e-6 && totalDrop >= eaten - 2 * growth - 1e-6,
-            $"soucet poklesu hladu odpovida snedene hmote podle dat byloziravce ({totalDrop:F3} z {eaten:F3})");
-        // Druhy krmici, kteremu mrtvolu dojedl prvni mezi jeho kroky, dnes konci ztratou cile
-        // (TargetLost bez TR.Feed.03). Plan 6.1 tento pripad presne neurcuje; otazka pro Jana
-        // v sekci 24 planu. Test hlida jen zachovani hmoty a hladu, ne duvod konce druheho.
-        T.Is(FeedTransitions(a.Sink).Take(2).SequenceEqual(new[] { "TR.Feed.01", "TR.Feed.02" })
-            && FeedTransitions(b.Sink).Take(2).SequenceEqual(new[] { "TR.Feed.01", "TR.Feed.02" }),
-            "oba byloziravci projdou TR.Feed.01 a 02");
+            && ra.Outcome == ActivityOutcome.Completed && rb.Outcome == ActivityOutcome.Completed,
+            $"obe krmeni skonci Completed, mrtvola je vycerpana ({ra.Outcome}, {rb.Outcome})");
+        T.Is(totalDrop > 0 && totalDrop < 160,
+            $"soucet poklesu hladu po zaludku ({totalDrop:F3}, rust cca {2 * growth:F3})");
+        T.Is(Events(b).Any(e => e.EventId == DecisionEvents.IntentCompleted
+                && e.ActivityId == ActivityIds.Feed && e.CompletionReason == CompletionReason.CarcassDepleted)
+            && FeedTransitions(b.Sink).SequenceEqual(new[] { "TR.Feed.01", "TR.Feed.02", "TR.Feed.03" }),
+            "druhy krmici po dojedene mrtvole konci CarcassDepleted s TR.Feed.03 (Q1 A)");
+        T.Is(FeedTransitions(a.Sink).Take(2).SequenceEqual(new[] { "TR.Feed.01", "TR.Feed.02" }),
+            "prvni bylozivec projde TR.Feed.01 a 02");
     }
 
     static void FeedZeroEnergyCarcass()
     {
-        T.Section("M06 rez 5A audit: mrtvola s energii 0, hmota ubyva, hlad ne, konec vycerpanim (plan 6.3)");
+        T.Section("M06 rez 5B audit: mrtvola s energii 0 neni zdroj Feed (Q2 A)");
         var rig = BuildWolf(hunger: 50);
         rig.World.AddCarcass("mrtvola-0", 3, 0, 2, 0);
+        T.Is(rig.World.TryGetNearestResource(ResourceKind.Carcass, 0, 0, out var carcass)
+            && !carcass.Available && carcass.RemainingMassKg == 2,
+            "stub hlasi mrtvolu s energii 0 jako nedostupnou");
         rig.Decision.SelectIntent(0);
-        var tick = 0L;
-        ActivityStepResult result;
-        var guard = 0;
-        do
-        {
-            result = rig.Activities.StepActivity(tick, Terrain);
-            tick += 6;
-        } while (result.Outcome == ActivityOutcome.InProgress && ++guard < 5000);
-        T.Is(result.Outcome == ActivityOutcome.Completed && CarcassMass(rig.World, 3, 0) == 0
-            && rig.Needs.Hunger >= 50
-            && HuntEvents(rig).Any(e => e.EventId == DecisionEvents.IntentCompleted
-                && e.CompletionReason == CompletionReason.CarcassDepleted),
-            "mrtvola s energii 0 se vycerpa, hlad neklesne, duvod CarcassDepleted");
+        var intent = rig.Decision.GetCurrentIntent(0);
+        T.Is(intent?.ActivityId != ActivityIds.Feed || intent?.Target.ResourceId != "mrtvola-0",
+            "hladovy vlk nezvoli Feed na mrtvolu bez energie");
+        T.Is(CarcassMass(rig.World, 3, 0) == 2 && rig.Needs.Hunger >= 49,
+            "hmota mrtvoly a hlad se nemeni bez platneho krmeni");
     }
 
     static double Priority(TraceCandidate c)

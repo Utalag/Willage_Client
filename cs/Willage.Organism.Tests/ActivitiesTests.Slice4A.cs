@@ -65,11 +65,11 @@ public static partial class ActivitiesTests
                 },
                 halfDistanceM: 100, fleeSafeDistanceM: 30,
                 treatUnlistedAsThreat: treatUnlistedAsThreat),
-            worldQuery: world);
+            worldQuery: world, vyziva: vyziva);
         var activities = new ActivitiesModule(decision, world,
             activitiesConfiguration ?? new ActivitiesConfiguration(
                 new[] { ActivityIds.Feed, ActivityIds.Hunt, ActivityIds.Escape, ActivityIds.Drink, ActivityIds.Rest },
-                drinkEffectPointsPerGameHour: 30, feedEffectPointsPerGameHour: 30),
+                drinkEffectPointsPerGameHour: 30),
             vyziva: vyziva);
         return new HuntRig
         {

@@ -107,7 +107,8 @@ public static partial class ActivitiesTests
         ActivitiesConfiguration? activitiesConfiguration = null,
         double positionX = 0,
         double fleeSafeDistanceM = 30,
-        WorldQueryStub? sharedWorld = null)
+        WorldQueryStub? sharedWorld = null,
+        SpeciesNutrition? deerNutrition = null)
     {
         var attrs = ReferenceCreatures.HindAttributes();
         var needs = new PotrebyModule(TestNeeds(), attrs, 0, hunger: hunger, thirst: thirst, fatiguePoints: fatiguePoints);
@@ -117,18 +118,13 @@ public static partial class ActivitiesTests
         var perception = withPerception ? new StubPerception() : null;
         var world = sharedWorld ?? new WorldQueryStub();
         var sink = new BufferedDecisionLogSink(sinkCapacity);
-        var decision = new DecisionModule(needs, perception, withMovement ? movement : null,
-            entityId: "jelen-1", parameters: decisionParameters, logSink: withSink ? sink : null,
-            configuration: decisionConfiguration ?? new DecisionConfiguration(
-                decisionActivities.Select(ActivityCatalog.DefinitionFor).ToArray(),
-                fleeSafeDistanceM: fleeSafeDistanceM),
-            worldQuery: withWorld ? world : null);
+        var nutrition = deerNutrition ?? ReferenceCreatures.DeerNutrition;
         IVyziva? vyziva = null;
         for (var i = 0; i < executedActivities.Length; i++)
         {
-            if (executedActivities[i] is ActivityIds.Feed or ActivityIds.Hunt)
+            if (executedActivities[i] is ActivityIds.Feed or ActivityIds.Hunt or ActivityIds.Eat)
             {
-                vyziva = new VyzivaModule(ReferenceCreatures.DeerNutrition, needs);
+                vyziva = new VyzivaModule(nutrition, needs);
                 break;
             }
         }
@@ -136,12 +132,20 @@ public static partial class ActivitiesTests
         for (var i = 0; i < decisionActivities.Length; i++)
             if (decisionActivities[i] == ActivityIds.Feed) needsFeed = true;
         if (needsFeed && vyziva is null)
-            vyziva = new VyzivaModule(ReferenceCreatures.DeerNutrition, needs);
+            vyziva = new VyzivaModule(nutrition, needs);
+        var usesDigestion = vyziva is not null;
+        var decision = new DecisionModule(needs, perception, withMovement ? movement : null,
+            entityId: "jelen-1", parameters: decisionParameters, logSink: withSink ? sink : null,
+            configuration: decisionConfiguration ?? new DecisionConfiguration(
+                decisionActivities.Select(ActivityCatalog.DefinitionFor).ToArray(),
+                fleeSafeDistanceM: fleeSafeDistanceM),
+            worldQuery: withWorld ? world : null, vyziva: vyziva);
         var activities = new ActivitiesModule(decision, withWorld ? world : null,
             activitiesConfiguration ?? new ActivitiesConfiguration(executedActivities,
                 fleeSafeDistanceM: fleeSafeDistanceM,
-                eatEffectPointsPerGameHour: 20, drinkEffectPointsPerGameHour: 30,
-                feedEffectPointsPerGameHour: needsFeed || vyziva is not null ? 30 : 0,
+                eatEffectPointsPerGameHour: usesDigestion ? 0 : 20,
+                drinkEffectPointsPerGameHour: 30,
+                feedEffectPointsPerGameHour: usesDigestion ? 0 : needsFeed ? 30 : 0,
                 restCompleteStage: restCompleteStage),
             vyziva: vyziva);
         return new Rig
@@ -217,9 +221,16 @@ public static partial class ActivitiesTests
         T.Is(Throws<ArgumentOutOfRangeException>(() => new ActivitiesConfiguration(
                 new[] { ActivityIds.Rest }, arrivalToleranceM: 11)),
             "tolerance dorazeni mimo 0 az 10 se odmitne");
-        T.Is(Throws<ArgumentOutOfRangeException>(() => new ActivitiesConfiguration(
-                new[] { ActivityIds.Eat })),
-            "provadene Eat bez rychlosti ucinku se odmitne");
+        T.Is(!Throws<ArgumentOutOfRangeException>(() => new ActivitiesConfiguration(new[] { ActivityIds.Eat })),
+            "konfigurace Eat muze mit legacy rychlost 0 (5B, rychlost z IVyziva)");
+        var worldEat = new WorldQueryStub();
+        var needsEat = new PotrebyModule(TestNeeds(), ReferenceCreatures.HindAttributes(), 0, hunger: 50);
+        var movementEat = new MovementModule(ReferenceCreatures.DeerMovement, ReferenceCreatures.Hind(),
+            ReferenceCreatures.HindAnatomy(), needsEat, ReferenceCreatures.HindAttributes());
+        var decisionEat = new DecisionModule(needsEat, null, movementEat, worldQuery: worldEat);
+        T.Is(Throws<ArgumentException>(() => new ActivitiesModule(decisionEat, worldEat,
+                new ActivitiesConfiguration(new[] { ActivityIds.Eat }), vyziva: null)),
+            "provadene Eat bez IVyziva a bez legacy rychlosti se odmitne pri sestaveni");
         T.Is(Throws<ArgumentOutOfRangeException>(() => new ActivitiesConfiguration(
                 new[] { ActivityIds.Rest }, restCompleteStage: FatigueStage.FullyExhausted)),
             "RestCompleteStage horsi nez Exhausted se odmitne");

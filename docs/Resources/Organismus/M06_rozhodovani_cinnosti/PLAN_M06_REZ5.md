@@ -2396,14 +2396,14 @@ Audit nad `b48a9cb` (5K `cdbfe9d`, 5A `b48a9cb`), opravy na téže větvi v comm
 | A-03 | Nízká | `default(ActivityDefinition).ContinuationCostFactor` vracel 0, plán 5.6 a 9.0 bod 1 chtějí 1 a test | Opraveno a testem (před opravou test padal) |
 | A-04 | Nízká | `NutritionConversion` byl nový veřejný typ mimo plán (5A plánuje jen `IWorldCarcassAccess`) | Změněno na `internal`, `ZASADY_API.md` 121 → 120 typů (ověřeno výčtem z kódu) |
 | A-05 | Nízká, info | `EnergyStoreDays`, `EnergyStoreMinDays`, `EnergyStoreMaxDays` a 5 řádků PAR M03 jsou předsunuté z 5B; dva řádky odkazují na členy, které přijdou až v 5B (přiznáno jako DEV.163) | Ponecháno, jen data, kód je nečte |
-| A-06 | Otázka | Druhý krmící, kterému mrtvolu dojí jiný tvor mezi jeho kroky, končí `TargetLost` (Failed) bez TR.Feed.03; 6.1 tento případ přesně neurčuje | Otázka Q1 |
-| A-07 | Otázka | Při `HungerPointsPerKg` ≤ 0 (mrtvola s energií 0) krok ubírá pevně 1 kg za krok bez ohledu na délku kroku (skrytá konstanta) | Otázka Q2 |
-| A-08 | Otázka | Technické rozhodnutí „legacy Eat bez `IVyziva`“ může od 5B kolidovat s R5-50 A a S-03 | Otázka Q3 |
+| A-06 | Otázka | Druhý krmící, kterému mrtvolu dojí jiný tvor mezi jeho kroky, končí `TargetLost` (Failed) bez TR.Feed.03; 6.1 tento případ přesně neurčuje | **ROZHODNUTO Q1 A (11:15), opraveno v 5B** |
+| A-07 | Otázka | Při `HungerPointsPerKg` ≤ 0 (mrtvola s energií 0) krok ubírá pevně 1 kg za krok bez ohledu na délku kroku (skrytá konstanta) | **ROZHODNUTO Q2 A (11:15), opraveno v 5B** |
+| A-08 | Otázka | Technické rozhodnutí „legacy Eat bez `IVyziva`“ může od 5B kolidovat s R5-50 A a S-03 | **ROZHODNUTO Q3 A (11:15), opraveno v 5B** |
 
 **Otázky pro Jana (s doporučením):**
 
-- **Q1 (A-06):** Jak končí krmení, když mrtvolu během krmení dojí jiný tvor? Doporučení: `CarcassDepleted` s TR.Feed.03, když běží Feeding a mrtvola s týmž id existuje s hmotou 0; `TargetLost` jen při zmizení nebo expiraci. Odpovídá bodu 2 v 6.1 („mrtvola mezitím došla“).
-- **Q2 (A-07):** Co s mrtvolou s energií 0? Doporučení: svět ji jako zdroj Feed nehlásí (validace `EnergyKJPer100g > 0` u mrtvoly v datech světa) a věta v 6.3 se upraví. Důvod: rychlost ubývání hmoty bez energie nejde z dat odvodit a v 5B by výpočet `kg = kJ / (e · 10)` dělil nulou.
-- **Q3 (A-08):** Má od 5B prováděný Eat druhu s `vyziva` vyžadovat `IVyziva`? Při legacy Eat bez `IVyziva` by druh s `vyziva` jedl body za hodinu z `ActivitiesConfiguration`, ne povinnou rychlostí druhu v kJ za hodinu (R5-50 A, S-03). Doporučení: legacy Eat bez `IVyziva` jen pro druhy bez `vyziva`; je-li `Needs` napojené na `vyziva`, prováděný Eat vyžaduje tutéž instanci `IVyziva`. Zbylá tři technická rozhodnutí revize (uvolnění validace bodů za hodinu, trace s původní cenou, deterministické id mrtvoly ve stubu) jsou s rozhodnutími Jana v souladu.
+- **Q1 (A-06): ROZHODNUTO Janem 14. 12. 2026, 11:15, varianta A.** Krmící končí `CarcassDepleted` s TR.Feed.03, když mrtvola s týmž id existuje s hmotou 0; `TargetLost` jen při zmizení nebo expiraci. Implementováno ve `StepFeed` a testem (vlk a býložravec).
+- **Q2 (A-07): ROZHODNUTO Janem 14. 12. 2026, 11:15, varianta A.** Mrtvola s energií 0 není zdroj Feed (`EnergyKJPer100g > 0` ve stubu i při sestavování kandidátů); odstraněn hack 1 kg za krok. Test.
+- **Q3 (A-08): ROZHODNUTO Janem 14. 12. 2026, 11:15, varianta A.** Legacy Eat v bodech za hodinu jen bez modulu `vyziva`; druh s `vyziva` musí mít `IVyziva` a povinnou `IntakeRateKJPerHour` (> C/T). Vynucuje `ValidateCompleteness` a shoda instancí v `OrganismFacade.Compose`.
 
 **Verdikt:** po opravách lze pokračovat 5B. Q1 a Q2 se týkají jen hraničních případů 5A a 5B na ně nečeká; Q3 je potřeba rozhodnout před bodem 7 v 9.2 (validace složení v 5B).

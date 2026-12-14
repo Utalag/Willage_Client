@@ -14,10 +14,11 @@ public static class ActivityCatalog
     static readonly ActivityDefinition[] DefinitionsArray =
     {
         new(ActivityIds.Hunt, NeedId.Hunger, TriggerKind.Need, "NEED.Hunger", "WF.Hunt",
-            TargetKind.Entity, targetEntityKind: WorldEntityKind.Prey, costTime: 0.5, costFatigue: 0.5),
+            TargetKind.Entity, targetEntityKind: WorldEntityKind.Prey, costTime: 0.5, costFatigue: 0.5,
+            requiresStomachSpace: true),
         new(ActivityIds.Eat, NeedId.Hunger, TriggerKind.Need, "NEED.Hunger", "WF.Eat",
             TargetKind.Point, ResourceKind.Food, costTime: 0.2, costFatigue: 0.1, costMaterial: 0.3,
-            continuationCostFactor: 0),
+            continuationCostFactor: 0, requiresStomachSpace: true),
         new(ActivityIds.Drink, NeedId.Thirst, TriggerKind.Need, "NEED.Thirst", "WF.Drink",
             TargetKind.Point, ResourceKind.Water, costTime: 0.1, costFatigue: 0.05, costMaterial: 0.1),
         new(ActivityIds.Escape, NeedId.Safety, TriggerKind.Need, "NEED.Safety", "WF.Escape",
@@ -31,7 +32,7 @@ public static class ActivityCatalog
             TargetKind.Entity, targetEntityKind: WorldEntityKind.Prey, costTime: 0.3, costFatigue: 0.6),
         new(ActivityIds.Feed, NeedId.Hunger, TriggerKind.Need, "NEED.Hunger", "WF.Feed",
             TargetKind.Point, ResourceKind.Carcass, costTime: 0.3, costFatigue: 0.1, costMaterial: 0.3,
-            continuationCostFactor: 0),
+            continuationCostFactor: 0, requiresStomachSpace: true),
         new(ActivityIds.Fight, null, TriggerKind.Event, "M11.EV.CombatStarted", "WF.Fight",
             TargetKind.Entity, costTime: 0.3, costFatigue: 0.5),
         new(ActivityIds.Idle, null, TriggerKind.Fallback, "zadny pripustny kandidat", "WF.Idle",

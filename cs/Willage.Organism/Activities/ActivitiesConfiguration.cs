@@ -247,7 +247,8 @@ public sealed class ActivitiesConfiguration
         if (!double.IsFinite(value) || value < 0)
             throw new ArgumentOutOfRangeException(name, value,
                 "Rychlost účinku musí být konečné číslo ≥ 0 bodů za herní hodinu.");
-        if (value == 0 && Executes(activityId))
+        if (value == 0 && Executes(activityId)
+            && activityId is not ActivityIds.Eat and not ActivityIds.Feed)
             throw new ArgumentOutOfRangeException(name, value,
                 $"Prováděná činnost {activityId} vyžaduje rychlost účinku > 0 bodů za herní hodinu.");
         return value;

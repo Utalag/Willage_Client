@@ -177,9 +177,26 @@ internal sealed class WorldQueryStub : IWorldQuery, IWorldCarcassAccess
         return found;
     }
 
+    /// <inheritdoc />
+    public bool TryGetResource(ResourceKind kind, string resourceId, out WorldResourceInfo resource)
+    {
+        ExpireCarcasses();
+        for (var i = 0; i < _resources.Count; i++)
+        {
+            var row = _resources[i];
+            if (row.Kind != kind || row.Info.ResourceId != resourceId) continue;
+            resource = PresentResource(row);
+            return true;
+        }
+        resource = default;
+        return false;
+    }
+
     WorldResourceInfo PresentResource(ResourceRow row)
     {
         var info = row.Info;
+        if (row.Kind == ResourceKind.Carcass && info.EnergyKJPer100g <= 0)
+            info = info with { Available = false };
         if (row.Kind != ResourceKind.Carcass || row.CreatedTick < 0)
             return info;
         var ageTicks = _currentTick - row.CreatedTick;

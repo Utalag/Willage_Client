@@ -1114,6 +1114,7 @@ DEV záznamy posbírané z modulů (DEV.01 až DEV.100) a vlastní odchylky a sj
 (c) Seznam odchylek: plné záznamy DEV.01 až DEV.139 jsou v X12 (DEV.01 až DEV.100 z modulů, DEV.101 až DEV.120 sjednocení v Muse, DEV.121 až DEV.127 sloučení 2026-12-11, DEV.128 až DEV.138 řez 4 M06, DEV.139 mini řez po 4B). DEV.140 až DEV.162 řez 5 M06 jsou v plánu `PLAN_M06_REZ5.md` sekce 11 (zápis do X12 podle 9.x); DEV.128 uzavřen v řezu 5A bez nového čísla.
 
 - DEV.163 | where=M03 PAR sekce v `M03_potreby_vyziva.md` | from=plán 22.8 pět nových řádků PAR M03 | to=řádky `stomach_emptying_hours` a `intake_rate_kj_per_hour` odkazují na členy `SpeciesNutrition`, které přijdou ve fázi 5B; v 5A jsou jen `EnergyStoreDays`, `EnergyStoreMinDays` a `EnergyStoreMaxDays` (R5-52 data) | reason=PAR dopředu, kód žaludku až 5B | authority=implementace 5A na větvi m06-rez-5
+- DEV.164 | where=M03 modul `vyziva`, M06 `StepEatDrink` a `StepFeed`, PAR M06 | from=plán 9.2 fáze 5B a rozhodnutí Q1 až Q3 (11:15) | to=žaludek a zásobník ve `VyzivaModule`, signál hladu přes `IHungerSource`, Feed a Eat na `IntakeRateKJPerHour`, Q1 `CarcassDepleted` při hmotě 0, Q2 bez energie 0 jako zdroje, Q3 Eat vyžaduje `IVyziva`, PAR M06 49 řádků (`stomach_resume_fraction`, `min_meal_hours`) | reason=fáze 5B řezu 5 na větvi m06-rez-5 | authority=rozhodnutí Jana 2026-12-14 a plán 9.2
 
 (d) Položky, které nebyly ověřeny, a proč:
 

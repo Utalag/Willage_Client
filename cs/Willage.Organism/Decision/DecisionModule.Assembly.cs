@@ -1,4 +1,5 @@
 using Willage.Organism.Needs;
+using Willage.Organism.Nutrition;
 using Willage.Organism.Perception;
 
 namespace Willage.Organism.Decision;
@@ -314,7 +315,8 @@ public sealed partial class DecisionModule
             if (triggerMet && _worldQuery is not null && Movement is { } movement)
             {
                 if (_worldQuery.TryGetNearestResource(resource, movement.PositionX, movement.PositionZ,
-                        out var source) && source.Available)
+                        out var source) && source.Available
+                    && (resource != ResourceKind.Carcass || source.EnergyKJPer100g > 0))
                 {
                     candidateTarget = IntentTarget.Point(source.X, source.Z, source.ResourceId);
                     meansAvailable = true;
@@ -339,7 +341,8 @@ public sealed partial class DecisionModule
     /// nekontrolují (výslovný odklad, rozhodnutí Jana 12. 12. 2026).
     /// </summary>
     RejectionReason CheckAdmissibility(long tick, in ActivityDefinition definition, bool inConfiguration,
-        bool triggerMet, bool meansAvailable, in IntentTarget target, bool validateTarget)
+        bool triggerMet, bool meansAvailable, in IntentTarget target, bool validateTarget,
+        CandidateOrigin origin = CandidateOrigin.Need)
     {
         if (!inConfiguration) return RejectionReason.UnknownActivity;
         if (!triggerMet) return RejectionReason.TriggerNotMet;
@@ -362,7 +365,33 @@ public sealed partial class DecisionModule
             && target.Kind != definition.TargetKind)
             return RejectionReason.TargetInvalid;
         if (IsTargetInDanger(target)) return RejectionReason.TargetInDanger;
+        if (definition.RequiresStomachSpace && _vyziva is not null
+            && IsStomachBlocked(tick, origin))
+            return RejectionReason.StomachFull;
         return RejectionReason.None;
+    }
+
+    bool IsStomachBlocked(long tick, CandidateOrigin origin)
+    {
+        var free = _vyziva!.StomachFreePoints(tick);
+        if (origin == CandidateOrigin.Current)
+            return free <= 0;
+        var threshold = StomachResumeThreshold();
+        return free < threshold * 50;
+    }
+
+    double StomachResumeThreshold()
+    {
+        var species = _vyziva!.Species;
+        var derived = 0.0;
+        if (species.IntakeRateKJPerHour is { } rate)
+        {
+            var r = species.DigestionFlowKJPerHour;
+            var c = species.StomachCapacityKJ;
+            derived = _configuration.MinMealHours * (rate - r) / c;
+        }
+        var fraction = _configuration.StomachResumeFraction;
+        return derived > fraction ? derived : fraction;
     }
 
     /// <summary>
@@ -403,7 +432,7 @@ public sealed partial class DecisionModule
             Interruptible = definition.Interruptible,
         };
         var rejection = CheckAdmissibility(tick, definition, inConfiguration: true,
-            triggerMet, meansAvailable, target, validateTarget: false);
+            triggerMet, meansAvailable, target, validateTarget: false, origin);
         return new IntentOption
         {
             Candidate = candidate,
@@ -459,7 +488,7 @@ public sealed partial class DecisionModule
             Interruptible = definition.Interruptible,
         };
         var rejection = CheckAdmissibility(tick, definition, inConfiguration,
-            triggerMet, meansAvailable: true, target, validateTarget: true);
+            triggerMet, meansAvailable: true, target, validateTarget: true, origin);
         return new IntentOption
         {
             Candidate = candidate,

@@ -48,6 +48,8 @@ public readonly record struct ActivityDefinition
     /// <c>default(ActivityDefinition)</c> (prázdné id, konstruktor neproběhl) se čte jako 1 (plán 5.6).
     /// </summary>
     public double ContinuationCostFactor => ActivityId is null ? 1 : _continuationCostFactor;
+    /// <summary>Vyžaduje volné místo v žaludku (Hunt, Eat, Feed; R5-25 A).</summary>
+    public bool RequiresStomachSpace { get; }
 
     readonly double _continuationCostFactor;
 
@@ -73,7 +75,7 @@ public readonly record struct ActivityDefinition
         WorldEntityKind targetEntityKind = WorldEntityKind.None,
         double costTime = 0, double costFatigue = 0, double costMaterial = 0,
         double targetValue = 1, int plannedTicks = 0, bool interruptible = true,
-        ResponseCurve needCurve = default, double continuationCostFactor = 1)
+        ResponseCurve needCurve = default, double continuationCostFactor = 1, bool requiresStomachSpace = false)
     {
         if (string.IsNullOrEmpty(activityId))
             throw new ArgumentException("Id činnosti nesmí být prázdné.", nameof(activityId));
@@ -104,6 +106,7 @@ public readonly record struct ActivityDefinition
             throw new ArgumentOutOfRangeException(nameof(continuationCostFactor), continuationCostFactor,
                 "Faktor ceny pokračování musí být konečné číslo v rozsahu 0 až 1.");
         _continuationCostFactor = continuationCostFactor;
+        RequiresStomachSpace = requiresStomachSpace;
     }
 
     static double ValidateCost(double value, string name)
@@ -172,6 +175,10 @@ public sealed class DecisionConfiguration
     /// i vzdání; specifikace dovoluje jen Tired (rozhodnuto), výchozí Tired.
     /// </summary>
     public FatigueStage HuntGiveUpFatigueStage { get; }
+    /// <summary>PAR.M06.stomach_resume_fraction: podíl volného žaludku pro nový záměr (R5-38 A).</summary>
+    public double StomachResumeFraction { get; }
+    /// <summary>PAR.M06.min_meal_hours: odvozený práh obnovy (R5-49 A).</summary>
+    public double MinMealHours { get; }
 
     /// <summary>Vytvoří konfiguraci; duplicitní činnost a hodnoty mimo rozsah odmítne výjimkou.</summary>
     /// <param name="activities">Činnosti organismu v pořadí sestavování kandidátů.</param>
@@ -188,7 +195,8 @@ public sealed class DecisionConfiguration
         double halfDistanceM = 25, double costWeightTime = 1, double costWeightFatigue = 1,
         double costWeightMaterial = 1, double fleeSafeDistanceM = 30, double fleeTriggerDistanceM = 25,
         bool treatUnlistedAsThreat = true,
-        FatigueStage huntGiveUpFatigueStage = FatigueStage.Tired)
+        FatigueStage huntGiveUpFatigueStage = FatigueStage.Tired,
+        double stomachResumeFraction = 0.25, double minMealHours = 0.25)
     {
         ArgumentNullException.ThrowIfNull(activities);
         _activities = new ActivityDefinition[activities.Count];
@@ -221,6 +229,14 @@ public sealed class DecisionConfiguration
             throw new ArgumentOutOfRangeException(nameof(huntGiveUpFatigueStage), huntGiveUpFatigueStage,
                 "PAR.M06.hunt_give_up_fatigue_stage má rozsah Tired až Tired.");
         HuntGiveUpFatigueStage = huntGiveUpFatigueStage;
+        if (!double.IsFinite(stomachResumeFraction) || stomachResumeFraction < 0 || stomachResumeFraction > 1)
+            throw new ArgumentOutOfRangeException(nameof(stomachResumeFraction), stomachResumeFraction,
+                "PAR.M06.stomach_resume_fraction má rozsah 0 až 1.");
+        StomachResumeFraction = stomachResumeFraction;
+        if (!double.IsFinite(minMealHours) || minMealHours < 0)
+            throw new ArgumentOutOfRangeException(nameof(minMealHours), minMealHours,
+                "PAR.M06.min_meal_hours musí být konečné číslo ≥ 0.");
+        MinMealHours = minMealHours;
     }
 
     /// <summary>
