@@ -22,7 +22,7 @@ Navrhnout, jak se ve hře budou chovat horniny při těžbě a zpracování: jak
 
 ## Mimo rozsah
 
-- vodní vlastnosti a režimy průsaku (zůstávají v `../sdilene/materialy_voda.json`, `../sdilene/horniny_voda.json` a v blueprint-studii)
+- vodní vlastnosti a režimy průsaku (zůstávají v `../../sdilene/materialy_voda.json`, `../../sdilene/horniny_voda.json` a v blueprint-studii)
 - generování masivu a pořadí vrstev (`../blueprint-studie/data/poradi_hornin.json`)
 - počasí, vegetace, cesty
 
@@ -98,3 +98,12 @@ Hypotézy:
 20. Má dýmačka s koksem zůstat dýmačkou, nebo později přejít na vysokou pec?
 21. Má se odpar soli v solivaru oddělit od pravé destilace (alembik), nebo stačí sdílená operace `destilovat`?
 22. Které jednotky jsou ve vesnici od začátku (stoupa, milíř, vápenka, cihelna) a které až s receptem / věkem?
+
+## Záznam studie
+
+Doplněno při úklidu repa 2026-12-14 z dokumentů studie. Studie je záznam
+možností, které se zkoušely, a toho, co přinesly.
+
+- Co se zkoušelo: Těžba a rozklad hornin: tvrdost, nástroje, suroviny, mineralogie, identifikace a katalog materiálů. Záznamy T01 až T03, dříve E65 v blueprint-studii.
+- Co přinesla: Vznikly návrhy vlastností hornin, stromu rozkladu, zařízení a katalogu materiálů v navrhy/, po úklidu v geo/navrhy/.
+- Co platí dál: Podle README návrh T01 až T03 čeká na Jana. Nic z toho zatím není závazné rozhodnutí.
