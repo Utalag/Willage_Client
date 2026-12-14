@@ -2449,3 +2449,34 @@ Audit nad `4dc8db8`, opravy na téže větvi v commitu d947e8c. Rozhodnutí Q1 A
 | 5C-B09 | pastva bez `stomach_kg` | hotovo, DEV.166 |
 | 5C-SCN | SCN.10, SCN.11, SCN.12, výkon Feed | hotovo v `ActivitiesTests.Slice5C.cs` |
 | 5C-shoda | mutace self-test TR.Feed.02 | 15 mutací |
+
+
+## 26. Závěrečný audit 5C a závěr řezu 5 (14. 12. 2026, Willage-manager)
+
+Audit nad `5f1991c` (5C: `72ba2fc`, `e688ec0`, `5f1991c` nad `348e3a4`). Opravy v commitech bc489de (testy) a 562bdf8 (dokumentace).
+
+**Ověřeno (vlastním během):**
+
+- Na `5f1991c`: Organism 2 088 / 0, Gen 754 / 0, kontrola_shody OK (PAR M06 49, tabulka 53, graf jelena 17, vlka 36), self-test 15 / 15. DEV.165 a DEV.166 zapsané, SCN.10 až 12 existují.
+- Feed 1 000 entit: 0,63 až 0,73 ms/tik (agent uváděl 0,51 až 0,59, liší se zatížením stroje), limit 2,5 ms, 0 B v ustáleném kroku.
+- Q4: `TryGetCarcass` je jen na `IWorldCarcassAccess`, z `IWorldQuery` zmizel. Chování se nemění: Feed i Hunt už při sestavení vyžadují `IWorldCarcassAccess`, takže kontrola `is IWorldCarcassAccess` v `TryCompleteFeedDepleted` vždy projde. Žádný nový veřejný typ (120), ZASADY_API 1.4 a poznámka 5C sedí.
+- Změna HuntScene ve Slice4B (vlk má `IVyziva` i v rozhodování, `feedEffectPointsPerGameHour: 0`) je legitimní a nic nemaskuje. S vrácenou verzí Slice4B z `348e3a4` projde celá sada (2 088 / 0) a aserce SCN.08 a SCN.09 se nezměnily. Rig teď odpovídá zapojení přes fasádu (stejná instance `IVyziva`, legacy rychlost se u druhu s `vyziva` nepoužije). `BuildWolf` jen dostal volitelné parametry (sdílený svět, poloha, konfigurace).
+- SCN.11 s mrtvolou 9,5 kg chybu pořadí neskrývá. Kontrolní běh: s 9,5 kg vlk B skončí `CarcassDepleted` při hladu nad 1 (mrtvola dojde dřív, než se nasytí). S 60 kg stejný vlk skončí `Sated` při hladu 0 a zbytek mrtvoly zůstane. Účet energie (snědená hmota · 5 020 = Δ žaludku + Δ zásobníku + e · h) sedí na 1e-6 kJ.
+- Obecnost: v produkčním kódu nejsou konstanty vlka ani laně. Testy pokrývají vlka (Feed) i laň (Eat, b 0,94, T 21 h). R5-49 až R5-52, Q1 až Q3 a vypnuté kritické pásmo kryjí testy auditu 5B. Hladovění nemá postih ani smrt, hlad je v rozmezí 0 až 100. MiniMax kód se nečetl.
+
+**Nálezy a opravy:**
+
+| Id | Závažnost | Nález | Stav |
+|---|---|---|---|
+| C-01 | Střední | Test SCN.12 „laň s faktorem 0 nebliká“ neměl ve světě pastvu: Eat nikdy nezačal a test procházel naprázdno | Doplněna pastva a přísná aserce (Eat běží bez nového startu až do hladu ≤ 5). Nový test s faktorem 1: 44 startů Eat (bliká), s faktorem 0 jeden start |
+| C-02 | Střední | Chyběla druhá varianta SCN.11 (mrtvola vyprší dřív, než vlk B dorazí, `TargetLost`) | Doplněno: Feed skončí `Failed` s `TargetLost`, nic nesnědl |
+| C-03 | Střední | SCN.12 kontroloval jen pásmo hladu 20 až 28. Chyběla rezerva 34 %, návrat k mrtvole po trávení a blikání s faktorem 1 | Doplněno přesně podle 21.2: vyhladovělý vlk s plným žaludkem má hlad 23,9 za 6 h, 50 za 13,2 h, 83,0 a rezervu 34,0 % za 24 h a 93,0 za 48 h (proti analytickému modelu na 1e-9). Vlk s plným žaludkem má Feed `StomachFull` a vrátí se k mrtvole přesně v tiku 3 600, kdy volné místo dosáhne prahu (25 % kapacity) |
+| C-04 | Střední | Chyběla dokumentace 5C podle 9.3 body 4 a 5 a kritéria 11: DEV.140 až DEV.162 nebyly v X12, DEV.163 až DEV.166 ležely v X13 a chyběly záznam v `ROZHODNUTI.md`, úprava `ZADANI_KOD_M03.md`, `Moduly_navrh.md` ř. 88, pravidla M03 a poznámky M06 S6, M14 S10, M12 S10, README | Doplněno: DEV.140 až DEV.166 souvisle v X12 a souhrnné řádky, R-2026-12-14-01 (stav R-2026-12-05-10 a R-2026-12-06-08 upraven), poznámka v ZADANI_KOD_M03, `DigestionState` zavedeno, `RULE.M03.HungerSignal` a `RULE.M03.StomachEnergyStore`, poznámky M06, M14, M12, M03 CHECKLIST, README |
+| C-05 | Nízká | SCN.11 kontroloval součet A + B s tolerancí 0,25 kg, což je u sdílené mrtvoly tautologie | Doplněn přesný test převzetí s účtem energie a protipříkladem 60 kg |
+| C-06 | Nízká | Větev Eat s energií potravy > 0 (`IVyziva.Eat`, roste `stomach_kg`) nebyla testovaná, stub neuměl energii u Food | Stub má volitelnou energii u Food. Test ukazuje, že konec je stejný (tik 1 703, důvod None) a `stomach_kg` odpovídá kJ / 2 500 |
+| C-07 | Info | DEV.166 platí jen pro pastvu bez energie ve světě. S energií pastva `stomach_kg` plní už dnes, takže levné doplnění pastvy je hotové a chybí jen data světa. Krok Eat se na zdroj ptá dvakrát (`SourceValid` a nové hledání), bez alokace | Ponecháno |
+| C-08 | Info | Text 10.2 „předplněný žaludek ukončí krmení `StomachFull` před hladem 0“ pochází z aditivního tvaru. V násobicím tvaru nastanou plný žaludek a hlad 0 současně | Bez opravy kódu |
+
+**Akceptační kritéria 10.5:** 1 až 12c splněna. Otevřený zůstává jen návrh X8 Hunt → Feed (DEV.143), který se podle plánu předkládá Janovi zvlášť a merge neblokuje.
+
+**Verdikt:** větev `m06-rez-5` je po opravách připravená k `merge --no-ff` do `main`. Merge čeká na Janův souhlas.
