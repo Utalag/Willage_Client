@@ -19,7 +19,7 @@ const RES_HEAD_PCT := 125   # rezervoár = 125 % objemu vody (vzduch nad hladino
 static var perm_leak := 0.05  # propustný = propustnost > perm_leak (tabulka voda-studie)
 
 ## propustnost z voda-studie/scripts/params.gd (perm_*); rudy, mlha = 0; sníh jako hlína (v tabulce není)
-## propustnost podle MaterialId ze SDÍLENÉ tabulky ../sdilene/materialy_voda.json (od 19:18; dřív vlastní kopie s vápencem 0,10 a sněhem 0,30)
+## propustnost podle MaterialId ze SDÍLENÉ tabulky ../../sdilene/materialy_voda.json (od 19:18; dřív vlastní kopie s vápencem 0,10 a sněhem 0,30)
 static var PERM := _perm_table()
 static func _perm_table() -> PackedFloat32Array:
 	var d := preload("res://scripts/kopie/voda_params.gd").load_shared_table()

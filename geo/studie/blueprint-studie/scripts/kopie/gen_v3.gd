@@ -1,5 +1,5 @@
 extends RefCounted
-## ZMĚNA V KOPII (blueprint-studie 2026-11-18 16:30): masky a tabulky vody na 256 MaterialId; caps()/rets() čtou i rozšíření ../sdilene/horniny_voda.json (VPar.load_shared_table ho připojí).
+## ZMĚNA V KOPII (blueprint-studie 2026-11-18 16:30): masky a tabulky vody na 256 MaterialId; caps()/rets() čtou i rozšíření ../../sdilene/horniny_voda.json (VPar.load_shared_table ho připojí).
 ## gen-v3 „postupné vrstvení do hlíny“ (Jan 18:45, rozhodnutí 18:46–18:50; NÁVRH, viz willage-backend/generovani-bloku-v3.md).
 ## Nahrazuje STRATA + ore-v0 + cave-v0. Kód růstu, záložních stupňů (L1–L5) a schodku je ore_v0.gd (beze změny),
 ## kontrola stability volné vody vychází z cave_v0.gd (pánve), rozšířená o vodu v pórech (hladina podzemní vody).
@@ -24,7 +24,7 @@ const ORES := [Mat.COPPER, Mat.IRON]
 const CAVE_KEY := 0          # vzduch pod povrchem = jeskyně (MaterialId 0)
 const S = preload("res://scripts/kopie/gen3_stack.gd")
 # pórovitost = kolik vody buňka pojme (voda-studie por_*), vzduch 1
-## kapacita vody podle MaterialId ze SDÍLENÉ tabulky ../sdilene/materialy_voda.json (Jan 19:18): pórovitost, když perm > perm_leak, jinak 0
+## kapacita vody podle MaterialId ze SDÍLENÉ tabulky ../../sdilene/materialy_voda.json (Jan 19:18): pórovitost, když perm > perm_leak, jinak 0
 const VPar = preload("res://scripts/kopie/voda_params.gd")
 static var CAPS := PackedFloat32Array()
 static var PROF := {}

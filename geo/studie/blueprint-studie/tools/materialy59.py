@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """E59 návrh kalibrovaných vodních vlastností (Jan 03:47). NEPŘEPISUJE sdílené tabulky; píše
-../sdilene/materialy_voda_navrh.json a shots/materialy59.md (tabulka do PROP).
+../../sdilene/materialy_voda_navrh.json a shots/materialy59.md (tabulka do PROP).
 K = typická hydraulická vodivost [m/s] (střed rozsahu v log, Freeze & Cherry 1979 tab. 2.2; půdy Rawls 1982),
 n = pórovitost (F&C tab. 2.4), Sy = specifická vydatnost (Johnson 1967 tab. 29), ret = n − Sy (zadržená voda),
 ero_v / sed_v = odečet z Hjulströmova diagramu (řádový odhad), skály = herní odhad.
 Průsak 1 m při spádu 1: v = K / Sy (pórová rychlost), t = 1 m / v. Čas hry: 1 herní den = 10 min reálně (× 144)."""
 import json, math, os
-R = os.path.join(os.path.dirname(__file__), "..", "..", "sdilene")
+R = os.path.join(os.path.dirname(__file__), "..", "..", "..", "sdilene")
 G = {  # skupina: (K typ, K min, K max, n, Sy, ero_v, sed_v, popis)
  "pisek":      (1e-4, 1e-6, 1e-2, 0.35, 0.26, 0.25, 0.03, "čistý písek"),
  "sterk":      (1e-2, 1e-3, 1.0, 0.30, 0.22, 1.2, 0.4, "štěrk, suť"),

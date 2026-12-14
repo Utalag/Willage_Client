@@ -36,7 +36,7 @@ Volitelně: hydraulická eroze kapkami na šabloně před dorovnáním (`--erosi
 ./run.sh dohnani54  # E54 dohnání nepozorovaného (jeden skok = stejný stav), ranné zastavení přepočtu, vodní bilance → shots/test_dohnani54.txt
 ./run.sh podzemi55  # E55 režim podzemí podle dna tělesa (preliv / nadrz / smes, práh p55_perm_dno) → shots/test_podzemi55.txt, 55_prameny_prusak.png
 ./run.sh svah56     # E56 mírnější přechody (s56_on, s56_max_slope …) před / po → shots/bench_svah56.txt, 56_profil.png, 56_mapa.png
-python3 tools/materialy59.py   # E59 návrh vodních vlastností z reálných K / Sy → ../sdilene/materialy_voda_navrh.json, shots/materialy59.md (sdílené tabulky nemění)
+python3 tools/materialy59.py   # E59 návrh vodních vlastností z reálných K / Sy → ../../sdilene/materialy_voda_navrh.json, shots/materialy59.md (sdílené tabulky nemění)
 ./run.sh alg60      # E60 průsak světa (jen poslední kolo), povrch tok60 vs tok.update bit po bitu, graf pánví vs PF bez ε → shots/alg60/*.json, 60_povrch.png
 python3 tools/materialy61.py   # E61 převzetí reálných hodnot do sdílených tabulek (záloha shots/e61/, změny shots/e61/zmeny_tabulek.md)
 ./tools/alg64.sh    # E64 varianty K / I / R / V / P (s16 / s32 / s64) → shots/e64/*.json; python3 tools/shots_e64.py → 64_podzemi.png
@@ -88,7 +88,7 @@ Všechny parametry jsou v `scripts/bp/params.gd`. Hlavní jdou ladit i v Inspect
 | `scripts/podzemi52/ug_funkce.gd` (`auto`, `floor_of`), `scripts/podzemi52/testy52.gd` (`run_e55`), `tools/test_podzemi55.gd`, `tools/shots_podzemi55.py` | E55 režim podle materiálu pod tělesem: nepropustné dno (perm ≤ `p55_perm_dno` 0,05) → preliv, propustné → nadrz, smíšené → průsak dnem, zbytek nejnižším výstupem |
 | `scripts/svah56/svah.gd`, `beh56.gd`, `tools/svah56.gd`, `tools/shots_svah56.py` (+ `s56_*` v `svet8/hruby_teren.gd`, `svet8/beh.gd`) | E56 omezovač sklonu hrubého světa (tepelná eroze, zachová hmotu), vyhlazení, širší paty hor; výchozí vypnuto |
 | `scripts/alg58/bq58.gd`, `ug58.gd`, `povrch58.gd`, `rec58.gd`, `tools/alg58_rec.gd`, `alg58_ug.gd`, `alg58_tok.gd`, `alg58.sh`, `shots_alg58.py` (+ `voda/tok.gd` `FLOOD_DZ`, výchozí 0) | E58 A kbelíková fronta (stejné pořadí jako halda), B graf těles (souhrny + kandidáti výstupu), C stopa a delta po výkopu; povrch A / B (graf pánví) / C |
-| `tools/materialy59.py` → `../sdilene/materialy_voda_navrh.json` | E59 návrh: K, n, Sy, ret, perm (log škála), ero_v / sed_v, čas průsaku 1 m v herních dnech a reálných minutách; jen návrh |
+| `tools/materialy59.py` → `../../sdilene/materialy_voda_navrh.json` | E59 návrh: K, n, Sy, ret, perm (log škála), ero_v / sed_v, čas průsaku 1 m v herních dnech a reálných minutách; jen návrh |
 | `scripts/alg60/tok60.gd`, `tok60p.gd`, `tools/alg60_tok.gd`, `alg60_b.gd`, `alg60.sh`, `shots_alg60.py` | E60 optimalizovaná kopie `tok.update` (stejný výsledek, 2,8–4,1× rychleji), profil fází, B vs PF bez ε a B + ε dopočet |
 | `scripts/alg64/heap64.gd`, `sestup64.gd`, `pre64.gd`, `ug64.gd` (+ 2 háčky v `alg58/ug58.gd` jen při `_useK`), `tools/alg64_ug.gd`, `alg64_fuzz.gd`, `alg64_info.gd`, `alg64.sh`, `shots_e64.py`, `shots/e64/` | E64 K sestup bez závislosti na pořadí (dokázaná shoda), I oprava přes hranici S, R kroky po rozpočtu operací, P flood z paměti, V komprese (negativní); fuzz pořadí a dva až tři hráči |
 | `scripts/alg58/ug58.gd` příznaky E, I (`_p1_fast`, `_p1_inc`), `tools/shots_e63.py`, `shots/e63/` | E63 sestup prelivu bez volání (E, 3,6×) a lokální oprava sestupu po výkopu přes strom rodičů (I): výkop 90–111 ms místo 2,3–2,5 s, 0 neshod |
@@ -129,7 +129,7 @@ srovnání se skicou `46_horniny_srovnani_skica.png`. v1 (`./run.sh shots`, `./r
 | `scripts/bp/geo2.gd` | zdvih, hranice zón, profily mirne/hora/sopka, vyplnění sloupců, tělesa |
 | `scripts/bp/tests_horniny.gd`, `tools/test_horniny.gd` | měření v2 |
 | `scripts/uzly/scenario_horniny.gd`, `legend.gd` | sled 7 blueprintů, řezy a legenda |
-| `../sdilene/horniny_voda.json` | **nový** soubor s vlastnostmi vody pro nová id. Původní `materialy_voda.json` je beze změny. Kopie `voda_params` obě tabulky sloučí. |
+| `../../sdilene/horniny_voda.json` | **nový** soubor s vlastnostmi vody pro nová id. Původní `materialy_voda.json` je beze změny. Kopie `voda_params` obě tabulky sloučí. |
 
 ## Funkční API (v2, nezávislé na rozlišení, Jan 16:42–16:56)
 Buňky jsou jen **vzorky**. Materiál se počítá funkcí bodu světa v **metrech** ve středu buňky (`scripts/bp/geo_fn.gd`).
@@ -228,3 +228,12 @@ u mocností). Sled 46 i v1 dávají stejný hash jako dřív. Typ hory se volí 
 Barvy typů v `49_svet_8x8_dlazdice.png`: světle zelená louka, olivová kopec, béžová svah, modrá prohlubeň, cihlová
 hora vyzdvižená, fialová hora zvrásněná, červená sopka. Biomy: modrá jezero/řeka, světle zelená niva, tyrkys mokřad,
 zelená louka, tmavě zelená les, písková step, šedá skály, bílá sníh.
+
+## Záznam studie
+
+Doplněno při úklidu repa 2026-12-14 z dokumentů studie. Studie je záznam
+možností, které se zkoušely, a toho, co přinesly.
+
+- Co se zkoušelo: Vkládání bloku jako blueprintu: tvar povrchu, pokračování vrstev podle sousedů, minerály v přesných počtech, voda a eroze. Největší studie, cíl a výsledky v PROP.md.
+- Co přinesla: Studie je aktivní zdroj směrů pro generování, záznamy experimentů a snímky jsou v PROP.md a ve složce shots. Vodní vlastnosti nových hornin jsou ve společné tabulce ../../sdilene/horniny_voda.json.
+- Co platí dál: Konkrétní platná rozhodnutí jsou v docs/sjednoceni. Souhrn výsledků studie je k doplnění Janem.

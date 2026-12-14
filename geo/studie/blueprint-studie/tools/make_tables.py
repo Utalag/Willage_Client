@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vygeneruje data/poradi_hornin.json, data/mineraly_hostitele.json a ../sdilene/horniny_voda.json
+"""Vygeneruje data/poradi_hornin.json, data/mineraly_hostitele.json a ../../sdilene/horniny_voda.json
 z Gemini pořadí hornin 0–63 (inspirace/gemini-kura-64.md) – jednorázový nástroj, výstup se ručně ladí v JSON."""
 import json, colorsys, os
 D = os.path.dirname(os.path.abspath(__file__)) + "/.."
@@ -160,11 +160,11 @@ for k,m in M.items():
         water[k]["load"],water[k]["cantilever"]=strength(k,"telesa")
 for r in rocks:
     r["hosts_minerals"]=[k for k,m in M.items() if r["key"] in m["hosts"]]
-json.dump({"_popis":"Pořadí hornin 0–63 podle Gemini pro Jana (inspirace/gemini-kura-64.md, ZDROJE [10]). Je to POŘADÍ možných hornin, kdyby byly všechny; v daném místě se objeví jen podmnožina (freq = podíl plochy, kde horninu regionální pole zapne). idx = pořadí (≈ typická výška buňky), zone = zóna, kind: layer = vrstva (tloušťka thick je relativní váha uvnitř zóny), seam = sloj (vznikne vtisknutím minerálu), pipe/vein/dome/contact = zvláštní tělesa (body), mountain = horniny hor podle typu blueprintu (types) a relativní výšky rel = (z − 40) / 21, soil/snow/air. id = MaterialId (u8; existující gen-v3 materiály 0–12 znovu použité, nové 20+). Voda nových materiálů: ../sdilene/horniny_voda.json. Buňka = 0,5 m, takže velehory jsou jen symbolické.",
+json.dump({"_popis":"Pořadí hornin 0–63 podle Gemini pro Jana (inspirace/gemini-kura-64.md, ZDROJE [10]). Je to POŘADÍ možných hornin, kdyby byly všechny; v daném místě se objeví jen podmnožina (freq = podíl plochy, kde horninu regionální pole zapne). idx = pořadí (≈ typická výška buňky), zone = zóna, kind: layer = vrstva (tloušťka thick je relativní váha uvnitř zóny), seam = sloj (vznikne vtisknutím minerálu), pipe/vein/dome/contact = zvláštní tělesa (body), mountain = horniny hor podle typu blueprintu (types) a relativní výšky rel = (z − 40) / 21, soil/snow/air. id = MaterialId (u8; existující gen-v3 materiály 0–12 znovu použité, nové 20+). Voda nových materiálů: ../../sdilene/horniny_voda.json. Buňka = 0,5 m, takže velehory jsou jen symbolické.",
  "version":1,"zones":{"plast":[0,12],"krystalinikum":[13,25],"sedimenty":[26,39],"povrch":[40,40],"hory":[41,61],"vzduch":[62,63]},
  "rocks":rocks},open(D+"/data/poradi_hornin.json","w"),ensure_ascii=False,indent=1)
 json.dump({"_popis":"blueprint-studie: kde smí který minerál nebo kov vzniknout (Jan 2026-11-18 16:02: každý minerál jen v určitých hostitelských horninách; 16:26 rozšířeno o horniny z data/poradi_hornin.json). Tvar a parametry růstu jako katalog gen-v3, hostitelé = klíče hornin z data/poradi_hornin.json (staré klíče gen-v3 granite/limestone/basalt/clay platí jako aliasy). Když blok nemá dost hostitele, zbytek je SCHODEK (nehledá se jinde). lz = absolutní výška buněk, score = body rarity za buňku.",
  "version":2,"minerals":M},open(D+"/data/mineraly_hostitele.json","w"),ensure_ascii=False,indent=1)
 json.dump({"_popis":"ROZŠÍŘENÍ sdilene/materialy_voda.json (stejné schéma: id, perm, por, res, ret) pro nové horniny a minerály z blueprint-studie/data/poradi_hornin.json (MaterialId 20+ a 100+, u8). Původní tabulka se NEMĚNÍ (čte ji voda-studie, lozika-studie a prototyp, který porovnává svou kopii); kdo chce nové horniny, načte obě tabulky. Hodnoty jsou odhad (pískovec, štěrk, spraš, suť propustné; krystalinikum, karbonáty jako vápenec podle Jana nepropustné). Pevnost (Jan 16:58): load = kolik buněk (0,5 m) nad sebou unese jako strop, cantilever = kolik buněk převisne bez podpory; uvnitř se počítá v metrech (× 0,5).",
- "version":1,"extends":"materialy_voda.json","perm_leak":0.05,"materials":water},open(D+"/../sdilene/horniny_voda.json","w"),ensure_ascii=False,indent=1)
+ "version":1,"extends":"materialy_voda.json","perm_leak":0.05,"materials":water},open(D+"/../../../sdilene/horniny_voda.json","w"),ensure_ascii=False,indent=1)
 print(len(rocks),"hornin,",sum(1 for r in rocks if r["active"] and r["kind"]=="layer"),"aktivních vrstev,",len(M),"minerálů, max id",max(r["id"] for r in rocks))
