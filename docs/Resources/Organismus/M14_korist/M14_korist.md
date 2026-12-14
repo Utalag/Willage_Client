@@ -93,6 +93,8 @@ Scénář vlk loví jelena používá krok SCN.WD.11 (zpracování kořisti, krm
 
 ### M14.S10 Otevřené body
 
+- Poznámka řezu 5 M06 (DEV.140, DEV.141, DEV.152): v řezu 5 drží mrtvolu svět, ne modul `korist` organismu; vznik ohlášením usmrcení (`TryReportKill`), spotřeba `ConsumeCarcass` bez částí těla, expirace jen zmizení zdroje. Pach mrtvoly je pracovní datum světa (`SmellOutputRadiusM` roste se stářím), organismus ho zatím nečte. Vlastník mrtvoly v organismu a části těla zůstávají otevřené.
+
 - OPENREF.OPEN.07
 - OPENREF.OPEN.09
 - OPENREF.OPEN.38 | note=jak dlouho mrtvola vydrzi a jak rychle se kazi; plny zaznam v CROSS

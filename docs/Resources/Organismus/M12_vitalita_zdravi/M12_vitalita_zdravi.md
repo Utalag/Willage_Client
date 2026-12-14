@@ -108,6 +108,8 @@ Scénář vlk loví jelena používá krok SCN.WD.14 (zranění z boje, závažn
 
 ### M12.S10 Otevřené body
 
+- Hladovění (řez 5 M06, DEV.154, plán řezu 5 sekce 20.6): v řezu 5 jen příznak `IsStarving` bez postihu a bez smrti, kritické pásmo hladu je u druhů s `vyziva` vypnuté. Postihy, podvýživa a smrt vyhladověním (směr Jana 2026-12-14 09:50: při vyčerpání zásob smrt) patří do řezu zdraví.
+
 - OPENREF.OPEN.02
 - OPENREF.OPEN.07
 - OPENREF.OPEN.08

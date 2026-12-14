@@ -272,6 +272,8 @@ WF.Fight (Obecný boj): stavy start (událost napadení), probudit se nebo zarea
 
 WF.Feed (Krmení po úlovku): stavy start (mrtvola existuje), dojít k mrtvole, krmit se, nasycení nebo mrtvola spotřebována nebo krmení přerušeno (end, návrat do M06).
 
+Implementační poznámka řezu 5 (DEV.142, DEV.147, DEV.149): přechody TR.Feed.01 až 03, do konce vede jen `Sated` (hlad 0) a `CarcassDepleted` (hmota 0), `StomachFull` je pojistka; přerušení jde cestou rozhodování. Příjem je rychlost žraní druhu v kJ/h do žaludku (`IVyziva`), mrtvolu drží svět (`IWorldCarcassAccess.ConsumeCarcass`, `TryGetCarcass`). Feed, Eat a Hunt vyřazuje příznak `RequiresStomachSpace` podle volného místa v žaludku.
+
 WF.Hide (Skrývání): stavy start, najít úkryt, skrýt se, hrozba pominula (end, návrat do M06).
 
 WF.Sleep (Spánek): stavy start, ulehnout, spát, probudit se (end, návrat do M06). Ve v1 je spánek jen způsob snížení únavy uvnitř WF.Rest, samostatný WF.Sleep je později.
