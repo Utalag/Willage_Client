@@ -6,6 +6,10 @@ Balík B níže. `docs/sjednoceni/` a `.cursor/` zůstávají na místě.
 Kořenový rozcestník je [../README.md](../README.md), indexy oblastí jsou
 [../geo/README.md](../geo/README.md) a [../organismus/README.md](../organismus/README.md).
 
+## Stav větve uklid-repa-main
+
+Série 15 commitů balíků A a B je převedená na `main` `f5a0167` (větev `uklid-repa-main`). Mazání logů, pyc souborů a přesuny jsou v ní provedené plným gitem, takže se na vzdálenou větev přenesou i smazání. Poznámky o snapshot pushi níže se týkají starší větve `uklid-repa`. Po převodu byly opravené relativní cesty ke `sdilene/` ve studiích (z `geo/studie/<studie>/` jsou o tři úrovně výš), cesty z `godot-prototyp/` na přesunuté studie a rozbité odkazy v `devlog/` a `docs/Resources/`.
+
 ## Janova rozhodnutí k úklidu
 
 - GEO a Organismus určitě zvlášť.
