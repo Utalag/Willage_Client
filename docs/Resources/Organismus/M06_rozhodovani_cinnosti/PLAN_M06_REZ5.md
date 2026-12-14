@@ -2437,6 +2437,15 @@ Audit nad `4dc8db8`, opravy na téže větvi v commitu d947e8c. Rozhodnutí Q1 A
 
 **Otázka pro Jana:**
 
-- **Q4 (B-08):** Má `TryGetResource` zůstat v `IWorldQuery`, nebo patří do `IWorldCarcassAccess`? Doporučení: přesunout do `IWorldCarcassAccess` (`GetCarcassState` podle M14). Dotaz světa by tak zůstal beze změny a nová povinnost by se týkala jen světů s mrtvolami. Lze provést v 5C, chování se nemění.
+- **Q4 (B-08):** Má `TryGetResource` zůstat v `IWorldQuery`, nebo patří do `IWorldCarcassAccess`? Doporučení: přesunout do `IWorldCarcassAccess` (`GetCarcassState` podle M14). Dotaz světa by tak zůstal beze změny a nová povinnost by se týkala jen světů s mrtvolami. Lze provést v 5C, chování se nemění. **ROZHODNUTO (koordinátor k Q4, fáze 5C):** přesun na `IWorldCarcassAccess.TryGetCarcass`, z `IWorldQuery` pryč; DEV.165.
 
-**Verdikt:** po opravách lze pustit 5C.
+**Verdikt 5B:** po opravách lze pustit 5C.
+
+### 25.1 Stav po auditu 5C (implementace)
+
+| Id | Bod | Stav |
+|---|---|---|
+| 5C-Q4 | `TryGetCarcass` na `IWorldCarcassAccess` | hotovo |
+| 5C-B09 | pastva bez `stomach_kg` | hotovo, DEV.166 |
+| 5C-SCN | SCN.10, SCN.11, SCN.12, výkon Feed | hotovo v `ActivitiesTests.Slice5C.cs` |
+| 5C-shoda | mutace self-test TR.Feed.02 | 15 mutací |

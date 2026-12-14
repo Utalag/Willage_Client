@@ -57,7 +57,7 @@ opravě 2A `internal`.
 ### 1.4 Služby světa a okolí (nejsou moduly)
 
 `IWorldQuery` s `WorldEntityInfo` (od řezu 4A nepoziční vlastnost `SpeedMS`, konečná a nezáporná), `WorldResourceInfo` (od řezu 5A `RemainingMassKg`, `EnergyKJPer100g`, `SmellOutputRadiusM`), `WorldEntityKind`,
-`ResourceKind`; od řezu 5A zápisová služba `IWorldCarcassAccess`; `ITerrainSurface`; `IDecisionLogSink` s implementacemi
+`ResourceKind`; od řezu 5A zápisová služba `IWorldCarcassAccess` (včetně `TryGetCarcass` od 5C, Q4); `ITerrainSurface`; `IDecisionLogSink` s implementacemi
 `NullDecisionLogSink` a `BufferedDecisionLogSink`.
 
 ### 1.5 Konfigurace jako data
@@ -200,7 +200,8 @@ konfigurace, ne vlastnost modulu (sekce 2).
   `CandidateCount` kandidátů, smetí za nimi se ignoruje. Samotný
   `TraceCandidateBuffer` porovnává všech 16 slotů. Porovnání, hash i
   `HashSet` nealokují. Počet veřejných typů se tím nemění (jen členy).
-- **Řez 5 fáze 5B (členy, bez nových typů):** `IVyziva` nese čtení žaludku a zásobníku s tikem (`Hunger`, `StomachPoints`, `StomachFreePoints`, `StomachKJ`, `EnergyStoreKJ`, `EnergyStoreFraction`, `IsStarving`, `IsReserveDeclining`) a bez tiku (`EnergyStoreReferenceKJ`, `EnergyStoreStartKJ`, `HungerPointsPerKg`), `Eat` vrací přijatou energii. `VyzivaModule` nemá veřejný člen navíc oproti `IVyziva`. `IWorldQuery` má nový člen `TryGetResource` (dotaz na zdroj podle id, Q1 A), každá implementace světa ho musí doplnit.
+- **Řez 5 fáze 5B (členy, bez nových typů):** `IVyziva` nese čtení žaludku a zásobníku s tikem (`Hunger`, `StomachPoints`, `StomachFreePoints`, `StomachKJ`, `EnergyStoreKJ`, `EnergyStoreFraction`, `IsStarving`, `IsReserveDeclining`) a bez tiku (`EnergyStoreReferenceKJ`, `EnergyStoreStartKJ`, `HungerPointsPerKg`), `Eat` vrací přijatou energii. `VyzivaModule` nemá veřejný člen navíc oproti `IVyziva`.
+- **Řez 5 fáze 5C (členy, bez nových typů):** dotaz na mrtvolu podle id je na `IWorldCarcassAccess.TryGetCarcass` (Q4, přesun z dočasného `IWorldQuery.TryGetResource` ve 5B); `IWorldQuery` zůstává jen entita a nejbližší zdroj podle druhu.
 
 ## 6. Kontrakty chování
 

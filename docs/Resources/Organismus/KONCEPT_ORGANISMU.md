@@ -1115,6 +1115,8 @@ DEV záznamy posbírané z modulů (DEV.01 až DEV.100) a vlastní odchylky a sj
 
 - DEV.163 | where=M03 PAR sekce v `M03_potreby_vyziva.md` | from=plán 22.8 pět nových řádků PAR M03 | to=řádky `stomach_emptying_hours` a `intake_rate_kj_per_hour` odkazují na členy `SpeciesNutrition`, které přijdou ve fázi 5B; v 5A jsou jen `EnergyStoreDays`, `EnergyStoreMinDays` a `EnergyStoreMaxDays` (R5-52 data) | reason=PAR dopředu, kód žaludku až 5B | authority=implementace 5A na větvi m06-rez-5
 - DEV.164 | where=M03 modul `vyziva`, M06 `StepEatDrink` a `StepFeed`, PAR M06 | from=plán 9.2 fáze 5B a rozhodnutí Q1 až Q3 (11:15) | to=žaludek a zásobník ve `VyzivaModule`, signál hladu přes `IHungerSource`, Feed a Eat na `IntakeRateKJPerHour`, Q1 `CarcassDepleted` při hmotě 0, Q2 bez energie 0 jako zdroje, Q3 Eat vyžaduje `IVyziva`, PAR M06 49 řádků (`stomach_resume_fraction`, `min_meal_hours`) | reason=fáze 5B řezu 5 na větvi m06-rez-5 | authority=rozhodnutí Jana 2026-12-14 a plán 9.2
+- DEV.165 | where=`IWorldQuery`, `IWorldCarcassAccess`, testovací stub světa | from=plán sekce 25 Q4 a dočasný člen `TryGetResource` ve 5B | to=dotaz na mrtvolu jen na `IWorldCarcassAccess.TryGetCarcass`, chování beze změny | reason=fáze 5C řezu 5 | authority=rozhodnutí koordinátora k Q4 (audit 5B)
+- DEV.166 | where=M06 `StepEatDrink`, pastva bez `EnergyKJPer100g` ve světě | from=plán B-09 a pastva D2 | to=`stomach_kg` neroste při Eat na pastvě, příjem jen kJ přes `SatisfyNeed`/`IngestStomachPoints`; hustota energie zdroje ve stubu u Food zatím 0, bez odhadu z dat | reason=fáze 5C, chybí levný zdroj hustoty u pastvy | authority=plán 9.3 a audit B-09
 
 (d) Položky, které nebyly ověřeny, a proč:
 
