@@ -37,7 +37,7 @@ Tik má 5 kroků v pevném pořadí [4][14]:
 **Bilance** se počítá každý tik: `přiteklo`, `odteklo`, `odpar` a chyba `|celkem − předchozí − in + out + odpar|`. Ve všech scénářích je max. chyba ≤ 1,6·10⁻⁶ buňky na tik (zaokrouhlení float32).
 **Determinismus:** dva běhy od nuly dají bitově stejný stav (kontrolní součet v benchi = OK ve všech 6 scénářích).
 
-### Výchozí tabulka materiálů (od 19:18 ze SDÍLENÉ tabulky `../sdilene/materialy_voda.json`, laditelné z CLI)
+### Výchozí tabulka materiálů (od 19:18 ze SDÍLENÉ tabulky `../../sdilene/materialy_voda.json`, laditelné z CLI)
 Jan 19:18: jedna tabulka pro voda-studii i generátor gen-v3 (`lozika-studie`), **vápenec nepropustný**. `params.gd` hodnoty materiálů už nemá,
 načte je `apply_shared_table()` před `parse_cli()` (CLI dál přepíše, např. `-- --perm_limestone=0.10 --por_limestone=0.15` = stará porézní hráz).
 Bez souboru běh hlásí chybu. Stará verze snímků a `stats.txt` je v `shots/pred_1918/` (`stats_1925_vapenec0_bez_ret.txt` = jen vápenec 0).
@@ -101,3 +101,12 @@ Při 2 tikách za sekundu a 100 blocích by server v GDScriptu potřeboval ~1 s 
 - **Tiky na serveru:** stav vody je deterministický z (terén, zdroje, kopání, počet tiků); pro shodu klient/server doporučuji celočíselný objem (fixed-point) místo float32.
 - **Průchodnost a hledání cest** čtou hloubku vody (`walk()`); stavba na neprůchozí buňce zakázaná.
 - **Okraje bloků:** voda teče i přes hranici bloku; v blocích to bude výměna pruhu buněk se sousedem (jako dorovnání stran), ne odtok mimo mapu.
+
+## Záznam studie
+
+Doplněno při úklidu repa 2026-12-14 z dokumentů studie. Studie je záznam
+možností, které se zkoušely, a toho, co přinesly.
+
+- Co se zkoušelo: Voda jako skutečná data v buňkách: propustnost materiálů, přetékání, toky, rybníky a zdroje vody. Šest scénářů, bilance a determinismus.
+- Co přinesla: Simulace v scripts/water_sim.gd jsou čistá data bez vykreslování, bilance drží a dva běhy dávají bitově stejný stav. Platné hodnoty vody jsou ve společných tabulkách v ../../sdilene/.
+- Co platí dál: Platí sdílené tabulky v ../../sdilene/. Závazná rozhodnutí generování jsou v docs/sjednoceni.
