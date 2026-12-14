@@ -106,7 +106,9 @@ public static partial class ScenarioTests
             world.AddResource(ResourceKind.Water, "potok", 100, 0);
             var eatDrink = new DecisionConfiguration(new[]
             {
-                ActivityCatalog.DefinitionFor(ActivityIds.Eat),
+                new ActivityDefinition(ActivityIds.Eat, NeedId.Hunger, TriggerKind.Need,
+                    "NEED.Hunger", "WF.Eat", TargetKind.Point, ResourceKind.Food,
+                    costTime: 0.2, costFatigue: 0.1, costMaterial: 0.3, continuationCostFactor: 1),
                 ActivityCatalog.DefinitionFor(ActivityIds.Drink),
                 ActivityCatalog.DefinitionFor(ActivityIds.Idle),
             });
@@ -139,7 +141,9 @@ public static partial class ScenarioTests
             world.AddResource(ResourceKind.Water, "potok", 100, 0);
             var eatDrink = new DecisionConfiguration(new[]
             {
-                ActivityCatalog.DefinitionFor(ActivityIds.Eat),
+                new ActivityDefinition(ActivityIds.Eat, NeedId.Hunger, TriggerKind.Need,
+                    "NEED.Hunger", "WF.Eat", TargetKind.Point, ResourceKind.Food,
+                    costTime: 0.2, costFatigue: 0.1, costMaterial: 0.3, continuationCostFactor: 1),
                 new ActivityDefinition(ActivityIds.Drink, NeedId.Thirst, TriggerKind.Need,
                     "NEED.Thirst", "WF.Drink", TargetKind.Point, ResourceKind.Water),
                 ActivityCatalog.DefinitionFor(ActivityIds.Idle),

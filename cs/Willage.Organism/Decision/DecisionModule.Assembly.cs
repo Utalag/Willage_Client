@@ -47,11 +47,10 @@ public sealed partial class DecisionModule
         {
             var definition = activities[a];
             // Činnosti, které řez 2 nesestavuje: Escape jen vynuceně vrstvou L1,
-            // Feed patří řezu 5, spouštěče parent/event/command/threshold kandidáta
+            // Spouštěče parent/event/command/threshold kandidáta
             // samostatného záměru netvoří a fallback řeší konec sestavování.
             if (definition.Trigger != TriggerKind.Need
-                || definition.ActivityId == ActivityIds.Escape
-                || definition.ActivityId == ActivityIds.Feed)
+                || definition.ActivityId == ActivityIds.Escape)
                 continue;
             AssembleActivity(tick, definition, destination, regularCap,
                 ref count, ref dropped);
@@ -157,8 +156,28 @@ public sealed partial class DecisionModule
             return _deferredScore;
         var priority = candidate.NeedStrength * candidate.TargetValue * candidate.DistanceFactor
             * candidate.Weight * candidate.Multiplier;
-        var cost = _configuration.WeightedCost(candidate.CostTime, candidate.CostFatigue, candidate.CostMaterial);
+        var costTime = candidate.CostTime;
+        var costFatigue = candidate.CostFatigue;
+        var costMaterial = candidate.CostMaterial;
+        if (candidate.Origin == CandidateOrigin.Current)
+        {
+            var factor = ContinuationCostFactorFor(candidate.ActivityId);
+            costTime *= factor;
+            costFatigue *= factor;
+            costMaterial *= factor;
+        }
+        var cost = _configuration.WeightedCost(costTime, costFatigue, costMaterial);
         return priority - cost;
+    }
+
+    /// <summary>Faktor ceny pokračování; výchozí definice a neznámá činnost mají faktor 1 (5.6).</summary>
+    double ContinuationCostFactorFor(string activityId)
+    {
+        if (_configuration.TryGetActivity(activityId, out var definition))
+            return definition.ContinuationCostFactor;
+        if (ActivityCatalog.TryGetDefinition(activityId, out definition))
+            return definition.ContinuationCostFactor;
+        return 1;
     }
 
     static bool AnyPositiveScore(Span<IntentOption> destination, int count)

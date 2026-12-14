@@ -3,6 +3,7 @@ using Willage.Organism.Activities;
 using Willage.Organism.Decision;
 using Willage.Organism.Movement;
 using Willage.Organism.Needs;
+using Willage.Organism.Nutrition;
 using Willage.Organism.Perception;
 
 namespace Willage.Organism.Tests;
@@ -57,8 +58,9 @@ public static partial class ActivitiesTests
             "vychozi strop priblizeni je pracovni hodnota 3 600 tiku");
 
         var rig = BuildWolf(activitiesConfiguration: new ActivitiesConfiguration(
-            new[] { ActivityIds.Hunt, ActivityIds.Escape, ActivityIds.Drink, ActivityIds.Rest },
-            drinkEffectPointsPerGameHour: 30, stalkMaxTicks: 50, huntApproachMaxTicks: 100));
+            new[] { ActivityIds.Feed, ActivityIds.Hunt, ActivityIds.Escape, ActivityIds.Drink, ActivityIds.Rest },
+            drinkEffectPointsPerGameHour: 30, feedEffectPointsPerGameHour: 30,
+            stalkMaxTicks: 50, huntApproachMaxTicks: 100));
         PerceivePrey(rig, 80, speedMS: 1.4);
         rig.Decision.SelectIntent(0);
         T.Is(rig.Decision.GetCurrentIntent(0)?.ActivityId == ActivityIds.Hunt,
@@ -141,8 +143,9 @@ public static partial class ActivitiesTests
     {
         T.Section("M06 rez 4B audit: strop priblizeni prezije ulozeni a obnoveni stavu");
         var config = new ActivitiesConfiguration(
-            new[] { ActivityIds.Hunt, ActivityIds.Escape, ActivityIds.Drink, ActivityIds.Rest },
-            drinkEffectPointsPerGameHour: 30, stalkMaxTicks: 50, huntApproachMaxTicks: 300);
+            new[] { ActivityIds.Feed, ActivityIds.Hunt, ActivityIds.Escape, ActivityIds.Drink, ActivityIds.Rest },
+            drinkEffectPointsPerGameHour: 30, feedEffectPointsPerGameHour: 30,
+            stalkMaxTicks: 50, huntApproachMaxTicks: 300);
         var source = BuildWolf(activitiesConfiguration: config);
         PerceivePrey(source, 80, speedMS: 1.4);
         source.Decision.SelectIntent(0);
@@ -229,10 +232,12 @@ public static partial class ActivitiesTests
             var wolfDecision = new DecisionModule(wolfNeeds, wolfPerception, wolfMovement,
                 entityId: "vlk-1", logSink: wolfSink,
                 configuration: ReferenceCreatures.WolfDecision, worldQuery: world);
+            var wolfVyziva = new VyzivaModule(ReferenceCreatures.WolfNutrition, wolfNeeds);
             var wolfActivities = new ActivitiesModule(wolfDecision, world,
                 new ActivitiesConfiguration(
-                    new[] { ActivityIds.Hunt, ActivityIds.Escape, ActivityIds.Drink, ActivityIds.Rest },
-                    drinkEffectPointsPerGameHour: 30));
+                    new[] { ActivityIds.Feed, ActivityIds.Hunt, ActivityIds.Escape, ActivityIds.Drink, ActivityIds.Rest },
+                    drinkEffectPointsPerGameHour: 30, feedEffectPointsPerGameHour: 30),
+                vyziva: wolfVyziva);
             var scene = new HuntScene
             {
                 Deer = deer,
@@ -315,12 +320,7 @@ public static partial class ActivitiesTests
             if (DeerAlive && WolfSink.Events.ToArray().Any(e =>
                     e.EventId == DecisionEvents.IntentCompleted
                     && e.CompletionReason == CompletionReason.Caught))
-            {
-                // Hranice řezu 5: svět kořist po úlovku odstraní, mršina
-                // a krmení přijdou až v řezu 5.
                 DeerAlive = false;
-                World.RemoveEntity("jelen-1");
-            }
         }
 
         public void RunUntil(Func<HuntScene, bool> done, long maxTicks)
@@ -386,18 +386,18 @@ public static partial class ActivitiesTests
                 e.EventId == DecisionEvents.IntentSelected
                 && e.ActivityId == ActivityIds.Escape),
             "SCN.08 vlk nikdy neutíká");
-        // Další rozhodnutí: dočasná pauza po úlovku (DEV.128). Kořist je
-        // ze světa pryč, proto skript přidá druhou vnímanou kořist, aby
-        // kandidát Hunt v záznamu existoval a nesl důvod HuntPaused.
-        scene.World.AddEntity("jelen-2", scene.WolfMovement.PositionX + 60, 0,
-            WorldEntityKind.Prey);
-        scene.WolfPerception.ReplacePerceived(new[]
-        {
-            new PerceivedEntity("jelen-2", 0.9, RelationKind.Unlisted),
-        });
-        var trace = WolfHuntTrace(scene, scene.Tick + 1);
-        T.Is(trace is { Rejection: RejectionReason.HuntPaused },
-            "SCN.08 po úlovku je Hunt HuntPaused, je " + trace?.Rejection);
+        scene.WolfDecision.SelectIntent(scene.Tick);
+        var huntAfter = WolfHuntTrace(scene, scene.Tick);
+        var trace = scene.WolfDecision.GetDecisionTrace(scene.Tick)!.Value;
+        TraceCandidate? feedAfter = null;
+        for (var i = 0; i < trace.CandidateCount; i++)
+            if (trace.Candidates[i].ActivityId == ActivityIds.Feed)
+                feedAfter = trace.Candidates[i];
+        T.Is(huntAfter is null or { Rejection: not RejectionReason.HuntPaused },
+            "SCN.08 po ulovku Hunt neni HuntPaused, je " + huntAfter?.Rejection);
+        T.Is(feedAfter is { Selected: true }
+            && scene.WolfDecision.GetCurrentIntent(scene.Tick)?.ActivityId == ActivityIds.Feed,
+            "SCN.08 po ulovku zviti Feed");
         return (scene.WolfSink.ComputeHash(), scene.Deer.Sink.ComputeHash());
     }
 

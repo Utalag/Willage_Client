@@ -164,6 +164,10 @@ public enum CompletionReason
     HuntGivenUpStalkTimeout,
     /// <summary>Hledání kořisti skončilo limitem bez vnímání kořisti, bez pauzy lovu.</summary>
     SearchTimeout,
+    /// <summary>Krmení ukončeno sycím tvorem (hlad ≤ 0).</summary>
+    Sated,
+    /// <summary>Mrtvola je vyčerpaná.</summary>
+    CarcassDepleted,
 }
 
 /// <summary>Typ cíle záměru (RULE.M06.TargetTypes); Idle má <see cref="None"/>.</summary>

@@ -31,6 +31,8 @@ public sealed class ActivitiesConfiguration
     public double EatEffectPointsPerGameHour { get; }
     /// <summary>Účinek Drink v bodech žízně za herní hodinu (jednotka rozhodnuta Janem 12. 12. 2026, kalibrace pracovní).</summary>
     public double DrinkEffectPointsPerGameHour { get; }
+    /// <summary>Účinek Feed v bodech hladu za herní hodinu (R5-04 B, řez 5).</summary>
+    public double FeedEffectPointsPerGameHour { get; }
     /// <summary>Stupeň únavy, na který Rest odpočívá; výchozí Tired (rozhodnutí Jana 12. 12. 2026).</summary>
     public FatigueStage RestCompleteStage { get; }
     /// <summary>Úroveň aktivity při Eating a Drinking; pracovní hodnota 0 až 1 (OPEN.18).</summary>
@@ -98,6 +100,7 @@ public sealed class ActivitiesConfiguration
     /// <param name="fleeSafeDistanceM">Bezpečná vzdálenost útěku v metrech, &gt; 0.</param>
     /// <param name="eatEffectPointsPerGameHour">Účinek Eat v bodech za herní hodinu; &gt; 0, když se provádí Eat.</param>
     /// <param name="drinkEffectPointsPerGameHour">Účinek Drink v bodech za herní hodinu; &gt; 0, když se provádí Drink.</param>
+    /// <param name="feedEffectPointsPerGameHour">Účinek Feed v bodech za herní hodinu; &gt; 0, když se provádí Feed.</param>
     /// <param name="restCompleteStage">Stupeň únavy ukončení Restu; nejhorší přípustný je Exhausted.</param>
     /// <param name="feedingActivityLevel">Úroveň aktivity při krmení a pití, 0 až 1.</param>
     /// <param name="movingActivityLevel">Úroveň aktivity při pohybu, 0 až 1.</param>
@@ -123,6 +126,7 @@ public sealed class ActivitiesConfiguration
         double fleeSafeDistanceM = 30.0,
         double eatEffectPointsPerGameHour = 0,
         double drinkEffectPointsPerGameHour = 0,
+        double feedEffectPointsPerGameHour = 0,
         FatigueStage restCompleteStage = FatigueStage.Tired,
         double feedingActivityLevel = 0.3,
         double movingActivityLevel = 1.0,
@@ -169,6 +173,8 @@ public sealed class ActivitiesConfiguration
             nameof(eatEffectPointsPerGameHour), ActivityIds.Eat);
         DrinkEffectPointsPerGameHour = ValidateEffectRate(drinkEffectPointsPerGameHour,
             nameof(drinkEffectPointsPerGameHour), ActivityIds.Drink);
+        FeedEffectPointsPerGameHour = ValidateEffectRate(feedEffectPointsPerGameHour,
+            nameof(feedEffectPointsPerGameHour), ActivityIds.Feed);
         if (!Enum.IsDefined(restCompleteStage) || restCompleteStage > FatigueStage.Exhausted)
             throw new ArgumentOutOfRangeException(nameof(restCompleteStage), restCompleteStage,
                 "Stupeň ukončení Restu smí být nejhorší Exhausted.");

@@ -5,6 +5,7 @@ using Willage.Organism.Decision;
 using Willage.Organism.Identity;
 using Willage.Organism.Movement;
 using Willage.Organism.Needs;
+using Willage.Organism.Nutrition;
 using Willage.Organism.Perception;
 
 namespace Willage.Organism.Tests;
@@ -122,11 +123,27 @@ public static partial class ActivitiesTests
                 decisionActivities.Select(ActivityCatalog.DefinitionFor).ToArray(),
                 fleeSafeDistanceM: fleeSafeDistanceM),
             worldQuery: withWorld ? world : null);
+        IVyziva? vyziva = null;
+        for (var i = 0; i < executedActivities.Length; i++)
+        {
+            if (executedActivities[i] is ActivityIds.Feed or ActivityIds.Hunt)
+            {
+                vyziva = new VyzivaModule(ReferenceCreatures.DeerNutrition, needs);
+                break;
+            }
+        }
+        var needsFeed = false;
+        for (var i = 0; i < decisionActivities.Length; i++)
+            if (decisionActivities[i] == ActivityIds.Feed) needsFeed = true;
+        if (needsFeed && vyziva is null)
+            vyziva = new VyzivaModule(ReferenceCreatures.DeerNutrition, needs);
         var activities = new ActivitiesModule(decision, withWorld ? world : null,
             activitiesConfiguration ?? new ActivitiesConfiguration(executedActivities,
                 fleeSafeDistanceM: fleeSafeDistanceM,
                 eatEffectPointsPerGameHour: 20, drinkEffectPointsPerGameHour: 30,
-                restCompleteStage: restCompleteStage));
+                feedEffectPointsPerGameHour: needsFeed || vyziva is not null ? 30 : 0,
+                restCompleteStage: restCompleteStage),
+            vyziva: vyziva);
         return new Rig
         {
             Decision = decision, Activities = activities, Needs = needs, Movement = movement,

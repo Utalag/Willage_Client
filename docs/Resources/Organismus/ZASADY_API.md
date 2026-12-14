@@ -26,7 +26,7 @@ API proto popisuje mechanismy a kontrakty, ne vlastnosti druhů.
 
 Veřejné API jádra `Willage.Organism` je **přesně množina veřejných typů**
 vyjmenovaná níže. Stav odpovídá větvi `m06-rez-3a` (main `01441ae` po merge
-řezu 2B plus řez 3A a řez 5 fáze 5K): 119 veřejných typů (oprava počtu 2026-12-14, výčet z kódu dává 119). Zařazení do skupin je
+řezu 2B plus řez 3A, řez 5 fáze 5K a 5A): 121 veřejných typů (oprava počtu 2026-12-14, výčet z kódu dává 121). Zařazení do skupin je
 podle účelu; seznam se generuje z kódu příkazem v sekci 1.10 a při každé
 změně povrchu se aktualizuje.
 
@@ -56,8 +56,8 @@ opravě 2A `internal`.
 
 ### 1.4 Služby světa a okolí (nejsou moduly)
 
-`IWorldQuery` s `WorldEntityInfo` (od řezu 4A nepoziční vlastnost `SpeedMS`, konečná a nezáporná), `WorldResourceInfo`, `WorldEntityKind`,
-`ResourceKind`; `ITerrainSurface`; `IDecisionLogSink` s implementacemi
+`IWorldQuery` s `WorldEntityInfo` (od řezu 4A nepoziční vlastnost `SpeedMS`, konečná a nezáporná), `WorldResourceInfo` (od řezu 5A `RemainingMassKg`, `EnergyKJPer100g`, `SmellOutputRadiusM`), `WorldEntityKind`,
+`ResourceKind`; od řezu 5A zápisová služba `IWorldCarcassAccess`; `ITerrainSurface`; `IDecisionLogSink` s implementacemi
 `NullDecisionLogSink` a `BufferedDecisionLogSink`.
 
 ### 1.5 Konfigurace jako data
@@ -73,7 +73,7 @@ Rozhodování: `DecisionParameters`, `DecisionConfiguration` (od auditu 3B naví
 `FleeSafeDistanceM` a `FleeTriggerDistanceM`, parametry konstruktoru
 `fleeSafeDistanceM = 30` a `fleeTriggerDistanceM = 25`; od řezu 4A navíc
 `TreatUnlistedAsThreat` a `HuntGiveUpFatigueStage`), `ActivityDefinition`,
-`ResponseCurve` (řez 5 fáze 5K: křivka odezvy síly potřeby).
+`ResponseCurve` (řez 5 fáze 5K: křivka odezvy síly potřeby; `ContinuationCostFactor` od 5A).
 Provádění: `ActivitiesConfiguration` (od řezu 4A navíc 11 parametrů lovu:
 pauza, stropy hledání, plížení a stíhání, hranice pásem, dosahy výpadu
 a úlovku, práh rychlosti kořisti a tři režimy pohybu lovu; od řezu 4B

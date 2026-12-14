@@ -24,6 +24,10 @@ flowchart TD
     HuntVzdani["ST.Hunt.vzdani<br/>pauza lovu pres SetHuntPauseUntil"]
     HuntPauza["ST.Hunt.pauza<br/>pauza bezi v rozhodovani"]
     HuntM06("ST.Hunt.m06<br/>NotifyEvent WorkflowFailed, navrat do M06")
+    FeedStart["ST.Feed.Start<br/>WF.Feed"]
+    FeedGoToCarcass["ST.Feed.GoToCarcass<br/>presun k mrtvole"]
+    FeedFeeding["ST.Feed.Feeding<br/>ucinek a spotreba mrtvoly"]
+    FeedDone("ST.Feed.Done<br/>navrat do M06")
     HuntHlad -->|"TR.Hunt.01: vstup zameru lovu"| HuntHledani
     HuntHledani -->|"TR.Hunt.05: hledani bezi, vyhodnoceni vnimani"| HuntVnimana
     HuntVnimana -->|"TR.Hunt.06: korist vnimana"| HuntUtika
@@ -57,4 +61,7 @@ flowchart TD
     HuntUloveni -->|"TR.Hunt.52: vznika mrtvola, hlad klesa az krmenim"| HuntUlovek
     HuntVzdani -->|"TR.Hunt.65: hon vzdan, pauza lovu nastavena"| HuntPauza
     HuntPauza -->|"TR.Hunt.66: navrat do rozhodovani M06"| HuntM06
+    FeedStart -->|"TR.Feed.01: cesta k mrtvole"| FeedGoToCarcass
+    FeedGoToCarcass -->|"TR.Feed.02: tvor u mrtvoly"| FeedFeeding
+    FeedFeeding -->|"TR.Feed.03: nasyceni nebo mrtvola spotrebovana"| FeedDone
     %% Zpetne hrany tichych smycek TR.Hunt.40/73/64 se v logu nezapisuji (plan rezu 4, sekce 5.1).

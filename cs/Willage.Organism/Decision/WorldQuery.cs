@@ -7,6 +7,8 @@ public enum ResourceKind
     Food,
     /// <summary>Zdroj vody pro ACT.Drink.</summary>
     Water,
+    /// <summary>Mrtvola jako zdroj pro ACT.Feed (řez 5).</summary>
+    Carcass,
 }
 
 /// <summary>
@@ -66,7 +68,66 @@ public readonly record struct WorldEntityInfo(string EntityId, double X, double 
 /// <param name="X">Poloha X (m).</param>
 /// <param name="Z">Poloha Z (m).</param>
 /// <param name="Available">Je zdroj dostupný?</param>
-public readonly record struct WorldResourceInfo(string ResourceId, double X, double Z, bool Available);
+public readonly record struct WorldResourceInfo(string ResourceId, double X, double Z, bool Available)
+{
+    readonly double _remainingMassKg;
+    readonly double _energyKJPer100g;
+    readonly double _smellOutputRadiusM;
+
+    /// <summary>Zbývající hmota zdroje v kg; u mrtvoly, u Food a Water výchozí 0.</summary>
+    public double RemainingMassKg
+    {
+        get => _remainingMassKg;
+        init
+        {
+            if (!double.IsFinite(value) || value < 0)
+                throw new ArgumentOutOfRangeException(nameof(RemainingMassKg), value,
+                    "Zbývající hmota musí být konečné číslo ≥ 0.");
+            _remainingMassKg = value;
+        }
+    }
+
+    /// <summary>Energie potravy na 100 g v kJ; u mrtvoly, u Food a Water výchozí 0.</summary>
+    public double EnergyKJPer100g
+    {
+        get => _energyKJPer100g;
+        init
+        {
+            if (!double.IsFinite(value) || value < 0)
+                throw new ArgumentOutOfRangeException(nameof(EnergyKJPer100g), value,
+                    "Energie potravy musí být konečné číslo ≥ 0.");
+            _energyKJPer100g = value;
+        }
+    }
+
+    /// <summary>Výstupní rádius pachu v m (data mrtvoly, řez 5); Food a Water mají 0.</summary>
+    public double SmellOutputRadiusM
+    {
+        get => _smellOutputRadiusM;
+        init
+        {
+            if (!double.IsFinite(value) || value < 0)
+                throw new ArgumentOutOfRangeException(nameof(SmellOutputRadiusM), value,
+                    "Rádius pachu musí být konečné číslo ≥ 0.");
+            _smellOutputRadiusM = value;
+        }
+    }
+}
+
+/// <summary>Zápisová služba světa pro usmrcení kořisti a krmení z mrtvoly (řez 5). Není modul.</summary>
+public interface IWorldCarcassAccess
+{
+    /// <summary>
+    /// Lovec ohlásí usmrcení kořisti v kroku ST.Hunt.ulovek. Svět kořist odebere
+    /// a na jejím místě vytvoří mrtvolu; false, když entita už není živá kořist.
+    /// </summary>
+    bool TryReportKill(long tick, string preyEntityId, out WorldResourceInfo carcass);
+
+    /// <summary>
+    /// Odebere z mrtvoly nejvýše requestedKg hmoty a vrátí skutečně odebranou hmotu.
+    /// </summary>
+    double ConsumeCarcass(long tick, string carcassId, double requestedKg);
+}
 
 /// <summary>
 /// Dotaz na svět (OPEN.64): svět kandidáty nesestavuje ani nehodnotí, jen odpovídá.

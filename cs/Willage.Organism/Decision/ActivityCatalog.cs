@@ -16,7 +16,8 @@ public static class ActivityCatalog
         new(ActivityIds.Hunt, NeedId.Hunger, TriggerKind.Need, "NEED.Hunger", "WF.Hunt",
             TargetKind.Entity, targetEntityKind: WorldEntityKind.Prey, costTime: 0.5, costFatigue: 0.5),
         new(ActivityIds.Eat, NeedId.Hunger, TriggerKind.Need, "NEED.Hunger", "WF.Eat",
-            TargetKind.Point, ResourceKind.Food, costTime: 0.2, costFatigue: 0.1, costMaterial: 0.3),
+            TargetKind.Point, ResourceKind.Food, costTime: 0.2, costFatigue: 0.1, costMaterial: 0.3,
+            continuationCostFactor: 0),
         new(ActivityIds.Drink, NeedId.Thirst, TriggerKind.Need, "NEED.Thirst", "WF.Drink",
             TargetKind.Point, ResourceKind.Water, costTime: 0.1, costFatigue: 0.05, costMaterial: 0.1),
         new(ActivityIds.Escape, NeedId.Safety, TriggerKind.Need, "NEED.Safety", "WF.Escape",
@@ -29,7 +30,8 @@ public static class ActivityCatalog
         new(ActivityIds.Pursue, null, TriggerKind.Parent, "WF.Hunt", "WF.Hunt",
             TargetKind.Entity, targetEntityKind: WorldEntityKind.Prey, costTime: 0.3, costFatigue: 0.6),
         new(ActivityIds.Feed, NeedId.Hunger, TriggerKind.Need, "NEED.Hunger", "WF.Feed",
-            TargetKind.Point, costTime: 0.3, costFatigue: 0.1, costMaterial: 0.3),
+            TargetKind.Point, ResourceKind.Carcass, costTime: 0.3, costFatigue: 0.1, costMaterial: 0.3,
+            continuationCostFactor: 0),
         new(ActivityIds.Fight, null, TriggerKind.Event, "M11.EV.CombatStarted", "WF.Fight",
             TargetKind.Entity, costTime: 0.3, costFatigue: 0.5),
         new(ActivityIds.Idle, null, TriggerKind.Fallback, "zadny pripustny kandidat", "WF.Idle",
@@ -127,6 +129,9 @@ public static class ActivityCatalog
         new("WF.Hunt", "ST.Hunt.uloveni", "ST.Hunt.ulovek", "TR.Hunt.52"),
         new("WF.Hunt", "ST.Hunt.vzdani", "ST.Hunt.pauza", "TR.Hunt.65"),
         new("WF.Hunt", "ST.Hunt.pauza", "ST.Hunt.m06", "TR.Hunt.66"),
+        new("WF.Feed", "ST.Feed.Start", "ST.Feed.GoToCarcass", "TR.Feed.01"),
+        new("WF.Feed", "ST.Feed.GoToCarcass", "ST.Feed.Feeding", "TR.Feed.02"),
+        new("WF.Feed", "ST.Feed.Feeding", "ST.Feed.Done", "TR.Feed.03"),
     };
 
     static readonly System.Collections.ObjectModel.ReadOnlyCollection<WorkflowTransition> TransitionsView =
