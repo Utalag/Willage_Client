@@ -265,7 +265,7 @@ Výchozí: 800 kapek na blok, `ero_cap` 1,0, `ero_erode` 0,1, `ero_deposit_rate`
   zatím promítnou jen do podmnožiny hornin, ne do vegetace. Počet minerálů je podle typu, ne podle biomu.
 
 ## E66 integrace terénu a vody do prototypu (plán 2026-11-19 14:30; Jan 14:21 „Studií terénu a vody implementuj do prototyp projektu.“)
-- **Cíl:** prototyp (`../godot-prototyp/`) umí ostrov z blueprintů studie (vrstvy jako funkce, navázání na sousedy, klíny)
+- **Cíl:** prototyp (`../../../godot-prototyp/`) umí ostrov z blueprintů studie (vrstvy jako funkce, navázání na sousedy, klíny)
   a vodu studie (prameny, priority-flood + D8, tůně, podzemí auto, vodopád přes okraj do mlhy, lokální přepočet po kopání).
   Studie zůstávají beze změny a jejich hashe platí dál (E61: v1 dda863feffe6f611, sled46 d8af7f59b6f8da70, svet8 ec0681cc6426,
   voda a14136754dd1, voda_b 5ae2b366e84a, voda_b --b e8cbbc78ca88). Těžba (`tezba-studie`) se nepřenáší.

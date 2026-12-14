@@ -28,8 +28,8 @@ mění, zapíše do jejího popisu `_popis`, co se změnilo a proč, a zvedne ve
 
 ## Cesty ze studií
 
-Studie leží v `geo/studie/<nazev>-studie/`, společná data jsou o dvě úrovně
-výš: `../../sdilene/materialy_voda.json`. Godot projekty studií načítají
+Studie leží v `geo/studie/<nazev>-studie/`, společná data jsou o tři úrovně
+výš: `../../../sdilene/materialy_voda.json`. Godot projekty studií načítají
 tabulku relativně k vlastní složce projektu, Python nástroje relativně
 k vlastnímu souboru. Nová studie, která společná data čte, sem doplní řádek
 do tabulky čtenářů.

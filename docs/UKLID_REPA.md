@@ -120,7 +120,7 @@ cesta smí zůstat jako záznam.
 - `docs/sjednoceni` 47 souborů, `sdilene` 47, `navrhy` 28, `devlog` 19,
   `docs/Resources/Organismus` 14, `gemini` 9, `External data` 1.
 - Studie odkazují na společná data relativně, například `../sdilene/materialy_voda.json`.
-  Po přesunu do `geo/studie/` se relativní cesta změní na `../../sdilene/`,
+  Po přesunu do `geo/studie/` se relativní cesta změní na `../../../sdilene/`,
   dotčené skripty a README se musí upravit v témže commitu jako přesun.
 - Uvnitř studií a prototypu se používá `res://` cesty Godotu, ty přesun složky
   neovlivní, dokud se nemění vnitřní struktura projektu.
