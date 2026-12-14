@@ -1,0 +1,735 @@
+# ECSS řez 1: katalog, převodník a adaptér do Organismu
+
+Stav: návrh prvního řezu k rozhodnutí Jana, 2026-12-15. Kód se podle tohoto
+plánu nespouští bez Janova pokynu. Východiskem je koncept ECSS v1.0, který
+Jan řešil s GPT a předal jako `ECSS_Koncept_v1.0_0_d29s.md`. Koncept je
+koncepční specifikace, číselné příklady v něm jsou kalibrační a herní návrhy,
+ne vědecké normy. Nic z konceptu není rozhodnuté v repu, dokud to Jan
+neschválí, s výjimkou bodů v sekci 0.1.
+
+## 0. Rozhodnutí, pracovní hodnoty a odklady
+
+### 0.1 Rozhodnutí Jana
+
+- ECSS je samostatný projekt ve Willage pro konfiguraci organismů
+  (Jan, 2026-12-15).
+- ECSS má v repu vlastní složku `ecss/` v kořeni vedle `geo/` a
+  `organismus/` (Jan, 2026-12-15). Umístění není návrh k rozhodnutí.
+- Cíl je převodník: nahrají se hodnoty organismu, převodník je univerzálně
+  oskóruje a výsledek se transformuje do hodnot pro Willage nebo jinam.
+  Organismy se tím organicky začlení do kategorií a hodnotových rozsahů a
+  lze určit, kdo je na jaké škále v jakých parametrech lepší nebo
+  vyspělejší. Vize je eliminovat nelogické lapsy (Jan, 2026-12-15).
+- Převodník dává výchozí hodnotu, kterou je možné upravit, ale základ
+  vychází z logického základu. Herně pak stačí doladit drobnosti
+  (Jan, 2026-12-15).
+- Do návrhu patří i již definované parametry z Organismu (Jan, 2026-12-15).
+  Jejich inventura je v sekci 7.
+
+### 0.2 Pracovní hodnoty a návrhy tohoto plánu
+
+- Doladění nad výchozí hodnotou se ukládá jako evidovaná odchylka s důvodem,
+  ne jako přepis výsledku. Validace označuje odchylky mimo kategorii nebo
+  přes jiný druh na škále. Je to návrh tvaru, který plyne z Janova zadání,
+  konkrétní meze v sekci 9 jsou k rozhodnutí.
+- Kalibrační konvence konceptu, tedy kotvy 400, 700 a 800, inteligence
+  člověka 430 a elfa 500, čich, sluch, zrak a výbušnost podle biologických
+  specialistů a vyloučení síly skusu, jsou návrhy k Janovu rozhodnutí
+  v sekci 13, ne fakta ani rozhodnutí.
+- Hodnoty referenčních tvorů v `ReferenceCreatures` jsou pracovní testovací
+  data. Plán je tak označuje všude, kde je používá.
+- Všechny vzorce adaptéru, pásma kategorií a prahy validace v tomto plánu
+  jsou pracovní návrhy první verze, dokud je Jan neschválí.
+
+### 0.3 Výslovně odloženo
+
+- Klasifikace původu, podobnostní klasifikace a hybridy z konceptu zůstávají
+  návrh v dokumentu. První řez z nich bere jen to, co dávají samy škály a
+  kategorie jako vedlejší produkt skóre, tedy pásmo vlastnosti a pořadí
+  entit na škále.
+- Stav jedince a kontextové vyhodnocení z konceptu. První řez pracuje jen se
+  základním profilem entity, tedy druhovou úrovní, kterou dnes drží
+  definice druhu v Organismu.
+- Parametry modulů M07 až M20, které v kódu zatím neexistují. Jsou
+  vyjmenované v sekci 7.8 jako odložené.
+- Výběr konkrétních biologických specialistů jako referencí 800 pro čich,
+  sluch, zrak a výbušnost. První řez definuje mechanismus kotev, konkrétní
+  referenční entity a jejich surové hodnoty doplní samostatný krok.
+- Uživatelské rozhraní katalogu, editor entit a vizualizace škál. První řez
+  je datový a výpočetní, výstupem je generovaný přehled v textu.
+- Napojení na Godot, server a produkční svět. Generované presety první řez
+  jen připraví a ověří proti testům Organismu.
+
+## 1. Ověřený stav repa
+
+Ověřeno čtením kódu a během testů na větvi `ecss-rez-1` z mainu `442f3f6`.
+
+- Struktura po úklidu: `geo/`, `organismus/`, `sdilene/`, kód v `cs/`.
+  GEO a Organismus se drží zvlášť, společná data mají vlastní místo
+  `sdilene/` s pravidly v `sdilene/README.md`.
+- Organismus je obecný model, konkrétní organismus určuje konfigurace.
+  Definici druhu drží `OrganismDefinition` v `cs/Willage.Organism`:
+  `SpeciesId`, `SpeciesIdentity` (M01), `SpeciesAttributes` (M02) a
+  volitelně `SpeciesAnatomy` (M02), `SpeciesNeeds` (M03),
+  `SpeciesNutrition` (M03), `SpeciesPerception` (M04) a `SpeciesMovement`
+  (M05), plus deklarace modulů. Rozhodování a provádění činností mají
+  vlastní konfigurace `DecisionConfiguration` a `ActivitiesConfiguration`
+  (M06), které nejsou součástí `OrganismDefinition`.
+- V kódu existují moduly M01 až M06 v rozsahu řezů 1 až 5. Moduly M07 až
+  M20 existují jen jako specifikace ve složkách `organismus/M07_...` až
+  `organismus/M20_...`, kód pro ně není.
+- Referenční tvorové jsou v `cs/Willage.Organism.Tests/ReferenceCreatures.cs`:
+  jelen evropský, zajíc polní, vlk obecný, člověk a skřet. Soubor sám říká,
+  že jde o pracovní testovací data, ne závazné herní hodnoty. Dnes jsou to
+  ručně psané hodnoty přímo v testech, bez provenience a bez kontroly
+  vzájemných pořadí mezi druhy.
+- Atributy M02 jsou celočíselné stupně. Sada zvířete je Síla, Obratnost,
+  Odolnost a Inteligence, sada humanoida přidává Charisma a Vzhled.
+  Potvrzený rozsah stupňů je 1 až 32, vytrvalost zvířat má stejnou mez.
+- Zásady API Organismu jsou závazné v `organismus/ZASADY_API.md`:
+  konfigurace jako data, úzké kontrakty modulů, veřejný povrch vyjmenovaný.
+  ECSS do veřejného povrchu Organismu nesmí přidat nic bez záznamu tamtéž.
+- Baseline: testy organismu `OK 2103, chyb 0` vlastním během před psaním
+  tohoto plánu.
+- Plán řezu 6 M06 je doporučující, ne závazný, a jeho implementace je
+  odložená. ECSS je jeden z navazujících bodů a na řezu 6 nezávisí.
+
+## 2. Cíl a principy převodníku
+
+Tok dat prvního řezu:
+
+```text
+surové hodnoty entity s proveniencí
+  -> normalizace dílčích metrik na skóre 0 až 1000
+  -> agregace do souhrnných vlastností a kategorií
+  -> adaptér do výchozích hodnot cílového systému
+  -> evidované herní odchylky nad výchozími hodnotami
+  -> generovaný preset cílového systému a přehled škál
+```
+
+Principy převzaté z konceptu jako návrh:
+
+1. Surová hodnota není skóre. Hmotnost v kg, rychlost v m/s a dosah zraku
+   v m zůstávají v přirozených jednotkách.
+2. Každá dílčí metrika má vlastní normalizaci s vlastními kotvami a verzí
+   modelu. Jeden univerzální vzorec pro různé veličiny neexistuje.
+3. Skóre různých vlastností nejsou automaticky vzájemně srovnatelná. Síla
+   500 a inteligence 500 jsou polohy na různých škálách.
+4. Souhrnná vlastnost se počítá z dílčích parametrů, nepřiděluje se ručně.
+5. Neznámá hodnota není nula. Chybějící údaj je viditelný, snižuje pokrytí
+   profilu a bez pravidla nesnižuje skóre.
+6. Každá hodnota nese provenienci a stav důkazu: měřená, odhadnutá nebo
+   smyšlená. Odhad se nesmí tvářit jako měření.
+7. Adaptér výchozí hodnoty jen odvozuje, zdrojový profil ECSS nepřepisuje.
+   Herní doladění je odchylka nad výchozí hodnotou, viz sekce 9.
+8. Generovaný preset je jediná cesta hodnot druhů do Willage. Ruční přepis
+   generovaného výstupu mimo odchylky je zakázaný a kontrola regenerace ho
+   odhalí, viz sekce 10.
+
+Důsledek pro lapsy: pořadí druhů na každé škále určuje surová hodnota a
+kalibrace, ne odhad při psaní presetu. Nový druh se zařadí sám podle svých
+hodnot. Odchylka, která organismus posune mimo jeho kategorii nebo přes jiný
+druh na škále, se při validaci označí a musí být vědomé rozhodnutí.
+
+## 3. Umístění a projekty
+
+Rozhodnuté umístění: vlastní složka `ecss/` v kořeni repa vedle `geo/` a
+`organismus/`, s `ecss/README.md` jako indexem oblasti a odkazem
+z kořenového `README.md`. Kód podle zvyklosti repa zůstává v `cs/` a index
+oblasti na něj odkazuje, stejně jako u GEO a Organismu.
+
+Navržené rozložení uvnitř oblasti:
+
+| Místo | Obsah |
+| --- | --- |
+| `ecss/README.md` | Index oblasti, stav a odkazy. |
+| `ecss/PLAN_ECSS_REZ1.md` | Tento plán. |
+| `ecss/model/` | Definice vlastností, dílčích metrik, kotev a agregačních pravidel jako data, verzovaná. |
+| `ecss/katalog/` | Entity katalogu, jeden soubor na entitu, surové hodnoty s proveniencí. |
+| `ecss/odchylky/` | Herní odchylky nad výchozími hodnotami, jeden soubor na cílový systém a entitu. |
+| `ecss/generovano/` | Generovaný přehled škál a kategorií pro čtení lidmi. Negeneruje se ručně. |
+| `cs/Willage.Ecss/` | Jádro převodníku: katalog, normalizace, agregace, validace. Bez závislosti na Organismu i enginu. |
+| `cs/Willage.Ecss.Willage/` | Adaptér do Organismu a generátor presetů. Závisí na jádru ECSS a na `Willage.Organism`. |
+| `cs/Willage.Ecss.Tests/` | Testy jádra, adaptéru, generátoru a scénáře. |
+
+Směr závislostí je jednosměrný a bez cyklu: jádro ECSS nezná Organismus,
+adaptér zná obojí, Organismus nezná ECSS. Generované presety jsou data a
+kód v Organismu, ne závislost Organismu na ECSS za běhu. Tím zůstává ECSS
+použitelné i pro jiný systém, který si napíše vlastní adaptér, a Organismus
+si drží závazné zásady API beze změny.
+
+Formát dat katalogu, modelu a odchylek je v návrhu JSON, stejně jako
+společné tabulky v `sdilene/`. Katalog ECSS do `sdilene/` nepatří: má
+vlastníka, kterým je oblast ECSS, a čtenáře přes adaptéry. Do `sdilene/`
+by patřila až data, která čte více oblastí přímo, což u katalogu není
+záměr.
+
+## 4. Rozsah prvního řezu
+
+První řez obsahuje:
+
+- katalog entit se surovými hodnotami v přirozených jednotkách a
+  proveniencí každé hodnoty,
+- definice vlastností a dílčích metrik pro parametry, které Organismus už
+  používá, viz inventura v sekci 7,
+- normalizaci dílčích metrik na skóre 0 až 1000 kusově lineární
+  interpolací mezi kotvami, se směrem metriky,
+- agregaci dílčích skóre do souhrnné vlastnosti s vahami, pokrytím a
+  označením provizorního skóre při neúplném profilu,
+- kategorie jako pásma skóre vlastnosti a pořadí entit na škále jako
+  vedlejší produkt skóre,
+- adaptér do výchozích hodnot Organismu pro parametry z inventury,
+- evidované herní odchylky nad výchozími hodnotami s validací proti
+  kategoriím a pořadím na škálách,
+- validaci proti lapsům a rozsahům, viz sekce 8,
+- generování presetů Organismu a přehledu škál, deterministicky a
+  s kontrolou regenerace,
+- pět referenčních tvorů jako první katalogové entity, s pracovními
+  hodnotami označenými jako pracovní,
+- scénáře a testy podle sekce 11.
+
+První řez neobsahuje věci ze sekce 0.3. Zejména neobsahuje klasifikaci
+původu, podobnost, hybridy, stav jedince, kontext, editor ani napojení na
+Godot.
+
+## 5. Datový model
+
+### 5.1 Entity a surové hodnoty
+
+Entita katalogu je druhový profil. Nese stabilní id ve tvaru snake_case
+shodné s `SpeciesId` Organismu, zobrazované jméno, typ entity (reálný druh,
+humanoidní druh, smyšlená entita), štítky a surové hodnoty dílčích metrik.
+
+Každá surová hodnota nese:
+
+| Pole | Význam |
+| --- | --- |
+| `metric_id` | Identifikátor dílčí metriky z definice modelu. |
+| `value` | Surová hodnota v přirozené jednotce metriky. |
+| `unit` | Jednotka, musí odpovídat definici metriky. |
+| `evidence_status` | `measured`, `estimated` nebo `fictional`. |
+| `source` | Zdroj údaje nebo měření, u odhadu a smyšlené hodnoty důvod. |
+| `method` | Metodika nebo měřicí protokol, pokud existuje. |
+| `population`, `sex`, `age` | Populace, pohlaví a věk, pokud jsou relevantní. |
+| `condition` | Podmínky měření, pokud jsou relevantní. |
+| `uncertainty` | Nejistota nebo interval, pokud je známá. |
+| `model_version` | Verze modelu, vůči které byla hodnota zapsaná. |
+
+Chybějící metrika v entitě znamená neznámou hodnotu. Nezapisuje se nula a
+nevyplňuje se odhad bez označení `estimated`.
+
+### 5.2 Definice modelu
+
+Model je data, ne kód. Definice dílčí metriky nese id, vlastnost, do které
+patří, jednotku, směr (vyšší je lepší, nižší je lepší, optimální interval,
+kategorická), povolený rozsah surové hodnoty a normalizační kotvy jako
+dvojice surová hodnota a skóre. Definice vlastnosti nese dílčí metriky,
+váhy a agregační metodu. Výchozí agregační metoda je vážený aritmetický
+průměr, geometrický průměr a minimum jsou povolené volby definice
+vlastnosti, ne skrytá chování kódu.
+
+Kotvy musí být monotónní podle směru metriky a skóre kotev v rozsahu 0 až
+1000. Normalizace je kusově lineární interpolace mezi sousedními kotvami,
+mimo krajní kotvy se výsledek omezí na skóre krajní kotvy, dokud definice
+metriky výslovně nepovolí extrapolaci do anomálního pásma.
+
+### 5.3 Výsledek vyhodnocení
+
+Vyhodnocení entity vrací pro každou dílčí metriku skóre nebo neznámou
+hodnotu a pro každou vlastnost souhrnné skóre, pokrytí profilu, kategorii a
+verzi modelu. Provizorní skóre z neúplného profilu se počítá jen ze známých
+složek a vždy nese pokrytí. Hranice minimálního pokrytí pro plnohodnotné
+skóre je návrh k rozhodnutí v sekci 13.
+
+### 5.4 Typy jádra
+
+Názvy typů anglicky, popisy a XML dokumentace česky, podle pravidel repa.
+Navržený veřejný povrch jádra prvního řezu, vyjmenovaný celý:
+
+- `EcssCatalog`, `EcssEntity`, `RawObservation`, `EvidenceStatus`
+- `MetricDefinition`, `MetricDirection`, `NormalizationAnchor`,
+  `PropertyDefinition`, `AggregationMethod`, `EcssModel`
+- `EcssEvaluator`, `EntityEvaluation`, `MetricScore`, `PropertyScore`
+- `EcssValidator`, `ValidationIssue`, `ValidationSeverity`
+- `ScoreCategory` a pásma kategorií jako data modelu
+
+Adaptér a odchylky:
+
+- `WillageAdapter`, `WillagePreset`, `AdapterVersion`
+- `GameDeviation`, `DeviationKind`, `DeviationSet`
+- `PresetGenerator`, `GenerationReport`
+
+Přesné signatury určí implementační krok 1A a zapíše je do tohoto plánu
+před kódem, aby audit měl co ověřovat. Veřejný povrch Organismu se prvním
+řezem nemění, generované presety používají jen existující veřejné typy
+definic druhů.
+
+## 6. Vlastnosti a dílčí metriky prvního řezu
+
+Vlastnosti vycházejí z konceptu a z parametrů Organismu. První řez definuje
+tyto vlastnosti:
+
+| Vlastnost | Dílčí metriky, příklad jednotek | Kalibrace, návrh |
+| --- | --- | --- |
+| Síla | síla horní části těla N, síla dolní části těla N, tahová síla N, tlaková síla N, nosnost kg | lidská, průměrný člověk kolem 400 |
+| Obratnost | změna směru s, stabilita, koordinace, přesnost pohybu, reakce s | lidská |
+| Odolnost | doba udržení zátěže h, pokles výkonu v čase, rychlost zotavení, opakovatelnost výkonu | lidská |
+| Inteligence | logické uvažování, paměť, učení, abstraktní myšlení, řešení problémů, prostorové uvažování | lidská, člověk 430 a elf 500 jako návrh |
+| Charisma a Vzhled | jen humanoidní sada atributů, dílčí metriky zatím odhadové | lidská, jen humanoidi |
+| Pohyb | maximální rychlost m/s, rychlost chůze m/s, rychlost běhu m/s, akcelerace m/s², rychlost na delší dráze m/s | přírodní i lidská podle metriky |
+| Výbušnost | akcelerace z klidu m/s², nástup výkonu, výkon vztažený k hmotnosti, odraz m | přírodní, specialista nejvýše 800 |
+| Zrak | zraková ostrost, citlivost za šera, detekce pohybu, zorné pole stupně, dosah za referenčních podmínek m | přírodní, specialista nejvýše 800 |
+| Sluch | citlivost, frekvenční rozsah Hz, lokalizace, rozlišování, dosah za referenčních podmínek m | přírodní, specialista nejvýše 800 |
+| Čich | detekční práh, rozlišování pachů, sledování stopy, pachová paměť, dosah za referenčních podmínek m | přírodní, specialista nejvýše 800 |
+| Tělo | výška m, délka m, hmotnost kg, rozsahy výšky a hmotnosti | bez skóre schopnosti, surové hodnoty a odvozená třída velikosti |
+| Výživa a potřeby | denní energie kJ, denní voda ml, kapacita žaludku kJ, doba vyprázdnění žaludku h, rychlost příjmu kJ/h, časy hladu a žízně h, délka spánku h | bez univerzálního skóre, surové hodnoty a poměrové kontroly |
+
+Síla skusu je podle konceptu z katalogových statistik a skórování
+vyloučená. V prvním řezu není metrikou ani vstupem adaptéru, je to návrh
+k rozhodnutí v sekci 13.
+
+Důležitý rozdíl: ne každý parametr Organismu je schopnost se skóre. Tělo,
+výživa a část potřeb jsou surové fyzikální hodnoty, které adaptér přebírá
+v přirozených jednotkách a ECSS u nich hlídá rozsahy, poměry a pořadí, ne
+skóre 0 až 1000. Skóre patří schopnostem, surové hodnoty patří fyzice.
+Adaptér proto u každého parametru v inventuře říká, zda výchozí hodnotu
+odvozuje ze surové hodnoty, ze skóre, z kategorie, nebo zda jde
+o průchozí herní nastavení mimo ECSS.
+
+## 7. Inventura parametrů Organismu
+
+Značení pokrytí prvního řezu:
+
+- **A** adaptér odvozuje výchozí hodnotu ze surové hodnoty nebo skóre ECSS,
+- **B** průchozí kategorická nebo herní hodnota, ECSS ji nese a validuje,
+  ale neskóruje,
+- **C** dopočítává Organismus, ECSS dodává jen vstupy,
+- **D** odloženo, ECSS v prvním řezu nepokrývá.
+
+### 7.1 M01 identita, `SpeciesIdentity` a `OrganismDefinition.SpeciesId`
+
+| Parametr | Jednotka a směr | ECSS zdroj | Pokrytí |
+| --- | --- | --- | --- |
+| `SpeciesId` | snake_case id | id entity katalogu | A |
+| `Name` | text | jméno entity | A |
+| `OrganismTags` | štítky snake_case | štítky entity, funkční kategorie jako návrh | B |
+| `Danger` | výčet VeryLow až High | odvozený návrh z vlastností a štítků, hodnota průchozí | B |
+| `LifespanDays` | dny, vyšší je delší život | surová metrika délky života | A |
+| `Rarity` | výčet Common až Rare | ekologické nastavení výskytu, ne schopnost | B |
+| `TrophicLevel` | celé číslo 1 až 4 | klasifikace původu a stravy | B |
+
+Nebezpečnost a vzácnost nejsou schopnosti organismu ve smyslu ECSS.
+Nebezpečnost může validace porovnat s vlastnostmi a štítky a označit
+nesoulad, například vysokou nebezpečnost u entity bez dravčích štítků a
+s nízkými vlastnostmi. Vzácnost je nastavení světa a ECSS ji jen nese.
+
+### 7.2 M02 tělo a atributy, `SpeciesAnatomy` a `SpeciesAttributes`
+
+| Parametr | Jednotka a směr | ECSS zdroj | Pokrytí |
+| --- | --- | --- | --- |
+| `HeightM`, `LengthM` | m, bez směru schopnosti | surové metriky těla | A |
+| `HeightMMin`, `HeightMMax` | m, volitelné | rozsah surové metriky | A |
+| `MassKgMin`, `MassKgMax` | kg, volitelné | rozsah surové metriky | A |
+| `SizeClass` | dopočtená třída | vstupy výška a délka | C |
+| `AttributeSet` Animal nebo Humanoid | sada atributů | typ entity a štítky | B |
+| Atribut Síla, stupeň 1 až 32 | vyšší je lepší | skóre vlastnosti Síla | A |
+| Atribut Obratnost, stupeň 1 až 32 | vyšší je lepší | skóre vlastnosti Obratnost | A |
+| Atribut Odolnost, stupeň 1 až 32 | vyšší je lepší | skóre vlastnosti Odolnost | A |
+| Atribut Inteligence, stupeň 1 až 32, 0 jen inteligence | vyšší je lepší | skóre vlastnosti Inteligence | A |
+| Atribut Charisma a Vzhled, jen humanoidi | vyšší je lepší | skóre vlastností Charisma a Vzhled, zatím odhad | A |
+| `Endurance` zvířat, 1 až 32, humanoidi null | vyšší je lepší | skóre vlastnosti Odolnost, samostatné mapování | A |
+
+Mapování skóre na stupeň atributu je kusově lineární tabulka kotev
+adaptéru, verzovaná. Pracovní návrh kotev: skóre 0 na stupeň 1, 400 na 11,
+700 na 20, 800 na 24 a 1000 na 32, zaokrouhlení na nejbližší celé číslo,
+polovina nahoru, ořez na povolený rozsah atributu. Inteligence zvířat smí
+vyjít 0 jen tehdy, když to definice mapování pro danou entitu výslovně
+připustí, jinak platí minimum 1. Kotvy jsou návrh k rozhodnutí, protože
+určují, jak se škály ECSS promítnou do dnešních stupňů.
+
+### 7.3 M03 potřeby, `SpeciesNeeds` a `FatigueRates`
+
+| Parametr | Jednotka a směr | ECSS zdroj | Pokrytí |
+| --- | --- | --- | --- |
+| `NeedProfile`: aktivní potřeby Hunger, Thirst, Fatigue, Safety, SocialContact, důležitost a citlivost | váhy bez jednotky | profil potřeb entity a štítky, například sociální druh | B |
+| Násobek času hladu a žízně vůči referenčnímu člověku, z nich `BaseHungerRate` a `BaseThirstRate` | hodiny do plné potřeby, delší je pomalejší růst | surové metriky času hladu a žízně | A |
+| `ActivityHungerRate`, `ActivityThirstRate` | body za hodinu a jednotku aktivity | odvozeno z denní energie a aktivity, první řez průchozí | B |
+| `FatigueRates` Rest, Walk, Trot, Run, Sprint, HeavyWork, MentalWork | body únavy za herní hodinu, nižší je levnější | výchozí sazby Organismu, úprava podle Odolnosti jako návrh | B |
+| `NightWakeRate`, `NightWakeFatigueMult` | body za hodinu a násobič | denní nebo noční aktivita entity | A |
+| `FullSleepBaseHours` | hodiny, bez směru schopnosti | surová metrika délky spánku | A |
+| `RestEffectFactor` | podíl 0 až 1 | herní nastavení odpočinku | B |
+| `SprintSecondsPerPoint`, `SprintRecoverySeconds` | sekundy | odvozeno z Výbušnosti a Odolnosti jako návrh, první řez průchozí | B |
+| `HungerLevelThresholds`, `ThirstLevelThresholds` | šest mezí pásem do 100 | společné pásmování potřeb, ne vlastnost druhu | B |
+| `SafetyGrowthRate`, `SafetyDecayRate`, `SocialContactGrowthRate` | body za hodinu, volitelné | chování a sociálnost entity, první řez průchozí | B |
+
+Referenční časy člověka v `ReferenceNeedRates`, dnes 48 hodin hladu a 24
+hodin žízně jako pracovní testovací data, se v ECSS stanou kotvami metrik
+času hladu a žízně, ne skrytou konstantou adaptéru.
+
+### 7.4 M03 výživa, `SpeciesNutrition`
+
+| Parametr | Jednotka a směr | ECSS zdroj | Pokrytí |
+| --- | --- | --- | --- |
+| `DietType` Herbivore, Carnivore, Omnivore | výčet | klasifikace stravy, souvisí s potravní hladinou | B |
+| `DailyEnergyNeedKJ` | kJ za den, bez směru schopnosti | surová metrika výživy | A |
+| `DailyWaterNeedMl` | ml za den | surová metrika výživy | A |
+| `StomachCapacityKJ` | kJ | surová metrika výživy | A |
+| `EnergyStoreDays`, `EnergyStoreMinDays`, `EnergyStoreMaxDays` | dny rezervy | surové metriky rezervy | A |
+| `StomachEmptyingHours` | herní hodiny | surová metrika trávení | A |
+| `IntakeRateKJPerHour` | kJ za herní hodinu | surová metrika příjmu potravy | A |
+| Odvozené průtoky a poměry, například `IntakeFlowRatio` | bez jednotky | vstupy výše, validace poměrů | C |
+
+U výživy ECSS neuděluje skóre lepší nebo horší. Hlídá poměry: kapacita
+žaludku vůči denní energii, průtok trávení vůči výdeji, rychlost příjmu
+vůči průtoku a rezervu ve dnech. Právě tady vznikají lapsy typu žaludek
+menší než denní potřeba bez vysvětlení nebo trávení pomalejší než výdej.
+
+### 7.5 M04 vnímání, `SpeciesPerception`
+
+| Parametr | Jednotka a směr | ECSS zdroj | Pokrytí |
+| --- | --- | --- | --- |
+| `VisionAngleDeg` | stupně 0 až 360 | surová metrika zorného pole | A |
+| `VisionRangeM` | m, vyšší je delší dosah | surová metrika dosahu zraku za referenčních podmínek | A |
+| `HearingInputRadiusM` | m, vyšší je citlivější sluch | surová metrika dosahu sluchu | A |
+| `SmellInputRadiusM` | m, vyšší je citlivější čich | surová metrika dosahu čichu | A |
+| `SoundOutputRadiusM` | m, vyšší je hlučnější | surová metrika výstupu zvuku | A |
+| `SmellOutputRadiusM` | m, vyšší je silnější pach | surová metrika výstupu pachu | A |
+| `VisibilityBase` | bez jednotky, vyšší je viditelnější | odvozeno z těla a štítků, první řez průchozí | B |
+| `PassiveAwarenessPercent` | procenta, vyšší je všímavější | návrh odvození ze skóre smyslů, první řez průchozí | B |
+| `ActiveAwarenessBonusPercent` | procentní body | herní nastavení aktivního vnímání | B |
+| Prahy podezření a zjištění a návratové prahy | procenta | společné chování vnímání, ne vlastnost druhu | B |
+| `FillRatePerSecond`, `DecayRatePerSecond` | body za sekundu | společné chování vnímání | B |
+| Násobiče seznamů blacklist, unlisted, whitelist | násobiče | vztahová pravidla, ne schopnost | B |
+| `DefaultWhitelist`, `DefaultBlacklist` | pravidla podle id a štítků | vztahy mezi entitami, návrh odvození ze štítků | B |
+
+Dosahy smyslů jsou v Organismu herní poloměry v metrech. V ECSS jsou to
+surové metriky za referenčních podmínek, které se zároveň normalizují do
+skóre Zraku, Sluchu a Čichu. Adaptér bere výchozí poloměr ze surové
+hodnoty, skóre slouží ke kategorii a srovnání. Tím se neztratí fyzikální
+význam a pořadí druhů na škále i v poloměrech je stejné.
+
+### 7.6 M05 pohyb, `SpeciesMovement`
+
+| Parametr | Jednotka a směr | ECSS zdroj | Pokrytí |
+| --- | --- | --- | --- |
+| `MovementGroup` | štítek skupiny | štítky entity | B |
+| `BaseMobility` | celé číslo, vyšší je pohyblivější | skóre vlastnosti Pohyb | A |
+| `SneakSpeedMS`, `WalkSpeedMS`, `RunSpeedMS` | m/s, vyšší je rychlejší | surové metriky rychlostí | A |
+| `SprintSpeedMult` | násobič běhu, větší než 1 | surová metrika maximální rychlosti a běhu | A |
+| `TrotSpeedMult` | násobič chůze, větší než 1 | surová metrika poklusu a chůze | A |
+| `CrawlSpeedMult` | násobič plížení 0 až 1 | herní nastavení plazení | B |
+| `AvailableModes` Sneak, Walk, Trot, Run, Sprint, Crawl | množina způsobů | anatomie a štítky entity | B |
+
+Maximální rychlost sprintu se v ECSS zapisuje jako surová metrika v m/s a
+adaptér z ní a z rychlosti běhu odvodí násobič. Dnešní tvar v Organismu,
+tedy násobič místo absolutní rychlosti, se nemění. Validace hlídá pořadí
+rychlostí plížení, chůze, poklus, běh a sprint.
+
+### 7.7 M06 rozhodování a činnosti
+
+`DecisionConfiguration` a `ActivitiesConfiguration` nejsou definice druhu,
+jsou to konfigurace chování konkrétního organismu. První řez ECSS je proto
+negeneruje celé. Pokrývá jen parametry, které mají logický základ
+v druhu, zbytek je herní nastavení mimo ECSS a případná úprava jde přes
+odchylky.
+
+| Parametr | Vztah k ECSS | Pokrytí |
+| --- | --- | --- |
+| Seznam činností a `ExecutedActivities` | schopnosti a role entity, návrh odvození ze štítků a stravy | B |
+| `ActivityDefinition`: potřeba, spouštěč, workflow, cíl, prostředek | katalog činností Organismu, ne vlastnost druhu | D |
+| Složky ceny činností, hodnota cíle, plánované tiky, přerušitelnost, křivka potřeby | herní ladění rozhodování | D |
+| `HalfDistanceM`, váhy ceny | herní ladění rozhodování | D |
+| `FleeSafeDistanceM` v rozhodování i provádění | rozhodnuté hodnoty podle druhu, validace vůči dosahu zraku a rychlosti | B |
+| `FleeTriggerDistanceM`, `TreatUnlistedAsThreat` | chování a vztahy | B |
+| `HuntGiveUpFatigueStage`, `StomachResumeFraction`, `MinMealHours` | chování lovu a krmení | B |
+| Parametry lovu: pauza, stropy tiků, hranice plížení, dosah výpadu a úlovku, práh rychlosti kořisti, režimy pohybu lovu | chování lovu, dosahy lze validovat vůči Pohybu a Výbušnosti | B |
+| Účinky Eat, Drink a Feed v bodech za hodinu | odvozeno z výživy v pozdějším kroku, první řez průchozí | B |
+| Tolerance dorazení, úrovně aktivity, režimy přesunu a útěku, stupeň ukončení Restu | herní nastavení provádění | D |
+
+Bezpečné vzdálenosti útěku jsou rozhodnuté hodnoty podle druhu: jelen 30 m,
+zajíc 20 m, vlk 30 m, člověk 35 m a skřet 30 m. ECSS je v prvním řezu
+nemění, jen validuje vůči dosahu zraku. Laps je například bezpečná
+vzdálenost menší než dosah, na který druh hrozbu vůbec zjistí, bez
+vysvětlení v odchylce.
+
+### 7.8 Moduly bez kódu a další odložené parametry
+
+V kódu zatím neexistují parametry modulů M07 preference a rozvrh, M08
+paměť, M09 sociální vazby, M10 psychika, M11 boj, M12 vitalita a zdraví,
+M13 rozmnožování, M14 kořist, M15 lidské schopnosti, M16 magie, M17
+inventář, M18 historie, M19 ochočení a M20 chov. ECSS pro ně v prvním řezu
+nedefinuje metriky ani adaptér. Až modul vznikne, jeho plán si z tohoto
+plánu vezme tvar mapování a doplní řádky inventury, stejně jako navazující
+plány berou podklad z plánu řezu 6 M06.
+
+Odložené je také odvozování parametrů označených B z vlastností ECSS,
+například všímavosti ze smyslů, sazeb únavy z Odolnosti nebo seznamů
+vnímání ze štítků. První řez je nese jako průchozí hodnoty s proveniencí
+odhadu a validuje jejich rozsahy. Odvození přijde až s daty, která ho
+obhájí, ne jako vzorec vymyšlený předem.
+
+## 8. Validace proti lapsům
+
+Validace má tři úrovně: chyba zastaví generování, varování generování
+povolí a zapíše se do přehledu, informace jen popisuje stav profilu.
+
+Chyby:
+
+- jednotka hodnoty neodpovídá definici metriky, hodnota je mimo povolený
+  rozsah, není konečná nebo chybí provenience,
+- kotvy metriky nejsou monotónní podle směru, váhy vlastnosti jsou záporné
+  nebo všechny nulové, agregační metoda není známá,
+- chybějící údaj je zapsaný jako nula bez stavu důkazu,
+- skóre vlastnosti je mimo 0 až 1000, humanoidní profil bez označení
+  anomálie překračuje navržený strop 700, běžný biologický profil bez
+  označení anomálie překračuje navržený strop 800,
+- pořadí rychlostí pohybu je porušené, násobiče pohybu nesplňují meze
+  Organismu, dosahy a rozměry nejsou kladné,
+- výživa porušuje tvrdé podmínky Organismu, například rychlost příjmu není
+  větší než průtok trávení u druhu s modulem výživy,
+- odchylka míří na neexistující parametr, nemá důvod, nebo její základ
+  neodpovídá aktuální výchozí hodnotě a je označená jako zastaralá,
+- generovaný preset neodpovídá regeneraci z katalogu, modelu, adaptéru a
+  odchylek.
+
+Varování:
+
+- pokrytí vlastnosti je pod hranicí plnohodnotného skóre, skóre je
+  provizorní,
+- poměr výživy je mimo obvyklé pásmo, například kapacita žaludku vůči
+  denní energii nebo průtok trávení vůči výdeji,
+- bezpečná vzdálenost útěku je menší než dosah zraku, nebezpečnost
+  neodpovídá štítkům a vlastnostem, potravní hladina neodpovídá stravě,
+- odchylka posouvá entitu mimo její kategorii vlastnosti nebo přes jiný
+  druh na škále, viz sekce 9,
+- surová hodnota a skóre si odporují v pořadí vůči jiné entitě, což se
+  může stát jen chybou kotev nebo odchylkou, ne samotnou normalizací.
+
+Kategorie vlastnosti je pásmo skóre definované v modelu. Pracovní návrh
+pásem: 0 až 99 zanedbatelná, 100 až 249 nízká, 250 až 399 pod lidskou
+úrovní, 400 až 499 lidská úroveň, 500 až 599 nad lidskou úrovní, 600 až
+699 výjimečná, 700 až 800 biologický specialista, 801 až 1000 anomální.
+Pásma jsou návrh k rozhodnutí a u přírodní kalibrace se čtou jen jako
+poloha na škále, ne jako srovnání s člověkem. Přehled škál navíc ukazuje
+pořadí entit v katalogu pro každou vlastnost, aby bylo vidět, kdo je
+v parametru lepší nebo vyspělejší.
+
+## 9. Herní odchylky nad výchozími hodnotami
+
+Výchozí hodnota z převodníku je základ. Herní doladění se neukládá jako
+přepis výsledku, ale jako odchylka:
+
+| Pole | Význam |
+| --- | --- |
+| `entity_id` | Entita katalogu. |
+| `target` | Parametr cílového systému, například `SpeciesMovement.RunSpeedMS`. |
+| `kind` | `multiplier` pro kladné číselné hodnoty, `additive` pro stupně a procenta, `set` jen pro kategorické hodnoty. |
+| `value` | Hodnota odchylky, násobek, přičtení nebo kategorická hodnota. |
+| `reason` | Důvod doladění, povinný. |
+| `author`, `date` | Kdo a kdy odchylku zavedl. |
+| `base_value` a otisk základu | Výchozí hodnota a otisk vstupu, vůči kterému byla odchylka schválená. |
+| `review` | Stav přezkoumání, například pracovní nebo schválená Janem. |
+
+Pravidla:
+
+- Odchylka se přepočítá na nový základ, když se změní katalog, model nebo
+  adaptér. Když se výchozí hodnota posune natolik, že důvod odchylky nemusí
+  platit, validace ji označí jako zastaralou k přezkoumání, ne ji tiše
+  zahodí.
+- Malá odchylka je běžné herní doladění. Pracovní návrh mezí: do 10 %
+  násobku bez varování, 10 až 25 % varování v přehledu, nad 25 % nebo
+  posun přes kategorii či jiný druh na škále vyžaduje výslovné schválení
+  Jana zapsané v odchylce. Meze jsou návrh k rozhodnutí.
+- Odchylka nesmí obejít tvrdé meze cílového systému. Výsledek po odchylce
+  prochází stejnou validací jako výchozí hodnota a konstrukcí typů
+  Organismu, které neplatné hodnoty odmítají výjimkou.
+- Jedna odchylka míří na jeden parametr. Hromadné ladění druhu se zapisuje
+  jako více odchylek, aby bylo vidět, co přesně se mění a proč.
+
+## 10. Generování presetů a jediná cesta do Willage
+
+Generátor čte katalog, model, adaptér a odchylky a vytváří:
+
+- generovaný kód presetů Organismu v `cs/Willage.Organism/Presets/Generated/`
+  s hlavičkou, že soubor se needituje ručně, a s verzemi katalogu, modelu a
+  adaptéru a otiskem vstupů,
+- přehled škál v `ecss/generovano/` se skóre, kategoriemi, pořadím entit,
+  pokrytím, varováními a seznamem odchylek.
+
+Generování je deterministické: stabilní pořadí entit a parametrů podle id,
+invariantní formát čísel, pevná pravidla zaokrouhlení a žádný čas generování
+ve výstupu. Stejný vstup dá bajtově stejný výstup. Kontrola regenerace
+v testech generuje do paměti a porovnává s uloženým výstupem. Ruční přepis
+generovaného souboru kontrola odhalí jako rozdíl.
+
+Referenční tvorové v testech Organismu se v prvním řezu nemažou. Krok 1C
+porovná generované presety s dnešními pracovními hodnotami a rozdíly
+zapíše do přehledu. Přepnutí testů a scénářů na generované presety je
+samostatné rozhodnutí Jana po vidění rozdílů, protože může změnit chování
+scénářů a hashe logů. Otisky a goldeny se bez Janova souhlasu nemění.
+
+## 11. Fázování, scénáře a testy
+
+Fázování je malé a každá fáze je samostatně zelená. Průběžný audit je
+brána mezi fázemi, stejně jako u řezů M06.
+
+### 11.1 Fáze 1A: jádro převodníku
+
+- Projekty `Willage.Ecss` a `Willage.Ecss.Tests`, datový model sekce 5,
+  načtení modelu a katalogu z JSON, normalizace, agregace, kategorie a
+  validace sekce 8 bez adaptéru.
+- Definice vlastností a metrik sekce 6 jako data v `ecss/model/`, kotvy
+  jako pracovní hodnoty označené v datech.
+- Testy: normalizace na kotvách a mezi nimi, směr metriky, chybějící údaj
+  není nula, pokrytí a provizorní skóre, vážená agregace, geometrický
+  průměr s nulou podle explicitního pravidla, neplatné kotvy a váhy,
+  determinismus opakovaného vyhodnocení.
+
+### 11.2 Průběžný audit po 1A
+
+- Audit proti tomuto plánu a auditnímu checklistu: závislosti projektů,
+  veřejný povrch jádra, jednotky a směry metrik, zacházení s chybějícími
+  údaji, žádné tiché změny specifikace Organismu.
+- Fáze 1B začíná až po auditu a Janově pokynu.
+
+### 11.3 Fáze 1B: adaptér, odchylky a generátor
+
+- Projekt `Willage.Ecss.Willage`, mapování parametrů inventury sekce 7,
+  odchylky sekce 9, generátor presetů a přehledu sekce 10.
+- Testy: mapování skóre na stupně atributů včetně hranic a zaokrouhlení,
+  surové hodnoty pohybu, vnímání, těla a výživy do definic druhů,
+  odchylka násobkem a přičtením, zastaralá odchylka, odchylka přes
+  kategorii a přes jiný druh jako varování, determinismus generování a
+  kontrola regenerace, generovaný preset projde `OrganismDefinition.Load`.
+
+### 11.4 Fáze 1C: referenční entity a srovnání
+
+- Pět referenčních tvorů jako entity katalogu. Hodnoty se přebírají
+  z dnešních pracovních testovacích dat a označují se jako odhadnuté,
+  skřet jako smyšlený. Atributy se zpětně promítnou do provizorních skóre
+  vlastností s nízkým pokrytím, ne jako měření. Rychlosti, rozměry, dosahy
+  smyslů a výživa se zapíšou jako surové hodnoty s proveniencí pracovních
+  dat.
+- Přehled škál pěti tvorů a srovnání generovaných presetů s dnešními
+  hodnotami `ReferenceCreatures`, rozdíly vypsané a vysvětlené.
+- Scénáře: nový druh se zařadí na škály bez ručního posouvání ostatních,
+  laps v pořadí rychlostí validace odmítne, odchylka přes jiný druh na
+  škále se označí, změna kotvy modelu přepočítá skóre i presety a
+  zastaralé odchylky se vypíšou.
+
+Akceptace prvního řezu: testy ECSS zelené, testy Organismu neklesnou pod
+baseline a projdou, kontrola regenerace prochází, přehled škál ukazuje
+pět referenčních tvorů s kategoriemi a pokrytím, srovnání s dnešními
+hodnotami je zapsané. Počet testů se zapíše z vlastního běhu při
+implementaci, plán číslo předem neslibuje.
+
+## 12. Verzování
+
+- Verze modelu: definice metrik, kotev, vah a pásem kategorií. Změna kotvy
+  nebo váhy je nová verze modelu a přepočítá skóre všech entit.
+- Verze katalogu: entity a surové hodnoty. Přidání entity je menší změna,
+  změna surové hodnoty existující entity se zapisuje s důvodem
+  v provenienci.
+- Verze adaptéru: mapování do cílového systému včetně kotev mapování
+  skóre na stupně a pravidel zaokrouhlení.
+- Generovaný výstup nese všechny tři verze a otisk vstupů. Skóre bez verze
+  modelu a pokrytí se nepublikuje jako plnohodnotné.
+- Porovnání dvou entit platí jen při stejné verzi modelu. Přehled škál
+  verzi modelu vždy uvádí.
+
+## 13. Návrhy k rozhodnutí Jana
+
+Každý návrh má doporučení a zamítnutou alternativu. Rozhodnutí jsou Janova,
+plán je nevydává za schválená.
+
+- **E1-01 Kalibrační kotvy 400, 700 a 800.** Doporučení: přijmout jako
+  herní konvenci prvního řezu, průměrný člověk kolem 400 u lidské
+  kalibrace, humanoidní extrém nejvýše 700, běžný biologický specialista
+  nejvýše 800, nad 800 anomálie. Zamítnutá alternativa: škály bez stropů
+  podle druhu, kde lapsy hlídá jen pořadí a kategorie ztrácejí význam.
+- **E1-02 Inteligence člověka 430 a elfa 500.** Doporučení: přijmout jako
+  kalibrační cíle souhrnné vlastnosti Inteligence, dílčí oblasti se dopočítají
+  tak, aby průměr vyšel. Zamítnutá alternativa: člověk 400 jako ostatní
+  vlastnosti, elf bez pevného cíle.
+- **E1-03 Přírodní kalibrace čichu, sluchu, zraku a výbušnosti.**
+  Doporučení: mechanismus kotev podle biologických specialistů v prvním
+  řezu, konkrétní referenční entity a surové hodnoty doplnit samostatně,
+  do té doby kotvy pracovní a označené. Zamítnutá alternativa: lidská
+  kalibrace i pro smysly, kde člověk vychází kolem 400 a rozdíly zvířat se
+  stlačí do horní části škály.
+- **E1-04 Síla skusu vyloučená.** Doporučení: síla skusu není metrika ani
+  vstup adaptéru v prvním řezu, podle konceptu. Zamítnutá alternativa:
+  přidat ji jako dílčí metriku Síly, což by zvýhodnilo dravce v souhrnné
+  síle bez vztahu k ostatním složkám.
+- **E1-05 Agregace a pokrytí.** Doporučení: výchozí vážený aritmetický
+  průměr, geometrický průměr a minimum jen výslovnou volbou definice
+  vlastnosti, minimální pokrytí plnohodnotného skóre 0,6, pod ním
+  provizorní skóre s pokrytím. Zamítnutá alternativa: chybějící složky
+  počítat jako nulu, což koncept výslovně zakazuje.
+- **E1-06 Mapování skóre na stupně atributů.** Doporučení: kotvy adaptéru
+  0 na 1, 400 na 11, 700 na 20, 800 na 24 a 1000 na 32, zaokrouhlení
+  polovina nahoru. Zamítnutá alternativa: lineární dělení skóre čtyřiceti,
+  kde anomální pásmo stupně téměř nezvedá a lidská úroveň vychází níž než
+  dnešní pracovní hodnoty.
+- **E1-07 Pásma kategorií.** Doporučení: pásma sekce 8 jako pracovní
+  definice modelu, měnitelná verzí modelu. Zamítnutá alternativa: kategorie
+  odvozovat z pořadí v katalogu, kde přidání druhu mění kategorie ostatních.
+- **E1-08 Meze odchylek.** Doporučení: do 10 % bez varování, 10 až 25 %
+  varování, nad 25 % nebo přes kategorii či jiný druh schválení Jana
+  zapsané v odchylce. Zamítnutá alternativa: odchylky bez mezí, kde se
+  lapsy vrátí přes doladění.
+- **E1-09 Generované presety jako kód.** Doporučení: generátor vytváří
+  kód presetů do Organismu a přehled škál, kontrola regenerace v testech,
+  běh hry na ECSS nezávisí. Zamítnutá alternativa: načítání katalogu za běhu
+  hry, které přidává závislost a verzi dat do simulace.
+- **E1-10 Referenční tvorové jako první entity.** Doporučení: pět tvorů
+  z `ReferenceCreatures` jako první katalogové entity s pracovními
+  hodnotami označenými jako odhadnuté a skřet jako smyšlený, srovnání
+  generovaných presetů s dnešními hodnotami před přepnutím testů.
+  Zamítnutá alternativa: začít prázdným katalogem a reálnými měřeními,
+  což první řez zdrží o sběr dat.
+- **E1-11 Průchozí parametry B.** Doporučení: parametry označené B
+  v inventuře ECSS v prvním řezu nese a validuje, ale neodvozuje
+  z vlastností. Zamítnutá alternativa: vymyslet odvozovací vzorce pro
+  všímavost, únavu a seznamy vnímání hned, bez dat, která je obhájí.
+- **E1-12 M06 konfigurace mimo generování.** Doporučení: rozhodování a
+  činnosti se v prvním řezu negenerují, ECSS validuje jen parametry
+  s logickým základem v druhu, například bezpečnou vzdálenost útěku.
+  Zamítnutá alternativa: generovat celé konfigurace chování z katalogu,
+  což míchá druh organismu s laděním chování.
+
+Otevřené otázky konceptu zúžené na první řez: které vlastnosti jsou
+povinné pro plnohodnotný profil, přesné dílčí metriky a váhy Síly, Pohybu,
+Odolnosti a Obratnosti, kteří biologičtí zástupci budou referencí 800 a
+zda referencí bude druhový průměr, typický dospělý jedinec, nebo doložený
+výjimečný jedinec, a jak se schvalují anomálie nad 800. Plán je nechává
+otevřené a první řez je neblokuje, protože kotvy a váhy jsou data modelu
+s verzí.
+
+## 14. Rizika
+
+- Rozsah: katalog, klasifikace, podobnost, hybridy a adaptéry jsou další
+  velký projekt vedle GEO a Organismu. První řez je úzký schválně a věci
+  ze sekce 0.3 se do něj nesmí vrátit bez rozhodnutí Jana.
+- Kalibrace jako fakta: kotvy a cíle jsou herní konvence. Provenience,
+  stav důkazu a verze modelu musí zůstat viditelné, jinak se pracovní
+  hodnoty začnou číst jako měření.
+- Duplicita: referenční druhy dnes žijí v `ReferenceCreatures` a společná
+  data v `sdilene/`. ECSS musí být zdroj, ze kterého se presety generují,
+  ne další místo ručního opisování hodnot. Proto kontrola regenerace a
+  zákaz ručních přepisů mimo odchylky.
+- Zpětné promítnutí atributů do skóre v kroku 1C je provizorní a má nízké
+  pokrytí. Nesmí se tvářit jako naměřený profil, jinak první katalog
+  zdědí dnešní pracovní odhady jako zdánlivě ověřené škály.
+- Změna presetů může změnit chování scénářů Organismu a hashe logů.
+  Přepnutí testů na generované presety je proto samostatné rozhodnutí po
+  srovnání, ne součást prvního řezu.
+
+## 15. Další kroky
+
+1. Jan rozhodne návrhy E1-01 až E1-12, případně jen ty, které blokují
+   fázi 1A, tedy E1-01, E1-05 a E1-10.
+2. Po schválení plánu implementace fáze 1A na vlastní větvi, průběžný
+   audit jako brána, potom 1B a 1C podle sekce 11.
+3. Konkrétní referenční entity pro přírodní kalibraci smyslů a výbušnosti
+   jako samostatný bod po prvním řezu.

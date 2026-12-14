@@ -7,9 +7,9 @@ Tento README je rozcestník. Říká, kde co leží, co platí a jak je repo
 po úklidu zorganizované. Podrobný návrh úklidu a pravidla, co patří kam, jsou v
 [docs/UKLID_REPA.md](docs/UKLID_REPA.md). Instrukce pro agenty jsou v [AGENTS.md](AGENTS.md).
 
-## Dvě hlavní oblasti: GEO a Organismus
+## Hlavní oblasti: GEO, Organismus a ECSS
 
-GEO a Organismus jsou dvě samostatné oblasti a drží se zvlášť. Společná data pro
+GEO, Organismus a ECSS jsou samostatné oblasti a drží se zvlášť. Společná data pro
 všechny projekty mají vlastní místo.
 
 ### GEO
@@ -45,6 +45,19 @@ chování. Index oblasti je [organismus/README.md](organismus/README.md).
   Řezy 1 až 5 jsou dokončené a sloučené do `main`, plány zůstávají jako záznam.
 - Debug harness organismu do repa nepatří, drží se jen lokálně.
 
+### ECSS
+
+Samostatný projekt pro konfiguraci organismů: převodník, který hodnoty
+organismu univerzálně oskóruje na škálách 0 až 1000 a transformuje je do
+hodnot pro Willage nebo jiný systém. Index oblasti je
+[ecss/README.md](ecss/README.md).
+
+- Návrh prvního řezu: [ecss/PLAN_ECSS_REZ1.md](ecss/PLAN_ECSS_REZ1.md),
+  k rozhodnutí Jana. Katalog entit, normalizace, agregace, adaptér do
+  Organismu, inventura parametrů Organismu a generování presetů.
+- Kód zatím není, podle návrhu vznikne v `cs/Willage.Ecss`,
+  `cs/Willage.Ecss.Willage` a `cs/Willage.Ecss.Tests`.
+
 ### Společná data
 
 [sdilene](sdilene) drží data společná pro více projektů, dnes tabulky vlastností
@@ -74,6 +87,7 @@ vody materiálů a hornin (`materialy_voda.json`, `horniny_voda.json`,
 
 - `geo/` pro studie, návrhy, rozhodnutí a archiv GEO, s rozcestníkem `geo/README.md`.
 - `organismus/` pro specifikaci, plány a diagramy organismu, s rozcestníkem `organismus/README.md`.
+- `ecss/` pro převodník konfigurace organismů, s rozcestníkem `ecss/README.md`.
 - `sdilene/` pro společná data všech projektů, s pravidly v [docs/UKLID_REPA.md](docs/UKLID_REPA.md).
 - Kód v `cs/` se nepřesouvá, jen se na něj odkazuje z rozcestníků oblastí.
 
