@@ -413,11 +413,40 @@ Rozšíření stávajících typů (bez nových typů):
   `with`). Poziční konstruktor a čtyřprvkový `Deconstruct` zůstávají, Food
   a Water je nevyužívají. Pozor: přidané vlastnosti vstupují do rovnosti
   `record struct`; stávající porovnání mají obě hodnoty 0, takže se nemění.
-- `DecisionModule` konstruktor + volitelný parametr `IVyziva? nutrition = null` (přípustnost Feed podle zásobníku, sekce 5.7); `ActivitiesModule` konstruktor + dva volitelné parametry **na konec**:
+- `DecisionModule` konstruktor + volitelný parametr `IVyziva? nutrition = null`
+  **na konec** (přípustnost podle žaludku, sekce 5.7); `ActivitiesModule`
+  konstruktor + dva volitelné parametry **na konec**:
   `IWorldCarcassAccess? carcassAccess = null`, `IVyziva? nutrition = null`;
-  stávající volání zůstanou platná. `OptionalDependencies` činností + `vyziva`.
-  Graf modulů: `cinnosti → vyziva → potreby`, `vyziva` na `cinnosti` ani
-  `rozhodovani` nezávisí, **cyklus nevzniká** (ověřit v 5A testem `ModuleGraph`).
+  stávající volání zůstanou platná. `OptionalDependencies` rozhodování
+  i činností + `vyziva` (včetně `DescriptorFor` rozhodování a `Descriptor`
+  činností, jinak by deklarace nesouhlasila s instancí). Graf modulů:
+  `rozhodovani → vyziva → potreby` a `cinnosti → vyziva → potreby`,
+  `vyziva` na `cinnosti` ani `rozhodovani` nezávisí, **cyklus nevzniká**
+  (ověřit v 5A testem přes `OrganismFacade.Compose`). Zpětná čtecí hrana
+  `potreby → vyziva` se do deklarace **nepíše**, je to pojmenovaná výjimka
+  (5.4 a 5.7): `ModuleGraph` počítá do grafu i přítomné volitelné hrany,
+  takže deklarovaná volitelná závislost `potreby` na `vyziva` spolu
+  s povinnou `vyziva → potreby` by sestavení odmítla jako cyklus
+  (OVĚŘENO čtením `ModuleGraph.Validate`).
+- **Rozsah validace R5-12 (opravná revize, jednoznačně):** validuje se
+  v konstruktoru `ActivitiesModule` (`ValidateCompleteness`, jediné místo,
+  kde jsou známé obě konfigurace), a to zvlášť pro rozhodování a zvlášť
+  pro provádění. (a) Je-li Hunt v konfiguraci rozhodování, musí v ní být
+  i Feed. (b) Je-li Hunt v `ExecutedActivities`, musí v nich být i Feed.
+  Obráceně Feed bez Hunt je dovolený (mrchožrout, SCN.11 vlk B). Samotné
+  `DecisionModule` bez činností Hunt bez Feed dál sestaví (řez 2 se
+  nemění), odmítne až sestavení s prováděním. (c) Prováděný Hunt vyžaduje
+  `IWorldCarcassAccess` (ohlášení úlovku), prováděný Feed vyžaduje
+  `IWorldQuery`, `IWorldCarcassAccess`, pohyb a `IVyziva`. `IVyziva` se
+  pro Feed vyžaduje už v 5A, i když žaludek přijde až v 5B: krok Feed
+  v 5A čte z ní data druhu (`DailyEnergyNeedKJ`) pro převod bodů na hmotu.
+  (d) Shoda instancí platí už v 5A: `nutrition.Needs` musí být tatáž
+  instance jako `Decision.Needs`, jinak by hlad klesal v jiném modulu,
+  než ho krok a rozhodování čtou (K-06). (e) Je-li `IVyziva` předaná
+  rozhodování nebo činnostem, musí být předaná oběma a tatáž instance;
+  jen jedna strana by znamenala přípustnost podle žaludku bez příjmu do
+  žaludku, nebo naopak. Všechny chyby jsou výjimka při konstrukci se
+  srozumitelnou zprávou, ne selhání za běhu.
 - Proč ne rozšířit `IWorldQuery`: změnilo by kontrakt „svět jen odpovídá“ pro
   všechny čtenáře (rozhodování, vnímání) a donutilo každou implementaci
   dotazu implementovat zápis. Proč ne zápis přes `ActivityStepResult`: hlad by
@@ -461,7 +490,54 @@ Rozšíření stávajících typů (bez nových typů):
 
 **Feed samotný nepřidává klíč činností.** Krmení používá `action_arrived`, `action_elapsed_ticks`, `action_outcome`; id mrtvoly je v `IntentTarget.ResourceId`, hmota, energie a pach se čtou ze světa každý krok. `ActivitiesState` se nemění. Stav mrtvoly je stav světa.
 
-**Stav žaludku a zásobníku energie (R5-31, otevřená; plán se do rozhodnutí Jana řídí doporučením A):** `VyzivaModule` dnes nevlastní žádnou hodnotu a nemá `ExportState`; `potreby` ale **deklaruje své klíče v `OwnedValues`** a parametry konstruktoru jsou jen počáteční hodnoty těchto klíčů (vzor `PotrebyModule(..., hunger:, thirst:)`). Plán proto počítá se stavem `DigestionState` (plánovaný stav M03, `Moduly_navrh.md` ř. 88) a jeho **klíči `stomach_kj`, `energy_store_kj` a `digestion_updated_tick` v `OwnedValues` modulu `vyziva`** (podle R5-36 případně i `stomach_kg`), s obnovou volitelnými parametry konstruktoru, čtecími `StomachKJ(tick)` a `EnergyStoreKJ(tick)` a **bez nového veřejného typu stavu** (N-09). Hodnota `KEY.potreby.hunger` zůstává v `potreby`, ale pro druh s modulem `vyziva` je to **odvozená hodnota** (čte se z `vyziva` přes interní `IHungerSource`, 5.7); pro druh bez `vyziva` platí dnešní růst hladu beze změny. Důsledky: tři nové řádky KEY v M03 a v `V1.M03` (DEV), změna `Descriptor` a kontroly `OrganismDefinition`, žádné mrtvé klíče. Obnova ze stavu: seed ze `hunger:` (mapování v 20.4, R5-42) jen když stav nezadán. Test: uložený a obnovený stav pokračuje stejným žaludkem, zásobníkem a trávením; deklarace klíčů souhlasí s modulem; hodnota `Hunger` po obnově shodná. **Alternativa B (R5-31):** stav drží `potreby` (jediný vlastník hladu, žádná vazba mezi moduly), ale `potreby` by musely znát data výživy druhu.
+**Stav žaludku a zásobníku energie (R5-31 A, ROZHODNUTO Janem 14. 12. 2026):**
+`VyzivaModule` dnes nevlastní žádnou hodnotu a nemá `ExportState`;
+`potreby` ale **deklaruje své klíče v `OwnedValues`** a parametry
+konstruktoru jsou jen počáteční hodnoty těchto klíčů (vzor
+`PotrebyModule(..., hunger:, thirst:)`). Stav `DigestionState` (plánovaný
+stav M03, `Moduly_navrh.md` ř. 88) proto drží `vyziva` a jeho klíče jsou
+**uzavřený seznam šesti klíčů** v `OwnedValues` modulu `vyziva`, žádný
+další skrytý stav trávení neexistuje:
+
+| Klíč | Význam | Obnova |
+|---|---|---|
+| `stomach_kj` | obsah žaludku `S` v kJ, 0 až `C` | parametr konstruktoru, jinak seed ze `hunger:` |
+| `stomach_kg` | obsah žaludku v kg (R5-36 A: stav drží kJ i kg) | parametr konstruktoru, jinak 0 |
+| `energy_store_kj` | zásobník energie `B` v kJ, ≥ 0 bez horního stropu | parametr konstruktoru, jinak seed ze `hunger:` |
+| `digestion_updated_tick` | tik, ke kterému jsou `S` a `B` dopočtené líným trávením | parametr konstruktoru, jinak `Needs.LastUpdateTick` |
+| `energy_store_day_ago_kj` | hodnota `B` před 24 herními hodinami pro `IsReserveDeclining` (R5-48) | parametr konstruktoru, jinak rovna počátečnímu `B` |
+| `energy_store_day_ago_tick` | tik vzorku předchozího řádku | parametr konstruktoru, jinak `digestion_updated_tick − 14 400` (24 herních hodin) |
+
+`stomach_kg` **není mrtvý klíč** a nevypouští se: příjem se známou hmotou
+(Feed a `IVyziva.Eat`) ho zvyšuje o skutečné kg, trávení ho snižuje
+úměrně odebraným kJ (`kg · S_po / S_před`, při vyprázdnění žaludku na 0).
+Příjem bez hmoty (`SatisfyNeed` z Eat, Food nemá hmotu v datech světa)
+`stomach_kg` nemění, hmotu si nevymýšlí. Kapacita se dál řídí jen kJ
+(R5-36 A). Obnova: parametry konstruktoru `VyzivaModule` na konci
+(`stomachKJ`, `stomachKg`, `energyStoreKJ`, `digestionUpdatedTick`,
+`energyStoreDayAgoKJ`, `energyStoreDayAgoTick`, všechny volitelné
+nullable). Buď nejsou zadané žádné a stav se seeduje ze `hunger:`
+(R5-42, okamžik seedu v 5.7), nebo je zadaná trojice `stomachKJ`,
+`energyStoreKJ`, `digestionUpdatedTick` a ostatní smí chybět (výchozí
+podle tabulky); částečná trojice je chyba konstrukce. Hodnoty se
+validují (konečné, `stomach_kj` 0 až `C`, ostatní ≥ 0, tiky ≥ 0 a
+`energy_store_day_ago_tick ≤ digestion_updated_tick`). `Descriptor`
+modulu `vyziva` nese týchž šest klíčů jako instance, jinak by
+`OrganismDefinition` a `ModuleGraph` viděly jiný stav než modul.
+Důsledky: šest nových řádků KEY v M03 a v `V1.M03` (DEV), změna
+`Descriptor` a kontroly `OrganismDefinition`, žádné mrtvé klíče. Nový
+veřejný typ stavu se nezavádí (N-09): obnova jde parametry konstruktoru
+jako u `potreby`, čtení přes `IVyziva` (5.5). Test: uložené hodnoty
+šesti klíčů obnovené konstruktorem pokračují stejným žaludkem,
+zásobníkem, kg i trávením; deklarace klíčů souhlasí s modulem; hodnota
+`Hunger` po obnově shodná. **Alternativa B (R5-31) je zamítnutá:**
+stav v `potreby` by do nich vnesl data výživy druhu.
+
+Hodnota `KEY.potreby.hunger` zůstává v `potreby`, ale pro druh
+s modulem `vyziva` je to **odvozená hodnota** synchronizovaná z `vyziva`
+(vazba a synchronizační bod v 5.7); pro druh bez `vyziva` platí dnešní
+růst hladu beze změny.
+
 ### 5.5 Povrch API (dopad na 117 veřejných typů)
 
 | Změna | Typy |
@@ -473,9 +549,9 @@ Rozšíření stávajících typů (bez nových typů):
 | `ActivitiesConfiguration` + `FeedEffectPointsPerGameHour` | 0 (člen) |
 | `DecisionParameters` + `StomachResumeFraction` (`DecisionTrace.cs`) | 0 (člen) |
 | `ActivitiesModule` konstruktor + 2 volitelné parametry, `DecisionModule` konstruktor + 1 volitelný (`IVyziva`) | 0 (člen) |
-| `IVyziva` + `StomachPoints` (0 až 50), `StomachFreePoints`, `HungerPointsPerKg` (body žaludku na kg, `e · 10 / (C / 50)`); **bez nového `Ingest`** (příjem jde přes existující `Eat` a `SatisfyNeed`); `SpeciesNutrition` (existující) + `StomachEmptyingHours`, `EnergyStoreDays` (start), `EnergyStoreMinDays`, `EnergyStoreMaxDays` a `IntakeRateKJPerHour` (fakticky povinná pro druh s `vyziva`, vynucení v konstruktoru `VyzivaModule`, 7.1; `StomachCapacityKJ` už existuje, mění se jen hodnoty a pole se začne číst; R5-33 až R5-35, R5-50, R5-52); `VyzivaModule` nově drží `DigestionState`; `IVyziva.Eat` (existující) se mění na příjem do žaludku a vrací přijatou energii; `VyzivaModule` + volitelné parametry konstruktoru stavu a (R5-31 A) tři klíče v `OwnedValues`; neveřejné `IHungerSource` (internal, 0 typů) | 0 typů; změna rozhraní s **jedinou implementací** `VyzivaModule` (N-09, OVĚŘENO grepem), jiné implementace neexistují |
+| `IVyziva` (všechny nové členy patří do rozhraní, ne jen na třídu, ZASADY_API 1.3): čtecí metody s tikem `Hunger(tick)`, `StomachPoints(tick)` (0 až 50), `StomachFreePoints(tick)`, `StomachKJ(tick)`, `EnergyStoreKJ(tick)`, `EnergyStoreFraction(tick)` (`B / Bref`), `IsStarving(tick)`, `IsReserveDeclining(tick)`; bez tiku `EnergyStoreReferenceKJ` (`Bref`), `EnergyStoreStartKJ` (`E · d`), `HungerPointsPerKg(energyKJPer100g)` (body žaludku na kg, `e · 10 / (C / 50)`); `Eat` nově vrací přijatou energii v kJ; **bez nového `Ingest`** (příjem jde přes existující `Eat` a `SatisfyNeed`); `SpeciesNutrition` (existující) + `StomachEmptyingHours`, `EnergyStoreDays` (start), `EnergyStoreMinDays`, `EnergyStoreMaxDays` a `IntakeRateKJPerHour` (fakticky povinná pro druh s `vyziva`, vynucení v konstruktoru `VyzivaModule`, 7.1; `StomachCapacityKJ` už existuje, mění se jen hodnoty a pole se začne číst; R5-33 až R5-35, R5-50, R5-52); `VyzivaModule` nově drží `DigestionState`; `IVyziva.Eat` (existující) se mění na příjem do žaludku a vrací přijatou energii; `VyzivaModule` + volitelné parametry konstruktoru stavu a (R5-31 A) šest klíčů v `OwnedValues` (uzavřený seznam, 5.4); neveřejné `IHungerSource` (internal, 0 typů) | 0 typů; změna rozhraní s **jedinou implementací** `VyzivaModule` (N-09, OVĚŘENO grepem), jiné implementace neexistují |
 | **5K:** `ResponseCurveKind` (výčet `Linear`, `Power`, `Logistic`), `ResponseCurve` (readonly struct, `Evaluate(double)`); `ActivityDefinition.NeedCurve` (volitelný parametr nebo `init`, výchozí lineární) | **+2 → 120** |
-| `VyzivaModule` veřejné členy (P-01, výčet): `DigestionState` jako stav, čtecí `StomachKJ`, `EnergyStoreKJ`, `EnergyStoreMaxKJ`, `IsStarving`, `StomachPoints`, `StomachFreePoints`; `EnergyStoreFraction` (`B / Bref`), `IsReserveDeclining` (R5-48), `EnergyStoreReferenceKJ` (`Bref`), `EnergyStoreStartKJ` (`E · EnergyStoreDays`); `EnergyStoreMaxKJ` se nezavádí (rezerva nemá strop); `SpeciesNutrition.IntakeRateKJPerHour` (R5-50), `SpeciesNutrition.IntakeFlowRatio` (odvozené, varování v datech), `SpeciesNutrition.EnergyStoreMinDays`, `SpeciesNutrition.EnergyStoreMaxDays` (R5-52 c A, horní mez jen datum) | 0 (členy) |
+| `VyzivaModule` veřejné členy navíc oproti `IVyziva`: **žádné nové** (P-01; jen konstruktor, statický `Descriptor` a `DefaultCadence` jako dnes, ZASADY_API 1.3). Stav `DigestionState` je vnitřek modulu, čte se přes `IVyziva` výše; `EnergyStoreMaxKJ` se nezavádí (bez stropu rezervy); `SpeciesNutrition.IntakeRateKJPerHour` (R5-50), `SpeciesNutrition.IntakeFlowRatio` (odvozené, varování v datech), `SpeciesNutrition.EnergyStoreMinDays`, `SpeciesNutrition.EnergyStoreMaxDays` (R5-52 c A, horní mez jen datum) | 0 (členy) |
 | `IActivities`, `IDecision`, `IPotreby` | beze změny |
 
 Po řezu 5 je typů **120** (118 z 5A a 5B, +2 křivky odezvy 5K) a řádků ve `ZASADY_API.md` 1.10 **121** (grep počítá `DecisionModule` dvakrát, partial; N-08). `ZASADY_API.md`: sekce 1 (počet), 1.9 výčty, sekce 4 (zápisová služba světa, co se nedefinuje: obecná spotřeba Food/Water, rezervace zdroje, vlastnictví mrtvoly, kažení, použití pachu při hledání), změna `IVyziva`. Report větve vyjmenuje každou změnu povrchu.
@@ -602,7 +678,76 @@ s `vyziva`; v 5A platí převod přes EatConversion výše).
 
 **Vztah k `RULE.M03.EatConversion` a `hunger_time_multiplier`:** pro druhy s `vyziva` hlad neroste podle `g` ani neklesá podle `EatConversion`, plyne ze stavu `S` a `B`; 5A je mezistav bez žaludku (Feed přes `EatConversion`). Osud `hunger_time_multiplier` a `reference_hunger_hours` je R5-39.
 
-**Co zůstává otevřené:** R5-31 až R5-43 (sekce 15 a 20); kapacity, doby a zásobník jsou pracovní.
+**Vazba `potreby` a `vyziva` (opravná revize před 5B, OVĚŘENO v kódu):**
+konstruktory na sebe nesmí čekat navzájem, proto je pořadí pevné:
+nejdřív `PotrebyModule` (atributy, `hunger:`), potom `VyzivaModule`
+(druh, `needs`, případný stav). Konstruktor `potreby` se nemění a
+`vyziva` nezná. Konstruktor `VyzivaModule` se sám připojí jako zdroj
+hladu: `needs` musí být `PotrebyModule`, jinak konstrukce selže
+výjimkou (jiná implementace `IPotreby` by hlad nikdy nesynchronizovala
+a chyba by byla tichá). Připojení je vnitřní (`internal` rozhraní
+`IHungerSource` implementované `VyzivaModule` a `internal` metoda
+`PotrebyModule`, 0 nových veřejných typů) a smí proběhnout jen jednou;
+druhý `VyzivaModule` nad týmiž `potreby` selže. Tím je vazba hotová i
+v rigech bez fasády, nejen přes `OrganismFacade.Compose`.
+
+**Validace téže instance ve fasádě:** `OrganismFacade.Compose` už dnes
+ověřuje `nutrition.Needs` proti modulu `potreby` v sadě a
+`decision.Needs` stejně (OVĚŘENO). V 5B přibude: je-li v sadě `vyziva`,
+musí být zdrojem hladu připojeným k `potreby` právě ona; je-li
+`IVyziva` předaná rozhodování nebo činnostem (vnitřní přístup přes
+konkrétní `DecisionModule` a `ActivitiesModule`), musí to být tatáž
+instance jako `vyziva` v sadě. Neshoda je `ComposeException`
+s `ComposeError.ModuleMismatch`, jako ostatní shody instancí.
+
+**Okamžik seedu:** seed ze `hunger:` (R5-42) proběhne v konstruktoru
+`VyzivaModule` při připojení, z hodnoty `potreby.Hunger` v tom okamžiku
+a s `digestion_updated_tick = potreby.LastUpdateTick`. Proto se
+`VyzivaModule` konstruuje hned po `potreby`, před prvním posunem času;
+seed z hladu, který už mezitím legacy cestou vyrostl, by smíchal dva
+modely. Je-li zadaný explicitní stav (5.4), seed se neprovádí; stav
+s tikem starším než `potreby.LastUpdateTick` se při připojení líně
+dopočte na `LastUpdateTick` a hlad se synchronizuje, stav s tikem
+v budoucnosti konstrukce odmítne. Mapování seedu s `Bref`:
+`hunger ≤ 50`: `B = Bref` a `S = C · (1 − hunger / 50)`;
+`hunger > 50`: `S = 0` a `B = Bref · (1 − (hunger − 50) / 50)`, tedy
+inverze vzorce hladu; bez dolní meze je `Bref` start a čísla se nemění.
+
+**Synchronizační bod tiku a ke kterému tiku se hlad čte:** jediné místo,
+kde se hlad v `potreby` mění časem, je `AdvanceTo(tick)` (volají ho
+`Update`, `ReportActivity`, `SatisfyNeed` a ostatní operace s tikem,
+OVĚŘENO). S připojeným zdrojem `AdvanceTo` přeskočí legacy růst hladu
+i sledování kritického pásma a na konci nastaví
+`_hunger = zdroj.Hunger(tick)`, čímž se trávení líně dopočte přesně
+k tomuto tiku. Čtení bez tiku (`IPotreby.Hunger`, `GetUrgency`,
+`HungerLevel`) vrací hodnotu synchronizovanou k `LastUpdateTick`, ne
+k libovolnému „teď“; kdo rozhoduje v tiku `t`, musí před čtením posunout
+potřeby na `t` (`Needs.Update(t)` nebo operace s tikem `t`), stejně
+jako dnes u legacy růstu. Kdo potřebuje hlad přesně k tiku bez posunu
+potřeb, čte `IVyziva.Hunger(tick)`. Příjem hlad synchronizuje hned:
+`SatisfyNeed(tick, Hunger, points)` nejdřív `AdvanceTo(tick)`, pak
+přidá body do žaludku (oříznuté volným místem, plný žaludek přijme 0
+bez výjimky) a znovu nastaví `_hunger` ze zdroje k témuž tiku;
+`IVyziva.Eat` po přidání do žaludku synchronizuje stejně, voda v jídle
+jde dál přes `SatisfyNeed(Thirst)`. Kritické pásmo: při připojení se
+čítače kritického hladu vynulují a s připojeným zdrojem se
+`TrackHungerCriticalHours` ani `HungerSleepFactor` nepoužijí (R5-39),
+`hunger_critical_hours` zůstává 0.
+
+**Skrytá hrana jako výjimka:** deklarovaný graf modulů má hranu
+`vyziva → potreby` (povinná) a hrany `rozhodovani → vyziva` a
+`cinnosti → vyziva` (volitelné, 5.1). Zpětná čtecí hrana
+`potreby → vyziva` v deklaraci **není a nesmí být**: `ModuleGraph`
+počítá i přítomné volitelné hrany a sestavení by odmítl jako cyklus.
+Je to vědomá výjimka z pravidla „závislost je deklarovaná“, zdůvodněná
+tím, že hlad je odvozený signál a pořadí výpočtu neurčuje graf, ale
+`AdvanceTo`. Výjimka se zapíše do XML dokumentace obou modulů, do
+ZASADY_API a jako DEV záznam (sekce 11); test ověří, že sestava
+s `potreby` a `vyziva` projde `Compose` bez cyklu a že hlad po posunu
+času odpovídá žaludku a zásobníku, ne legacy růstu.
+
+**Co zůstává otevřené:** kapacity, doby a zásobník jsou pracovní hodnoty;
+rozhodnutí R5-31 až R5-43 jsou rozhodnutá (sekce 15).
 ### 5.8 Pach mrtvoly: pouze data v řezu 5 (Jan 14. 12. 2026)
 
 **Rozhodnuto (záměr):** mrtvola má pachovou stopu, jejíž výstupní rádius roste se
@@ -733,6 +878,22 @@ TR.Hunt.52 (uloveni → ulovek) a id kroků se nemění.
 - upravit poznámku k `PAR.M06.hunt_pause_s` (ř. 123): pauza po úlovku **odstraněna v řezu 5** (DEV.128 vyřešeno), pauza platí jen po vzdání honu.
 - `PAR.M06.feeding_activity_level`: src doplnit „platí i pro krmení z mrtvoly“.
 - Rychlost trávení a kapacity jsou data druhu (`SpeciesNutrition`), ne globální PAR M06; globální násobek trávení (R5-27) odpadá.
+- **Fakticky povinná pole `SpeciesNutrition` (opravná revize):** nová pole
+  `StomachEmptyingHours`, `EnergyStoreDays` a `IntakeRateKJPerHour` jsou
+  v konstruktoru `SpeciesNutrition` volitelná (nullable, na konci), aby
+  se nerozbila stávající data druhů bez žaludku, ale pro druh s `vyziva`
+  jsou povinná a **vynutí je konstruktor `VyzivaModule`**: chybí-li
+  kterékoli z nich, konstrukce selže výjimkou se jménem chybějícího pole.
+  Včetně `StomachEmptyingHours`: bez něj nejde spočítat průtok `r = C / T`
+  ani validace rychlosti žraní. `EnergyStoreMinDays` a
+  `EnergyStoreMaxDays` povinné nejsou (bez dolní meze platí start, horní
+  mez je jen datum). `SpeciesNutrition` sám validuje každé zadané pole
+  (konečné > 0, dolní mez ≤ horní mez); vztah rychlosti a průtoku
+  (`IntakeRateKJPerHour > C / T`) validuje až `VyzivaModule`, protože
+  teprve tam je jisté, že druh žaludek používá. `IntakeFlowRatio` je
+  odvozené a při chybějícím `StomachEmptyingHours` vrací `null`, ne NaN.
+  Test: druh bez každého z trojice polí zvlášť `VyzivaModule` odmítne,
+  `SpeciesNutrition` bez nich dál vznikne.
 - **Body za hodinu po 5B (opravná revize, technické rozhodnutí):**
   `EatEffectPointsPerGameHour` a `FeedEffectPointsPerGameHour` se u druhu
   s `vyziva` pro příjem nečtou (rychlost je `IntakeRateKJPerHour`), takže
@@ -834,12 +995,24 @@ Samostatná malá fáze, protože mění jen výpočet síly potřeby a s výcho
 Rozhodnutí o fázi (Eat přes žaludek, bod 3 od Jana): Eat jde přes žaludek **v 5B, ne dřív**, protože 5A (Feed, mrtvola, pauza) je samostatně smysluplný a testovatelný celek bez stavu žaludku. **Vlastník stavu: `vyziva`** (R5-31 A): data druhu už má (`SpeciesNutrition`), převádí jídlo (`Eat`) a je to modul, kterému Moduly_navrh.md přiřazuje `DigestionState`; `potreby` drží hlad jako signál a čtou ho z `vyziva`. Alternativa B (stav v `potreby`) by do `potreby` vnesla data výživy druhu.
 
 1. **Existující `SpeciesNutrition`:** `StomachCapacityKJ` se začne číst (hodnoty podle 20.2), parametry `StomachEmptyingHours`, `EnergyStoreDays` (start), `EnergyStoreMinDays`, `EnergyStoreMaxDays` (R5-52 c A) a `IntakeRateKJPerHour` (**povinný pro druh s `vyziva`**, R5-50 A se S-03) na konec konstruktoru (validace: kladná; rychlost > `C / T`; dolní mez ≤ horní mez, jsou-li zadané; **bez tvrdé kontroly `f`**, jen varování v datech, R5-48, R5-50; fakticky povinná pole vynutí konstruktor `VyzivaModule`, 7.1); `ReferenceCreatures` nové hodnoty. Hlad se počítá s `Bref = E · EnergyStoreMinDays` (bez dolní meze start), `EnergyStoreFraction = B / Bref`, `EnergyStoreMaxKJ` se nezavádí (5.7).
-2. **`VyzivaModule`:** `DigestionState` (žaludek `S` v kJ a kg, zásobník energie `B` v kJ, čas), líné po částech lineární trávení, čtecí `StomachPoints`, `StomachFreePoints`, `StomachKJ`, `EnergyStoreKJ`, `IsStarving`; klíče v `OwnedValues` (R5-31); obnova z parametrů konstruktoru (seed ze `hunger:` podle R5-42).
-3. **Jednotný příjem:** `IVyziva.Eat` (existující) = příjem energie do žaludku, vrací přijatou energii (změna návratového typu, 0 nových typů); `SatisfyNeed(Hunger)` pro druh s `vyziva` = příjem bodů do téhož žaludku (`StepEatDrink` se **nemění**); Feed volá `Eat` se skutečnými kg. Testy modulu: příjem, strop, trávení v čase, účet energie, obnova ze stavu, přijatá energie z `Eat` a z `SatisfyNeed` souhlasí.
-4. **`IHungerSource` (internal) v `PotrebyModule`:** hlad čtený z `vyziva`, legacy růst hladu jen bez `vyziva`; `IPotreby` beze změny.
-5. `ActivityDefinition.RequiresStomachSpace` (Hunt, Eat, Feed), `CompletionReason.StomachFull`, `RejectionReason.StomachFull`, `DecisionParameters.StomachResumeFraction` + PAR, `DecisionModule` + volitelné `IVyziva`, přípustnost podle původu kandidáta (5.7, 6.3).
+2. **`VyzivaModule`:** `DigestionState` (žaludek `S` v kJ a kg, zásobník energie `B` v kJ, čas a vzorek rezervy před 24 h), líné po částech lineární trávení, čtecí členy **jen přes `IVyziva`** s tikem (`Hunger(tick)`, `StomachPoints(tick)`, `StomachFreePoints(tick)`, `StomachKJ(tick)`, `EnergyStoreKJ(tick)`, `EnergyStoreFraction(tick)`, `IsStarving(tick)`, `IsReserveDeclining(tick)`) a bez tiku (`EnergyStoreReferenceKJ`, `EnergyStoreStartKJ`, `HungerPointsPerKg`); žádný nový veřejný člen jen na třídě (ZASADY_API 1.3). Uzavřený seznam šesti klíčů v `OwnedValues` a v `Descriptor` (5.4, R5-31 A); obnova z parametrů konstruktoru, jinak seed ze `hunger:` při připojení (R5-42, 5.7); vynucení fakticky povinných polí druhu (7.1).
+3. **Jednotný příjem:** `IVyziva.Eat` (existující) = příjem energie do žaludku, vrací přijatou energii (změna návratového typu, 0 nových typů); `SatisfyNeed(tick, Hunger, points)` pro druh s `vyziva` = příjem bodů do téhož žaludku. `StepEatDrink` se mění jen v rychlosti Eat u druhu s `vyziva` (kJ za hodinu z dat druhu místo bodů z konfigurace, bod 11), šev `SatisfyNeed` a tvar kroku zůstávají. Feed volá `Eat` se skutečnými kg. Testy modulu: příjem, strop, trávení v čase, účet energie, obnova ze stavu, přijatá energie z `Eat` a z `SatisfyNeed` souhlasí, `stomach_kg` po příjmu a trávení.
+4. **Vazba `potreby` a `vyziva` podle 5.7:** konstruktor `VyzivaModule` se připojí jako `internal IHungerSource` k `PotrebyModule` (pořadí konstrukce, seed při připojení, jedno připojení, jiná implementace `IPotreby` odmítnuta); synchronizace hladu v `AdvanceTo(tick)` a po příjmu; čtení bez tiku je k `LastUpdateTick`; legacy růst hladu jen bez `vyziva`; `IPotreby` beze změny; fasáda ověří též instanci zdroje a shodu `IVyziva` v rozhodování a činnostech se sadou; skrytá hrana `potreby → vyziva` je pojmenovaná výjimka mimo deklarovaný graf (jinak cyklus v `ModuleGraph`).
+5. `ActivityDefinition.RequiresStomachSpace` (Hunt, Eat, Feed), `CompletionReason.StomachFull`, `RejectionReason.StomachFull`, `DecisionParameters.StomachResumeFraction` + PAR, `DecisionModule` + volitelné `IVyziva` a `vyziva` v `OptionalDependencies` rozhodování i činností (5.1), přípustnost podle původu kandidáta (5.7, 6.3). Bez `IVyziva` v rozhodování příznak nikoho nevyřadí (druh bez žaludku).
 6. `StepFeed` přechází z bodů za hodinu a `SatisfyNeed` s `EatConversion` (5A) na rychlost žraní druhu v kJ za hodinu (R5-50), `Eat` se skutečnou hmotou a energií a `HungerPointsPerKg = e · 10 / (C / 50)` bodů žaludku na kg; `FeedEffectPointsPerGameHour` se u druhu s `vyziva` přestane číst a jeho validace se uvolní (7.1). Konec `StomachFull`. Množství snězené hmoty se proti 5A mění (vlk 5,7 bodu žaludku na kg místo 7,70 bodu hladu podle EatConversion), je to viditelná odchylka, kterou potvrdí Jan v R5-39.
-7. Validace složení: prováděný Eat vyžaduje `IVyziva` se stejnou instancí `Needs` (jako Feed, R5-12); úprava dotčených testů (10.3).
+7. Validace složení podle R5-12 v rozsahu z 5.1. **Prováděný Eat
+   `IVyziva` nevyžaduje a legacy cesta zůstává (opravná revize, technické
+   rozhodnutí, ne produktové):** druh bez `vyziva` jí dál v bodech za
+   hodinu přes `SatisfyNeed` (R5-39 legacy pro druhy bez `vyziva` je
+   rozhodnuté Janem) a druh s `vyziva` jí přes žaludek. Důvod: vynucení
+   `IVyziva` pro Eat by odporovalo R5-39, donutilo by všechny rigy Eat
+   včetně SCN.07 přidat modul výživy a změnilo by trajektorie hladu
+   druhů, které žaludek nemají, bez rozhodnutí Jana. Feed je jiný případ:
+   je nový, R5-12 pro něj `IVyziva` vyžaduje a bez dat druhu nejde
+   převést body na hmotu. Je-li ale `IVyziva` předaná rozhodování nebo
+   činnostem, platí shoda instancí z 5.1 bodu (d) a (e) i pro Eat.
+   SCN.07 a rigy Eat bez `vyziva` se proto v 5B nemění a znovu se ověří
+   jen jako regrese; rigy Eat s `vyziva` ověří příjem přes žaludek.
 8. Alokační a výkonový test s trávením (0 B, tik 1 000 entit); `ZASADY_API.md` pro `IVyziva`; **DEV a nové rozhodnutí v ROZHODNUTI.md (20.1).**
 9. **Hlad násobením** (R5-32, 5.7) a **vypnutí kritického pásma pro druhy s `vyziva`** (R5-39): v `PotrebyModule` se `HungerSleepFactor` a `TrackHungerCriticalHours` použijí jen bez zdroje hladu z `vyziva`; testy: únava hladovějícího a sytého druhu s `vyziva` je stejná (ve spánku i bdění), `hunger_critical_hours` zůstává 0, druh bez `vyziva` beze změny (stávající testy Critical).
 10. Úprava 2 hodnotových testů `NutritionTests` (ř. 26 a 32, „člověk 13150 kJ → cca −50 hlad“, „vlk 16300 kJ → −25 hlad“): `Eat` teď plní žaludek (21.5).
@@ -878,9 +1051,17 @@ GitHub Actions; větev se pushuje, merge do `main` až po auditu a souhlasu Jana
   hmota se zachová (součet).
 - Konfigurace: `FeedEffectPointsPerGameHour` záporné, NaN, 0 při prováděném Feed
   odmítnuto; výchozí 0; `ContinuationCostFactor` mimo 0 až 1 odmítnut.
-- Složení (R5-12): Feed prováděný bez `IWorldQuery`, bez `IWorldCarcassAccess`,
-  bez `IVyziva`, bez pohybu odmítnut; Hunt bez Feed v konfiguraci odmítnut
-  se srozumitelnou zprávou; graf modulů bez cyklu.
+- Složení (R5-12, rozsah v 5.1): Feed prováděný bez `IWorldQuery`, bez
+  `IWorldCarcassAccess`, bez `IVyziva`, bez pohybu odmítnut; Hunt bez Feed
+  v konfiguraci rozhodování odmítnut a Hunt bez Feed v provádění odmítnut
+  (zvlášť, se srozumitelnou zprávou); Feed bez Hunt dovolen; `nutrition.Needs`
+  jiná instance než `Decision.Needs` odmítnuta už v 5A; `IVyziva` jen
+  v rozhodování nebo jen v činnostech odmítnuta; graf modulů bez cyklu
+  přes `OrganismFacade.Compose` včetně skryté hrany `potreby → vyziva`
+  jako výjimky mimo deklaraci; druhý `VyzivaModule` nad týmiž `potreby`
+  odmítnut; `VyzivaModule` nad jinou implementací `IPotreby` odmítnut;
+  prováděný Eat bez `IVyziva` dovolen (legacy, 9.2 bod 7) a SCN.07 beze
+  změny.
 - Sestavování: Feed bez mrtvoly = `MissingMeans`; s mrtvolou s `RemainingMassKg` 0
   nebo `Available = false` = `MissingMeans`; hlad 0 = `TriggerNotMet`; Feed
   není `HuntPaused` ani `Fatigued`; 16 vnímaných kořistí a Feed před Hunt
@@ -1018,7 +1199,7 @@ Zhruba 80 až 115 nových asercí včetně 5K (z 1 531 na asi 1 610 až 1 650; r
 
 | Riziko | Kde | Opatření |
 |---|---|---|
-| Cyklus závislostí přes `vyziva` | 5.1 | `vyziva` závisí jen na `potreby`; test grafu modulů v 5A |
+| Cyklus závislostí přes `vyziva` | 5.1, 5.7 | deklarované hrany `rozhodovani → vyziva`, `cinnosti → vyziva`, `vyziva → potreby`; zpětná hrana `potreby → vyziva` se nedeklaruje (ModuleGraph by ji vzal jako cyklus), je to pojmenovaná výjimka; test přes Compose v 5A a 5B |
 | Kapacita kandidátů: Feed vytlačený 15 kandidáty Hunt | 5.2 | Feed před Hunt v konfiguraci, test 16 kořistí |
 | Hunt po úlovku na jinou kořist se podrží dřív, než vznikne mrtvola | 6.2, R5-03 | ohlášení usmrcení před `NotifyEvent`, test výběru Feed v tiku úlovku |
 | Hlad sníží víc, než mrtvola dala (dva krmící) | 5.1 | `ConsumeCarcass` vrací skutečnou hmotu, hlad až z ní; test součtu |
@@ -1035,7 +1216,7 @@ Zhruba 80 až 115 nových asercí včetně 5K (z 1 531 na asi 1 610 až 1 650; r
 | Blikání Feed/Idle a Eat/Idle při plném žaludku | 5.7, R5-38 | **v novém modelu je hystereze nutná:** bez prahu vlk 1 080 startů a 1 067 krátkých za 120 h, jelen 1 932 a 1 925 za 48 h (žaludek při plném zásobníku ubývá jen o `e`); práh 0,05 odstraní krátké starty vlka, 0,25 vlka i jelena (OVĚŘENO, 20.3); hystereze podle původu kandidáta |
 | Dva převody energie na hlad (EatConversion a žaludek) | 5.7, R5-39 | nový model nahrazuje převod pro druhy s `vyziva`; 5A používá EatConversion (mezistav), 5B přepne; množství snězené hmoty se změní, Jan potvrdí v R5-39; test, že `Eat` a `SatisfyNeed` dávají do žaludku stejnou energii |
 | Změna `IVyziva` | 5.5 | jediná implementace `VyzivaModule` (OVĚŘENO, N-09); `ReferenceCreatures` a `OrganismDefinition` pokračují beze změny deklarací |
-| `vyziva` začne držet `DigestionState` | 5.4, R5-31 | klíče v `OwnedValues`, obnova konstruktorem jako `potreby`, bez nového typu (N-09); hlad jako odvozená hodnota (čtená z `vyziva` přes interní `IHungerSource`, vazba mimo `ModuleGraph`: test, že graf zůstává bez cyklu a že `Hunger` po obnově souhlasí) |
+| `vyziva` začne držet `DigestionState` | 5.4, R5-31 | klíče v `OwnedValues`, obnova konstruktorem jako `potreby`, bez nového typu (N-09); hlad jako odvozená hodnota (čtená z `vyziva` přes interní `IHungerSource`, vazba mimo `ModuleGraph` jako pojmenovaná výjimka: test, že graf zůstává bez cyklu, seed proběhne při připojení a `Hunger` po obnově i po posunu času souhlasí) |
 | Pach jako mrtvá data | 5.8 | zamýšleně jen data; stub ho plní, testy ověřují růst a strop; použití po řezu 6, jinak odstranit |
 | Eat přes žaludek mění řez 3 | 5.7, 10.3 | až v 5B; `StepEatDrink` beze změny, mění se šev `SatisfyNeed`; 1 test hodnoty a 3 testy „nasycení“ se upraví (OVĚŘENO, 20.5); hashe se nemění; R5-37 (faktor Eat) mění konec Eat a vyžaduje souhlas Jana |
 | Řez 6 musí posunout vznik mrtvoly za boj | 8 | `TryReportKill` zůstává v `ulovek`, který je za `boj_vysl` |
