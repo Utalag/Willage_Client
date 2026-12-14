@@ -80,14 +80,15 @@ internal sealed class WorldQueryStub : IWorldQuery, IWorldCarcassAccess
 
     public void RemoveResource(string id) => _resources.RemoveAll(r => r.Info.ResourceId == id);
 
-    public void AddResource(ResourceKind kind, string id, double x, double z, bool available = true)
+    public void AddResource(ResourceKind kind, string id, double x, double z, bool available = true,
+        double energyKJPer100g = 0)
     {
         if (kind == ResourceKind.Carcass)
             throw new ArgumentException("Mrtvolu přidej přes AddCarcass nebo TryReportKill.", nameof(kind));
         _resources.Add(new ResourceRow
         {
             Kind = kind,
-            Info = new WorldResourceInfo(id, x, z, available),
+            Info = new WorldResourceInfo(id, x, z, available) { EnergyKJPer100g = energyKJPer100g },
         });
     }
 

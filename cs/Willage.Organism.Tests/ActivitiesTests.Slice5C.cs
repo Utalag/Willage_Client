@@ -290,6 +290,8 @@ public static partial class ActivitiesTests
     {
         var rig = Build(new[] { ActivityIds.Eat, ActivityIds.Feed, ActivityIds.Idle },
             new[] { ActivityIds.Eat, ActivityIds.Feed }, hunger: 30);
+        // Audit 5C: bez pastvy by Eat nikdy nezačal a test by procházel naprázdno.
+        rig.World.AddResource(ResourceKind.Food, "pastvina", 0, 0);
         rig.Decision.SelectIntent(0);
         var tick = 0L;
         var starts = 0;
@@ -303,7 +305,7 @@ public static partial class ActivitiesTests
             prev = id;
             tick++;
         }
-        T.Is(starts <= 2,
+        T.Is(starts == 0 && rig.Needs.Hunger <= 5 && rig.Decision.GetCurrentIntent(tick)?.ActivityId == ActivityIds.Eat,
             $"SCN.12 lan s faktor pokracovani 0 (R5-37 A) neblika Eat/Idle ({starts} novych startu)");
     }
 
