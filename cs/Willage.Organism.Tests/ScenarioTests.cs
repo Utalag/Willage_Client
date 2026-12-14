@@ -335,16 +335,9 @@ public static partial class ScenarioTests
         var (_, decision2, _) = BuildWolf(sink2);
         decision2.ImportState(state);
         var restored = decision2.ExportState();
-        T.Is(restored.CurrentAction == state.CurrentAction
-            && restored.CurrentTarget.Equals(state.CurrentTarget)
-            && restored.ScoreAtSelection == state.ScoreAtSelection
-            && restored.ActionStartedTick == state.ActionStartedTick
-            && restored.LastDecisionTick == state.LastDecisionTick
-            && restored.CurrentWorkflow == state.CurrentWorkflow
-            && restored.WorkflowStep == state.WorkflowStep
-            && restored.DecisionTrace.Tick == state.DecisionTrace.Tick
-            && restored.DecisionTrace.CandidateCount == state.DecisionTrace.CandidateCount,
-            "BehaviorState jde uložit a obnovit včetně decision_trace");
+        T.Is(restored == state && restored.DecisionTrace == state.DecisionTrace
+            && restored.DecisionTrace.CandidateCount > 0,
+            "BehaviorState jde uložit a obnovit včetně decision_trace (přímé porovnání)");
         var mismatch = T.Throws(() =>
         {
             var attrs = ReferenceCreatures.WolfAttributesModule();

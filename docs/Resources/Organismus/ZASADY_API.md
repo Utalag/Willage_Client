@@ -193,6 +193,11 @@ konfigurace, ne vlastnost modulu (sekce 2).
   formátu i povrchu, s dopadem na paměť a hash.
 - Logování nesmí změnit chování ani alokace simulace, vypnutý i zapnutý
   bufferovaný sink alokují v ustáleném tiku 0 B.
+- **Rovnost záznamů s inline polem je obsahová (mini řez po 4B).**
+  `DecisionTrace` (a z něj `BehaviorState`) porovnává a hashuje jen prvních
+  `CandidateCount` kandidátů, smetí za nimi se ignoruje. Samotný
+  `TraceCandidateBuffer` porovnává všech 16 slotů. Porovnání, hash i
+  `HashSet` nealokují. Počet veřejných typů se tím nemění (jen členy).
 
 ## 6. Kontrakty chování
 

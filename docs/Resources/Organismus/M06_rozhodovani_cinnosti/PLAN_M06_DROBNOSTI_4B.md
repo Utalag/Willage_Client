@@ -162,4 +162,16 @@ Zapisují se průběžně v sekci 6 (stav po implementaci).
   (264 B při přechodu Rest na WakeUp), které není ustálený stav.
 - `<TieredPGO>false</TieredPGO>` se nepřidává: nic nenasvědčuje, že je potřeba.
 
-(body 2 a 3 se doplní po dokončení)
+### 6.2 Bod 2: obsahová rovnost (hotovo, commit viz git log)
+
+- OVĚŘENO: `TraceCandidateBuffer` implementuje `IEquatable`, `==`, `!=`, `Equals` a
+  `GetHashCode` přes všech 16 slotů; `DecisionTrace` má vlastní `Equals` a `GetHashCode`
+  jen přes prvních `CandidateCount` kandidátů (počet oříznutý na 0 až 16). `BehaviorState`
+  zůstává generovaný `record struct` a využívá rovnost `DecisionTrace`.
+- ODCHYLKA proti zadání: samotný buffer nezná `CandidateCount`, proto porovnává všechny
+  sloty včetně smetí; ignorování smetí platí na úrovni `DecisionTrace` a `BehaviorState`.
+- Nový soubor testů `DecisionTraceEqualityTests.cs` (22 kontrol). Ruční obcházení v
+  `ScenarioTests.cs` a `ActivitiesTests.Slice4B.cs` nahrazeno přímým `==`. Počet testů 1 503 na 1 526.
+- `ZASADY_API.md`: doplněna věta o rovnosti; počet veřejných typů zůstává 117.
+
+(bod 3 se doplní po dokončení)
