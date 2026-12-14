@@ -48,7 +48,7 @@ Dnešní skupiny položek ([Suroviny](Suroviny/_PARAMETRY.md), [produkty rostlin
 
 ### Identifikátory
 
-- **Suroviny a produkty rostlin:** stabilní `Id` ve `snake_case`. Kde už klíč existuje ve studii těžby (`tezba-studie/data/horniny_tezba_navrh.json`), použije se stejný (`pisek`, `jil`, `hlina`, `ruda_med`, `ruda_zelezo`).
+- **Suroviny a produkty rostlin:** stabilní `Id` ve `snake_case`. Kde už klíč existuje ve studii těžby (`geo/studie/tezba-studie/data/horniny_tezba_navrh.json`), použije se stejný (`pisek`, `jil`, `hlina`, `ruda_med`, `ruda_zelezo`).
 - **Taxony rostlin a živočichů:** `Id` ve `snake_case` podle českého jména (`dub_letni`, `smrk_ztepily`) plus pole `NazevLatinsky`. V C# konceptu vegetace zatím zůstávají PascalCase enumy (`Listnac`, `Jehlicnan`, `Ker`, `Kvetiny`, `FazeRustu`) — to je hrubý herní typ, ne taxonomický druh. Mapování je v [Rostliny/_PARAMETRY.md](Rostliny/_PARAMETRY.md).
 - `Id` se po zveřejnění nemění. Zobrazovaný `Nazev` se smí upravit.
 
@@ -218,7 +218,7 @@ Jan t1245 / t1253–t1257: první prototyp jako **headless C# knihovna** bez God
 
 ## Co sem nepatří
 
-Katalog hornin, výnosy buněk a výrobní jednotky studie těžby zůstávají ve `tezba-studie/` a v `docs/sjednoceni/materialy.csv`. Sem se z nich přebírají jen **identifikátory a názvy** surovin, které mají být herním předmětem. Geologie je teď odložená; kopání v aktuálním konceptu hry není.
+Katalog hornin, výnosy buněk a výrobní jednotky studie těžby zůstávají ve `geo/studie/tezba-studie/` a v `docs/sjednoceni/materialy.csv`. Sem se z nich přebírají jen **identifikátory a názvy** surovin, které mají být herním předmětem. Geologie je teď odložená; kopání v aktuálním konceptu hry není.
 
 ## Otevřené otázky (společné)
 

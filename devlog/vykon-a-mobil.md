@@ -29,10 +29,10 @@ Odhad pro telefon z tohoto měření v `PROP.md` ještě není dopsaný (v plán
 ## Zdroje a snímky
 
 - [`DENIK.md`](../DENIK.md) – A/3 požadavek 20:07–20:09; C/7 návrhy optimalizací
-- [`blueprint-studie/shots/bench_svet64.txt`](../blueprint-studie/shots/bench_svet64.txt)
-- [`blueprint-studie/shots/bench_svet64_render.txt`](../blueprint-studie/shots/bench_svet64_render.txt)
-- [`blueprint-studie/PROP.md`](../blueprint-studie/PROP.md) – plán E50
-- [`skala-studie/`](../skala-studie/) – benchmark C#
+- [`blueprint-studie/shots/bench_svet64.txt`](../geo/studie/blueprint-studie/shots/bench_svet64.txt)
+- [`blueprint-studie/shots/bench_svet64_render.txt`](../geo/studie/blueprint-studie/shots/bench_svet64_render.txt)
+- [`blueprint-studie/PROP.md`](../geo/studie/blueprint-studie/PROP.md) – plán E50
+- [`skala-studie/`](../geo/studie/skala-studie/) – benchmark C#
 
 ![E50 svět po vygenerování](img/50_svet64_iso.jpg)
 

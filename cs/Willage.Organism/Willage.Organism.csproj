@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Obecný model organismu (moduly, závislosti, fasáda). Bez Godotu, bez NuGet. Rozhodnutí: docs/Resources/Organismus/. -->
+  <!-- Obecný model organismu (moduly, závislosti, fasáda). Bez Godotu, bez NuGet. Rozhodnutí: organismus/. -->
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>

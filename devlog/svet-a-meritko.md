@@ -30,9 +30,9 @@ Jan 20. 11. v 11:04 schválil návrhy z E89. Na větvi `e94-metry` je teď scén
 ## Zdroje a snímky
 
 - [`DENIK.md`](../DENIK.md) – A/2 E49, nápady 18:03 a 18:35–18:59; A/3 proporční svět
-- [`blueprint-studie/PROP.md`](../blueprint-studie/PROP.md) – plán E49 a E50
-- [`blueprint-studie/README.md`](../blueprint-studie/README.md)
-- měření: [`blueprint-studie/shots/bench_svet8.txt`](../blueprint-studie/shots/bench_svet8.txt), [`bench_svet64.txt`](../blueprint-studie/shots/bench_svet64.txt)
+- [`blueprint-studie/PROP.md`](../geo/studie/blueprint-studie/PROP.md) – plán E49 a E50
+- [`blueprint-studie/README.md`](../geo/studie/blueprint-studie/README.md)
+- měření: [`blueprint-studie/shots/bench_svet8.txt`](../geo/studie/blueprint-studie/shots/bench_svet8.txt), [`bench_svet64.txt`](../geo/studie/blueprint-studie/shots/bench_svet64.txt)
 - GIFy fází: `blueprint-studie/shots/49_svet_8x8_faze.gif`, `50_svet64_faze.gif`
 
 ![Svět 8 × 8 bloků](img/49_svet_8x8_iso.jpg)

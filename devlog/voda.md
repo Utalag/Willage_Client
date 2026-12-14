@@ -26,10 +26,10 @@ Podzemní voda (Jan 20:00, E47d) nesměřuje k nejbližšímu okraji, ale sleduj
 ## Zdroje a snímky
 
 - [`DENIK.md`](../DENIK.md) – A/2 E47b+c, E47d a nápady 19:14–20:00
-- [`blueprint-studie/README.md`](../blueprint-studie/README.md), [`PROP.md`](../blueprint-studie/PROP.md)
+- [`blueprint-studie/README.md`](../geo/studie/blueprint-studie/README.md), [`PROP.md`](../geo/studie/blueprint-studie/PROP.md)
 - skripty: `blueprint-studie/scripts/voda/` (`prameny.gd`, `tok.gd`, `strze.gd`, `podzemi.gd`)
 - původní snímky: `blueprint-studie/shots/47b_*`, `47d_*`, GIF `47b_vodopad.gif`
-- starší studie: [`voda-studie/`](../voda-studie/)
+- starší studie: [`voda-studie/`](../geo/studie/voda-studie/)
 
 ![Prameny, strže a okraj ostrova](img/47b_iso.jpg)
 
