@@ -229,14 +229,14 @@ public static partial class ActivitiesTests
                 wolfNeeds, attrs);
             var wolfPerception = ReferenceCreatures.WolfPerceptionModule();
             var wolfSink = new BufferedDecisionLogSink(16384);
+            var wolfVyziva = new VyzivaModule(ReferenceCreatures.WolfNutrition, wolfNeeds);
             var wolfDecision = new DecisionModule(wolfNeeds, wolfPerception, wolfMovement,
                 entityId: "vlk-1", logSink: wolfSink,
-                configuration: ReferenceCreatures.WolfDecision, worldQuery: world);
-            var wolfVyziva = new VyzivaModule(ReferenceCreatures.WolfNutrition, wolfNeeds);
+                configuration: ReferenceCreatures.WolfDecision, worldQuery: world, vyziva: wolfVyziva);
             var wolfActivities = new ActivitiesModule(wolfDecision, world,
                 new ActivitiesConfiguration(
                     new[] { ActivityIds.Feed, ActivityIds.Hunt, ActivityIds.Escape, ActivityIds.Drink, ActivityIds.Rest },
-                    drinkEffectPointsPerGameHour: 30, feedEffectPointsPerGameHour: 30),
+                    drinkEffectPointsPerGameHour: 30, feedEffectPointsPerGameHour: 0),
                 vyziva: wolfVyziva);
             var scene = new HuntScene
             {

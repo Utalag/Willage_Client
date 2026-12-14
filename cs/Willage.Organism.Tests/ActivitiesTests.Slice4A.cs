@@ -41,20 +41,23 @@ public static partial class ActivitiesTests
         DecisionConfiguration? decisionConfiguration = null,
         bool withSink = true,
         int sinkCapacity = 8192,
-        SpeciesNeeds? needsSpecies = null)
+        SpeciesNeeds? needsSpecies = null,
+        WorldQueryStub? sharedWorld = null,
+        double positionX = 0,
+        DecisionConfiguration? decisionConfigurationOverride = null)
     {
         var attrs = ReferenceCreatures.WolfAttributesModule();
         var needs = new PotrebyModule(needsSpecies ?? ReferenceCreatures.WolfNeeds, attrs, 0,
             hunger: hunger, thirst: thirst, fatiguePoints: fatiguePoints);
         var movement = new MovementModule(ReferenceCreatures.WolfMovement,
-            ReferenceCreatures.Wolf1(), ReferenceCreatures.WolfAnatomyModule(), needs, attrs);
+            ReferenceCreatures.Wolf1(), ReferenceCreatures.WolfAnatomyModule(), needs, attrs, positionX: positionX);
         var perception = new StubPerception();
-        var world = new WorldQueryStub();
+        var world = sharedWorld ?? new WorldQueryStub();
         var sink = new BufferedDecisionLogSink(sinkCapacity);
         var vyziva = new VyzivaModule(ReferenceCreatures.WolfNutrition, needs);
         var decision = new DecisionModule(needs, perception, movement,
             entityId: "vlk-1", logSink: withSink ? sink : null,
-            configuration: decisionConfiguration ?? new DecisionConfiguration(
+            configuration: decisionConfigurationOverride ?? decisionConfiguration ?? new DecisionConfiguration(
                 new[]
                 {
                     ActivityCatalog.DefinitionFor(ActivityIds.Feed),
