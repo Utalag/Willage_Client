@@ -2407,3 +2407,36 @@ Audit nad `b48a9cb` (5K `cdbfe9d`, 5A `b48a9cb`), opravy na téže větvi v comm
 - **Q3 (A-08): ROZHODNUTO Janem 14. 12. 2026, 11:15, varianta A.** Legacy Eat v bodech za hodinu jen bez modulu `vyziva`; druh s `vyziva` musí mít `IVyziva` a povinnou `IntakeRateKJPerHour` (> C/T). Vynucuje `ValidateCompleteness` a shoda instancí v `OrganismFacade.Compose`.
 
 **Verdikt:** po opravách lze pokračovat 5B. Q1 a Q2 se týkají jen hraničních případů 5A a 5B na ně nečeká; Q3 je potřeba rozhodnout před bodem 7 v 9.2 (validace složení v 5B).
+
+
+## 25. Nezávislý audit kódu 5B (14. 12. 2026, Willage-manager)
+
+Audit nad `4dc8db8`, opravy na téže větvi v commitu d947e8c. Rozhodnutí Q1 A, Q2 A a Q3 A (Jan 11:15) jsou výchozí stav.
+
+**Ověřeno:**
+
+- Na `4dc8db8`: Organism 2 029 / 0, kontrola_shody OK (PAR M06 49, 53 přechodů, vlk 36), self-test 14 / 14, 120 veřejných typů (5B nepřidává žádný, `IHungerSource` a `DigestionMath` jsou vnitřní).
+- Násobicí hlad, deficit od dolní meze bez stropu rezervy, `Bref = E · EnergyStoreMinDays` a start `E · EnergyStoreDays` zvlášť, trávení rychlostí `C / T`, vypnuté kritické pásmo u druhů s `vyziva`, validace rychlosti > `C / T`, Q1 A a Q2 A: kód odpovídá 5.7 a 9.2 (teď i testy, sekce níže).
+- Data druhů: laň `b` 0,94 a `T` 21 h, odvozený práh zajíc 0,413, vlk, laň a člověk 0,25. V produkčním kódu nejsou konstanty vlka.
+- Srovnání s prototypem: vlk Feed z hladu 100 skončí `Sated` v tiku 1 075 se snědenými 9,42 kg; laň Eat z hladu 100 skončí v tiku 1 703. Plán uvádí 1 082 a 1 710 včetně 7 tiků přesunu, mrtvola i pastva jsou v testu 1 m od zvířete. Analyticky `C / (v − r)` = 1 075 a 1 703 tiků.
+- Ustálený krok Feed s trávením alokuje 0 B. Jednorázová alokace při přechodu workflow je stejná jako u Eat před řezem 5.
+
+**Nálezy a opravy:**
+
+| Id | Závažnost | Nález | Stav |
+|---|---|---|---|
+| B-01 | Vysoká | Brzda žaludku posuzovala čerstvého kandidáta shodného s běžícím Eat nebo Feed podle prahu obnovy, protože na `Current` se přeznačí až v `MarkExistingOrigins` (past N-04 v 6.3). Rozjedené jídlo se proto přerušilo při volném místě pod 12,5 bodu. Byla to skutečná příčina „zjemnění“ SCN.07 (Eat bez TR.Eat.04) | Opraveno v `IsStomachBlocked` (běžící záměr podle shody s aktuálním záměrem). Test, který bez opravy padá |
+| B-02 | Vysoká | 5B změnilo rig Eat (`Build`) tak, že každý Eat dostal `vyziva`, a oslabilo SCN.07, testy 3B, audit 3B a testy auditu 5A (meze „0 až 160“, „Sated nebo StomachFull“). Plán 9.2 bod 7 říká, že SCN.07 a rigy Eat bez `vyziva` se v 5B nemění | Rig vrácen, SCN.07, Slice3B a Audit3B obnoveny přesně ve znění z `f87fbad` a procházejí. Testy auditu 5A znovu přísné (energie žaludku přesně, účet energie na 1e-6 kJ, `Sated` a ne `StomachFull`). Odstraněna testovací data `DeerFastEat` a `DeerSlowEat` |
+| B-03 | Střední | Pořadí konců: Feed i Eat kontrolovaly plný žaludek před hladem 0, plán 6.1 a 5.7 chtějí hlad 0 (Feed `Sated`, Eat důvod None) před `CarcassDepleted` a `StomachFull`. Zaokrouhlení navíc nechávalo po naplnění nepatrný hlad | Pořadí opraveno. Plnění oříznuté volným místem končí přesně na kapacitě (`SnapFull`) |
+| B-04 | Střední | Q3 A nebyla úplná: druh s `vyziva` prošel s prováděným Eat bez `IVyziva`, když měl legacy rychlost > 0 | Doplněno ve `ValidateCompleteness` (`PotrebyModule.HasHungerSource`) a testem |
+| B-05 | Střední | Odvozený práh R5-49 platil i pro Hunt a nebyl oříznutý na 1. S-04 ho omezuje na Eat a Feed | Opraveno. Test zajíc 0,41, Hunt 0,25, ořez 1 |
+| B-06 | Nízká | Nové veřejné členy mimo plán: `VyzivaModule.AdvanceDigestionTo` (ZASADY 1.3) a sedm pomocných členů `SpeciesNutrition` | Změněno na vnitřní |
+| B-07 | Nízká | 5B nemělo testy modelu, které 9.2 a 10.x požadují (vzorec, rezerva bez stropu, kritické pásmo, práh, Q3, srovnání s prototypem, alokace). Autor přidal čistě 4 aserce | Doplněno: `ActivitiesTests.Slice5BAudit.cs` |
+| B-08 | Info | `IWorldQuery.TryGetResource` je nový člen veřejného rozhraní světa (kvůli Q1 A). Každá implementace světa ho musí doplnit | Zapsáno v `ZASADY_API.md`, viz Q4 |
+| B-09 | Info | Eat přes šev `SatisfyNeed` plní žaludek jen v kJ, `stomach_kg` neroste (pastva nemá energii potravy). `PAR.M06.stomach_resume_fraction` a `min_meal_hours` jsou v `DecisionConfiguration`, plán psal `DecisionParameters` | Ponecháno |
+
+**Otázka pro Jana:**
+
+- **Q4 (B-08):** Má `TryGetResource` zůstat v `IWorldQuery`, nebo patří do `IWorldCarcassAccess`? Doporučení: přesunout do `IWorldCarcassAccess` (`GetCarcassState` podle M14). Dotaz světa by tak zůstal beze změny a nová povinnost by se týkala jen světů s mrtvolami. Lze provést v 5C, chování se nemění.
+
+**Verdikt:** po opravách lze pustit 5C.
