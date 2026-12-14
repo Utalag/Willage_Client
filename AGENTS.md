@@ -6,9 +6,11 @@ Komunikace s Janem česky, stručně. Produktová rozhodnutí dělá Jan. Report
 Willage je kawaii 3D hra v Godotu 4.7.2 .NET (mono). Klient je tento repozitář; server je `Utalag/Willage_Dev` (.NET 10), klient pinuje VPMG na konkrétní commit Dev.
 - `cs/` – C# projekty net9.0: `Willage.Gen`, `Willage.Gen.Api`, `Willage.Gen.Nastroje`, `Willage.Gen.Testy`, `Willage.Organism` (model organismu), `Willage.Organism.Tests`
 - `godot-prototyp/` – Godot projekt (scény z uzlů viditelných v editoru, krátké skripty)
-- `sdilene/` – sdílené věci; `*-studie/` – samostatné studie
+- `geo/` – generování světa: `studie/` (záznam zkoušených možností a výsledků), `navrhy/`, `archiv/`; kód v `cs/Willage.Gen*`
+- `organismus/` – specifikace, plány a diagramy organismu; kód v `cs/Willage.Organism`
+- `sdilene/` – společná data všech projektů, pravidla v `sdilene/README.md`
 - `docs/sjednoceni/` – závazný plán; `reporty/` obsahuje PROP (`*-prop.md`)
-- `docs/Resources/` – principy, moduly, `ZDROJE.md` s číslovanými citacemi [n]
+- `docs/Resources/` – herní obsah jako data, principy, `ZDROJE.md` s číslovanými citacemi [n]; organismus je zvlášť v `organismus/`
 - `DENIK.md` (deník směrů), `TODO.md`
 
 ## Příkazy

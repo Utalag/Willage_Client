@@ -1,7 +1,8 @@
 # Úklid repa Willage_Client
 
-Stav: balík A proveden na větvi `uklid-repa` z `main` `f5a0167` (2026-12-14).
-Přesuny balíku B nejsou provedené, čekají na Janovo schválení struktury.
+Stav: balíky A a B provedené na větvi `uklid-repa` z `main` `f5a0167`
+(2026-12-14). Přesuny balíku B jsou lokální commity po složkách, viz sekce
+Balík B níže. `docs/sjednoceni/` a `.cursor/` zůstávají na místě.
 Kořenový rozcestník je [../README.md](../README.md), indexy oblastí jsou
 [../geo/README.md](../geo/README.md) a [../organismus/README.md](../organismus/README.md).
 
@@ -84,10 +85,16 @@ mazání jinou cestou, například přímým push z plného klonu, nebo se mazá
 odloží a v repu zůstanou jen pravidla `.gitignore`, která zastaví nové logy.
 Do rozhodnutí platí, že vzdálené repo logy dál obsahuje.
 
-## Balík B, návrh přesunů, neprovedeno
+## Balík B, provedeno lokálně
 
-Přesuny se dělají až po Janově schválení struktury, jeden commit na složku,
-po každém přesunu grep odkazů na starou cestu. Kód v `cs/` se nepřesouvá.
+Jan 2026-12-14 nařídil v úklidu pokračovat. Přesuny jsou provedené lokálně
+git mv, jeden commit na složku, s opravou relativních cest a záznamem
+výsledku u každé studie. Kód v `cs/` se nepřesunul. `docs/sjednoceni/`
+zůstává na místě a odkazuje se na něj, `.cursor/` také. Pozor: snapshot
+push přes konektor přesuny a mazání nepřenese jako takové, na vzdálenou
+větev se dostanou jen nové soubory na novém místě a staré místo zůstane.
+Přesuny a mazání musí Jan nebo druhý agent provést přímým push z plného
+klonu, jinak vzdálené repo obsahuje obě místa.
 
 ### Navržené přesuny
 

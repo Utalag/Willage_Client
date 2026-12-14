@@ -3,8 +3,8 @@
 Klient a prototypy hry Willage (kawaii 3D hra, Godot 4.7.2 .NET, Compatibility renderer).
 Server je samostatné repo `Utalag/Willage_Dev` (.NET 10), v tomto repu není.
 
-Tento README je rozcestník. Říká, kde co leží dnes, co platí a kam se věci přesunou
-při úklidu repa. Podrobný návrh úklidu a pravidla, co patří kam, jsou v
+Tento README je rozcestník. Říká, kde co leží, co platí a jak je repo
+po úklidu zorganizované. Podrobný návrh úklidu a pravidla, co patří kam, jsou v
 [docs/UKLID_REPA.md](docs/UKLID_REPA.md). Instrukce pro agenty jsou v [AGENTS.md](AGENTS.md).
 
 ## Dvě hlavní oblasti: GEO a Organismus
@@ -19,15 +19,15 @@ jednotlivé možnosti. Index oblasti je [geo/README.md](geo/README.md).
 
 - Kód: [cs/Willage.Gen](cs/Willage.Gen), [cs/Willage.Gen.Api](cs/Willage.Gen.Api),
   [cs/Willage.Gen.Nastroje](cs/Willage.Gen.Nastroje), testy [cs/Willage.Gen.Testy](cs/Willage.Gen.Testy).
-- Studie v kořeni repa: [blueprint-studie](blueprint-studie), [lozika-studie](lozika-studie),
-  [skala-studie](skala-studie), [trava-studie](trava-studie), [voda-studie](voda-studie),
-  [napojeni-studie](napojeni-studie), [tezba-studie](tezba-studie).
+- Studie v [geo/studie](geo/studie): [blueprint-studie](geo/studie/blueprint-studie), [lozika-studie](geo/studie/lozika-studie),
+  [skala-studie](geo/studie/skala-studie), [trava-studie](geo/studie/trava-studie), [voda-studie](geo/studie/voda-studie),
+  [napojeni-studie](geo/studie/napojeni-studie), [tezba-studie](geo/studie/tezba-studie).
   Studie jsou záznam toho, jaké možnosti se zkoušely a co přinesly. Zachovávají se.
 - Závazný plán generování: [docs/sjednoceni](docs/sjednoceni) včetně reportů PROP
   v [docs/sjednoceni/reporty](docs/sjednoceni/reporty). Do `docs/sjednoceni/` patří
   jen odsouhlasené věci.
-- Návrhy bez rozhodnutí: [navrhy](navrhy) a [tezba-studie/navrhy](tezba-studie/navrhy).
-- Cizí podklad: [External data/V1](External%20data/V1). Není to součást hry.
+- Návrhy bez rozhodnutí: [geo/navrhy](geo/navrhy).
+- Archiv a cizí podklady: [geo/archiv](geo/archiv). Cizí projekt V1 není součást hry.
 
 ### Organismus
 
@@ -66,22 +66,20 @@ vody materiálů a hornin (`materialy_voda.json`, `horniny_voda.json`,
 - [devlog](devlog): vývojový deník v delší podobě, rozcestník [devlog/index.md](devlog/index.md).
 - [kronika-a-predhistorie.md](kronika-a-predhistorie.md) a
   [teren-bloky-bunky.md](teren-bloky-bunky.md): historické a terénní poznámky v kořeni.
-- [docs/navrhy](docs/navrhy): návrhy mimo GEO a Organismus.
-- [gemini](gemini): konzultace, dnes [gemini/podzemi-konzultace](gemini/podzemi-konzultace).
 - [.cursor](.cursor): nastavení a skills nástroje Cursor, nejsou součástí hry.
 
 ## Cílová struktura úklidu
 
-Úklid probíhá po balících, přesuny zatím neproběhly. Cíl:
+Úklid balíků A a B proběhl na větvi `uklid-repa`. Struktura:
 
 - `geo/` pro studie, návrhy, rozhodnutí a archiv GEO, s rozcestníkem `geo/README.md`.
 - `organismus/` pro specifikaci, plány a diagramy organismu, s rozcestníkem `organismus/README.md`.
 - `sdilene/` pro společná data všech projektů, s pravidly v [docs/UKLID_REPA.md](docs/UKLID_REPA.md).
 - Kód v `cs/` se nepřesouvá, jen se na něj odkazuje z rozcestníků oblastí.
 
-Návrh přesunů, jejich pořadí a dopad na odkazy popisuje
-[docs/UKLID_REPA.md](docs/UKLID_REPA.md). Dokud Jan přesuny neschválí, platí
-dnešní umístění popsané výše.
+Provedené přesuny a zbývající rozhodnutí popisuje
+[docs/UKLID_REPA.md](docs/UKLID_REPA.md). `docs/sjednoceni/` zůstává na místě,
+dokud Jan nerozhodne o přesunu do `geo/rozhodnuti/`.
 
 ## Pravidla stručně
 
