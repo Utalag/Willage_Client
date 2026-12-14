@@ -17,6 +17,7 @@ AllocationProbe.SelfCheck();
 DecisionTraceEqualityTests.Run();
 ScenarioTests.Run();
 DecisionAssemblyTests.Run();
+ResponseCurveTests.Run();
 ActivitiesTests.Run();
 Console.WriteLine($"OK {T.Ok}, chyb {T.Errors}");
 return T.Errors == 0 ? 0 : 1;

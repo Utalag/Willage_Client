@@ -139,6 +139,10 @@ Poznámka řezu 4 k PAR.M06.hunt_pause_s (DOČASNÉ, rozhodnutí Jana 2026-12-13
 - PAR.M06.flee_safe_distance_vlk | unit=m | default=30 | range=30 az 30 | status=rozhodnuto | src=M06 souhrn bod 2 | per=druh | code=ActivitiesConfiguration.cs:FleeSafeDistanceM
 - PAR.M06.flee_safe_distance_clovek | unit=m | default=35 | range=35 az 35 | status=rozhodnuto | src=M06 souhrn bod 2 | per=druh | code=ActivitiesConfiguration.cs:FleeSafeDistanceM
 - PAR.M06.flee_safe_distance_skret | unit=m | default=30 | range=30 az 30 | status=rozhodnuto | src=M06 souhrn bod 2 | per=druh | code=ActivitiesConfiguration.cs:FleeSafeDistanceM
+- PAR.M06.need_curve_kind | unit=bez jednotky | default=Linear | range=Linear, Power, Logistic | status=pracovni | src=Jan 2026-12-14 krivky odezvy | code=ResponseCurve.cs:Kind
+- PAR.M06.need_curve_exponent | unit=bez jednotky | default=1 | range=nad 0 | status=pracovni | src=Jan 2026-12-14 krivky odezvy | code=ResponseCurve.cs:Exponent
+- PAR.M06.need_curve_midpoint | unit=bez jednotky | default=0.5 | range=0 az 1 | status=pracovni | src=Jan 2026-12-14 krivky odezvy | code=ResponseCurve.cs:Midpoint
+- PAR.M06.need_curve_steepness | unit=bez jednotky | default=10 | range=nad 0 | status=pracovni | src=Jan 2026-12-14 krivky odezvy | code=ResponseCurve.cs:Steepness
 
 ### M06.S6 Pravidla a vzorce
 

@@ -26,7 +26,7 @@ API proto popisuje mechanismy a kontrakty, ne vlastnosti druhů.
 
 Veřejné API jádra `Willage.Organism` je **přesně množina veřejných typů**
 vyjmenovaná níže. Stav odpovídá větvi `m06-rez-3a` (main `01441ae` po merge
-řezu 2B plus řez 3A): 117 veřejných typů (oprava počtu 2026-12-13, výčet z kódu dává 117). Zařazení do skupin je
+řezu 2B plus řez 3A a řez 5 fáze 5K): 119 veřejných typů (oprava počtu 2026-12-14, výčet z kódu dává 119). Zařazení do skupin je
 podle účelu; seznam se generuje z kódu příkazem v sekci 1.10 a při každé
 změně povrchu se aktualizuje.
 
@@ -72,7 +72,8 @@ Pohyb: `SpeciesMovement`.
 Rozhodování: `DecisionParameters`, `DecisionConfiguration` (od auditu 3B navíc
 `FleeSafeDistanceM` a `FleeTriggerDistanceM`, parametry konstruktoru
 `fleeSafeDistanceM = 30` a `fleeTriggerDistanceM = 25`; od řezu 4A navíc
-`TreatUnlistedAsThreat` a `HuntGiveUpFatigueStage`), `ActivityDefinition`.
+`TreatUnlistedAsThreat` a `HuntGiveUpFatigueStage`), `ActivityDefinition`,
+`ResponseCurve` (řez 5 fáze 5K: křivka odezvy síly potřeby).
 Provádění: `ActivitiesConfiguration` (od řezu 4A navíc 11 parametrů lovu:
 pauza, stropy hledání, plížení a stíhání, hranice pásem, dosahy výpadu
 a úlovku, práh rychlosti kořisti a tři režimy pohybu lovu; od řezu 4B
@@ -107,7 +108,8 @@ konfigurace, ne vlastnost modulu (sekce 2).
 `CompletionReason` (od auditu 3B, důvod dokončení v IntentCompleted; od řezu 4A navíc `Caught`, čtyři důvody vzdání honu a `SearchTimeout` na konci výčtu), `DangerLevel`,
 `DecisionLayer`, `DietType`, `FatigueStage`, `Heading8`, `HungerLevel`,
 `InterruptReason`, `MovementMode`, `NeedId`, `PerceptionActivity`,
-`RecalculationReason`, `RejectionReason` (od auditu 3B i člen `TargetInDanger`, od řezu 4A i člen `Fatigued` na konci výčtu), `RelationKind`, `SenseKind`, `Sex`,
+`RecalculationReason`, `RejectionReason` (od auditu 3B i člen `TargetInDanger`, od řezu 4A i člen `Fatigued` na konci výčtu), `RelationKind`,
+`ResponseCurveKind` (řez 5 fáze 5K), `SenseKind`, `Sex`,
 `SizeClass`, `SpeciesRarity`, `TargetKind`, `ThirstLevel`, `TriggerKind`.
 
 ### 1.10 Pravidla povrchu

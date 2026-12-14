@@ -41,6 +41,8 @@ public readonly record struct ActivityDefinition
     public int PlannedTicks { get; }
     /// <summary>Lze záměr přerušit?</summary>
     public bool Interruptible { get; }
+    /// <summary>Křivka odezvy pro sílu potřeby; výchozí lineární identita.</summary>
+    public ResponseCurve NeedCurve { get; }
 
     /// <summary>Vytvoří definici činnosti; složky ceny mimo rozsah 0 až 1 odmítne výjimkou.</summary>
     /// <param name="activityId">Id činnosti katalogu.</param>
@@ -57,11 +59,13 @@ public readonly record struct ActivityDefinition
     /// <param name="targetValue">Hodnota cíle.</param>
     /// <param name="plannedTicks">Plánovaná délka v ticích; 0 bez plánovaného konce.</param>
     /// <param name="interruptible">Lze záměr přerušit?</param>
+    /// <param name="needCurve">Křivka odezvy síly potřeby; výchozí lineární.</param>
     public ActivityDefinition(string activityId, NeedId? need, TriggerKind trigger, string triggerSource,
         string workflowId, TargetKind targetKind, ResourceKind? resource = null,
         WorldEntityKind targetEntityKind = WorldEntityKind.None,
         double costTime = 0, double costFatigue = 0, double costMaterial = 0,
-        double targetValue = 1, int plannedTicks = 0, bool interruptible = true)
+        double targetValue = 1, int plannedTicks = 0, bool interruptible = true,
+        ResponseCurve needCurve = default)
     {
         if (string.IsNullOrEmpty(activityId))
             throw new ArgumentException("Id činnosti nesmí být prázdné.", nameof(activityId));
@@ -86,6 +90,8 @@ public readonly record struct ActivityDefinition
             throw new ArgumentOutOfRangeException(nameof(plannedTicks), plannedTicks, "Plánovaná délka nesmí být záporná.");
         PlannedTicks = plannedTicks;
         Interruptible = interruptible;
+        needCurve.Validate();
+        NeedCurve = needCurve;
     }
 
     static double ValidateCost(double value, string name)

@@ -361,8 +361,9 @@ public sealed partial class DecisionModule
             return true;
         }
         var urgency = Needs.GetUrgency(need);
-        // Síla kandidáta je naléhavost upravená důležitostí potřeby z profilu druhu.
-        strength = Math.Clamp(urgency * Needs.GetImportance(need), 0, 1);
+        // Síla kandidáta je naléhavost po křivce odezvy upravená důležitostí potřeby z profilu druhu.
+        var shaped = definition.NeedCurve.Evaluate(urgency);
+        strength = Math.Clamp(shaped * Needs.GetImportance(need), 0, 1);
         return Needs.HasNeed(need) && urgency > 0;
     }
 
