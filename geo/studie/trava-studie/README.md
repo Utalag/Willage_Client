@@ -145,3 +145,12 @@ Procedurální zem stojí softwarově asi +1–2 ms v celku a +5–7 ms, když z
 2. **A2 (koberec) nebo A (srst) jen jako podklad pod trsy nebo pro speciální povrchy** (mech, trávník u domů). Z dálky stačí 8–12 vrstev.
 3. **B nedoporučuji:** drahé a vizuálně nepřináší víc než C.
 4. **Stopa:** jedna textura na ostrov, nebo rolovací clipmapa kolem kamery [12], se zápisem času otisku. Sdílejí ji všechny druhy a stopy můžou dělat i vesničani, zvířata a vozíky. Počítá se na klientovi a do stavu hry nepatří.
+
+## Záznam studie
+
+Doplněno při úklidu repa 2026-12-14 z dokumentů studie. Studie je záznam
+možností, které se zkoušely, a toho, co přinesly.
+
+- Co se zkoušelo: Tráva a vegetace. Srovnávaly se techniky A a A2 shell texturing, B jednotlivá stébla jako instance a C trsy z prototypu, včetně větru a rozhrnování od postavičky.
+- Co přinesla: Srovnání technik, hustot a výšek je v tomto README, snímky a měření ve složce shots.
+- Co platí dál: Která technika platí dál, je k doplnění Janem. Závazná rozhodnutí generování jsou v docs/sjednoceni.
