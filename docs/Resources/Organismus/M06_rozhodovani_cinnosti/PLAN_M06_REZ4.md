@@ -1,3 +1,5 @@
+> **UZAVŘENO.** Řez 4 je dokončený a sloučený do `main`. Tento plán zůstává jako záznam rozhodnutí a auditu, není to pokyn k další práci. Označeno při úklidu repa 2026-12-14, viz `docs/UKLID_REPA.md`.
+
 # Plán řezu 4 M06: lov (WF.Hunt) osamělého vlka
 
 Stav: návrh k schválení Janem, 13. 12. 2026, upravený podle auditu plánu

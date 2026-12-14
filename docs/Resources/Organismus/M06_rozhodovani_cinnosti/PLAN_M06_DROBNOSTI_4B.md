@@ -1,3 +1,5 @@
+> **UZAVŘENO.** Drobnosti po řezu 4B jsou dokončené a sloučené do `main`. Tento plán zůstává jako záznam rozhodnutí a auditu, není to pokyn k další práci. Označeno při úklidu repa 2026-12-14, viz `docs/UKLID_REPA.md`.
+
 # Plán mini řezu M06: drobnosti po řezu 4B (`m06-drobnosti-4B`)
 
 Stav: SCHVÁLENO Janem 14. 12. 2026 (zpráva t213u). Plán je závazný pro implementaci na větvi
