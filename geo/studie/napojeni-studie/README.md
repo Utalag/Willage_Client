@@ -172,3 +172,12 @@ FRAMES=420 ./run.sh movie      # video shots/29_napojeni_demo.mp4
 4. Louka přímo u vody: travnatý břeh, bahno, slabší pěna a rákos (layout 1).
 5. Doplňky (pěna, vlnky, řídnutí trávy) zapnout vždy, jsou skoro zadarmo. Písek: šedobéžový, procedurální zrno a čeřiny, pásy uježděného písku u vody a trávy v písku před loukou (výchozí nastavení).
 6. Splat přístupu 2 počítat v shaderu z malé textury materiálů buněk místo v GDScriptu.
+
+## Záznam studie
+
+Doplněno při úklidu repa 2026-12-14 z dokumentů studie. Studie je záznam
+možností, které se zkoušely, a toho, co přinesly.
+
+- Co se zkoušelo: Napojování terénu louka, písek a voda. Srovnávala se klasická mřížka s přechodem na hranách buněk proti duální mřížce, nad stejnými daty a pohledy kamery, včetně doplňků mokrého písku a pěny.
+- Co přinesla: Oba přístupy běží vedle sebe bez švů na hranicích vzorků, výsledky a snímky jsou v tomto README a ve složce shots.
+- Co platí dál: Který přístup platí dál, je k doplnění Janem. Závazná rozhodnutí generování jsou v docs/sjednoceni.
