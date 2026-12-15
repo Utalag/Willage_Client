@@ -249,6 +249,125 @@ public static class Program
             new[] { MovementMode.Walk, MovementMode.Trot, MovementMode.Run, MovementMode.Sprint });
         Is(movement.BaseMobility == 11, "pohyb z presetu projde konstrukcí SpeciesMovement");
 
+
+        Section("Rozsahy kolem indexu");
+        var humanStrengthRange = Property(byId["clovek"], "strength").Range;
+        Is(humanStrengthRange is { Index: 400, SpreadPoints: 45, MinScore: 355, MaxScore: 445 },
+            "rozsah Síly člověka je index 400 plus minus rozptyl 45");
+        var humanIntelligenceRange = Property(byId["clovek"], "intelligence").Range;
+        Is(humanIntelligenceRange is not null &&
+           Math.Abs(humanIntelligenceRange.MinScore - 385) < 0.001 &&
+           Math.Abs(humanIntelligenceRange.MaxScore - 475) < 0.001,
+            "rozsah Inteligence člověka je asi 385 až 475 kolem indexu 430");
+        var humanMetricRange = byId["clovek"].MetricScores
+            .First(m => m.MetricId == "upper_body_strength_n").Range;
+        Is(humanMetricRange is { MinScore: 355, MaxScore: 445 },
+            "dílčí parametr používá rozptyl své vlastnosti podle E1-34");
+        Is(adapted.Presets.First(p => p.EntityId == "clovek").PropertyRanges["strength"] is { MinScore: 355, MaxScore: 445 },
+            "adaptér nese rozsahy vlastností do presetu");
+
+        // Stropy rozsahu: humanoid 700, biologický profil 800.
+        var ceilingModel = TestModel() with
+        {
+            Properties = new[]
+            {
+                new PropertyDefinition("mixed", new[]
+                {
+                    new MetricWeight("speed_ms", 0.5),
+                    new MetricWeight("threshold_ppm", 0.5),
+                }, Spread: new ScoreSpread(45, EvidenceStatus.Estimated, "testovaci rozptyl")),
+            },
+        };
+        var humanoidNearCeiling = Entity("humanoid", new[] { Obs("speed_ms", 8.75, "m/s") }) with { IsHumanoid = true };
+        var beastNearCeiling = Entity("beast", new[] { Obs("speed_ms", 9.75, "m/s") });
+        var ceilingEval = EcssEvaluator.Evaluate(
+            new EcssCatalog("test", new[] { humanoidNearCeiling, beastNearCeiling }), ceilingModel)
+            .ToDictionary(e => e.EntityId, StringComparer.Ordinal);
+        Near(Property(ceilingEval["humanoid"], "mixed").Range?.MaxScore, 700, 0.001,
+            "rozsah humanoida se ořízne na strop 700");
+        Near(Property(ceilingEval["beast"], "mixed").Range?.MaxScore, 800, 0.001,
+            "rozsah biologického profilu se ořízne na strop 800");
+        Is(EcssValidator.Validate(new EcssCatalog("test", new[] { humanoidNearCeiling }), ceilingModel)
+            .Any(i => i.Code == "range_ceiling_clipped"),
+            "validace varuje u rozsahu přes strop podle E1-36");
+
+        // Neaplikovatelné prostředí nemá rozsah ani u vlastnosti, ani u metriky.
+        var rangedMovementModel = MovementModel() with
+        {
+            Properties = MovementModel().Properties
+                .Select(p => p with { Spread = new ScoreSpread(40, EvidenceStatus.Estimated, "testovaci rozptyl") })
+                .ToArray(),
+        };
+        var rangedMovementEval = EcssEvaluator.Evaluate(movementCatalog, rangedMovementModel)
+            .ToDictionary(e => e.EntityId, StringComparer.Ordinal);
+        Is(Property(rangedMovementEval["deer"], "flight").Range is null &&
+           Property(rangedMovementEval["deer"], "ground_movement").Range is not null &&
+           Property(rangedMovementEval["owl"], "flight").Range is not null,
+            "neaplikovatelný let jelena nemá rozsah, pozemní pohyb a let sovy ano");
+
+        // Překryv rozsahů není chyba, validace ho jen počítá.
+        var overlaps = EcssRanges.Overlaps(evaluations);
+        Is(overlaps.Count > 0 && overlaps.All(o => o.OverlapPoints > 0),
+            "překryvy rozsahů se počítají pro dvojice entit");
+        Is(issues.Any(i => i.Code == "range_overlap" && i.Severity == ValidationSeverity.Info) &&
+           !issues.Any(i => i.Severity == ValidationSeverity.Error),
+            "překryv rozsahů je informace, ne validační chyba");
+        var wideModel = ceilingModel with
+        {
+            Properties = new[]
+            {
+                ceilingModel.Properties[0] with
+                {
+                    Spread = new ScoreSpread(150, EvidenceStatus.Estimated, "testovaci rozptyl"),
+                },
+            },
+        };
+        Is(EcssValidator.Validate(testCatalog, wideModel).Any(i => i.Code == "range_too_wide"),
+            "validace varuje u příliš širokého rozsahu podle E1-36");
+        var badSpreadModel = ceilingModel with
+        {
+            Properties = new[]
+            {
+                ceilingModel.Properties[0] with
+                {
+                    Spread = new ScoreSpread(-1, EvidenceStatus.Estimated, ""),
+                },
+            },
+        };
+        var badSpreadIssues = EcssValidator.Validate(testCatalog, badSpreadModel);
+        Is(badSpreadIssues.Any(i => i.Code == "spread_range") &&
+           badSpreadIssues.Any(i => i.Code == "spread_provenance"),
+            "validace odmítne záporný rozptyl bez provenience");
+
+        Section("Generování jedince z rozsahu");
+        var humanEntity = catalog.Entities.First(e => e.Id == "clovek");
+        var individual1 = IndividualGenerator.Generate(humanEntity, model, byId["clovek"], 42);
+        var individual2 = IndividualGenerator.Generate(humanEntity, model, byId["clovek"], 42);
+        var individual3 = IndividualGenerator.Generate(humanEntity, model, byId["clovek"], 43);
+        Is(individual1.CommonFactor == individual2.CommonFactor &&
+           individual1.MetricScores.Select(m => m.Score)
+               .SequenceEqual(individual2.MetricScores.Select(m => m.Score)),
+            "stejné semeno dá téhož jedince");
+        Is(individual1.MetricScores.Select(m => m.Score)
+               .Zip(individual3.MetricScores.Select(m => m.Score))
+               .Any(pair => pair.First != pair.Second),
+            "jiné semeno dá jiného jedince");
+        Is(individual1.MetricScores.All(m => m.Score is null || m.Range is null ||
+               (m.Score.Value >= m.Range.MinScore && m.Score.Value <= m.Range.MaxScore)),
+            "hodnoty parametrů jedince jsou uvnitř rozsahů");
+        Is(individual1.PropertyScores.All(p => p.Score is null || p.Range is null ||
+               (p.Score.Value >= p.Range.MinScore && p.Score.Value <= p.Range.MaxScore)),
+            "hodnoty vlastností jedince jsou uvnitř rozsahů a pod stropem");
+        double populationMean = Enumerable.Range(0, 400)
+            .Select(seed => IndividualGenerator.Generate(humanEntity, model, byId["clovek"], seed)
+                .PropertyScores.First(p => p.PropertyId == "strength").Score!.Value)
+            .Average();
+        Near(populationMean, 400, 8, "průměr populace jedinců sedí na index druhu");
+        var deerEntity = catalog.Entities.First(e => e.Id == "jelen_evropsky");
+        var deerIndividual = IndividualGenerator.Generate(deerEntity, model, byId["jelen_evropsky"], 7);
+        Is(deerIndividual.PropertyScores.All(p => p.Score is null || p.Score.Value <= 800),
+            "jedinec biologického profilu nepřekročí strop 800");
+
         Section("Determinismus");
         string first = EcssJson.SerializeEvaluations(EcssEvaluator.Evaluate(catalog, model));
         string second = EcssJson.SerializeEvaluations(EcssEvaluator.Evaluate(catalog, model));

@@ -1,5 +1,5 @@
 {
-  "version": "ecss-model-1a-1",
+  "version": "ecss-model-1a-2",
   "minimum_coverage": 0.6,
   "properties": [
     {
@@ -26,7 +26,12 @@
           "weight": 0.2
         }
       ],
-      "aggregation": "weighted_average"
+      "aggregation": "weighted_average",
+      "spread": {
+        "points": 45,
+        "evidence_status": "estimated",
+        "source": "pracovni odhad rozptylu individuality ECSS, prototyp Rozsahy indexu 35 az 50 bodu, nedoladeno"
+      }
     },
     {
       "id": "ground_movement",
@@ -49,7 +54,12 @@
         }
       ],
       "aggregation": "weighted_average",
-      "movement_environment": "ground"
+      "movement_environment": "ground",
+      "spread": {
+        "points": 40,
+        "evidence_status": "estimated",
+        "source": "pracovni odhad rozptylu individuality ECSS, prototyp Rozsahy indexu 35 az 50 bodu, nedoladeno"
+      }
     },
     {
       "id": "endurance",
@@ -71,7 +81,12 @@
           "weight": 0.25
         }
       ],
-      "aggregation": "weighted_average"
+      "aggregation": "weighted_average",
+      "spread": {
+        "points": 40,
+        "evidence_status": "estimated",
+        "source": "pracovni odhad rozptylu individuality ECSS, prototyp Rozsahy indexu 35 az 50 bodu, nedoladeno"
+      }
     },
     {
       "id": "intelligence",
@@ -117,7 +132,12 @@
           "weight": 0.1
         }
       ],
-      "aggregation": "weighted_average"
+      "aggregation": "weighted_average",
+      "spread": {
+        "points": 45,
+        "evidence_status": "estimated",
+        "source": "pracovni odhad rozptylu individuality ECSS, prototyp Rozsahy indexu 35 az 50 bodu, nedoladeno"
+      }
     },
     {
       "id": "smell",
@@ -143,7 +163,12 @@
           "weight": 0.15
         }
       ],
-      "aggregation": "weighted_average"
+      "aggregation": "weighted_average",
+      "spread": {
+        "points": 50,
+        "evidence_status": "estimated",
+        "source": "pracovni odhad rozptylu individuality ECSS, prototyp Rozsahy indexu 35 az 50 bodu, nedoladeno"
+      }
     }
   ],
   "metrics": [

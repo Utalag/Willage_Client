@@ -61,6 +61,11 @@ nízká nebo neznámá hodnota.
   průměrný člověk a člověk na lidském stropu a E1-16 až E1-22 podle
   doporučení plánu. Fáze 1A a 1B jsou implementované na větvi
   `ecss-rez-1` po průběžném auditu po 1A, 1C čeká na Janův pokyn.
+  Rozsahy kolem indexu podle E1-34 až E1-36 jsou na Janův pokyn
+  zapracované do kódu 1A jako pracovní provedení: index je průměr
+  druhu, rozptyl v bodech skóre dává rozsah individuality a jedinec
+  se generuje deterministicky podle semene. Šířky rozptylů a tvar
+  rozdělení jsou pracovní odhady, kalibrace není doladěná.
   Kalibrace hodnot a kotev zůstává pracovní a nedoladěná. Anatomie
   a rozsahy z HeroesOfLegends_V2 jsou návrh pro 1C (E1-23 až E1-27),
   zatím laděné v prototypu v Google Tabulkách na listu Anatomie
@@ -69,6 +74,8 @@ nízká nebo neznámá hodnota.
   nejdřív v tabulce a potom v kódu. Koncepční
   návrh zbraní pro Organismus je v
   [../organismus/navrhy/koncept-zbrane-a-boj.md](../organismus/navrhy/koncept-zbrane-a-boj.md).
+  Studie využití uceleného konceptu ECSS v Organismu je v
+  [STUDIE_VYUZITI_V_ORGANISMU.md](STUDIE_VYUZITI_V_ORGANISMU.md).
 - Východiskem je koncept ECSS v1.0, který Jan řešil s GPT. Koncept je
   koncepční specifikace, číselné příklady v něm jsou kalibrační a herní
   návrhy. Nic z konceptu není rozhodnuté v repu, dokud to Jan neschválí,

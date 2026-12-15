@@ -40,6 +40,7 @@ public static class EcssValidator
 
         foreach (var property in model.Properties)
         {
+            ValidateSpread(property.Spread, issues, propertyId: property.Id);
             if (property.Metrics.Count == 0)
                 issues.Add(Error("property_empty", $"Vlastnost {property.Id} nemá dílčí metriky.", propertyId: property.Id));
             if (property.Metrics.Any(m => !double.IsFinite(m.Weight) || m.Weight < 0) ||
@@ -104,8 +105,14 @@ public static class EcssValidator
                         issues.Add(Error("humanoid_ceiling", $"Humanoidní entita {entity.Id} překračuje strop 700 ve vlastnosti {property.PropertyId} bez označení anomálie.", entity.Id, propertyId: property.PropertyId));
                     if (!entity.AllowAnomaly && !entity.IsHumanoid && property.Score.Value > 800)
                         issues.Add(Error("biological_ceiling", $"Biologická entita {entity.Id} překračuje strop 800 ve vlastnosti {property.PropertyId} bez označení anomálie.", entity.Id, propertyId: property.PropertyId));
+                    ValidateRange(entity, property, model, issues);
                 }
             }
+            // Překryv rozsahů sám není laps (E1-36), validace ho jen počítá.
+            foreach (var group in EcssRanges.Overlaps(evaluations).GroupBy(o => o.PropertyId, StringComparer.Ordinal))
+                issues.Add(new ValidationIssue(ValidationSeverity.Info, "range_overlap",
+                    $"Rozsahy individuality vlastnosti {group.Key} se překrývají u {group.Count()} dvojic entit, pořadí určuje index.",
+                    PropertyId: group.Key));
         }
 
         return issues
@@ -117,8 +124,49 @@ public static class EcssValidator
             .ToArray();
     }
 
+    // Pracovní práh příliš širokého rozsahu v bodech skóre (E1-36),
+    // šířky z prototypu jsou 35 až 50, práh není rozhodnutí Jana.
+    const double WideSpreadPoints = 100;
+
+    static void ValidateSpread(
+        ScoreSpread? spread, List<ValidationIssue> issues,
+        string? entityId = null, string? metricId = null, string? propertyId = null)
+    {
+        if (spread is null) return;
+        if (!double.IsFinite(spread.Points) || spread.Points < 0 || spread.Points > 1000)
+            issues.Add(Error("spread_range", "Rozptyl individuality musí být v rozsahu 0 až 1000 bodů skóre.", entityId, metricId, propertyId));
+        if (string.IsNullOrWhiteSpace(spread.Source))
+            issues.Add(Error("spread_provenance", "Rozptyl individuality nemá provenienci.", entityId, metricId, propertyId));
+    }
+
+    static void ValidateRange(
+        EcssEntity entity, PropertyScore property, EcssModel model, List<ValidationIssue> issues)
+    {
+        if (property.Range is not { } range || property.Score is not { } score) return;
+        double ceiling = EcssRanges.CeilingFor(entity);
+        if (!entity.AllowAnomaly && score + range.SpreadPoints > ceiling)
+            issues.Add(new ValidationIssue(ValidationSeverity.Warning, "range_ceiling_clipped",
+                $"Rozsah vlastnosti {property.PropertyId} entity {entity.Id} přesahuje strop {ceiling:0} a horní mez je oříznutá na {range.MaxScore:0.#}.",
+                entity.Id, PropertyId: property.PropertyId));
+        if (range.SpreadPoints > WideSpreadPoints)
+            issues.Add(new ValidationIssue(ValidationSeverity.Warning, "range_too_wide",
+                $"Rozsah vlastnosti {property.PropertyId} entity {entity.Id} má rozptyl {range.SpreadPoints:0.#} bodů, průměr přestává druh popisovat (pracovní práh {WideSpreadPoints:0}).",
+                entity.Id, PropertyId: property.PropertyId));
+        var categories = model.Categories.OrderBy(c => c.MinScore).ToArray();
+        int Band(double value) => Array.FindIndex(categories, c => value >= c.MinScore && value <= c.MaxScore);
+        int indexBand = Band(score);
+        int minBand = Band(range.MinScore);
+        int maxBand = Band(range.MaxScore);
+        if (indexBand >= 0 && minBand >= 0 && maxBand >= 0 &&
+            (indexBand - minBand >= 2 || maxBand - indexBand >= 2))
+            issues.Add(new ValidationIssue(ValidationSeverity.Warning, "range_category_span",
+                $"Rozsah vlastnosti {property.PropertyId} entity {entity.Id} opouští kategorii druhu o celé pásmo.",
+                entity.Id, PropertyId: property.PropertyId));
+    }
+
     static void ValidateMetric(MetricDefinition metric, List<ValidationIssue> issues)
     {
+        ValidateSpread(metric.Spread, issues, metricId: metric.Id, propertyId: metric.PropertyId);
         if (metric.Direction is MetricDirection.OptimalInterval or MetricDirection.Categorical)
             issues.Add(Error("metric_direction_deferred", $"Směr metriky {metric.Id} je v 1A odložený a validace ho odmítá.", metricId: metric.Id));
         if (!double.IsFinite(metric.MinRawValue) || !double.IsFinite(metric.MaxRawValue) || metric.MinRawValue > metric.MaxRawValue)
@@ -154,6 +202,16 @@ public static class EcssValidator
         IReadOnlyDictionary<string, MetricDefinition> metricsById,
         List<ValidationIssue> issues)
     {
+        foreach (var group in (entity.PropertySpreads ?? Array.Empty<PropertySpreadOverride>())
+                     .GroupBy(o => o.PropertyId, StringComparer.Ordinal).Where(g => g.Count() > 1))
+            issues.Add(Error("duplicate_property_spread", $"Entita {entity.Id} má přepis rozptylu vlastnosti {group.Key} vícekrát.", entity.Id, propertyId: group.Key));
+        foreach (var spreadOverride in entity.PropertySpreads ?? Array.Empty<PropertySpreadOverride>())
+        {
+            if (!model.Properties.Any(p => string.Equals(p.Id, spreadOverride.PropertyId, StringComparison.Ordinal)))
+                issues.Add(Error("property_spread_unknown", $"Entita {entity.Id} přepisuje rozptyl neznámé vlastnosti {spreadOverride.PropertyId}.", entity.Id, propertyId: spreadOverride.PropertyId));
+            ValidateSpread(spreadOverride.Spread, issues, entity.Id, propertyId: spreadOverride.PropertyId);
+        }
+
         foreach (var group in entity.Observations.GroupBy(o => o.MetricId, StringComparer.Ordinal).Where(g => g.Count() > 1))
             issues.Add(Error("duplicate_observation", $"Entita {entity.Id} má metriku {group.Key} vícekrát.", entity.Id, group.Key));
 

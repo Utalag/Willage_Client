@@ -25,9 +25,20 @@ public static class PresetGenerator
         var builder = new StringBuilder();
         builder.Append(model.Version).Append('|').Append(catalog.Version).Append('|')
             .Append(deviations.Version).Append('|').Append(AdapterVersion.Current).Append('\n');
+        foreach (var property in model.Properties.OrderBy(p => p.Id, StringComparer.Ordinal))
+            builder.Append("property|").Append(property.Id).Append('|')
+                .Append(property.Spread?.Points.ToString("R", CultureInfo.InvariantCulture)).Append('\n');
+        foreach (var metric in model.Metrics.OrderBy(m => m.Id, StringComparer.Ordinal))
+            if (metric.Spread is not null)
+                builder.Append("metric|").Append(metric.Id).Append('|')
+                    .Append(metric.Spread.Points.ToString("R", CultureInfo.InvariantCulture)).Append('\n');
         foreach (var entity in catalog.Entities.OrderBy(e => e.Id, StringComparer.Ordinal))
         {
             builder.Append(entity.Id);
+            foreach (var spreadOverride in (entity.PropertySpreads ?? Array.Empty<PropertySpreadOverride>())
+                         .OrderBy(o => o.PropertyId, StringComparer.Ordinal))
+                builder.Append('|').Append(spreadOverride.PropertyId).Append('~')
+                    .Append(spreadOverride.Spread.Points.ToString("R", CultureInfo.InvariantCulture));
             foreach (var observation in entity.Observations.OrderBy(o => o.MetricId, StringComparer.Ordinal))
                 builder.Append('|').Append(observation.MetricId).Append('=')
                     .Append(observation.Value.ToString("R", CultureInfo.InvariantCulture));
@@ -66,7 +77,11 @@ public static class PresetGenerator
         builder.AppendLine("        string SpeciesId, string Name, bool IsHumanoid,");
         builder.AppendLine("        double? WalkSpeedMS, double? TrotSpeedMS, double? RunSpeedMS, double? SprintSpeedMS,");
         builder.AppendLine("        double? TrotSpeedMult, double? SprintSpeedMult, double? SmellInputRadiusM,");
-        builder.AppendLine("        int? StrengthPreview, int? EndurancePreview, int? IntelligencePreview, int? BaseMobilityPreview);");
+        builder.AppendLine("        int? StrengthPreview, int? EndurancePreview, int? IntelligencePreview, int? BaseMobilityPreview,");
+        builder.AppendLine("        double? StrengthRangeMin, double? StrengthRangeMax,");
+        builder.AppendLine("        double? EnduranceRangeMin, double? EnduranceRangeMax,");
+        builder.AppendLine("        double? IntelligenceRangeMin, double? IntelligenceRangeMax,");
+        builder.AppendLine("        double? GroundMovementRangeMin, double? GroundMovementRangeMax);");
         builder.AppendLine();
         builder.AppendLine("    /// <summary>Všechny generované presety v pořadí podle id.</summary>");
         builder.AppendLine("    internal static readonly Preset[] All =");
@@ -87,7 +102,15 @@ public static class PresetGenerator
                 .Append(Int(Preview(preset, "strength"))).Append(", ")
                 .Append(Int(Preview(preset, "endurance"))).Append(", ")
                 .Append(Int(Preview(preset, "intelligence"))).Append(", ")
-                .Append(Int(Preview(preset, "base_mobility")))
+                .Append(Int(Preview(preset, "base_mobility"))).Append(", ")
+                .Append(Num(RangeMin(preset, "strength"))).Append(", ")
+                .Append(Num(RangeMax(preset, "strength"))).Append(", ")
+                .Append(Num(RangeMin(preset, "endurance"))).Append(", ")
+                .Append(Num(RangeMax(preset, "endurance"))).Append(", ")
+                .Append(Num(RangeMin(preset, "intelligence"))).Append(", ")
+                .Append(Num(RangeMax(preset, "intelligence"))).Append(", ")
+                .Append(Num(RangeMin(preset, "ground_movement"))).Append(", ")
+                .Append(Num(RangeMax(preset, "ground_movement")))
                 .AppendLine("),");
         }
         builder.AppendLine("    };");
@@ -124,8 +147,10 @@ public static class PresetGenerator
             foreach (var propertyId in propertyIds)
             {
                 var score = preset.PropertyScores.GetValueOrDefault(propertyId);
+                var range = preset.PropertyRanges.GetValueOrDefault(propertyId);
                 builder.Append(score.HasValue
-                    ? $" {score.Value:0.#} / {preset.PropertyCategories.GetValueOrDefault(propertyId)} / {preset.PropertyRanks.GetValueOrDefault(propertyId)} / {preset.PropertyCoverage.GetValueOrDefault(propertyId):0.00} |"
+                    ? $" {score.Value:0.#}" + (range is null ? "" : $" ({range.MinScore:0.#}-{range.MaxScore:0.#})") +
+                      $" / {preset.PropertyCategories.GetValueOrDefault(propertyId)} / {preset.PropertyRanks.GetValueOrDefault(propertyId)} / {preset.PropertyCoverage.GetValueOrDefault(propertyId):0.00} |"
                     : " bez skóre |");
             }
             builder.AppendLine(" " + string.Join(", ", preset.PreviewDegrees
@@ -156,6 +181,12 @@ public static class PresetGenerator
 
     static double? Value(WillagePreset preset, string target) =>
         preset.EffectiveValues.TryGetValue(target, out var value) ? value : null;
+
+    static double? RangeMin(WillagePreset preset, string propertyId) =>
+        preset.PropertyRanges.TryGetValue(propertyId, out var range) ? range?.MinScore : null;
+
+    static double? RangeMax(WillagePreset preset, string propertyId) =>
+        preset.PropertyRanges.TryGetValue(propertyId, out var range) ? range?.MaxScore : null;
 
     static int? Preview(WillagePreset preset, string key) =>
         preset.PreviewDegrees.TryGetValue(key, out var value) ? value : null;

@@ -28,12 +28,20 @@ public static class EcssEvaluator
                 .GroupBy(o => o.MetricId, StringComparer.Ordinal)
                 .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
             var scores = new List<MetricScore>();
+            var propertiesById = properties.ToDictionary(p => p.Id, StringComparer.Ordinal);
             foreach (var metric in model.Metrics.OrderBy(m => m.Id, StringComparer.Ordinal))
             {
                 if (observations.TryGetValue(metric.Id, out var observation))
                 {
                     var score = Normalize(metric, observation.Value, out var clipped);
-                    scores.Add(new MetricScore(metric.Id, score, clipped));
+                    ScoreRange? range = null;
+                    if (propertiesById.TryGetValue(metric.PropertyId, out var property) &&
+                        IsApplicable(entity, property) &&
+                        EcssRanges.SpreadFor(entity, property, metric) is { } spread)
+                    {
+                        range = EcssRanges.RangeFor(score, spread.Points, EcssRanges.CeilingFor(entity));
+                    }
+                    scores.Add(new MetricScore(metric.Id, score, clipped, range));
                 }
                 else
                 {
@@ -86,8 +94,7 @@ public static class EcssEvaluator
         IReadOnlyDictionary<string, double?> scoreByMetric,
         EcssModel model)
     {
-        if (property.MovementEnvironment is not null &&
-            !entity.MovementEnvironments.Contains(property.MovementEnvironment, StringComparer.Ordinal))
+        if (!IsApplicable(entity, property))
         {
             return new PropertyScore(property.Id, false, null, 0, false, null, null);
         }
@@ -116,6 +123,9 @@ public static class EcssEvaluator
         var category = model.Categories
             .OrderBy(c => c.MinScore)
             .FirstOrDefault(c => score >= c.MinScore && score <= c.MaxScore);
+        var range = EcssRanges.SpreadFor(entity, property) is { } spread
+            ? EcssRanges.RangeFor(score, spread.Points, EcssRanges.CeilingFor(entity))
+            : null;
         return new PropertyScore(
             property.Id,
             true,
@@ -123,8 +133,13 @@ public static class EcssEvaluator
             coverage,
             coverage < model.MinimumCoverage,
             category?.Id,
-            null);
+            null,
+            range);
     }
+
+    static bool IsApplicable(EcssEntity entity, PropertyDefinition property) =>
+        property.MovementEnvironment is null ||
+        entity.MovementEnvironments.Contains(property.MovementEnvironment, StringComparer.Ordinal);
 
     /// <summary>Normalizuje surovou hodnotu kusově lineární interpolací mezi kotvami.</summary>
     internal static double Normalize(MetricDefinition metric, double value, out bool clipped)

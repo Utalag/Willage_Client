@@ -18,7 +18,7 @@
       "unit": "N",
       "evidence_status": "estimated",
       "source": "kalibracni profil prumerneho cloveka ECSS 1A, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     },
     {
       "metric_id": "lower_body_strength_n",
@@ -26,7 +26,7 @@
       "unit": "N",
       "evidence_status": "estimated",
       "source": "kalibracni profil prumerneho cloveka ECSS 1A, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     },
     {
       "metric_id": "pulling_force_n",
@@ -34,7 +34,7 @@
       "unit": "N",
       "evidence_status": "estimated",
       "source": "kalibracni profil prumerneho cloveka ECSS 1A, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     },
     {
       "metric_id": "pushing_force_n",
@@ -42,7 +42,7 @@
       "unit": "N",
       "evidence_status": "estimated",
       "source": "kalibracni profil prumerneho cloveka ECSS 1A, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     },
     {
       "metric_id": "carrying_capacity_kg",
@@ -50,7 +50,7 @@
       "unit": "kg",
       "evidence_status": "estimated",
       "source": "kalibracni profil prumerneho cloveka ECSS 1A, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     },
     {
       "metric_id": "walk_speed_ms",
@@ -58,7 +58,7 @@
       "unit": "m/s",
       "evidence_status": "estimated",
       "source": "pracovni testovaci data ReferenceCreatures, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     },
     {
       "metric_id": "trot_speed_ms",
@@ -66,7 +66,7 @@
       "unit": "m/s",
       "evidence_status": "estimated",
       "source": "pracovni testovaci data ReferenceCreatures, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     },
     {
       "metric_id": "run_speed_ms",
@@ -74,7 +74,7 @@
       "unit": "m/s",
       "evidence_status": "estimated",
       "source": "pracovni testovaci data ReferenceCreatures, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     },
     {
       "metric_id": "sprint_speed_ms",
@@ -82,7 +82,7 @@
       "unit": "m/s",
       "evidence_status": "estimated",
       "source": "pracovni testovaci data ReferenceCreatures, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     },
     {
       "metric_id": "sustained_load_hours",
@@ -90,7 +90,7 @@
       "unit": "h",
       "evidence_status": "estimated",
       "source": "kalibracni profil prumerneho cloveka ECSS 1A, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     },
     {
       "metric_id": "recovery_rate_per_hour",
@@ -98,7 +98,7 @@
       "unit": "1/h",
       "evidence_status": "estimated",
       "source": "kalibracni profil prumerneho cloveka ECSS 1A, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     },
     {
       "metric_id": "repeat_performance_ratio",
@@ -106,7 +106,7 @@
       "unit": "ratio",
       "evidence_status": "estimated",
       "source": "kalibracni profil prumerneho cloveka ECSS 1A, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     },
     {
       "metric_id": "fatigue_resistance_index",
@@ -114,7 +114,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "kalibracni profil prumerneho cloveka ECSS 1A, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     },
     {
       "metric_id": "perception_attention_index",
@@ -122,7 +122,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "kalibracni profil prumerneho cloveka ECSS 1A, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     },
     {
       "metric_id": "memory_index",
@@ -130,7 +130,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "kalibracni profil prumerneho cloveka ECSS 1A, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     },
     {
       "metric_id": "learning_index",
@@ -138,7 +138,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "kalibracni profil prumerneho cloveka ECSS 1A, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     },
     {
       "metric_id": "problem_solving_index",
@@ -146,7 +146,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "kalibracni profil prumerneho cloveka ECSS 1A, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     },
     {
       "metric_id": "social_communication_index",
@@ -154,7 +154,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "kalibracni profil prumerneho cloveka ECSS 1A, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     },
     {
       "metric_id": "relationships_bonds_index",
@@ -162,7 +162,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "kalibracni profil prumerneho cloveka ECSS 1A, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     },
     {
       "metric_id": "abstract_reasoning_index",
@@ -170,7 +170,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "kalibracni profil prumerneho cloveka ECSS 1A, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     },
     {
       "metric_id": "spatial_reasoning_index",
@@ -178,7 +178,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "kalibracni profil prumerneho cloveka ECSS 1A, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     },
     {
       "metric_id": "planning_index",
@@ -186,7 +186,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "kalibracni profil prumerneho cloveka ECSS 1A, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     },
     {
       "metric_id": "tool_use_index",
@@ -194,7 +194,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "kalibracni profil prumerneho cloveka ECSS 1A, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     },
     {
       "metric_id": "smell_discrimination_index",
@@ -202,7 +202,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "kalibracni profil prumerneho cloveka ECSS 1A, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     },
     {
       "metric_id": "scent_tracking_index",
@@ -210,7 +210,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "kalibracni profil prumerneho cloveka ECSS 1A, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     },
     {
       "metric_id": "scent_memory_index",
@@ -218,7 +218,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "kalibracni profil prumerneho cloveka ECSS 1A, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     },
     {
       "metric_id": "smell_detection_threshold_ppm",
@@ -226,7 +226,7 @@
       "unit": "ppm",
       "evidence_status": "estimated",
       "source": "kalibracni profil prumerneho cloveka ECSS 1A, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     },
     {
       "metric_id": "smell_range_m",
@@ -234,7 +234,7 @@
       "unit": "m",
       "evidence_status": "estimated",
       "source": "pracovni testovaci data ReferenceCreatures, odhad",
-      "model_version": "ecss-model-1a-1"
+      "model_version": "ecss-model-1a-2"
     }
   ]
 }

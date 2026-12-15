@@ -20,6 +20,7 @@ public sealed record WillagePreset(
     IReadOnlyDictionary<string, string?> PropertyCategories,
     IReadOnlyDictionary<string, int?> PropertyRanks,
     IReadOnlyDictionary<string, double> PropertyCoverage,
+    IReadOnlyDictionary<string, ScoreRange?> PropertyRanges,
     IReadOnlyDictionary<string, int> PreviewDegrees,
     IReadOnlyDictionary<string, double> EffectiveValues,
     IReadOnlyList<GameDeviation> AppliedDeviations);
@@ -115,6 +116,7 @@ public static class WillageAdapter
                 evaluation.PropertyScores.ToDictionary(p => p.PropertyId, p => p.CategoryId, StringComparer.Ordinal),
                 evaluation.PropertyScores.ToDictionary(p => p.PropertyId, p => p.Rank, StringComparer.Ordinal),
                 evaluation.PropertyScores.ToDictionary(p => p.PropertyId, p => p.Coverage, StringComparer.Ordinal),
+                evaluation.PropertyScores.ToDictionary(p => p.PropertyId, p => p.Range, StringComparer.Ordinal),
                 preview,
                 effective[entity.Id],
                 applied[entity.Id].ToArray());

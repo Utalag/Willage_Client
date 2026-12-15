@@ -1499,9 +1499,15 @@ s verzí.
    E1-33 z konverzace o UCI, autonomie a oddělení instinktů,
    schopností, znalostí, dovedností, zkušeností a autonomie, čekají
    na rozhodnutí a do kódu ani tabulky se zatím nepromítají.
-   Rozhodnutí o rozsazích kolem indexu je v návrzích E1-34 až E1-36,
-   v prototypu se ladí na listech Rozsahy indexu a Rozsahy
-   parametrů a do kódu přejde až po odladění v tabulce v 1C.
+   Rozhodnutí o rozsazích kolem indexu je v návrzích E1-34 až E1-36.
+   Jan 2026-12-15 nařídil zapracovat je do hotového kódu fáze 1A:
+   rozptyl v bodech skóre u vlastnosti s přepisem u metriky a entity,
+   rozsah ve skóre vlastnosti i parametru omezený škálou a stropy
+   700 a 800, generování jedince deterministicky podle semene se
+   společným faktorem a validace překryvu. Šířky rozptylů 40 až 50
+   bodů, trojúhelníkový tvar rozdělení a práh příliš širokého rozsahu
+   100 bodů jsou pracovní odhady, ne doladěná kalibrace, a ladí se
+   dál v prototypu na listech Rozsahy indexu a Rozsahy parametrů.
 2. Povinný krok před převzetím čísel z prototypu v Google Tabulkách
    (P4): ověřit vzorce transformací. Pokud počítají z rozložení
    katalogu, tedy min, max nebo percentil přes katalog, přestaví se na

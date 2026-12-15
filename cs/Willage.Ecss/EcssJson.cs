@@ -25,7 +25,8 @@ public static class EcssJson
                 p.Id,
                 p.Metrics.Select(m => new MetricWeight(m.MetricId, m.Weight)).ToArray(),
                 p.Aggregation,
-                p.MovementEnvironment)).ToArray(),
+                p.MovementEnvironment,
+                Spread(p.Spread))).ToArray(),
             dto.Metrics.Select(m => new MetricDefinition(
                 m.Id,
                 m.PropertyId,
@@ -34,7 +35,8 @@ public static class EcssJson
                 m.MinRawValue,
                 m.MaxRawValue,
                 m.Anchors.Select(a => new NormalizationAnchor(
-                    a.RawValue, a.Score, a.EvidenceStatus, a.Source, a.Method)).ToArray())).ToArray(),
+                    a.RawValue, a.Score, a.EvidenceStatus, a.Source, a.Method)).ToArray(),
+                Spread(m.Spread))).ToArray(),
             dto.Categories.Select(c => new ScoreCategory(c.Id, c.MinScore, c.MaxScore)).ToArray());
     }
 
@@ -72,7 +74,11 @@ public static class EcssJson
                     dto.Observations.Select(o => new RawObservation(
                         o.MetricId, o.Value, o.Unit, o.EvidenceStatus, o.Source,
                         o.Method, o.Population, o.Sex, o.Age, o.Condition,
-                        o.Uncertainty, o.ModelVersion)).ToArray());
+                        o.Uncertainty, o.ModelVersion)).ToArray(),
+                    dto.PropertySpreads?.Select(o => new PropertySpreadOverride(
+                        o.PropertyId,
+                        Spread(o.Spread) ?? throw new InvalidDataException(
+                            $"Přepis rozptylu vlastnosti {o.PropertyId} entity {dto.Id} nemá rozptyl."))).ToArray());
             })
             .OrderBy(e => e.Id, StringComparer.Ordinal)
             .ToArray();
@@ -87,6 +93,14 @@ public static class EcssJson
             Converters = { new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower) },
         });
 
+    static ScoreSpread? Spread(SpreadDto? dto) => dto is null
+        ? null
+        : new ScoreSpread(dto.Points, dto.EvidenceStatus, dto.Source);
+
+    sealed record SpreadDto(double Points, EvidenceStatus EvidenceStatus, string Source);
+
+    sealed record PropertySpreadDto(string PropertyId, SpreadDto Spread);
+
     sealed record ModelDto(
         string Version,
         double MinimumCoverage,
@@ -98,7 +112,8 @@ public static class EcssJson
         string Id,
         List<MetricWeightDto> Metrics,
         AggregationMethod Aggregation = AggregationMethod.WeightedAverage,
-        string? MovementEnvironment = null);
+        string? MovementEnvironment = null,
+        SpreadDto? Spread = null);
 
     sealed record MetricWeightDto(string MetricId, double Weight);
 
@@ -109,7 +124,8 @@ public static class EcssJson
         MetricDirection Direction,
         double MinRawValue,
         double MaxRawValue,
-        List<AnchorDto> Anchors);
+        List<AnchorDto> Anchors,
+        SpreadDto? Spread = null);
 
     sealed record AnchorDto(
         double RawValue,
@@ -131,7 +147,8 @@ public static class EcssJson
         bool IsHumanoid,
         bool IsReferenceSpecialist,
         bool AllowAnomaly,
-        List<ObservationDto> Observations);
+        List<ObservationDto> Observations,
+        List<PropertySpreadDto>? PropertySpreads = null);
 
     sealed record ObservationDto(
         string MetricId,

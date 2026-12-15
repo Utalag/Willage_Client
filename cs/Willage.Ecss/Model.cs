@@ -43,6 +43,27 @@ public sealed record NormalizationAnchor(
     string Source,
     string? Method = null);
 
+/// <summary>
+/// Rozptyl individuality kolem indexu v bodech skóre, s proveniencí.
+/// Index je průměrná hodnota druhu, rozptyl je poloviční šířka rozsahu
+/// jedince kolem něj. Šířka je data modelu nebo katalogu, ne konstanta
+/// generátoru, a v prvním řezu je pracovní odhad.
+/// </summary>
+public sealed record ScoreSpread(
+    double Points,
+    EvidenceStatus EvidenceStatus,
+    string Source);
+
+/// <summary>
+/// Rozsah individuality kolem indexu: průměr druhu a dolní a horní mez
+/// jedince, omezené škálou 0 až 1000 a stropem vlastnosti.
+/// </summary>
+public sealed record ScoreRange(
+    double Index,
+    double SpreadPoints,
+    double MinScore,
+    double MaxScore);
+
 /// <summary>Definice dílčí metriky jako data modelu.</summary>
 public sealed record MetricDefinition(
     string Id,
@@ -51,7 +72,8 @@ public sealed record MetricDefinition(
     MetricDirection Direction,
     double MinRawValue,
     double MaxRawValue,
-    IReadOnlyList<NormalizationAnchor> Anchors);
+    IReadOnlyList<NormalizationAnchor> Anchors,
+    ScoreSpread? Spread = null);
 
 /// <summary>Váha dílčí metriky v souhrnné vlastnosti.</summary>
 public sealed record MetricWeight(string MetricId, double Weight);
@@ -61,7 +83,14 @@ public sealed record PropertyDefinition(
     string Id,
     IReadOnlyList<MetricWeight> Metrics,
     AggregationMethod Aggregation = AggregationMethod.WeightedAverage,
-    string? MovementEnvironment = null);
+    string? MovementEnvironment = null,
+    ScoreSpread? Spread = null);
+
+/// <summary>
+/// Přepis rozptylu vlastnosti pro konkrétní entitu katalogu. Bez přepisu
+/// platí rozptyl z definice vlastnosti v modelu.
+/// </summary>
+public sealed record PropertySpreadOverride(string PropertyId, ScoreSpread Spread);
 
 /// <summary>Pásmo kategorie skóre vlastnosti.</summary>
 public sealed record ScoreCategory(string Id, double MinScore, double MaxScore);
@@ -99,15 +128,24 @@ public sealed record EcssEntity(
     bool IsHumanoid,
     bool IsReferenceSpecialist,
     bool AllowAnomaly,
-    IReadOnlyList<RawObservation> Observations);
+    IReadOnlyList<RawObservation> Observations,
+    IReadOnlyList<PropertySpreadOverride>? PropertySpreads = null);
 
 /// <summary>Verzovaný katalog entit ECSS.</summary>
 public sealed record EcssCatalog(string Version, IReadOnlyList<EcssEntity> Entities);
 
-/// <summary>Skóre dílčí metriky. Chybějící hodnota je null, nikdy NaN.</summary>
-public sealed record MetricScore(string MetricId, double? Score, bool WasClipped);
+/// <summary>
+/// Skóre dílčí metriky jako index druhu s rozsahem individuality.
+/// Chybějící hodnota je null, nikdy NaN, a bez skóre není ani rozsah.
+/// </summary>
+public sealed record MetricScore(
+    string MetricId, double? Score, bool WasClipped, ScoreRange? Range = null);
 
-/// <summary>Skóre souhrnné vlastnosti včetně pokrytí, kategorie a pořadí.</summary>
+/// <summary>
+/// Skóre souhrnné vlastnosti jako index druhu včetně rozsahu
+/// individuality, pokrytí, kategorie a pořadí. Neaplikovatelné
+/// prostředí nemá skóre ani rozsah.
+/// </summary>
 public sealed record PropertyScore(
     string PropertyId,
     bool IsApplicable,
@@ -115,7 +153,8 @@ public sealed record PropertyScore(
     double Coverage,
     bool IsProvisional,
     string? CategoryId,
-    int? Rank);
+    int? Rank,
+    ScoreRange? Range = null);
 
 /// <summary>Vyhodnocení jedné entity vůči verzi modelu.</summary>
 public sealed record EntityEvaluation(
