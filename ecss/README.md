@@ -70,14 +70,17 @@ nízká nebo neznámá hodnota.
   a rozsahy z HeroesOfLegends_V2 jsou návrh pro 1C (E1-23 až E1-27),
   zatím laděné v prototypu v Google Tabulkách na listu Anatomie
   a rozsahy, do kódu přejdou až po odladění v tabulce. Rozhodnutí
-  o Inteligenci zvířat je v sekci 0.6 plánu. Adaptér podle Q4 a Q6
-  v sekci 0.7 už dává ne-humanoidům náhledový stupeň Inteligence 1
-  a entitě se štítkem `bez_mozku` stupeň 0, manuální výjimky a zbytek
-  provedení podle E1-28 přijdou až po odladění v tabulce. Koncepční
+  o Inteligenci zvířat je v sekci 0.6 plánu a jeho provedení v E1-28,
+  nejdřív v tabulce a potom v kódu. Koncepční
   návrh zbraní pro Organismus je v
   [../organismus/navrhy/koncept-zbrane-a-boj.md](../organismus/navrhy/koncept-zbrane-a-boj.md).
   Studie využití uceleného konceptu ECSS v Organismu je v
   [STUDIE_VYUZITI_V_ORGANISMU.md](STUDIE_VYUZITI_V_ORGANISMU.md).
+  Inventář parametrů Organismu podle bloků M01 až M20, exportovaný
+  2026-12-15 z prototypu v Google Tabulkách jako verzovaná kopie, je
+  v [INVENTAR_PARAMETRU.md](INVENTAR_PARAMETRU.md) a strojově
+  v [inventar-parametru.csv](inventar-parametru.csv). Tabulka zůstává
+  pracovní.
 - Východiskem je koncept ECSS v1.0, který Jan řešil s GPT. Koncept je
   koncepční specifikace, číselné příklady v něm jsou kalibrační a herní
   návrhy. Nic z konceptu není rozhodnuté v repu, dokud to Jan neschválí,
@@ -100,18 +103,6 @@ s testy, fáze 1B adaptér, odchylky a generátor, zbytek přijde v 1C:
   Organismu jako `internal` typy, bez změny veřejného povrchu
   Organismu. Přepnutí testů Organismu na generované presety je
   samostatné rozhodnutí Jana po srovnání v 1C.
-
-Generované výstupy, tedy `ecss/generovano/prehled-skal.md` a
-`cs/Willage.Organism.Tests/Presets/Generated/EcssGeneratedPresets.cs`,
-se needitují ručně. Po záměrné změně modelu, katalogu, odchylek nebo
-adaptéru se přegenerují z kořene repa příkazem
-`dotnet run --project cs/Willage.Ecss.Tests -- --regeneruj` (rozhodnutí
-Jana 2026-12-15). Běh bez přepínače je čistě kontrolní a při nesouladu
-selže s tímto příkazem v hlášce. Otisk vstupů v hlavičce výstupů
-zahrnuje kotvy, váhy, agregaci, kategorie, rozptyly, štítky a příznaky
-entit, surové hodnoty, odchylky a verze modelu, katalogu a adaptéru.
-Odchylka nese v `base_fingerprint` otisk základu bez odchylek a se
-starým otiskem se označí jako zastaralá.
 
 GEO a Organismus se drží zvlášť a ECSS je další samostatná oblast.
 Společná data všech projektů zůstávají v [../sdilene](../sdilene), katalog
