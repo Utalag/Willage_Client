@@ -34,8 +34,15 @@ Skóre 430 průměrného člověka je celkový průměr souhrnné Inteligence
 z deseti dílčích parametrů, ne 430 v každém parametru. Lidský strop
 souhrnu, trénovaný a geniální jedinec, odpovídá stupni 18
 v nezávazném náhledu a v katalogu ho nese entita člověk na lidském
-stropu. Neaplikovatelná je jen vlastnost prostředí pohybu, u Inteligence
-se chybějící schopnost zapisuje jako nízká nebo neznámá hodnota.
+stropu. U zvířat se rozlišují samostatné stupnice dílčích schopností
+Inteligence, souhrn je jen kategorie pro pořadí mezi zvířaty, ne číslo
+srovnatelné s člověkem. Náhledový stupeň Inteligence je u zvířat
+výchozě 1, u živočichů bez mozku 0 a vyšší jen jako manuálně
+nastavená výjimka, například delfín 8, obyčejná zvířata se v rozsahu
+1 až 3 neškálují. Inteligence se jako souhrn rozlišuje u humanoidů
+nebo tam, kde se manuálně nastaví. Neaplikovatelná je jen vlastnost
+prostředí pohybu, u Inteligence se chybějící schopnost zapisuje jako
+nízká nebo neznámá hodnota.
 
 ## Stav
 
@@ -52,13 +59,15 @@ se chybějící schopnost zapisuje jako nízká nebo neznámá hodnota.
   Kalibrace hodnot a kotev zůstává pracovní a nedoladěná. Anatomie
   a rozsahy z HeroesOfLegends_V2 jsou návrh pro 1C (E1-23 až E1-27),
   zatím laděné v prototypu v Google Tabulkách na listu Anatomie
-  a rozsahy, do kódu přejdou až po oslazení v tabulce. Koncepční
+  a rozsahy, do kódu přejdou až po odladění v tabulce. Rozhodnutí
+  o Inteligenci zvířat je v sekci 0.6 plánu a jeho provedení v E1-28,
+  nejdřív v tabulce a potom v kódu. Koncepční
   návrh zbraní pro Organismus je v
   [../organismus/navrhy/koncept-zbrane-a-boj.md](../organismus/navrhy/koncept-zbrane-a-boj.md).
 - Východiskem je koncept ECSS v1.0, který Jan řešil s GPT. Koncept je
   koncepční specifikace, číselné příklady v něm jsou kalibrační a herní
   návrhy. Nic z konceptu není rozhodnuté v repu, dokud to Jan neschválí,
-  kromě rozhodnutí Jana zapsaných v sekcích 0.1, 0.4 a 0.5 plánu.
+  kromě rozhodnutí Jana zapsaných v sekcích 0.1, 0.4, 0.5 a 0.6 plánu.
 
 ## Rozložení
 

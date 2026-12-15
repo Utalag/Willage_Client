@@ -3,8 +3,9 @@
 Stav: první řez schválený k implementaci fáze 1A Janem 2026-12-15.
 Plán je upravený podle Janových rozhodnutí o univerzálním jádru,
 náhledových stupních a složení hlavního katalogu (sekce 0.1 a 0.4),
-podle rozhodnutí Jana k nezávislému posouzení plánu (sekce 0.4)
-a podle rozhodnutí k fázi 1A (sekce 0.5). Fáze 1B a 1C se bez
+podle rozhodnutí Jana k nezávislému posouzení plánu (sekce 0.4),
+podle rozhodnutí k fázi 1A (sekce 0.5) a podle rozhodnutí
+o Inteligenci zvířat (sekce 0.6). Fáze 1B a 1C se bez
 dalšího Janova pokynu a průběžného auditu nespouštějí. Východiskem je koncept ECSS v1.0, který
 Jan řešil s GPT a předal jako `ECSS_Koncept_v1.0_0_d29s.md`. Koncept je
 koncepční specifikace, číselné příklady v něm jsou kalibrační a herní návrhy,
@@ -194,6 +195,34 @@ Jan 2026-12-15 rozhodl:
   stropu je `clovek_lidsky_strop` bez presetu Organismu.
 - **Implementace 1A spuštěná.** Jan nařídil rozhodnutí zapsat do plánu
   a implementovat fázi 1A. Průběžný audit po 1A zůstává branou před 1B.
+
+### 0.6 Rozhodnutí Jana o Inteligenci zvířat
+
+Jan 2026-12-15 rozhodl, závazně pro ECSS:
+
+- U zvířat stačí definovat samostatné stupnice dílčích schopností
+  Inteligence, tedy vnímání a pozornost, paměť, učení, řešení
+  problémů, sociální komunikace, vztahy a sociální vazby, hloubka
+  a abstraktní uvažování, prostorové uvažování, plánování a používání
+  nástrojů, protože ty řídí chování. Dílčí parametry, jejich skóre
+  a pořadí mezi zvířaty se zachovávají.
+- Souhrnná Inteligence zvířete jako číslo srovnatelné s člověkem
+  potřeba není. Souhrn u zvířete slouží jen jako kategorie pro pořadí
+  mezi zvířaty a pro odvození náhledového stupně, ne jako srovnání
+  s člověkem ani jako humanoidní škálování.
+- Náhledový stupeň Inteligence je u zvířat výchozě 1 a u živočichů
+  bez mozku 0. Obyčejná zvířata se v rozsahu stupňů 1 až 3
+  neškálují, vlk i ostatní obyčejná zvířata zůstávají na stupni 1.
+  Vyšší stupeň zvířete je jen manuálně nastavená výjimka, například
+  delfín na stupni 8.
+- Inteligence se jako souhrn rozlišuje u humanoidů nebo tam, kde se
+  manuálně nastaví. Humanoidé s nízkou Inteligencí stupňů 1 až 3
+  jsou na hraně zvířecího chování. Průměrný člověk má souhrnnou
+  Inteligenci 430 jako celkový průměr deseti dílčích parametrů a
+  lidský strop, trénovaný a geniální jedinec, odpovídá stupni 18.
+- Pořadí zavedení je nejdřív prototyp v Google Tabulkách a až po
+  odladění v tabulce kód. Kód 1A a 1B se tímto rozhodnutím zatím
+  nemění, viz E1-28.
 
 ## 1. Ověřený stav repa
 
@@ -540,7 +569,7 @@ tyto vlastnosti:
 | Síla | síla horní části těla N, síla dolní části těla N, tahová síla N, tlaková síla N, nosnost kg | lidská, průměrný člověk kolem 400 |
 | Obratnost | změna směru s, stabilita, koordinace, přesnost pohybu, reakce s | lidská |
 | Odolnost | doba udržení zátěže h, pokles výkonu v čase, rychlost zotavení, opakovatelnost výkonu | lidská |
-| Inteligence | vnímání a pozornost, paměť, učení, řešení problémů, sociální komunikace, vztahy a sociální vazby, hloubka a abstraktní uvažování, prostorové uvažování, plánování, používání nástrojů, vše index | lidská, průměrný člověk souhrn 430 jako celkový průměr, ne v každém parametru, lidský strop souhrnu stupeň 18 asi 633, elf 500 jako návrh |
+| Inteligence | vnímání a pozornost, paměť, učení, řešení problémů, sociální komunikace, vztahy a sociální vazby, hloubka a abstraktní uvažování, prostorové uvažování, plánování, používání nástrojů, vše index | lidská u humanoidů, průměrný člověk souhrn 430 jako celkový průměr, ne v každém parametru, lidský strop souhrnu stupeň 18 asi 633, elf 500 jako návrh; u zvířat samostatné stupnice dílčích schopností a souhrn jen jako kategorie, náhledový stupeň výchozě 1, bez mozku 0, vyšší stupeň jen manuální výjimkou |
 | Charisma a Vzhled | jen humanoidní sada atributů, dílčí metriky zatím odhadové | lidská, jen humanoidi |
 | Pohyb po zemi | rychlost chůze m/s, rychlost běhu m/s, rychlost sprintu m/s, rychlost poklusu m/s, rychlost na delší dráze m/s, akcelerace po zemi m/s² | přírodní i lidská podle metriky |
 | Let | rychlost cestovního letu m/s, maximální rychlost letu m/s, akcelerace ve vzduchu m/s², vytrvalost letu h, obratnost ve vzduchu | přírodní, specialista nejvýše 800 |
@@ -590,9 +619,20 @@ Inteligence nemá neaplikovatelné parametry (P2). Používání nástrojů
 u zvířat, která nástroje nepoužívají, se zapisuje jako nízká hodnota,
 a kde údaj chybí, jako neznámá hodnota, která snižuje pokrytí
 Inteligence. Vynechání by souhrn zvířete počítalo z devíti parametrů
-místo deseti a nadhodnotilo by ho proti člověku. Hodnoty jsou
+místo deseti a zkreslilo by pořadí mezi zvířaty. Hodnoty jsou
 odhadnuté a označené `estimated`. Původní `kognitivni_index` je
 nahrazený a do souhrnu nevstupuje.
+
+Podle rozhodnutí Jana v sekci 0.6 se u zvířat rozlišují samostatné
+stupnice dílčích schopností, protože ty řídí chování. Souhrnná
+Inteligence zvířete není číslo srovnatelné s člověkem, slouží jen
+jako kategorie pro pořadí mezi zvířaty a pro náhledový stupeň.
+Náhledový stupeň je u zvířat výchozě 1 a u živočichů bez mozku 0.
+Obyčejná zvířata se v rozsahu stupňů 1 až 3 neškálují, vlk i ostatní
+obyčejná zvířata zůstávají 1. Vyšší stupeň zvířete je jen manuálně
+nastavená výjimka, například delfín 8. Souhrnná
+Inteligence se rozlišuje u humanoidů nebo tam, kde se manuálně
+nastaví, humanoidé stupňů 1 až 3 jsou na hraně zvířecího chování.
 
 Kalibrace Inteligence: skóre 430 průměrného člověka je celkový
 vážený průměr souhrnné Inteligence z deseti dílčích parametrů, ne 430
@@ -660,7 +700,7 @@ s nízkými vlastnostmi. Vzácnost je nastavení světa a ECSS ji jen nese.
 | Atribut Síla, stupeň 1 až 32 | vyšší je lepší | skóre vlastnosti Síla | náhled |
 | Atribut Obratnost, stupeň 1 až 32 | vyšší je lepší | skóre vlastnosti Obratnost | náhled |
 | Atribut Odolnost, stupeň 1 až 32 | vyšší je lepší | skóre vlastnosti Odolnost | náhled |
-| Atribut Inteligence, stupeň 1 až 32, 0 jen inteligence | vyšší je lepší | skóre vlastnosti Inteligence | náhled |
+| Atribut Inteligence, stupeň 0 až 32, 0 jen inteligence | vyšší je lepší | u humanoidů a manuálně nastavených entit skóre souhrnné Inteligence, u zvířat kategorie ze samostatných stupnic dílčích schopností, výchozě 1, bez mozku 0, vyšší stupeň jen manuální výjimkou | náhled |
 | Atribut Charisma a Vzhled, jen humanoidi | vyšší je lepší | skóre vlastností Charisma a Vzhled, zatím odhad | náhled |
 | `Endurance` zvířat, 1 až 32, humanoidi null | vyšší je lepší | skóre vlastnosti Odolnost, samostatný náhled | náhled |
 
@@ -1037,7 +1077,7 @@ brána mezi fázemi, stejně jako u řezů M06.
 - Návrh pro 1C z HeroesOfLegends_V2 (Jan, 2026-12-15): anatomický
   profil a rozsahy hodnot druhu podle bodů E1-23 až E1-27. Nejdřív
   se ladí v prototypu v Google Tabulkách na listu Anatomie a rozsahy,
-  až se tam osladí, přejdou do modelu a katalogu jako data a do kódu.
+  až se tam odladí, přejdou do modelu a katalogu jako data a do kódu.
   Do té doby nejsou součástí modelu 1A ani 1B a jejich hodnoty
   v tabulce jsou pracovní odhady s proveniencí, ne zdroj pravdy.
 
@@ -1085,7 +1125,9 @@ plán je nevydává za schválená.
   kotvách 400 na 11 a 700 na 20. V katalogu lidský strop nese entita
   člověk na lidském stropu (P5). Doporučení: elf 500 přijmout jako kalibrační
   cíl souhrnné vlastnosti Inteligence smyšlené entity, dílčí parametry
-  se dopočítají tak, aby souhrny vyšly. Zamítnutá alternativa: člověk
+  se dopočítají tak, aby souhrny vyšly. Souhrn se rozlišuje u
+  humanoidů nebo manuálně nastavených entit, u zvířat platí sekce
+  0.6. Zamítnutá alternativa: člověk
   400 jako ostatní vlastnosti a 430 číst jako lidský strop.
 - **E1-03 Přírodní kalibrace čichu, sluchu, zraku a výbušnosti.**
   Rozhodnutí Jana (2026-12-15, P6): slon pro Čich a gepard pro
@@ -1164,7 +1206,10 @@ plán je nevydává za schválená.
 - **E1-15 Dílčí parametry Inteligence.** Rozhodnutí Jana: Inteligence se
   dělí do deseti dílčích parametrů sekce 6, každý s vlastní metrikou,
   kotvami, vahou a top zástupcem, souhrn se dopočítává agregací
-  a pokrytí se počítá zvlášť. Návrh tvaru: stejná váha 0,1 a stejné
+  a pokrytí se počítá zvlášť. U zvířat jsou dílčí parametry samostatné
+  stupnice schopností, které řídí chování, a souhrn je jen kategorie
+  pro pořadí mezi zvířaty, ne číslo srovnatelné s člověkem, viz
+  sekce 0.6. Návrh tvaru: stejná váha 0,1 a stejné
   kotvy pro všechny parametry v prvním řezu, používání nástrojů u zvířat jako nízká
   hodnota, nebo neznámá s odpovídajícím pokrytím, ne neaplikovatelné
   (P2). Zamítnutá alternativa: jeden kognitivní
@@ -1195,14 +1240,18 @@ rozsahem 1A:
   varování a nad 15 schválení Jana.
 - **E1-21 Stupeň 0 Inteligence a ořez náhledu na 1 až 32.** Podle
   doporučení náhled v 1B ořezává na 1 až 32 pro všechny atributy a
-  stupeň 0 zůstává jen hodnotou Organismu mimo náhled. Závazné mapování
-  se rozhodne zvlášť, včetně dopadu na zvířata s dnešní Inteligencí 1.
+  stupeň 0 zůstává jen hodnotou Organismu mimo náhled. Rozhodnutí Jana
+  v sekci 0.6 to pro Inteligenci upřesňuje: náhledový stupeň zvířete
+  je výchozě 1, u živočichů bez mozku 0 a vyšší jen manuální
+  výjimkou, obyčejná zvířata se v rozsahu 1 až 3 neškálují. Do kódu se to promítne až po
+  odladění v tabulce podle E1-28. Závazné mapování
+  se rozhodne zvlášť.
 - **E1-22 Id entity člověk na lidském stropu.** Podle doporučení je id
   `clovek_lidsky_strop` bez presetu Organismu.
 
 Návrhy z HeroesOfLegends_V2 pro 1C. Jan 2026-12-15 rozhodl, že se
 anatomie a rozsahy zapíšou do plánu jako návrh pro 1C a zatím do
-prototypu v Google Tabulkách, až se tam trochu osladí, tak do kódu.
+prototypu v Google Tabulkách, až se tam trochu odladí, tak do kódu.
 Tvar níže je návrh, ne schválená implementace:
 
 - **E1-23 Anatomický profil entity.** Doporučení: entita katalogu
@@ -1245,6 +1294,31 @@ Tvar níže je návrh, ne schválená implementace:
   schovat do pozemního pohybu a letu, kde had a vznášející se tvor
   vypadají jako běžci a letci.
 
+Rozhodnutí Jana o Inteligenci zvířat ze sekce 0.6 a co zbývá
+rozhodnout k jeho provedení:
+
+- **E1-28 Provedení Inteligence zvířat v tabulce a potom v kódu.**
+  Rozhodnutí Jana je v sekci 0.6. V prototypu v Google Tabulkách je
+  náhledový stupeň Inteligence zvířete výchozě 1, u živočicha bez
+  mozku 0 a vyšší jen jako manuálně nastavená výjimka, například
+  delfín 8. Obyčejná zvířata se v rozsahu stupňů 1 až 3 neškálují a
+  souhrn dílčích skóre stupeň zvířete neurčuje, slouží jen jako
+  kategorie pro pořadí mezi zvířaty. Po odladění v tabulce se do
+  kódu promítne: režim Inteligence entity (humanoid nebo manuálně
+  nastavená, zvíře, živočich bez mozku), manuální stupeň výjimky
+  jako data katalogu s důvodem, odvození náhledového stupně zvířete
+  v adaptéru místo dnešního přímého mapování souhrnného skóre na
+  stupeň 1 až 32, validace výchozího stupně 1, stupně 0 bez mozku a
+  manuálních výjimek a testy pro vlka 1, delfína 8, živočicha bez
+  mozku 0 a člověka 430 se stupněm asi 12. Dílčí parametry a jejich
+  pořadí mezi zvířaty v jádru zůstávají. K rozhodnutí zbývá: které
+  další druhy dostanou manuální výjimku nad stupeň 1 a odkud katalog
+  pozná živočicha bez mozku, například štítkem entity. Doporučení:
+  výjimky nad stupeň 1 jen manuálně s důvodem a živočicha bez mozku
+  nést štítkem entity. Zamítnutá alternativa: souhrnné skóre zvířete
+  dál mapovat na humanoidní stupně nebo na rozsah 1 až 3, kde vlk,
+  slon a vrána vycházejí jako nízká humanoidní Inteligence.
+
 Otevřené otázky konceptu zúžené na první řez: které vlastnosti jsou
 povinné pro plnohodnotný profil, přesné dílčí metriky a váhy Síly,
 pozemního pohybu, letu, plavání, Odolnosti a Obratnosti, kteří biologičtí zástupci budou referencí 800 a
@@ -1282,7 +1356,9 @@ s verzí.
 1. E1-01 a E1-05 Jan schválil a výběr 1A rozhodl v sekci 0.5.
    E1-06 a E1-13 jsou odložené, E1-10 je rozhodnutá hlavním katalogem
    21 entit podle sekce 4.1 a E1-16 až E1-22 se řídí doporučenými
-   postupy sekce 0.5. E1-02, E1-04 a E1-07 až E1-12 zůstávají návrhy
+   postupy sekce 0.5. Rozhodnutí o Inteligenci zvířat je v sekci 0.6
+   a jeho provedení v tabulce a potom v kódu v E1-28, kód se zatím
+   nemění. E1-02, E1-04 a E1-07 až E1-12 zůstávají návrhy
    pro další fáze, pokud je Jan nerozhodne dřív.
 2. Povinný krok před převzetím čísel z prototypu v Google Tabulkách
    (P4): ověřit vzorce transformací. Pokud počítají z rozložení
