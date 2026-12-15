@@ -1,10 +1,11 @@
 # ECSS řez 1: katalog, převodník a adaptér do Organismu
 
-Stav: návrh prvního řezu k rozhodnutí Jana, 2026-12-15, upravený podle
-Janových rozhodnutí o univerzálním jádru, náhledových stupních a složení
-hlavního katalogu (sekce 0.1 a 4.1) a podle rozhodnutí Jana k nezávislému
-posouzení plánu (sekce 0.4). Kód se podle tohoto plánu nespouští bez
-Janova pokynu. Východiskem je koncept ECSS v1.0, který
+Stav: první řez schválený k implementaci fáze 1A Janem 2026-12-15.
+Plán je upravený podle Janových rozhodnutí o univerzálním jádru,
+náhledových stupních a složení hlavního katalogu (sekce 0.1 a 0.4),
+podle rozhodnutí Jana k nezávislému posouzení plánu (sekce 0.4)
+a podle rozhodnutí k fázi 1A (sekce 0.5). Fáze 1B a 1C se bez
+dalšího Janova pokynu a průběžného auditu nespouštějí. Východiskem je koncept ECSS v1.0, který
 Jan řešil s GPT a předal jako `ECSS_Koncept_v1.0_0_d29s.md`. Koncept je
 koncepční specifikace, číselné příklady v něm jsou kalibrační a herní návrhy,
 ne vědecké normy. Nic z konceptu není rozhodnuté v repu, dokud to Jan
@@ -71,10 +72,10 @@ neschválí, s výjimkou bodů v sekci 0.1.
   ne jako přepis výsledku. Validace označuje odchylky mimo kategorii nebo
   přes jiný druh na škále. Je to návrh tvaru, který plyne z Janova zadání,
   konkrétní meze v sekci 9 jsou k rozhodnutí.
-- Kalibrační konvence konceptu, tedy kotvy 400, 700 a 800, inteligence
-  člověka 430 a elfa 500, čich, sluch, zrak a výbušnost podle biologických
-  specialistů a vyloučení síly skusu, jsou návrhy k Janovu rozhodnutí
-  v sekci 13, ne fakta ani rozhodnutí.
+- Kalibrační konvence konceptu, tedy kotvy 400, 700 a 800 a přírodní
+  kalibrace čichu, sluchu, zraku a výbušnosti, Jan schválil jako pracovní
+  konvenci prvního řezu (E1-01, sekce 0.5), ne jako biologická fakta.
+  Inteligence elfa 500 a vyloučení síly skusu zůstávají návrhy v sekci 13.
 - Hodnoty referenčních tvorů v `ReferenceCreatures` jsou pracovní testovací
   data. Plán je tak označuje všude, kde je používá.
 - Všechny vzorce adaptéru, pásma kategorií a prahy validace v tomto plánu
@@ -156,10 +157,43 @@ Ostatní sekce na ně odkazují značkou P1 až P8.
   zástupce Zraku a Sluchu.
 - **P7 SpeciesId průměrného člověka** (Jan, 2026-12-15). Zůstává `clovek`,
   shodně s testy Organismu.
-- **P8 Zúžení fáze 1A** (Jan, 2026-12-15). Fáze 1A je jádro se 3 až 4
-  vlastnostmi, tedy Síla, Pohyb po zemi, Inteligence a jeden smysl,
-  a 5 entitami. Plná sada vlastností a entit se přesouvá do fáze 1C.
-  Které entity a který smysl budou v 1A, je NÁVRH v sekci 11.1.
+- **P8 Zúžení fáze 1A** (Jan, 2026-12-15). Fáze 1A je zúžené jádro
+  s 5 entitami. Plná sada vlastností a entit se přesouvá do fáze 1C.
+  Konečný výběr vlastností a entit schválil Jan v sekci 0.5, včetně
+  přidání Odolnosti a odložení Obratnosti do 1C.
+
+### 0.5 Rozhodnutí Jana k fázi 1A
+
+Jan 2026-12-15 rozhodl:
+
+- **E1-01 schváleno.** Kalibrační kotvy člověk kolem 400, humanoidní
+  extrém 700, biologický specialista 800, anomálie 801 až 999 a 1000
+  jako absolutní teoretická hranice, s přírodní kalibrací čichu, sluchu,
+  zraku a výbušnosti, platí jako pracovní konvence prvního řezu.
+- **E1-05 schváleno.** Souhrnné skóre se počítá váženým průměrem
+  dílčích skóre. Minimální pokrytí plnohodnotného skóre je 0,6, pod ním
+  je skóre provizorní a vždy nese pokrytí.
+- **Výběr fáze 1A schválený s úpravou.** Vlastnosti 1A jsou Síla,
+  Pohyb po zemi, Odolnost, Inteligence a Čich. Odolnost je přidaná do
+  1A, Obratnost přijde až v 1C po rozhodnutí top zástupce pozemní
+  Obratnosti (E1-16). Entity 1A jsou jelen evropský, zajíc polní,
+  vlk obecný, průměrný člověk a člověk na lidském stropu. Let a plavání
+  se v 1A testují jen mechanismem neaplikovatelného prostředí na
+  testovacích datech.
+- **E1-16 až E1-22 podle doporučení plánu.** Jan nechal doporučené
+  postupy: E1-16 top zástupce pozemní Obratnosti zůstává k výběru před
+  1C a Obratnost proto není v 1A; E1-17 plavci se vyjmenují před 1C a
+  chybějící data plavání budou neznámá hodnota, ne neaplikovatelné
+  prostředí; E1-18 varování přes jiný druh se v 1B počítá vůči entitám,
+  které nejsou referenční specialisté; E1-19 vnímání a pozornost
+  v Inteligenci znamená zpracování podnětů bez dosahu a citlivosti
+  smyslů; E1-20 meze aditivních odchylek v 1B jsou do 5 procentních
+  bodů bez varování, 5 až 15 varování a nad 15 schválení Jana;
+  E1-21 náhled stupňů v 1B ořezává na 1 až 32 a stupeň 0 zůstává jen
+  hodnotou Organismu mimo náhled; E1-22 id entity člověk na lidském
+  stropu je `clovek_lidsky_strop` bez presetu Organismu.
+- **Implementace 1A spuštěná.** Jan nařídil rozhodnutí zapsat do plánu
+  a implementovat fázi 1A. Průběžný audit po 1A zůstává branou před 1B.
 
 ## 1. Ověřený stav repa
 
@@ -421,8 +455,12 @@ Kotvy musí být monotónní podle směru metriky a skóre kotev v rozsahu 0 až
 1000. Normalizace je kusově lineární interpolace mezi sousedními kotvami,
 mimo krajní kotvy se výsledek omezí na skóre krajní kotvy, dokud definice metriky výslovně nepovolí extrapolaci do anomálního pásma.
 Kotvy jsou data modelu s vlastní proveniencí, ne hodnoty převzaté
-z odhadu konkrétní entity (P1). Surová hodnota nad nejvyšší kotvou je
-u biologického profilu platná a zůstává v katalogu beze změny.
+z odhadu konkrétní entity (P1). Každá kotva proto nese surovou hodnotu,
+skóre, stav důkazu, zdroj a volitelnou metodiku. Pracovní kotva
+označená `estimated` se nesmí číst jako měření a skutečná surová
+hodnota entity se od stavu důkazu kotvy odlišuje. Surová hodnota nad
+nejvyšší kotvou je u biologického profilu platná a zůstává v katalogu
+beze změny.
 
 ### 5.3 Výsledek vyhodnocení
 
@@ -443,9 +481,9 @@ Navržený veřejný povrch jádra prvního řezu, vyjmenovaný celý:
 
 - `EcssCatalog`, `EcssEntity`, `RawObservation`, `EvidenceStatus`
 - `MetricDefinition`, `MetricDirection`, `NormalizationAnchor`,
-  `PropertyDefinition`, `AggregationMethod`, `EcssModel`
+  `MetricWeight`, `PropertyDefinition`, `AggregationMethod`, `EcssModel`
 - `EcssEvaluator`, `EntityEvaluation`, `MetricScore`, `PropertyScore`
-- `EcssValidator`, `ValidationIssue`, `ValidationSeverity`
+- `EcssValidator`, `ValidationIssue`, `ValidationSeverity`, `EcssJson`
 - `ScoreCategory` a pásma kategorií jako data modelu
 
 Adaptér a odchylky:
@@ -454,8 +492,39 @@ Adaptér a odchylky:
 - `GameDeviation`, `DeviationKind`, `DeviationSet`
 - `PresetGenerator`, `GenerationReport`
 
-Přesné signatury určí implementační krok 1A a zapíše je do tohoto plánu
-před kódem, aby audit měl co ověřovat. Veřejný povrch Organismu se prvním
+Přesné signatury jádra 1A jsou zapsané zde před kódem, aby audit měl co
+ověřovat:
+
+```csharp
+public static class EcssJson
+{
+    public static EcssModel LoadModel(string path);
+    public static EcssCatalog LoadCatalog(string directory);
+    public static string SerializeEvaluations(
+        IReadOnlyList<EntityEvaluation> evaluations);
+}
+
+public static class EcssEvaluator
+{
+    public static IReadOnlyList<EntityEvaluation> Evaluate(
+        EcssCatalog catalog, EcssModel model);
+}
+
+public static class EcssValidator
+{
+    public static IReadOnlyList<ValidationIssue> Validate(
+        EcssCatalog catalog, EcssModel model);
+}
+```
+
+Datové typy jsou neměnné záznamy s pojmenovanými vlastnostmi podle
+sekcí 5.1 a 5.2. Chybějící dílčí skóre i souhrnné skóre se zapisuje
+jako `null`, nikdy jako `NaN`. Neaplikovatelné prostředí pohybu má
+`IsApplicable` false, skóre, kategorii i pořadí `null` a pokrytí 0,
+které do žádného souhrnu nevstupuje. Remíza v pořadí dává stejné
+pořadí a výstup se řadí deterministicky podle id entity a vlastnosti.
+Směry optimální interval a kategorická metrika jsou v 1A výslovně
+odložené: validace je odmítne chybou, dokud je nedefinuje další krok. Veřejný povrch Organismu se prvním
 řezem nemění (P3). Generované presety vznikají v testovacím projektu
 jako náhrada `ReferenceCreatures`, nebo jako `internal` typy, a používají jen
 existující veřejné typy definic druhů. Veřejné presety v Organismu
@@ -873,23 +942,28 @@ brána mezi fázemi, stejně jako u řezů M06.
 - Projekty `Willage.Ecss` a `Willage.Ecss.Tests`, datový model sekce 5,
   načtení modelu a katalogu z JSON, normalizace, agregace, kategorie a
   validace sekce 8 bez adaptéru.
-- Rozsah 1A je zúžený na jádro (P8): 3 až 4 vlastnosti, tedy Síla,
-  Pohyb po zemi, Inteligence a jeden smysl, a 5 entit. Definice
-  vlastností a metrik jako data v `ecss/model/`, entity v `ecss/katalog/`,
-  kotvy jako pracovní hodnoty s proveniencí označené v datech.
-- NÁVRH entit 1A: čtyři referenční tvorové z `ReferenceCreatures`, kteří jsou
-  i v hlavním katalogu, tedy jelen evropský, zajíc polní, vlk obecný
-  a průměrný člověk (`clovek`), a jako pátý člověk na lidském stropu,
-  aby Inteligence měla kotvu lidského stropu. Pokrývají dva býložravce,
-  dravce a lidskou škálu a mají pracovní hodnoty i testy Organismu.
-  Alternativa za pátou entitu je skřet z `ReferenceCreatures`, ten je ale
-  rozšířením mimo hlavní katalog. Rozhoduje Jan.
-- NÁVRH smyslu 1A: Čich, protože mezi referenčními tvory má největší
-  rozptyl dosahů a ověří přírodní kalibraci. Alternativa je Zrak.
-  Rozhoduje Jan.
-- NÁVRH: let a plavání se v 1A testují jen na testovacích datech
-  mechanismu neaplikovatelného prostředí, jejich metriky a katalogové
-  hodnoty přijdou v 1C.
+- Rozsah 1A je zúžený na jádro (P8) a schválený Janem v sekci 0.5:
+  vlastnosti Síla, Pohyb po zemi, Odolnost, Inteligence a Čich a
+  5 entit. Definice vlastností a metrik jako data v `ecss/model/`,
+  entity v `ecss/katalog/`, kotvy jako pracovní hodnoty s proveniencí
+  označené v datech. Obratnost přijde až v 1C po rozhodnutí E1-16.
+- Entity 1A schválené Janem: jelen evropský, zajíc polní, vlk obecný,
+  průměrný člověk (`clovek`) a člověk na lidském stropu
+  (`clovek_lidsky_strop`, E1-22), aby Inteligence měla referenci
+  lidského stropu. Člověk na lidském stropu je referenční jedinec, ne
+  druh. V 1A má mimo Inteligenci výslovně stejné pracovní hodnoty jako
+  průměrný člověk, označené jako odhad a předpoklad referenční entity,
+  aby se netvrdilo, že trénovaný a geniální jedinec má zároveň jinou
+  Sílu, pohyb, Odolnost nebo Čich. Vlastní hodnoty ostatních vlastností
+  se doplní až s daty v 1C, preset Organismu pro něj nevzniká.
+- Smysl 1A schválený Janem je Čich, protože mezi referenčními tvory má
+  největší rozptyl dosahů a ověří přírodní kalibraci.
+- Let a plavání se v 1A testují jen na testovacích datech mechanismu
+  neaplikovatelného prostředí, jejich metriky a katalogové hodnoty
+  přijdou v 1C.
+- Hodnoty top zástupců se v 1A nepřebírají. Skutečná surová hodnota
+  entity a pracovní kotva modelu se odlišují stavem důkazu a zdrojem
+  podle sekce 5.2, takže odhad kotvy se nevydává za měření entity.
 - Testy: normalizace na kotvách a mezi nimi, směr metriky, chybějící údaj
   není nula, pokrytí a provizorní skóre, vážená agregace, geometrický
   průměr s nulou podle explicitního pravidla, neplatné kotvy a váhy,
@@ -975,11 +1049,13 @@ při implementaci, plán číslo předem neslibuje.
 Každý návrh má doporučení a zamítnutou alternativu. Rozhodnutí jsou Janova,
 plán je nevydává za schválená.
 
-- **E1-01 Kalibrační kotvy 400, 700 a 800.** Doporučení: přijmout jako
-  herní konvenci prvního řezu, průměrný člověk kolem 400 u lidské
-  kalibrace, humanoidní extrém nejvýše 700, běžný biologický specialista
-  nejvýše 800, nad 800 anomálie. Zamítnutá alternativa: škály bez stropů
-  podle druhu, kde lapsy hlídá jen pořadí a kategorie ztrácejí význam.
+- **E1-01 Kalibrační kotvy 400, 700 a 800: schváleno Janem
+  2026-12-15.** Pracovní konvence prvního řezu, průměrný člověk kolem
+  400 u lidské kalibrace, humanoidní extrém nejvýše 700, běžný
+  biologický specialista nejvýše 800, anomálie 801 až 999 a 1000 jako
+  absolutní teoretická hranice, přírodní kalibrace čichu, sluchu, zraku
+  a výbušnosti. Zamítnutá alternativa: škály bez stropů podle druhu,
+  kde lapsy hlídá jen pořadí a kategorie ztrácejí význam.
 - **E1-02 Inteligence člověka 430, lidský strop stupeň 18 a elf 500.**
   Rozhodnutí Jana: skóre 430 průměrného člověka je celkový průměr
   souhrnné Inteligence z deseti dílčích parametrů, ne 430 v každém
@@ -1004,11 +1080,11 @@ plán je nevydává za schválená.
   vstup adaptéru v prvním řezu, podle konceptu. Zamítnutá alternativa:
   přidat ji jako dílčí metriku Síly, což by zvýhodnilo dravce v souhrnné
   síle bez vztahu k ostatním složkám.
-- **E1-05 Agregace a pokrytí.** Doporučení: výchozí vážený aritmetický
-  průměr, geometrický průměr a minimum jen výslovnou volbou definice
-  vlastnosti, minimální pokrytí plnohodnotného skóre 0,6, pod ním
-  provizorní skóre s pokrytím. Zamítnutá alternativa: chybějící složky
-  počítat jako nulu, což koncept výslovně zakazuje.
+- **E1-05 Agregace a pokrytí: schváleno Janem 2026-12-15.** Výchozí
+  vážený aritmetický průměr, geometrický průměr a minimum jen výslovnou
+  volbou definice vlastnosti, minimální pokrytí plnohodnotného skóre
+  0,6, pod ním provizorní skóre s pokrytím. Zamítnutá alternativa:
+  chybějící složky počítat jako nulu, což koncept výslovně zakazuje.
 - **E1-06 Mapování skóre na stupně atributů: odložené a nezávazné.**
   Rozhodnutí Jana: ECSS se postaví univerzálně bez závazného mapování na
   stupně. Stupně 1 až 32 smí být v adaptéru a přehledu jen jako nezávazná
@@ -1075,39 +1151,34 @@ plán je nevydává za schválená.
   index, kde sociální, prostorová a nástrojová složka nejsou vidět
   a zvíře se srovnává s člověkem jedním číslem.
 
-Otevřené body z posouzení plánu. Jan je nerozhodl, NÁVRH je jen
-doporučení:
+Body z posouzení plánu. Jan 2026-12-15 nechal doporučené postupy
+podle sekce 0.5. Body, které patří do 1B nebo 1C, se tím nestávají
+rozsahem 1A:
 
-- **E1-16 Top zástupce pozemní Obratnosti.** Otevřené. NÁVRH: kočkovitá
-  šelma s doloženou rychlou změnou směru na zemi. Konkrétní druh
-  vybere Jan.
-- **E1-17 Plavání v hlavním katalogu.** Otevřené: sekce 6 uvádí jelena
-  s plaváním, sekce 4.1 jen obecně zástupce, kteří plavou. NÁVRH:
-  vyjmenovat plavce v tabulce 4.1. Savci, kteří plavat umějí, ale data
+- **E1-16 Top zástupce pozemní Obratnosti.** Podle doporučení zůstává
+  k výběru před 1C: kočkovitá šelma s doloženou rychlou změnou směru
+  na zemi. Konkrétní druh vybere Jan, Obratnost proto není v 1A.
+- **E1-17 Plavání v hlavním katalogu.** Podle doporučení se plavci
+  vyjmenují v tabulce 4.1 před 1C. Savci, kteří plavat umějí, ale data
   chybí, mají plavání aplikovatelné s neznámou hodnotou, ne
   neaplikovatelné, aby pokrytí ukázalo mezeru.
-- **E1-18 Varování přes jiný druh na škále a top zástupci.** Otevřené:
-  specialisté v pořadí přidají varování, která nevypovídají o běžných
-  tvorech. NÁVRH: varování počítat jen vůči entitám, které nejsou
-  referenční specialisté, a top zástupce v pořadí přehledu ukazovat
+- **E1-18 Varování přes jiný druh na škále a top zástupci.** Podle
+  doporučení se varování v 1B počítá jen vůči entitám, které nejsou
+  referenční specialisté, a top zástupci se v pořadí přehledu ukazují
   zvlášť.
-- **E1-19 Překryv vnímání a pozornosti se smysly.** Otevřené: hrozí
-  dvojí započtení stejné schopnosti v Inteligenci a ve Zraku, Sluchu
-  a Čichu. NÁVRH: vnímání a pozornost definovat jako zpracování
-  podnětů, tedy pozornost a rozlišení, bez dosahu a citlivosti smyslů,
-  a validací hlídat, že nepřebírá jejich metriky.
-- **E1-20 Meze aditivních odchylek procent.** Otevřené: sekce 9 má meze
-  jen pro násobek. NÁVRH: meze pro `additive` v procentních bodech, například
-  do 5 bodů bez varování, 5 až 15 varování, nad 15 schválení Jana.
-  Čísla jsou k rozhodnutí.
-- **E1-21 Stupeň 0 Inteligence a ořez náhledu na 1 až 32.** Otevřené:
-  Organismus zná stupeň 0 jen u Inteligence a `OrganismFacade` má zvláštní
-  pravidlo únavy pro Inteligenci do 2, náhled ořezává na 1 až 32.
-  NÁVRH: náhled ořezávat na 1 až 32 pro všechny atributy, stupeň 0
-  nechat jen jako hodnotu Organismu mimo náhled a při závazném mapování
-  rozhodnout zvlášť, včetně dopadu na zvířata s dnešní Inteligencí 1.
-- **E1-22 Id entity člověk na lidském stropu.** Otevřené. NÁVRH:
-  `clovek_lidsky_strop` jako id entity katalogu bez presetu Organismu.
+- **E1-19 Překryv vnímání a pozornosti se smysly.** Podle doporučení
+  vnímání a pozornost v Inteligenci znamená zpracování podnětů, tedy
+  pozornost a rozlišení, bez dosahu a citlivosti smyslů. Validace 1A
+  hlídá, že metrika Inteligence nepřebírá metriky smyslů.
+- **E1-20 Meze aditivních odchylek procent.** Podle doporučení jsou
+  meze pro `additive` v 1B do 5 procentních bodů bez varování, 5 až 15
+  varování a nad 15 schválení Jana.
+- **E1-21 Stupeň 0 Inteligence a ořez náhledu na 1 až 32.** Podle
+  doporučení náhled v 1B ořezává na 1 až 32 pro všechny atributy a
+  stupeň 0 zůstává jen hodnotou Organismu mimo náhled. Závazné mapování
+  se rozhodne zvlášť, včetně dopadu na zvířata s dnešní Inteligencí 1.
+- **E1-22 Id entity člověk na lidském stropu.** Podle doporučení je id
+  `clovek_lidsky_strop` bez presetu Organismu.
 
 Otevřené otázky konceptu zúžené na první řez: které vlastnosti jsou
 povinné pro plnohodnotný profil, přesné dílčí metriky a váhy Síly,
@@ -1143,11 +1214,11 @@ s verzí.
 
 ## 15. Další kroky
 
-1. Jan rozhodne návrhy E1-01 až E1-05 a E1-07 až E1-09, případně jen ty,
-   které blokují fázi 1A, tedy E1-01 a E1-05. E1-06 a E1-13 jsou odložené,
-   E1-10 je rozhodnutá hlavním katalogem
-   21 entit podle sekce 4.1. Otevřené body E1-16 až E1-22 fázi 1A
-   neblokují. NÁVRH: E1-19 a E1-21 rozhodnout před fází 1B.
+1. E1-01 a E1-05 Jan schválil a výběr 1A rozhodl v sekci 0.5.
+   E1-06 a E1-13 jsou odložené, E1-10 je rozhodnutá hlavním katalogem
+   21 entit podle sekce 4.1 a E1-16 až E1-22 se řídí doporučenými
+   postupy sekce 0.5. E1-02, E1-04 a E1-07 až E1-12 zůstávají návrhy
+   pro další fáze, pokud je Jan nerozhodne dřív.
 2. Povinný krok před převzetím čísel z prototypu v Google Tabulkách
    (P4): ověřit vzorce transformací. Pokud počítají z rozložení
    katalogu, tedy min, max nebo percentil přes katalog, přestaví se na
@@ -1160,7 +1231,7 @@ s verzí.
    na hlavní katalog. Doplní se do něj člověk na lidském stropu (P5)
    a skutečné surové hodnoty geparda, sokola a delfína (P1). Prototyp
    je nástroj ladění kalibrace, ne zdroj pravdy.
-3. Po schválení plánu implementace fáze 1A na vlastní větvi, průběžný
-   audit jako brána, potom 1B a 1C podle sekce 11.
+3. Implementace fáze 1A na větvi `ecss-rez-1`, průběžný audit jako
+   brána, potom 1B a 1C podle sekce 11 až po Janově pokynu.
 4. Konkrétní referenční entity pro přírodní kalibraci smyslů a výbušnosti
    a závazná herní škála jako samostatné body po prvním řezu.

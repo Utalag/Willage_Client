@@ -52,11 +52,11 @@ organismu univerzálně oskóruje na škálách 0 až 1000 a transformuje je do
 hodnot pro Willage nebo jiný systém. Index oblasti je
 [ecss/README.md](ecss/README.md).
 
-- Návrh prvního řezu: [ecss/PLAN_ECSS_REZ1.md](ecss/PLAN_ECSS_REZ1.md),
-  k rozhodnutí Jana. Katalog entit, normalizace, agregace, adaptér do
-  Organismu, inventura parametrů Organismu a generování presetů.
-- Kód zatím není, podle návrhu vznikne v `cs/Willage.Ecss`,
-  `cs/Willage.Ecss.Willage` a `cs/Willage.Ecss.Tests`.
+- Plán prvního řezu: [ecss/PLAN_ECSS_REZ1.md](ecss/PLAN_ECSS_REZ1.md).
+  Fáze 1A je implementovaná: jádro převodníku v `cs/Willage.Ecss`,
+  testy v `cs/Willage.Ecss.Tests`, model v `ecss/model/` a katalog
+  pěti entit v `ecss/katalog/`. Adaptér do Organismu a generování
+  presetů přijdou ve fázi 1B po průběžném auditu.
 
 ### Společná data
 

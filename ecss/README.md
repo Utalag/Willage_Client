@@ -39,32 +39,37 @@ se chybějící schopnost zapisuje jako nízká nebo neznámá hodnota.
 
 ## Stav
 
-- [PLAN_ECSS_REZ1.md](PLAN_ECSS_REZ1.md): návrh prvního řezu k rozhodnutí
-  Jana. Katalog entit, normalizace, agregace, adaptér do Organismu,
-  inventura již definovaných parametrů Organismu, odchylky, validace,
-  generování presetů a nezávazný náhled stupňů. Rozhodnutí Jana
-  k posouzení plánu z 2026-12-15 jsou v sekci 0.4, otevřené body
-  v E1-16 až E1-22. Fáze 1A je zúžená na jádro se 3 až 4 vlastnostmi
-  a 5 entitami. Kód se bez Janova pokynu nespouští.
+- [PLAN_ECSS_REZ1.md](PLAN_ECSS_REZ1.md): plán prvního řezu. Katalog
+  entit, normalizace, agregace, adaptér do Organismu, inventura již
+  definovaných parametrů Organismu, odchylky, validace, generování
+  presetů a nezávazný náhled stupňů. Rozhodnutí Jana k posouzení plánu
+  z 2026-12-15 jsou v sekci 0.4 a rozhodnutí k fázi 1A v sekci 0.5:
+  E1-01 a E1-05 schválené, vlastnosti 1A Síla, Pohyb po zemi, Odolnost,
+  Inteligence a Čich, Obratnost až v 1C, entity jelen, zajíc, vlk,
+  průměrný člověk a člověk na lidském stropu a E1-16 až E1-22 podle
+  doporučení plánu. Fáze 1A je implementovaná na větvi
+  `ecss-rez-1`, 1B a 1C čekají na průběžný audit a Janův pokyn.
 - Východiskem je koncept ECSS v1.0, který Jan řešil s GPT. Koncept je
   koncepční specifikace, číselné příklady v něm jsou kalibrační a herní
   návrhy. Nic z konceptu není rozhodnuté v repu, dokud to Jan neschválí,
-  kromě rozhodnutí Jana zapsaných v sekcích 0.1 a 0.4 plánu.
+  kromě rozhodnutí Jana zapsaných v sekcích 0.1, 0.4 a 0.5 plánu.
 
-## Plánované rozložení
+## Rozložení
 
-Podle návrhu prvního řezu, zatím nevytvořené:
+Podle plánu prvního řezu. Fáze 1A vytvořila model, katalog a jádro
+s testy, ostatní části přijdou v 1B a 1C:
 
 - `model/`: definice vlastností, dílčích metrik, kotev a agregačních
   pravidel jako verzovaná data.
 - `katalog/`: entity katalogu, surové hodnoty s proveniencí.
-- `odchylky/`: herní odchylky nad výchozími hodnotami.
-- `generovano/`: generovaný přehled škál a kategorií. Negeneruje se ručně.
+- `odchylky/`: herní odchylky nad výchozími hodnotami, vznikne v 1B.
+- `generovano/`: generovaný přehled škál a kategorií, vznikne v 1B.
+  Negeneruje se ručně.
 - Kód v `cs/`: `Willage.Ecss` jako jádro převodníku bez závislosti na
-  Organismu, `Willage.Ecss.Willage` jako adaptér a generátor presetů,
-  které v prvním řezu míří do testovacího projektu Organismu nebo jako
-  `internal` typy, bez změny veřejného povrchu Organismu,
-  `Willage.Ecss.Tests` jako testy.
+  Organismu a `Willage.Ecss.Tests` jako testy. `Willage.Ecss.Willage`
+  jako adaptér a generátor presetů vznikne v 1B a v prvním řezu míří do
+  testovacího projektu Organismu nebo jako `internal` typy, bez změny
+  veřejného povrchu Organismu.
 
 GEO a Organismus se drží zvlášť a ECSS je další samostatná oblast.
 Společná data všech projektů zůstávají v [../sdilene](../sdilene), katalog

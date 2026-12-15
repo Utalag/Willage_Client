@@ -1,0 +1,1349 @@
+{
+  "version": "ecss-model-1a-1",
+  "minimum_coverage": 0.6,
+  "properties": [
+    {
+      "id": "strength",
+      "metrics": [
+        {
+          "metric_id": "upper_body_strength_n",
+          "weight": 0.2
+        },
+        {
+          "metric_id": "lower_body_strength_n",
+          "weight": 0.2
+        },
+        {
+          "metric_id": "pulling_force_n",
+          "weight": 0.2
+        },
+        {
+          "metric_id": "pushing_force_n",
+          "weight": 0.2
+        },
+        {
+          "metric_id": "carrying_capacity_kg",
+          "weight": 0.2
+        }
+      ],
+      "aggregation": "weighted_average"
+    },
+    {
+      "id": "ground_movement",
+      "metrics": [
+        {
+          "metric_id": "walk_speed_ms",
+          "weight": 0.2
+        },
+        {
+          "metric_id": "trot_speed_ms",
+          "weight": 0.2
+        },
+        {
+          "metric_id": "run_speed_ms",
+          "weight": 0.3
+        },
+        {
+          "metric_id": "sprint_speed_ms",
+          "weight": 0.3
+        }
+      ],
+      "aggregation": "weighted_average",
+      "movement_environment": "ground"
+    },
+    {
+      "id": "endurance",
+      "metrics": [
+        {
+          "metric_id": "sustained_load_hours",
+          "weight": 0.25
+        },
+        {
+          "metric_id": "recovery_rate_per_hour",
+          "weight": 0.25
+        },
+        {
+          "metric_id": "repeat_performance_ratio",
+          "weight": 0.25
+        },
+        {
+          "metric_id": "fatigue_resistance_index",
+          "weight": 0.25
+        }
+      ],
+      "aggregation": "weighted_average"
+    },
+    {
+      "id": "intelligence",
+      "metrics": [
+        {
+          "metric_id": "perception_attention_index",
+          "weight": 0.1
+        },
+        {
+          "metric_id": "memory_index",
+          "weight": 0.1
+        },
+        {
+          "metric_id": "learning_index",
+          "weight": 0.1
+        },
+        {
+          "metric_id": "problem_solving_index",
+          "weight": 0.1
+        },
+        {
+          "metric_id": "social_communication_index",
+          "weight": 0.1
+        },
+        {
+          "metric_id": "relationships_bonds_index",
+          "weight": 0.1
+        },
+        {
+          "metric_id": "abstract_reasoning_index",
+          "weight": 0.1
+        },
+        {
+          "metric_id": "spatial_reasoning_index",
+          "weight": 0.1
+        },
+        {
+          "metric_id": "planning_index",
+          "weight": 0.1
+        },
+        {
+          "metric_id": "tool_use_index",
+          "weight": 0.1
+        }
+      ],
+      "aggregation": "weighted_average"
+    },
+    {
+      "id": "smell",
+      "metrics": [
+        {
+          "metric_id": "smell_detection_threshold_ppm",
+          "weight": 0.25
+        },
+        {
+          "metric_id": "smell_discrimination_index",
+          "weight": 0.2
+        },
+        {
+          "metric_id": "scent_tracking_index",
+          "weight": 0.25
+        },
+        {
+          "metric_id": "scent_memory_index",
+          "weight": 0.15
+        },
+        {
+          "metric_id": "smell_range_m",
+          "weight": 0.15
+        }
+      ],
+      "aggregation": "weighted_average"
+    }
+  ],
+  "metrics": [
+    {
+      "id": "upper_body_strength_n",
+      "property_id": "strength",
+      "unit": "N",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 100000,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 600,
+          "score": 400,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 2500.0,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 3600,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 6000,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    },
+    {
+      "id": "lower_body_strength_n",
+      "property_id": "strength",
+      "unit": "N",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 100000,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 1200,
+          "score": 400,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 5000.0,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 7200,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 12000,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    },
+    {
+      "id": "pulling_force_n",
+      "property_id": "strength",
+      "unit": "N",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 100000,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 600,
+          "score": 400,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 2500.0,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 3600,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 6000,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    },
+    {
+      "id": "pushing_force_n",
+      "property_id": "strength",
+      "unit": "N",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 100000,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 500,
+          "score": 400,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 2083.3334,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 3000,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 5000,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    },
+    {
+      "id": "carrying_capacity_kg",
+      "property_id": "strength",
+      "unit": "kg",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 100000,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 40,
+          "score": 400,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 166.6667,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 240,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 400,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    },
+    {
+      "id": "walk_speed_ms",
+      "property_id": "ground_movement",
+      "unit": "m/s",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 60,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 1.4,
+          "score": 400,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 3,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 4,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 6,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    },
+    {
+      "id": "trot_speed_ms",
+      "property_id": "ground_movement",
+      "unit": "m/s",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 60,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 2.03,
+          "score": 400,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 5,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 7,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 10,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    },
+    {
+      "id": "run_speed_ms",
+      "property_id": "ground_movement",
+      "unit": "m/s",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 60,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 2.7,
+          "score": 400,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 8,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 12,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 18,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    },
+    {
+      "id": "sprint_speed_ms",
+      "property_id": "ground_movement",
+      "unit": "m/s",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 60,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 4.59,
+          "score": 400,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 12,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 20,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 30,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    },
+    {
+      "id": "sustained_load_hours",
+      "property_id": "endurance",
+      "unit": "h",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 1000,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 8,
+          "score": 400,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 33.3333,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 48,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 80,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    },
+    {
+      "id": "recovery_rate_per_hour",
+      "property_id": "endurance",
+      "unit": "1/h",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 1000,
+      "anchors": [
+        {
+          "raw_value": 0.0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 0.5,
+          "score": 400,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 2.0833,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 3.0,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 5.0,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    },
+    {
+      "id": "repeat_performance_ratio",
+      "property_id": "endurance",
+      "unit": "ratio",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 1000,
+      "anchors": [
+        {
+          "raw_value": 0.0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 0.7,
+          "score": 400,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 2.9167,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 4.2,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 7.0,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    },
+    {
+      "id": "fatigue_resistance_index",
+      "property_id": "endurance",
+      "unit": "index",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 1000,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 100,
+          "score": 400,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 416.6667,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 600,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 1000,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    },
+    {
+      "id": "perception_attention_index",
+      "property_id": "intelligence",
+      "unit": "index",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 300,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 100,
+          "score": 430,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 162.7907,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 186.0465,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 232.5581,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    },
+    {
+      "id": "memory_index",
+      "property_id": "intelligence",
+      "unit": "index",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 300,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 100,
+          "score": 430,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 162.7907,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 186.0465,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 232.5581,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    },
+    {
+      "id": "learning_index",
+      "property_id": "intelligence",
+      "unit": "index",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 300,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 100,
+          "score": 430,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 162.7907,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 186.0465,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 232.5581,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    },
+    {
+      "id": "problem_solving_index",
+      "property_id": "intelligence",
+      "unit": "index",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 300,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 100,
+          "score": 430,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 162.7907,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 186.0465,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 232.5581,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    },
+    {
+      "id": "social_communication_index",
+      "property_id": "intelligence",
+      "unit": "index",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 300,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 100,
+          "score": 430,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 162.7907,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 186.0465,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 232.5581,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    },
+    {
+      "id": "relationships_bonds_index",
+      "property_id": "intelligence",
+      "unit": "index",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 300,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 100,
+          "score": 430,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 162.7907,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 186.0465,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 232.5581,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    },
+    {
+      "id": "abstract_reasoning_index",
+      "property_id": "intelligence",
+      "unit": "index",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 300,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 100,
+          "score": 430,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 162.7907,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 186.0465,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 232.5581,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    },
+    {
+      "id": "spatial_reasoning_index",
+      "property_id": "intelligence",
+      "unit": "index",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 300,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 100,
+          "score": 430,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 162.7907,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 186.0465,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 232.5581,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    },
+    {
+      "id": "planning_index",
+      "property_id": "intelligence",
+      "unit": "index",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 300,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 100,
+          "score": 430,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 162.7907,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 186.0465,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 232.5581,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    },
+    {
+      "id": "tool_use_index",
+      "property_id": "intelligence",
+      "unit": "index",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 300,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 100,
+          "score": 430,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 162.7907,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 186.0465,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 232.5581,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    },
+    {
+      "id": "smell_discrimination_index",
+      "property_id": "smell",
+      "unit": "index",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 100,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 25,
+          "score": 200,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 50,
+          "score": 400,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 75,
+          "score": 600,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 90,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 100,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    },
+    {
+      "id": "scent_tracking_index",
+      "property_id": "smell",
+      "unit": "index",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 100,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 25,
+          "score": 200,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 50,
+          "score": 400,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 75,
+          "score": 600,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 90,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 100,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    },
+    {
+      "id": "scent_memory_index",
+      "property_id": "smell",
+      "unit": "index",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 100,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 25,
+          "score": 200,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 50,
+          "score": 400,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 75,
+          "score": 600,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 90,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 100,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    },
+    {
+      "id": "smell_detection_threshold_ppm",
+      "property_id": "smell",
+      "unit": "ppm",
+      "direction": "lower_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 1000,
+      "anchors": [
+        {
+          "raw_value": 100,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 10,
+          "score": 200,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 1,
+          "score": 400,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 0.1,
+          "score": 600,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 0.01,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 0.001,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    },
+    {
+      "id": "smell_range_m",
+      "property_id": "smell",
+      "unit": "m",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 2000,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 3,
+          "score": 100,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 20,
+          "score": 300,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 60,
+          "score": 500,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 120,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 300,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        },
+        {
+          "raw_value": 1000,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+        }
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "id": "negligible",
+      "min_score": 0,
+      "max_score": 99.999
+    },
+    {
+      "id": "low",
+      "min_score": 100,
+      "max_score": 249.999
+    },
+    {
+      "id": "below_human",
+      "min_score": 250,
+      "max_score": 399.999
+    },
+    {
+      "id": "human_level",
+      "min_score": 400,
+      "max_score": 499.999
+    },
+    {
+      "id": "above_human",
+      "min_score": 500,
+      "max_score": 599.999
+    },
+    {
+      "id": "exceptional",
+      "min_score": 600,
+      "max_score": 699.999
+    },
+    {
+      "id": "biological_specialist",
+      "min_score": 700,
+      "max_score": 800
+    },
+    {
+      "id": "anomalous",
+      "min_score": 800.001,
+      "max_score": 1000
+    }
+  ]
+}

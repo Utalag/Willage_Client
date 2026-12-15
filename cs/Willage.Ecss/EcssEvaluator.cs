@@ -1,0 +1,166 @@
+namespace Willage.Ecss;
+
+/// <summary>
+/// Vyhodnocení katalogu vůči modelu: normalizace dílčích metrik,
+/// agregace do vlastností, kategorie a pořadí na škálách.
+/// </summary>
+public static class EcssEvaluator
+{
+    /// <summary>Vyhodnotí všechny entity deterministicky podle id.</summary>
+    public static IReadOnlyList<EntityEvaluation> Evaluate(EcssCatalog catalog, EcssModel model)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(model);
+
+        var metricsById = model.Metrics.ToDictionary(m => m.Id, StringComparer.Ordinal);
+        var properties = model.Properties.OrderBy(p => p.Id, StringComparer.Ordinal).ToArray();
+        var entities = catalog.Entities.OrderBy(e => e.Id, StringComparer.Ordinal).ToArray();
+
+        var metricScores = new Dictionary<string, IReadOnlyList<MetricScore>>(StringComparer.Ordinal);
+        var propertyScores = new Dictionary<string, Dictionary<string, PropertyScore>>(StringComparer.Ordinal);
+
+        foreach (var entity in entities)
+        {
+            var observations = entity.Observations
+                .GroupBy(o => o.MetricId, StringComparer.Ordinal)
+                .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+            var scores = new List<MetricScore>();
+            foreach (var metric in model.Metrics.OrderBy(m => m.Id, StringComparer.Ordinal))
+            {
+                if (observations.TryGetValue(metric.Id, out var observation))
+                {
+                    var score = Normalize(metric, observation.Value, out var clipped);
+                    scores.Add(new MetricScore(metric.Id, score, clipped));
+                }
+                else
+                {
+                    scores.Add(new MetricScore(metric.Id, null, false));
+                }
+            }
+            metricScores[entity.Id] = scores;
+
+            var byProperty = new Dictionary<string, PropertyScore>(StringComparer.Ordinal);
+            var scoreByMetric = scores.ToDictionary(s => s.MetricId, s => s.Score, StringComparer.Ordinal);
+            foreach (var property in properties)
+            {
+                byProperty[property.Id] = EvaluateProperty(entity, property, scoreByMetric, model);
+            }
+            propertyScores[entity.Id] = byProperty;
+        }
+
+        foreach (var property in properties)
+        {
+            var ranked = entities
+                .Select(e => (Entity: e, Score: propertyScores[e.Id][property.Id]))
+                .Where(x => x.Score.IsApplicable && x.Score.Score.HasValue)
+                .OrderByDescending(x => x.Score.Score!.Value)
+                .ThenBy(x => x.Entity.Id, StringComparer.Ordinal)
+                .ToArray();
+            int rank = 0;
+            double? previous = null;
+            for (int i = 0; i < ranked.Length; i++)
+            {
+                if (!previous.HasValue || ranked[i].Score.Score!.Value != previous.Value)
+                {
+                    rank = i + 1;
+                    previous = ranked[i].Score.Score!.Value;
+                }
+                var old = propertyScores[ranked[i].Entity.Id][property.Id];
+                propertyScores[ranked[i].Entity.Id][property.Id] = old with { Rank = rank };
+            }
+        }
+
+        return entities.Select(entity => new EntityEvaluation(
+            entity.Id,
+            model.Version,
+            metricScores[entity.Id],
+            properties.Select(p => propertyScores[entity.Id][p.Id]).ToArray())).ToArray();
+    }
+
+    static PropertyScore EvaluateProperty(
+        EcssEntity entity,
+        PropertyDefinition property,
+        IReadOnlyDictionary<string, double?> scoreByMetric,
+        EcssModel model)
+    {
+        if (property.MovementEnvironment is not null &&
+            !entity.MovementEnvironments.Contains(property.MovementEnvironment, StringComparer.Ordinal))
+        {
+            return new PropertyScore(property.Id, false, null, 0, false, null, null);
+        }
+
+        double totalWeight = property.Metrics.Sum(m => m.Weight);
+        var known = property.Metrics
+            .Where(m => scoreByMetric.TryGetValue(m.MetricId, out var score) && score.HasValue)
+            .Select(m => (m.Weight, Score: scoreByMetric[m.MetricId]!.Value))
+            .ToArray();
+        double knownWeight = known.Sum(m => m.Weight);
+        double coverage = totalWeight > 0 ? knownWeight / totalWeight : 0;
+        if (known.Length == 0 || knownWeight <= 0)
+        {
+            return new PropertyScore(property.Id, true, null, coverage, true, null, null);
+        }
+
+        double score = property.Aggregation switch
+        {
+            AggregationMethod.WeightedAverage => known.Sum(m => m.Weight * m.Score) / knownWeight,
+            AggregationMethod.GeometricMean => known.Any(m => m.Score <= 0)
+                ? 0
+                : Math.Exp(known.Sum(m => m.Weight * Math.Log(m.Score)) / knownWeight),
+            AggregationMethod.Minimum => known.Min(m => m.Score),
+            _ => throw new InvalidOperationException($"Neznámá agregační metoda {property.Aggregation}."),
+        };
+        var category = model.Categories
+            .OrderBy(c => c.MinScore)
+            .FirstOrDefault(c => score >= c.MinScore && score <= c.MaxScore);
+        return new PropertyScore(
+            property.Id,
+            true,
+            score,
+            coverage,
+            coverage < model.MinimumCoverage,
+            category?.Id,
+            null);
+    }
+
+    /// <summary>Normalizuje surovou hodnotu kusově lineární interpolací mezi kotvami.</summary>
+    internal static double Normalize(MetricDefinition metric, double value, out bool clipped)
+    {
+        var anchors = metric.Anchors;
+        clipped = false;
+        if (anchors.Count == 0)
+            throw new InvalidOperationException($"Metrika {metric.Id} nemá kotvy.");
+
+        bool lowerIsBetter = metric.Direction == MetricDirection.LowerIsBetter;
+        var ordered = lowerIsBetter
+            ? anchors.OrderByDescending(a => a.RawValue).ToArray()
+            : anchors.OrderBy(a => a.RawValue).ToArray();
+
+        bool beyondFirst = lowerIsBetter ? value > ordered[0].RawValue : value < ordered[0].RawValue;
+        bool beyondLast = lowerIsBetter ? value < ordered[^1].RawValue : value > ordered[^1].RawValue;
+        if (beyondFirst)
+        {
+            clipped = true;
+            return ordered[0].Score;
+        }
+        if (beyondLast)
+        {
+            clipped = true;
+            return ordered[^1].Score;
+        }
+
+        for (int i = 0; i < ordered.Length - 1; i++)
+        {
+            var a = ordered[i];
+            var b = ordered[i + 1];
+            bool between = lowerIsBetter
+                ? value <= a.RawValue && value >= b.RawValue
+                : value >= a.RawValue && value <= b.RawValue;
+            if (!between) continue;
+            if (a.RawValue == b.RawValue) return b.Score;
+            double t = (value - a.RawValue) / (b.RawValue - a.RawValue);
+            return a.Score + t * (b.Score - a.Score);
+        }
+        return ordered[^1].Score;
+    }
+}
