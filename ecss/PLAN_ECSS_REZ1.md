@@ -1,8 +1,8 @@
 # ECSS řez 1: katalog, převodník a adaptér do Organismu
 
 Stav: návrh prvního řezu k rozhodnutí Jana, 2026-12-15, upravený podle
-Janových rozhodnutí o univerzálním jádru, náhledových stupních a první sadě
-10 zástupců zvěře a průměrného člověka. Kód se podle tohoto
+Janových rozhodnutí o univerzálním jádru, náhledových stupních, první sadě
+10 zástupců zvěře a průměrného člověka a top zástupcích v hlavním katalogu. Kód se podle tohoto
 plánu nespouští bez Janova pokynu. Východiskem je koncept ECSS v1.0, který
 Jan řešil s GPT a předal jako `ECSS_Koncept_v1.0_0_d29s.md`. Koncept je
 koncepční specifikace, číselné příklady v něm jsou kalibrační a herní návrhy,
@@ -37,7 +37,13 @@ neschválí, s výjimkou bodů v sekci 0.1.
   herní systém pro humanoidy i zvířata (Jan, 2026-12-15). První řez proto
   nesmí univerzální škály přizpůsobit humanoidním stupňům.
 - První sada katalogu a prototypu je 10 zástupců zvěře a průměrný člověk
-  (Jan, 2026-12-15). Sada je vyjmenovaná v sekci 4.1.
+  (Jan, 2026-12-15). Sada je vyjmenovaná v sekci 4.1. Hlavní katalog
+  prototypu se rozšiřuje o top zástupce, referenční specialisty pro
+  strop 800, jako katalogové entity ve stejném rozvržení tvor v řádku
+  a `metric_id` ve sloupcích. Vstupují do transformací, kategorií,
+  pořadí a validace stejně jako ostatní entity a jsou označení jako
+  referenční specialisté, hodnoty `estimated`, prázdné prostředí je
+  neaplikovatelné (Jan, 2026-12-15).
 - Pohyb se dělí na let, plavání a pohyb po zemi jako tři samostatné
   vlastnosti, ne jedna vlastnost Pohyb (Jan, 2026-12-15). Příklad je
   vydra: plave, ale i chodí po zemi, a v každém prostředí jinak.
@@ -49,10 +55,13 @@ neschválí, s výjimkou bodů v sekci 0.1.
   a abstraktní uvažování, prostorové uvažování, plánování a používání
   nástrojů. Každý parametr má vlastní metriku, kotvy, váhu a top
   zástupce, souhrnná Inteligence se dopočítává agregací.
-- Průměrný člověk má souhrnnou Inteligenci 430 jako průměr, ne strop.
-  Lidský strop, trénovaný a geniální jedinec, odpovídá stupni 18
-  v náhledové škále stupňů (Jan, 2026-12-15). Stupně dál jsou jen
-  nezávazný orientační náhled pro porovnání s pravidly Dračího doupě.
+- Skóre 430 průměrného člověka je celkový průměr souhrnné Inteligence
+  z deseti dílčích parametrů, ne 430 v každém parametru a ne strop.
+  Dílčí skóre člověka se liší podle parametru. Lidský strop, trénovaný
+  a geniální jedinec, odpovídá stupni 18 v náhledové škále stupňů
+  a platí pro souhrnnou Inteligenci, ne pro každý dílčí parametr
+  zvlášť (Jan, 2026-12-15). Stupně dál jsou jen nezávazný orientační
+  náhled pro porovnání s pravidly Dračího doupě.
 
 ### 0.2 Pracovní hodnoty a návrhy tohoto plánu
 
@@ -91,15 +100,19 @@ neschválí, s výjimkou bodů v sekci 0.1.
   škálu a pravidla herního systému odvozená z ECSS. V prvním řezu jsou
   stupně jen nezávazný náhled v adaptéru a přehledu, viz sekce 7.2 a
   návrh E1-06.
-- Další zástupci mimo první sadu 10 plus 1 z prototypu v Google
-  Tabulkách: skřet, elf, kočka, pes a vydra na listu rozšíření, pět
-  evropských vrcholových predátorů a pět domácích zvířat na listu
-  dalších zástupců a referenční specialisté pro kalibraci stropu 800
-  na listu top zástupců. Nevstupují do hlavních transformací,
-  kategorií, pořadí ani validace první sady, jejich skóre počítá
-  samostatná transformace dalších zástupců. Vydra je na rozšíření jako
-  příklad tvora se dvěma prostředími pohybu, hlavní sada zůstává
-  10 plus 1 podle rozhodnutí Jana.
+- Další zástupci mimo hlavní katalog z prototypu v Google Tabulkách:
+  skřet, elf, kočka, pes a vydra na listu rozšíření a pět evropských
+  vrcholových predátorů a pět domácích zvířat na listu dalších
+  zástupců. Nevstupují do hlavních transformací, kategorií, pořadí ani
+  validace hlavního katalogu, jejich skóre počítá samostatná
+  transformace dalších zástupců. Vydra je na rozšíření jako příklad
+  tvora se dvěma prostředími pohybu. Top zástupci, referenční
+  specialisté pro strop 800, odložením nejsou: podle rozhodnutí Jana
+  jsou katalogovými entitami hlavního katalogu 10 plus 1 plus 9
+  a vstupují do hlavních transformací, kategorií, pořadí a validace.
+  List top zástupců v prototypu drží mapování parametrů na top
+  zástupce a řádky entit napojené vzorci na hlavní katalog, aby
+  nevznikly dvě verze hodnot.
 
 ## 1. Ověřený stav repa
 
@@ -239,7 +252,8 @@ První řez obsahuje:
 - validaci proti lapsům a rozsahům, viz sekce 8,
 - generování presetů Organismu a přehledu škál, deterministicky a
   s kontrolou regenerace,
-- 10 zástupců zvěře a průměrného člověka jako první katalogovou sadu,
+- 10 zástupců zvěře, průměrného člověka a 9 top zástupců, referenčních
+  specialistů pro strop 800, jako první katalogovou sadu hlavního katalogu,
   s pracovními a odhadnutými hodnotami označenými podle provenience,
 - scénáře a testy podle sekce 11.
 
@@ -247,7 +261,7 @@ První řez neobsahuje věci ze sekce 0.3. Zejména neobsahuje klasifikaci
 původu, podobnost, hybridy, stav jedince, kontext, editor ani napojení na
 Godot.
 
-### 4.1 První sada katalogu: 10 zástupců zvěře a průměrný člověk
+### 4.1 První sada katalogu: 10 zástupců zvěře, průměrný člověk a top zástupci
 
 První sada je zvolená tak, aby pokrývala škály vlastností a parametry
 Organismu, ne aby byla úplným katalogem zvěře:
@@ -264,16 +278,33 @@ Organismu, ne aby byla úplným katalogem zvěře:
 | kůň domácí | velký býložravec, síla, pohyb a vytrvalost |
 | sova pálená | noční specialista na zrak a sluch, létající zástupce |
 | netopýr | sluch jako biologický specialista, malá hmotnost a obratnost |
-| průměrný člověk | kalibrační reference lidské škály, cíle Síla 400 a Inteligence 430 jako návrhy E1-01 a E1-02 |
+| průměrný člověk | kalibrační reference lidské škály, cíle Síla 400 a souhrnná Inteligence 430 jako celkový průměr deseti dílčích parametrů, návrhy E1-01 a E1-02 |
+| slon africký | top zástupce, referenční specialista pro Sílu a Čich na stropu 800 |
+| gepard | top zástupce, referenční specialista pro běh, sprint a Výbušnost, laps rekalibrace sprintu |
+| pštros dvouprstý | top zástupce, referenční specialista pro chůzi a Pohyb po zemi |
+| velbloud jednohrbý | top zástupce, referenční specialista pro vytrvalost a Odolnost |
+| kolibřík | top zástupce, referenční specialista pro změnu směru a Obratnost |
+| rorýs obecný | top zástupce, referenční specialista pro Let |
+| sokol stěhovavý | top zástupce, referenční specialista pro maximální rychlost letu, laps rekalibrace střemhlavého letu |
+| delfín skákavý | top zástupce, referenční specialista pro Plavání, pozemní pohyb neaplikovatelný, laps rekalibrace plavání |
+| vrána obecná | top zástupce řešení problémů a používání nástrojů mezi zvířaty |
 
 Sova a netopýr mají v první sadě pozemní i letové hodnoty zvlášť.
 Jejich dřívější rychlosti v prototypu byly rychlosti letu zapsané
 v pozemních metrikách, což je přesně laps, který rozdělení pohybu
 odstraňuje. Plavecké hodnoty mají zástupci, kteří plavou, ostatním
-zůstává plavání prázdné jako neaplikovatelné. Vydra není v hlavní
-sadě, aby sada zůstala 10 plus 1; v prototypu je na listu rozšíření
-jako příklad tvora, který plave i chodí po zemi a v každém prostředí
-má jiný výkon.
+zůstává plavání prázdné jako neaplikovatelné. Vydra není v hlavním
+katalogu; v prototypu je na listu rozšíření jako příklad tvora,
+který plave i chodí po zemi a v každém prostředí má jiný výkon.
+Top zástupci jsou v hlavním katalogu jako referenční specialisté
+pro strop 800, hodnoty `estimated`, prázdné prostředí neaplikovatelné,
+a vstupují do transformací, kategorií, pořadí a validace stejně jako
+ostatní entity. U geparda, sokola a delfína je skutečné maximum
+sprintu, střemhlavého letu a plavání nad kotvou specialisty 800,
+kalibrační hodnota v katalogu je na kotvě 800 jako odhad prototypu
+a kotvy budou potřebovat rekalibraci, pokud mají top zástupci nést
+skutečná maxima. Je to laps kalibrace k rozhodnutí, ne důvod psát
+hodnotu nad 800.
 
 Jelen, zajíc, vlk a člověk přebírají pracovní hodnoty z
 `ReferenceCreatures`, označené jako odhadnuté. Ostatní zástupci mají
@@ -378,7 +409,7 @@ tyto vlastnosti:
 | Síla | síla horní části těla N, síla dolní části těla N, tahová síla N, tlaková síla N, nosnost kg | lidská, průměrný člověk kolem 400 |
 | Obratnost | změna směru s, stabilita, koordinace, přesnost pohybu, reakce s | lidská |
 | Odolnost | doba udržení zátěže h, pokles výkonu v čase, rychlost zotavení, opakovatelnost výkonu | lidská |
-| Inteligence | vnímání a pozornost, paměť, učení, řešení problémů, sociální komunikace, vztahy a sociální vazby, hloubka a abstraktní uvažování, prostorové uvažování, plánování, používání nástrojů, vše index | lidská, průměrný člověk souhrn 430, lidský strop stupeň 18 asi 633, elf 500 jako návrh |
+| Inteligence | vnímání a pozornost, paměť, učení, řešení problémů, sociální komunikace, vztahy a sociální vazby, hloubka a abstraktní uvažování, prostorové uvažování, plánování, používání nástrojů, vše index | lidská, průměrný člověk souhrn 430 jako celkový průměr, ne v každém parametru, lidský strop souhrnu stupeň 18 asi 633, elf 500 jako návrh |
 | Charisma a Vzhled | jen humanoidní sada atributů, dílčí metriky zatím odhadové | lidská, jen humanoidi |
 | Pohyb po zemi | rychlost chůze m/s, rychlost běhu m/s, rychlost sprintu m/s, rychlost poklusu m/s, rychlost na delší dráze m/s, akcelerace po zemi m/s² | přírodní i lidská podle metriky |
 | Let | rychlost cestovního letu m/s, maximální rychlost letu m/s, akcelerace ve vzduchu m/s², vytrvalost letu h, obratnost ve vzduchu | přírodní, specialista nejvýše 800 |
@@ -426,11 +457,15 @@ zvířat, je prázdný, ne nula, a snižuje pokrytí, ne skóre. Hodnoty jsou
 odhadnuté a označené `estimated`. Původní `kognitivni_index` je
 nahrazený a do souhrnu nevstupuje.
 
-Kalibrace Inteligence: průměrný člověk má souhrn 430 jako průměr.
-Lidský strop, trénovaný a geniální jedinec, odpovídá stupni 18
-v nezávazné náhledové škále stupňů. Při náhledových kotvách 400 na 11,
-700 na 20, 800 na 24 a 1000 na 32 odpovídá stupeň 18 skóre asi 633
-a průměr 430 stupni asi 12. Strop 18 je tedy pod humanoidním extrémem
+Kalibrace Inteligence: skóre 430 průměrného člověka je celkový
+vážený průměr souhrnné Inteligence z deseti dílčích parametrů, ne 430
+v každém parametru. Dílčí skóre člověka v prototypu se liší podle
+parametru a jejich vážený průměr dává souhrn 430. Lidský strop,
+trénovaný a geniální jedinec, odpovídá stupni 18 v nezávazné
+náhledové škále stupňů a platí pro souhrnnou Inteligenci, ne pro
+každý dílčí parametr zvlášť. Při náhledových kotvách 400 na 11,
+700 na 20, 800 na 24 a 1000 na 32 odpovídá stupeň 18 souhrnnému
+skóre asi 633 a celkový průměr 430 stupni asi 12. Strop 18 je tedy pod humanoidním extrémem
 700, který má náhledový stupeň 20, a kotvy jsou v souladu, žádný laps
 k rozhodnutí z toho nevzniká. Kotvy se bez rozhodnutí Jana nemění
 a stupně zůstávají jen nezávazný orientační náhled pro porovnání
@@ -794,8 +829,11 @@ brána mezi fázemi, stejně jako u řezů M06.
 
 ### 11.4 Fáze 1C: první sada katalogu a srovnání
 
-- 10 zástupců zvěře a průměrný člověk podle sekce 4.1 jako entity
-  katalogu. Jelen, zajíc, vlk a člověk přebírají pracovní hodnoty
+- 10 zástupců zvěře, průměrný člověk a 9 top zástupců podle sekce 4.1
+  jako entity hlavního katalogu. Top zástupci jsou označení jako
+  referenční specialisté pro strop 800, hodnoty `estimated`, prázdné
+  prostředí neaplikovatelné, a vstupují do transformací, kategorií,
+  pořadí a validace stejně jako ostatní entity. Jelen, zajíc, vlk a člověk přebírají pracovní hodnoty
   z `ReferenceCreatures` a označují se jako odhadnuté. Medvěd, liška,
   divoké prase, srnec, kůň, sova a netopýr mají odhadnuté hodnoty
   typických dospělých jedinců z prototypu, také označené jako odhadnuté.
@@ -806,7 +844,9 @@ brána mezi fázemi, stejně jako u řezů M06.
   Zůstávají rozšířením mimo hlavní katalog, transformace, kategorie,
   pořadí a validaci, dokud Jan nerozhodne o jejich zařazení. Vydra je
   příklad dvou prostředí pohybu, sova a netopýr mají pozemní a letové
-  hodnoty zvlášť a plavci hlavní sady hodnoty plavání.
+  hodnoty zvlášť a plavci hlavního katalogu hodnoty plavání.
+  Laps rekalibrace kotev u geparda, sokola a delfína se vypíše
+  v přehledu škál.
 - Přehled škál první sady, kalibrační kontrola průměrného člověka a
   srovnání výchozích hodnot s dnešními hodnotami `ReferenceCreatures`,
   rozdíly vypsané a vysvětlené. Náhled stupňů se porovná s pravidly
@@ -820,7 +860,8 @@ brána mezi fázemi, stejně jako u řezů M06.
 
 Akceptace prvního řezu: testy ECSS zelené, testy Organismu neklesnou pod
 baseline a projdou, kontrola regenerace prochází, přehled škál ukazuje
-10 zástupců zvěře a průměrného člověka s kategoriemi a pokrytím,
+10 zástupců zvěře, průměrného člověka a 9 top zástupců s kategoriemi
+a pokrytím,
 kalibrační cíle člověka a lapsy validace jsou vypsané a srovnání
 s dnešními hodnotami je zapsané. Počet testů se zapíše z vlastního běhu
 při implementaci, plán číslo předem neslibuje.
@@ -852,10 +893,12 @@ plán je nevydává za schválená.
   nejvýše 800, nad 800 anomálie. Zamítnutá alternativa: škály bez stropů
   podle druhu, kde lapsy hlídá jen pořadí a kategorie ztrácejí význam.
 - **E1-02 Inteligence člověka 430, lidský strop stupeň 18 a elf 500.**
-  Rozhodnutí Jana: průměrný člověk má souhrnnou Inteligenci 430 jako
-  průměr a lidský strop, trénovaný a geniální jedinec, odpovídá stupni
-  18 v náhledové škále, tedy skóre asi 633 při náhledových kotvách
-  400 na 11 a 700 na 20. Doporučení: elf 500 přijmout jako kalibrační
+  Rozhodnutí Jana: skóre 430 průměrného člověka je celkový průměr
+  souhrnné Inteligence z deseti dílčích parametrů, ne 430 v každém
+  parametru, a lidský strop, trénovaný a geniální jedinec, odpovídá
+  stupni 18 v náhledové škále pro souhrnnou Inteligenci, ne pro každý
+  dílčí parametr zvlášť, tedy souhrnnému skóre asi 633 při náhledových
+  kotvách 400 na 11 a 700 na 20. Doporučení: elf 500 přijmout jako kalibrační
   cíl souhrnné vlastnosti Inteligence smyšlené entity, dílčí parametry
   se dopočítají tak, aby souhrny vyšly. Zamítnutá alternativa: člověk
   400 jako ostatní vlastnosti a 430 číst jako lidský strop.
@@ -894,8 +937,11 @@ plán je nevydává za schválená.
   kód presetů do Organismu a přehled škál, kontrola regenerace v testech,
   běh hry na ECSS nezávisí. Zamítnutá alternativa: načítání katalogu za běhu
   hry, které přidává závislost a verzi dat do simulace.
-- **E1-10 První sada katalogu.** Rozhodnutí Jana: 10 zástupců zvěře a
-  průměrný člověk podle sekce 4.1 jako první sada katalogu a prototypu.
+- **E1-10 První sada katalogu.** Rozhodnutí Jana: 10 zástupců zvěře,
+  průměrný člověk a 9 top zástupců, referenčních specialistů pro
+  strop 800, podle sekce 4.1 jako hlavní katalog prototypu 10 plus 1
+  plus 9. Top zástupci vstupují do transformací, kategorií, pořadí
+  a validace stejně jako ostatní entity.
   Pracovní a odhadnuté hodnoty jsou označené podle provenience, skřet,
   elf, kočka, pes a vydra zůstávají rozšířením mimo hlavní srovnání,
   vydra jako příklad dvou prostředí pohybu. Srovnání
@@ -971,15 +1017,19 @@ s verzí.
 
 1. Jan rozhodne návrhy E1-01 až E1-05 a E1-07 až E1-09, případně jen ty,
    které blokují fázi 1A, tedy E1-01 a E1-05. E1-06 a E1-13 jsou odložené,
-   E1-10 je rozhodnutá první sadou 10 plus 1.
-2. Prototyp v Google Tabulkách drží hlavní sadu 10 zástupců zvěře a
-   průměrného člověka, pohyb rozdělený na pohyb po zemi, let a plavání,
+   E1-10 je rozhodnutá hlavním katalogem 10 plus 1 plus 9 top zástupců.
+2. Prototyp v Google Tabulkách drží hlavní katalog 10 zástupců zvěře,
+   průměrného člověka a 9 top zástupců, referenčních specialistů pro
+   strop 800, pohyb rozdělený na pohyb po zemi, let a plavání,
    Inteligenci rozdělenou do deseti dílčích parametrů se souhrnem
-   průměrného člověka 430 a lidským stropem stupeň 18, vydru jako
-   příklad dvou prostředí na listu rozšíření, pět evropských
-   vrcholových predátorů, pět domácích zvířat a top zástupce pro každý
-   parametr na samostatných listech mimo hlavní sadu a stupně jen
-   jako nezávazný náhled. Katalog prototypu má tvora v řádku a
+   průměrného člověka 430 jako celkovým průměrem, ne 430 v každém
+   parametru, a lidským stropem souhrnu stupeň 18, vydru jako příklad
+   dvou prostředí na listu rozšíření, pět evropských vrcholových
+   predátorů a pět domácích zvířat na listu dalších zástupců mimo
+   hlavní katalog, mapování top zástupců pro každý parametr na listu
+   top zástupců napojeném vzorci na hlavní katalog a stupně jen jako
+   nezávazný náhled. Laps rekalibrace kotev u geparda, sokola
+   a delfína trvá. Katalog prototypu má tvora v řádku a
    parametry, tedy `metric_id`, ve sloupcích, stejně jako rozšíření;
    transformace hodnoty čtou vzorci podle `entity_id` a `metric_id`,
    aby nevznikly dvě verze hodnot. Prototyp je nástroj ladění
