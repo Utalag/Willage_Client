@@ -5,7 +5,7 @@ odhady kalibrace, ne doladěná kalibrace. Stupně jsou jen nezávazný
 náhled pro porovnání s pravidly Dračího doupě.
 
 Model ecss-model-1a-2, katalog ecss-katalog-1a-3, odchylky ecss-odchylky-willage-1, adaptér ecss-adapter-willage-1b-2.
-Otisk vstupů 4db098abd7eab266d38c82403248fbf6704ea422b9fcf2b9398c1775fe31e7d3.
+Otisk vstupů c81513ef9af2cfc41efaa31ef8466b1313695eea6fa2bb2cab37986abce9a4b0.
 
 | Entita | endurance skóre / kategorie / pořadí / pokrytí | ground_movement skóre / kategorie / pořadí / pokrytí | intelligence skóre / kategorie / pořadí / pokrytí | smell skóre / kategorie / pořadí / pokrytí | strength skóre / kategorie / pořadí / pokrytí | náhled stupňů |
 | --- | --- | --- | --- | --- | --- | --- |
