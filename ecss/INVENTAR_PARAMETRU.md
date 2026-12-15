@@ -6,7 +6,7 @@ Umístění v `ecss/` vedle uceleného konceptu a studie využití ECSS v Organi
 
 Celkem 104 skupin parametrů seskupených podle bloků M01 až M20, společných definic a návrhů studie ECSS. Každý řádek vyjmenovává konkrétní parametry, jednotku nebo typ, úroveň definice, zdroj hodnoty, stav a poznámku, co je, co chybí a co rozšířit.
 
-Stav skupin: návrh 36, návrh/chybí 33, existuje 15, částečně 15, chybí 4, chybí/návrh 1.
+Stav skupin: návrh 34, návrh/chybí 33, existuje 15, částečně 17, chybí 4, chybí/návrh 1.
 
 ## Souhrn podle bloků
 
@@ -41,12 +41,12 @@ Stav skupin: návrh 36, návrh/chybí 33, existuje 15, částečně 15, chybí 4
 2. Plné generované presety druhů z katalogu místo ručních hodnot a sloty M06-M20 v OrganismDefinition
 3. Generování jedince z indexu a rozsahů, semeno, genetika a dědičnost
 4. Pohyb v prostředích let a plavání do M05/M06
-5. Dílčí parametry Inteligence a autonomie pro rozhodování, oprava stupně zvířat 3-5 na 1
+5. Dílčí parametry Inteligence a autonomie pro rozhodování, náhled stupně Inteligence zvířat už dává 1 (Q4)
 6. Katalogy: zranitelnosti, zranění, nemoci, dovednosti, povolání, kouzla, rysy, domény preferencí, role, produkty
 7. Validace lapsů jako brána generování: výživa, bezpečná vzdálenost vs zrak, pořadí rychlostí
 8. Kalibrace: hodnoty a kotvy ECSS pracovní, lapsy žaludku a bezpečné vzdálenosti, rozptyly 40-50 bodů
 9. Moduly M07-M20 nemají kód, checklisty pole definice/genetiky/instance neodsouhlasené
-10. Evidované odchylky, provenience, verze a otisk v presetu a záznamu scénáře
+10. Evidované odchylky a provenience; verze a otisk vstupů už nese výstup ECSS i hlavička generovaného presetu, v Organismu chybí debug výstup a provenience jedince
 
 ## M01 (2 skupin)
 
@@ -239,9 +239,9 @@ Stav skupin: návrh 36, návrh/chybí 33, existuje 15, částečně 15, chybí 4
 | Index a rozsah | Individualita | index jako průměr druhu; rozptyl v bodech skóre vč. přepisů; dolní/horní mez omezená 700/800; rozsahy hmotnosti/délky/výšky | skóre; body; kg/m | druh | katalog ECSS / převodník / výpočet | návrh | V kódu ECSS zapracované, rozptyly 40-50 pracovní odhady. Překryv rozsahů není laps, pořadí určuje index. |
 | Generování jedince | Semeno a odchylky | semeno jedince; společný faktor; dílčí odchylky; vygenerované hodnoty do genetiky/instance; seznam parametrů s individualitou | číslo; faktor; body; seznam | jedinec/druh | konfigurace / výpočet / převodník | návrh | Studie návrh 2. V ECSS deterministicky podle semene, společný faktor 0,6 + dílčí 0,4 pracovní. V Organismu semeno a mapování chybí. |
 | Genetika | Dědičnost | vzorec dědičnosti; mutation_rate; genetické korekce per modul | vzorec; pravděpodobnost; korekce | jedinec/druh | chybí | návrh/chybí | Odložené, prázdné sloty. |
-| Inteligence a autonomie | Dílčí parametry | 10 dílčích parametrů: vnímání/pozornost, paměť, učení, řešení problémů, sociální komunikace, vztahy, hloubka uvažování, prostorové uvažování, plánování, používání nástrojů; souhrn; autonomie 7 úrovní reaktivní až reflexivní; instinkty vs schopnosti vs autonomie vs chování; kapacita vs znalosti vs dovednosti vs zkušenosti | skóre 0-1000; stupeň; úroveň | druh/jedinec | katalog ECSS / převodník | návrh | Studie návrh 7 a E1-28 až E1-33. Zvíře souhrn výchoze stupeň 1, bez mozku 0, delfín 8. Generovaný preset ještě ukazuje stupeň zvířat 3-5, brzká oprava. Autonomie odvození vs parametr otevřené. |
+| Inteligence a autonomie | Dílčí parametry | 10 dílčích parametrů: vnímání/pozornost, paměť, učení, řešení problémů, sociální komunikace, vztahy, hloubka uvažování, prostorové uvažování, plánování, používání nástrojů; souhrn; autonomie 7 úrovní reaktivní až reflexivní; instinkty vs schopnosti vs autonomie vs chování; kapacita vs znalosti vs dovednosti vs zkušenosti | skóre 0-1000; stupeň; úroveň | druh/jedinec | katalog ECSS / převodník | návrh | Studie návrh 7 a E1-28 až E1-33. Zvíře souhrn výchoze stupeň 1, bez mozku 0, delfín 8. Generovaný preset dává ne-humanoidům náhled Inteligence 1 (Q4, DegreePreview), jelen, vlk a zajíc mají 1 v EcssGeneratedPresets. Autonomie odvození vs parametr otevřené. |
 | Vrstvy výkonu | Kapacita, rozvoj, aktuální | základní kapacita druhu; rozvinuté schopnosti věk/zkušenosti/učení; aktuální výkon únava/stres/zdraví | skóre/hodnoty | druh/jedinec/instance | katalog ECSS / výpočet | návrh | E1-33. Kapacita nepřiděluje znalosti. |
-| Provenience a verze | Výstup | verze modelu, katalogu, adaptéru; otisk vstupů presetu; provenience v záznamu scénáře/jedince; verze definice druhu | verze; hash; metadata | druh/jedinec | převodník / katalog ECSS / konfigurace | návrh | Studie návrh 12. |
+| Provenience a verze | Výstup | verze modelu, katalogu, adaptéru; otisk vstupů presetu; provenience v záznamu scénáře/jedince; verze definice druhu | verze; hash; metadata | druh/jedinec | převodník / katalog ECSS / konfigurace | částečně | Studie návrh 12. Částečně: výstup ECSS má verze modelu, katalogu, odchylek a adaptéru a otisk vstupů (EcssFingerprint, deviation_stale, --regeneruj) a nese je i hlavička generovaného presetu EcssGeneratedPresets v testech Organismu. V Organismu chybí debug výstup původu hodnot, provenience jedince a verze definice druhu. Záznam scénáře jen po rozhodnutí Jana, mění hashe a goldeny (studie 2.12). |
 | Uložení a prostředí | Entita a svět | uložená entita moduly+data JSON/DB; IEntityStore; světové objekty, místa, budovy, skupiny jako odkazy; prostředky znalost/předmět/materiál/práce; cena činnosti čas+únava+materiál | záznam; rozhraní; odkazy; enum | instance/prostředí/druh | konfigurace / chybí | návrh/chybí | Světový objektový systém v Organismu chybí. |
 | Rozhodování a validace | Přípustnost a lapsy | tvrdá přípustnost před skóre; záznam činnosti ACT; workflow v BehaviorState; události s payloadem; validace lapsů jednotky/rozsahy/provenience/poměry/pořadí/odchylky | bool+důvod; záznam; chyby/varování | instance/druh | konfigurace / převodník / výpočet | částečně | Studie návrh 3: validace jako brána generování a testů. |
 
@@ -255,9 +255,9 @@ Stav skupin: návrh 36, návrh/chybí 33, existuje 15, částečně 15, chybí 4
 | Návrh 4 | Odchylky | evidované odchylky na všechny parametry presetu jako jediný ruční doladění | záznam odchylky | druh | konfigurace | návrh |  |
 | Návrh 5 | Anatomie | anatomie částí těla do M02 pro zdraví a boj, náhrada zástupného boje řezu 6 | struktura částí | druh | katalog ECSS | návrh |  |
 | Návrh 6 | Pohyb v prostředích | let a plavání do M05 a M06 | m/s; režimy | druh | katalog ECSS | návrh |  |
-| Návrh 7 | Inteligence a autonomie | dílčí parametry a autonomie jako vstupy M06, později M08/M10; oprava stupně zvířat 3-5 na 1 | skóre; úroveň | druh/jedinec | katalog ECSS / převodník | návrh |  |
+| Návrh 7 | Inteligence a autonomie | dílčí parametry a autonomie jako vstupy M06, později M08/M10; náhled stupně zvířat 1 už hotový (Q4) | skóre; úroveň | druh/jedinec | katalog ECSS / převodník | návrh |  |
 | Návrh 8 | Zbraně | vrozené zbraně a použitelnost nástrojů z požadavků M02, M11, M15, M17, ZBR | požadavky; profil | druh/prostředí | katalog ECSS / konfigurace | návrh |  |
 | Návrh 9 | Zranitelnosti a bojový duch | zranitelnosti a bojový duch M06, M11, M12 | kódy; násobiče; body | druh | katalog ECSS | návrh |  |
 | Návrh 10 | Domestikovatelnost | domestikovatelnost a sociální parametry M09, M19, M20 | hodnota; skóre | druh | katalog ECSS | návrh |  |
 | Návrh 11 | Ekologie | kategorie, pořadí a potravní vztahy M01, M04, M14 | pásma; vztahy | druh | katalog ECSS / převodník | návrh |  |
-| Návrh 12 | Provenience | provenience, verze a otisk v presetu a záznamu scénáře | metadata; hash | druh | převodník | návrh | Nepřidávat: závislost Organismu na ECSS, skóre jako runtime bonus, generování celé konfigurace M06, závazné stupně z náhledu, editor katalogu v Organismu. |
+| Návrh 12 | Provenience | provenience, verze a otisk v presetu a záznamu scénáře | metadata; hash | druh | převodník | částečně | Částečně, verze a otisk už nese výstup ECSS a hlavička presetu, viz Provenience a verze. Nepřidávat: závislost Organismu na ECSS, skóre jako runtime bonus, generování celé konfigurace M06, závazné stupně z náhledu, editor katalogu v Organismu. |
