@@ -40,16 +40,32 @@ public static class PresetGenerator
         builder.AppendLine("/// <summary>Generované výchozí hodnoty ECSS pro testy Organismu, bez změny veřejného povrchu.</summary>");
         builder.AppendLine("internal static class EcssGeneratedPresets");
         builder.AppendLine("{");
-        builder.AppendLine("    /// <summary>Jeden generovaný preset druhu.</summary>");
+        builder.AppendLine("    /// <summary>Jeden generovaný preset druhu. Číselná pole jsou cíle adaptéru F2.1, chybějící hodnota je null.</summary>");
         builder.AppendLine("    internal sealed record Preset(");
-        builder.AppendLine("        string SpeciesId, string Name, bool IsHumanoid,");
-        builder.AppendLine("        double? WalkSpeedMS, double? TrotSpeedMS, double? RunSpeedMS, double? SprintSpeedMS,");
-        builder.AppendLine("        double? TrotSpeedMult, double? SprintSpeedMult, double? SmellInputRadiusM,");
+        builder.AppendLine("        string SpeciesId, string Name, bool IsHumanoid, string[] Tags,");
+        var presetTargets = AdapterTargets.All
+            .Where(t => t.Kind != AdapterTargetKind.Future).ToArray();
+        // Názvy polí presetu jsou názvy polí Species*, kolize nebo
+        // neplatný identifikátor by vyrobily nepřeložitelný kód.
+        var fieldNames = presetTargets.Select(t => FieldName(t.Key)).ToArray();
+        if (fieldNames.Distinct(StringComparer.Ordinal).Count() != fieldNames.Length ||
+            fieldNames.Any(name => name.Length == 0 || !char.IsLetter(name[0]) ||
+                name.Any(c => !char.IsLetterOrDigit(c))))
+            throw new InvalidOperationException(
+                "Registr cílů adaptéru má kolizi nebo neplatný název pole generovaného presetu.");
+        foreach (var target in presetTargets)
+            builder.AppendLine($"        double? {FieldName(target.Key)},");
         builder.AppendLine("        int? StrengthPreview, int? EndurancePreview, int? IntelligencePreview, int? BaseMobilityPreview,");
         builder.AppendLine("        double? StrengthRangeMin, double? StrengthRangeMax,");
         builder.AppendLine("        double? EnduranceRangeMin, double? EnduranceRangeMax,");
         builder.AppendLine("        double? IntelligenceRangeMin, double? IntelligenceRangeMax,");
-        builder.AppendLine("        double? GroundMovementRangeMin, double? GroundMovementRangeMax);");
+        builder.AppendLine("        double? GroundMovementRangeMin, double? GroundMovementRangeMax,");
+        builder.AppendLine("        string? GripType, int? GripCapablePartCount,");
+        builder.AppendLine("        AnatomyPart[] AnatomyParts);");
+        builder.AppendLine();
+        builder.AppendLine("    /// <summary>Jedna část těla strukturálního profilu presetu (F2.6), provenience zůstává v katalogu ECSS.</summary>");
+        builder.AppendLine("    internal sealed record AnatomyPart(");
+        builder.AppendLine("        string Type, int Count, string[] Functions, bool IsVital, string DefenseCode);");
         builder.AppendLine();
         builder.AppendLine("    /// <summary>Všechny generované presety v pořadí podle id.</summary>");
         builder.AppendLine("    internal static readonly Preset[] All =");
@@ -60,14 +76,10 @@ public static class PresetGenerator
                 .Append(Quote(preset.EntityId)).Append(", ")
                 .Append(Quote(preset.Name)).Append(", ")
                 .Append(preset.IsHumanoid ? "true" : "false").Append(", ")
-                .Append(Num(Value(preset, "SpeciesMovement.WalkSpeedMS"))).Append(", ")
-                .Append(Num(Value(preset, "SpeciesMovement.TrotSpeedMS"))).Append(", ")
-                .Append(Num(Value(preset, "SpeciesMovement.RunSpeedMS"))).Append(", ")
-                .Append(Num(Value(preset, "SpeciesMovement.SprintSpeedMS"))).Append(", ")
-                .Append(Num(Value(preset, "SpeciesMovement.TrotSpeedMult"))).Append(", ")
-                .Append(Num(Value(preset, "SpeciesMovement.SprintSpeedMult"))).Append(", ")
-                .Append(Num(Value(preset, "SpeciesPerception.SmellInputRadiusM"))).Append(", ")
-                .Append(Int(Preview(preset, "strength"))).Append(", ")
+                .Append("new string[] { " + string.Join(", ", preset.Tags.Select(Quote)) + " }, ");
+            foreach (var target in presetTargets)
+                builder.Append(Num(Value(preset, target.Key))).Append(", ");
+            builder.Append(Int(Preview(preset, "strength"))).Append(", ")
                 .Append(Int(Preview(preset, "endurance"))).Append(", ")
                 .Append(Int(Preview(preset, "intelligence"))).Append(", ")
                 .Append(Int(Preview(preset, "base_mobility"))).Append(", ")
@@ -78,7 +90,10 @@ public static class PresetGenerator
                 .Append(Num(RangeMin(preset, "intelligence"))).Append(", ")
                 .Append(Num(RangeMax(preset, "intelligence"))).Append(", ")
                 .Append(Num(RangeMin(preset, "ground_movement"))).Append(", ")
-                .Append(Num(RangeMax(preset, "ground_movement")))
+                .Append(Num(RangeMax(preset, "ground_movement"))).Append(", ")
+                .Append(preset.Anatomy is null ? "null" : Quote(preset.Anatomy.GripType)).Append(", ")
+                .Append(preset.Anatomy is null ? "null" : preset.Anatomy.GripCapablePartCount.ToString(CultureInfo.InvariantCulture)).Append(", ")
+                .Append(AnatomyPartsCode(preset))
                 .AppendLine("),");
         }
         builder.AppendLine("    };");
@@ -191,10 +206,83 @@ public static class PresetGenerator
         return NormalizeNewlines(builder.ToString());
     }
 
+    /// <summary>
+    /// Debug výpis provenience (F2.5, R2-08): verze, otisk vstupů
+    /// a konfigurace modulů presetu vedle sebe. Formát logu a záznam
+    /// scénáře Organismu se nemění, výpis je jen pro ladění.
+    /// </summary>
+    public static string GenerateDebugReport(
+        AdapterResult result, EcssCatalog catalog, EcssModel model, DeviationSet deviations)
+    {
+        var builder = new StringBuilder();
+        builder.AppendLine("ECSS debug výpis provenience");
+        builder.AppendLine($"model {model.Version}");
+        builder.AppendLine($"katalog {catalog.Version}");
+        builder.AppendLine($"odchylky {deviations.Version}");
+        builder.AppendLine($"adaptér {AdapterVersion.Current}");
+        builder.AppendLine($"otisk vstupů {Fingerprint(catalog, model, deviations)}");
+        builder.AppendLine($"otisk základu {EcssFingerprint.Base(catalog, model)}");
+        foreach (var preset in result.Presets.OrderBy(p => p.EntityId, StringComparer.Ordinal))
+        {
+            builder.AppendLine();
+            builder.AppendLine($"entita {preset.EntityId} {OneLine(preset.Name)}");
+            foreach (var group in AdapterTargets.All
+                         .GroupBy(t => t.Key[..t.Key.IndexOf('.')], StringComparer.Ordinal)
+                         .OrderBy(g => g.Key, StringComparer.Ordinal))
+            {
+                builder.AppendLine($"modul {group.Key}");
+                foreach (var target in group.OrderBy(t => t.Key, StringComparer.Ordinal))
+                {
+                    string kind = target.Kind switch
+                    {
+                        AdapterTargetKind.Future => " (budoucí)",
+                        AdapterTargetKind.Intermediate => " (mezivýsledek)",
+                        _ => "",
+                    };
+                    builder.AppendLine(
+                        $"  {target.Key}{kind} = {Num(Value(preset, target.Key))}");
+                }
+            }
+            foreach (var deviation in preset.AppliedDeviations)
+                builder.AppendLine(
+                    $"  odchylka {deviation.Target} {deviation.Kind} {Num(deviation.Value)} " +
+                    $"{OneLine(deviation.CategoricalValue)}: {OneLine(deviation.Reason)} " +
+                    $"({OneLine(deviation.Author)}, {OneLine(deviation.Date)}, {OneLine(deviation.Review)})");
+        }
+        var issues = result.Issues.Where(i => i.Severity != ValidationSeverity.Info).ToArray();
+        builder.AppendLine();
+        builder.AppendLine($"nálezy {issues.Length}");
+        foreach (var issue in issues)
+            builder.AppendLine($"- {SeverityLabel(issue.Severity)} {issue.Code}: {issue.Message}");
+        return NormalizeNewlines(builder.ToString());
+    }
+
     /// <summary>Shrnutí generování pro report a testy.</summary>
     public static GenerationReport Report(
         AdapterResult result, EcssCatalog catalog, EcssModel model, DeviationSet deviations) =>
         new(Fingerprint(catalog, model, deviations), result.Presets.Count, result.Issues);
+
+    static string AnatomyPartsCode(WillagePreset preset)
+    {
+        if (preset.Anatomy is null) return "Array.Empty<AnatomyPart>()";
+        var parts = preset.Anatomy.Parts
+            .OrderBy(part => part.Type, StringComparer.Ordinal)
+            .ThenBy(part => part.Count)
+            .ThenBy(part => string.Join(",", part.Functions.OrderBy(f => f, StringComparer.Ordinal)), StringComparer.Ordinal)
+            .ThenBy(part => part.IsVital)
+            .ThenBy(part => part.DefenseCode, StringComparer.Ordinal)
+            .Select(part =>
+                $"new AnatomyPart({Quote(part.Type)}, {part.Count}, " +
+                $"new string[] {{ {string.Join(", ", part.Functions.OrderBy(f => f, StringComparer.Ordinal).Select(Quote))} }}, " +
+                $"{(part.IsVital ? "true" : "false")}, {Quote(part.DefenseCode)})");
+        return "new AnatomyPart[] { " + string.Join(", ", parts) + " }";
+    }
+
+    static string OneLine(string? text) => (text ?? "")
+        .Replace("\r", " ", StringComparison.Ordinal)
+        .Replace("\n", " ", StringComparison.Ordinal);
+
+    static string FieldName(string key) => key[(key.IndexOf('.') + 1)..];
 
     static double? Value(WillagePreset preset, string target) =>
         preset.EffectiveValues.TryGetValue(target, out var value) ? value : null;

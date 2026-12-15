@@ -5,7 +5,7 @@ namespace Willage.Ecss.Willage;
 public static class AdapterVersion
 {
     /// <summary>Aktuální verze mapování. Náhled stupňů má vlastní označení.</summary>
-    public const string Current = "ecss-adapter-willage-2a-2";
+    public const string Current = "ecss-adapter-willage-2b-3";
 }
 
 /// <summary>
@@ -17,6 +17,7 @@ public sealed record WillagePreset(
     string EntityId,
     string Name,
     bool IsHumanoid,
+    IReadOnlyList<string> Tags,
     IReadOnlyDictionary<string, double?> PropertyScores,
     IReadOnlyDictionary<string, string?> PropertyCategories,
     IReadOnlyDictionary<string, int?> PropertyRanks,
@@ -24,7 +25,8 @@ public sealed record WillagePreset(
     IReadOnlyDictionary<string, ScoreRange?> PropertyRanges,
     IReadOnlyDictionary<string, int> PreviewDegrees,
     IReadOnlyDictionary<string, double> EffectiveValues,
-    IReadOnlyList<GameDeviation> AppliedDeviations);
+    IReadOnlyList<GameDeviation> AppliedDeviations,
+    AnatomyProfile? Anatomy);
 
 /// <summary>Výsledek adaptace: presety a validační nálezy včetně varování.</summary>
 public sealed record AdapterResult(
@@ -40,24 +42,13 @@ public sealed record AdapterResult(
 /// </summary>
 public static class WillageAdapter
 {
-    // Cíle odchylek a jejich vazba na vlastnost pro varování přes kategorii.
+    // Cíle odchylek a jejich vazba na vlastnost pro varování přes
+    // kategorii jdou z registru cílů (F2.1), jeden zdroj pravdy.
     static readonly IReadOnlyDictionary<string, string?> NumericTargets =
-        new Dictionary<string, string?>(StringComparer.Ordinal)
-        {
-            ["SpeciesMovement.WalkSpeedMS"] = "ground_movement",
-            ["SpeciesMovement.TrotSpeedMS"] = "ground_movement",
-            ["SpeciesMovement.RunSpeedMS"] = "ground_movement",
-            ["SpeciesMovement.SprintSpeedMS"] = "ground_movement",
-            ["SpeciesMovement.FlightCruiseSpeedMS"] = "flight",
-            ["SpeciesMovement.FlightMaxSpeedMS"] = "flight",
-            ["SpeciesMovement.SwimCruiseSpeedMS"] = "swimming",
-            ["SpeciesMovement.SwimMaxSpeedMS"] = "swimming",
-            ["SpeciesPerception.SmellInputRadiusM"] = "smell",
-            ["SpeciesPerception.PassiveAwarenessPercent"] = null,
-        };
+        AdapterTargets.All.Where(t => AdapterTargets.DeviationKeys.Contains(t.Key))
+            .ToDictionary(t => t.Key, t => t.PropertyId, StringComparer.Ordinal);
 
-    static readonly IReadOnlySet<string> CategoricalTargets =
-        new HashSet<string>(StringComparer.Ordinal) { "SpeciesMovement.MovementGroup" };
+    static readonly IReadOnlySet<string> CategoricalTargets = AdapterTargets.Categorical;
 
     /// <summary>Odvodí presety a uplatní odchylky s validací mezí a pořadí.</summary>
     public static AdapterResult Adapt(EcssCatalog catalog, EcssModel model, DeviationSet deviations)
@@ -97,10 +88,18 @@ public static class WillageAdapter
         var applied = entities.ToDictionary(
             e => e.Id, _ => new List<GameDeviation>(), StringComparer.Ordinal);
 
+        var seenDeviationTargets = new HashSet<string>(StringComparer.Ordinal);
         foreach (var deviation in deviations.Deviations
                      .OrderBy(d => d.EntityId, StringComparer.Ordinal)
                      .ThenBy(d => d.Target, StringComparer.Ordinal))
         {
+            if (!seenDeviationTargets.Add(deviation.EntityId + "|" + deviation.Target))
+            {
+                issues.Add(new ValidationIssue(ValidationSeverity.Error, "deviation_duplicate",
+                    $"Duplicitní odchylka {deviation.Target} entity {deviation.EntityId}, uplatní se jen první.",
+                    deviation.EntityId));
+                continue;
+            }
             // Otisk základu: odchylka schválená vůči jiným vstupům je zastaralá
             // a čeká na přezkoumání, uplatní se dál nad novým základem.
             if (deviation.BaseFingerprint is { } recordedFingerprint &&
@@ -109,6 +108,42 @@ public static class WillageAdapter
                     $"Odchylka {deviation.Target} entity {deviation.EntityId} je zastaralá: otisk základu {recordedFingerprint} neodpovídá aktuálnímu otisku {baseFingerprint}. Čeká na přezkoumání.",
                     deviation.EntityId));
             ApplyDeviation(deviation, entities, baseValues, effective, applied, evaluations, model, issues);
+        }
+
+        // Po odchylkách se násobiče přepočítají z rychlostí, ledaže
+        // odchylka mířila přímo na násobič jako konečné doladění (F2.4),
+        // pak se naopak dopočítá mezivýsledek rychlosti, aby preset
+        // nenesl dvě odporující si hodnoty. Doména se ověřuje až na
+        // výsledném stavu entity, nezávisle na pořadí odchylek, a při
+        // porušení se odchylky entity atomicky neuplatní.
+        foreach (var entity in entities)
+        {
+            var deviated = applied[entity.Id].Select(d => d.Target).ToHashSet(StringComparer.Ordinal);
+            var values = effective[entity.Id];
+            if (deviated.Contains(AdapterTargets.TrotSpeedMult) &&
+                values.TryGetValue(AdapterTargets.TrotSpeedMult, out var trotMult) &&
+                values.TryGetValue(AdapterTargets.WalkSpeedMS, out var walkForTrot))
+                values[AdapterTargets.TrotSpeedMS] = walkForTrot * trotMult;
+            else if (values.TryGetValue(AdapterTargets.TrotSpeedMS, out var trot) &&
+                     values.TryGetValue(AdapterTargets.WalkSpeedMS, out var walk) && walk > 0)
+                values[AdapterTargets.TrotSpeedMult] = trot / walk;
+            if (deviated.Contains(AdapterTargets.SprintSpeedMult) &&
+                values.TryGetValue(AdapterTargets.SprintSpeedMult, out var sprintMult) &&
+                values.TryGetValue(AdapterTargets.RunSpeedMS, out var runForSprint))
+                values[AdapterTargets.SprintSpeedMS] = runForSprint * sprintMult;
+            else if (values.TryGetValue(AdapterTargets.SprintSpeedMS, out var sprint) &&
+                     values.TryGetValue(AdapterTargets.RunSpeedMS, out var run) && run > 0)
+                values[AdapterTargets.SprintSpeedMult] = sprint / run;
+
+            if (applied[entity.Id].Count == 0) continue;
+            var domainErrors = EffectiveDomainErrors(values);
+            if (domainErrors.Count == 0) continue;
+            foreach (var error in domainErrors)
+                issues.Add(new ValidationIssue(ValidationSeverity.Error, "deviation_result",
+                    $"Odchylky entity {entity.Id} {error}, neuplatní se žádná z nich.", entity.Id));
+            effective[entity.Id] = new Dictionary<string, double>(
+                baseValues[entity.Id], StringComparer.Ordinal);
+            applied[entity.Id].Clear();
         }
 
         var presets = entities.Select(entity =>
@@ -137,6 +172,7 @@ public static class WillageAdapter
                 entity.Id,
                 entity.Name,
                 entity.IsHumanoid,
+                entity.Tags.ToArray(),
                 scores,
                 evaluation.PropertyScores.ToDictionary(p => p.PropertyId, p => p.CategoryId, StringComparer.Ordinal),
                 evaluation.PropertyScores.ToDictionary(p => p.PropertyId, p => p.Rank, StringComparer.Ordinal),
@@ -144,7 +180,8 @@ public static class WillageAdapter
                 evaluation.PropertyScores.ToDictionary(p => p.PropertyId, p => p.Range, StringComparer.Ordinal),
                 preview,
                 effective[entity.Id],
-                applied[entity.Id].ToArray());
+                applied[entity.Id].ToArray(),
+                entity.Anatomy);
         }).ToArray();
 
         return new AdapterResult(presets, issues
@@ -156,32 +193,35 @@ public static class WillageAdapter
 
     static Dictionary<string, double> BaseValues(EcssEntity entity)
     {
+        // Surové hodnoty jdou ze skórovaných i neskorovaných metrik
+        // katalogu podle registru cílů (F2.1). Chybějící metrika cíl
+        // nevytvoří, neznámá hodnota není nula.
         var raw = entity.Observations
             .GroupBy(o => o.MetricId, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.First().Value, StringComparer.Ordinal);
+        foreach (var observation in entity.RawValues ?? Array.Empty<RawObservation>())
+            raw.TryAdd(observation.MetricId, observation.Value);
         var values = new Dictionary<string, double>(StringComparer.Ordinal);
-        void Add(string target, string metricId)
-        {
-            if (raw.TryGetValue(metricId, out var value)) values[target] = value;
-        }
-        Add("SpeciesMovement.WalkSpeedMS", "walk_speed_ms");
-        Add("SpeciesMovement.TrotSpeedMS", "trot_speed_ms");
-        Add("SpeciesMovement.RunSpeedMS", "run_speed_ms");
-        Add("SpeciesMovement.SprintSpeedMS", "sprint_speed_ms");
-        Add("SpeciesMovement.FlightCruiseSpeedMS", "flight_cruise_speed_ms");
-        Add("SpeciesMovement.FlightMaxSpeedMS", "flight_max_speed_ms");
-        Add("SpeciesMovement.SwimCruiseSpeedMS", "swim_cruise_speed_ms");
-        Add("SpeciesMovement.SwimMaxSpeedMS", "swim_max_speed_ms");
-        Add("SpeciesPerception.SmellInputRadiusM", "smell_range_m");
+        foreach (var target in AdapterTargets.All)
+            if (target.SourceMetricId is { } metricId && raw.TryGetValue(metricId, out var value))
+                values[target.Key] = value;
         // flee_safe_distance_m je rozhodnutá herní hodnota M06, ECSS ji
-        // jen validuje vůči dosahu zraku a adaptér ji nikdy negeneruje.
-        if (values.TryGetValue("SpeciesMovement.TrotSpeedMS", out var trot) &&
-            values.TryGetValue("SpeciesMovement.WalkSpeedMS", out var walk) && walk > 0)
-            values["SpeciesMovement.TrotSpeedMult"] = trot / walk;
-        if (values.TryGetValue("SpeciesMovement.SprintSpeedMS", out var sprint) &&
-            values.TryGetValue("SpeciesMovement.RunSpeedMS", out var run) && run > 0)
-            values["SpeciesMovement.SprintSpeedMult"] = sprint / run;
+        // jen validuje vůči dosahu zraku a adaptér ji nikdy negeneruje,
+        // v registru cílů proto není.
+        RecomputeSpeedMultipliers(values);
         return values;
+    }
+
+    // Násobiče klusu a sprintu se odvozují z rychlostí, nejsou to
+    // samostatné surové hodnoty. Přepočet po odchylce je F2.4.
+    static void RecomputeSpeedMultipliers(Dictionary<string, double> values)
+    {
+        if (values.TryGetValue(AdapterTargets.TrotSpeedMS, out var trot) &&
+            values.TryGetValue(AdapterTargets.WalkSpeedMS, out var walk) && walk > 0)
+            values[AdapterTargets.TrotSpeedMult] = trot / walk;
+        if (values.TryGetValue(AdapterTargets.SprintSpeedMS, out var sprint) &&
+            values.TryGetValue(AdapterTargets.RunSpeedMS, out var run) && run > 0)
+            values[AdapterTargets.SprintSpeedMult] = sprint / run;
     }
 
     static void ApplyDeviation(
@@ -247,9 +287,12 @@ public static class WillageAdapter
             return;
         }
 
+        // Základ z odchylky smí nahradit chybějící hodnotu jen u cílů
+        // bez zdrojové metriky, jinak by odchylka hodnotu vymyslela.
+        var target = AdapterTargets.All.First(t => t.Key == deviation.Target);
         double? baseValue = baseValues[entity.Id].TryGetValue(deviation.Target, out var known)
             ? known
-            : deviation.BaseValue;
+            : target.SourceMetricId is null ? deviation.BaseValue : null;
         if (baseValue is not { } baseNumber)
         {
             issues.Add(Issue(ValidationSeverity.Error, "deviation_base_missing",
@@ -273,37 +316,48 @@ public static class WillageAdapter
                 return;
             }
             double changePercent = Math.Abs(value - 1) * 100;
-            if (changePercent > 25 && !deviation.IsApprovedByJan)
+            if (changePercent > 25 + 1e-9 && !deviation.IsApprovedByJan)
             {
                 issues.Add(Issue(ValidationSeverity.Error, "deviation_limit",
                     FormattableString.Invariant($"Odchylka {deviation.Target} entity {entity.Id} mění hodnotu o {changePercent:0.#} %, nad 25 % vyžaduje schválení Jana.")));
                 return;
             }
-            if (changePercent > 10)
+            if (changePercent > 10 + 1e-9)
                 issues.Add(Issue(ValidationSeverity.Warning, "deviation_large",
                     FormattableString.Invariant($"Odchylka {deviation.Target} entity {entity.Id} mění hodnotu o {changePercent:0.#} %, nad 10 % je varování v přehledu.")));
             result = baseNumber * value;
+            if (deviation.Target == "SpeciesPerception.PassiveAwarenessPercent")
+            {
+                double points = Math.Abs(result - baseNumber);
+                if (points > 15 + 1e-9 && !deviation.IsApprovedByJan)
+                {
+                    issues.Add(Issue(ValidationSeverity.Error, "deviation_limit",
+                        FormattableString.Invariant($"Odchylka {deviation.Target} entity {entity.Id} mění všímavost o {points:0.#} procentních bodů, nad 15 vyžaduje schválení Jana (E1-20).")));
+                    return;
+                }
+            }
         }
         else
         {
+            // Aditivní odchylka je v procentních bodech podle E1-20,
+            // na fyzikální veličiny patří násobek.
+            if (deviation.Target != "SpeciesPerception.PassiveAwarenessPercent")
+            {
+                issues.Add(Issue(ValidationSeverity.Error, "deviation_additive_target",
+                    $"Aditivní odchylka {deviation.Target} entity {entity.Id} není procentní cíl, použij násobek (E1-20)."));
+                return;
+            }
             double points = Math.Abs(value);
-            if (points > 15 && !deviation.IsApprovedByJan)
+            if (points > 15 + 1e-9 && !deviation.IsApprovedByJan)
             {
                 issues.Add(Issue(ValidationSeverity.Error, "deviation_limit",
                     FormattableString.Invariant($"Aditivní odchylka {deviation.Target} entity {entity.Id} je {points:0.#} procentních bodů, nad 15 vyžaduje schválení Jana (E1-20).")));
                 return;
             }
-            if (points > 5)
+            if (points > 5 + 1e-9)
                 issues.Add(Issue(ValidationSeverity.Warning, "deviation_large",
                     FormattableString.Invariant($"Aditivní odchylka {deviation.Target} entity {entity.Id} je {points:0.#} procentních bodů, nad 5 je varování (E1-20).")));
             result = baseNumber + value;
-        }
-
-        if (result <= 0 && deviation.Target.Contains("Speed", StringComparison.Ordinal))
-        {
-            issues.Add(Issue(ValidationSeverity.Error, "deviation_result",
-                $"Odchylka {deviation.Target} entity {entity.Id} dává nekladnou rychlost."));
-            return;
         }
 
         // Varování přes jiný druh na škále bez referenčních specialistů (E1-18).
@@ -333,6 +387,69 @@ public static class WillageAdapter
 
         effective[entity.Id][deviation.Target] = result;
         applied[entity.Id].Add(deviation);
+    }
+
+    // Doména výsledného stavu po odchylkách (F2.4): kladnost,
+    // horní meze úhlu a všímavosti, rozsahy anatomie včetně typické
+    // výšky, pořadí rychlostí včetně letu a plavání, násobiče nad 1
+    // a příjem potravy vůči trávení. Všímavost smí být nula.
+    static List<string> EffectiveDomainErrors(Dictionary<string, double> values)
+    {
+        var errors = new List<string>();
+        double Value(string key) => values.TryGetValue(key, out var value) ? value : double.NaN;
+        foreach (var (key, value) in values)
+        {
+            bool zeroAllowed = key == "SpeciesPerception.PassiveAwarenessPercent";
+            if (!double.IsFinite(value) || value < 0 || (value == 0 && !zeroAllowed))
+                errors.Add($"dávají nekladnou hodnotu {key}");
+        }
+        if (Value("SpeciesPerception.VisionAngleDeg") > 360)
+            errors.Add("dávají úhel zraku nad 360 stupňů");
+        if (Value("SpeciesPerception.PassiveAwarenessPercent") > 100)
+            errors.Add("dávají všímavost nad 100 procent");
+        foreach (var (minKey, maxKey) in new[]
+                 {
+                     ("SpeciesAnatomy.HeightMMin", "SpeciesAnatomy.HeightMMax"),
+                     ("SpeciesAnatomy.MassKgMin", "SpeciesAnatomy.MassKgMax"),
+                 })
+        {
+            double min = Value(minKey), max = Value(maxKey);
+            if (double.IsFinite(min) && double.IsFinite(max) && min > max)
+                errors.Add("obrací rozsah anatomie, minimum je nad maximem");
+        }
+        double height = Value("SpeciesAnatomy.HeightM");
+        double heightMin = Value("SpeciesAnatomy.HeightMMin");
+        double heightMax = Value("SpeciesAnatomy.HeightMMax");
+        if (double.IsFinite(height) &&
+            ((double.IsFinite(heightMin) && height < heightMin) ||
+             (double.IsFinite(heightMax) && height > heightMax)))
+            errors.Add("posouvají typickou výšku mimo rozsah anatomie");
+        foreach (var chain in new[]
+                 {
+                     new[]
+                     {
+                         AdapterTargets.WalkSpeedMS, AdapterTargets.TrotSpeedMS,
+                         AdapterTargets.RunSpeedMS, AdapterTargets.SprintSpeedMS,
+                     },
+                     new[] { "SpeciesMovement.FlightCruiseSpeedMS", "SpeciesMovement.FlightMaxSpeedMS" },
+                     new[] { "SpeciesMovement.SwimCruiseSpeedMS", "SpeciesMovement.SwimMaxSpeedMS" },
+                 })
+        {
+            var speeds = chain.Select(Value).ToArray();
+            for (int i = 1; i < speeds.Length; i++)
+                if (double.IsFinite(speeds[i - 1]) && double.IsFinite(speeds[i]) &&
+                    speeds[i] <= speeds[i - 1])
+                    errors.Add("porušují pořadí rychlostí");
+        }
+        if (Value(AdapterTargets.TrotSpeedMult) <= 1 || Value(AdapterTargets.SprintSpeedMult) <= 1)
+            errors.Add("dávají násobič rychlosti nejvýš 1");
+        double intake = Value("SpeciesNutrition.IntakeRateKJPerHour");
+        double stomach = Value("SpeciesNutrition.StomachCapacityKJ");
+        double emptying = Value("SpeciesNutrition.StomachEmptyingHours");
+        if (double.IsFinite(intake) && double.IsFinite(stomach) &&
+            double.IsFinite(emptying) && emptying > 0 && intake <= stomach / emptying + 1e-9)
+            errors.Add("dávají příjem potravy nejvýš na úrovni toku trávení");
+        return errors;
     }
 
     static string? CategoryOf(EcssModel model, double score) => model.Categories

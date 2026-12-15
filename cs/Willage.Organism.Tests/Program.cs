@@ -4,6 +4,8 @@ CadenceTests.Run();
 FacadeTests.Run();
 IdentityTests.Run();
 DefinitionTests.Run();
+EcssPresetTests.Run();
+EcssComparisonTests.Run();
 AnatomyTests.Run();
 AttributesTests.Run();
 NeedsTests.Run();

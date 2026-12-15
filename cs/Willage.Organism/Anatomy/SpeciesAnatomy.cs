@@ -19,11 +19,14 @@ public sealed class SpeciesAnatomy
     /// <summary>Volitelný maximální reálná hmotnost druhu (kg).</summary>
     public double? MassKgMax { get; }
 
+    /// <summary>Volitelný strukturální profil částí těla (F2.7), výchozí null.</summary>
+    public SpeciesAnatomyProfile? Profile { get; }
+
     /// <summary>Dopočtená třída velikosti z herních rozměrů druhu.</summary>
     public SizeClass SizeClass => SizeClassRules.FromGameDimensions(HeightM, LengthM);
 
     /// <summary>Vytvoří a ověří anatomii druhu.</summary>
-    public SpeciesAnatomy(double heightM, double lengthM, double? massKgMin = null, double? massKgMax = null, double? heightMMin = null, double? heightMMax = null)
+    public SpeciesAnatomy(double heightM, double lengthM, double? massKgMin = null, double? massKgMax = null, double? heightMMin = null, double? heightMMax = null, SpeciesAnatomyProfile? profile = null)
     {
         ValidatePositive(heightM, nameof(heightM), "Herní výška");
         ValidatePositive(lengthM, nameof(lengthM), "Herní délka");
@@ -36,6 +39,7 @@ public sealed class SpeciesAnatomy
         HeightMMax = heightMMax;
         MassKgMin = massKgMin;
         MassKgMax = massKgMax;
+        Profile = profile;
     }
 
     internal static void ValidateIndividualDimensions(double heightM, double lengthM, double massKg, SpeciesAnatomy species)

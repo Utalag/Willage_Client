@@ -29,9 +29,18 @@ public static class Program
 
         if (args.Contains("--regeneruj", StringComparer.Ordinal))
             return Regenerate(root, catalog, model);
+        if (args.Contains("--debug", StringComparer.Ordinal))
+        {
+            var debugDeviations = DeviationJson.Load(
+                Path.Combine(root, "ecss", "odchylky", "willage.json"));
+            var debugResult = WillageAdapter.Adapt(catalog, model, debugDeviations);
+            Console.Write(PresetGenerator.GenerateDebugReport(
+                debugResult, catalog, model, debugDeviations));
+            return debugResult.Issues.Any(i => i.Severity == ValidationSeverity.Error) ? 1 : 0;
+        }
         if (args.Length > 0)
         {
-            Console.WriteLine($"Neznámý přepínač {string.Join(" ", args)}. Povolený je jen --regeneruj.");
+            Console.WriteLine($"Neznámý přepínač {string.Join(" ", args)}. Povolené jsou --regeneruj a --debug.");
             return 2;
         }
 
@@ -411,6 +420,125 @@ public static class Program
                !key.Contains("SafeDistance", StringComparison.Ordinal))),
             "bezpečná vzdálenost útěku je průchozí hodnota M06 a adaptér ji nikdy negeneruje");
 
+        Section("Cíle adaptéru F2.1");
+        var speciesTypes = new Dictionary<string, Type>(StringComparer.Ordinal)
+        {
+            ["SpeciesIdentity"] = typeof(global::Willage.Organism.Identity.SpeciesIdentity),
+            ["SpeciesAnatomy"] = typeof(global::Willage.Organism.Anatomy.SpeciesAnatomy),
+            ["SpeciesNeeds"] = typeof(global::Willage.Organism.Needs.SpeciesNeeds),
+            ["SpeciesNutrition"] = typeof(global::Willage.Organism.Nutrition.SpeciesNutrition),
+            ["SpeciesPerception"] = typeof(global::Willage.Organism.Perception.SpeciesPerception),
+            ["SpeciesMovement"] = typeof(global::Willage.Organism.Movement.SpeciesMovement),
+        };
+        bool TargetFieldExists(string key)
+        {
+            var parts = key.Split('.');
+            var property = speciesTypes.TryGetValue(parts[0], out var type)
+                ? type.GetProperty(parts[1])
+                : null;
+            return property is not null &&
+                   (property.PropertyType == typeof(double) || property.PropertyType == typeof(double?));
+        }
+        Is(AdapterTargets.All.Where(t => t.Kind == AdapterTargetKind.Existing)
+               .All(t => TargetFieldExists(t.Key)) &&
+           AdapterTargets.Categorical.All(key =>
+           {
+               var parts = key.Split('.');
+               return speciesTypes[parts[0]].GetProperty(parts[1])?.PropertyType == typeof(string);
+           }),
+            "F2.1 každý existující cíl adaptéru odpovídá číselnému poli Species* v Organismu (reflexe)");
+        Is(AdapterTargets.All.Where(t => t.Kind != AdapterTargetKind.Existing)
+               .Select(t => t.Key).OrderBy(k => k, StringComparer.Ordinal)
+               .SequenceEqual(new[]
+               {
+                   "SpeciesMovement.FlightCruiseSpeedMS", "SpeciesMovement.FlightMaxSpeedMS",
+                   "SpeciesMovement.SprintSpeedMS", "SpeciesMovement.SwimCruiseSpeedMS",
+                   "SpeciesMovement.SwimMaxSpeedMS", "SpeciesMovement.TrotSpeedMS",
+               }) &&
+           AdapterTargets.All.Where(t => t.Kind != AdapterTargetKind.Existing)
+               .All(t => !TargetFieldExists(t.Key)),
+            "F2.1 neexistující cíle jsou jen budoucí let a plavání a mezivýsledky klusu a sprintu");
+        Is(AdapterTargets.All.Select(t => t.Key).Distinct(StringComparer.Ordinal).Count() == AdapterTargets.All.Count &&
+           AdapterTargets.All.All(t => t.PropertyId is null ||
+               model.Properties.Any(p => p.Id == t.PropertyId) ||
+               t.PropertyId is "flight" or "swimming") &&
+           AdapterTargets.All.Where(t => t.Kind == AdapterTargetKind.Future)
+               .Select(t => t.SourceMetricId).OrderBy(x => x, StringComparer.Ordinal)
+               .SequenceEqual(new[]
+               {
+                   "flight_cruise_speed_ms", "flight_max_speed_ms",
+                   "swim_cruise_speed_ms", "swim_max_speed_ms",
+               }),
+            "F2.1 klíče cílů jsou jedinečné, vlastnosti existují a budoucí metriky jsou přesně let a plavání");
+        // Úplnost metrik: každá metrika modelu je zdroj cíle, vyloučená
+        // s důvodem, nebo dílčí metrika vlastnosti, jejíž výstup je
+        // skóre a náhled stupňů, ne pole Species*.
+        var mappedMetrics = AdapterTargets.All.Select(t => t.SourceMetricId)
+            .Where(m => m is not null).ToHashSet(StringComparer.Ordinal);
+        Is(model.Metrics.All(m => mappedMetrics.Contains(m.Id) ||
+               AdapterTargets.ExcludedMetrics.ContainsKey(m.Id) ||
+               m.PropertyId is "strength" or "endurance" or "intelligence" or "smell" or
+                   "agility" or "explosiveness" or "charisma" or "appearance") &&
+           (model.RawMetrics ?? Array.Empty<RawMetricDefinition>())
+               .All(m => mappedMetrics.Contains(m.Id) || AdapterTargets.ExcludedMetrics.ContainsKey(m.Id)),
+            "F2.1 každá metrika modelu je mapovaná, vyloučená s důvodem, nebo jen do skóre a náhledu");
+        // Úplnost polí: každé číselné pole šesti tříd Species* je cíl
+        // adaptéru, nebo výslovně herní ladění či odvozené pole.
+        var excludedFields = new HashSet<string>(StringComparer.Ordinal)
+        {
+            // Herní konfigurace a ladění podle R2-03.
+            "SpeciesIdentity.Danger", "SpeciesIdentity.Rarity", "SpeciesIdentity.TrophicLevel",
+            "SpeciesAnatomy.SizeClass",
+            "SpeciesNeeds.BaseHungerRate", "SpeciesNeeds.ActivityHungerRate",
+            "SpeciesNeeds.BaseThirstRate", "SpeciesNeeds.ActivityThirstRate",
+            "SpeciesNeeds.NightWakeRate", "SpeciesNeeds.NightWakeFatigueMult",
+            "SpeciesNeeds.RestEffectFactor", "SpeciesNeeds.SprintSecondsPerPoint",
+            "SpeciesNeeds.SprintRecoverySeconds", "SpeciesNeeds.SafetyGrowthRate",
+            "SpeciesNeeds.SafetyDecayRate", "SpeciesNeeds.SocialContactGrowthRate",
+            "SpeciesNutrition.EnergyStoreMinDays", "SpeciesNutrition.EnergyStoreMaxDays",
+            "SpeciesNutrition.IntakeFlowRatio", "SpeciesNutrition.DietType",
+            "SpeciesPerception.SoundOutputRadiusM", "SpeciesPerception.SmellOutputRadiusM",
+            "SpeciesPerception.VisibilityBase", "SpeciesPerception.ActiveAwarenessBonusPercent",
+            "SpeciesPerception.SuspiciousThreshold", "SpeciesPerception.DetectedThreshold",
+            "SpeciesPerception.DetectedReturnThreshold", "SpeciesPerception.SuspiciousReturnThreshold",
+            "SpeciesPerception.FillRatePerSecond", "SpeciesPerception.DecayRatePerSecond",
+            "SpeciesPerception.BlacklistListMultiplier", "SpeciesPerception.UnlistedListMultiplier",
+            "SpeciesPerception.WhitelistListMultiplier",
+            "SpeciesMovement.BaseMobility", "SpeciesMovement.SneakSpeedMS",
+            "SpeciesMovement.CrawlSpeedMult",
+        };
+        var numericFields = speciesTypes.SelectMany(kv => kv.Value.GetProperties()
+                .Where(pr => pr.PropertyType == typeof(double) || pr.PropertyType == typeof(double?) ||
+                             pr.PropertyType == typeof(int) || pr.PropertyType.IsEnum)
+                .Select(pr => kv.Key + "." + pr.Name))
+            .ToHashSet(StringComparer.Ordinal);
+        Is(numericFields.All(field => AdapterTargets.All.Any(t => t.Key == field) ||
+               excludedFields.Contains(field)) &&
+           excludedFields.All(numericFields.Contains),
+            "F2.1 každé číselné pole Species* je cíl adaptéru, nebo výslovně vyloučené herní ladění");
+        var wolfPreset = adapted.Presets.First(p => p.EntityId == "vlk_obecny");
+        var deerPreset = adapted.Presets.First(p => p.EntityId == "jelen_evropsky");
+        Is(wolfPreset.EffectiveValues["SpeciesIdentity.LifespanDays"] == 2008 &&
+           wolfPreset.EffectiveValues["SpeciesAnatomy.HeightM"] == 0.8 &&
+           wolfPreset.EffectiveValues["SpeciesNutrition.DailyEnergyNeedKJ"] == 16300 &&
+           wolfPreset.EffectiveValues["SpeciesNeeds.FullSleepBaseHours"] == 8 &&
+           deerPreset.EffectiveValues["SpeciesNutrition.DailyWaterNeedMl"] == 12000 &&
+           deerPreset.EffectiveValues["SpeciesAnatomy.MassKgMax"] == 300,
+            "F2.1 adaptér mapuje identitu, anatomii, potřeby a výživu vlka i býložravce ze surových hodnot");
+        Is(wolfPreset.EffectiveValues.ContainsKey("SpeciesPerception.VisionRangeM") &&
+           wolfPreset.EffectiveValues.ContainsKey("SpeciesPerception.VisionAngleDeg") &&
+           wolfPreset.EffectiveValues.ContainsKey("SpeciesPerception.HearingInputRadiusM") &&
+           adapted.Presets.All(p => p.EffectiveValues.Keys.All(key =>
+               AdapterTargets.All.Any(t => t.Key == key))),
+            "F2.1 vstupy vnímání se mapují a preset nenese klíč mimo registr cílů");
+        var earlyDeviation = WillageAdapter.Adapt(catalog, model, new DeviationSet("test", new[]
+        {
+            new GameDeviation("vlk_obecny", "SpeciesAnatomy.HeightM", DeviationKind.Additive, -5, null,
+                "testovaci duvod", "test", "2026-12-15", 0.8),
+        }));
+        Is(earlyDeviation.Issues.Any(i => i.Code == "deviation_additive_target" && i.Severity == ValidationSeverity.Error),
+            "F2.4 aditivní odchylka na fyzikální veličinu se odmítne, patří násobek");
+
         Section("Odchylky 1B");
         GameDeviation Deviation(string entity, string target, DeviationKind kind, double value,
             double? baseValue = null, string review = "pracovni") =>
@@ -440,8 +568,7 @@ public static class Program
             "zastaralá odchylka se označí k přezkoumání");
         var crossSpecies = WillageAdapter.Adapt(catalog, model, new DeviationSet("test", new[]
         {
-            Deviation("clovek", "SpeciesMovement.RunSpeedMS", DeviationKind.Multiplier, 2.5, 2.7,
-                review: "schvalena_janem"),
+            Deviation("clovek", "SpeciesMovement.TrotSpeedMS", DeviationKind.Multiplier, 1.2, 2.03),
         }));
         Is(crossSpecies.Issues.Any(i => i.Code == "deviation_cross_species"),
             "odchylka přes jiný druh na škále varuje podle E1-18");
@@ -451,6 +578,100 @@ public static class Program
         }));
         Is(overLimit.Issues.Any(i => i.Code == "deviation_limit" && i.Severity == ValidationSeverity.Error),
             "odchylka nad 25 procent bez schválení Jana je chyba");
+
+        Section("Odchylky na všechny parametry F2.4");
+        var heightDeviation = WillageAdapter.Adapt(catalog, model, new DeviationSet("test", new[]
+        {
+            Deviation("vlk_obecny", "SpeciesAnatomy.HeightM", DeviationKind.Multiplier, 1.05, 0.8),
+        }));
+        Near(heightDeviation.Presets.First(p => p.EntityId == "vlk_obecny")
+                .EffectiveValues["SpeciesAnatomy.HeightM"], 0.84, 0.001,
+            "F2.4 odchylka násobkem projde na nový parametr anatomie");
+        var staleNew = WillageAdapter.Adapt(catalog, model, new DeviationSet("test", new[]
+        {
+            Deviation("vlk_obecny", "SpeciesAnatomy.HeightM", DeviationKind.Multiplier, 1.05, 0.5),
+        }));
+        Is(staleNew.Issues.Any(i => i.Code == "deviation_stale"),
+            "F2.4 zastaralá odchylka na nový parametr se označí deviation_stale");
+        var angleDeviation = WillageAdapter.Adapt(catalog, model, new DeviationSet("test", new[]
+        {
+            Deviation("zajic_polni", "SpeciesPerception.VisionAngleDeg", DeviationKind.Multiplier, 1.1, 340),
+        }));
+        Is(angleDeviation.Issues.Any(i => i.Code == "deviation_result" && i.Severity == ValidationSeverity.Error),
+            "F2.4 odchylka úhlu zraku nad 360 stupňů je chyba domény");
+        var rangeDeviation = WillageAdapter.Adapt(catalog, model, new DeviationSet("test", new[]
+        {
+            Deviation("vlk_obecny", "SpeciesAnatomy.HeightMMin", DeviationKind.Multiplier, 1.4, 0.7, review: "schvalena_janem"),
+        }));
+        Is(rangeDeviation.Issues.Any(i => i.Code == "deviation_result" && i.Severity == ValidationSeverity.Error) &&
+           rangeDeviation.Presets.First(p => p.EntityId == "vlk_obecny")
+               .EffectiveValues["SpeciesAnatomy.HeightMMin"] == 0.7,
+            "F2.4 odchylka obracející rozsah anatomie je chyba a neuplatní se");
+        var speedDeviation = WillageAdapter.Adapt(catalog, model, new DeviationSet("test", new[]
+        {
+            Deviation("clovek", "SpeciesMovement.TrotSpeedMS", DeviationKind.Multiplier, 1.1),
+        }));
+        var speedPreset = speedDeviation.Presets.First(p => p.EntityId == "clovek");
+        Near(speedPreset.EffectiveValues["SpeciesMovement.TrotSpeedMult"],
+            speedPreset.EffectiveValues["SpeciesMovement.TrotSpeedMS"] /
+            speedPreset.EffectiveValues["SpeciesMovement.WalkSpeedMS"], 0.001,
+            "F2.4 po odchylce rychlosti se násobič přepočítá");
+        var multDeviation = WillageAdapter.Adapt(catalog, model, new DeviationSet("test", new[]
+        {
+            Deviation("clovek", "SpeciesMovement.TrotSpeedMult", DeviationKind.Multiplier, 1.05, 1.45),
+        }));
+        Near(multDeviation.Presets.First(p => p.EntityId == "clovek")
+                .EffectiveValues["SpeciesMovement.TrotSpeedMult"], 1.5225, 0.001,
+            "F2.4 odchylka přímo na násobič je konečné doladění a nepřepočítá se");
+        var orderDeviation = WillageAdapter.Adapt(catalog, model, new DeviationSet("test", new[]
+        {
+            Deviation("clovek", "SpeciesMovement.WalkSpeedMS", DeviationKind.Multiplier, 1.2, 1.4),
+            Deviation("clovek", "SpeciesMovement.TrotSpeedMS", DeviationKind.Multiplier, 0.8),
+        }));
+        Is(orderDeviation.Issues.Any(i => i.Code == "deviation_result"),
+            "F2.4 odchylka porušující pořadí rychlostí je chyba domény");
+
+        var badMult = WillageAdapter.Adapt(catalog, model, new DeviationSet("test", new[]
+        {
+            Deviation("clovek", "SpeciesMovement.SprintSpeedMult", DeviationKind.Multiplier, 0.5, 1.7,
+                review: "schvalena_janem"),
+        }));
+        Is(badMult.Issues.Any(i => i.Code == "deviation_result"),
+            "F2.4 násobič nejvýš 1 je chyba domény");
+        Near(badMult.Presets.First(p => p.EntityId == "clovek")
+                .EffectiveValues["SpeciesMovement.SprintSpeedMult"], 1.7, 0.001,
+            "F2.4 odchylky entity s chybou domény se atomicky neuplatní");
+        var inventedFlight = WillageAdapter.Adapt(catalog, model, new DeviationSet("test", new[]
+        {
+            Deviation("vlk_obecny", "SpeciesMovement.FlightCruiseSpeedMS", DeviationKind.Multiplier, 1.05, 10),
+        }));
+        Is(inventedFlight.Issues.Any(i => i.Code == "deviation_base_missing") &&
+           !inventedFlight.Presets.First(p => p.EntityId == "vlk_obecny")
+               .EffectiveValues.ContainsKey("SpeciesMovement.FlightCruiseSpeedMS"),
+            "F2.4 odchylka nevymyslí rychlost letu druhu bez zdrojové metriky");
+        var duplicateDeviation = WillageAdapter.Adapt(catalog, model, new DeviationSet("test", new[]
+        {
+            Deviation("clovek", "SpeciesMovement.RunSpeedMS", DeviationKind.Multiplier, 1.05, 2.7),
+            Deviation("clovek", "SpeciesMovement.RunSpeedMS", DeviationKind.Multiplier, 1.1, 2.7),
+        }));
+        Is(duplicateDeviation.Issues.Any(i => i.Code == "deviation_duplicate" &&
+               i.Severity == ValidationSeverity.Error),
+            "F2.4 duplicitní odchylka na tentýž cíl je chyba");
+        var zeroAwareness = WillageAdapter.Adapt(catalog, model, new DeviationSet("test", new[]
+        {
+            Deviation("clovek", "SpeciesPerception.PassiveAwarenessPercent", DeviationKind.Additive, -15, 15),
+        }));
+        Is(zeroAwareness.Presets.First(p => p.EntityId == "clovek")
+               .EffectiveValues["SpeciesPerception.PassiveAwarenessPercent"] == 0 &&
+           !zeroAwareness.Issues.Any(i => i.Code == "deviation_result"),
+            "F2.4 všímavost smí být nula");
+        var percentMultiplier = WillageAdapter.Adapt(catalog, model, new DeviationSet("test", new[]
+        {
+            Deviation("clovek", "SpeciesPerception.PassiveAwarenessPercent", DeviationKind.Multiplier, 2, 15),
+        }));
+        Is(percentMultiplier.Issues.Any(i => i.Code == "deviation_limit" &&
+               i.Severity == ValidationSeverity.Error),
+            "F2.4 násobek na procentech se posuzuje v procentních bodech podle E1-20");
 
         Section("Generátor 1B");
         string generatedCode = PresetGenerator.GeneratePresetsCode(adapted, catalog, model, deviations);
@@ -470,6 +691,25 @@ public static class Program
         Is(generatedCode.Contains(EcssFingerprint.Inputs(catalog, model, deviations), StringComparison.Ordinal) &&
            overview.Contains(EcssFingerprint.Inputs(catalog, model, deviations), StringComparison.Ordinal),
             "výstupy nesou aktuální otisk vstupů");
+
+        Section("Debug výpis provenience F2.5");
+        string debugReport = PresetGenerator.GenerateDebugReport(adapted, catalog, model, deviations);
+        Is(debugReport.Contains(model.Version, StringComparison.Ordinal) &&
+           debugReport.Contains(catalog.Version, StringComparison.Ordinal) &&
+           debugReport.Contains(deviations.Version, StringComparison.Ordinal) &&
+           debugReport.Contains(AdapterVersion.Current, StringComparison.Ordinal) &&
+           debugReport.Contains(EcssFingerprint.Inputs(catalog, model, deviations), StringComparison.Ordinal),
+            "F2.5 debug výpis nese verze modelu, katalogu, odchylek a adaptéru i otisk vstupů");
+        Is(debugReport.Contains("modul SpeciesMovement", StringComparison.Ordinal) &&
+           debugReport.Contains("modul SpeciesNutrition", StringComparison.Ordinal) &&
+           debugReport.Contains("SpeciesMovement.WalkSpeedMS", StringComparison.Ordinal) &&
+           !debugReport.Contains("flee_safe_distance_m =", StringComparison.Ordinal),
+            "F2.5 debug výpis ukazuje konfiguraci modulů vedle provenience, bezpečná vzdálenost není parametr presetu");
+        Is(PresetGenerator.GenerateDebugReport(adapted, catalog, model, deviations) == debugReport &&
+           adapted.Presets.All(p => debugReport.Contains($"entita {p.EntityId}", StringComparison.Ordinal)) &&
+           debugReport.Contains("SpeciesMovement.FlightCruiseSpeedMS (budoucí) = null", StringComparison.Ordinal) &&
+           debugReport.Contains(EcssFingerprint.Base(catalog, model), StringComparison.Ordinal),
+            "F2.5 debug výpis je deterministický, má všechny entity, budoucí cíle a otisk základu");
 
         Section("Otisk vstupů");
         TestFingerprint(catalog, model, deviations);

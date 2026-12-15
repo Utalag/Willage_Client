@@ -58,6 +58,12 @@ public static class EcssFingerprint
             "model/minimum_coverage=" + N(model.MinimumCoverage),
             "catalog/version=" + S(catalog.Version),
         };
+        foreach (var t in AdapterTargets.All)
+            lines.Add($"adapter/target/{S(t.Key)}={S(t.Kind.ToString())}|{S(t.PropertyId)}|{S(t.SourceMetricId)}");
+        foreach (var key in AdapterTargets.DeviationKeys)
+            lines.Add("adapter/deviation_target=" + S(key));
+        foreach (var key in AdapterTargets.Categorical)
+            lines.Add("adapter/categorical_target=" + S(key));
         foreach (var c in model.Categories)
             lines.Add($"model/category/{S(c.Id)}={N(c.MinScore)}|{N(c.MaxScore)}");
         foreach (var p in model.Properties)

@@ -13,6 +13,40 @@ public static class AnatomyTests
         HeightRangeAndSpeciesBounds();
         OwnerAndOptional();
         SpeciesAnatomyComputed();
+        AnatomyProfile();
+    }
+
+    static void AnatomyProfile()
+    {
+        T.Section("M02 profil anatomie F2.7");
+        var profile = new SpeciesAnatomyProfile("castecny", 1, new[]
+        {
+            new SpeciesAnatomyPart("hlava", 1, new[] { "smysl" }, true, "srst"),
+            new SpeciesAnatomyPart("usta", 1, new[] { "uchop", "utok" }, false, "srst"),
+        });
+        var withProfile = new SpeciesAnatomy(0.8, 1.1, profile: profile);
+        var withoutProfile = new SpeciesAnatomy(0.8, 1.1);
+        T.Is(withProfile.Profile == profile && withoutProfile.Profile is null &&
+             withProfile.SizeClass == withoutProfile.SizeClass,
+            "F2.7 profil je volitelný a rozměry ani třída velikosti se nemění");
+        T.Is(Throws(() => new SpeciesAnatomyPart("křídlo", 2, new[] { "pohyb" }, false, "kuze")),
+            "F2.7 klíč části s diakritikou se odmítne");
+        T.Is(Throws(() => new SpeciesAnatomyPart("noha", -1, new[] { "pohyb" }, false, "srst")),
+            "F2.7 záporný počet částí se odmítne");
+        T.Is(Throws(() => new SpeciesAnatomyProfile("zadny", -1, Array.Empty<SpeciesAnatomyPart>())),
+            "F2.7 záporný počet částí schopných úchopu se odmítne");
+        T.Is(Throws(() => new SpeciesAnatomyPart("noha", 4, new[] { "pohyb", "pohyb" }, false, "srst")),
+            "F2.7 opakovaná funkce části se odmítne");
+        T.Is(Throws(() => new SpeciesAnatomyProfile("plný", 2, Array.Empty<SpeciesAnatomyPart>())) &&
+             Throws(() => new SpeciesAnatomyPart("noha", 4, new[] { "Pohyb" }, false, "srst")) &&
+             Throws(() => new SpeciesAnatomyPart("noha", 4, new[] { "pohyb" }, false, "")),
+            "F2.7 neplatné klíče úchopu, funkce a obrany se odmítnou");
+    }
+
+    static bool Throws(Action action)
+    {
+        try { action(); return false; }
+        catch (ArgumentException) { return true; }
     }
 
     static void FiveCreatures()

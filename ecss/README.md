@@ -95,8 +95,8 @@ neznámá hodnota.
 
 Podle plánu prvního řezu. Fáze 1A vytvořila model, katalog a jádro
 s testy, fáze 1B adaptér, odchylky a generátor, zbytek převzal
-plán řezu 2, modelová část 2A je hotová lokálně na větvi
-ecss-konsolidace a čeká na Janův souhlas s merge:
+plán řezu 2, části 2A i 2B jsou hotové na větvi
+ecss-konsolidace a čekají na Janův souhlas s merge na main:
 
 - `model/`: definice vlastností, dílčích metrik, kotev a agregačních
   pravidel jako verzovaná data.

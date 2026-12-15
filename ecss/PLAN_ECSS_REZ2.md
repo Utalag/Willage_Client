@@ -1,6 +1,6 @@
 # Plán ECSS řez 2: model parametrů, napojení modulů, logika
 
-Stav: plán s rozhodnutími Jana R2-01 až R2-27 (2026-12-15 11:41, 11:45, 11:55, 11:58, 12:03, 12:12 a 12:16, sekce 0), žádný otevřený bod k rozhodnutí. Implementace 2A je hotová na Janův pokyn z 2026-12-15 12:21 na lokální konsolidační větvi `ecss-konsolidace` vycházející z `origin/ecss-rez-2` (8f1acdf, základ `origin/main` 7ac6316 plus inventář `13b6a73`), včetně nezávislého skeptického auditu celé 2A. Na main se nic nemerguje a nic se nepushuje, dokud Jan neřekne, zbývá jen jeho souhlas s merge celé 2A podle R2-26. Stav kroků je v sekci 6.
+Stav: plán s rozhodnutími Jana R2-01 až R2-27 (2026-12-15 11:41, 11:45, 11:55, 11:58, 12:03, 12:12 a 12:16, sekce 0), žádný otevřený bod k rozhodnutí. Implementace 2A je hotová na Janův pokyn z 2026-12-15 12:21 na konsolidační větvi `ecss-konsolidace` vycházející z `origin/ecss-rez-2` (8f1acdf, základ `origin/main` 7ac6316 plus inventář `13b6a73`), včetně nezávislého skeptického auditu celé 2A, a nahraná na origin jako `ecss-konsolidace`. Na Janův pokyn pokračovat v plánu z 2026-12-15 večer je na téže větvi hotová i fáze 2B F2.1 až F2.7, každý blok s nezávislým skeptickým review a opravami nálezů, ačkoli R2-19 a R2-20 počítaly s 2B až po merge 2A na vlastní větvi. Na main se nic nemerguje, dokud Jan neřekne. Stav kroků je v sekci 6.
 
 Cíl podle Jana: ze seznamu parametrů v inventáři nejdřív složit model, pak napojovat moduly a až potom přidávat logiku.
 
@@ -289,8 +289,25 @@ humanoidy a bez rozptylu, průchozí role `flee_safe_distance_m`,
 kalibrační rozdíly repo proti exportu 36 ze 72 a rovnost
 rychlostí jako chyba pořadí podle listu 06. Do té doby se nic
 nepushuje a nemerguje na main. Rozpor proti původnímu znění R2-06 a F0.1: export nedodal Jan jako soubor, vznikl přes připojené Google Tabulky na Janův pokyn z 2026-12-15. Další rozpor z exportu: hlavní katalog tabulky má 20 entit bez člověka na lidském stropu, ačkoli plán řezu 1 P5 počítá s jeho doplněním a katalog v repu entitu má. Je zapsaný v `ecss/export-tabulky/README.md`.
-Řez 2B (F2.1 až F2.7) začne až po merge celé 2A podle R2-19
-a R2-20, merge na main až na Janův pokyn.
+Řez 2B (F2.1 až F2.7) je hotový 2026-12-15 večer na Janův pokyn
+pokračovat v plánu, na konsolidační větvi `ecss-konsolidace` místo
+vlastní větve po merge 2A podle R2-19 a R2-20, merge na main až
+na Janův pokyn. F2.1 registr cílů adaptéru a mapování metrik na
+pole Species* s reflexním testem a úplností oběma směry, adaptér
+`ecss-adapter-willage-2b-3`. F2.2 generovaný preset se všemi
+mapovanými poli a sestavení OrganismDefinition.Load v testech pro
+vlka, jelena, zajíce a člověka, herní konfigurace bez zdroje v ECSS
+zůstává ruční. F2.3 srovnávací test generovaných a ručních hodnot,
+rozdíly se jen hlásí a stupně jsou označené jako nezávazný náhled.
+F2.4 odchylky na všechny parametry presetu, meze E1-20, doména
+výsledného stavu a atomické neuplatnění při její chybě. F2.5 debug
+výpis provenience přes přepínač `--debug` testovacího runneru.
+F2.6 strukturální anatomický profil v generovaném presetu, přesné
+porovnání profilů čtyř druhů, provenience zůstává v katalogu a
+volné části nejsou uložená hodnota. F2.7 volitelný profil v
+SpeciesAnatomy, nové veřejné typy SpeciesAnatomyProfile a
+SpeciesAnatomyPart, povrch 122 typů zapsaný v ZASADY_API, žádný
+modul profil nečte a hashe ani goldeny se nemění.
 
 ## Příloha A: mapa skupin
 

@@ -4,8 +4,8 @@ Generováno z ECSS, needitovat ručně. Hodnoty a kotvy jsou pracovní
 odhady kalibrace, ne doladěná kalibrace. Stupně jsou jen nezávazný
 náhled pro porovnání s pravidly Dračího doupě.
 
-Model ecss-model-2a-2, katalog ecss-katalog-2a-2, odchylky ecss-odchylky-willage-1, adaptér ecss-adapter-willage-2a-2.
-Otisk vstupů 6433d89d76c5337c3ab3ef7a080ec4c98f27df14bb03023188ce555cfbcccaf8.
+Model ecss-model-2a-2, katalog ecss-katalog-2a-2, odchylky ecss-odchylky-willage-1, adaptér ecss-adapter-willage-2b-3.
+Otisk vstupů 42d2f8b398b693d275666d076e645bb22b0bee0c517157112bf7ac23a9b63209.
 
 | Entita | agility skóre / kategorie / pořadí / pokrytí | appearance skóre / kategorie / pořadí / pokrytí | charisma skóre / kategorie / pořadí / pokrytí | endurance skóre / kategorie / pořadí / pokrytí | explosiveness skóre / kategorie / pořadí / pokrytí | ground_movement skóre / kategorie / pořadí / pokrytí | hearing skóre / kategorie / pořadí / pokrytí | intelligence skóre / kategorie / pořadí / pokrytí | smell skóre / kategorie / pořadí / pokrytí | strength skóre / kategorie / pořadí / pokrytí | vision skóre / kategorie / pořadí / pokrytí | náhled stupňů |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

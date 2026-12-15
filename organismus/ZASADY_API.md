@@ -26,7 +26,7 @@ API proto popisuje mechanismy a kontrakty, ne vlastnosti druhů.
 
 Veřejné API jádra `Willage.Organism` je **přesně množina veřejných typů**
 vyjmenovaná níže. Stav odpovídá větvi `m06-rez-3a` (main `01441ae` po merge
-řezu 2B plus řez 3A, řez 5 fáze 5K a 5A): 120 veřejných typů (oprava počtu 2026-12-14, výčet z kódu dává 120; NutritionConversion je od auditu 5A vnitřní). Zařazení do skupin je
+řezu 2B plus řez 3A, řez 5 fáze 5K a 5A): 122 veřejných typů (oprava počtu 2026-12-14, výčet z kódu dává 120; NutritionConversion je od auditu 5A vnitřní; řez 2B F2.7 přidává SpeciesAnatomyProfile a SpeciesAnatomyPart podle R2-14, celkem 122). Zařazení do skupin je
 podle účelu; seznam se generuje z kódu příkazem v sekci 1.10 a při každé
 změně povrchu se aktualizuje.
 
@@ -62,8 +62,13 @@ opravě 2A `internal`.
 
 ### 1.5 Konfigurace jako data
 
-Identita, anatomie, atributy: `SpeciesIdentity`, `SpeciesAnatomy`,
-`SpeciesAttributes`, `AttributeSet`, `AttributeBaseline`.
+Identita, anatomie, atributy: `SpeciesIdentity`, `SpeciesAnatomy`
+(od řezu 2B F2.7 volitelný parametr konstruktoru `profile` a vlastnost
+`Profile`), `SpeciesAnatomyProfile`, `SpeciesAnatomyPart`,
+`SpeciesAttributes`, `AttributeSet`, `AttributeBaseline`. Profil
+anatomie nese typ úchopu, deklarovaný počet částí schopných úchopu
+a části těla jako řetězcové klíče z dat, volné části v něm nejsou
+uložená hodnota ani výpočet a žádný modul ho zatím nečte.
 Potřeby a výživa: `SpeciesNeeds`, `NeedProfileEntry`, `ReferenceNeedRates`,
 `FatigueRates` (od větve `m03-sprint-fatigue` i vlastnost `Sprint` a volitelný parametr konstruktoru `sprint`), `SpeciesNutrition`.
 Vnímání: `SpeciesPerception`, `PerceptionActivityMultipliers`,
@@ -281,7 +286,7 @@ spoléhá:
 - Názvy `IPotreby` a `IVyziva` jsou české, novější rozhraní anglická.
   Přejmenování je rozhodnutí Jana, do té doby se nové české názvy typů
   nezavádějí.
-- Velikost povrchu: 117 veřejných typů včetně konkrétních modulů
+- Velikost povrchu: 122 veřejných typů včetně konkrétních modulů
   a pomocných tabulek. Zúžení se řeší u fasády pro Godot (rozhodnutí Jana
   12. 12. 2026).
 - **Dluh uložení stavu:** `ExportState`/`ImportState` má `DecisionModule`
