@@ -144,7 +144,9 @@ public sealed record MetricScore(
 /// <summary>
 /// Skóre souhrnné vlastnosti jako index druhu včetně rozsahu
 /// individuality, pokrytí, kategorie a pořadí. Neaplikovatelné
-/// prostředí nemá skóre ani rozsah.
+/// prostředí nemá skóre ani rozsah. Skóre nad stropem entity
+/// (humanoid 700, biologický profil 800) je oříznuté na strop
+/// a nese příznak a původní hodnotu (P1, rozhodnutí Q1).
 /// </summary>
 public sealed record PropertyScore(
     string PropertyId,
@@ -154,7 +156,9 @@ public sealed record PropertyScore(
     bool IsProvisional,
     string? CategoryId,
     int? Rank,
-    ScoreRange? Range = null);
+    ScoreRange? Range = null,
+    bool WasCeilingClipped = false,
+    double? UnclippedScore = null);
 
 /// <summary>Vyhodnocení jedné entity vůči verzi modelu.</summary>
 public sealed record EntityEvaluation(

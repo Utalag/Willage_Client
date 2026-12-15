@@ -4,12 +4,31 @@ namespace Willage.Ecss.Willage;
 /// Nezávazný náhled stupňů 1 až 32 pro hrubou kategorizaci a porovnání
 /// s hodnotami z pravidel Dračího doupě. Není součástí univerzálního
 /// jádra ECSS ani závazným mapováním na herní škálu (E1-06 odložené,
-/// E1-21 ořez na 1 až 32, stupeň 0 zůstává jen hodnotou Organismu).
+/// E1-21 ořez na 1 až 32). Stupeň 0 dostane jen Inteligence entity se
+/// štítkem bez mozku (sekce 0.6, rozhodnutí Q6).
 /// </summary>
 public static class DegreePreview
 {
     /// <summary>Označení náhledu, které musí nést každý výstup se stupni.</summary>
     public const string Label = "náhled, nezávazné";
+
+    /// <summary>Štítek katalogu pro živočicha bez mozku, náhled Inteligence 0.</summary>
+    public const string BrainlessTag = "bez_mozku";
+
+    /// <summary>
+    /// Náhledový stupeň Inteligence podle sekce 0.6 plánu do vyřešení
+    /// E1-28: humanoid ze skóre, ne-humanoid bez výjimky stupeň 1 a entita
+    /// se štítkem bez mozku stupeň 0 (rozhodnutí Q4 a Q6).
+    /// </summary>
+    public static int IntelligenceFor(EcssEntity entity, double? score)
+    {
+        ArgumentNullException.ThrowIfNull(entity);
+        if (entity.Tags.Contains(BrainlessTag, StringComparer.Ordinal)) return 0;
+        if (!entity.IsHumanoid) return 1;
+        if (score is not { } value)
+            throw new ArgumentException("Humanoid potřebuje skóre Inteligence pro náhled.", nameof(score));
+        return FromScore(value);
+    }
 
     static readonly (double Score, double Degree)[] Anchors =
     {

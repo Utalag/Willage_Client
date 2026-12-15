@@ -26,6 +26,11 @@ public static class Program
             .SequenceEqual(new[] { "endurance", "ground_movement", "intelligence", "smell", "strength" }),
             "vlastnosti 1A jsou Síla, Pohyb po zemi, Odolnost, Inteligence a Čich");
         Is(model.MinimumCoverage == 0.6, "minimální pokrytí je 0,6 podle E1-05");
+        Is(model.Metrics.SelectMany(m => m.Anchors).All(a =>
+               a.Source.Contains("pracovni odhad", StringComparison.Ordinal) &&
+               a.Source.Contains("surova hodnota neschvalena", StringComparison.Ordinal) &&
+               !a.Source.Contains("schvalene kotvy", StringComparison.Ordinal)),
+            "provenience kotev je pravdivá: pracovní odhad, surová hodnota neschválená (Q7)");
 
         var issues = EcssValidator.Validate(catalog, model);
         foreach (var issue in issues)
@@ -174,6 +179,20 @@ public static class Program
            humanPreset.PreviewDegrees["intelligence"] == 12 &&
            humanPreset.PreviewDegrees["base_mobility"] == 11,
             "náhled člověka Síla 11, Inteligence 12 a BaseMobility jen z pozemního pohybu");
+        Is(adapted.Presets.Where(p => !p.IsHumanoid).All(p => p.PreviewDegrees["intelligence"] == 1) &&
+           adapted.Presets.Any(p => p.EntityId == "vlk_obecny") && adapted.Presets.Any(p => p.EntityId == "jelen_evropsky"),
+            "náhled Inteligence zvířat, dravce i býložravce, je stupeň 1 podle sekce 0.6");
+        var brainlessCatalog = catalog with
+        {
+            Entities = catalog.Entities
+                .Select(e => e.Id == "zajic_polni" ? e with { Tags = e.Tags.Append(DegreePreview.BrainlessTag).ToArray() } : e)
+                .ToArray(),
+        };
+        var brainless = WillageAdapter.Adapt(brainlessCatalog, model, deviations);
+        Is(brainless.Presets.First(p => p.EntityId == "zajic_polni").PreviewDegrees["intelligence"] == 0 &&
+           brainless.Presets.First(p => p.EntityId == "jelen_evropsky").PreviewDegrees["intelligence"] == 1 &&
+           brainless.Presets.All(p => p.PreviewDegrees.Where(kv => kv.Key != "intelligence").All(kv => kv.Value >= 1)),
+            "stupeň 0 dostane jen Inteligence entity se štítkem bez mozku, ostatní náhledy jsou 1 až 32");
         Near(humanPreset.EffectiveValues["SpeciesMovement.SprintSpeedMult"], 1.7, 0.001,
             "násobič sprintu se odvodí ze surových rychlostí");
         Near(adapted.Presets.First(p => p.EntityId == "vlk_obecny")
@@ -226,6 +245,8 @@ public static class Program
         string storedCode = File.ReadAllText(Path.Combine(root,
             "cs", "Willage.Organism.Tests", "Presets", "Generated", "EcssGeneratedPresets.cs"));
         Is(generatedCode == storedCode, "kontrola regenerace presetů prochází");
+        Is(!System.Text.RegularExpressions.Regex.IsMatch(generatedCode, @"\d\.\d{5,}"),
+            "generované presety nemají šum desetinných čísel, nejvýše 4 desetinná místa");
         string overview = PresetGenerator.GenerateOverview(adapted, catalog, model, deviations);
         string storedOverview = File.ReadAllText(Path.Combine(root, "ecss", "generovano", "prehled-skal.md"));
         Is(overview == storedOverview && overview.Contains(DegreePreview.Label, StringComparison.Ordinal),
@@ -413,6 +434,33 @@ public static class Program
         var invertedRange = EcssRanges.RangeFor(950, 50, 800);
         Is(invertedRange.MinScore == 750 && invertedRange.MaxScore == 800 && invertedRange.Index == 950,
             "rozsah indexu nad stropem počítá meze z ořezaného indexu");
+
+        // Strop skóre vlastnosti podle P1 a Q1: ořez s příznakem, chyba jen mimo specialisty.
+        var specialistBeast = aboveCeilingEntities[0] with { Id = "specialist", IsReferenceSpecialist = true };
+        var specialistIssues = EcssValidator.Validate(new EcssCatalog("test", new[] { specialistBeast }), aboveCeilingModel);
+        var specialistScore = Property(EcssEvaluator.Evaluate(
+            new EcssCatalog("test", new[] { specialistBeast }), aboveCeilingModel)[0], "mixed");
+        Is(!specialistIssues.Any(i => i.Severity == ValidationSeverity.Error) &&
+           specialistIssues.Any(i => i.Code == "property_ceiling_clipped" && i.Severity == ValidationSeverity.Info) &&
+           specialistScore.Score == 800 && specialistScore.WasCeilingClipped &&
+           specialistScore.UnclippedScore > 800 && specialistScore.Range?.MaxScore == 800,
+            "biologický specialista nad stropem projde validací, skóre je strop 800 s příznakem");
+        Is(Property(aboveCeilingEval["beast"], "mixed").Score == 800 &&
+           EcssValidator.Validate(new EcssCatalog("test", new[] { aboveCeilingEntities[0] }), aboveCeilingModel)
+               .Any(i => i.Code == "biological_ceiling" && i.Severity == ValidationSeverity.Error),
+            "běžná biologická entita nad stropem má skóre 800 a chybu validace");
+        Is(Property(aboveCeilingEval["humanoid"], "mixed").Score == 700 &&
+           EcssValidator.Validate(new EcssCatalog("test", new[] { aboveCeilingEntities[1] with { IsReferenceSpecialist = true } }), aboveCeilingModel)
+               .Any(i => i.Code == "humanoid_ceiling" && i.Severity == ValidationSeverity.Error),
+            "humanoid nad stropem má skóre 700 a chybu i jako referenční jedinec");
+        var anomaly = aboveCeilingEntities[0] with { Id = "anomaly", AllowAnomaly = true };
+        var anomalyScore = Property(EcssEvaluator.Evaluate(new EcssCatalog("test", new[] { anomaly }), aboveCeilingModel)[0], "mixed");
+        Is(!anomalyScore.WasCeilingClipped && anomalyScore.Score > 800 &&
+           !EcssValidator.Validate(new EcssCatalog("test", new[] { anomaly }), aboveCeilingModel)
+               .Any(i => i.Severity == ValidationSeverity.Error),
+            "entita s povolenou anomálií se pod strop 800 neořezává");
+        Is(evaluations.All(e => e.PropertyScores.All(p => !p.WasCeilingClipped)),
+            "žádná entita katalogu 1A není ořezaná stropem");
 
         Section("Determinismus");
         string first = EcssJson.SerializeEvaluations(EcssEvaluator.Evaluate(catalog, model));

@@ -101,10 +101,7 @@ public static class EcssValidator
                     if (property.IsProvisional)
                         issues.Add(new ValidationIssue(ValidationSeverity.Warning, "coverage_provisional",
                             $"Skóre vlastnosti {property.PropertyId} entity {entity.Id} je provizorní, pokrytí {property.Coverage:0.00} je pod minimem {model.MinimumCoverage:0.00}.", entity.Id, PropertyId: property.PropertyId));
-                    if (!entity.AllowAnomaly && entity.IsHumanoid && property.Score.Value > 700)
-                        issues.Add(Error("humanoid_ceiling", $"Humanoidní entita {entity.Id} překračuje strop 700 ve vlastnosti {property.PropertyId} bez označení anomálie.", entity.Id, propertyId: property.PropertyId));
-                    if (!entity.AllowAnomaly && !entity.IsHumanoid && property.Score.Value > 800)
-                        issues.Add(Error("biological_ceiling", $"Biologická entita {entity.Id} překračuje strop 800 ve vlastnosti {property.PropertyId} bez označení anomálie.", entity.Id, propertyId: property.PropertyId));
+                    ValidateCeiling(entity, property, issues);
                     ValidateRange(entity, property, model, issues);
                 }
             }
@@ -122,6 +119,25 @@ public static class EcssValidator
             .ThenBy(i => i.PropertyId, StringComparer.Ordinal)
             .ThenBy(i => i.MetricId, StringComparer.Ordinal)
             .ToArray();
+    }
+
+    // Strop skóre vlastnosti podle P1 a rozhodnutí Q1: vyhodnocení skóre
+    // nad stropem ořízne s příznakem. Biologický referenční specialista
+    // dostane jen informaci, ostatní entity bez označení anomálie chybu.
+    // Humanoid je vždy pod stropem 700, i referenční (pracovní výklad Q1).
+    static void ValidateCeiling(EcssEntity entity, PropertyScore property, List<ValidationIssue> issues)
+    {
+        if (!property.WasCeilingClipped || entity.AllowAnomaly) return;
+        double ceiling = EcssRanges.CeilingFor(entity);
+        string original = property.UnclippedScore is { } raw ? raw.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) : "?";
+        if (!entity.IsHumanoid && entity.IsReferenceSpecialist)
+            issues.Add(new ValidationIssue(ValidationSeverity.Info, "property_ceiling_clipped",
+                $"Skóre vlastnosti {property.PropertyId} biologického specialisty {entity.Id} je oříznuté na strop {ceiling:0} z {original} (P1).",
+                entity.Id, PropertyId: property.PropertyId));
+        else if (entity.IsHumanoid)
+            issues.Add(Error("humanoid_ceiling", $"Humanoidní entita {entity.Id} překračuje strop 700 ve vlastnosti {property.PropertyId} bez označení anomálie, skóre {original} je oříznuté na strop.", entity.Id, propertyId: property.PropertyId));
+        else
+            issues.Add(Error("biological_ceiling", $"Biologická entita {entity.Id} mimo referenční specialisty překračuje strop 800 ve vlastnosti {property.PropertyId} bez označení anomálie, skóre {original} je oříznuté na strop.", entity.Id, propertyId: property.PropertyId));
     }
 
     // Pracovní práh příliš širokého rozsahu v bodech skóre (E1-36),

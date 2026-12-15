@@ -120,6 +120,12 @@ public static class EcssEvaluator
             AggregationMethod.Minimum => known.Min(m => m.Score),
             _ => throw new InvalidOperationException($"Neznámá agregační metoda {property.Aggregation}."),
         };
+        // Strop platí pro skóre vlastnosti, ne pro dílčí metriku (P1).
+        // Skóre nad stropem se ořízne s příznakem, o chybě rozhoduje validace.
+        double ceiling = EcssRanges.CeilingFor(entity);
+        bool ceilingClipped = score > ceiling;
+        double? unclipped = ceilingClipped ? score : null;
+        if (ceilingClipped) score = ceiling;
         var category = model.Categories
             .OrderBy(c => c.MinScore)
             .FirstOrDefault(c => score >= c.MinScore && score <= c.MaxScore);
@@ -134,7 +140,9 @@ public static class EcssEvaluator
             coverage < model.MinimumCoverage,
             category?.Id,
             null,
-            range);
+            range,
+            ceilingClipped,
+            unclipped);
     }
 
     static bool IsApplicable(EcssEntity entity, PropertyDefinition property) =>

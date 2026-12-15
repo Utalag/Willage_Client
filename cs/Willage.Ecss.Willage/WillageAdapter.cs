@@ -4,7 +4,7 @@ namespace Willage.Ecss.Willage;
 public static class AdapterVersion
 {
     /// <summary>Aktuální verze mapování. Náhled stupňů má vlastní označení.</summary>
-    public const string Current = "ecss-adapter-willage-1b-1";
+    public const string Current = "ecss-adapter-willage-1b-2";
 }
 
 /// <summary>
@@ -105,6 +105,13 @@ public static class WillageAdapter
                          ("intelligence", "intelligence"), ("ground_movement", "base_mobility"),
                      })
             {
+                if (propertyId == "intelligence")
+                {
+                    scores.TryGetValue(propertyId, out var intelligence);
+                    if (!entity.IsHumanoid || intelligence.HasValue)
+                        preview[key] = DegreePreview.IntelligenceFor(entity, intelligence);
+                    continue;
+                }
                 if (scores.TryGetValue(propertyId, out var score) && score.HasValue)
                     preview[key] = DegreePreview.FromScore(score.Value);
             }

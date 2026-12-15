@@ -191,8 +191,10 @@ public static class PresetGenerator
     static int? Preview(WillagePreset preset, string key) =>
         preset.PreviewDegrees.TryGetValue(key, out var value) ? value : null;
 
+    // Zaokrouhlení na 4 desetinná místa odstraní šum plovoucí čárky
+    // deterministicky, například 1,6999999999999997 na 1,7.
     static string Num(double? value) => value.HasValue
-        ? value.Value.ToString("R", CultureInfo.InvariantCulture)
+        ? Math.Round(value.Value, 4, MidpointRounding.AwayFromZero).ToString("R", CultureInfo.InvariantCulture)
         : "null";
 
     static string Int(int? value) => value?.ToString(CultureInfo.InvariantCulture) ?? "null";
