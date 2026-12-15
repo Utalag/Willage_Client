@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Security.Cryptography;
 using System.Text;
 
 namespace Willage.Ecss.Willage;
@@ -19,43 +18,12 @@ public sealed record GenerationReport(
 /// </summary>
 public static class PresetGenerator
 {
-    /// <summary>Otisk vstupů generování pro hlavičku a zastaralé odchylky.</summary>
-    public static string Fingerprint(EcssCatalog catalog, EcssModel model, DeviationSet deviations)
-    {
-        var builder = new StringBuilder();
-        builder.Append(model.Version).Append('|').Append(catalog.Version).Append('|')
-            .Append(deviations.Version).Append('|').Append(AdapterVersion.Current).Append('\n');
-        foreach (var property in model.Properties.OrderBy(p => p.Id, StringComparer.Ordinal))
-            builder.Append("property|").Append(property.Id).Append('|')
-                .Append(property.Spread?.Points.ToString("R", CultureInfo.InvariantCulture)).Append('\n');
-        foreach (var metric in model.Metrics.OrderBy(m => m.Id, StringComparer.Ordinal))
-            if (metric.Spread is not null)
-                builder.Append("metric|").Append(metric.Id).Append('|')
-                    .Append(metric.Spread.Points.ToString("R", CultureInfo.InvariantCulture)).Append('\n');
-        foreach (var entity in catalog.Entities.OrderBy(e => e.Id, StringComparer.Ordinal))
-        {
-            builder.Append(entity.Id);
-            foreach (var spreadOverride in (entity.PropertySpreads ?? Array.Empty<PropertySpreadOverride>())
-                         .OrderBy(o => o.PropertyId, StringComparer.Ordinal))
-                builder.Append('|').Append(spreadOverride.PropertyId).Append('~')
-                    .Append(spreadOverride.Spread.Points.ToString("R", CultureInfo.InvariantCulture));
-            foreach (var observation in entity.Observations.OrderBy(o => o.MetricId, StringComparer.Ordinal))
-                builder.Append('|').Append(observation.MetricId).Append('=')
-                    .Append(observation.Value.ToString("R", CultureInfo.InvariantCulture));
-            builder.Append('\n');
-        }
-        foreach (var deviation in deviations.Deviations
-                     .OrderBy(d => d.EntityId, StringComparer.Ordinal)
-                     .ThenBy(d => d.Target, StringComparer.Ordinal))
-        {
-            builder.Append(deviation.EntityId).Append('|').Append(deviation.Target).Append('|')
-                .Append(deviation.Kind).Append('|')
-                .Append(deviation.Value?.ToString("R", CultureInfo.InvariantCulture))
-                .Append('|').Append(deviation.CategoricalValue).Append('\n');
-        }
-        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(builder.ToString())))
-            .ToLowerInvariant();
-    }
+    /// <summary>
+    /// Otisk vstupů generování pro hlavičku výstupů, viz
+    /// <see cref="EcssFingerprint.Inputs"/>.
+    /// </summary>
+    public static string Fingerprint(EcssCatalog catalog, EcssModel model, DeviationSet deviations) =>
+        EcssFingerprint.Inputs(catalog, model, deviations);
 
     /// <summary>Vygeneruje kód presetů pro testovací projekt Organismu (P3).</summary>
     public static string GeneratePresetsCode(

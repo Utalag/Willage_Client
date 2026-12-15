@@ -13,12 +13,27 @@ public static class Program
     static int errors;
     static int ok;
 
-    /// <summary>Vstupní bod testů fáze 1A.</summary>
-    public static int Main()
+    /// <summary>Příkaz oficiální regenerace generovaných výstupů ECSS.</summary>
+    const string RegenerateCommand = "dotnet run --project cs/Willage.Ecss.Tests -- --regeneruj";
+
+    /// <summary>
+    /// Vstupní bod testů ECSS. Bez přepínače je běh čistě kontrolní.
+    /// Přepínač --regeneruj přegeneruje presety a přehled škál
+    /// a skončí s kódem 0 (rozhodnutí Jana 2026-12-15).
+    /// </summary>
+    public static int Main(string[] args)
     {
         string root = FindRepoRoot();
         var model = EcssJson.LoadModel(Path.Combine(root, "ecss", "model", "model.json"));
         var catalog = EcssJson.LoadCatalog(Path.Combine(root, "ecss", "katalog"));
+
+        if (args.Contains("--regeneruj", StringComparer.Ordinal))
+            return Regenerate(root, catalog, model);
+        if (args.Length > 0)
+        {
+            Console.WriteLine($"Neznámý přepínač {string.Join(" ", args)}. Povolený je jen --regeneruj.");
+            return 2;
+        }
 
         Section("Katalog a model 1A");
         Is(catalog.Entities.Count == 5, "katalog 1A má 5 entit");
@@ -242,15 +257,22 @@ public static class Program
 
         Section("Generátor 1B");
         string generatedCode = PresetGenerator.GeneratePresetsCode(adapted, catalog, model, deviations);
-        string storedCode = File.ReadAllText(Path.Combine(root,
-            "cs", "Willage.Organism.Tests", "Presets", "Generated", "EcssGeneratedPresets.cs"));
-        Is(generatedCode == storedCode, "kontrola regenerace presetů prochází");
+        string storedCode = File.ReadAllText(PresetsPath(root));
+        Is(generatedCode == storedCode,
+            $"kontrola regenerace presetů prochází, při záměrné změně vstupů regeneruj příkazem {RegenerateCommand}");
         Is(!System.Text.RegularExpressions.Regex.IsMatch(generatedCode, @"\d\.\d{5,}"),
             "generované presety nemají šum desetinných čísel, nejvýše 4 desetinná místa");
         string overview = PresetGenerator.GenerateOverview(adapted, catalog, model, deviations);
-        string storedOverview = File.ReadAllText(Path.Combine(root, "ecss", "generovano", "prehled-skal.md"));
-        Is(overview == storedOverview && overview.Contains(DegreePreview.Label, StringComparison.Ordinal),
-            "kontrola regenerace přehledu prochází a náhled je označený");
+        string storedOverview = File.ReadAllText(OverviewPath(root));
+        Is(overview == storedOverview,
+            $"kontrola regenerace přehledu prochází, při záměrné změně vstupů regeneruj příkazem {RegenerateCommand}");
+        Is(overview.Contains(DegreePreview.Label, StringComparison.Ordinal), "přehled označuje náhled stupňů");
+        Is(generatedCode.Contains(EcssFingerprint.Inputs(catalog, model, deviations), StringComparison.Ordinal) &&
+           overview.Contains(EcssFingerprint.Inputs(catalog, model, deviations), StringComparison.Ordinal),
+            "výstupy nesou aktuální otisk vstupů");
+
+        Section("Otisk vstupů");
+        TestFingerprint(catalog, model, deviations);
         Is(PresetGenerator.GeneratePresetsCode(adapted, catalog, model, deviations) == generatedCode,
             "generování je deterministické");
 
@@ -537,6 +559,122 @@ public static class Program
 
     static double? Metric(EntityEvaluation evaluation, string metricId) =>
         evaluation.MetricScores.First(s => s.MetricId == metricId).Score;
+
+    static string PresetsPath(string root) =>
+        Path.Combine(root, "cs", "Willage.Organism.Tests", "Presets", "Generated", "EcssGeneratedPresets.cs");
+
+    static string OverviewPath(string root) => Path.Combine(root, "ecss", "generovano", "prehled-skal.md");
+
+    // Oficiální regenerace: zapíše oba generované výstupy jen při změně,
+    // takže druhý běh nesáhne na žádný soubor.
+    static int Regenerate(string root, EcssCatalog catalog, EcssModel model)
+    {
+        var deviations = DeviationJson.Load(Path.Combine(root, "ecss", "odchylky", "willage.json"));
+        var adapted = WillageAdapter.Adapt(catalog, model, deviations);
+        foreach (var issue in adapted.Issues.Where(i => i.Severity == ValidationSeverity.Error))
+            Console.WriteLine($"  {issue.Severity} {issue.Code}: {issue.Message}");
+        var outputs = new[]
+        {
+            (Path: PresetsPath(root), Text: PresetGenerator.GeneratePresetsCode(adapted, catalog, model, deviations)),
+            (Path: OverviewPath(root), Text: PresetGenerator.GenerateOverview(adapted, catalog, model, deviations)),
+        };
+        foreach (var (path, text) in outputs)
+        {
+            bool same = File.Exists(path) && File.ReadAllText(path) == text;
+            if (!same) File.WriteAllText(path, text);
+            Console.WriteLine($"{(same ? "beze změny" : "přegenerováno")}: {Path.GetRelativePath(root, path)}");
+        }
+        Console.WriteLine($"Otisk vstupů {EcssFingerprint.Inputs(catalog, model, deviations)}.");
+        return 0;
+    }
+
+    // Každá složka, která ovlivňuje výstup, musí změnit otisk vstupů.
+    static void TestFingerprint(EcssCatalog catalog, EcssModel model, DeviationSet deviations)
+    {
+        string original = EcssFingerprint.Inputs(catalog, model, deviations);
+        Is(EcssFingerprint.Inputs(catalog, model, deviations) == original,
+            "nezměněný vstup dá stejný otisk");
+        var shuffled = catalog with { Entities = catalog.Entities.Reverse().Select(e => e with
+        {
+            Tags = e.Tags.Reverse().ToArray(),
+            Observations = e.Observations.Reverse().ToArray(),
+        }).ToArray() };
+        var shuffledModel = model with
+        {
+            Metrics = model.Metrics.Reverse().ToArray(),
+            Properties = model.Properties.Reverse().ToArray(),
+            Categories = model.Categories.Reverse().ToArray(),
+        };
+        Is(EcssFingerprint.Inputs(shuffled, shuffledModel, deviations) == original,
+            "pořadí v souborech otisk nemění, serializace je kanonická");
+
+        EcssCatalog WithEntity(Func<EcssEntity, EcssEntity> change) => catalog with
+        {
+            Entities = catalog.Entities.Select(e => e.Id == "jelen_evropsky" ? change(e) : e).ToArray(),
+        };
+        EcssModel WithMetric(Func<MetricDefinition, MetricDefinition> change) => model with
+        {
+            Metrics = model.Metrics.Select(m => m.Id == "smell_range_m" ? change(m) : m).ToArray(),
+        };
+        EcssModel WithProperty(Func<PropertyDefinition, PropertyDefinition> change) => model with
+        {
+            Properties = model.Properties.Select(p => p.Id == "smell" ? change(p) : p).ToArray(),
+        };
+        var spread = new ScoreSpread(33, EvidenceStatus.Estimated, "test");
+        var variants = new (string Name, EcssCatalog Catalog, EcssModel Model, DeviationSet Deviations)[]
+        {
+            ("verze modelu", catalog, model with { Version = "jina" }, deviations),
+            ("verze katalogu", catalog with { Version = "jina" }, model, deviations),
+            ("minimální pokrytí", catalog, model with { MinimumCoverage = 0.7 }, deviations),
+            ("surová hodnota kotvy", catalog, WithMetric(m => m with { Anchors = m.Anchors
+                .Select((a, i) => i == 1 ? a with { RawValue = a.RawValue + 1 } : a).ToArray() }), deviations),
+            ("úroveň kotvy", catalog, WithMetric(m => m with { Anchors = m.Anchors
+                .Select((a, i) => i == 1 ? a with { Score = a.Score + 1 } : a).ToArray() }), deviations),
+            ("směr metriky", catalog, WithMetric(m => m with { Direction = MetricDirection.LowerIsBetter }), deviations),
+            ("rozptyl metriky", catalog, WithMetric(m => m with { Spread = spread }), deviations),
+            ("váha", catalog, WithProperty(p => p with { Metrics = p.Metrics
+                .Select((w, i) => i == 0 ? w with { Weight = w.Weight + 0.01 } : w).ToArray() }), deviations),
+            ("agregace", catalog, WithProperty(p => p with { Aggregation = AggregationMethod.Minimum }), deviations),
+            ("rozptyl vlastnosti", catalog, WithProperty(p => p with { Spread = spread }), deviations),
+            ("práh kategorie", catalog, model with { Categories = model.Categories
+                .Select((c, i) => i == 1 ? c with { MinScore = c.MinScore + 1 } : c).ToArray() }, deviations),
+            ("id kategorie", catalog, model with { Categories = model.Categories
+                .Select((c, i) => i == 1 ? c with { Id = "jina" } : c).ToArray() }, deviations),
+            ("štítek bez mozku", WithEntity(e => e with { Tags = e.Tags.Append(DegreePreview.BrainlessTag).ToArray() }), model, deviations),
+            ("is_humanoid", WithEntity(e => e with { IsHumanoid = !e.IsHumanoid }), model, deviations),
+            ("is_reference_specialist", WithEntity(e => e with { IsReferenceSpecialist = !e.IsReferenceSpecialist }), model, deviations),
+            ("allow_anomaly", WithEntity(e => e with { AllowAnomaly = !e.AllowAnomaly }), model, deviations),
+            ("název entity", WithEntity(e => e with { Name = "jiny" }), model, deviations),
+            ("prostředí pohybu", WithEntity(e => e with { MovementEnvironments = e.MovementEnvironments.Append("swimming").ToArray() }), model, deviations),
+            ("surová hodnota", WithEntity(e => e with { Observations = e.Observations
+                .Select((o, i) => i == 0 ? o with { Value = o.Value + 1 } : o).ToArray() }), model, deviations),
+            ("rozptyl entity", WithEntity(e => e with { PropertySpreads = new[] { new PropertySpreadOverride("smell", spread) } }), model, deviations),
+            ("odchylky", catalog, model, new DeviationSet(deviations.Version, new[]
+            {
+                new GameDeviation("clovek", "SpeciesMovement.RunSpeedMS", DeviationKind.Multiplier, 1.05, null,
+                    "test", "test", "2026-12-15", 2.7),
+            })),
+            ("verze odchylek", catalog, model, deviations with { Version = "jina" }),
+        };
+        var unchanged = variants.Where(v => EcssFingerprint.Inputs(v.Catalog, v.Model, v.Deviations) == original)
+            .Select(v => v.Name).ToArray();
+        Is(unchanged.Length == 0, "změna každé složky vstupu změní otisk, beze změny: " + string.Join(", ", unchanged));
+        Is(variants.Where(v => v.Name is not ("odchylky" or "verze odchylek"))
+               .All(v => EcssFingerprint.Base(v.Catalog, v.Model) != EcssFingerprint.Base(catalog, model)) &&
+           EcssFingerprint.Base(catalog, model) == EcssFingerprint.Base(shuffled, shuffledModel),
+            "otisk základu bez odchylek reaguje na model a katalog a nezávisí na pořadí");
+
+        var baseFingerprint = EcssFingerprint.Base(catalog, model);
+        GameDeviation Recorded(string fingerprint) => new("clovek", "SpeciesMovement.RunSpeedMS",
+            DeviationKind.Multiplier, 1.05, null, "test", "test", "2026-12-15", 2.7, fingerprint);
+        var current = WillageAdapter.Adapt(catalog, model, new DeviationSet("test", new[] { Recorded(baseFingerprint) }));
+        var outdated = WillageAdapter.Adapt(catalog, model with { MinimumCoverage = 0.7 },
+            new DeviationSet("test", new[] { Recorded(baseFingerprint) }));
+        Is(!current.Issues.Any(i => i.Code == "deviation_stale") &&
+           outdated.Issues.Any(i => i.Code == "deviation_stale" && i.Severity == ValidationSeverity.Warning &&
+                                    i.Message.Contains("otisk základu", StringComparison.Ordinal)),
+            "odchylka s aktuálním otiskem základu projde, se starým otiskem je zastaralá");
+    }
 
     static string FindRepoRoot()
     {

@@ -67,6 +67,7 @@ public static class WillageAdapter
 
         var issues = new List<ValidationIssue>();
         issues.AddRange(EcssValidator.Validate(catalog, model));
+        string baseFingerprint = EcssFingerprint.Base(catalog, model);
 
         var evaluations = EcssEvaluator.Evaluate(catalog, model)
             .ToDictionary(e => e.EntityId, StringComparer.Ordinal);
@@ -90,6 +91,13 @@ public static class WillageAdapter
                      .OrderBy(d => d.EntityId, StringComparer.Ordinal)
                      .ThenBy(d => d.Target, StringComparer.Ordinal))
         {
+            // Otisk základu: odchylka schválená vůči jiným vstupům je zastaralá
+            // a čeká na přezkoumání, uplatní se dál nad novým základem.
+            if (deviation.BaseFingerprint is { } recordedFingerprint &&
+                !string.Equals(recordedFingerprint, baseFingerprint, StringComparison.Ordinal))
+                issues.Add(new ValidationIssue(ValidationSeverity.Warning, "deviation_stale",
+                    $"Odchylka {deviation.Target} entity {deviation.EntityId} je zastaralá: otisk základu {recordedFingerprint} neodpovídá aktuálnímu otisku {baseFingerprint}. Čeká na přezkoumání.",
+                    deviation.EntityId));
             ApplyDeviation(deviation, entities, baseValues, effective, applied, evaluations, model, issues);
         }
 
