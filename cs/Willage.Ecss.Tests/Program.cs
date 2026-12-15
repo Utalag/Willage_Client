@@ -378,6 +378,42 @@ public static class Program
         Is(deerIndividual.PropertyScores.All(p => p.Score is null || p.Score.Value <= 800),
             "jedinec biologického profilu nepřekročí strop 800");
 
+        // Dílčí metrika nad stropem (P1) nesmí shodit generátor jedinců.
+        var aboveCeilingModel = ceilingModel with
+        {
+            Metrics = ceilingModel.Metrics
+                .Select(m => m.Id == "speed_ms"
+                    ? m with { Anchors = new[] { Anchor(0, 0), Anchor(5, 400), Anchor(10, 800), Anchor(12, 1000) } }
+                    : m)
+                .ToArray(),
+        };
+        var aboveCeilingEntities = new[]
+        {
+            Entity("beast", new[] { Obs("speed_ms", 11.5, "m/s"), Obs("threshold_ppm", 0.01, "ppm") }),
+            Entity("humanoid", new[] { Obs("speed_ms", 11.5, "m/s"), Obs("threshold_ppm", 0.01, "ppm") })
+                with { IsHumanoid = true },
+        };
+        var aboveCeilingEval = EcssEvaluator.Evaluate(
+            new EcssCatalog("test", aboveCeilingEntities), aboveCeilingModel)
+            .ToDictionary(e => e.EntityId, StringComparer.Ordinal);
+        bool generatorHolds = true;
+        foreach (var entity in aboveCeilingEntities)
+        {
+            double cap = EcssRanges.CeilingFor(entity);
+            var metricRange = aboveCeilingEval[entity.Id].MetricScores.First(s => s.MetricId == "speed_ms").Range!;
+            generatorHolds &= metricRange.MinScore <= metricRange.MaxScore && metricRange.MaxScore == cap;
+            for (long seed = 0; seed < 50; seed++)
+            {
+                var individual = IndividualGenerator.Generate(entity, aboveCeilingModel, aboveCeilingEval[entity.Id], seed);
+                generatorHolds &= individual.MetricScores.All(m => m.Score is null || m.Score.Value <= cap) &&
+                                  individual.PropertyScores.All(p => p.Score is null || p.Score.Value <= cap);
+            }
+        }
+        Is(generatorHolds, "metrika nad stropem nespadne v generátoru a jedinec zůstane pod stropem 700 i 800");
+        var invertedRange = EcssRanges.RangeFor(950, 50, 800);
+        Is(invertedRange.MinScore == 750 && invertedRange.MaxScore == 800 && invertedRange.Index == 950,
+            "rozsah indexu nad stropem počítá meze z ořezaného indexu");
+
         Section("Determinismus");
         string first = EcssJson.SerializeEvaluations(EcssEvaluator.Evaluate(catalog, model));
         string second = EcssJson.SerializeEvaluations(EcssEvaluator.Evaluate(catalog, model));

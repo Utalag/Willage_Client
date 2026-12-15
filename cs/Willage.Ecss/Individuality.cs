@@ -23,19 +23,23 @@ public static class EcssRanges
         return entity.IsHumanoid ? 700 : 800;
     }
 
-    /// <summary>Odvodí rozsah kolem indexu a omezí ho škálou a stropem.</summary>
+    /// <summary>
+    /// Odvodí rozsah kolem indexu a omezí ho škálou a stropem. Obě meze
+    /// se počítají z indexu ořezaného na škálu a strop, takže dolní mez
+    /// nikdy nepřekročí horní ani u dílčí metriky nad stropem (P1).
+    /// Index v rozsahu zůstává původní hodnotou druhu.
+    /// </summary>
     public static ScoreRange RangeFor(double index, double spreadPoints, double ceiling)
     {
         if (!double.IsFinite(index))
             throw new ArgumentOutOfRangeException(nameof(index), index, "Index musí být konečné číslo.");
         if (!double.IsFinite(spreadPoints) || spreadPoints < 0)
             throw new ArgumentOutOfRangeException(nameof(spreadPoints), spreadPoints, "Rozptyl musí být nezáporné konečné číslo.");
-        double cap = Math.Clamp(ceiling, 0, 1000);
-        return new ScoreRange(
-            index,
-            spreadPoints,
-            Math.Max(0, index - spreadPoints),
-            Math.Min(cap, index + spreadPoints));
+        double cap = double.IsFinite(ceiling) ? Math.Clamp(ceiling, 0, 1000) : 1000;
+        double cappedIndex = Math.Clamp(index, 0, cap);
+        double max = Math.Min(cap, cappedIndex + spreadPoints);
+        double min = Math.Min(max, Math.Max(0, cappedIndex - spreadPoints));
+        return new ScoreRange(index, spreadPoints, min, max);
     }
 
     /// <summary>
