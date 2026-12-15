@@ -146,8 +146,10 @@ public static class EcssEvaluator
     }
 
     static bool IsApplicable(EcssEntity entity, PropertyDefinition property) =>
-        property.MovementEnvironment is null ||
-        entity.MovementEnvironments.Contains(property.MovementEnvironment, StringComparer.Ordinal);
+        (property.MovementEnvironment is null ||
+         entity.MovementEnvironments.Contains(property.MovementEnvironment, StringComparer.Ordinal)) &&
+        (property.AppliesTo is null ||
+         (property.AppliesTo == "humanoid" && entity.IsHumanoid));
 
     /// <summary>Normalizuje surovou hodnotu kusově lineární interpolací mezi kotvami.</summary>
     internal static double Normalize(MetricDefinition metric, double value, out bool clipped)

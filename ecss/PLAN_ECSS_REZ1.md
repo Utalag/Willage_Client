@@ -1118,6 +1118,10 @@ brána mezi fázemi, stejně jako u řezů M06.
 
 ### 11.4 Fáze 1C: plná sada vlastností, hlavní katalog a srovnání
 
+Poznámka podle rozhodnutí Jana R2-01 (2026-12-15): fázi 1C přebírá
+fáze F1 plánu řezu 2 v [PLAN_ECSS_REZ2.md](PLAN_ECSS_REZ2.md).
+Text níže zůstává jako původní zadání 1C.
+
 - Plná sada vlastností sekce 6 a doplnění hlavního katalogu na všech
   21 entit podle sekce 4.1 (P8). Jelen, zajíc, vlk a člověk přebírají pracovní hodnoty
   z `ReferenceCreatures` a označují se jako odhadnuté. Medvěd, liška,
@@ -1328,7 +1332,11 @@ anatomie a rozsahy zapíšou do plánu jako návrh pro 1C a zatím do
 prototypu v Google Tabulkách, až se tam trochu odladí, tak do kódu.
 Tvar níže je návrh, ne schválená implementace:
 
-- **E1-23 Anatomický profil entity.** Doporučení: entita katalogu
+- **E1-23 Anatomický profil entity.** Poznámka k rozhodnutí Jana
+  R2-18 (2026-12-15, plán řezu 2): anatomie částí těla je v kódu
+  řezu 2A jako pracovní odhad bez čekání na odladění v tabulce,
+  původní text návrhu níže zůstává a tabulka se srovná později.
+  Doporučení: entita katalogu
   nese vedle surových hodnot anatomický profil podle starého návrhu
   `BodyDimension` a `BodyPart`: velikostní třída odvozená z rozměrů,
   rozsahy hmotnosti, délky a výšky, maximální věk a seznam částí těla

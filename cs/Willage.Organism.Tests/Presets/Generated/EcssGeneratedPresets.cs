@@ -1,6 +1,6 @@
 // Generováno z ECSS, needitovat ručně. Ruční přepis odhalí kontrola regenerace.
-// Model ecss-model-1a-2, katalog ecss-katalog-1a-3, odchylky ecss-odchylky-willage-1, adaptér ecss-adapter-willage-1b-2.
-// Otisk vstupů c81513ef9af2cfc41efaa31ef8466b1313695eea6fa2bb2cab37986abce9a4b0.
+// Model ecss-model-2a-2, katalog ecss-katalog-2a-2, odchylky ecss-odchylky-willage-1, adaptér ecss-adapter-willage-2a-2.
+// Otisk vstupů 6433d89d76c5337c3ab3ef7a080ec4c98f27df14bb03023188ce555cfbcccaf8.
 // Hodnoty jsou pracovní odhady kalibrace, stupně jen nezávazný náhled pro porovnání s pravidly.
 namespace Willage.Organism.Tests.Presets.Generated;
 

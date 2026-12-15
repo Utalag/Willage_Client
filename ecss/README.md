@@ -21,9 +21,11 @@ přepis výsledku.
 
 ECSS se staví univerzálně bez závazného mapování na stupně. Stupně smí být
 jen nezávazná hrubá kategorizace a orientační náhled pro porovnání
-s hodnotami z pravidel Dračího doupě. Hlavní katalog má 21 entit: 10 zástupců
+s hodnotami z pravidel Dračího doupě. Plánovaný hlavní katalog má 21 entit: 10 zástupců
 zvěře, průměrného člověka (`clovek`), člověka na lidském stropu a 9 top
-zástupců, referenčních specialistů pro strop 800. Top zástupci mají
+zástupců, referenčních specialistů pro strop 800. V kódu je podle
+R2-02 zatím 5 entit, jelen, zajíc, vlk, průměrný člověk a člověk na
+lidském stropu, zbytek přijde až po E1-16, E1-17 a E1-28. Top zástupci mají
 skutečné surové hodnoty, kotva 800 je data modelu a strop 800 platí
 pro skóre vlastnosti, ne pro dílčí metriku. Pohyb se dělí na pohyb
 po zemi, let a plavání jako tři samostatné vlastnosti, příkladem je vydra, která plave i chodí
@@ -40,9 +42,10 @@ srovnatelné s člověkem. Náhledový stupeň Inteligence je u zvířat
 výchozě 1, u živočichů bez mozku 0 a vyšší jen jako manuálně
 nastavená výjimka, například delfín 8, obyčejná zvířata se v rozsahu
 1 až 3 neškálují. Inteligence se jako souhrn rozlišuje u humanoidů
-nebo tam, kde se manuálně nastaví. Neaplikovatelná je jen vlastnost
-prostředí pohybu, u Inteligence se chybějící schopnost zapisuje jako
-nízká nebo neznámá hodnota.
+nebo tam, kde se manuálně nastaví. Neaplikovatelná je vlastnost
+prostředí pohybu a Charisma s Vzhledem platí jen pro humanoidy,
+u Inteligence se chybějící schopnost zapisuje jako nízká nebo
+neznámá hodnota.
 
 ## Stav
 
@@ -60,16 +63,16 @@ nízká nebo neznámá hodnota.
   Inteligence a Čich, Obratnost až v 1C, entity jelen, zajíc, vlk,
   průměrný člověk a člověk na lidském stropu a E1-16 až E1-22 podle
   doporučení plánu. Fáze 1A a 1B jsou implementované na větvi
-  `ecss-rez-1` po průběžném auditu po 1A, 1C čeká na Janův pokyn.
+  `ecss-rez-1` po průběžném auditu po 1A, 1C je převzatá plánem řezu 2 a její modelová část F1 je hotová lokálně na větvi ecss-konsolidace, viz PLAN_ECSS_REZ2.md.
   Rozsahy kolem indexu podle E1-34 až E1-36 jsou na Janův pokyn
   zapracované do kódu 1A jako pracovní provedení: index je průměr
   druhu, rozptyl v bodech skóre dává rozsah individuality a jedinec
   se generuje deterministicky podle semene. Šířky rozptylů a tvar
   rozdělení jsou pracovní odhady, kalibrace není doladěná.
   Kalibrace hodnot a kotev zůstává pracovní a nedoladěná. Anatomie
-  a rozsahy z HeroesOfLegends_V2 jsou návrh pro 1C (E1-23 až E1-27),
-  zatím laděné v prototypu v Google Tabulkách na listu Anatomie
-  a rozsahy, do kódu přejdou až po odladění v tabulce. Rozhodnutí
+  a rozsahy z HeroesOfLegends_V2 jsou v kódu řezu 2A jako pracovní
+  odhad podle R2-18, vědomá odchylka od původního ladění v tabulce,
+  viz PLAN_ECSS_REZ2.md. Rozhodnutí
   o Inteligenci zvířat je v sekci 0.6 plánu. Adaptér podle Q4 a Q6
   v sekci 0.7 už dává ne-humanoidům náhledový stupeň Inteligence 1
   a entitě se štítkem `bez_mozku` stupeň 0, manuální výjimky a zbytek
@@ -91,7 +94,9 @@ nízká nebo neznámá hodnota.
 ## Rozložení
 
 Podle plánu prvního řezu. Fáze 1A vytvořila model, katalog a jádro
-s testy, fáze 1B adaptér, odchylky a generátor, zbytek přijde v 1C:
+s testy, fáze 1B adaptér, odchylky a generátor, zbytek převzal
+plán řezu 2, modelová část 2A je hotová lokálně na větvi
+ecss-konsolidace a čeká na Janův souhlas s merge:
 
 - `model/`: definice vlastností, dílčích metrik, kotev a agregačních
   pravidel jako verzovaná data.
@@ -99,12 +104,17 @@ s testy, fáze 1B adaptér, odchylky a generátor, zbytek přijde v 1C:
 - `odchylky/`: herní odchylky nad výchozími hodnotami, zatím prázdná sada.
 - `generovano/`: generovaný přehled škál a kategorií.
   Negeneruje se ručně.
+- `export-tabulky/`: verzovaný export všech 15 listů Google tabulky
+  ECSS prototyp se vzorci jako CSV, jeden soubor na list, a ověření
+  P4 v [export-tabulky/README.md](export-tabulky/README.md). Export
+  z 2026-12-15 přes připojené Google Tabulky, krok F0.1 plánu řezu 2.
+  Tabulka zůstává pracovní, repo je verzovaná kopie.
 - Kód v `cs/`: `Willage.Ecss` jako jádro převodníku bez závislosti na
   Organismu a `Willage.Ecss.Tests` jako testy. `Willage.Ecss.Willage`
   jako adaptér a generátor presetů míří do testovacího projektu
   Organismu jako `internal` typy, bez změny veřejného povrchu
   Organismu. Přepnutí testů Organismu na generované presety je
-  samostatné rozhodnutí Jana po srovnání v 1C.
+  samostatné rozhodnutí Jana po srovnání podle plánu řezu 2.
 
 Generované výstupy, tedy `ecss/generovano/prehled-skal.md` a
 `cs/Willage.Organism.Tests/Presets/Generated/EcssGeneratedPresets.cs`,
@@ -113,8 +123,10 @@ adaptéru se přegenerují z kořene repa příkazem
 `dotnet run --project cs/Willage.Ecss.Tests -- --regeneruj` (rozhodnutí
 Jana 2026-12-15). Běh bez přepínače je čistě kontrolní a při nesouladu
 selže s tímto příkazem v hlášce. Otisk vstupů v hlavičce výstupů
-zahrnuje kotvy, váhy, agregaci, kategorie, rozptyly, štítky a příznaky
-entit, surové hodnoty, odchylky a verze modelu, katalogu a adaptéru.
+zahrnuje kotvy, váhy, agregaci, aplikovatelnost vlastností,
+kategorie, rozptyly, slovník a profily anatomie, štítky a příznaky
+entit, surové i neskorované hodnoty, odchylky a verze modelu,
+katalogu a adaptéru.
 Odchylka nese v `base_fingerprint` otisk základu bez odchylek a se
 starým otiskem se označí jako zastaralá.
 

@@ -35,11 +35,51 @@ public static class Program
             return 2;
         }
 
-        Section("Katalog a model 1A");
-        Is(catalog.Entities.Count == 5, "katalog 1A má 5 entit");
+        Section("Katalog a model 2A");
+        Is(catalog.Entities.Count == 5, "katalog 2A má 5 entit podle R2-02");
         Is(model.Properties.Select(p => p.Id).OrderBy(x => x, StringComparer.Ordinal)
-            .SequenceEqual(new[] { "endurance", "ground_movement", "intelligence", "smell", "strength" }),
-            "vlastnosti 1A jsou Síla, Pohyb po zemi, Odolnost, Inteligence a Čich");
+            .SequenceEqual(new[]
+            {
+                "agility", "appearance", "charisma", "endurance", "explosiveness",
+                "ground_movement", "hearing", "intelligence", "smell", "strength", "vision",
+            }),
+            "F1.3 plná sada vlastností bez letu a plavání odložených podle R2-05");
+        Is(model.Metrics.Count == 35 && (model.RawMetrics?.Count ?? 0) == 18,
+            "F1.3 model má 35 skórovaných a 18 neskorovaných metrik");
+        var expectedNewMetrics = new Dictionary<string, (string Property, string Unit, MetricDirection Direction, double Weight, (double Raw, double Score)[] Anchors)>
+        {
+            ["direction_change_s"] = ("agility", "s", MetricDirection.LowerIsBetter, 1,
+                new[] { (0.1, 800.0), (0.25, 700.0), (0.5, 500.0), (0.8, 400.0), (1.5, 200.0), (3.0, 0.0) }),
+            ["acceleration_ms2"] = ("explosiveness", "m/s2", MetricDirection.HigherIsBetter, 1,
+                new[] { (0.0, 0.0), (1.5, 200.0), (3.0, 400.0), (6.0, 700.0), (9.0, 800.0), (14.0, 1000.0) }),
+            ["vision_range_m"] = ("vision", "m", MetricDirection.HigherIsBetter, 0.7,
+                new[] { (0.0, 0.0), (20.0, 200.0), (80.0, 400.0), (200.0, 700.0), (400.0, 800.0), (1000.0, 1000.0) }),
+            ["visual_field_deg"] = ("vision", "deg", MetricDirection.HigherIsBetter, 0.3,
+                new[] { (0.0, 0.0), (100.0, 200.0), (200.0, 400.0), (300.0, 700.0), (350.0, 800.0), (360.0, 1000.0) }),
+            ["hearing_range_m"] = ("hearing", "m", MetricDirection.HigherIsBetter, 1,
+                new[] { (0.0, 0.0), (5.0, 200.0), (20.0, 400.0), (80.0, 700.0), (200.0, 800.0), (500.0, 1000.0) }),
+            ["charisma_index"] = ("charisma", "index", MetricDirection.HigherIsBetter, 1,
+                new[] { (0.0, 0.0), (50.0, 200.0), (100.0, 400.0), (175.0, 700.0), (200.0, 800.0), (250.0, 1000.0) }),
+            ["appearance_index"] = ("appearance", "index", MetricDirection.HigherIsBetter, 1,
+                new[] { (0.0, 0.0), (50.0, 200.0), (100.0, 400.0), (175.0, 700.0), (200.0, 800.0), (250.0, 1000.0) }),
+        };
+        Is(expectedNewMetrics.All(expected =>
+           {
+               var metric = model.Metrics.First(m => m.Id == expected.Key);
+               var property = model.Properties.First(p => p.Id == expected.Value.Property);
+               return metric.PropertyId == expected.Value.Property && metric.Unit == expected.Value.Unit &&
+                      metric.Direction == expected.Value.Direction &&
+                      property.Metrics.First(w => w.MetricId == expected.Key).Weight == expected.Value.Weight &&
+                      metric.Anchors.Select(a => (a.RawValue, a.Score)).SequenceEqual(expected.Value.Anchors);
+           }),
+            "kotvy, váhy, jednotky a směry všech nových metrik F1.3 jsou přesně z exportu F0.1");
+        Is(model.Properties.First(p => p.Id == "agility").Spread?.Points == 45 &&
+           model.Properties.First(p => p.Id == "explosiveness").Spread?.Points == 45 &&
+           model.Properties.First(p => p.Id == "vision").Spread?.Points == 35 &&
+           model.Properties.First(p => p.Id == "hearing").Spread?.Points == 35 &&
+           model.Properties.Where(p => p.Id is "charisma" or "appearance")
+               .All(p => p.AppliesTo == "humanoid" && p.Spread is null),
+            "rozptyly nových vlastností jsou z exportu, Charisma a Vzhled jsou jen pro humanoidy a vědomě bez rozptylu");
         Is(model.MinimumCoverage == 0.6, "minimální pokrytí je 0,6 podle E1-05");
         Is(model.Metrics.SelectMany(m => m.Anchors).All(a =>
                a.Source.Contains("pracovni odhad", StringComparison.Ordinal) &&
@@ -50,7 +90,7 @@ public static class Program
         var issues = EcssValidator.Validate(catalog, model);
         foreach (var issue in issues)
             Console.WriteLine($"  {issue.Severity} {issue.Code}: {issue.Message}");
-        Is(!issues.Any(i => i.Severity == ValidationSeverity.Error), "katalog 1A nemá validační chyby");
+        Is(!issues.Any(i => i.Severity == ValidationSeverity.Error), "katalog 2A nemá validační chyby");
 
         var evaluations = EcssEvaluator.Evaluate(catalog, model);
         var byId = evaluations.ToDictionary(e => e.EntityId, StringComparer.Ordinal);
@@ -67,8 +107,10 @@ public static class Program
             "dílčí skóre Inteligence člověka se liší, 430 není v každém parametru");
         Near(Score(byId["clovek_lidsky_strop"], "strength"), 400, 0.001,
             "lidský strop má mimo Inteligenci stejný předpoklad jako průměrný člověk");
-        Is(evaluations.All(e => e.PropertyScores.All(p => p.Coverage == 1 && !p.IsProvisional)),
-            "všechny vlastnosti entit 1A mají plné pokrytí");
+        Is(evaluations.All(e => e.PropertyScores
+               .Where(p => p.IsApplicable)
+               .All(p => p.Coverage == 1 && !p.IsProvisional)),
+            "všechny aplikovatelné vlastnosti mají po F1.4 plné pokrytí");
         Is(Rank(byId["clovek"], "intelligence") == 2 && Rank(byId["clovek_lidsky_strop"], "intelligence") == 1,
             "pořadí Inteligence vede lidský strop před průměrným člověkem");
         Is(Score(byId["vlk_obecny"], "smell") > Score(byId["clovek"], "smell"),
@@ -85,6 +127,119 @@ public static class Program
             "každý makrosmatik, dravec i býložravec, má Čich i práh detekce lepší než člověk");
         Is(Score(byId["zajic_polni"], "ground_movement") > Score(byId["clovek"], "ground_movement"),
             "zajíc má vyšší Pohyb po zemi než člověk");
+
+        Section("Surové hodnoty F1.4");
+        Is(catalog.Version == "ecss-katalog-2a-2" && catalog.Entities.All(e =>
+               e.Observations.All(o => o.ModelVersion == model.Version) &&
+               (e.RawValues ?? Array.Empty<RawObservation>()).All(o => o.ModelVersion == model.Version)),
+            "katalog má novou verzi a všechny hodnoty jsou přerazítkované na aktuální model");
+        double Raw(string entityId, string metricId) => catalog.Entities.First(e => e.Id == entityId)
+            .RawValues!.First(o => o.MetricId == metricId).Value;
+        double Observed(string entityId, string metricId) => catalog.Entities.First(e => e.Id == entityId)
+            .Observations.First(o => o.MetricId == metricId).Value;
+        Is(Observed("jelen_evropsky", "vision_range_m") == 40 &&
+           Observed("vlk_obecny", "hearing_range_m") == 25 &&
+           Observed("zajic_polni", "direction_change_s") == 0.25 &&
+           Observed("clovek", "charisma_index") == 100 &&
+           Raw("jelen_evropsky", "daily_energy_kj") == 27000 &&
+           Raw("vlk_obecny", "stomach_capacity_kj") == 44010 &&
+           Raw("zajic_polni", "flee_safe_distance_m") == 20 &&
+           Raw("clovek", "flee_safe_distance_m") == 35,
+            "hodnoty F1.4 vlka, býložravců i člověka jsou z exportu F0.1");
+        Is(catalog.Entities.Where(e => !e.IsHumanoid).All(e =>
+               e.Observations.All(o => o.MetricId is not ("charisma_index" or "appearance_index"))) &&
+           catalog.Entities.First(e => e.Id == "clovek").RawValues!
+               .All(o => o.MetricId is not ("length_min_m" or "length_max_m")),
+            "neznámé a neaplikovatelné hodnoty F1.4 chybí, nezapisují se jako nula");
+        var ceilingEntity = catalog.Entities.First(e => e.Id == "clovek_lidsky_strop");
+        Is(ceilingEntity.Observations.Where(o => model.Metrics.First(m => m.Id == o.MetricId).PropertyId != "intelligence")
+               .All(o => o.Source.Contains("predpoklad referencniho jedince", StringComparison.Ordinal)) &&
+           ceilingEntity.RawValues!.All(o => o.Source.Contains("predpoklad referencniho jedince", StringComparison.Ordinal)),
+            "hodnoty lidského stropu mimo Inteligenci jsou výslovně předpoklad, export ho neobsahuje");
+        var expectedRaw = new Dictionary<string, string[]>
+        {
+            ["clovek"] = new[] { "mass_kg", "mass_min_kg", "mass_max_kg", "height_m", "height_min_m", "height_max_m", "length_m", "daily_energy_kj", "daily_water_ml", "stomach_capacity_kj", "energy_store_days", "stomach_emptying_hours", "intake_rate_kj_per_hour", "sleep_hours", "lifespan_days", "flee_safe_distance_m" },
+            ["clovek_lidsky_strop"] = new[] { "mass_kg", "mass_min_kg", "mass_max_kg", "height_m", "height_min_m", "height_max_m", "length_m", "daily_energy_kj", "daily_water_ml", "stomach_capacity_kj", "energy_store_days", "stomach_emptying_hours", "intake_rate_kj_per_hour", "sleep_hours", "lifespan_days", "flee_safe_distance_m" },
+            ["jelen_evropsky"] = model.RawMetrics!.Select(m => m.Id).ToArray(),
+            ["vlk_obecny"] = model.RawMetrics!.Select(m => m.Id).ToArray(),
+            ["zajic_polni"] = model.RawMetrics!.Select(m => m.Id).ToArray(),
+        };
+        Is(expectedRaw.All(expected => catalog.Entities.First(e => e.Id == expected.Key).RawValues!
+               .Select(o => o.MetricId).OrderBy(id => id, StringComparer.Ordinal)
+               .SequenceEqual(expected.Value.OrderBy(id => id, StringComparer.Ordinal))),
+            "raw hodnoty F1.4 jsou úplné podle očekávaného seznamu, smazaná hodnota neprojde tiše");
+        var humanF14 = catalog.Entities.First(e => e.Id == "clovek");
+        Is(ceilingEntity.Observations.Where(o => model.Metrics.First(m => m.Id == o.MetricId).PropertyId != "intelligence")
+               .All(o => humanF14.Observations.First(h => h.MetricId == o.MetricId).Value == o.Value) &&
+           ceilingEntity.RawValues!.All(o => humanF14.RawValues!.First(h => h.MetricId == o.MetricId).Value == o.Value),
+            "lidský strop má mimo Inteligenci přesně hodnoty průměrného člověka, jak tvrdí provenience");
+        Is(catalog.Entities.Where(e => e.Id != "clovek_lidsky_strop").All(e =>
+               e.RawValues!.Where(o => o.MetricId != "flee_safe_distance_m")
+                   .All(o => o.EvidenceStatus == EvidenceStatus.Estimated &&
+                             o.Source.StartsWith("pracovni odhad, export tabulky ECSS prototyp F0.1", StringComparison.Ordinal)) &&
+               e.RawValues!.First(o => o.MetricId == "flee_safe_distance_m").Source
+                   .StartsWith("rozhodnuta herni hodnota M06", StringComparison.Ordinal)),
+            "provenience F1.4 je pracovní odhad z exportu, bezpečná vzdálenost rozhodnutá hodnota M06");
+        Near(Score(byId["clovek"], "agility"), 400, 0.001, "Obratnost průměrného člověka je 400 podle exportu");
+        Is(Score(byId["zajic_polni"], "agility") > Score(byId["vlk_obecny"], "agility") &&
+           Score(byId["vlk_obecny"], "vision") > Score(byId["jelen_evropsky"], "vision"),
+            "nové vlastnosti se vyhodnocují z dat, zajíc je obratnější než vlk a vlk vidí dál než jelen");
+
+        Section("Lapsy F1.5");
+        Is(issues.Count(i => i.Code == "lapse_stomach_below_daily_energy" && i.Severity == ValidationSeverity.Warning) == 4 &&
+           issues.Count(i => i.Code == "lapse_flee_below_vision" && i.Severity == ValidationSeverity.Warning) == 5 &&
+           issues.Count(i => i.Code == "lapse_typical_outside_range" && i.Severity == ValidationSeverity.Warning) == 2 &&
+           !issues.Any(i => i.Code == "lapse_intake_below_digestion") &&
+           !issues.Any(i => i.Severity == ValidationSeverity.Error),
+            "katalog hlásí lapsy žaludku, bezpečné vzdálenosti a jelenových rozměrů jako varování, ne chyby");
+        var lapseEntity = catalog.Entities.First(e => e.Id == "vlk_obecny") with
+        {
+            RawValues = catalog.Entities.First(e => e.Id == "vlk_obecny").RawValues!
+                .Select(o => o.MetricId switch
+                {
+                    "intake_rate_kj_per_hour" => o with { Value = 100 },
+                    "mass_min_kg" => o with { Value = 60 },
+                    _ => o,
+                }).ToArray(),
+        };
+        var lapseIssues = EcssValidator.Validate(catalog with
+        {
+            Entities = catalog.Entities.Select(e => e.Id == "vlk_obecny" ? lapseEntity : e).ToArray(),
+        }, model);
+        Is(lapseIssues.Any(i => i.Code == "lapse_intake_below_digestion" && i.Severity == ValidationSeverity.Warning) &&
+           lapseIssues.Any(i => i.Code == "raw_range_order" && i.Severity == ValidationSeverity.Error),
+            "příjem pod tokem trávení je varování, obrácený rozsah min a max je chyba");
+        var boundaryEntity = catalog.Entities.First(e => e.Id == "vlk_obecny") with
+        {
+            Observations = catalog.Entities.First(e => e.Id == "vlk_obecny").Observations
+                .Select(o => o.MetricId == "vision_range_m" ? o with { Value = 30 } : o).ToArray(),
+            RawValues = catalog.Entities.First(e => e.Id == "vlk_obecny").RawValues!
+                .Select(o => o.MetricId switch
+                {
+                    "stomach_capacity_kj" => o with { Value = 16300 },
+                    "stomach_emptying_hours" => o with { Value = 25 },
+                    "intake_rate_kj_per_hour" => o with { Value = 16300.0 / 25 },
+                    _ => o,
+                }).ToArray(),
+        };
+        var boundaryIssues = EcssValidator.Validate(catalog with
+        {
+            Entities = catalog.Entities.Select(e => e.Id == "vlk_obecny" ? boundaryEntity : e).ToArray(),
+        }, model).Where(i => i.EntityId == "vlk_obecny").ToArray();
+        Is(!boundaryIssues.Any(i => i.Code == "lapse_stomach_below_daily_energy") &&
+           boundaryIssues.Any(i => i.Code == "lapse_intake_below_digestion") &&
+           boundaryIssues.Any(i => i.Code == "lapse_digestion_below_daily_energy") &&
+           !boundaryIssues.Any(i => i.Code == "lapse_flee_below_vision"),
+            "hranice lapsů: žaludek roven denní energii a bezpečná vzdálenost rovna zraku projdou, příjem rovný toku trávení a průtok pod výdejem jsou laps");
+        var equalSpeeds = catalog with
+        {
+            Entities = catalog.Entities.Select(e => e.Id == "vlk_obecny"
+                ? e with { Observations = e.Observations.Select(o => o.MetricId == "trot_speed_ms"
+                    ? o with { Value = e.Observations.First(x => x.MetricId == "walk_speed_ms").Value } : o).ToArray() }
+                : e).ToArray(),
+        };
+        Is(EcssValidator.Validate(equalSpeeds, model).Any(i => i.Code == "speed_order" && i.Severity == ValidationSeverity.Error),
+            "rovnost rychlostí je porušené pořadí podle listu 06, chyba");
 
         Section("Normalizace a agregace");
         var testModel = TestModel();
@@ -152,6 +307,44 @@ public static class Program
         Is(EcssValidator.Validate(catalogCopy, model).Any(i => i.Code == "speed_order"),
             "validace odmítne porušené pořadí rychlostí");
 
+        var rawBadCatalog = catalog with
+        {
+            Entities = catalog.Entities.Select(e => e.Id == "clovek"
+                ? e with
+                {
+                    RawValues = new[]
+                    {
+                        new RawObservation("mass_kg", -1, "g", EvidenceStatus.Estimated, ""),
+                        new RawObservation("mass_kg", 81, "kg", EvidenceStatus.Estimated, "testovaci odhad"),
+                        new RawObservation("neznama_surova_metrika", 1, "m", EvidenceStatus.Estimated, "testovaci odhad"),
+                    },
+                }
+                : e).ToArray(),
+        };
+        var rawBadIssues = EcssValidator.Validate(rawBadCatalog, model);
+        Is(rawBadIssues.Any(i => i.Code == "duplicate_raw_value") &&
+           rawBadIssues.Any(i => i.Code == "unknown_raw_metric") &&
+           rawBadIssues.Any(i => i.Code == "raw_unit_mismatch") &&
+           rawBadIssues.Any(i => i.Code == "raw_value_range") &&
+           rawBadIssues.Any(i => i.Code == "raw_value_provenance") &&
+           rawBadIssues.Any(i => i.Code == "raw_value_positive"),
+            "validace neskorovaných metrik odmítne duplicitu, neznámou metriku, jednotku, rozsah, nulu i chybějící provenienci");
+        Is(evaluations.Where(e => e.EntityId is "jelen_evropsky" or "vlk_obecny" or "zajic_polni")
+               .All(e => e.PropertyScores.Where(p => p.PropertyId is "charisma" or "appearance")
+                   .All(p => !p.IsApplicable && p.Score is null && p.Rank is null)) &&
+           !issues.Any(i => i.Code == "property_unknown" && i.PropertyId is "charisma" or "appearance" &&
+                            i.EntityId is "jelen_evropsky" or "vlk_obecny" or "zajic_polni"),
+            "Charisma a Vzhled zvířat nejsou aplikovatelné a nehlásí se jako neznámé");
+        var animalCharisma = catalog with
+        {
+            Entities = catalog.Entities.Select(e => e.Id == "vlk_obecny"
+                ? e with { Observations = e.Observations.Append(Obs("charisma_index", 100, "index")).ToArray() }
+                : e).ToArray(),
+        };
+        Is(EcssValidator.Validate(animalCharisma, model)
+               .Any(i => i.Code == "property_not_applicable_values" && i.Severity == ValidationSeverity.Error),
+            "validace odmítne Charisma zapsané zvířeti");
+
         Section("Audit 1A");
         var duplicateSpeed = new EcssCatalog("test", new[]
         {
@@ -213,6 +406,10 @@ public static class Program
         Near(adapted.Presets.First(p => p.EntityId == "vlk_obecny")
                 .EffectiveValues["SpeciesPerception.SmellInputRadiusM"], 120, 0.001,
             "dosah čichu přechází jako surová hodnota");
+        Is(adapted.Presets.All(p => p.EffectiveValues.Keys.All(key =>
+               !key.Contains("Flee", StringComparison.Ordinal) &&
+               !key.Contains("SafeDistance", StringComparison.Ordinal))),
+            "bezpečná vzdálenost útěku je průchozí hodnota M06 a adaptér ji nikdy negeneruje");
 
         Section("Odchylky 1B");
         GameDeviation Deviation(string entity, string target, DeviationKind kind, double value,
@@ -262,6 +459,9 @@ public static class Program
             $"kontrola regenerace presetů prochází, při záměrné změně vstupů regeneruj příkazem {RegenerateCommand}");
         Is(!System.Text.RegularExpressions.Regex.IsMatch(generatedCode, @"\d\.\d{5,}"),
             "generované presety nemají šum desetinných čísel, nejvýše 4 desetinná místa");
+        Is(!generatedCode.Contains("flee", StringComparison.OrdinalIgnoreCase) &&
+           !generatedCode.Contains("SafeDistance", StringComparison.Ordinal),
+            "generované presety bezpečnou vzdálenost útěku nenesou, je to hodnota M06");
         string overview = PresetGenerator.GenerateOverview(adapted, catalog, model, deviations);
         string storedOverview = File.ReadAllText(OverviewPath(root));
         Is(overview == storedOverview,
@@ -487,12 +687,478 @@ public static class Program
                .Any(i => i.Severity == ValidationSeverity.Error),
             "entita s povolenou anomálií se pod strop 800 neořezává");
         Is(evaluations.All(e => e.PropertyScores.All(p => !p.WasCeilingClipped)),
-            "žádná entita katalogu 1A není ořezaná stropem");
+            "žádná entita katalogu 2A není ořezaná stropem");
+
+        Section("Anatomie řezu 2A");
+        // F1.A1: slovník anatomie je data modelu, klíče bez diakritiky.
+        Is(model.Anatomy is not null &&
+           model.Anatomy.PartTypes.SequenceEqual(new[]
+               { "hlava", "ruka", "noha", "kridlo", "ocas", "chapadlo", "oko", "ucho", "usta", "drap", "ploutev", "roh" }) &&
+           model.Anatomy.Functions.SequenceEqual(new[] { "pohyb", "uchop", "utok", "smysl", "obrana" }) &&
+           model.Anatomy.GripTypes.SequenceEqual(new[] { "plny", "castecny", "zobak", "chapadlo", "chobot", "zadny" }) &&
+           model.Anatomy.DefenseCodes.SequenceEqual(new[] { "kuze", "srst", "krunyr", "zadna" }),
+            "model nese 12 typů částí, 5 funkcí, 6 typů úchopu a 4 kódy obrany podle R2-15, R2-16 a R2-24");
+        Is(model.Anatomy!.PartTypes.Concat(model.Anatomy.Functions)
+               .Concat(model.Anatomy.GripTypes).Concat(model.Anatomy.DefenseCodes)
+               .All(EcssAnatomy.IsValidKey),
+            "všechny klíče anatomie projdou tvarem IsValidId podle R2-23");
+        // F1.A3: data 5 entit jako pracovní odhad, liší se jen daty.
+        Is(catalog.Entities.All(e => e.Anatomy is not null &&
+               e.Anatomy.EvidenceStatus == EvidenceStatus.Estimated &&
+               e.Anatomy.Source.StartsWith("pracovní odhad, R2-18", StringComparison.Ordinal) &&
+               e.Anatomy.Parts.All(part => part.EvidenceStatus == EvidenceStatus.Estimated &&
+                   part.Source.StartsWith("pracovní odhad, R2-18", StringComparison.Ordinal))),
+            "každá entita má profil anatomie s proveniencí pracovní odhad podle R2-18");
+        AnatomyProfile ProfileOf(string id) => catalog.Entities.First(e => e.Id == id).Anatomy!;
+        Is(ProfileOf("clovek").GripCapablePartCount == 2 &&
+           ProfileOf("clovek_lidsky_strop").GripCapablePartCount == 2 &&
+           ProfileOf("vlk_obecny").GripCapablePartCount == 1 &&
+           ProfileOf("jelen_evropsky").GripCapablePartCount == 0 &&
+           ProfileOf("jelen_evropsky").GripType == "zadny" &&
+           ProfileOf("zajic_polni").GripCapablePartCount == 0 &&
+           ProfileOf("zajic_polni").GripType == "zadny",
+            "části schopné úchopu: člověk a lidský strop 2, vlk 1, jelen a zajíc 0 a úchop zadny");
+        Is(!issues.Any(i => i.Code.StartsWith("anatomy", StringComparison.Ordinal)),
+            "data anatomie katalogu splňují pravidlo nejvýš podle R2-27 bez nálezu");
+        // F1.A6: volné části odvozené v jádru, minimum podle R2-27.
+        Is(EcssAnatomy.FreePartCount(ProfileOf("clovek")) == 2 &&
+           EcssAnatomy.FreePartCount(ProfileOf("vlk_obecny")) == 1 &&
+           EcssAnatomy.FreePartCount(ProfileOf("jelen_evropsky")) == 0 &&
+           EcssAnatomy.FreePartCount(ProfileOf("zajic_polni")) == 0,
+            "volné části z katalogu: člověk 2, vlk 1, jelen a zajíc 0");
+        AnatomyPart Part(string type, int count, params string[] functions) =>
+            new(type, count, functions, type == "hlava", "kuze",
+                EvidenceStatus.Estimated, "testovaci odhad");
+        var minimumProfile = new AnatomyProfile("plny", 1, new[]
+        {
+            Part("hlava", 1, "smysl"),
+            Part("ruka", 2, "uchop"),
+            Part("noha", 2, "pohyb", "uchop"),
+        }, EvidenceStatus.Estimated, "testovaci odhad");
+        Is(EcssAnatomy.FreePartCount(minimumProfile) == 1,
+            "volné části jsou minimum, deklarovaný počet menší než úchopové části bez pohybu");
+        Is(EcssAnatomy.FreePartCount(minimumProfile with { GripCapablePartCount = 5 }) == 2,
+            "část s funkcemi uchop i pohyb se do volných částí nepočítá");
+        var hugeProfile = new AnatomyProfile("plny", int.MaxValue, new[]
+        {
+            Part("ruka", int.MaxValue, "uchop"),
+            Part("chapadlo", int.MaxValue, "uchop"),
+        }, EvidenceStatus.Estimated, "testovaci odhad");
+        Is(EcssAnatomy.GripPartCount(hugeProfile) == int.MaxValue &&
+           EcssAnatomy.FreePartCount(hugeProfile) == int.MaxValue,
+            "extrémní počty částí nepřetečou do záporna a neobejdou pravidlo nejvýš podle R2-27");
+
+        // F1.A2: validace profilu, každé pravidlo s chybnými daty.
+        EcssCatalog WithAnatomy(string id, AnatomyProfile? profile) => catalog with
+        {
+            Entities = catalog.Entities.Select(e => e.Id == id ? e with { Anatomy = profile } : e).ToArray(),
+        };
+        bool HasCode(EcssCatalog testCatalog, string code) =>
+            EcssValidator.Validate(testCatalog, model).Any(i => i.Code == code);
+        var wolfProfile = ProfileOf("vlk_obecny");
+        Is(HasCode(WithAnatomy("vlk_obecny", wolfProfile with
+                { Parts = wolfProfile.Parts.Append(Part("kridlo2", 1, "pohyb")).ToArray() }),
+                "anatomy_part_type"),
+            "validace odmítne neznámý typ části");
+        Is(HasCode(WithAnatomy("vlk_obecny", wolfProfile with
+                { Parts = wolfProfile.Parts.Select((part, i) => i == 0
+                    ? part with { Functions = new[] { "let" } } : part).ToArray() }),
+                "anatomy_function"),
+            "validace odmítne neznámou funkci části");
+        Is(HasCode(WithAnatomy("vlk_obecny", wolfProfile with { GripType = "magicky" }),
+                "anatomy_grip_type"),
+            "validace odmítne neznámý typ úchopu");
+        Is(HasCode(WithAnatomy("vlk_obecny", wolfProfile with
+                { Parts = wolfProfile.Parts.Select((part, i) => i == 0
+                    ? part with { DefenseCode = "ocel" } : part).ToArray() }),
+                "anatomy_defense_code"),
+            "validace odmítne neznámý kód obrany");
+        Is(HasCode(WithAnatomy("vlk_obecny", wolfProfile with
+                { Parts = wolfProfile.Parts.Select((part, i) => i == 0
+                    ? part with { Count = -1 } : part).ToArray() }),
+                "anatomy_part_count"),
+            "validace odmítne záporný počet části");
+        Is(HasCode(WithAnatomy("jelen_evropsky", ProfileOf("jelen_evropsky") with
+                { GripCapablePartCount = 1 }),
+                "anatomy_grip_none"),
+            "typ úchopu zadny s nenulovým počtem částí schopných úchopu je chyba");
+        // R2-27: větší je chyba, menší a rovno projdou bez chyby i varování.
+        Is(EcssValidator.Validate(WithAnatomy("vlk_obecny",
+                    wolfProfile with { GripCapablePartCount = 2 }), model)
+                .Any(i => i.Code == "anatomy_grip_count_exceeds" && i.Severity == ValidationSeverity.Error),
+            "deklarovaný počet úchopových částí větší než části s funkcí uchop je chyba (R2-27)");
+        var smallerIssues = EcssValidator.Validate(WithAnatomy("clovek",
+            ProfileOf("clovek") with { GripCapablePartCount = 1 }), model)
+            .Where(i => i.EntityId == "clovek" &&
+                        (i.Code.StartsWith("anatomy", StringComparison.Ordinal) ||
+                         i.Code.StartsWith("lapse_anatomy", StringComparison.Ordinal)))
+            .ToArray();
+        Is(smallerIssues.Length == 0,
+            "deklarovaný počet menší než části s funkcí uchop projde bez chyby i varování (R2-27)");
+        var equalIssues = EcssValidator.Validate(catalog, model)
+            .Where(i => i.Code.StartsWith("anatomy", StringComparison.Ordinal)).ToArray();
+        Is(equalIssues.Length == 0,
+            "deklarovaný počet rovný částem s funkcí uchop projde bez nálezu (R2-27)");
+        Is(EcssValidator.Validate(WithAnatomy("vlk_obecny", wolfProfile with
+                    { Parts = wolfProfile.Parts.Select(part => part with { IsVital = false }).ToArray() }), model)
+                .Any(i => i.Code == "anatomy_no_vital" && i.Severity == ValidationSeverity.Warning),
+            "profil bez vitální části je varování podle R2-16b");
+        Is(EcssValidator.Validate(WithAnatomy("vlk_obecny", wolfProfile with
+                    { Parts = wolfProfile.Parts.Select(part => part with
+                        { Functions = part.Functions.Where(f => f != "pohyb").ToArray() }).ToArray() }), model)
+                .Any(i => i.Code == "anatomy_no_movement" && i.Severity == ValidationSeverity.Warning),
+            "entita s rychlostí po zemi bez části s funkcí pohyb je laps varování");
+        Is(HasCode(WithAnatomy("vlk_obecny", null), "anatomy_missing"),
+            "chybějící profil anatomie je varování, když model slovník má");
+
+        // F1.A2 lapsy anatomie proti rozměrům a částem, pracovní
+        // provedení: vše varování podle R2-11, hranice prahů projdou.
+        bool HasLapse(EcssCatalog testCatalog, string code) =>
+            EcssValidator.Validate(testCatalog, model)
+                .Any(i => i.Code == code && i.Severity == ValidationSeverity.Warning);
+        EcssCatalog WithRaw(string id, string metricId, double value) => catalog with
+        {
+            Entities = catalog.Entities.Select(e => e.Id == id
+                ? e with { RawValues = e.RawValues!.Select(o => o.MetricId == metricId
+                    ? o with { Value = value } : o).ToArray() }
+                : e).ToArray(),
+        };
+        EcssCatalog WithObserved(string id, string metricId, double value) => catalog with
+        {
+            Entities = catalog.Entities.Select(e => e.Id == id
+                ? e with { Observations = e.Observations.Select(o => o.MetricId == metricId
+                    ? o with { Value = value } : o).ToArray() }
+                : e).ToArray(),
+        };
+        AnatomyProfile WolfParts(Func<AnatomyPart, AnatomyPart> change) => wolfProfile with
+        {
+            Parts = wolfProfile.Parts.Select(change).ToArray(),
+        };
+        Is(!issues.Any(i => i.Code.StartsWith("lapse_anatomy", StringComparison.Ordinal)),
+            "katalog 2A nemá žádný laps anatomie proti rozměrům");
+        Is(!HasLapse(WithAnatomy("vlk_obecny", wolfProfile with { GripCapablePartCount = 0 }),
+                "lapse_anatomy_grip_without_parts"),
+            "deklarovaná nula při části s funkcí uchop je menší případ podle R2-27 bez varování");
+        Is(HasLapse(WithAnatomy("vlk_obecny", wolfProfile with
+                {
+                    GripCapablePartCount = 0,
+                    Parts = wolfProfile.Parts
+                        .Select(p => p with { Functions = p.Functions.Where(f => f != "uchop").ToArray() })
+                        .ToArray(),
+                }),
+                "lapse_anatomy_grip_without_parts"),
+            "typ úchopu bez jediné části s funkcí uchop je laps varování");
+        Is(!HasLapse(WithAnatomy("jelen_evropsky", ProfileOf("jelen_evropsky") with
+                {
+                    Parts = ProfileOf("jelen_evropsky").Parts
+                        .Select(p => p.Type == "usta" ? p with { Functions = new[] { "uchop" } } : p)
+                        .ToArray(),
+                }),
+                "lapse_anatomy_grip_without_parts"),
+            "části s funkcí uchop u typu úchopu zadny jsou menší případ podle R2-27 bez varování");
+        Is(HasLapse(WithAnatomy("vlk_obecny", WolfParts(p => p.Type == "oko" ? p with { Count = 1 } : p)),
+                "lapse_anatomy_paired_parts_odd"),
+            "lichý počet párové části oko je laps varování");
+        Is(!HasLapse(WithAnatomy("vlk_obecny", wolfProfile with
+                {
+                    Parts = wolfProfile.Parts
+                        .Select(p => p.Type == "oko" ? p with { Count = 1 } : p)
+                        .Append(Part("oko", 1, "smysl")).ToArray(),
+                }),
+                "lapse_anatomy_paired_parts_odd"),
+            "párová část rozdělená do dvou záznamů se sčítá a sudý součet projde");
+        Is(HasLapse(WithAnatomy("vlk_obecny", WolfParts(p => p.Type == "hlava" ? p with { Count = 0 } : p)),
+                "lapse_anatomy_head_parts_without_head"),
+            "oko, ucho a ústa bez hlavy jsou laps varování");
+        Is(HasLapse(WithAnatomy("vlk_obecny", WolfParts(p => p.Type == "usta" ? p with { Count = 2 } : p)),
+                "lapse_anatomy_mouths_above_heads"),
+            "více úst než hlav je laps varování");
+        Is(HasLapse(WithAnatomy("vlk_obecny", WolfParts(p => p.Type == "oko" ? p with { Count = 0 } : p)),
+                "lapse_anatomy_sense_without_organ") &&
+           HasLapse(WithAnatomy("vlk_obecny", WolfParts(p => p.Type == "ucho" ? p with { Count = 0 } : p)),
+                "lapse_anatomy_sense_without_organ"),
+            "dosah zraku bez oka a dosah sluchu bez ucha jsou laps varování");
+        Is(HasLapse(WithAnatomy("vlk_obecny", WolfParts(p => p.Type == "noha" ? p with { Count = 1 } : p)),
+                "lapse_anatomy_single_movement_part"),
+            "jediná část s funkcí pohyb u entity s rychlostí po zemi je laps varování");
+        // Vlk: větší rozměr je délka 1,1 m, práh 30 délek těla je 33 m/s.
+        Is(!HasLapse(WithObserved("vlk_obecny", "sprint_speed_ms", 33),
+                "lapse_anatomy_sprint_vs_body") &&
+           HasLapse(WithObserved("vlk_obecny", "sprint_speed_ms", 33.1),
+                "lapse_anatomy_sprint_vs_body"),
+            "sprint na prahu 30 délek těla projde, nad prahem je laps varování");
+        // Vlk váží 30 kg, křídla na prahu projdou, nad prahem laps.
+        var wingedWolf = WithAnatomy("vlk_obecny", wolfProfile with
+        {
+            Parts = wolfProfile.Parts.Append(Part("kridlo", 2, "pohyb")).ToArray(),
+        });
+        Is(!HasLapse(wingedWolf, "lapse_anatomy_wings_vs_mass"),
+            "křídla při hmotnosti na prahu 30 kg projdou");
+        var heavyWingedWolf = wingedWolf with
+        {
+            Entities = wingedWolf.Entities.Select(e => e.Id == "vlk_obecny"
+                ? e with { RawValues = e.RawValues!.Select(o => o.MetricId == "mass_kg"
+                    ? o with { Value = 30.1 } : o).ToArray() }
+                : e).ToArray(),
+        };
+        Is(HasLapse(heavyWingedWolf, "lapse_anatomy_wings_vs_mass"),
+            "křídla při hmotnosti nad prahem 30 kg jsou laps varování");
+        Is(!HasLapse(WithRaw("vlk_obecny", "mass_kg", 500), "lapse_anatomy_wings_vs_mass"),
+            "hmotnost bez křídel laps anatomie nezakládá");
+        // Jelen: délka 1,4 m, nominální rovnost prahu je 42 m/s a
+        // plovoucí čárka ji nesmí převrátit na laps.
+        Is(!HasLapse(WithObserved("jelen_evropsky", "sprint_speed_ms", 42),
+                "lapse_anatomy_sprint_vs_body"),
+            "sprint jelena na nominální rovnosti prahu projde i přes plovoucí čárku");
+        Is(HasLapse(WithAnatomy("vlk_obecny", WolfParts(p => p.Type == "noha" ? p with { Count = 3 } : p)),
+                "lapse_anatomy_paired_parts_odd") &&
+           !HasLapse(WithAnatomy("vlk_obecny", WolfParts(p => p.Type == "usta" ? p with { Count = 1 } : p)),
+                "lapse_anatomy_mouths_above_heads"),
+            "lichý počet nohou je laps, ústa rovná hlavám projdou");
+        var noDimensions = catalog with
+        {
+            Entities = catalog.Entities.Select(e => e.Id == "vlk_obecny"
+                ? e with
+                {
+                    Observations = e.Observations.Select(o => o.MetricId == "sprint_speed_ms"
+                        ? o with { Value = 100 } : o).ToArray(),
+                    RawValues = e.RawValues!.Where(o => o.MetricId is not ("height_m" or "length_m")).ToArray(),
+                }
+                : e).ToArray(),
+        };
+        Is(!HasLapse(noDimensions, "lapse_anatomy_sprint_vs_body"),
+            "chybí-li oba rozměry, sprint laps anatomie nezakládá");
+        Is(!HasLapse(WithAnatomy("vlk_obecny", wolfProfile with
+                { Parts = wolfProfile.Parts.Append(Part("kridlo2", 1, "pohyb")).ToArray() }),
+                "lapse_anatomy_paired_parts_odd"),
+            "neznámý typ části hlásí chyba a laps nad neplatným profilem se nehlásí podruhé");
+        var duplicateFunction = WithAnatomy("vlk_obecny", WolfParts(p => p.Type == "oko"
+            ? p with { Count = 1, Functions = new[] { "smysl", "smysl" } } : p));
+        Is(HasCode(duplicateFunction, "anatomy_function_duplicate") &&
+           !HasLapse(duplicateFunction, "lapse_anatomy_paired_parts_odd"),
+            "duplicitní funkce hlásí chyba a laps nad neplatným profilem se nehlásí podruhé");
+        var anomalyWinged = heavyWingedWolf with
+        {
+            Entities = heavyWingedWolf.Entities.Select(e => e.Id == "vlk_obecny"
+                ? e with { AllowAnomaly = true } : e).ToArray(),
+        };
+        Is(!HasLapse(anomalyWinged, "lapse_anatomy_wings_vs_mass"),
+            "práh křídel a hmotnosti se u vědomé anomálie nehlásí");
+
+        // F1.A6: pole volných částí v datech načtení odmítne jako neznámé.
+        string anatomyTemp = Path.Combine(Path.GetTempPath(), "ecss-anatomie-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(anatomyTemp);
+            File.Copy(Path.Combine(root, "ecss", "katalog", "katalog.json"),
+                Path.Combine(anatomyTemp, "katalog.json"));
+            string wolfJson = File.ReadAllText(Path.Combine(root, "ecss", "katalog", "vlk_obecny.json"));
+            File.WriteAllText(Path.Combine(anatomyTemp, "vlk_obecny.json"),
+                wolfJson.Replace("\"grip_capable_part_count\": 1,",
+                    "\"grip_capable_part_count\": 1, \"free_parts\": 1,", StringComparison.Ordinal));
+            bool rejected = false;
+            try { EcssJson.LoadCatalog(anatomyTemp); }
+            catch (InvalidDataException) { rejected = true; }
+            Is(rejected, "pole free_parts v datech načtení odmítne jako neznámou položku podle R2-17");
+
+            // Překlep ve vnořené položce se nesmí tiše ignorovat:
+            // applies_too by změnilo aplikovatelnost Charismy a
+            // neznámá položka hodnoty by hodnotu tiše zahodila.
+            string modelJson = File.ReadAllText(Path.Combine(root, "ecss", "model", "model.json"));
+            string brokenModelPath = Path.Combine(anatomyTemp, "model.json");
+            File.WriteAllText(brokenModelPath,
+                modelJson.Replace("\"applies_to\": \"humanoid\"",
+                    "\"applies_too\": \"humanoid\"", StringComparison.Ordinal));
+            bool modelRejected = false;
+            try { EcssJson.LoadModel(brokenModelPath); }
+            catch (InvalidDataException) { modelRejected = true; }
+            File.WriteAllText(Path.Combine(anatomyTemp, "vlk_obecny.json"),
+                wolfJson.Replace("\"metric_id\": \"mass_kg\"",
+                    "\"metric_id\": \"mass_kg\", \"hodnota_navic\": 1", StringComparison.Ordinal));
+            bool entityRejected = false;
+            try { EcssJson.LoadCatalog(anatomyTemp); }
+            catch (InvalidDataException) { entityRejected = true; }
+            Is(modelRejected && entityRejected,
+                "neznámá vnořená položka modelu i hodnoty entity je chyba načtení, ne tiché ignorování");
+
+            // Audit 2A: chybějící povinná položka, duplicitní klíč ani
+            // číselný enum se nesmí tiše dosadit výchozí hodnotou DTO.
+            bool RejectsCatalog(string json)
+            {
+                File.WriteAllText(Path.Combine(anatomyTemp, "vlk_obecny.json"), json);
+                try { EcssJson.LoadCatalog(anatomyTemp); return false; }
+                catch (InvalidDataException) { return true; }
+            }
+            Is(RejectsCatalog(wolfJson.Replace(
+                    "\"evidence_status\": \"estimated\"", "\"evidence_statusx\": \"estimated\"",
+                    StringComparison.Ordinal)) &&
+               RejectsCatalog(wolfJson.Replace(
+                    "\"is_humanoid\": false,", "", StringComparison.Ordinal)) &&
+               RejectsCatalog(wolfJson.Replace(
+                    "\"id\": \"vlk_obecny\"", "\"id\": \"vlk_obecny\", \"id\": \"jiny\"",
+                    StringComparison.Ordinal)) &&
+               RejectsCatalog(wolfJson.Replace(
+                    "\"evidence_status\": \"estimated\"", "\"evidence_status\": 99",
+                    StringComparison.Ordinal)),
+                "chybějící evidence_status a is_humanoid, duplicitní klíč a číselný enum načtení odmítne");
+            File.WriteAllText(Path.Combine(anatomyTemp, "odchylky.json"),
+                "{\"version\": \"test\", \"deviations\": [{\"entity_id\": \"vlk_obecny\", " +
+                "\"target\": \"SpeciesMovement.RunSpeedMS\", \"kind\": \"multiplier\", " +
+                "\"value\": 1.1, \"reason\": \"test\", \"author\": \"test\", " +
+                "\"date\": \"2026-12-15\", \"base_fingerprintx\": \"abc\"}]}");
+            bool deviationRejected = false;
+            try { DeviationJson.Load(Path.Combine(anatomyTemp, "odchylky.json")); }
+            catch (InvalidDataException) { deviationRejected = true; }
+            Is(deviationRejected,
+                "překlep v base_fingerprint odchylky načtení odmítne, kontrola zastaralosti se tiše nevypne");
+            string emptyCatalog = Path.Combine(anatomyTemp, "prazdny");
+            Directory.CreateDirectory(emptyCatalog);
+            bool emptyRejected = false;
+            try { EcssJson.LoadCatalog(emptyCatalog); }
+            catch (InvalidDataException) { emptyRejected = true; }
+            File.WriteAllText(Path.Combine(emptyCatalog, "katalog.json"), "{\"version\": \"test\"}");
+            bool noEntityRejected = false;
+            try { EcssJson.LoadCatalog(emptyCatalog); }
+            catch (InvalidDataException) { noEntityRejected = true; }
+            Is(emptyRejected && noEntityRejected,
+                "chybějící katalog.json i prázdný katalog načtení odmítne");
+        }
+        finally
+        {
+            if (Directory.Exists(anatomyTemp)) Directory.Delete(anatomyTemp, recursive: true);
+        }
+
+        // F1.A4: změna profilu změní otisk vstupů i základu.
+        var anatomyChanged = WithAnatomy("vlk_obecny", wolfProfile with { GripCapablePartCount = 0 });
+        Is(EcssFingerprint.Inputs(anatomyChanged, model, deviations) !=
+               EcssFingerprint.Inputs(catalog, model, deviations) &&
+           EcssFingerprint.Base(anatomyChanged, model) != EcssFingerprint.Base(catalog, model),
+            "změna profilu anatomie změní otisk vstupů a zastará odchylky");
+        Is(overview.Contains("## Anatomie", StringComparison.Ordinal) &&
+           overview.Contains("vlk_obecny | castecny | 1 | 1 |", StringComparison.Ordinal),
+            "přehled škál ukazuje profil anatomie a volné části vedle škál");
+
+        Section("Konstanty a regenerace řezu 2A");
+        // F1.1 podle R2-09: změna konstanty musí shodit test a připomenout
+        // ruční zvýšení AdapterVersion, konstanty nejsou v otisku vstupů.
+        const string constantsHint =
+            "při záměrné změně konstanty ručně zvýšit AdapterVersion a upravit hlídanou hodnotu (R2-09)";
+        Is(EcssRanges.HumanoidCeiling == 700 && EcssRanges.BiologicalCeiling == 800 &&
+           EcssRanges.AnomalyCeiling == 1000,
+            "stropy 700, 800 a 1000 drží, " + constantsHint);
+        Is(IndividualGenerator.CommonFactorWeight == 0.6 &&
+           IndividualGenerator.PartialDeviationWeight == 0.4,
+            "faktory generování jedince 0,6 a 0,4 drží, " + constantsHint);
+        Is(EcssValidator.WideSpreadPoints == 100,
+            "práh příliš širokého rozsahu 100 drží, " + constantsHint);
+        Is(EcssValidator.MaxSprintBodyLengthsPerSecond == 30 &&
+           EcssValidator.WingedMassWarningKg == 30,
+            "pracovní prahy lapsu anatomie 30 délek těla a 30 kg drží, " + constantsHint);
+        Is(DegreePreview.FromScore(0) == 1 && DegreePreview.FromScore(400) == 11 &&
+           DegreePreview.FromScore(700) == 20 && DegreePreview.FromScore(800) == 24 &&
+           DegreePreview.FromScore(1000) == 32,
+            "kotvy náhledu stupňů drží, " + constantsHint);
+
+        // F1.2 podle R2-10: chyba validace nic nezapíše a dá nenulový kód,
+        // pouhé varování regeneraci povolí s kódem 0.
+        string tempRoot = Path.Combine(Path.GetTempPath(), "ecss-regeneruj-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(tempRoot, "ecss", "odchylky"));
+            Directory.CreateDirectory(Path.Combine(tempRoot, "ecss", "generovano"));
+            Directory.CreateDirectory(Path.GetDirectoryName(PresetsPath(tempRoot))!);
+            File.Copy(Path.Combine(root, "ecss", "odchylky", "willage.json"),
+                Path.Combine(tempRoot, "ecss", "odchylky", "willage.json"));
+            File.WriteAllText(PresetsPath(tempRoot), "puvodni presety");
+            File.WriteAllText(OverviewPath(tempRoot), "puvodni prehled");
+
+            var brokenCatalog = catalog with
+            {
+                Entities = catalog.Entities.Select(e => e.Id == "vlk_obecny"
+                    ? e with
+                    {
+                        Observations = e.Observations
+                            .Append(new RawObservation("neznama_metrika", 1, "m",
+                                EvidenceStatus.Estimated, "testovaci odhad"))
+                            .ToArray(),
+                    }
+                    : e).ToArray(),
+            };
+            int brokenCode = Regenerate(tempRoot, brokenCatalog, model);
+            Is(brokenCode != 0 &&
+               File.ReadAllText(PresetsPath(tempRoot)) == "puvodni presety" &&
+               File.ReadAllText(OverviewPath(tempRoot)) == "puvodni prehled",
+                "--regeneruj při chybě validace nic nezapíše a skončí nenulovým kódem (R2-10)");
+            var duplicateCatalog = catalog with
+            {
+                Entities = catalog.Entities.Append(catalog.Entities[0]).ToArray(),
+            };
+            int duplicateCode = Regenerate(tempRoot, duplicateCatalog, model);
+            Is(duplicateCode != 0 &&
+               File.ReadAllText(PresetsPath(tempRoot)) == "puvodni presety",
+                "--regeneruj s duplicitní entitou skončí chybou validace, ne výjimkou (R2-10)");
+            var zeroLowerCatalog = catalog with
+            {
+                Entities = catalog.Entities.Select(e => e.Id == "vlk_obecny"
+                    ? e with
+                    {
+                        Observations = e.Observations.Select(o =>
+                            o.MetricId == "direction_change_s" ? o with { Value = 0 } : o).ToArray(),
+                    }
+                    : e).ToArray(),
+            };
+            Is(EcssValidator.Validate(zeroLowerCatalog, model)
+                   .Any(i => i.Code == "value_positive" && i.Severity == ValidationSeverity.Error),
+                "nula u metriky nižší-je-lepší je chyba, neznámá se nezapisuje jako nula");
+            var noAnatomyCatalog = catalog with
+            {
+                Entities = catalog.Entities.Select(e => e.Id == "vlk_obecny"
+                    ? e with { Anatomy = null } : e).ToArray(),
+            };
+            Is(EcssValidator.Validate(noAnatomyCatalog, model)
+                   .Any(i => i.Code == "anatomy_missing" && i.Severity == ValidationSeverity.Error),
+                "entita bez profilu anatomie při slovníku v modelu je chyba podle F1.A3");
+
+            var warningCatalog = catalog with
+            {
+                Entities = catalog.Entities.Select(e => e.Id == "vlk_obecny"
+                    ? e with
+                    {
+                        Observations = e.Observations.Select((o, i) => i == 0
+                            ? o with { ModelVersion = "jina-verze-modelu" }
+                            : o).ToArray(),
+                    }
+                    : e).ToArray(),
+            };
+            int warningCode = Regenerate(tempRoot, warningCatalog, model);
+            Is(warningCode == 0 &&
+               File.ReadAllText(PresetsPath(tempRoot)) != "puvodni presety" &&
+               File.ReadAllText(OverviewPath(tempRoot)) != "puvodni prehled",
+                "--regeneruj s pouhým varováním zapíše výstupy a skončí kódem 0 (R2-10)");
+        }
+        finally
+        {
+            if (Directory.Exists(tempRoot)) Directory.Delete(tempRoot, recursive: true);
+        }
 
         Section("Determinismus");
         string first = EcssJson.SerializeEvaluations(EcssEvaluator.Evaluate(catalog, model));
         string second = EcssJson.SerializeEvaluations(EcssEvaluator.Evaluate(catalog, model));
         Is(first == second, "opakované vyhodnocení je bajtově stejné");
+        var previousCulture = System.Globalization.CultureInfo.CurrentCulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentCulture =
+                System.Globalization.CultureInfo.GetCultureInfo("cs-CZ");
+            Is(PresetGenerator.GenerateOverview(adapted, catalog, model, deviations) == overview &&
+               PresetGenerator.GeneratePresetsCode(adapted, catalog, model, deviations) == generatedCode &&
+               !overview.Contains("\r", StringComparison.Ordinal),
+                "generované výstupy jsou bajtově stejné i pod kulturou cs-CZ a mají konce řádků LF");
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = previousCulture;
+        }
 
         Console.WriteLine(errors == 0 ? $"OK {ok}, chyb 0" : $"CHYB {errors}, OK {ok}");
         return errors == 0 ? 0 : 1;
@@ -566,13 +1232,19 @@ public static class Program
     static string OverviewPath(string root) => Path.Combine(root, "ecss", "generovano", "prehled-skal.md");
 
     // Oficiální regenerace: zapíše oba generované výstupy jen při změně,
-    // takže druhý běh nesáhne na žádný soubor.
+    // takže druhý běh nesáhne na žádný soubor. Při chybě validace podle
+    // R2-10 nic nezapíše a skončí nenulovým kódem, varování kód nemění.
     static int Regenerate(string root, EcssCatalog catalog, EcssModel model)
     {
         var deviations = DeviationJson.Load(Path.Combine(root, "ecss", "odchylky", "willage.json"));
         var adapted = WillageAdapter.Adapt(catalog, model, deviations);
         foreach (var issue in adapted.Issues.Where(i => i.Severity == ValidationSeverity.Error))
             Console.WriteLine($"  {issue.Severity} {issue.Code}: {issue.Message}");
+        if (adapted.Issues.Any(i => i.Severity == ValidationSeverity.Error))
+        {
+            Console.WriteLine("Regenerace zastavena chybou validace, žádný výstup se nezapsal (R2-10).");
+            return 1;
+        }
         var outputs = new[]
         {
             (Path: PresetsPath(root), Text: PresetGenerator.GeneratePresetsCode(adapted, catalog, model, deviations)),
@@ -598,12 +1270,14 @@ public static class Program
         {
             Tags = e.Tags.Reverse().ToArray(),
             Observations = e.Observations.Reverse().ToArray(),
+            RawValues = e.RawValues?.Reverse().ToArray(),
         }).ToArray() };
         var shuffledModel = model with
         {
             Metrics = model.Metrics.Reverse().ToArray(),
             Properties = model.Properties.Reverse().ToArray(),
             Categories = model.Categories.Reverse().ToArray(),
+            RawMetrics = model.RawMetrics?.Reverse().ToArray(),
         };
         Is(EcssFingerprint.Inputs(shuffled, shuffledModel, deviations) == original,
             "pořadí v souborech otisk nemění, serializace je kanonická");
@@ -648,7 +1322,55 @@ public static class Program
             ("prostředí pohybu", WithEntity(e => e with { MovementEnvironments = e.MovementEnvironments.Append("swimming").ToArray() }), model, deviations),
             ("surová hodnota", WithEntity(e => e with { Observations = e.Observations
                 .Select((o, i) => i == 0 ? o with { Value = o.Value + 1 } : o).ToArray() }), model, deviations),
+            ("aplikovatelnost vlastnosti", catalog, model with
+            {
+                Properties = model.Properties.Select(p => p.Id == "charisma" ? p with { AppliesTo = null } : p).ToArray(),
+            }, deviations),
+            ("definice neskorované metriky", catalog, model with
+            {
+                RawMetrics = model.RawMetrics!.Select(m => m.Id == "mass_kg" ? m with { MaxRawValue = m.MaxRawValue + 1 } : m).ToArray(),
+            }, deviations),
+            ("neskorovaná hodnota", WithEntity(e => e with
+            {
+                RawValues = new[] { Obs("mass_kg", 120, "kg") },
+            }), model, deviations),
             ("rozptyl entity", WithEntity(e => e with { PropertySpreads = new[] { new PropertySpreadOverride("smell", spread) } }), model, deviations),
+            ("slovník anatomie", catalog, model with
+            {
+                Anatomy = model.Anatomy! with { PartTypes = model.Anatomy.PartTypes.Append("krk").ToArray() },
+            }, deviations),
+            ("počet části anatomie", WithEntity(e => e with
+            {
+                Anatomy = e.Anatomy! with
+                {
+                    Parts = e.Anatomy.Parts.Select((part, i) => i == 0
+                        ? part with { Count = part.Count + 1 } : part).ToArray(),
+                },
+            }), model, deviations),
+            ("funkce části anatomie", WithEntity(e => e with
+            {
+                Anatomy = e.Anatomy! with
+                {
+                    Parts = e.Anatomy.Parts.Select((part, i) => i == 0
+                        ? part with { Functions = part.Functions.Append("obrana").ToArray() } : part).ToArray(),
+                },
+            }), model, deviations),
+            ("vitalita části anatomie", WithEntity(e => e with
+            {
+                Anatomy = e.Anatomy! with
+                {
+                    Parts = e.Anatomy.Parts.Select((part, i) => i == 0
+                        ? part with { IsVital = !part.IsVital } : part).ToArray(),
+                },
+            }), model, deviations),
+            ("obrana části anatomie", WithEntity(e => e with
+            {
+                Anatomy = e.Anatomy! with
+                {
+                    Parts = e.Anatomy.Parts.Select((part, i) => i == 0
+                        ? part with { DefenseCode = "krunyr" } : part).ToArray(),
+                },
+            }), model, deviations),
             ("odchylky", catalog, model, new DeviationSet(deviations.Version, new[]
             {
                 new GameDeviation("clovek", "SpeciesMovement.RunSpeedMS", DeviationKind.Multiplier, 1.05, null,

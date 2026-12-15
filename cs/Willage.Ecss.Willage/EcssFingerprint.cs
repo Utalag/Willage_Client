@@ -17,7 +17,7 @@ namespace Willage.Ecss.Willage;
 /// </summary>
 public static class EcssFingerprint
 {
-    const string Format = "ecss-otisk-2";
+    const string Format = "ecss-otisk-4";
 
     /// <summary>
     /// Otisk základu bez odchylek: model, katalog a verze adaptéru.
@@ -65,6 +65,7 @@ public static class EcssFingerprint
             string key = "model/property/" + S(p.Id);
             lines.Add($"{key}/aggregation={S(p.Aggregation.ToString())}");
             lines.Add($"{key}/movement_environment={S(p.MovementEnvironment)}");
+            lines.Add($"{key}/applies_to={S(p.AppliesTo)}");
             lines.Add($"{key}/spread={Spread(p.Spread)}");
             foreach (var w in p.Metrics)
                 lines.Add($"{key}/weight/{S(w.MetricId)}={N(w.Weight)}");
@@ -77,6 +78,19 @@ public static class EcssFingerprint
             foreach (var a in m.Anchors)
                 lines.Add($"{key}/anchor={N(a.RawValue)}|{N(a.Score)}");
         }
+        foreach (var m in model.RawMetrics ?? Array.Empty<RawMetricDefinition>())
+            lines.Add($"model/raw_metric/{S(m.Id)}/definition={S(m.GroupId)}|{S(m.Unit)}|{N(m.MinRawValue)}|{N(m.MaxRawValue)}");
+        if (model.Anatomy is { } anatomy)
+        {
+            foreach (var key in anatomy.PartTypes)
+                lines.Add("model/anatomy/part_type=" + S(key));
+            foreach (var key in anatomy.Functions)
+                lines.Add("model/anatomy/function=" + S(key));
+            foreach (var key in anatomy.GripTypes)
+                lines.Add("model/anatomy/grip_type=" + S(key));
+            foreach (var key in anatomy.DefenseCodes)
+                lines.Add("model/anatomy/defense_code=" + S(key));
+        }
         foreach (var e in catalog.Entities)
         {
             string key = "catalog/entity/" + S(e.Id);
@@ -88,8 +102,20 @@ public static class EcssFingerprint
                 lines.Add($"{key}/movement_environment={S(env)}");
             foreach (var o in e.Observations)
                 lines.Add($"{key}/observation/{S(o.MetricId)}={N(o.Value)}|{S(o.Unit)}|{S(o.ModelVersion)}");
+            foreach (var o in e.RawValues ?? Array.Empty<RawObservation>())
+                lines.Add($"{key}/raw_value/{S(o.MetricId)}={N(o.Value)}|{S(o.Unit)}|{S(o.ModelVersion)}");
             foreach (var s in e.PropertySpreads ?? Array.Empty<PropertySpreadOverride>())
                 lines.Add($"{key}/property_spread/{S(s.PropertyId)}={Spread(s.Spread)}");
+            // Profil anatomie je vstup výstupu (F1.A4), provenience
+            // výstup neovlivňuje a v otisku není jako u ostatních hodnot.
+            if (e.Anatomy is { } profile)
+            {
+                lines.Add($"{key}/anatomy/grip={S(profile.GripType)}|{profile.GripCapablePartCount}");
+                foreach (var part in profile.Parts)
+                    lines.Add($"{key}/anatomy/part={S(part.Type)}|{part.Count}|" +
+                              $"{string.Join(",", part.Functions.OrderBy(f => f, StringComparer.Ordinal).Select(S))}|" +
+                              $"{B(part.IsVital)}|{S(part.DefenseCode)}");
+            }
         }
         return lines;
     }

@@ -49,19 +49,85 @@ public static class DeviationJson
     static readonly JsonSerializerOptions Options = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
-        PropertyNameCaseInsensitive = true,
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower) },
     };
 
     /// <summary>Načte sadu odchylek z jednoho JSON souboru.</summary>
     public static DeviationSet Load(string path)
     {
-        var dto = JsonSerializer.Deserialize<DeviationSetDto>(File.ReadAllText(path), Options)
+        string text = File.ReadAllText(path);
+        RejectInvalidFields(text, path);
+        var dto = JsonSerializer.Deserialize<DeviationSetDto>(text, Options)
             ?? throw new InvalidDataException($"Odchylky {path} jsou prázdné.");
         return new DeviationSet(dto.Version, dto.Deviations.Select(d => new GameDeviation(
             d.EntityId, d.Target, d.Kind, d.Value, d.CategoricalValue,
             d.Reason, d.Author, d.Date, d.BaseValue, d.BaseFingerprint,
             d.Review ?? "pracovni")).ToArray());
+    }
+
+    // Stejný přísný režim jako u modelu a katalogu: neznámá ani
+    // duplicitní položka, chybějící povinná položka a nedefinovaný
+    // druh odchylky jsou chyba načtení. Překlep v base_fingerprint
+    // by jinak tiše vypnul kontrolu zastaralosti odchylky.
+    static readonly string[] SetFields = { "version", "deviations" };
+    static readonly string[] DeviationFields =
+    {
+        "entity_id", "target", "kind", "value", "categorical_value",
+        "reason", "author", "date", "base_value", "base_fingerprint", "review",
+    };
+    static readonly string[] DeviationRequired =
+        { "entity_id", "target", "kind", "reason", "author", "date" };
+    static readonly string[] DeviationKindValues = { "multiplier", "additive", "set" };
+
+    static void RejectInvalidFields(string text, string path)
+    {
+        using var document = JsonDocument.Parse(text);
+        var root = document.RootElement;
+        RejectDuplicateKeys(root, path);
+        CheckObject(root, path, SetFields, SetFields);
+        if (!root.TryGetProperty("deviations", out var deviations) ||
+            deviations.ValueKind != JsonValueKind.Array)
+            throw new InvalidDataException($"Položka deviations v {path} musí být pole.");
+        foreach (var deviation in deviations.EnumerateArray())
+        {
+            CheckObject(deviation, path, DeviationFields, DeviationRequired);
+            var kind = deviation.GetProperty("kind");
+            if (kind.ValueKind != JsonValueKind.String ||
+                !DeviationKindValues.Contains(kind.GetString(), StringComparer.Ordinal))
+                throw new InvalidDataException(
+                    $"Položka kind v {path} musí být jedna z hodnot {string.Join(", ", DeviationKindValues)}.");
+        }
+    }
+
+    static void CheckObject(JsonElement element, string path, string[] allowed, string[] required)
+    {
+        if (element.ValueKind != JsonValueKind.Object)
+            throw new InvalidDataException($"Očekáván objekt JSON v {path}.");
+        foreach (var property in element.EnumerateObject())
+            if (!allowed.Contains(property.Name, StringComparer.Ordinal))
+                throw new InvalidDataException($"Neznámá položka {property.Name} v {path}.");
+        foreach (string field in required)
+            if (!element.TryGetProperty(field, out var value) ||
+                value.ValueKind == JsonValueKind.Null)
+                throw new InvalidDataException(
+                    $"Chybí povinná položka {field} v {path}, výchozí hodnota se tiše nedosazuje.");
+    }
+
+    static void RejectDuplicateKeys(JsonElement element, string path)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+        {
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var property in element.EnumerateObject())
+            {
+                if (!seen.Add(property.Name))
+                    throw new InvalidDataException($"Duplicitní položka {property.Name} v {path}.");
+                RejectDuplicateKeys(property.Value, path);
+            }
+        }
+        else if (element.ValueKind == JsonValueKind.Array)
+            foreach (var item in element.EnumerateArray())
+                RejectDuplicateKeys(item, path);
     }
 
     sealed record DeviationSetDto(string Version, List<DeviationDto> Deviations);

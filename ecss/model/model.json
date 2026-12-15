@@ -1,5 +1,5 @@
 {
-  "version": "ecss-model-1a-2",
+  "version": "ecss-model-2a-2",
   "minimum_coverage": 0.6,
   "properties": [
     {
@@ -169,6 +169,92 @@
         "evidence_status": "estimated",
         "source": "pracovni odhad rozptylu individuality ECSS, prototyp Rozsahy indexu 35 az 50 bodu, nedoladeno"
       }
+    },
+    {
+      "id": "agility",
+      "metrics": [
+        {
+          "metric_id": "direction_change_s",
+          "weight": 1
+        }
+      ],
+      "aggregation": "weighted_average",
+      "spread": {
+        "points": 45,
+        "evidence_status": "estimated",
+        "source": "pracovni odhad rozptylu individuality ECSS, export tabulky F0.1 list Rozsahy indexu, nedoladeno"
+      }
+    },
+    {
+      "id": "explosiveness",
+      "metrics": [
+        {
+          "metric_id": "acceleration_ms2",
+          "weight": 1
+        }
+      ],
+      "aggregation": "weighted_average",
+      "spread": {
+        "points": 45,
+        "evidence_status": "estimated",
+        "source": "pracovni odhad rozptylu individuality ECSS, export tabulky F0.1 list Rozsahy indexu, nedoladeno"
+      }
+    },
+    {
+      "id": "vision",
+      "metrics": [
+        {
+          "metric_id": "vision_range_m",
+          "weight": 0.7
+        },
+        {
+          "metric_id": "visual_field_deg",
+          "weight": 0.3
+        }
+      ],
+      "aggregation": "weighted_average",
+      "spread": {
+        "points": 35,
+        "evidence_status": "estimated",
+        "source": "pracovni odhad rozptylu individuality ECSS, export tabulky F0.1 list Rozsahy indexu, nedoladeno"
+      }
+    },
+    {
+      "id": "hearing",
+      "metrics": [
+        {
+          "metric_id": "hearing_range_m",
+          "weight": 1
+        }
+      ],
+      "aggregation": "weighted_average",
+      "spread": {
+        "points": 35,
+        "evidence_status": "estimated",
+        "source": "pracovni odhad rozptylu individuality ECSS, export tabulky F0.1 list Rozsahy indexu, nedoladeno"
+      }
+    },
+    {
+      "id": "charisma",
+      "metrics": [
+        {
+          "metric_id": "charisma_index",
+          "weight": 1
+        }
+      ],
+      "aggregation": "weighted_average",
+      "applies_to": "humanoid"
+    },
+    {
+      "id": "appearance",
+      "metrics": [
+        {
+          "metric_id": "appearance_index",
+          "weight": 1
+        }
+      ],
+      "aggregation": "weighted_average",
+      "applies_to": "humanoid"
     }
   ],
   "metrics": [
@@ -1327,6 +1413,328 @@
           "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
+    },
+    {
+      "id": "direction_change_s",
+      "property_id": "agility",
+      "unit": "s",
+      "direction": "lower_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 10,
+      "anchors": [
+        {
+          "raw_value": 0.1,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, lidska kalibrace, clovek 0,8 s = 400; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 0.25,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, lidska kalibrace, clovek 0,8 s = 400; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 0.5,
+          "score": 500,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, lidska kalibrace, clovek 0,8 s = 400; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 0.8,
+          "score": 400,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, lidska kalibrace, clovek 0,8 s = 400; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 1.5,
+          "score": 200,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, lidska kalibrace, clovek 0,8 s = 400; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 3,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, lidska kalibrace, clovek 0,8 s = 400; surova hodnota neschvalena"
+        }
+      ]
+    },
+    {
+      "id": "acceleration_ms2",
+      "property_id": "explosiveness",
+      "unit": "m/s2",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 100,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, prirodni kalibrace, specialista 9 m/s2 = 800; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 1.5,
+          "score": 200,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, prirodni kalibrace, specialista 9 m/s2 = 800; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 3,
+          "score": 400,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, prirodni kalibrace, specialista 9 m/s2 = 800; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 6,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, prirodni kalibrace, specialista 9 m/s2 = 800; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 9,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, prirodni kalibrace, specialista 9 m/s2 = 800; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 14,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, prirodni kalibrace, specialista 9 m/s2 = 800; surova hodnota neschvalena"
+        }
+      ]
+    },
+    {
+      "id": "vision_range_m",
+      "property_id": "vision",
+      "unit": "m",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 10000,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, prirodni kalibrace, specialista 400 m = 800; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 20,
+          "score": 200,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, prirodni kalibrace, specialista 400 m = 800; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 80,
+          "score": 400,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, prirodni kalibrace, specialista 400 m = 800; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 200,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, prirodni kalibrace, specialista 400 m = 800; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 400,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, prirodni kalibrace, specialista 400 m = 800; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 1000,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, prirodni kalibrace, specialista 400 m = 800; surova hodnota neschvalena"
+        }
+      ]
+    },
+    {
+      "id": "visual_field_deg",
+      "property_id": "vision",
+      "unit": "deg",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 360,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, prirodni kalibrace; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 100,
+          "score": 200,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, prirodni kalibrace; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 200,
+          "score": 400,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, prirodni kalibrace; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 300,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, prirodni kalibrace; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 350,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, prirodni kalibrace; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 360,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, prirodni kalibrace; surova hodnota neschvalena"
+        }
+      ]
+    },
+    {
+      "id": "hearing_range_m",
+      "property_id": "hearing",
+      "unit": "m",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 10000,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, prirodni kalibrace, specialista 200 m = 800; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 5,
+          "score": 200,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, prirodni kalibrace, specialista 200 m = 800; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 20,
+          "score": 400,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, prirodni kalibrace, specialista 200 m = 800; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 80,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, prirodni kalibrace, specialista 200 m = 800; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 200,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, prirodni kalibrace, specialista 200 m = 800; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 500,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, prirodni kalibrace, specialista 200 m = 800; surova hodnota neschvalena"
+        }
+      ]
+    },
+    {
+      "id": "charisma_index",
+      "property_id": "charisma",
+      "unit": "index",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 1000,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, lidska kalibrace, jen humanoidi; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 50,
+          "score": 200,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, lidska kalibrace, jen humanoidi; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 100,
+          "score": 400,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, lidska kalibrace, jen humanoidi; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 175,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, lidska kalibrace, jen humanoidi; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 200,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, lidska kalibrace, jen humanoidi; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 250,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, lidska kalibrace, jen humanoidi; surova hodnota neschvalena"
+        }
+      ]
+    },
+    {
+      "id": "appearance_index",
+      "property_id": "appearance",
+      "unit": "index",
+      "direction": "higher_is_better",
+      "min_raw_value": 0,
+      "max_raw_value": 1000,
+      "anchors": [
+        {
+          "raw_value": 0,
+          "score": 0,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, lidska kalibrace, jen humanoidi; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 50,
+          "score": 200,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, lidska kalibrace, jen humanoidi; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 100,
+          "score": 400,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, lidska kalibrace, jen humanoidi; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 175,
+          "score": 700,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, lidska kalibrace, jen humanoidi; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 200,
+          "score": 800,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, lidska kalibrace, jen humanoidi; surova hodnota neschvalena"
+        },
+        {
+          "raw_value": 250,
+          "score": 1000,
+          "evidence_status": "estimated",
+          "source": "pracovni odhad, export tabulky ECSS prototyp F0.1, list Kotvy a vah, lidska kalibrace, jen humanoidi; surova hodnota neschvalena"
+        }
+      ]
     }
   ],
   "categories": [
@@ -1370,5 +1778,170 @@
       "min_score": 800.001,
       "max_score": 1000
     }
-  ]
+  ],
+  "raw_metrics": [
+    {
+      "id": "mass_kg",
+      "group_id": "body",
+      "unit": "kg",
+      "min_raw_value": 0,
+      "max_raw_value": 100000
+    },
+    {
+      "id": "mass_min_kg",
+      "group_id": "body",
+      "unit": "kg",
+      "min_raw_value": 0,
+      "max_raw_value": 100000
+    },
+    {
+      "id": "mass_max_kg",
+      "group_id": "body",
+      "unit": "kg",
+      "min_raw_value": 0,
+      "max_raw_value": 100000
+    },
+    {
+      "id": "height_m",
+      "group_id": "body",
+      "unit": "m",
+      "min_raw_value": 0,
+      "max_raw_value": 100
+    },
+    {
+      "id": "height_min_m",
+      "group_id": "body",
+      "unit": "m",
+      "min_raw_value": 0,
+      "max_raw_value": 100
+    },
+    {
+      "id": "height_max_m",
+      "group_id": "body",
+      "unit": "m",
+      "min_raw_value": 0,
+      "max_raw_value": 100
+    },
+    {
+      "id": "length_m",
+      "group_id": "body",
+      "unit": "m",
+      "min_raw_value": 0,
+      "max_raw_value": 100
+    },
+    {
+      "id": "length_min_m",
+      "group_id": "body",
+      "unit": "m",
+      "min_raw_value": 0,
+      "max_raw_value": 100
+    },
+    {
+      "id": "length_max_m",
+      "group_id": "body",
+      "unit": "m",
+      "min_raw_value": 0,
+      "max_raw_value": 100
+    },
+    {
+      "id": "daily_energy_kj",
+      "group_id": "nutrition",
+      "unit": "kJ/day",
+      "min_raw_value": 0,
+      "max_raw_value": 10000000
+    },
+    {
+      "id": "daily_water_ml",
+      "group_id": "nutrition",
+      "unit": "ml/day",
+      "min_raw_value": 0,
+      "max_raw_value": 10000000
+    },
+    {
+      "id": "stomach_capacity_kj",
+      "group_id": "nutrition",
+      "unit": "kJ",
+      "min_raw_value": 0,
+      "max_raw_value": 10000000
+    },
+    {
+      "id": "energy_store_days",
+      "group_id": "nutrition",
+      "unit": "day",
+      "min_raw_value": 0,
+      "max_raw_value": 3650
+    },
+    {
+      "id": "stomach_emptying_hours",
+      "group_id": "nutrition",
+      "unit": "h",
+      "min_raw_value": 0,
+      "max_raw_value": 8760
+    },
+    {
+      "id": "intake_rate_kj_per_hour",
+      "group_id": "nutrition",
+      "unit": "kJ/h",
+      "min_raw_value": 0,
+      "max_raw_value": 10000000
+    },
+    {
+      "id": "sleep_hours",
+      "group_id": "needs",
+      "unit": "h",
+      "min_raw_value": 0,
+      "max_raw_value": 24
+    },
+    {
+      "id": "lifespan_days",
+      "group_id": "identity",
+      "unit": "day",
+      "min_raw_value": 0,
+      "max_raw_value": 1000000
+    },
+    {
+      "id": "flee_safe_distance_m",
+      "group_id": "behavior",
+      "unit": "m",
+      "min_raw_value": 0,
+      "max_raw_value": 10000
+    }
+  ],
+  "anatomy": {
+    "part_types": [
+      "hlava",
+      "ruka",
+      "noha",
+      "kridlo",
+      "ocas",
+      "chapadlo",
+      "oko",
+      "ucho",
+      "usta",
+      "drap",
+      "ploutev",
+      "roh"
+    ],
+    "functions": [
+      "pohyb",
+      "uchop",
+      "utok",
+      "smysl",
+      "obrana"
+    ],
+    "grip_types": [
+      "plny",
+      "castecny",
+      "zobak",
+      "chapadlo",
+      "chobot",
+      "zadny"
+    ],
+    "defense_codes": [
+      "kuze",
+      "srst",
+      "krunyr",
+      "zadna"
+    ]
+  }
 }

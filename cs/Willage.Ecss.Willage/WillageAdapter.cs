@@ -1,10 +1,11 @@
+using System.Globalization;
 namespace Willage.Ecss.Willage;
 
 /// <summary>Verze adaptéru ECSS do Organismu.</summary>
 public static class AdapterVersion
 {
     /// <summary>Aktuální verze mapování. Náhled stupňů má vlastní označení.</summary>
-    public const string Current = "ecss-adapter-willage-1b-2";
+    public const string Current = "ecss-adapter-willage-2a-2";
 }
 
 /// <summary>
@@ -67,6 +68,15 @@ public static class WillageAdapter
 
         var issues = new List<ValidationIssue>();
         issues.AddRange(EcssValidator.Validate(catalog, model));
+        // Při chybě validace se katalog nevyhodnocuje: duplicitní entita
+        // nebo nedefinovaná agregace by jinak shodila regeneraci
+        // výjimkou místo čistého odmítnutí podle R2-10.
+        if (issues.Any(i => i.Severity == ValidationSeverity.Error))
+            return new AdapterResult(Array.Empty<WillagePreset>(), issues
+                .OrderBy(i => i.Severity)
+                .ThenBy(i => i.Code, StringComparer.Ordinal)
+                .ThenBy(i => i.EntityId, StringComparer.Ordinal)
+                .ToArray());
         string baseFingerprint = EcssFingerprint.Base(catalog, model);
 
         var evaluations = EcssEvaluator.Evaluate(catalog, model)
@@ -163,6 +173,8 @@ public static class WillageAdapter
         Add("SpeciesMovement.SwimCruiseSpeedMS", "swim_cruise_speed_ms");
         Add("SpeciesMovement.SwimMaxSpeedMS", "swim_max_speed_ms");
         Add("SpeciesPerception.SmellInputRadiusM", "smell_range_m");
+        // flee_safe_distance_m je rozhodnutá herní hodnota M06, ECSS ji
+        // jen validuje vůči dosahu zraku a adaptér ji nikdy negeneruje.
         if (values.TryGetValue("SpeciesMovement.TrotSpeedMS", out var trot) &&
             values.TryGetValue("SpeciesMovement.WalkSpeedMS", out var walk) && walk > 0)
             values["SpeciesMovement.TrotSpeedMult"] = trot / walk;
@@ -208,6 +220,12 @@ public static class WillageAdapter
             return;
         }
 
+        if (!Enum.IsDefined(deviation.Kind))
+        {
+            issues.Add(Issue(ValidationSeverity.Error, "deviation_kind",
+                $"Odchylka {deviation.Target} entity {entity.Id} má nedefinovaný druh."));
+            return;
+        }
         if (deviation.Kind == DeviationKind.Set)
         {
             if (!CategoricalTargets.Contains(deviation.Target) ||
@@ -258,12 +276,12 @@ public static class WillageAdapter
             if (changePercent > 25 && !deviation.IsApprovedByJan)
             {
                 issues.Add(Issue(ValidationSeverity.Error, "deviation_limit",
-                    $"Odchylka {deviation.Target} entity {entity.Id} mění hodnotu o {changePercent:0.#} %, nad 25 % vyžaduje schválení Jana."));
+                    FormattableString.Invariant($"Odchylka {deviation.Target} entity {entity.Id} mění hodnotu o {changePercent:0.#} %, nad 25 % vyžaduje schválení Jana.")));
                 return;
             }
             if (changePercent > 10)
                 issues.Add(Issue(ValidationSeverity.Warning, "deviation_large",
-                    $"Odchylka {deviation.Target} entity {entity.Id} mění hodnotu o {changePercent:0.#} %, nad 10 % je varování v přehledu."));
+                    FormattableString.Invariant($"Odchylka {deviation.Target} entity {entity.Id} mění hodnotu o {changePercent:0.#} %, nad 10 % je varování v přehledu.")));
             result = baseNumber * value;
         }
         else
@@ -272,12 +290,12 @@ public static class WillageAdapter
             if (points > 15 && !deviation.IsApprovedByJan)
             {
                 issues.Add(Issue(ValidationSeverity.Error, "deviation_limit",
-                    $"Aditivní odchylka {deviation.Target} entity {entity.Id} je {points:0.#} procentních bodů, nad 15 vyžaduje schválení Jana (E1-20)."));
+                    FormattableString.Invariant($"Aditivní odchylka {deviation.Target} entity {entity.Id} je {points:0.#} procentních bodů, nad 15 vyžaduje schválení Jana (E1-20).")));
                 return;
             }
             if (points > 5)
                 issues.Add(Issue(ValidationSeverity.Warning, "deviation_large",
-                    $"Aditivní odchylka {deviation.Target} entity {entity.Id} je {points:0.#} procentních bodů, nad 5 je varování (E1-20)."));
+                    FormattableString.Invariant($"Aditivní odchylka {deviation.Target} entity {entity.Id} je {points:0.#} procentních bodů, nad 5 je varování (E1-20).")));
             result = baseNumber + value;
         }
 

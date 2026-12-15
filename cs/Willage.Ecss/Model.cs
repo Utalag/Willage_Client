@@ -75,6 +75,19 @@ public sealed record MetricDefinition(
     IReadOnlyList<NormalizationAnchor> Anchors,
     ScoreSpread? Spread = null);
 
+/// <summary>
+/// Definice neskorované surové metriky jako data modelu. Tělo, výživa
+/// a další fyzikální hodnoty nemají univerzální skóre schopnosti,
+/// katalog je nese v přirozených jednotkách a validace u nich hlídá
+/// rozsahy a poměry.
+/// </summary>
+public sealed record RawMetricDefinition(
+    string Id,
+    string GroupId,
+    string Unit,
+    double MinRawValue,
+    double MaxRawValue);
+
 /// <summary>Váha dílčí metriky v souhrnné vlastnosti.</summary>
 public sealed record MetricWeight(string MetricId, double Weight);
 
@@ -84,7 +97,8 @@ public sealed record PropertyDefinition(
     IReadOnlyList<MetricWeight> Metrics,
     AggregationMethod Aggregation = AggregationMethod.WeightedAverage,
     string? MovementEnvironment = null,
-    ScoreSpread? Spread = null);
+    ScoreSpread? Spread = null,
+    string? AppliesTo = null);
 
 /// <summary>
 /// Přepis rozptylu vlastnosti pro konkrétní entitu katalogu. Bez přepisu
@@ -95,13 +109,19 @@ public sealed record PropertySpreadOverride(string PropertyId, ScoreSpread Sprea
 /// <summary>Pásmo kategorie skóre vlastnosti.</summary>
 public sealed record ScoreCategory(string Id, double MinScore, double MaxScore);
 
-/// <summary>Verzovaný model ECSS: metriky, vlastnosti, kotvy a kategorie.</summary>
+/// <summary>
+/// Verzovaný model ECSS: metriky, vlastnosti, kotvy, kategorie
+/// a slovník anatomie. Slovník anatomie je volitelný, model bez něj
+/// anatomické profily entit odmítne validací.
+/// </summary>
 public sealed record EcssModel(
     string Version,
     double MinimumCoverage,
     IReadOnlyList<PropertyDefinition> Properties,
     IReadOnlyList<MetricDefinition> Metrics,
-    IReadOnlyList<ScoreCategory> Categories);
+    IReadOnlyList<ScoreCategory> Categories,
+    AnatomyDefinition? Anatomy = null,
+    IReadOnlyList<RawMetricDefinition>? RawMetrics = null);
 
 /// <summary>Surová hodnota entity v přirozené jednotce s proveniencí.</summary>
 public sealed record RawObservation(
@@ -129,7 +149,9 @@ public sealed record EcssEntity(
     bool IsReferenceSpecialist,
     bool AllowAnomaly,
     IReadOnlyList<RawObservation> Observations,
-    IReadOnlyList<PropertySpreadOverride>? PropertySpreads = null);
+    IReadOnlyList<PropertySpreadOverride>? PropertySpreads = null,
+    AnatomyProfile? Anatomy = null,
+    IReadOnlyList<RawObservation>? RawValues = null);
 
 /// <summary>Verzovaný katalog entit ECSS.</summary>
 public sealed record EcssCatalog(string Version, IReadOnlyList<EcssEntity> Entities);

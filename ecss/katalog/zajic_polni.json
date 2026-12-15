@@ -20,7 +20,7 @@
       "unit": "N",
       "evidence_status": "estimated",
       "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
     },
     {
       "metric_id": "lower_body_strength_n",
@@ -28,7 +28,7 @@
       "unit": "N",
       "evidence_status": "estimated",
       "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
     },
     {
       "metric_id": "pulling_force_n",
@@ -36,7 +36,7 @@
       "unit": "N",
       "evidence_status": "estimated",
       "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
     },
     {
       "metric_id": "pushing_force_n",
@@ -44,7 +44,7 @@
       "unit": "N",
       "evidence_status": "estimated",
       "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
     },
     {
       "metric_id": "carrying_capacity_kg",
@@ -52,7 +52,7 @@
       "unit": "kg",
       "evidence_status": "estimated",
       "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
     },
     {
       "metric_id": "walk_speed_ms",
@@ -60,7 +60,7 @@
       "unit": "m/s",
       "evidence_status": "estimated",
       "source": "pracovni testovaci data ReferenceCreatures, odhad",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
     },
     {
       "metric_id": "trot_speed_ms",
@@ -68,7 +68,7 @@
       "unit": "m/s",
       "evidence_status": "estimated",
       "source": "pracovni testovaci data ReferenceCreatures, odhad",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
     },
     {
       "metric_id": "run_speed_ms",
@@ -76,7 +76,7 @@
       "unit": "m/s",
       "evidence_status": "estimated",
       "source": "pracovni testovaci data ReferenceCreatures, odhad",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
     },
     {
       "metric_id": "sprint_speed_ms",
@@ -84,7 +84,7 @@
       "unit": "m/s",
       "evidence_status": "estimated",
       "source": "pracovni testovaci data ReferenceCreatures, odhad",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
     },
     {
       "metric_id": "sustained_load_hours",
@@ -92,7 +92,7 @@
       "unit": "h",
       "evidence_status": "estimated",
       "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
     },
     {
       "metric_id": "recovery_rate_per_hour",
@@ -100,7 +100,7 @@
       "unit": "1/h",
       "evidence_status": "estimated",
       "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
     },
     {
       "metric_id": "repeat_performance_ratio",
@@ -108,7 +108,7 @@
       "unit": "ratio",
       "evidence_status": "estimated",
       "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
     },
     {
       "metric_id": "fatigue_resistance_index",
@@ -116,7 +116,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
     },
     {
       "metric_id": "perception_attention_index",
@@ -124,7 +124,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
     },
     {
       "metric_id": "memory_index",
@@ -132,7 +132,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
     },
     {
       "metric_id": "learning_index",
@@ -140,7 +140,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
     },
     {
       "metric_id": "problem_solving_index",
@@ -148,7 +148,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
     },
     {
       "metric_id": "social_communication_index",
@@ -156,7 +156,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
     },
     {
       "metric_id": "relationships_bonds_index",
@@ -164,7 +164,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
     },
     {
       "metric_id": "abstract_reasoning_index",
@@ -172,7 +172,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
     },
     {
       "metric_id": "spatial_reasoning_index",
@@ -180,7 +180,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
     },
     {
       "metric_id": "planning_index",
@@ -188,7 +188,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
     },
     {
       "metric_id": "tool_use_index",
@@ -196,7 +196,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
     },
     {
       "metric_id": "smell_discrimination_index",
@@ -204,7 +204,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "pracovni odhad ECSS, typicky dospely jedinec; oprava 2026-12-15: hodnoty prahu detekce a indexu rozlisovani pachu byly v 1A prohozene mezi metrikami, vraceno do spravnych metrik; prohozeny byl cely sloupec u vsech 5 entit; konkretni cisla jsou pracovni odhad, pro tento druh nedolozena; orientacne: Walker et al. 2006 Appl Anim Behav Sci 97:241-254 meri u dvou psu prah n-amylacetatu 1,14 a 1,9 ppt, Wackermannova et al. 2016 Physiol Res 65:369-390 v prehledu uvadi, ze rozdil citlivosti psa a cloveka zavisi na latce a metodice; latka metriky ppm neni v modelu urcena",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
     },
     {
       "metric_id": "scent_tracking_index",
@@ -212,7 +212,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
     },
     {
       "metric_id": "scent_memory_index",
@@ -220,7 +220,7 @@
       "unit": "index",
       "evidence_status": "estimated",
       "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
     },
     {
       "metric_id": "smell_detection_threshold_ppm",
@@ -228,7 +228,7 @@
       "unit": "ppm",
       "evidence_status": "estimated",
       "source": "pracovni odhad ECSS, typicky dospely jedinec; oprava 2026-12-15: hodnoty prahu detekce a indexu rozlisovani pachu byly v 1A prohozene mezi metrikami, vraceno do spravnych metrik; prohozeny byl cely sloupec u vsech 5 entit; konkretni cisla jsou pracovni odhad, pro tento druh nedolozena; orientacne: Walker et al. 2006 Appl Anim Behav Sci 97:241-254 meri u dvou psu prah n-amylacetatu 1,14 a 1,9 ppt, Wackermannova et al. 2016 Physiol Res 65:369-390 v prehledu uvadi, ze rozdil citlivosti psa a cloveka zavisi na latce a metodice; latka metriky ppm neni v modelu urcena",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
     },
     {
       "metric_id": "smell_range_m",
@@ -236,7 +236,266 @@
       "unit": "m",
       "evidence_status": "estimated",
       "source": "pracovni testovaci data ReferenceCreatures, odhad",
-      "model_version": "ecss-model-1a-2"
+      "model_version": "ecss-model-2a-2"
+    },
+    {
+      "metric_id": "direction_change_s",
+      "value": 0.25,
+      "unit": "s",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad, export tabulky ECSS prototyp F0.1 list Katalog; zdroj entity v exportu: ReferenceCreatures.cs (pracovní testovací data repa)",
+      "model_version": "ecss-model-2a-2"
+    },
+    {
+      "metric_id": "acceleration_ms2",
+      "value": 7.0,
+      "unit": "m/s2",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad, export tabulky ECSS prototyp F0.1 list Katalog; zdroj entity v exportu: ReferenceCreatures.cs (pracovní testovací data repa)",
+      "model_version": "ecss-model-2a-2"
+    },
+    {
+      "metric_id": "vision_range_m",
+      "value": 35.0,
+      "unit": "m",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad, export tabulky ECSS prototyp F0.1 list Katalog; zdroj entity v exportu: ReferenceCreatures.cs (pracovní testovací data repa)",
+      "model_version": "ecss-model-2a-2"
+    },
+    {
+      "metric_id": "visual_field_deg",
+      "value": 340.0,
+      "unit": "deg",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad, export tabulky ECSS prototyp F0.1 list Katalog; zdroj entity v exportu: ReferenceCreatures.cs (pracovní testovací data repa)",
+      "model_version": "ecss-model-2a-2"
+    },
+    {
+      "metric_id": "hearing_range_m",
+      "value": 20.0,
+      "unit": "m",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad, export tabulky ECSS prototyp F0.1 list Katalog; zdroj entity v exportu: ReferenceCreatures.cs (pracovní testovací data repa)",
+      "model_version": "ecss-model-2a-2"
     }
-  ]
+  ],
+  "raw_values": [
+    {
+      "metric_id": "mass_kg",
+      "value": 4.0,
+      "unit": "kg",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad, export tabulky ECSS prototyp F0.1 list Katalog; zdroj entity v exportu: ReferenceCreatures.cs (pracovní testovací data repa)",
+      "model_version": "ecss-model-2a-2"
+    },
+    {
+      "metric_id": "height_m",
+      "value": 0.35,
+      "unit": "m",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad, export tabulky ECSS prototyp F0.1 list Katalog; zdroj entity v exportu: ReferenceCreatures.cs (pracovní testovací data repa)",
+      "model_version": "ecss-model-2a-2"
+    },
+    {
+      "metric_id": "length_m",
+      "value": 0.5,
+      "unit": "m",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad, export tabulky ECSS prototyp F0.1 list Katalog; zdroj entity v exportu: ReferenceCreatures.cs (pracovní testovací data repa)",
+      "model_version": "ecss-model-2a-2"
+    },
+    {
+      "metric_id": "daily_energy_kj",
+      "value": 3200.0,
+      "unit": "kJ/day",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad, export tabulky ECSS prototyp F0.1 list Katalog; zdroj entity v exportu: ReferenceCreatures.cs (pracovní testovací data repa)",
+      "model_version": "ecss-model-2a-2"
+    },
+    {
+      "metric_id": "daily_water_ml",
+      "value": 1000.0,
+      "unit": "ml/day",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad, export tabulky ECSS prototyp F0.1 list Katalog; zdroj entity v exportu: ReferenceCreatures.cs (pracovní testovací data repa)",
+      "model_version": "ecss-model-2a-2"
+    },
+    {
+      "metric_id": "stomach_capacity_kj",
+      "value": 284.8,
+      "unit": "kJ",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad, export tabulky ECSS prototyp F0.1 list Katalog; zdroj entity v exportu: ReferenceCreatures.cs (pracovní testovací data repa)",
+      "model_version": "ecss-model-2a-2"
+    },
+    {
+      "metric_id": "energy_store_days",
+      "value": 3.0,
+      "unit": "day",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad, export tabulky ECSS prototyp F0.1 list Katalog; zdroj entity v exportu: ReferenceCreatures.cs (pracovní testovací data repa)",
+      "model_version": "ecss-model-2a-2"
+    },
+    {
+      "metric_id": "stomach_emptying_hours",
+      "value": 1.34,
+      "unit": "h",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad, export tabulky ECSS prototyp F0.1 list Katalog; zdroj entity v exportu: ReferenceCreatures.cs (pracovní testovací data repa)",
+      "model_version": "ecss-model-2a-2"
+    },
+    {
+      "metric_id": "intake_rate_kj_per_hour",
+      "value": 684.0,
+      "unit": "kJ/h",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad, export tabulky ECSS prototyp F0.1 list Katalog; zdroj entity v exportu: ReferenceCreatures.cs (pracovní testovací data repa)",
+      "model_version": "ecss-model-2a-2"
+    },
+    {
+      "metric_id": "sleep_hours",
+      "value": 8.0,
+      "unit": "h",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad, export tabulky ECSS prototyp F0.1 list Katalog; zdroj entity v exportu: ReferenceCreatures.cs (pracovní testovací data repa)",
+      "model_version": "ecss-model-2a-2"
+    },
+    {
+      "metric_id": "lifespan_days",
+      "value": 913.0,
+      "unit": "day",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad, export tabulky ECSS prototyp F0.1 list Katalog; zdroj entity v exportu: ReferenceCreatures.cs (pracovní testovací data repa)",
+      "model_version": "ecss-model-2a-2"
+    },
+    {
+      "metric_id": "mass_min_kg",
+      "value": 2.5,
+      "unit": "kg",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad, export tabulky ECSS prototyp F0.1 list Anatomie a rozsahy; zdroj entity v exportu: ReferenceCreatures.cs (pracovní testovací data repa)",
+      "model_version": "ecss-model-2a-2"
+    },
+    {
+      "metric_id": "mass_max_kg",
+      "value": 6.5,
+      "unit": "kg",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad, export tabulky ECSS prototyp F0.1 list Anatomie a rozsahy; zdroj entity v exportu: ReferenceCreatures.cs (pracovní testovací data repa)",
+      "model_version": "ecss-model-2a-2"
+    },
+    {
+      "metric_id": "height_min_m",
+      "value": 0.25,
+      "unit": "m",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad, export tabulky ECSS prototyp F0.1 list Anatomie a rozsahy; zdroj entity v exportu: ReferenceCreatures.cs (pracovní testovací data repa)",
+      "model_version": "ecss-model-2a-2"
+    },
+    {
+      "metric_id": "height_max_m",
+      "value": 0.4,
+      "unit": "m",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad, export tabulky ECSS prototyp F0.1 list Anatomie a rozsahy; zdroj entity v exportu: ReferenceCreatures.cs (pracovní testovací data repa)",
+      "model_version": "ecss-model-2a-2"
+    },
+    {
+      "metric_id": "length_min_m",
+      "value": 0.5,
+      "unit": "m",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad, export tabulky ECSS prototyp F0.1 list Anatomie a rozsahy; zdroj entity v exportu: ReferenceCreatures.cs (pracovní testovací data repa)",
+      "model_version": "ecss-model-2a-2"
+    },
+    {
+      "metric_id": "length_max_m",
+      "value": 0.7,
+      "unit": "m",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad, export tabulky ECSS prototyp F0.1 list Anatomie a rozsahy; zdroj entity v exportu: ReferenceCreatures.cs (pracovní testovací data repa)",
+      "model_version": "ecss-model-2a-2"
+    },
+    {
+      "metric_id": "flee_safe_distance_m",
+      "value": 20.0,
+      "unit": "m",
+      "evidence_status": "estimated",
+      "source": "rozhodnuta herni hodnota M06 podle exportu tabulky ECSS prototyp F0.1 list Willage hodnoty; ECSS jen validuje vuci dosahu zraku, adapter ji nikdy negeneruje",
+      "model_version": "ecss-model-2a-2"
+    }
+  ],
+  "anatomy": {
+    "grip_type": "zadny",
+    "grip_capable_part_count": 0,
+    "parts": [
+      {
+        "type": "hlava",
+        "count": 1,
+        "functions": [
+          "smysl"
+        ],
+        "is_vital": true,
+        "defense_code": "srst",
+        "evidence_status": "estimated",
+        "source": "pracovní odhad, R2-18, úvaha z anatomie druhu, tabulka se srovná později"
+      },
+      {
+        "type": "noha",
+        "count": 4,
+        "functions": [
+          "pohyb",
+          "utok"
+        ],
+        "is_vital": false,
+        "defense_code": "srst",
+        "evidence_status": "estimated",
+        "source": "pracovní odhad, R2-18, úvaha z anatomie druhu, tabulka se srovná později"
+      },
+      {
+        "type": "ocas",
+        "count": 1,
+        "functions": [],
+        "is_vital": false,
+        "defense_code": "srst",
+        "evidence_status": "estimated",
+        "source": "pracovní odhad, R2-18, úvaha z anatomie druhu, tabulka se srovná později"
+      },
+      {
+        "type": "oko",
+        "count": 2,
+        "functions": [
+          "smysl"
+        ],
+        "is_vital": false,
+        "defense_code": "srst",
+        "evidence_status": "estimated",
+        "source": "pracovní odhad, R2-18, úvaha z anatomie druhu, tabulka se srovná později"
+      },
+      {
+        "type": "ucho",
+        "count": 2,
+        "functions": [
+          "smysl"
+        ],
+        "is_vital": false,
+        "defense_code": "srst",
+        "evidence_status": "estimated",
+        "source": "pracovní odhad, R2-18, úvaha z anatomie druhu, tabulka se srovná později"
+      },
+      {
+        "type": "usta",
+        "count": 1,
+        "functions": [
+          "smysl"
+        ],
+        "is_vital": false,
+        "defense_code": "srst",
+        "evidence_status": "estimated",
+        "source": "pracovní odhad, R2-18, úvaha z anatomie druhu, tabulka se srovná později"
+      }
+    ],
+    "evidence_status": "estimated",
+    "source": "pracovní odhad, R2-18, úvaha z anatomie druhu, tabulka se srovná později"
+  }
 }

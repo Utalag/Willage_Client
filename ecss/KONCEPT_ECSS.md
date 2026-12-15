@@ -242,6 +242,13 @@ jsou návrh pro fázi 1C. Ladí se nejdřív v prototypu v Google
 Tabulkách a do kódu přejdou až po odladění v tabulce. Do té doby
 nejsou součástí modelu implementovaných fází.
 
+Poznámka k rozhodnutí Jana R2-18 (2026-12-15, plán řezu 2): anatomie
+částí těla je v kódu řezu 2A jako pracovní odhad bez čekání na list
+Anatomie a rozsahy z tabulky. Je to vědomý odklon od podmínky výše,
+původní text zůstává a tabulka se s repem srovná později. Rozsahy
+hmotnosti, výšky a délky v katalogu řezu 2A jsou, zranitelnosti,
+bojový duch a domestikovatelnost v kódu zatím nejsou.
+
 ## 7. Inteligence, autonomie a učení
 
 Inteligence je skupina deseti dílčích parametrů: vnímání

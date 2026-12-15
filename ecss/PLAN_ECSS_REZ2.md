@@ -1,6 +1,6 @@
 # Plán ECSS řez 2: model parametrů, napojení modulů, logika
 
-Stav: plán s rozhodnutími Jana R2-01 až R2-27 (2026-12-15 11:41, 11:45, 11:55, 11:58, 12:03, 12:12 a 12:16, sekce 0), žádný otevřený bod k rozhodnutí. Plán 2A je hotový, kódování čeká na Janův pokyn (Jan 12:12: "Zatím jen plán") a na export vzorců (F0.1). Jen plán, žádný kód. Větev `ecss-rez-2` (slouží jako 2A), základ `origin/main` 7ac6316 plus inventář `13b6a73`.
+Stav: plán s rozhodnutími Jana R2-01 až R2-27 (2026-12-15 11:41, 11:45, 11:55, 11:58, 12:03, 12:12 a 12:16, sekce 0), žádný otevřený bod k rozhodnutí. Implementace 2A je hotová na Janův pokyn z 2026-12-15 12:21 na lokální konsolidační větvi `ecss-konsolidace` vycházející z `origin/ecss-rez-2` (8f1acdf, základ `origin/main` 7ac6316 plus inventář `13b6a73`), včetně nezávislého skeptického auditu celé 2A. Na main se nic nemerguje a nic se nepushuje, dokud Jan neřekne, zbývá jen jeho souhlas s merge celé 2A podle R2-26. Stav kroků je v sekci 6.
 
 Cíl podle Jana: ze seznamu parametrů v inventáři nejdřív složit model, pak napojovat moduly a až potom přidávat logiku.
 
@@ -101,7 +101,7 @@ Společné pro všechny kroky:
 
 | Krok | Cíl | Hotovo, když | Dopad |
 | --- | --- | --- | --- |
-| F0.1 | Export listů se vzorci z Google tabulky do `ecss/`, dodá Jan (R2-06) | vzorce zapsané v `ecss/` a u každého ověřeno, že nepoužívá min, max ani percentil přes katalog (kritérium Jana, P4) | žádný na kód; blokuje jen F1.3 a F1.4, ne F1.A (R2-18) |
+| F0.1 | Export listů se vzorci z Google tabulky do `ecss/` (R2-06, hotovo exportem přes připojené Google Tabulky na Janův pokyn 2026-12-15, viz sekce 6) | vzorce zapsané v `ecss/export-tabulky/` a u každého ověřeno, že nepoužívá min, max ani percentil přes katalog (kritérium Jana, P4) | žádný na kód; blokovalo jen F1.3 a F1.4, ne F1.A (R2-18) |
 | F0.2 | Rozhodnutí R2-01 až R2-27 | hotovo, všechna ROZHODNUTO (sekce 0) | žádný |
 
 ### F1 Model (ECSS a katalog), přebírá 1C (R2-01), řez 2A
@@ -112,7 +112,7 @@ Společné pro všechny kroky:
 | F1.2 | Drobnost (b) podle R2-10: `--regeneruj` při chybě validace nic nezapíše a skončí nenulovým kódem | test s chybnými daty: kód není 0 a soubory výstupů se nezměnily; s pouhým varováním kód 0 | jen `Willage.Ecss.Tests` |
 | F1.3 | Nové metriky a vlastnosti modelu pro skupiny F1 z přílohy A a plná sada vlastností 1C, s kotvami podle F0.1 | každá nová metrika má jednotku, směr, kotvy s proveniencí; validace modelu bez chyb | model a katalog nová verze; testy Ecss na počty vlastností a metrik se upraví (dnes asertují 5 entit a 5 vlastností) |
 | F1.4 | Surové hodnoty pro 5 dnešních entit (R2-02) | každá hodnota má provenienci (měřená/odhadnutá/smyšlená + zdroj), neznámá je null, ne 0; let a plavání až po E1-17 (R2-05) | katalog nová verze; `prehled-skal.md` se přegeneruje |
-| F1.5 | Validace lapsů nových metrik v ECSS (výživa, bezpečná vzdálenost vs zrak) | laps je nález validace s kódem a závažností varování (R2-11) a má test s daty, která ho vyvolají; existující kontrola pořadí rychlostí (`speed_order` v `EcssValidator`, dnes chyba) se nemění (o) | jen ECSS |
+| F1.5 | Validace lapsů výživy, bezpečné vzdálenosti a typické hodnoty mimo rozsah jako varování podle R2-11 | lapsy hlášené jako varování, pořadí rychlostí chyba | jen ECSS |
 
 ### F1.A Anatomie částí těla (R2-04, R2-15, R2-16, R2-18), řez 2A
 
@@ -134,11 +134,41 @@ Rozdělení odpovědnosti:
 | Krok | Cíl | Hotovo, když | API / hashe / testy |
 | --- | --- | --- | --- |
 | F1.A1 | Model: typy částí, funkce, typy úchopu a kódy obrany jako data modelu, ne výčty zadrátované v kódu druhů | model obsahuje typy `hlava`, `ruka`, `noha`, `kridlo`, `ocas`, `chapadlo`, `oko`, `ucho`, `usta`, `drap`, `ploutev`, `roh` (R2-15), funkce `pohyb`, `uchop`, `utok`, `smysl`, `obrana` (R2-24), typy úchopu `plny`, `castecny`, `zobak`, `chapadlo`, `chobot`, `zadny` a kódy obrany `kuze`, `srst`, `krunyr`, `zadna` (R2-16); vitalita je logický příznak části, ne funkce (R2-24); všechny klíče projdou pravidlem `IsValidId` (R2-23); nový typ části jde přidat úpravou dat modelu a novou verzí modelu bez změny kódu adaptéru | model nová verze; Organismus beze změny |
-| F1.A2 | Validace profilu | každé pravidlo má test s chybnými daty: neznámý typ, funkce, úchop nebo kód obrany je chyba; počet není celé nezáporné číslo je chyba; typ úchopu `zadny` s nenulovým počtem částí schopných úchopu je chyba; počet částí schopných úchopu z dat větší než součet počtů částí s funkcí `uchop` je chyba, menší nebo rovný je platný bez varování (R2-27); testy: případ "větší" dá chybu, případ "menší" projde bez chyby i bez varování, případ "rovno" projde; lapsy (profil bez části s funkcí pohybu u entity s rychlostí po zemi, rozpor s rozměry) jsou varování podle R2-11; profil bez části s příznakem vitality je varování (R2-16b, R2-24) | jen ECSS |
-| F1.A3 | Data 5 entit | každá entita má profil, každá položka má provenienci "pracovní odhad" se zdrojem úvahy (v dnešním schématu `evidence_status` = `estimated` a zdroj začíná textem "pracovní odhad, R2-18", nový stav důkazu nevzniká; (o) `EvidenceStatus` zná jen Measured, Estimated, Invented); vlk, jelen, zajíc a člověk se liší jen daty, kód žádný druh nezná; data všech 5 entit splňují pravidlo "nejvýš" z R2-27 (validace bez chyby), referenční očekávání: člověk a člověk na lidském stropu 2 části schopné úchopu (`ruka` ×2), vlk 1 (`usta`), jelen a zajíc 0 a typ úchopu `zadny` | katalog nová verze |
+| F1.A2 | Validace profilu | každé pravidlo má test s chybnými daty: neznámý typ, funkce, úchop nebo kód obrany je chyba; počet není celé nezáporné číslo je chyba; typ úchopu `zadny` s nenulovým počtem částí schopných úchopu je chyba; počet částí schopných úchopu z dat větší než součet počtů částí s funkcí `uchop` je chyba, menší nebo rovný je platný bez varování (R2-27); testy: případ "větší" dá chybu, případ "menší" projde bez chyby i bez varování, případ "rovno" projde; lapsy (profil bez části s funkcí pohybu u entity s rychlostí po zemi, rozpor s rozměry podle pravidla níže) jsou varování podle R2-11; profil bez části s příznakem vitality je varování (R2-16b, R2-24) | jen ECSS |
+| F1.A3 | Data 5 entit | každá entita má profil, každá položka má provenienci "pracovní odhad" se zdrojem úvahy (v dnešním schématu `evidence_status` = `estimated` a zdroj začíná textem "pracovní odhad, R2-18", nový stav důkazu nevzniká; (o) `EvidenceStatus` zná jen Measured, Estimated, Fictional); vlk, jelen, zajíc a člověk se liší jen daty, kód žádný druh nezná; data všech 5 entit splňují pravidlo "nejvýš" z R2-27 (validace bez chyby), referenční očekávání: člověk a člověk na lidském stropu 2 části schopné úchopu (`ruka` ×2), vlk 1 (`usta`), jelen a zajíc 0 a typ úchopu `zadny` | katalog nová verze |
 | F1.A4 | Otisk a přehled | změna profilu změní otisk vstupů a zastará odchylky (`deviation_stale`); druhé `--regeneruj` beze změn | ECSS otisk se jednou změní, presety se přegenerují |
 | F1.A5 | Sjednocení dokumentace s R2-18 | koncept ECSS sekce 6 a E1-23 uvádí, že anatomie je v kódu jako pracovní odhad podle rozhodnutí Jana a tabulka se s repem srovná později; jen doplněná poznámka o rozhodnutí, původní text zůstává (R2-22) | jen dokumentace |
 | F1.A6 | Odvození volných částí (R2-17, R2-27) | jedna funkce v jádru ECSS počítá volné části jako min(počet částí schopných úchopu z dat, součet počtů částí s funkcí `uchop` a bez funkce `pohyb`), adaptér a přehled ji jen přebírají; volné části nikdy nepřesáhnou deklarovaný počet; v datech ani modelu pole volných částí není a validace ho odmítne jako neznámou položku; test na datech katalogu: člověk 2 (min(2, 2), ruce), vlk 1 (min(1, 1), `usta` s funkcí `uchop` bez `pohyb`), jelen a zajíc 0 (min(0, 0)); test minima na testovacích datech mimo katalog: deklarovaný počet menší než počet částí s funkcí `uchop` bez `pohyb` dá volné části rovné deklarovanému počtu, a část s funkcemi `uchop` i `pohyb` se do volných částí nepočítá; očekávané hodnoty jsou jen v testu, kód žádný druh nezná | jen ECSS; Organismus beze změny |
+
+Pravidlo lapsu anatomie proti rozměrům a částem (F1.A2) je pracovní
+provedení, ne rozhodnutí Jana: Jan 2026-12-15 rozhodl jen laps
+dodělat v 2A, konkrétní pravidla a prahy jsou návrh. Vše je
+varování podle R2-11, chybí-li oba rozměry nebo metrika, laps se
+nezakládá, chybí-li jeden rozměr, použije se druhý. Více hlav se
+nehlásí, fantazijní tvor může být vědomý, ostatní fantazijní tvary
+varování povrchuje k prohlédnutí. Prahy rozměrů se u entity
+s příznakem anomálie nehlásí. Pravidlo zná jen dnešních 12 typů
+částí, nový typ přidaný úpravou dat modelu laps nepokrývá, dokud
+se pravidlo nerozšíří, a nad neplatným profilem, kde chyby hlásí
+validace kódů, se laps nehlásí podruhé. Prahy jsou pracovní a při
+schvalování celé 2A je Jan posoudí s příklady: sprint v délkách
+těla trestá malé tvory a odpouští velkým, křídla nad práh varují
+i tvora, který nelétá:
+
+- úchop proti částem: typ úchopu jiný než `zadny`, deklarovaný
+  počet nula a zároveň žádná část s funkcí `uchop`, deklarovaný
+  počet menší než části s funkcí `uchop` je podle R2-27 platný
+  bez varování;
+- párové části `oko`, `ucho`, `ruka`, `noha`, `kridlo` a `ploutev`
+  s lichým součtem přes všechny záznamy typu;
+- oko, ucho nebo ústa bez hlavy a více úst než hlav;
+- kladný dosah nebo pole zraku bez oka a kladný dosah sluchu bez
+  ucha, čich orgán ve slovníku nemá a nehlásí se;
+- jediná část s funkcí `pohyb` u entity s rychlostí po zemi;
+- sprint nad pracovní práh 30 délek těla za sekundu, délka těla je
+  větší z typické výšky a délky, rovnost prahu projde;
+- křídla při hmotnosti nad pracovní práh 30 kg, rovnost projde,
+  let je dál odložený podle R2-05 a práh jen povrchuje nepoměr.
 
 ### F2 Napojení na M01 až M06, řez 2B
 
@@ -168,7 +198,7 @@ Až po F2. Každý modul vlastní řez s vlastním plánem, auditem a souhlasem 
 
 ### Závislosti a kapacita
 
-- **2A:** merge do main až celé 2A včetně F1.3 a F1.4 (R2-26), kódování až na pokyn Jana. F1.1 a F1.2 nezávislé, jdou první. F1.A nezávisí na F0.1 (R2-18) a může začít hned po schválení plánu. F1.3 a F1.4 čekají na F0.1 (export vzorců od Jana). F1.A2 lapsy proti rozměrům potřebují rozměry z F1.3; do té doby se validují proti dnešním datům, nebo se ten laps přidá až po F1.3.
+- **2A:** merge do main až celé 2A včetně F1.3 a F1.4 (R2-26), kódování až na pokyn Jana. F1.1 a F1.2 nezávislé, jdou první. F1.A nezávisí na F0.1 (R2-18) a může začít hned po schválení plánu. F1.3 a F1.4 čekaly na F0.1, export je hotový (sekce 6) a čekají na Janův pokyn k implementaci. F1.A2 lapsy proti rozměrům potřebují rozměry z F1.3; do té doby se validují proti dnešním datům, nebo se ten laps přidá až po F1.3.
 - **2B:** začne až po merge 2A do main. Pořadí F2.1, F2.2, F2.3, F2.4, F2.5; F2.6 po F2.2; F2.7 po F2.6. Cyklus není: ECSS nečte Organismus, 2B jen čte výstup 2A, Organismus nezná ECSS ani po F2.7 (profil jsou vlastní typy Organismu, mapuje je adaptér).
 - **Úzké hrdlo jsou data:** F1.4 desítky surových hodnot pro 5 entit (o: dnes 28 hodnot na entitu); F1.A3 odhadem 4 až 12 typů částí na entitu, tedy 20 až 60 záznamů pro 5 entit, všechny jako pracovní odhad.
 
@@ -189,7 +219,7 @@ Větve (R2-19 a R2-20, ROZHODNUTO): `ecss-rez-2` slouží jako 2A. Na ní je pl�
 
 ### 4.1 Otevřené body pro Jana
 
-Žádný otevřený bod k rozhodnutí. Závislost na datech: export vzorců od Jana (F0.1) pro F1.3 a F1.4.
+Žádný otevřený bod k rozhodnutí před implementací, pracovní prahy lapsu anatomie Jan posoudí při schvalování celé 2A. Závislost na datech F0.1 je splněná exportem 2026-12-15 (sekce 6), F1.3, F1.4 a F1.5 jsou hotové na Janův pokyn a laps anatomie proti rozměrům z F1.A2 je dodělaný v 2A na Janův pokyn z 2026-12-15 podle pracovního pravidla v sekci F1.A.
 
 ### 4.2 Mimo řez 2 (R2-13, ROZHODNUTO)
 
@@ -213,6 +243,54 @@ Větve (R2-19 a R2-20, ROZHODNUTO): `ecss-rez-2` slouží jako 2A. Na ní je pl�
 - Rozdíly ruční vs generované hodnoty (vlk Odolnost 18 vs 12) mohou ukázat, že kalibrace ECSS nebo ruční hodnoty jsou chybně; o tom, co platí, rozhoduje Jan.
 - Test konstant (R2-09) chrání jen proti zapomenutí; zvýšení `AdapterVersion` zůstává ruční krok a otisk změnu konstanty nezachytí.
 - Stav "existuje" v inventáři je převzatý z tabulky a ověřený jen namátkou.
+
+## 6. Stav implementace 2A (2026-12-15)
+
+Konsolidační větev `ecss-konsolidace` z `origin/ecss-rez-2` 8f1acdf,
+jen lokálně, bez merge na main a bez pushe. Baseline před
+implementací vlastním během: ECSS OK 87, Organismus OK 2103.
+
+| Krok | Stav |
+| --- | --- |
+| F0.1 export vzorců | hotovo 2026-12-15 exportem přes připojené Google Tabulky na Janův pokyn, ne dodáním Janem podle původního znění R2-06. Všech 15 listů tabulky ECSS prototyp je v `ecss/export-tabulky/` jako CSV se vzorci, celkem 6358 buněk se vzorcem. Ověření P4 je v `ecss/export-tabulky/README.md`: normalizace a agregace stojí na fixních kotvách z listu Kotvy a váhy, PERCENTILE ani AVERAGE se nevyskytují, MIN a MAX jsou ořez jedné hodnoty, relativní jsou jen pořadí RANK, překryv rozsahů a validace a do skóre nevstupují. P4 je splněné, F1.3 a F1.4 už F0.1 neblokuje |
+| F1.1 test konstant | hotovo, pojmenované konstanty stropů, faktorů a prahu 100, kotvy náhledu hlídá chování |
+| F1.2 `--regeneruj` | hotovo podle R2-10, test chyby i pouhého varování |
+| F1.3 nové metriky a vlastnosti | hotovo 2026-12-15 na Janův pokyn, model `ecss-model-2a-2`, otisk `ecss-otisk-4`. Přidány vlastnosti Obratnost, Výbušnost, Zrak, Sluch, Charisma a Vzhled se 7 metrikami a kotvami přesně z exportu F0.1 a 18 neskorovaných metrik těla, výživy, spánku, životnosti a bezpečné vzdálenosti. Let a plavání dál odložené podle R2-05. Charisma a Vzhled platí jen pro humanoidy (`applies_to: humanoid`) a vědomě nemají rozptyl, export ho nemá. `flee_safe_distance_m` je v katalogu jen jako průchozí rozhodnutá herní hodnota M06 pro validaci vůči dosahu zraku, adaptér ji nikdy negeneruje. Dílčí metriky sekce 6 plánu řezu 1 bez kotev v exportu (stabilita, koordinace, přesnost a reakce Obratnosti, další metriky Výbušnosti, Zraku a Sluchu) a části F1 skupin bez zdroje v exportu (sazby potřeb, většina únavy, `EnergyStoreMin/MaxDays`, výstupní poloměry a všímavost, sneak a crawl) jsou vědomě odložené, kotvy se nevymýšlejí. Existující kalibrace 1A se exportem nepřepisovala, rozptyl Odolnosti proto dál neodpovídá exportu (40 proti 50 v exportu, rozptyl Čichu 50 s exportem sedí) a kalibrace zůstává otevřená |
+| F1.4 surové hodnoty 5 entit | hotovo 2026-12-15 na Janův pokyn, katalog `ecss-katalog-2a-2`. Nové skorované hodnoty a neskorované hodnoty těla, výživy, spánku a životnosti čtyř entit exportu jsou strojově z exportu F0.1 s proveniencí pracovní odhad, bezpečná vzdálenost je průchozí rozhodnutá herní hodnota M06, všechny observace přerazítkované na `ecss-model-2a-2`, neznámé a neaplikovatelné hodnoty absent a ne nula. Člověk na lidském stropu, kterého export neobsahuje, má mimo Inteligenci výslovně hodnoty průměrného člověka jako předpoklad referenčního jedince. Existující hodnoty 1A se exportem nepřepisovaly, jejich rozdíly proti exportu zůstávají otevřená kalibrace: z 72 srovnatelných hodnot se repo a export liší ve 36, u zvířat systematicky v dílčí Inteligenci, nosnosti a vytrvalosti, část rozdílů může být jiná definice metriky. Typické hmotnost, výška a délka jsou z listu Katalog, min a max z listu Anatomie a rozsahy, typické hodnoty listu Anatomie a rozsahy se vědomě nepoužívají a liší se, takže jelenova typická výška a délka jsou pod min a F1.5 to má hlásit jako varování, ne srovnat. Životnost je z listu Katalog ve dnech, maximální věk listu Anatomie a rozsahy má jinou sémantiku. Test pokrytí je zpět na všechny aplikovatelné vlastnosti |
+| F1.5 validace lapsů | hotovo 2026-12-15 na Janův pokyn. Lapsy jako varování podle R2-11: kapacita žaludku pod denní energií, rychlost příjmu nejvýš na úrovni toku trávení, průtok trávení za den pod denní energií, bezpečná vzdálenost útěku pod dosahem zraku a typická hodnota rozměrů mimo rozsah min až max. Obrácený rozsah min nad max je chyba, pořadí rychlostí je chyba a rovnost rychlostí je podle listu 06 porušení. Katalog hlásí 4 lapsy žaludku, 5 lapsů bezpečné vzdálenosti a 2 lapsy jelenových rozměrů |
+| F1.A1 až F1.A6 anatomie | hotovo, původně model `ecss-model-2a-1` a otisk `ecss-otisk-3`, po F1.3 a F1.4 model `ecss-model-2a-2`, katalog `ecss-katalog-2a-2`, otisk `ecss-otisk-4`. Laps anatomie proti rozměrům a částem z F1.A2 dodělaný 2026-12-15 na Janův pokyn podle pracovního pravidla v sekci F1.A jako varování podle R2-11, katalog 2A žádný takový laps nehlásí |
+
+Rozpory plánu proti kódu nalezené při kontrole: `EvidenceStatus`
+zná Measured, Estimated a Fictional, ne Invented, text F1.A3 je
+opravený. Laps anatomie proti rozměrům z F1.A2 byl dodělaný
+2026-12-15 na Janův pokyn v 2A, pravidlo je pracovní provedení
+v sekci F1.A, ne rozhodnutí Jana o prazích.
+Bloky F1.1, F1.2, F1.3, F1.4, F1.5 a F1.A1 až F1.A6 jsou v kódu
+hotové, každý z bloků F1.3, F1.4 a F1.5 s vlastním nezávislým
+skeptickým review a opravami nálezů. Nezávislý skeptický audit
+celé 2A je hotový 2026-12-15, opravy auditu jsou malé commity
+na této větvi (neznámá vnořená položka JSON jako chyba načtení,
+součty částí anatomie bez přetečení a laps ne nad duplicitní
+funkcí, testy negenerování `flee_safe_distance_m` a otisku
+slovníku i částí anatomie, přísné načítání JSON včetně povinných
+položek, duplicitních klíčů a enumů i pro odchylky, deterministické
+výstupy bez ohledu na kulturu a OS, adaptér bez výjimky při chybě
+validace, nula u metriky nižší-je-lepší a chybějící profil
+anatomie jako chyba). Ověření vlastním během při auditu:
+ECSS testy OK 167, Organismus OK 2103 (první běh měl 2 výkonové
+chyby tiku 1 000 entit s Feed 2,599 a 3,471 ms nad prahem
+2,5 ms, opakovaný běh zelený, Organismus se v 2A nemění),
+Gen testy OK 754 za 8 minut 14 sekund, kontrola shody diagramů
+OK a druhé `--regeneruj` beze změn. Zbývá jen Janův souhlas
+s merge celé 2A podle R2-26 včetně cílové větve a jména větve
+na originu a posouzení pracovních bodů při schvalování: prahy
+lapsu anatomie 30 délek těla a 30 kg, Charisma a Vzhled jen pro
+humanoidy a bez rozptylu, průchozí role `flee_safe_distance_m`,
+kalibrační rozdíly repo proti exportu 36 ze 72 a rovnost
+rychlostí jako chyba pořadí podle listu 06. Do té doby se nic
+nepushuje a nemerguje na main. Rozpor proti původnímu znění R2-06 a F0.1: export nedodal Jan jako soubor, vznikl přes připojené Google Tabulky na Janův pokyn z 2026-12-15. Další rozpor z exportu: hlavní katalog tabulky má 20 entit bez člověka na lidském stropu, ačkoli plán řezu 1 P5 počítá s jeho doplněním a katalog v repu entitu má. Je zapsaný v `ecss/export-tabulky/README.md`.
+Řez 2B (F2.1 až F2.7) začne až po merge celé 2A podle R2-19
+a R2-20, merge na main až na Janův pokyn.
 
 ## Příloha A: mapa skupin
 

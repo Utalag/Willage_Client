@@ -1,0 +1,37 @@
+Parametry organismu - souhrn,,,
+"List Parametry organismu: 104 skupin parametrů seskupených podle bloků M01-M20, společných definic a návrhů studie ECSS. Každý řádek vyjmenovává konkrétní parametry, jednotku/typ, úroveň, zdroj, stav a poznámku co je, co chybí a co rozšířit.",,,
+Blok,Počet skupin,Stav v kódu,Co nejvíc chybí / rozšířit
+M01 Identita,2,existuje částečně,"EntityId, LifeStage, stárnutí, katalog štítků"
+M02 Tělo a atributy,4,"existuje, anatomie částí chybí","části těla, úchop, růst/dimorfismus, genetika atributů"
+M03 Potřeby a výživa,8,existuje částečně,"Péče o tělo, Teplo, sazby Safety/SocialContact, důsledky hladovění/obezity, kalibrace žaludku"
+M04 Vnímání,3,existuje,"seznamy whitelist/blacklist, vítr/světlo, individuální dosahy, bezpečná vzdálenost vs zrak"
+M05 Pohyb,3,pozemní existuje,"let a plavání, šplhání/skoky, modifikátory zranění a nákladu"
+M06 Rozhodování a činnosti,9,existuje částečně,"slot v OrganismDefinition, činnosti později, prostředky úrovní 3-4, prahy nebezpečnosti, násobiče M07-M10, placeholder boj"
+M07 Preference a rozvrh,4,"kód neexistuje, návrh","katalogy domén/návyků, druhová okna bdělosti, neofobie, averze po otravě"
+M08 Paměť,2,"kód neexistuje, návrh","kapacity a zapomínání kalibrace, poloha místa, relevance pro M06"
+M09 Sociální vazby,2,kód neexistuje,"sociálnost druhu, role, vzorce soudržnosti, přírůstky a úbytek vztahů"
+M10 Psychika,3,"kód neexistuje, návrh","seznam rysů, faktory nálady, převod rysů/emocí na M06, duševní zdraví"
+M11 Boj,9,"kód neexistuje, návrh","anatomie, převod zbraní ECSS na čísla, katalog zranitelností, situační bonusy, hranice útěku"
+M12 Vitalita a zdraví,5,"kód neexistuje, návrh","životy zvířat, katalog zranění/nemocí, závažnost, léčba, postihy podvýživy/obezity"
+M13 Rozmnožování,2,"kód neexistuje, návrh","druhové hodnoty, sezóna, péče, postihy březosti, dědičnost"
+M14 Kořist,2,mrtvola ve světě částečně,"kažení, LootProfile části těla, katalog materiálů"
+M15 Lidské schopnosti,4,"kód neexistuje, návrh","katalog dovedností/povolání, škála a křivka růstu, ceny učení/práce, znalosti"
+M16 Magie,3,"kód neexistuje, návrh","katalog kouzel, zdroj many, účinky, odolnost/přetížení pravidla"
+M17 Inventář,4,"kód neexistuje, návrh","typy slotů dle anatomie, nosnost vzorec, držený nástroj, světové objekty"
+M18 Historie,2,"kód neexistuje, návrh","detail záznamů, kapacita/retence, vazba na paměť"
+M19 Ochočení,3,"kód neexistuje, návrh","převod DD, přírůstek za péči, definice péče, hodnoty hrany pán, výcvik"
+M20 Chov,3,"kód neexistuje, návrh","hodnoty profilu, katalog produktů, úkoly péče, dědičnost/plemena"
+Společné,15,částečně,"genetika a dědičnost, semeno jedince, presety a odchylky, anatomie, Inteligence/autonomie, provenience"
+Studie ECSS,12,návrhy,12 návrhů co přidat do Organismu z převodníku seřazených podle přínosu
+,,,
+Nejdůležitější chybějící a rozšiřující body,,,
+1,"Anatomie částí těla a úchop v ECSS i kódu - blokuje zbraně, zranění, nástroje, inventář",,
+2,Plné generované presety druhů z katalogu místo ručních hodnot a sloty M06-M20 v OrganismDefinition,,
+3,"Generování jedince z indexu a rozsahů, semeno, genetika a dědičnost",,
+4,Pohyb v prostředích let a plavání do M05/M06,,
+5,"Dílčí parametry Inteligence a autonomie pro rozhodování, oprava stupně zvířat 3-5 na 1",,
+6,"Katalogy: zranitelnosti, zranění, nemoci, dovednosti, povolání, kouzla, rysy, domény preferencí, role, produkty",,
+7,"Validace lapsů jako brána generování: výživa, bezpečná vzdálenost vs zrak, pořadí rychlostí",,
+8,"Kalibrace: hodnoty a kotvy ECSS pracovní, lapsy žaludku a bezpečné vzdálenosti, rozptyly 40-50 bodů",,
+9,"Moduly M07-M20 nemají kód, checklisty pole definice/genetiky/instance neodsouhlasené",,
+10,"Evidované odchylky, provenience, verze a otisk v presetu a záznamu scénáře",,

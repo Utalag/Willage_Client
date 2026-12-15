@@ -83,7 +83,7 @@ public static class PresetGenerator
         }
         builder.AppendLine("    };");
         builder.AppendLine("}");
-        return builder.ToString();
+        return NormalizeNewlines(builder.ToString());
     }
 
     /// <summary>Vygeneruje přehled škál v Markdownu.</summary>
@@ -117,8 +117,8 @@ public static class PresetGenerator
                 var score = preset.PropertyScores.GetValueOrDefault(propertyId);
                 var range = preset.PropertyRanges.GetValueOrDefault(propertyId);
                 builder.Append(score.HasValue
-                    ? $" {score.Value:0.#}" + (range is null ? "" : $" ({range.MinScore:0.#}-{range.MaxScore:0.#})") +
-                      $" / {preset.PropertyCategories.GetValueOrDefault(propertyId)} / {preset.PropertyRanks.GetValueOrDefault(propertyId)} / {preset.PropertyCoverage.GetValueOrDefault(propertyId):0.00} |"
+                    ? $" {Fmt(score.Value, "0.#")}" + (range is null ? "" : $" ({Fmt(range.MinScore, "0.#")}-{Fmt(range.MaxScore, "0.#")})") +
+                      $" / {preset.PropertyCategories.GetValueOrDefault(propertyId)} / {preset.PropertyRanks.GetValueOrDefault(propertyId)} / {Fmt(preset.PropertyCoverage.GetValueOrDefault(propertyId), "0.00")} |"
                     : " bez skóre |");
             }
             builder.AppendLine(" " + string.Join(", ", preset.PreviewDegrees
@@ -126,20 +126,69 @@ public static class PresetGenerator
                 .Select(kv => $"{kv.Key} {kv.Value}")) + $" ({DegreePreview.Label}) |");
         }
         builder.AppendLine();
+        builder.AppendLine("## Anatomie");
+        builder.AppendLine();
+        builder.AppendLine("Profil částí těla jako pracovní odhad podle R2-18. Volné části");
+        builder.AppendLine("se odvozují v jádru ECSS podle R2-17 a R2-27, v datech nejsou.");
+        builder.AppendLine();
+        builder.AppendLine("| Entita | Úchop | Částí schopných úchopu | Volné části | Části těla |");
+        builder.AppendLine("| --- | --- | --- | --- | --- |");
+        foreach (var entity in catalog.Entities.OrderBy(e => e.Id, StringComparer.Ordinal))
+        {
+            if (entity.Anatomy is not { } profile)
+            {
+                builder.AppendLine($"| {entity.Id} | bez profilu | | | |");
+                continue;
+            }
+            string parts = string.Join(", ", profile.Parts.OrderBy(part => part.Type, StringComparer.Ordinal).ThenBy(part => part.Count).Select(part =>
+                $"{part.Type} x{part.Count}" +
+                (part.Functions.Count == 0 ? "" : $" ({string.Join("+", part.Functions)})") +
+                (part.IsVital ? " vitální" : "") +
+                $" obrana {part.DefenseCode}"));
+            builder.AppendLine(
+                $"| {entity.Id} | {profile.GripType} | {profile.GripCapablePartCount} | " +
+                $"{EcssAnatomy.FreePartCount(profile)} | {parts} |");
+        }
+        builder.AppendLine();
+        builder.AppendLine("## Neskorované surové hodnoty");
+        builder.AppendLine();
+        builder.AppendLine("Tělo, výživa a další fyzikální hodnoty bez univerzálního skóre schopnosti.");
+        builder.AppendLine();
+        var rawMetricIds = (model.RawMetrics ?? Array.Empty<RawMetricDefinition>())
+            .Select(m => m.Id).OrderBy(x => x, StringComparer.Ordinal).ToArray();
+        builder.Append("| Entita |");
+        foreach (var metricId in rawMetricIds) builder.Append(metricId == "flee_safe_distance_m" ? $" {metricId} (průchozí hodnota M06, adaptér negeneruje) |" : $" {metricId} |");
+        builder.AppendLine();
+        builder.Append("| --- |");
+        foreach (var _ in rawMetricIds) builder.Append(" --- |");
+        builder.AppendLine();
+        foreach (var entity in catalog.Entities.OrderBy(e => e.Id, StringComparer.Ordinal))
+        {
+            var values = (entity.RawValues ?? Array.Empty<RawObservation>())
+                .GroupBy(o => o.MetricId, StringComparer.Ordinal)
+                .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+            builder.Append($"| {entity.Id} |");
+            foreach (var metricId in rawMetricIds)
+                builder.Append(values.TryGetValue(metricId, out var value)
+                    ? $" {value.Value.ToString("R", CultureInfo.InvariantCulture)} {value.Unit} |"
+                    : " |");
+            builder.AppendLine();
+        }
+        builder.AppendLine();
         builder.AppendLine("## Varování a chyby");
         builder.AppendLine();
         var issues = result.Issues.Where(i => i.Severity != ValidationSeverity.Info).ToArray();
         if (issues.Length == 0) builder.AppendLine("Žádné.");
         foreach (var issue in issues)
-            builder.AppendLine($"- {issue.Severity} {issue.Code}: {issue.Message}");
+            builder.AppendLine($"- {SeverityLabel(issue.Severity)} {issue.Code}: {issue.Message}");
         builder.AppendLine();
         builder.AppendLine("## Odchylky");
         builder.AppendLine();
         var applied = result.Presets.SelectMany(p => p.AppliedDeviations).ToArray();
         if (applied.Length == 0) builder.AppendLine("Žádné uplatněné odchylky.");
         foreach (var deviation in applied)
-            builder.AppendLine($"- {deviation.EntityId} {deviation.Target} {deviation.Kind} {deviation.Value} {deviation.CategoricalValue}: {deviation.Reason} ({deviation.Author}, {deviation.Date}, {deviation.Review})");
-        return builder.ToString();
+            builder.AppendLine($"- {deviation.EntityId} {deviation.Target} {deviation.Kind} {Num(deviation.Value)} {deviation.CategoricalValue}: {deviation.Reason} ({deviation.Author}, {deviation.Date}, {deviation.Review})");
+        return NormalizeNewlines(builder.ToString());
     }
 
     /// <summary>Shrnutí generování pro report a testy.</summary>
@@ -159,6 +208,21 @@ public static class PresetGenerator
     static int? Preview(WillagePreset preset, string key) =>
         preset.PreviewDegrees.TryGetValue(key, out var value) ? value : null;
 
+    // Výstup je bajtově stejný bez ohledu na kulturu a OS: čísla se
+    // formátují invariantně a konce řádků jsou pevně LF.
+    static string NormalizeNewlines(string text) =>
+        text.Replace("\r\n", "\n", StringComparison.Ordinal);
+
+    static string Fmt(double value, string format) =>
+        value.ToString(format, CultureInfo.InvariantCulture);
+
+    static string SeverityLabel(ValidationSeverity severity) => severity switch
+    {
+        ValidationSeverity.Error => "Chyba",
+        ValidationSeverity.Warning => "Varování",
+        _ => "Informace",
+    };
+
     // Zaokrouhlení na 4 desetinná místa odstraní šum plovoucí čárky
     // deterministicky, například 1,6999999999999997 na 1,7.
     static string Num(double? value) => value.HasValue
@@ -168,5 +232,6 @@ public static class PresetGenerator
     static string Int(int? value) => value?.ToString(CultureInfo.InvariantCulture) ?? "null";
 
     static string Quote(string value) =>
-        "\"" + value.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
+        "\"" + value.Replace("\\", "\\\\").Replace("\"", "\\\"")
+            .Replace("\n", "\\n").Replace("\r", "\\r").Replace("\t", "\\t") + "\"";
 }

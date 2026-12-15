@@ -15,12 +15,21 @@ public sealed record RangeOverlap(
 /// </summary>
 public static class EcssRanges
 {
+    /// <summary>Strop skóre vlastnosti humanoida (R2-09, hlídá test konstant).</summary>
+    public const double HumanoidCeiling = 700;
+
+    /// <summary>Strop skóre vlastnosti biologického profilu (R2-09, hlídá test konstant).</summary>
+    public const double BiologicalCeiling = 800;
+
+    /// <summary>Absolutní strop škály pro povolenou anomálii (R2-09, hlídá test konstant).</summary>
+    public const double AnomalyCeiling = 1000;
+
     /// <summary>Strop skóre vlastnosti entity: humanoid 700, biologický profil 800, anomálie 1000.</summary>
     public static double CeilingFor(EcssEntity entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
-        if (entity.AllowAnomaly) return 1000;
-        return entity.IsHumanoid ? 700 : 800;
+        if (entity.AllowAnomaly) return AnomalyCeiling;
+        return entity.IsHumanoid ? HumanoidCeiling : BiologicalCeiling;
     }
 
     /// <summary>
@@ -123,6 +132,12 @@ public sealed record IndividualProfile(
 /// </summary>
 public static class IndividualGenerator
 {
+    /// <summary>Váha společného faktoru jedince (R2-09, hlídá test konstant).</summary>
+    public const double CommonFactorWeight = 0.6;
+
+    /// <summary>Váha dílčí odchylky parametru jedince (R2-09, hlídá test konstant).</summary>
+    public const double PartialDeviationWeight = 0.4;
+
     /// <summary>Vygeneruje jedince entity ze semene vůči vyhodnocení druhu.</summary>
     public static IndividualProfile Generate(
         EcssEntity entity, EcssModel model, EntityEvaluation evaluation, long seed)
@@ -158,8 +173,8 @@ public static class IndividualGenerator
                 continue;
             }
             var range = EcssRanges.RangeFor(index, spread.Points, ceiling);
-            double factor = 0.6 * commonFactor
-                            + 0.4 * TriangularFactor(seed, entity.Id, metric.Id);
+            double factor = CommonFactorWeight * commonFactor
+                            + PartialDeviationWeight * TriangularFactor(seed, entity.Id, metric.Id);
             double score = Math.Clamp(index + spread.Points * factor, range.MinScore, range.MaxScore);
             metricScores.Add(new MetricScore(metric.Id, score, metricScore.WasClipped, range));
         }
