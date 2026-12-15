@@ -38,6 +38,11 @@ neschválí, s výjimkou bodů v sekci 0.1.
   nesmí univerzální škály přizpůsobit humanoidním stupňům.
 - První sada katalogu a prototypu je 10 zástupců zvěře a průměrný člověk
   (Jan, 2026-12-15). Sada je vyjmenovaná v sekci 4.1.
+- Pohyb se dělí na let, plavání a pohyb po zemi jako tři samostatné
+  vlastnosti, ne jedna vlastnost Pohyb (Jan, 2026-12-15). Příklad je
+  vydra: plave, ale i chodí po zemi, a v každém prostředí jinak.
+  Srovnání, kategorie a pořadí se proto dělají zvlášť pro každé
+  prostředí pohybu.
 
 ### 0.2 Pracovní hodnoty a návrhy tohoto plánu
 
@@ -76,10 +81,12 @@ neschválí, s výjimkou bodů v sekci 0.1.
   škálu a pravidla herního systému odvozená z ECSS. V prvním řezu jsou
   stupně jen nezávazný náhled v adaptéru a přehledu, viz sekce 7.2 a
   návrh E1-06.
-- Další zástupci mimo první sadu 10 plus 1, například skřet, elf, kočka a
-  pes z prototypu v Google Tabulkách. V prototypu zůstávají na samostatném
-  listu rozšíření a nevstupují do hlavních transformací, kategorií,
-  pořadí ani validace první sady.
+- Další zástupci mimo první sadu 10 plus 1, například skřet, elf, kočka,
+  pes a vydra z prototypu v Google Tabulkách. V prototypu zůstávají na
+  samostatném listu rozšíření a nevstupují do hlavních transformací,
+  kategorií, pořadí ani validace první sady. Vydra je na rozšíření jako
+  příklad tvora se dvěma prostředími pohybu, hlavní sada zůstává
+  10 plus 1 podle rozhodnutí Jana.
 
 ## 1. Ověřený stav repa
 
@@ -147,7 +154,11 @@ Principy převzaté z konceptu jako návrh:
 8. Generovaný preset je jediná cesta hodnot druhů do Willage. Ruční přepis
    generovaného výstupu mimo odchylky je zakázaný a kontrola regenerace ho
    odhalí, viz sekce 10.
-9. Univerzální jádro ECSS nezná stupně atributů ani jinou herní škálu.
+9. Pohyb není jedna schopnost. Pohyb po zemi, let a plavání jsou tři
+   samostatné vlastnosti s vlastními dílčími parametry, kotvami,
+   kategoriemi a pořadím. Rychlost letu sovy se nesrovnává s rychlostí
+   běhu koně a rychlost plavání vydry neříká nic o jejím pohybu po zemi.
+10. Univerzální jádro ECSS nezná stupně atributů ani jinou herní škálu.
    Stupně 1 až 32 jsou jen nezávazná hrubá kategorizace a orientační
    náhled v adaptéru nebo přehledu pro porovnání s hodnotami z pravidel
    Dračího doupě. Změna herní škály nesmí vyžadovat změnu katalogu,
@@ -204,7 +215,8 @@ První řez obsahuje:
 - agregaci dílčích skóre do souhrnné vlastnosti s vahami, pokrytím a
   označením provizorního skóre při neúplném profilu,
 - kategorie jako pásma skóre vlastnosti a pořadí entit na škále jako
-  vedlejší produkt skóre,
+  vedlejší produkt skóre, u pohybu zvlášť pro pohyb po zemi, let a
+  plavání,
 - adaptér do výchozích hodnot Organismu pro parametry z inventury, bez
   závazného mapování na stupně,
 - nezávazný náhled stupňů 1 až 32 vedle univerzálního skóre pro hrubou
@@ -241,6 +253,15 @@ Organismu, ne aby byla úplným katalogem zvěře:
 | netopýr | sluch jako biologický specialista, malá hmotnost a obratnost |
 | průměrný člověk | kalibrační reference lidské škály, cíle Síla 400 a Inteligence 430 jako návrhy E1-01 a E1-02 |
 
+Sova a netopýr mají v první sadě pozemní i letové hodnoty zvlášť.
+Jejich dřívější rychlosti v prototypu byly rychlosti letu zapsané
+v pozemních metrikách, což je přesně laps, který rozdělení pohybu
+odstraňuje. Plavecké hodnoty mají zástupci, kteří plavou, ostatním
+zůstává plavání prázdné jako neaplikovatelné. Vydra není v hlavní
+sadě, aby sada zůstala 10 plus 1; v prototypu je na listu rozšíření
+jako příklad tvora, který plave i chodí po zemi a v každém prostředí
+má jiný výkon.
+
 Jelen, zajíc, vlk a člověk přebírají pracovní hodnoty z
 `ReferenceCreatures`, označené jako odhadnuté. Ostatní zástupci mají
 v prototypu odhadnuté hodnoty typických dospělých jedinců, také označené
@@ -274,6 +295,16 @@ Každá surová hodnota nese:
 Chybějící metrika v entitě znamená neznámou hodnotu. Nezapisuje se nula a
 nevyplňuje se odhad bez označení `estimated`.
 
+U pohybu se navíc rozlišuje neaplikovatelné prostředí. Tvor, který
+nelétá, nemá let nula ani neznámý let, let se na něj nevztahuje.
+Totéž platí pro plavání a v krajním případě i pro pohyb po zemi.
+Aplikovatelnost prostředí pohybu nese entita jako štítky prostředí,
+například pohyb po zemi, let a plavání, a definice vlastnosti pohybu
+se vyhodnocuje jen pro aplikovatelná prostředí. Neaplikovatelná
+vlastnost nemá skóre, kategorii ani pořadí a nesnižuje pokrytí
+profilu. Neznámá hodnota v aplikovatelném prostředí pokrytí snižuje
+jako každá jiná chybějící metrika.
+
 ### 5.2 Definice modelu
 
 Model je data, ne kód. Definice dílčí metriky nese id, vlastnost, do které
@@ -295,7 +326,11 @@ Vyhodnocení entity vrací pro každou dílčí metriku skóre nebo neznámou
 hodnotu a pro každou vlastnost souhrnné skóre, pokrytí profilu, kategorii a
 verzi modelu. Provizorní skóre z neúplného profilu se počítá jen ze známých
 složek a vždy nese pokrytí. Hranice minimálního pokrytí pro plnohodnotné
-skóre je návrh k rozhodnutí v sekci 13.
+skóre je návrh k rozhodnutí v sekci 13. Pokrytí se počítá zvlášť pro
+každou vlastnost, u pohybu tedy zvlášť pro pohyb po zemi, let a
+plavání, a neaplikovatelné prostředí do pokrytí nevstupuje. Vydra tak
+může mít plné pokrytí pozemního pohybu i plavání a žádné pokrytí
+letu, protože let se na ni nevztahuje, ne protože by údaj chyběl.
 
 ### 5.4 Typy jádra
 
@@ -332,7 +367,9 @@ tyto vlastnosti:
 | Odolnost | doba udržení zátěže h, pokles výkonu v čase, rychlost zotavení, opakovatelnost výkonu | lidská |
 | Inteligence | logické uvažování, paměť, učení, abstraktní myšlení, řešení problémů, prostorové uvažování | lidská, člověk 430 a elf 500 jako návrh |
 | Charisma a Vzhled | jen humanoidní sada atributů, dílčí metriky zatím odhadové | lidská, jen humanoidi |
-| Pohyb | maximální rychlost m/s, rychlost chůze m/s, rychlost běhu m/s, akcelerace m/s², rychlost na delší dráze m/s | přírodní i lidská podle metriky |
+| Pohyb po zemi | rychlost chůze m/s, rychlost běhu m/s, rychlost sprintu m/s, rychlost poklusu m/s, rychlost na delší dráze m/s, akcelerace po zemi m/s² | přírodní i lidská podle metriky |
+| Let | rychlost cestovního letu m/s, maximální rychlost letu m/s, akcelerace ve vzduchu m/s², vytrvalost letu h, obratnost ve vzduchu | přírodní, specialista nejvýše 800 |
+| Plavání | rychlost cestovního plavání m/s, maximální rychlost plavání m/s, akcelerace ve vodě m/s², vytrvalost plavání h, obratnost ve vodě | přírodní, specialista nejvýše 800 |
 | Výbušnost | akcelerace z klidu m/s², nástup výkonu, výkon vztažený k hmotnosti, odraz m | přírodní, specialista nejvýše 800 |
 | Zrak | zraková ostrost, citlivost za šera, detekce pohybu, zorné pole stupně, dosah za referenčních podmínek m | přírodní, specialista nejvýše 800 |
 | Sluch | citlivost, frekvenční rozsah Hz, lokalizace, rozlišování, dosah za referenčních podmínek m | přírodní, specialista nejvýše 800 |
@@ -347,6 +384,15 @@ skóre dopočítává agregací s vahami a pokrytím. Prototyp v Google
 Tabulkách používá podmnožinu dílčích metrik, která stačí pro první sadu
 a parametry Organismu, úplný seznam metrik vlastností doplní implementace
 podle této sekce a inventury v sekci 7.
+
+Pohyb je rozdělený podle prostředí podle rozhodnutí Jana. Pohyb po
+zemi, let a plavání jsou tři samostatné vlastnosti, každá s vlastními
+dílčími parametry, kotvami, vahami, pokrytím, kategorií a pořadím.
+Tvor může mít jednu, dvě i všechny tři, například vydra pozemní pohyb
+a plavání, sova pozemní pohyb a let a jelen pozemní pohyb a plavání.
+Výkon v jednom prostředí se nepromítá do druhého. Prototyp používá
+pro let a plavání cestovní a maximální rychlost jako dílčí parametry,
+úplný seznam doplní implementace stejně jako u ostatních vlastností.
 
 Síla skusu je podle konceptu z katalogových statistik a skórování
 vyloučená. V prvním řezu není metrikou ani vstupem adaptéru, je to návrh
@@ -481,18 +527,31 @@ význam a pořadí druhů na škále i v poloměrech je stejné.
 
 | Parametr | Jednotka a směr | ECSS zdroj | Pokrytí |
 | --- | --- | --- | --- |
-| `MovementGroup` | štítek skupiny | štítky entity | B |
-| `BaseMobility` | celé číslo, vyšší je pohyblivější | skóre vlastnosti Pohyb | náhled |
-| `SneakSpeedMS`, `WalkSpeedMS`, `RunSpeedMS` | m/s, vyšší je rychlejší | surové metriky rychlostí | A |
-| `SprintSpeedMult` | násobič běhu, větší než 1 | surová metrika maximální rychlosti a běhu | A |
+| `MovementGroup` | štítek skupiny | štítky entity včetně prostředí pohybu | B |
+| `BaseMobility` | celé číslo, vyšší je pohyblivější | skóre vlastnosti Pohyb po zemi | náhled |
+| `SneakSpeedMS`, `WalkSpeedMS`, `RunSpeedMS` | m/s, vyšší je rychlejší | surové metriky pozemních rychlostí | A |
+| `SprintSpeedMult` | násobič běhu, větší než 1 | surová metrika maximální pozemní rychlosti a běhu | A |
 | `TrotSpeedMult` | násobič chůze, větší než 1 | surová metrika poklusu a chůze | A |
 | `CrawlSpeedMult` | násobič plížení 0 až 1 | herní nastavení plazení | B |
-| `AvailableModes` Sneak, Walk, Trot, Run, Sprint, Crawl | množina způsobů | anatomie a štítky entity | B |
+| `AvailableModes` Sneak, Walk, Trot, Run, Sprint, Crawl | množina způsobů | anatomie a štítky entity, dnes jen pozemní způsoby | B |
+| Rychlost cestovního a maximálního letu | m/s, vyšší je rychlejší | surové metriky vlastnosti Let | A jako surové hodnoty, způsob pohybu v Organismu zatím neexistuje |
+| Rychlost cestovního a maximálního plavání | m/s, vyšší je rychlejší | surové metriky vlastnosti Plavání | A jako surové hodnoty, způsob pohybu v Organismu zatím neexistuje |
+| Prostředí pohybu entity | štítky pohyb po zemi, let, plavání | aplikovatelnost vlastností pohybu | B |
 
 Maximální rychlost sprintu se v ECSS zapisuje jako surová metrika v m/s a
 adaptér z ní a z rychlosti běhu odvodí násobič. Dnešní tvar v Organismu,
 tedy násobič místo absolutní rychlosti, se nemění. Validace hlídá pořadí
-rychlostí plížení, chůze, poklus, běh a sprint.
+pozemních rychlostí plížení, chůze, poklus, běh a sprint a zvlášť
+pořadí cestovní a maximální rychlosti letu a plavání.
+
+Organismus dnes umí jen pozemní způsoby pohybu. ECSS proto let a
+plavání v prvním řezu skóruje a nese jako surové hodnoty, adaptér je
+ukazuje ve výchozích hodnotách a přehledu, ale generovaný preset
+z nich nevytváří způsob pohybu, který v M05 neexistuje. Přidání letu a
+plavání do `SpeciesMovement` je samostatný bod modulu M05, plán ECSS
+mu připraví data a škály. `BaseMobility` jako náhled vychází jen
+z pozemního pohybu, let ani plavání ho nezvyšují, jinak by sova a
+netopýr vypadali jako rychlí pozemní tvorové.
 
 ### 7.7 M06 rozhodování a činnosti
 
@@ -511,7 +570,7 @@ odchylky.
 | `FleeSafeDistanceM` v rozhodování i provádění | rozhodnuté hodnoty podle druhu, validace vůči dosahu zraku a rychlosti | B |
 | `FleeTriggerDistanceM`, `TreatUnlistedAsThreat` | chování a vztahy | B |
 | `HuntGiveUpFatigueStage`, `StomachResumeFraction`, `MinMealHours` | chování lovu a krmení | B |
-| Parametry lovu: pauza, stropy tiků, hranice plížení, dosah výpadu a úlovku, práh rychlosti kořisti, režimy pohybu lovu | chování lovu, dosahy lze validovat vůči Pohybu a Výbušnosti | B |
+| Parametry lovu: pauza, stropy tiků, hranice plížení, dosah výpadu a úlovku, práh rychlosti kořisti, režimy pohybu lovu | chování lovu, dosahy lze validovat vůči pohybu v příslušném prostředí a Výbušnosti | B |
 | Účinky Eat, Drink a Feed v bodech za hodinu | odvozeno z výživy v pozdějším kroku, první řez průchozí | B |
 | Tolerance dorazení, úrovně aktivity, režimy přesunu a útěku, stupeň ukončení Restu | herní nastavení provádění | D |
 
@@ -552,8 +611,13 @@ Chyby:
 - skóre vlastnosti je mimo 0 až 1000, humanoidní profil bez označení
   anomálie překračuje navržený strop 700, běžný biologický profil bez
   označení anomálie překračuje navržený strop 800,
-- pořadí rychlostí pohybu je porušené, násobiče pohybu nesplňují meze
+- pořadí rychlostí pohybu je porušené v některém prostředí, tedy
+  pozemní rychlosti, cestovní a maximální rychlost letu nebo cestovní
+  a maximální rychlost plavání, násobiče pohybu nesplňují meze
   Organismu, dosahy a rozměry nejsou kladné,
+- entita má hodnoty letu nebo plavání, ale nemá příslušné prostředí
+  pohybu mezi štítky, nebo naopak tvrdí prostředí pohybu a všechny
+  jeho metriky chybí bez označení neznámé hodnoty,
 - výživa porušuje tvrdé podmínky Organismu, například rychlost příjmu není
   větší než průtok trávení u druhu s modulem výživy,
 - odchylka míří na neexistující parametr, nemá důvod, nebo její základ
@@ -564,7 +628,7 @@ Chyby:
 Varování:
 
 - pokrytí vlastnosti je pod hranicí plnohodnotného skóre, skóre je
-  provizorní,
+  provizorní, u pohybu se pokrytí sleduje zvlášť pro každé prostředí,
 - poměr výživy je mimo obvyklé pásmo, například kapacita žaludku vůči
   denní energii nebo průtok trávení vůči výdeji,
 - bezpečná vzdálenost útěku je menší než dosah zraku, nebezpečnost
@@ -573,6 +637,12 @@ Varování:
   druh na škále, viz sekce 9,
 - surová hodnota a skóre si odporují v pořadí vůči jiné entitě, což se
   může stát jen chybou kotev nebo odchylkou, ne samotnou normalizací.
+
+Kategorie a pořadí se u pohybu počítají zvlášť pro pohyb po zemi, let
+a plavání a jen mezi entitami, na které se prostředí vztahuje. Vydra
+tak může být v plavání vysoko a v pozemním pohybu uprostřed, sova
+v letu vysoko a po zemi nízko a jelen v letu nemá kategorii ani
+pořadí, protože nelétá.
 
 Kategorie vlastnosti je pásmo skóre definované v modelu. Pracovní návrh
 pásem: 0 až 99 zanedbatelná, 100 až 249 nízká, 250 až 399 pod lidskou
@@ -656,7 +726,9 @@ brána mezi fázemi, stejně jako u řezů M06.
 - Testy: normalizace na kotvách a mezi nimi, směr metriky, chybějící údaj
   není nula, pokrytí a provizorní skóre, vážená agregace, geometrický
   průměr s nulou podle explicitního pravidla, neplatné kotvy a váhy,
-  determinismus opakovaného vyhodnocení.
+  determinismus opakovaného vyhodnocení, pohyb po zemi, let a plavání
+  jako samostatné vlastnosti, neaplikovatelné prostředí bez skóre,
+  kategorie, pořadí a vlivu na pokrytí.
 
 ### 11.2 Průběžný audit po 1A
 
@@ -671,7 +743,9 @@ brána mezi fázemi, stejně jako u řezů M06.
   odchylky sekce 9, generátor presetů a přehledu sekce 10.
 - Testy: nezávazný náhled stupňů včetně hranic, zaokrouhlení a označení
   náhledu, bez vlivu na univerzální skóre,
-  surové hodnoty pohybu, vnímání, těla a výživy do definic druhů,
+  surové hodnoty pozemního pohybu, letu, plavání, vnímání, těla a
+  výživy do definic druhů a přehledu, `BaseMobility` jen z pozemního
+  pohybu,
   odchylka násobkem a přičtením, zastaralá odchylka, odchylka přes
   kategorii a přes jiný druh jako varování, determinismus generování a
   kontrola regenerace, generovaný preset projde `OrganismDefinition.Load`.
@@ -686,9 +760,11 @@ brána mezi fázemi, stejně jako u řezů M06.
   Atributy se zpětně promítnou jen do nezávazného náhledu stupňů, ne do
   univerzálního skóre jako měření. Rychlosti, rozměry, dosahy smyslů a
   výživa se zapíšou jako surové hodnoty s proveniencí pracovních dat.
-- Skřet, elf, kočka a pes z prototypu nejsou v první sadě. Zůstávají
-  rozšířením mimo hlavní katalog, transformace, kategorie, pořadí a
-  validaci, dokud Jan nerozhodne o jejich zařazení.
+- Skřet, elf, kočka, pes a vydra z prototypu nejsou v první sadě.
+  Zůstávají rozšířením mimo hlavní katalog, transformace, kategorie,
+  pořadí a validaci, dokud Jan nerozhodne o jejich zařazení. Vydra je
+  příklad dvou prostředí pohybu, sova a netopýr mají pozemní a letové
+  hodnoty zvlášť a plavci hlavní sady hodnoty plavání.
 - Přehled škál první sady, kalibrační kontrola průměrného člověka a
   srovnání výchozích hodnot s dnešními hodnotami `ReferenceCreatures`,
   rozdíly vypsané a vysvětlené. Náhled stupňů se porovná s pravidly
@@ -696,7 +772,9 @@ brána mezi fázemi, stejně jako u řezů M06.
 - Scénáře: nový druh se zařadí na škály bez ručního posouvání ostatních,
   laps v pořadí rychlostí validace odmítne, odchylka přes jiný druh na
   škále se označí, změna kotvy modelu přepočítá skóre i presety a
-  zastaralé odchylky se vypíšou.
+  zastaralé odchylky se vypíšou, vydra má odlišné skóre pozemního
+  pohybu a plavání, jelen nemá skóre letu a sova má nízký pozemní
+  pohyb a vysoký let.
 
 Akceptace prvního řezu: testy ECSS zelené, testy Organismu neklesnou pod
 baseline a projdou, kontrola regenerace prochází, přehled škál ukazuje
@@ -773,7 +851,8 @@ plán je nevydává za schválená.
 - **E1-10 První sada katalogu.** Rozhodnutí Jana: 10 zástupců zvěře a
   průměrný člověk podle sekce 4.1 jako první sada katalogu a prototypu.
   Pracovní a odhadnuté hodnoty jsou označené podle provenience, skřet,
-  elf, kočka a pes zůstávají rozšířením mimo hlavní srovnání. Srovnání
+  elf, kočka, pes a vydra zůstávají rozšířením mimo hlavní srovnání,
+  vydra jako příklad dvou prostředí pohybu. Srovnání
   výchozích hodnot s dnešními hodnotami `ReferenceCreatures` před
   přepnutím testů. Zamítnutá alternativa: začít prázdným katalogem a
   reálnými měřeními, což první řez zdrží o sběr dat.
@@ -793,9 +872,17 @@ plán je nevydává za schválená.
   univerzální skóre, kategorie, pořadí a náhled stupňů, pravidla herního
   systému nerozhoduje.
 
+- **E1-14 Prostředí pohybu.** Rozhodnutí Jana: pohyb se dělí na pohyb
+  po zemi, let a plavání jako tři samostatné vlastnosti. Návrh tvaru:
+  aplikovatelnost prostředí nese entita štítky, neaplikovatelné
+  prostředí nemá skóre, kategorii, pořadí ani vliv na pokrytí a není
+  to nula ani neznámá hodnota. Zamítnutá alternativa: jedna vlastnost
+  Pohyb s rychlostí v nejlepším prostředí, kde sova, netopýr a vydra
+  vypadají jako pozemní tvorové a lapsy mezi prostředími nejsou vidět.
+
 Otevřené otázky konceptu zúžené na první řez: které vlastnosti jsou
-povinné pro plnohodnotný profil, přesné dílčí metriky a váhy Síly, Pohybu,
-Odolnosti a Obratnosti, kteří biologičtí zástupci budou referencí 800 a
+povinné pro plnohodnotný profil, přesné dílčí metriky a váhy Síly,
+pozemního pohybu, letu, plavání, Odolnosti a Obratnosti, kteří biologičtí zástupci budou referencí 800 a
 zda referencí bude druhový průměr, typický dospělý jedinec, nebo doložený
 výjimečný jedinec, a jak se schvalují anomálie nad 800. Plán je nechává
 otevřené a první řez je neblokuje, protože kotvy a váhy jsou data modelu
@@ -817,6 +904,10 @@ s verzí.
   Nesmí se tvářit jako naměřený profil ani jako závazná herní škála, jinak
   první katalog zdědí dnešní pracovní odhady a humanoidní orientaci
   pravidel jako zdánlivě ověřené univerzální škály.
+- Míchání prostředí pohybu: rychlosti letu zapsané v pozemních
+  metrikách, jako dřív u sovy a netopýra v prototypu, posunou tvora na
+  pozemní škále a skryjí jeho skutečný pozemní výkon. Rozdělení pohybu
+  a validace štítků prostředí tomu mají bránit.
 - Změna presetů může změnit chování scénářů Organismu a hashe logů.
   Přepnutí testů na generované presety je proto samostatné rozhodnutí po
   srovnání, ne součást prvního řezu.
@@ -826,9 +917,14 @@ s verzí.
 1. Jan rozhodne návrhy E1-01 až E1-05 a E1-07 až E1-09, případně jen ty,
    které blokují fázi 1A, tedy E1-01 a E1-05. E1-06 a E1-13 jsou odložené,
    E1-10 je rozhodnutá první sadou 10 plus 1.
-2. Prototyp v Google Tabulkách se upraví na hlavní sadu 10 zástupců zvěře
-   a průměrného člověka, stupně jen jako nezávazný náhled. Prototyp je
-   nástroj ladění kalibrace, ne zdroj pravdy.
+2. Prototyp v Google Tabulkách drží hlavní sadu 10 zástupců zvěře a
+   průměrného člověka, pohyb rozdělený na pohyb po zemi, let a plavání,
+   vydru jako příklad dvou prostředí na listu rozšíření a stupně jen
+   jako nezávazný náhled. Katalog prototypu má tvora v řádku a
+   parametry, tedy `metric_id`, ve sloupcích, stejně jako rozšíření;
+   transformace hodnoty čtou vzorci podle `entity_id` a `metric_id`,
+   aby nevznikly dvě verze hodnot. Prototyp je nástroj ladění
+   kalibrace, ne zdroj pravdy.
 3. Po schválení plánu implementace fáze 1A na vlastní větvi, průběžný
    audit jako brána, potom 1B a 1C podle sekce 11.
 4. Konkrétní referenční entity pro přírodní kalibraci smyslů a výbušnosti
