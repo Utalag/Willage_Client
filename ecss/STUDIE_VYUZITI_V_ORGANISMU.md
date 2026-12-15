@@ -35,14 +35,20 @@ Dnešní stav v kódu:
 - Rozsahy kolem indexu podle E1-34 až E1-36 jsou v kódu 1A jako
   pracovní provedení: index je průměr druhu, rozptyl v bodech skóre
   u vlastnosti s přepisem u metriky a entity dává rozsah
-  individuality omezený škálou a stropy 700 a 800, jedinec se
-  generuje deterministicky podle semene se společným faktorem
+  individuality omezený škálou a stropy 700 a 800, skóre vlastnosti
+  nad stropem se ořízne na strop s příznakem (`WasCeilingClipped`)
+  a chybou je jen mimo biologické referenční specialisty a anomálie,
+  humanoid nad 700 je vždy chyba, rozsah se počítá z indexu ořezaného
+  na strop, jedinec se generuje deterministicky podle semene se společným faktorem
   a validace překryv rozsahů počítá a varuje u stropu, kategorie
   a přílišné šířky. Šířky rozptylů, trojúhelníkový tvar rozdělení
   a práh příliš širokého rozsahu jsou pracovní odhady.
 - Fáze 1B: adaptér v `cs/Willage.Ecss.Willage`, evidované odchylky,
   generátor presetů do testovacího projektu a přehledu škál,
-  nezávazný náhled stupňů. Adaptér a generátor nesou i rozsahy
+  nezávazný náhled stupňů. Náhled Inteligence dává ne-humanoidům
+  stupeň 1 bez výjimky a stupeň 0 jen entitě se štítkem bez mozku,
+  jinak se ořízne na 1 až 32, presety v testech mají zvířata na
+  stupni 1 a člověka na 12. Adaptér a generátor nesou i rozsahy
   vlastností, přehled je ukazuje vedle indexu a otisk vstupů
   rozptyly zahrnuje.
 - Testy ECSS a Organismu procházejí vlastním během. Kalibrace hodnot,
@@ -50,7 +56,8 @@ Dnešní stav v kódu:
   v Google Tabulkách není zdroj pravdy.
 
 Hlavní katalog 21 entit, plná sada vlastností, anatomie a rozsahy
-těla, provedení Inteligence zvířat v kódu a srovnání generovaných
+těla, zbytek provedení Inteligence zvířat v kódu, tedy manuální
+výjimky podle E1-28, a srovnání generovaných
 presetů s dnešními pracovními hodnotami patří do fáze 1C a čekají
 na Janův pokyn.
 
@@ -79,7 +86,7 @@ modulů. Skóre ECSS se nestane runtime bonusem v simulaci.
 | 9 | Zranitelnosti a bojový duch | M06, M11, M12 | prahy boje a útěku z dat druhu, ne z ladění | M |
 | 10 | Domestikovatelnost a sociální parametry | M09, M19, M20 | ochočení, chov a sociální chování z profilu druhu | M až L |
 | 11 | Kategorie, pořadí a potravní vztahy jako vstupy ekologie | M01, M14 | kořist, nebezpečnost a výskyt ověřené proti katalogu | M |
-| 12 | Provenience, verze a otisk vstupu v presetu a záznamu scénáře | preset, log, debug harness | opakovatelnost a dohledatelnost původu hodnot | S |
+| 12 | Provenience, verze a otisk vstupu v hlavičce presetu a v debug výstupu | preset, debug harness | opakovatelnost a dohledatelnost původu hodnot | S |
 
 ### 2.1 Plné generované presety druhů místo ručních hodnot
 
@@ -113,6 +120,12 @@ K rozhodnutí: přepnutí testů na generované presety jako samostatné
 rozhodnutí po srovnání, protože může změnit chování scénářů a hashe
 logů, a zacházení s náhledovými stupni atributů.
 
+Dopad na API, hashe a goldeny: použití presetů mimo testy, například
+v Godotu, znamená veřejné presety. To je samostatné rozhodnutí se
+zápisem v `organismus/ZASADY_API.md` (P3). Rozhodovací bod pro Jana:
+zda a kdy presety zveřejnit. Přepnutí testů na generované presety může
+změnit hashe logů a goldeny scénářů.
+
 ### 2.2 Generování jedince z indexu a rozsahů do instance a genetiky
 
 Co přidat: cestu od vygenerovaného jedince ECSS k instanci Organismu.
@@ -140,6 +153,13 @@ Pořadí a velikost: po presetech druhů, M. K rozhodnutí: seznam
 parametrů s individualitou, uložení semene a tvar dědičnosti podle
 E1-34 až E1-36.
 
+Dopad na API, hashe a goldeny: semeno v M01 a násobky jedince jsou nová
+pole instance a export stavu, pravděpodobně změna veřejného API a hashů
+logů a scénářů. Atributy jedince ze skóre by potřebovaly závazné
+mapování na stupně (E1-06). Rozhodovací bod pro Jana: změna veřejného
+API se zápisem v `organismus/ZASADY_API.md` a závazné mapování podle
+E1-06.
+
 ### 2.3 Validace lapsů při konfiguraci druhu
 
 Co přidat: kontrolu konfigurace druhu při generování presetu a v testech,
@@ -151,9 +171,10 @@ a nebezpečnost M01 vůči vlastnostem a štítkům. Chyba zastaví generování
 varování se vypíše do přehledu a odchylka ho může vědomě přebít
 s důvodem.
 
-Kam: generátor presetů a testy, vstupy z M03 až M06. Samotný Organismus
-dostane nanejvýš lehké kontroly konzistence v `OrganismDefinition.Load`,
-bez znalosti škál ECSS.
+Kam: jen generátor presetů a testy, vstupy z M03 až M06. Kontroly lapsů
+nepatří do Organismu: veřejná metoda `OrganismDefinition.Load` se nemění
+a nedostane žádnou novou výjimku, protože by to změnilo její chování
+a mohlo shodit dnešní testovací data (rozhodnutí Jana 2026-12-15).
 
 Přínos: lapsy, kvůli kterým převodník vznikl, se chytí při vzniku druhu.
 Dnes je validace v jádru ECSS, ale není bránou pro hodnoty, které
@@ -163,8 +184,10 @@ Předpoklady: prahy chyb a varování a rozhodnutí, které kontroly jsou
 tvrdé. Známé lapsy výživy a bezpečné vzdálenosti čekají na rozhodnutí
 o hodnotách, validace je má označit, ne tiše opravit.
 
-Pořadí a velikost: brzy, může jít před plnými presety, S až M.
-K rozhodnutí: tvrdé chyby proti varováním a zacházení se známými lapsy.
+Pořadí a velikost: validace lapsů v generátoru a testech jde před plné
+presety z 2.1 (rozhodnutí Jana 2026-12-15, viz krok 4 v sekci 10),
+S až M. K rozhodnutí: tvrdé chyby proti varováním a zacházení se
+známými lapsy.
 
 ### 2.4 Evidované odchylky jako jediný způsob ručního doladění
 
@@ -230,6 +253,11 @@ po 1C, L, protože se dotkne provádění činností. K rozhodnutí: zda je
 prostředí samostatný rozměr vedle způsobu pohybu, nebo nové hodnoty
 `MovementMode`.
 
+Dopad na API, hashe a goldeny: nové hodnoty veřejného enumu
+`MovementMode` nebo rozměr prostředí mění veřejné API, činnosti M06
+a hashe scénářů. Rozhodovací bod pro Jana: změna veřejného API se
+zápisem v `organismus/ZASADY_API.md`.
+
 ### 2.7 Dílčí parametry Inteligence a autonomie jako vstupy rozhodování
 
 Co přidat: kognitivní profil druhu jako konfigurační data, která čte
@@ -238,10 +266,9 @@ parametrů Inteligence jako kapacity, které zpřístupňují operace, napříkl
 paměť a učení pro zapamatování míst a zkušeností, plánování pro délku
 plánů, sociální komunikace a vztahy pro skupinové chování a používání
 nástrojů pro M15. K tomu autonomie jako odvozená funkční úroveň
-a oddělení instinktů, schopností, autonomie a chování. Součástí je
-provedení pravidla Inteligence zvířat v kódu podle E1-28: dnešní
-generovaný preset ještě ukazuje náhledový stupeň 3 až 5 u zvířat, což
-odporuje rozhodnutí o výchozím stupni 1 a manuálních výjimkách.
+a oddělení instinktů, schopností, autonomie a chování. Náhled Inteligence zvířat podle E1-28 je v kódu už hotový: preset
+dává zvířatům stupeň 1 a entitě se štítkem bez mozku stupeň 0. Čekají
+jen manuální výjimky nad stupeň 1, například delfín 8.
 
 Kam: nejdřív konfigurační data čtená M06, vlastní modul až s M08 a M10.
 Kapacita se oddělí od znalostí, dovedností a zkušeností jedince.
@@ -250,8 +277,8 @@ Přínos: druhy se začnou lišit chováním, ne jen potřebami a rychlostmi.
 Vlk, havran a člověk dostanou jiné dostupné operace, ne jen jiný bonus.
 
 Předpoklady: rozhodnutí E1-28 až E1-33 a moduly M08 a M10, které zatím
-nemají kód. Pořadí a velikost: oprava stupně zvířat brzy a malá, plný
-profil M až L po vzniku modulů. K rozhodnutí: autonomie odvozená
+nemají kód. Pořadí a velikost: oprava stupně zvířat je hotová, manuální výjimky
+podle E1-28 jsou malé, plný profil M až L po vzniku modulů. K rozhodnutí: autonomie odvozená
 pravidlem, nebo parametr konfigurace, a kde v datech žijí instinkty.
 
 ### 2.8 Vrozené zbraně a použitelnost nástrojů z požadavků
@@ -259,8 +286,9 @@ pravidlem, nebo parametr konfigurace, a kde v datech žijí instinkty.
 Co přidat: vrozené zbraně jako data anatomie druhu (drápy, zuby, zobák,
 rohy, kopyta, jed) a požadavky nástrojů jako data předmětu (typ úchopu,
 počet částí těla, minimální velikost a Síla, práh používání nástrojů,
-typ dovednosti). Použitelnost se spočítá porovnáním požadavků s profilem
-tvora, ne seznamem povolených druhů. Vrozená a nástrojová obrana se řídí
+typ dovednosti). Doporučení ZBR-02 z konceptu zbraní, zatím ne rozhodnutí:
+použitelnost se spočítá porovnáním požadavků s profilem tvora, ne
+seznamem povolených druhů. Vrozená a nástrojová obrana se řídí
 stejným dělením.
 
 Kam: profil tvora do M02, mechanika použití do M11 boj, dovednosti
@@ -272,8 +300,9 @@ parametrů a ztráta nástroje vrací tvora na vrozené zbraně, ne na
 bezbrannost. Je to konkrétní náhrada zástupných částí boje řezu 6.
 
 Předpoklady: anatomie částí těla a rozhodnutí ZBR-01 až ZBR-06.
-Pořadí a velikost: po anatomii, L. K rozhodnutí: dovednost jako měkký
-práh a jed jako vrozená zbraň podle ZBR-03 a ZBR-04.
+Pořadí a velikost: po anatomii, L. K rozhodnutí: potvrzení ZBR-02, které je zatím
+jen doporučení, dovednost jako měkký práh a jed jako vrozená zbraň
+podle ZBR-03 a ZBR-04.
 
 ### 2.9 Zranitelnosti a bojový duch
 
@@ -324,20 +353,30 @@ Předpoklady: hlavní katalog 21 entit a štítky s funkčními kategoriemi.
 Pořadí a velikost: po hlavním katalogu, M. K rozhodnutí: které vztahy
 se odvozují a které zůstávají ručním nastavením světa.
 
-### 2.12 Provenience, verze a otisk vstupu v presetu a záznamu scénáře
+### 2.12 Provenience, verze a otisk vstupu v hlavičce presetu a v debug výstupu
 
-Co přidat: do generovaného presetu a záznamu scénáře verze modelu,
-katalogu a adaptéru a otisk vstupů, aby šlo u každého běhu dohledat,
-z jakých dat druh vznikl. Debug harness pak ukáže původ hodnot vedle
-konfigurace modulů.
+Co přidat: do hlavičky generovaného presetu a do debug výstupu verze
+modelu, katalogu a adaptéru a otisk vstupů, aby šlo u každého druhu
+dohledat, z jakých dat vznikl. Debug harness pak ukáže původ hodnot
+vedle konfigurace modulů. Formát logu rozhodování a záznam scénáře se
+nemění: hashe a goldeny v `DecisionTraceEqualityTests`,
+`ScenarioTests` a testech řezů 3B až 5C zůstávají beze změny
+(rozhodnutí Jana 2026-12-15).
 
-Kam: generátor presetů, log rozhodování a debug harness, bez změny
-simulace. Přínos: opakovatelnost a rychlé poznání, zda se chování
-změnilo kódem, katalogem, nebo odchylkou.
+Kam: generátor presetů a debug harness, bez změny simulace a bez změny
+logu. Přínos: opakovatelnost a rychlé poznání, zda se chování změnilo
+kódem, katalogem, nebo odchylkou.
 
-Předpoklady: presety z návrhu 2.1, otisk vstupů už generátor počítá.
-Pořadí a velikost: spolu s presety, S. K rozhodnutí: co z provenience
-se ukládá do záznamu jedince a scénáře.
+Předpoklady: presety z návrhu 2.1. Verzi a otisk vstupů nese hlavička
+presetu už dnes, takže je to z velké části hotové. Otisk vstupů dnes
+nezahrnuje kotvy, váhy, kategorie a štítky. Jeho rozšíření je otevřený
+NÁVRH, nerozhodnuto.
+Pořadí a velikost: spolu s presety, S.
+
+Dopad na API, hashe a goldeny: žádný, dokud se nemění formát logu
+a záznamu scénáře. Rozhodovací bod pro Jana: případné ukládání
+provenience do logu nebo záznamu scénáře by změnilo hashe a goldeny
+a je samostatné rozhodnutí. Dnes se nenavrhuje.
 
 ### 2.13 Co do Organismu nepřidávat
 
@@ -492,8 +531,9 @@ jsou předměty mimo tělo: nůž, meč, kopí, sekera, luk, prak, hůl,
 štít a zbroj jako obranné nástroje. Dají se vyrobit, najít, ztratit,
 zlomit a předat a ztráta vrací tvora na vrozené zbraně.
 
-Použitelnost nástroje se určuje porovnáním požadavků předmětu
-s profilem tvora, ne seznamem povolených druhů. Nástroj deklaruje
+Doporučení ZBR-02 z konceptu zbraní, zatím ne rozhodnutí: použitelnost
+nástroje se určuje porovnáním požadavků předmětu s profilem tvora,
+ne seznamem povolených druhů. Nástroj deklaruje
 jako data typ úchopu, počet částí těla, minimální velikost a sílu,
 práh používání nástrojů a typ dovednosti. Tvor přináší úchop
 z anatomie, počet volných částí, velikost a Sílu, dílčí parametry
@@ -512,11 +552,12 @@ není znalost konkrétního nástroje a inteligence znalosti nepřiděluje.
 
 Inteligence je deset dílčích parametrů. U zvířat se rozlišují
 samostatné stupnice schopností, protože ty řídí chování, souhrn je
-jen kategorie pro pořadí mezi zvířaty a náhledový stupeň výchozě 1,
+jen kategorie pro pořadí mezi zvířaty a náhledový stupeň výchozí 1,
 bez mozku 0 a vyšší jen manuální výjimkou, například delfín 8.
 U humanoidů souhrn rozlišuje, průměr člověka je 430 jako celkový
-průměr a lidský strop odpovídá stupni 18 v náhledu. Provedení
-Inteligence zvířat v kódu čeká na odladění v tabulce podle E1-28.
+průměr a lidský strop odpovídá stupni 18 v náhledu. Náhled
+Inteligence zvířat (výchozí stupeň 1, bez mozku 0) je v kódu hotový
+a čekají jen manuální výjimky podle E1-28.
 
 Využití v rozhodování:
 
@@ -565,11 +606,14 @@ Umí, ověřeno kódem a testy:
   s pokrytím, kategorie, pořadí a validace lapsů pro pět vlastností
   a pět entit.
 - Index a rozsah individuality ve skóre vlastnosti i parametru,
-  stropy 700 a 800, neaplikovatelné prostředí bez rozsahu,
-  generování jedince podle semene a validace překryvu.
+  stropy 700 a 800 s ořezem skóre vlastnosti a příznakem, chyba
+  validace jen mimo biologické referenční specialisty a anomálie,
+  neaplikovatelné prostředí bez rozsahu, generování jedince podle
+  semene i u metriky nad stropem a validace překryvu.
 - Adaptér výchozích hodnot, odchylky s mezemi a varováními,
   generátor presetů a přehledu s kontrolou regenerace, náhled
-  stupňů označený jako náhled.
+  stupňů označený jako náhled, náhled Inteligence zvířat stupeň 1
+  a stupeň 0 jen se štítkem bez mozku.
 - Závislosti jednosměrné a veřejný povrch Organismu beze změny.
 
 Chybí, v pořadí dopadu:
@@ -582,8 +626,8 @@ Chybí, v pořadí dopadu:
   plavců a srovnání presetů s `ReferenceCreatures` ve fázi 1C.
 - Anatomie a rozsahy těla v kódu, zranitelnosti, bojový duch
   a domestikovatelnost. Zatím návrh laděný v tabulce.
-- Provedení Inteligence zvířat v kódu podle E1-28 a návrhy
-  autonomie E1-29 až E1-33.
+- Manuální výjimky Inteligence zvířat nad stupeň 1 podle E1-28
+  a návrhy autonomie E1-29 až E1-33.
 - Zbraně jako data a mechanika, zdraví a skutečný boj nad anatomií.
 - Napojení na Godot a server, editor katalogu a závazná herní škála.
   Všechno odloženo za první řez.
@@ -595,21 +639,28 @@ některé přínosné věci čekají na kalibraci, katalog nebo moduly, které
 zatím nemají kód. Odkazy v závorkách míří na návrhy sekce 2.
 
 1. Doladit kalibraci v prototypu v Google Tabulkách, včetně lapsů
-   výživy a bezpečné vzdálenosti a šířek rozptylů, a ověřit vzorce
-   prototypu před převzetím čísel. Současně opravit náhledový stupeň
-   Inteligence zvířat v generovaném presetu podle E1-28 (2.7).
+   výživy a bezpečné vzdálenosti a šířek rozptylů. Krok je hotový, až
+   jsou vzorce prototypu zapsané v repu (například jako tabulka
+   v `ecss/`) a ověřené proti P4: pevné kotvy, žádné min, max ani
+   percentil (kritérium z rozhodnutí Jana 2026-12-15). Náhledový stupeň
+   Inteligence zvířat v presetu je už opravený.
 2. Rozhodnout návrhy blokující fázi 1C: top zástupce pozemní
-   Obratnosti, plavci hlavního katalogu, provedení Inteligence
-   zvířat v kódu a anatomie po odladění v tabulce.
+   Obratnosti, plavci hlavního katalogu, manuální výjimky
+   Inteligence zvířat podle E1-28 a anatomie po odladění v tabulce.
 3. Fáze 1C: plná sada vlastností, hlavní katalog 21 entit, anatomie
    a rozsahy v kódu a srovnání generovaných presetů s dnešními
    pracovními hodnotami.
-4. Plné generované presety druhů, validace lapsů jako brána generování,
-   odchylky na všechny parametry presetu a provenience s otiskem
-   (2.1, 2.3, 2.4, 2.12). Přepnutí testů Organismu na generované
-   presety jako samostatné rozhodnutí po srovnání v 1C.
+4. Nejdřív validace lapsů jako brána generování jen v generátoru
+   presetů a v testech, bez změny `OrganismDefinition.Load` (2.3).
+   Potom plné generované presety druhů, odchylky na všechny parametry
+   presetu a provenience s otiskem v hlavičce presetu a v debug výstupu
+   (2.1, 2.4, 2.12). Přepnutí testů Organismu na generované presety je
+   samostatné rozhodnutí po srovnání v 1C.
 5. Jedinec a genetika v Organismu nad indexem, rozsahem a semenem,
-   včetně dědičnosti pro M13 a M20 (2.2).
+   včetně dědičnosti pro M13 a M20 (2.2). Krok začíná až po Janově
+   rozhodnutí o změně veřejného API se zápisem v
+   `organismus/ZASADY_API.md` (kritérium z rozhodnutí Jana
+   2026-12-15).
 6. Anatomie částí těla do M02 (2.5), potom zdraví M12 a skutečný boj
    M11 se zbraněmi, zranitelnostmi a bojovým duchem jako sladění plánu
    řezu 6 M06 s tehdejším kódem (2.8, 2.9).
