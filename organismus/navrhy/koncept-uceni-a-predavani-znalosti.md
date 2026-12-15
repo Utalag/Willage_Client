@@ -156,7 +156,48 @@ rozvoj profese, kvalita výrobků podle úrovně dovednosti, služby a ceny
 specialistů, reputace. Mechanika se navrhne až s humanoidy, koncept ji
 jen předjímá, aby simulační data měla kam růst.
 
-## 8. Otevřené otázky
+## 8. Kapacita, znalosti, dovednosti, zkušenosti a autonomie
+
+Doplnění z konverzace o UCI (Universal Cognitive Index), kterou Jan
+sdílel 15. 12. 2026. Čísla v konverzaci byla ilustrační, ne
+naměřená, nic se z ní nepřebírá jako hodnota. Návrhy k rozhodnutí
+jsou vedené v plánu ECSS jako E1-29 až E1-33, tady je jen vazba na
+učení a znalosti, bez duplikace celého textu.
+
+Čtyři systémy se drží odděleně: instinkty jako vrozené vzorce
+druhu, kognitivní schopnosti jako kapacity, autonomie jako rozsah
+samostatného rozhodování a chování jako realizace v M06. Komplexní
+chování nemusí znamenat vysokou kognitivní komplexitu, pavouk
+a včela zvládají složité vzorce bez abstraktního plánování, takže
+složitost chování sama není důkaz Inteligence ani znalosti.
+
+Stejně se odděluje kapacita, znalosti, dovednosti, zkušenosti
+a autonomie. Inteligence je kapacita a nesmí automaticky
+přidělovat znalosti: dílčí parametry Inteligence v ECSS, například
+paměť, učení a používání nástrojů, určují, jak rychle a zda vůbec
+se znalost osvojí a udrží, ne že ji tvor má. Znalosti dál nesou
+jedinec, skupina a artefakt podle sekce 3, dovednosti vznikají
+praxí a zkušenosti historií jedince. Učení hodnot záměrů ze sekce
+2 tak pracuje se zkušeností konkrétního jedince, ne s kapacitou
+druhu, a předávání znalostí ze sekce 3 kapacitu předpokládá, ale
+nenahrazuje.
+
+Autonomie se navrhuje popisovat sedmi úrovněmi od reaktivního
+chování přes situační, zkušenostní a adaptivní rozhodování
+a plánované a strategické chování po reflexivní autonomii. Není to
+škála Inteligence ani povinná lineární škála a může se lišit mezi
+jedinci druhu podle zkušeností a vývoje. Pro učení z toho plyne, že
+rozsah autonomního chování zvířete určuje kombinace instinktů,
+dílčích schopností a zkušeností, ne souhrnný stupeň Inteligence,
+který je u zvířat výchozě 1 a vyšší jen manuální výjimkou podle
+plánu ECSS. U humanoidů se herní důsledky odvozují z dílčích
+oblastí, ne z jednoho atributu, a výkon má tři vrstvy: základní
+kapacity druhu z katalogu ECSS, rozvinuté schopnosti jedince podle
+věku, zkušeností a učení a aktuálně dostupný výkon ovlivněný
+únavou, stresem a zdravím. Stav jedince základní kapacitu
+nepřepisuje.
+
+## 9. Otevřené otázky
 
 1. Znalost diskrétní (umí/neumí recept), nebo spojitá dovednost s
    úrovní, kde předání přenáší část úrovně a praxe ji dorovnává?
@@ -169,3 +210,8 @@ jen předjímá, aby simulační data měla kam růst.
    vzácná, ani samozřejmá?
 5. Kde žije sdílená kultura skupiny v datech, aby nebyla další
    univerzální modul proti zásadám specifikace?
+6. Autonomie podle E1-30: odvozuje se z dílčích parametrů, instinktů
+   a zkušeností pravidlem, nebo je to parametr konfigurace druhu
+   a jedince, který se jen validuje proti kapacitám?
+7. Kde žijí instinkty jako vrozené vzorce v datech, aby se
+   nezaměňovaly se znalostmi ani s naučenými návyky ze sekce 2?

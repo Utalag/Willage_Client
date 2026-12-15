@@ -1319,6 +1319,89 @@ rozhodnout k jeho provedení:
   dál mapovat na humanoidní stupně nebo na rozsah 1 až 3, kde vlk,
   slon a vrána vycházejí jako nízká humanoidní Inteligence.
 
+Návrhy z konverzace o UCI (Universal Cognitive Index), kterou Jan
+sdílel 2026-12-15. Čísla v konverzaci byla ilustrační, ne naměřená,
+do katalogu se z ní nic přímo nepřebírá. Závazná rozhodnutí sekcí
+0.5 a 0.6 se tím nemění: dílčí parametry Inteligence, souhrn člověka
+430 jako celkový průměr, lidský strop stupeň 18, zvíře výchozě
+stupeň 1, bez mozku 0, vyšší jen manuální výjimkou, stupně jen
+nezávazný náhled, kotvy 400, 700 a 800, vážený průměr a pokrytí
+0,6. Lidská Inteligence je referenční základ a rozsah jsou všechny
+živočišné skupiny. Chybějící důkaz není nula a souhrn je sekundární
+vůči vektoru dílčích schopností, což ECSS už drží přes pokrytí
+a provizorní skóre. Tvar níže je návrh k rozhodnutí, ne schválená
+implementace, a do kódu ani tabulky se zatím nepromítá:
+
+- **E1-29 Čtyři oddělené systémy: instinkty, kognitivní schopnosti,
+  autonomie a chování.** Doporučení: ECSS katalog nese jen kognitivní
+  kapacity druhu, tedy dílčí parametry Inteligence a ostatních
+  vlastností. Instinkty jsou vrozené vzorce druhu mimo skóre
+  Inteligence, autonomie je odvozený rozsah samostatného
+  rozhodování (E1-30) a chování je realizace v M06 rozhodování
+  a činnostech. Komplexní chování nemusí znamenat vysokou
+  kognitivní komplexitu, pavouk staví složitou síť a včela zvládá
+  navigaci a sociální úkoly bez abstraktního plánování, takže
+  složitost chování sama nezvedá stupeň Inteligence zvířete nad
+  výchozí 1 ani nezakládá manuální výjimku. Zamítnutá alternativa:
+  jeden atribut Inteligence, ze kterého se odvozuje chování,
+  autonomie i herní bonusy najednou.
+- **E1-30 Autonomie jako odvozená funkční úroveň.** Doporučení:
+  autonomie se popisuje sedmi úrovněmi, reaktivní chování, situační
+  rozhodování, zkušenostní rozhodování, adaptivní chování,
+  plánované chování, strategická autonomie a reflexivní autonomie.
+  Není to vědecká škála Inteligence ani povinná lineární škála
+  a může se lišit mezi jedinci téhož druhu podle zkušeností
+  a vývoje. Odvozuje se z kombinace dílčích parametrů Inteligence,
+  instinktů, zkušeností a motivace, ne ze souhrnného skóre ani
+  z náhledového stupně. Zvíře na stupni 1 tak může mít autonomii
+  situační až adaptivní a manuální výjimka delfína na stupni 8 sama
+  o sobě vyšší autonomii nezakládá. Vazba na moduly: M06
+  rozhodování a činnosti, M07 preference a rozvrh, M08 paměť a M10
+  psychika, u humanoidů M15 lidské schopnosti. ECSS pro autonomii
+  v prvním řezu nedefinuje metriku ani adaptér, jen vstupy z dílčích
+  parametrů. Zamítnutá alternativa: autonomii ztotožnit se stupněm
+  Inteligence, kde zvíře na stupni 1 vypadá jako čistě reaktivní
+  a humanoid na nízkém stupni ztrácí samostatnost, kterou mu dávají
+  instinkty a zkušenosti.
+- **E1-31 Oddělení kapacity, znalostí, dovedností, zkušeností
+  a autonomie.** Doporučení: Inteligence je kognitivní kapacita
+  a nesmí automaticky přidělovat znalosti. ECSS katalog nese
+  kapacitu druhu, znalosti nesou jedinec v M08 paměti, skupina
+  v kultuře a artefakty, dovednosti vznikají praxí a zkušenosti
+  historií jedince, viz koncept
+  `organismus/navrhy/koncept-uceni-a-predavani-znalosti.md`.
+  Vysoký dílčí parametr učení nebo používání nástrojů tedy jen
+  určuje, jak rychle a zda vůbec se znalost osvojí, ne že ji tvor
+  má. Zamítnutá alternativa: kapacitu, znalost a dovednost slít do
+  jednoho čísla, kde chytrý tvor automaticky umí řemeslo a zvíře
+  s dobrou pamětí vypadá jako nositel kultury.
+- **E1-32 Herní důsledky humanoidů podle oblastí.** Doporučení:
+  u humanoidů neexistuje jeden atribut Inteligence zvyšující
+  všechno. Herní důsledky se odvozují z dílčích parametrů podle
+  oblastí, paměť na kapacitu znalostí a zapamatování receptů, učení
+  na rychlost osvojování dovedností, hloubka uvažování na
+  dostupnost složitějších konceptů, řešení problémů na efektivitu
+  technických úloh, plánování na délku a složitost plánů, sociální
+  komunikace a vztahy na vyjednávání a vedení a používání nástrojů
+  na práci s nástroji, viz i použitelnost zbraní jako nástrojů
+  v konceptu zbraní. Odvození patří do adaptéru a herního systému
+  podle E1-13, ne do univerzálního jádra ECSS, a náhledový stupeň
+  zůstává jen hrubá kategorizace pro porovnání s DrD. Zamítnutá
+  alternativa: souhrnnou Inteligenci převést na jeden bonus ke
+  všem kognitivním činnostem, kde specializace postav mizí.
+- **E1-33 Tři vrstvy výkonu.** Doporučení: rozlišovat základní
+  kapacity druhu, rozvinuté schopnosti jedince podle věku,
+  zkušeností a učení a aktuálně dostupný výkon ovlivněný únavou,
+  stresem a zdravím. Katalog ECSS nese jen první vrstvu, tedy
+  typického dospělého jedince a rozsahy druhu podle E1-24.
+  Rozvinutá vrstva patří genetice a instanci Organismu a učení
+  podle konceptu učení a znalostí, aktuální výkon stavům jedince,
+  únava v M03 potřebách, stres v M10 psychice a zdraví v M12
+  vitalitě a zdraví. Základní kapacita se stavem jedince
+  nepřepisuje. Zamítnutá alternativa: unavenému nebo zraněnému
+  tvorovi snižovat katalogové skóre, kde se druh, jedinec
+  a okamžitý stav slijí do jednoho čísla.
+
 Otevřené otázky konceptu zúžené na první řez: které vlastnosti jsou
 povinné pro plnohodnotný profil, přesné dílčí metriky a váhy Síly,
 pozemního pohybu, letu, plavání, Odolnosti a Obratnosti, kteří biologičtí zástupci budou referencí 800 a
@@ -1359,7 +1442,10 @@ s verzí.
    postupy sekce 0.5. Rozhodnutí o Inteligenci zvířat je v sekci 0.6
    a jeho provedení v tabulce a potom v kódu v E1-28, kód se zatím
    nemění. E1-02, E1-04 a E1-07 až E1-12 zůstávají návrhy
-   pro další fáze, pokud je Jan nerozhodne dřív.
+   pro další fáze, pokud je Jan nerozhodne dřív. Návrhy E1-29 až
+   E1-33 z konverzace o UCI, autonomie a oddělení instinktů,
+   schopností, znalostí, dovedností, zkušeností a autonomie, čekají
+   na rozhodnutí a do kódu ani tabulky se zatím nepromítají.
 2. Povinný krok před převzetím čísel z prototypu v Google Tabulkách
    (P4): ověřit vzorce transformací. Pokud počítají z rozložení
    katalogu, tedy min, max nebo percentil přes katalog, přestaví se na
