@@ -43,6 +43,16 @@ neschválí, s výjimkou bodů v sekci 0.1.
   vydra: plave, ale i chodí po zemi, a v každém prostředí jinak.
   Srovnání, kategorie a pořadí se proto dělají zvlášť pro každé
   prostředí pohybu.
+- Inteligence se dělí do dílčích parametrů, ne jeden kognitivní index
+  (Jan, 2026-12-15): vnímání a pozornost, paměť, učení, řešení
+  problémů, sociální komunikace, vztahy a sociální vazby, hloubka
+  a abstraktní uvažování, prostorové uvažování, plánování a používání
+  nástrojů. Každý parametr má vlastní metriku, kotvy, váhu a top
+  zástupce, souhrnná Inteligence se dopočítává agregací.
+- Průměrný člověk má souhrnnou Inteligenci 430 jako průměr, ne strop.
+  Lidský strop, trénovaný a geniální jedinec, odpovídá stupni 18
+  v náhledové škále stupňů (Jan, 2026-12-15). Stupně dál jsou jen
+  nezávazný orientační náhled pro porovnání s pravidly Dračího doupě.
 
 ### 0.2 Pracovní hodnoty a návrhy tohoto plánu
 
@@ -81,10 +91,13 @@ neschválí, s výjimkou bodů v sekci 0.1.
   škálu a pravidla herního systému odvozená z ECSS. V prvním řezu jsou
   stupně jen nezávazný náhled v adaptéru a přehledu, viz sekce 7.2 a
   návrh E1-06.
-- Další zástupci mimo první sadu 10 plus 1, například skřet, elf, kočka,
-  pes a vydra z prototypu v Google Tabulkách. V prototypu zůstávají na
-  samostatném listu rozšíření a nevstupují do hlavních transformací,
-  kategorií, pořadí ani validace první sady. Vydra je na rozšíření jako
+- Další zástupci mimo první sadu 10 plus 1 z prototypu v Google
+  Tabulkách: skřet, elf, kočka, pes a vydra na listu rozšíření, pět
+  evropských vrcholových predátorů a pět domácích zvířat na listu
+  dalších zástupců a referenční specialisté pro kalibraci stropu 800
+  na listu top zástupců. Nevstupují do hlavních transformací,
+  kategorií, pořadí ani validace první sady, jejich skóre počítá
+  samostatná transformace dalších zástupců. Vydra je na rozšíření jako
   příklad tvora se dvěma prostředími pohybu, hlavní sada zůstává
   10 plus 1 podle rozhodnutí Jana.
 
@@ -365,7 +378,7 @@ tyto vlastnosti:
 | Síla | síla horní části těla N, síla dolní části těla N, tahová síla N, tlaková síla N, nosnost kg | lidská, průměrný člověk kolem 400 |
 | Obratnost | změna směru s, stabilita, koordinace, přesnost pohybu, reakce s | lidská |
 | Odolnost | doba udržení zátěže h, pokles výkonu v čase, rychlost zotavení, opakovatelnost výkonu | lidská |
-| Inteligence | logické uvažování, paměť, učení, abstraktní myšlení, řešení problémů, prostorové uvažování | lidská, člověk 430 a elf 500 jako návrh |
+| Inteligence | vnímání a pozornost, paměť, učení, řešení problémů, sociální komunikace, vztahy a sociální vazby, hloubka a abstraktní uvažování, prostorové uvažování, plánování, používání nástrojů, vše index | lidská, průměrný člověk souhrn 430, lidský strop stupeň 18 asi 633, elf 500 jako návrh |
 | Charisma a Vzhled | jen humanoidní sada atributů, dílčí metriky zatím odhadové | lidská, jen humanoidi |
 | Pohyb po zemi | rychlost chůze m/s, rychlost běhu m/s, rychlost sprintu m/s, rychlost poklusu m/s, rychlost na delší dráze m/s, akcelerace po zemi m/s² | přírodní i lidská podle metriky |
 | Let | rychlost cestovního letu m/s, maximální rychlost letu m/s, akcelerace ve vzduchu m/s², vytrvalost letu h, obratnost ve vzduchu | přírodní, specialista nejvýše 800 |
@@ -393,6 +406,35 @@ a plavání, sova pozemní pohyb a let a jelen pozemní pohyb a plavání.
 Výkon v jednom prostředí se nepromítá do druhého. Prototyp používá
 pro let a plavání cestovní a maximální rychlost jako dílčí parametry,
 úplný seznam doplní implementace stejně jako u ostatních vlastností.
+
+Inteligence je skupina deseti dílčích parametrů podle rozhodnutí Jana,
+ne jeden kognitivní index. Metriky prototypu jsou
+`vnimani_pozornost_index`, `pamet_index`, `uceni_index`,
+`reseni_problemu_index`, `socialni_komunikace_index`,
+`vztahy_vazby_index`, `hloubka_abstraktni_uvazovani_index`,
+`prostorove_uvazovani_index`, `planovani_index` a
+`pouzivani_nastroju_index`. Každá má vlastní kotvy a váhu, v prototypu
+stejnou váhu 0,1 a stejné kotvy jako dřívější kognitivní index, a top
+zástupce pro kalibraci: vnímání sova, výr a orel, paměť slon, učení
+člověk, řešení problémů člověk a mezi zvířaty vrána, sociální
+komunikace delfín, vztahy slon, hloubka a abstraktní uvažování člověk,
+prostorové uvažování netopýr, plánování člověk a používání nástrojů
+člověk a mezi zvířaty vrána. Souhrnná Inteligence se dopočítává
+váženou agregací dílčích skóre a pokrytí Inteligence se počítá zvlášť.
+Neaplikovatelný parametr, v prototypu používání nástrojů u většiny
+zvířat, je prázdný, ne nula, a snižuje pokrytí, ne skóre. Hodnoty jsou
+odhadnuté a označené `estimated`. Původní `kognitivni_index` je
+nahrazený a do souhrnu nevstupuje.
+
+Kalibrace Inteligence: průměrný člověk má souhrn 430 jako průměr.
+Lidský strop, trénovaný a geniální jedinec, odpovídá stupni 18
+v nezávazné náhledové škále stupňů. Při náhledových kotvách 400 na 11,
+700 na 20, 800 na 24 a 1000 na 32 odpovídá stupeň 18 skóre asi 633
+a průměr 430 stupni asi 12. Strop 18 je tedy pod humanoidním extrémem
+700, který má náhledový stupeň 20, a kotvy jsou v souladu, žádný laps
+k rozhodnutí z toho nevzniká. Kotvy se bez rozhodnutí Jana nemění
+a stupně zůstávají jen nezávazný orientační náhled pro porovnání
+s pravidly Dračího doupě, ne součást univerzálního jádra.
 
 Síla skusu je podle konceptu z katalogových statistik a skórování
 vyloučená. V prvním řezu není metrikou ani vstupem adaptéru, je to návrh
@@ -809,10 +851,14 @@ plán je nevydává za schválená.
   kalibrace, humanoidní extrém nejvýše 700, běžný biologický specialista
   nejvýše 800, nad 800 anomálie. Zamítnutá alternativa: škály bez stropů
   podle druhu, kde lapsy hlídá jen pořadí a kategorie ztrácejí význam.
-- **E1-02 Inteligence člověka 430 a elfa 500.** Doporučení: přijmout jako
-  kalibrační cíle souhrnné vlastnosti Inteligence, dílčí oblasti se dopočítají
-  tak, aby průměr vyšel. Zamítnutá alternativa: člověk 400 jako ostatní
-  vlastnosti, elf bez pevného cíle.
+- **E1-02 Inteligence člověka 430, lidský strop stupeň 18 a elf 500.**
+  Rozhodnutí Jana: průměrný člověk má souhrnnou Inteligenci 430 jako
+  průměr a lidský strop, trénovaný a geniální jedinec, odpovídá stupni
+  18 v náhledové škále, tedy skóre asi 633 při náhledových kotvách
+  400 na 11 a 700 na 20. Doporučení: elf 500 přijmout jako kalibrační
+  cíl souhrnné vlastnosti Inteligence smyšlené entity, dílčí parametry
+  se dopočítají tak, aby souhrny vyšly. Zamítnutá alternativa: člověk
+  400 jako ostatní vlastnosti a 430 číst jako lidský strop.
 - **E1-03 Přírodní kalibrace čichu, sluchu, zraku a výbušnosti.**
   Doporučení: mechanismus kotev podle biologických specialistů v prvním
   řezu, konkrétní referenční entity a surové hodnoty doplnit samostatně,
@@ -880,6 +926,15 @@ plán je nevydává za schválená.
   Pohyb s rychlostí v nejlepším prostředí, kde sova, netopýr a vydra
   vypadají jako pozemní tvorové a lapsy mezi prostředími nejsou vidět.
 
+- **E1-15 Dílčí parametry Inteligence.** Rozhodnutí Jana: Inteligence se
+  dělí do deseti dílčích parametrů sekce 6, každý s vlastní metrikou,
+  kotvami, vahou a top zástupcem, souhrn se dopočítává agregací
+  a pokrytí se počítá zvlášť. Návrh tvaru: stejná váha 0,1 a stejné
+  kotvy pro všechny parametry v prvním řezu, neaplikovatelné používání
+  nástrojů prázdné, ne nula. Zamítnutá alternativa: jeden kognitivní
+  index, kde sociální, prostorová a nástrojová složka nejsou vidět
+  a zvíře se srovnává s člověkem jedním číslem.
+
 Otevřené otázky konceptu zúžené na první řez: které vlastnosti jsou
 povinné pro plnohodnotný profil, přesné dílčí metriky a váhy Síly,
 pozemního pohybu, letu, plavání, Odolnosti a Obratnosti, kteří biologičtí zástupci budou referencí 800 a
@@ -919,7 +974,11 @@ s verzí.
    E1-10 je rozhodnutá první sadou 10 plus 1.
 2. Prototyp v Google Tabulkách drží hlavní sadu 10 zástupců zvěře a
    průměrného člověka, pohyb rozdělený na pohyb po zemi, let a plavání,
-   vydru jako příklad dvou prostředí na listu rozšíření a stupně jen
+   Inteligenci rozdělenou do deseti dílčích parametrů se souhrnem
+   průměrného člověka 430 a lidským stropem stupeň 18, vydru jako
+   příklad dvou prostředí na listu rozšíření, pět evropských
+   vrcholových predátorů, pět domácích zvířat a top zástupce pro každý
+   parametr na samostatných listech mimo hlavní sadu a stupně jen
    jako nezávazný náhled. Katalog prototypu má tvora v řádku a
    parametry, tedy `metric_id`, ve sloupcích, stejně jako rozšíření;
    transformace hodnoty čtou vzorci podle `entity_id` a `metric_id`,

@@ -24,7 +24,11 @@ jen nezávazná hrubá kategorizace a orientační náhled pro porovnání
 s hodnotami z pravidel Dračího doupě. První sada katalogu je 10 zástupců
 zvěře a průměrný člověk. Pohyb se dělí na pohyb po zemi, let a plavání
 jako tři samostatné vlastnosti, příkladem je vydra, která plave i chodí
-po zemi a v každém prostředí jinak.
+po zemi a v každém prostředí jinak. Inteligence se dělí do deseti
+dílčích parametrů od vnímání a paměti po sociální komunikaci, vztahy,
+hloubku uvažování a používání nástrojů, souhrn se dopočítává agregací.
+Průměrný člověk má Inteligenci 430 jako průměr a lidský strop,
+trénovaný a geniální jedinec, odpovídá stupni 18 v nezávazném náhledu.
 
 ## Stav
 
