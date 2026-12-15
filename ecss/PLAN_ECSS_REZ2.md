@@ -22,7 +22,7 @@ Ověřený výchozí stav (o):
 - ECSS model `ecss-model-1a-2` má 5 vlastností (strength, ground_movement, endurance, intelligence, smell) a 28 metrik, z toho 10 dílčích metrik Inteligence. Katalog `ecss-katalog-1a-3` má 5 entit s proveniencí u každé hodnoty.
 - Adaptér mapuje do Organismu jen rychlosti po zemi a dosah čichu (`WillageAdapter.cs`), plus náhledy stupňů a rozsahy vlastností. Klíče letu a plavání v adaptéru jsou, metriky v modelu ne.
 - `EcssGeneratedPresets` je `internal` v `Willage.Organism.Tests`, hlavička nese verze a otisk. **Žádný test Organismu ho dnes nečte**, testy dál používají ruční `ReferenceCreatures`.
-- Ruční a generované hodnoty se liší, např. vlk Síla 12 vs 11 a Odolnost 18 vs 12, zajíc Síla 3 vs 2. Přepnutí testů by změnilo chování.
+- Ruční a generované hodnoty se liší, např. vlk Síla 12 vs 11 a Odolnost 18 vs 12, zajíc Síla 3 vs 2. Generované stupně atributů jsou ale jen nezávazný náhled (E1-06, studie 2.1 a 2.13), ne hodnoty k převzetí; atributy zůstávají ruční do rozhodnutí o herní škále. U surových hodnot (rychlosti, dosah čichu) by přepnutí testů změnilo chování.
 - `cs/Willage.Organism` nemá žádnou referenci na ECSS, verze ani otisk. Směr závislostí sedí.
 - `OrganismDefinition` má sloty M01 až M05, slot M06 chybí. `MovementMode` zná jen pozemní režimy. `EntityId` v identitě a `LifeStage` chybí.
 - Moduly M07 až M20 nemají v `cs/Willage.Organism` žádný kód.
@@ -56,14 +56,14 @@ Společné pro všechny kroky:
 | Krok | Cíl | Hotovo, když | Dopad |
 | --- | --- | --- | --- |
 | F0.1 | Vzorce prototypu z Google tabulky v repu (P4, studie 10 krok 1) | vzorce zapsané v `ecss/` a u každého ověřeno, že nepoužívá min, max ani percentil přes katalog (kritérium Jana) | žádný na kód |
-| F0.2 | Rozhodnutí R2-01 až R2-05 | Jan odpoví | žádný |
+| F0.2 | Rozhodnutí R2-01 až R2-06 před F0.1 a F1.3; R2-09 až R2-11 před F1.1, F1.2 a F1.5 | Jan odpoví | žádný |
 
 ### F1 Model (ECSS a katalog)
 
 | Krok | Cíl | Hotovo, když | API / hashe / testy |
 | --- | --- | --- | --- |
-| F1.1 | Drobnost (a): konstanty kódu a verze, viz R2-09 | změna kterékoli konstanty (stropy 700/800/1000, kotvy `DegreePreview`, faktory 0,6/0,4, práh 100 `WideSpreadPoints`) zneplatní otisk nebo vynutí novou verzi, hlídá to test | Organismus beze změny; ECSS otisk se změní, presety se jednou přegenerují |
-| F1.2 | Drobnost (b): `--regeneruj` skončí nenulovým kódem při chybě validace adaptéru, viz R2-10 | test s chybnými daty: kód není 0, varování kód nemění | jen `Willage.Ecss.Tests` |
+| F1.1 | Drobnost (a), zařazení do F1 schválil Jan: konstanty kódu a verze, forma viz R2-09 | změna kterékoli konstanty (stropy 700/800/1000, kotvy `DegreePreview`, faktory 0,6/0,4, práh 100 `WideSpreadPoints`) zneplatní otisk nebo vynutí novou verzi, hlídá to test | Organismus beze změny; ECSS otisk se změní, presety se jednou přegenerují |
+| F1.2 | Drobnost (b), zařazení do F1 schválil Jan: `--regeneruj` skončí nenulovým kódem při chybě validace adaptéru, forma viz R2-10 | test s chybnými daty: kód není 0, varování kód nemění | jen `Willage.Ecss.Tests` |
 | F1.3 | Nové metriky a vlastnosti modelu pro skupiny F1 z přílohy A, s kotvami podle F0.1 | každá nová metrika má jednotku, směr, kotvy s proveniencí; validace modelu bez chyb | model a katalog dostanou novou verzi; testy Ecss na počty vlastností a metrik se upraví (dnes asertují 5 entit a 5 vlastností) |
 | F1.4 | Surové hodnoty pro entity v rozsahu R2-02 | každá hodnota má provenienci (měřená/odhadnutá/smyšlená + zdroj), neznámá je null, ne 0; let a plavání podle P2 a E1-17 | katalog nová verze; `prehled-skal.md` se přegeneruje |
 | F1.5 | Validace lapsů nových metrik v ECSS (pořadí rychlostí, výživa, bezpečná vzdálenost vs zrak) | laps je nález validace s kódem; které lapsy jsou chyba a které varování rozhodne Jan (R2-11) | jen ECSS |
@@ -72,9 +72,9 @@ Společné pro všechny kroky:
 
 | Krok | Cíl | Hotovo, když | API / hashe / testy |
 | --- | --- | --- | --- |
-| F2.1 | Adaptér mapuje metriky F1 na pole `SpeciesIdentity`, `SpeciesAnatomy`, `SpeciesNeeds`, `SpeciesNutrition`, `SpeciesPerception`, `SpeciesMovement` | každý klíč adaptéru odpovídá existujícímu poli Organismu (test přes reflexi v testovacím projektu); neexistující klíče (dnes Flight/Swim) jsou výslovně označené jako budoucí | adaptér nová verze; Organismus beze změny |
+| F2.1 | Adaptér mapuje metriky F1 na pole `SpeciesIdentity`, `SpeciesAnatomy`, `SpeciesNeeds`, `SpeciesNutrition`, `SpeciesPerception`, `SpeciesMovement` | každý klíč adaptéru odpovídá existujícímu poli Organismu (test přes reflexi v testovacím projektu); neexistující klíče jsou výslovně označené jako budoucí (dnes `FlightCruiseSpeedMS`, `FlightMaxSpeedMS`, `SwimCruiseSpeedMS`, `SwimMaxSpeedMS`) nebo jako mezivýsledek (`TrotSpeedMS` a `SprintSpeedMS` se převádějí na `TrotSpeedMult` a `SprintSpeedMult`) | adaptér nová verze; Organismus beze změny |
 | F2.2 | Generovaný preset rozšířený tak, aby z něj šlo v testech sestavit `OrganismDefinition.Load` pro vlka, jelena, zajíce a člověka | test sestaví definici z presetu a projde `Load` bez výjimky | preset zůstává `internal` v testech (P3); veřejné API beze změny |
-| F2.3 | Srovnávací test generované vs ruční hodnoty (`ReferenceCreatures`) | test vypíše rozdíly po polích; přípustnou odchylku nestanovuji, rozhodne Jan (R2-07) | hashe a goldeny beze změny, scénáře dál na ručních hodnotách |
+| F2.3 | Srovnávací test generované vs ruční hodnoty (`ReferenceCreatures`) | test vypíše rozdíly po polích, stupně atributů označené jako náhled; přípustnou odchylku nestanovuji, rozhodne Jan (R2-07) | hashe a goldeny beze změny, scénáře dál na ručních hodnotách |
 | F2.4 | Odchylky na všechny parametry presetu (studie 2.4) | odchylka na nový parametr projde mezemi E1-20 a `deviation_stale` | jen ECSS a adaptér |
 | F2.5 | Provenience v debug výstupu (studie 2.12) | debug výpis ukáže verze a otisk vedle konfigurace modulů | formát logu a záznam scénáře beze změny, jinak R2-08 |
 
@@ -104,7 +104,7 @@ Každý modul vlastní řez s vlastním plánem, auditem a souhlasem Jana. Kandi
 | R2-04 | Anatomie částí těla (řádek 5, návrh 5) | a) v F1; b) mimo řez 2 | b), v F1 jen rozměry a hmotnost druhu (řádek 4); části těla až po odladění v tabulce (studie 10 krok 2) |
 | R2-05 | Let a plavání (řádek 20) | a) metriky v F1, logika v F3; b) celé mimo řez 2 | a) jen metriky a až po vyjmenování plavců (E1-17); logika M05 vlastní řez |
 | R2-06 | Kdo a jak dodá vzorce prototypu (F0.1) | a) export listů se vzorci do `ecss/`; b) přístup pro čtení k tabulce | a), strojově čitelné a verzované |
-| R2-07 | Přepnutí testů Organismu na generované presety a přípustná odchylka | a) v řezu 2 jen srovnávací test; b) přepnout se zápisem změn hashů | a); kritérium přípustné odchylky chybí, určí Jan |
+| R2-07 | Přepnutí testů Organismu na generované presety a přípustná odchylka | a) v řezu 2 jen srovnávací test; b) přepnout se zápisem změn hashů | a); kritérium přípustné odchylky chybí, určí Jan; stupně atributů se nepřepínají do rozhodnutí E1-06 |
 | R2-08 | Provenience v záznamu scénáře | a) jen debug výstup; b) i záznam scénáře (mění hashe a goldeny) | a), shodně se studií 2.12 |
 | R2-09 | Forma drobnosti (a) | a) ruční zvýšení `AdapterVersion` + test, který hlídá hodnoty konstant; b) konstanty do otisku | b), nejde je zapomenout; práh 100 je v jádru ECSS (`EcssValidator`), ne v adaptéru, takže samotná `AdapterVersion` ho nepokryje |
 | R2-10 | Chování `--regeneruj` při chybě | a) zapsat výstupy a skončit nenulovým kódem; b) nezapsat a skončit nenulovým kódem | b), chybný stav se nedostane do repa; varování kód nemění |
