@@ -184,31 +184,31 @@
           "raw_value": 0,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 600,
           "score": 400,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 400 podle E1-01 (clovek kolem 400)"
         },
         {
           "raw_value": 2500.0,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 deleno 1,44"
         },
         {
           "raw_value": 3600,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 6000,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     },
@@ -224,31 +224,31 @@
           "raw_value": 0,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 1200,
           "score": 400,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 400 podle E1-01 (clovek kolem 400)"
         },
         {
           "raw_value": 5000.0,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 deleno 1,44"
         },
         {
           "raw_value": 7200,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 12000,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     },
@@ -264,31 +264,31 @@
           "raw_value": 0,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 600,
           "score": 400,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 400 podle E1-01 (clovek kolem 400)"
         },
         {
           "raw_value": 2500.0,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 deleno 1,44"
         },
         {
           "raw_value": 3600,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 6000,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     },
@@ -304,31 +304,31 @@
           "raw_value": 0,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 500,
           "score": 400,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 400 podle E1-01 (clovek kolem 400)"
         },
         {
           "raw_value": 2083.3334,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 deleno 1,44"
         },
         {
           "raw_value": 3000,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 5000,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     },
@@ -344,31 +344,31 @@
           "raw_value": 0,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 40,
           "score": 400,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 400 podle E1-01 (clovek kolem 400)"
         },
         {
           "raw_value": 166.6667,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 deleno 1,44"
         },
         {
           "raw_value": 240,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 400,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     },
@@ -384,31 +384,31 @@
           "raw_value": 0,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 1.4,
           "score": 400,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 400 podle E1-01 (clovek kolem 400)"
         },
         {
           "raw_value": 3,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem)"
         },
         {
           "raw_value": 4,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 6,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     },
@@ -424,31 +424,31 @@
           "raw_value": 0,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 2.03,
           "score": 400,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 400 podle E1-01 (clovek kolem 400)"
         },
         {
           "raw_value": 5,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem)"
         },
         {
           "raw_value": 7,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 10,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     },
@@ -464,31 +464,31 @@
           "raw_value": 0,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 2.7,
           "score": 400,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 400 podle E1-01 (clovek kolem 400)"
         },
         {
           "raw_value": 8,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem)"
         },
         {
           "raw_value": 12,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 18,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     },
@@ -504,31 +504,31 @@
           "raw_value": 0,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 4.59,
           "score": 400,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 400 podle E1-01 (clovek kolem 400)"
         },
         {
           "raw_value": 12,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem)"
         },
         {
           "raw_value": 20,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 30,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     },
@@ -544,31 +544,31 @@
           "raw_value": 0,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 8,
           "score": 400,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 400 podle E1-01 (clovek kolem 400)"
         },
         {
           "raw_value": 33.3333,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 deleno 1,44"
         },
         {
           "raw_value": 48,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 80,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     },
@@ -584,31 +584,31 @@
           "raw_value": 0.0,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 0.5,
           "score": 400,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 400 podle E1-01 (clovek kolem 400)"
         },
         {
           "raw_value": 2.0833,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 deleno 1,44"
         },
         {
           "raw_value": 3.0,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 5.0,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     },
@@ -624,31 +624,31 @@
           "raw_value": 0.0,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 0.7,
           "score": 400,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 400 podle E1-01 (clovek kolem 400)"
         },
         {
           "raw_value": 2.9167,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 deleno 1,44"
         },
         {
           "raw_value": 4.2,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 7.0,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     },
@@ -664,31 +664,31 @@
           "raw_value": 0,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 100,
           "score": 400,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 400 podle E1-01 (clovek kolem 400)"
         },
         {
           "raw_value": 416.6667,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 deleno 1,44"
         },
         {
           "raw_value": 600,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 1000,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     },
@@ -704,31 +704,31 @@
           "raw_value": 0,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 100,
           "score": 430,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 430, prumer cloveka v Inteligenci podle rozhodnuti Jana"
         },
         {
           "raw_value": 162.7907,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8"
         },
         {
           "raw_value": 186.0465,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 232.5581,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     },
@@ -744,31 +744,31 @@
           "raw_value": 0,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 100,
           "score": 430,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 430, prumer cloveka v Inteligenci podle rozhodnuti Jana"
         },
         {
           "raw_value": 162.7907,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8"
         },
         {
           "raw_value": 186.0465,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 232.5581,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     },
@@ -784,31 +784,31 @@
           "raw_value": 0,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 100,
           "score": 430,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 430, prumer cloveka v Inteligenci podle rozhodnuti Jana"
         },
         {
           "raw_value": 162.7907,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8"
         },
         {
           "raw_value": 186.0465,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 232.5581,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     },
@@ -824,31 +824,31 @@
           "raw_value": 0,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 100,
           "score": 430,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 430, prumer cloveka v Inteligenci podle rozhodnuti Jana"
         },
         {
           "raw_value": 162.7907,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8"
         },
         {
           "raw_value": 186.0465,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 232.5581,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     },
@@ -864,31 +864,31 @@
           "raw_value": 0,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 100,
           "score": 430,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 430, prumer cloveka v Inteligenci podle rozhodnuti Jana"
         },
         {
           "raw_value": 162.7907,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8"
         },
         {
           "raw_value": 186.0465,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 232.5581,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     },
@@ -904,31 +904,31 @@
           "raw_value": 0,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 100,
           "score": 430,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 430, prumer cloveka v Inteligenci podle rozhodnuti Jana"
         },
         {
           "raw_value": 162.7907,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8"
         },
         {
           "raw_value": 186.0465,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 232.5581,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     },
@@ -944,31 +944,31 @@
           "raw_value": 0,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 100,
           "score": 430,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 430, prumer cloveka v Inteligenci podle rozhodnuti Jana"
         },
         {
           "raw_value": 162.7907,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8"
         },
         {
           "raw_value": 186.0465,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 232.5581,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     },
@@ -984,31 +984,31 @@
           "raw_value": 0,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 100,
           "score": 430,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 430, prumer cloveka v Inteligenci podle rozhodnuti Jana"
         },
         {
           "raw_value": 162.7907,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8"
         },
         {
           "raw_value": 186.0465,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 232.5581,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     },
@@ -1024,31 +1024,31 @@
           "raw_value": 0,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 100,
           "score": 430,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 430, prumer cloveka v Inteligenci podle rozhodnuti Jana"
         },
         {
           "raw_value": 162.7907,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8"
         },
         {
           "raw_value": 186.0465,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 232.5581,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     },
@@ -1064,31 +1064,31 @@
           "raw_value": 0,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 100,
           "score": 430,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 430, prumer cloveka v Inteligenci podle rozhodnuti Jana"
         },
         {
           "raw_value": 162.7907,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8"
         },
         {
           "raw_value": 186.0465,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 232.5581,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     },
@@ -1104,37 +1104,37 @@
           "raw_value": 0,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 25,
           "score": 200,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, mezilehla uroven 200, neni urovni E1-01"
         },
         {
           "raw_value": 50,
           "score": 400,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 400 podle E1-01 (clovek kolem 400)"
         },
         {
           "raw_value": 75,
           "score": 600,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, mezilehla uroven 600, neni urovni E1-01"
         },
         {
           "raw_value": 90,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 100,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     },
@@ -1150,37 +1150,37 @@
           "raw_value": 0,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 25,
           "score": 200,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, mezilehla uroven 200, neni urovni E1-01"
         },
         {
           "raw_value": 50,
           "score": 400,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 400 podle E1-01 (clovek kolem 400)"
         },
         {
           "raw_value": 75,
           "score": 600,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, mezilehla uroven 600, neni urovni E1-01"
         },
         {
           "raw_value": 90,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 100,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     },
@@ -1196,37 +1196,37 @@
           "raw_value": 0,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 25,
           "score": 200,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, mezilehla uroven 200, neni urovni E1-01"
         },
         {
           "raw_value": 50,
           "score": 400,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 400 podle E1-01 (clovek kolem 400)"
         },
         {
           "raw_value": 75,
           "score": 600,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, mezilehla uroven 600, neni urovni E1-01"
         },
         {
           "raw_value": 90,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 100,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     },
@@ -1242,37 +1242,37 @@
           "raw_value": 100,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 10,
           "score": 200,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, mezilehla uroven 200, neni urovni E1-01"
         },
         {
           "raw_value": 1,
           "score": 400,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 400 podle E1-01 (clovek kolem 400)"
         },
         {
           "raw_value": 0.1,
           "score": 600,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, mezilehla uroven 600, neni urovni E1-01"
         },
         {
           "raw_value": 0.01,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 0.001,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     },
@@ -1288,43 +1288,43 @@
           "raw_value": 0,
           "score": 0,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, dolni mez skaly 0"
         },
         {
           "raw_value": 3,
           "score": 100,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, mezilehla uroven 100, neni urovni E1-01"
         },
         {
           "raw_value": 20,
           "score": 300,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, mezilehla uroven 300, neni urovni E1-01"
         },
         {
           "raw_value": 60,
           "score": 500,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, mezilehla uroven 500, neni urovni E1-01"
         },
         {
           "raw_value": 120,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem)"
         },
         {
           "raw_value": 300,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
         },
         {
           "raw_value": 1000,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni kalibrace ECSS 1A, schvalene kotvy E1-01"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
         }
       ]
     }
