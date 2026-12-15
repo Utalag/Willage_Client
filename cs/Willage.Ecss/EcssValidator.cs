@@ -160,7 +160,9 @@ public static class EcssValidator
     {
         if (property.Range is not { } range || property.Score is not { } score) return;
         double ceiling = EcssRanges.CeilingFor(entity);
-        if (!entity.AllowAnomaly && score + range.SpreadPoints > ceiling)
+        // Skóre oříznuté stropem už hlásí ValidateCeiling, rozsah se proto
+        // u téže vlastnosti nehlásí podruhé.
+        if (!entity.AllowAnomaly && !property.WasCeilingClipped && score + range.SpreadPoints > ceiling)
             issues.Add(new ValidationIssue(ValidationSeverity.Warning, "range_ceiling_clipped",
                 $"Rozsah vlastnosti {property.PropertyId} entity {entity.Id} přesahuje strop {ceiling:0} a horní mez je oříznutá na {range.MaxScore:0.#}.",
                 entity.Id, PropertyId: property.PropertyId));

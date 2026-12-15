@@ -445,6 +445,11 @@ public static class Program
            specialistScore.Score == 800 && specialistScore.WasCeilingClipped &&
            specialistScore.UnclippedScore > 800 && specialistScore.Range?.MaxScore == 800,
             "biologický specialista nad stropem projde validací, skóre je strop 800 s příznakem");
+        Is(specialistIssues.Count(i => i.PropertyId == "mixed") == 1 &&
+           !specialistIssues.Any(i => i.Code == "range_ceiling_clipped") &&
+           EcssValidator.Validate(new EcssCatalog("test", new[] { aboveCeilingEntities[0] }), aboveCeilingModel)
+               .Count(i => i.PropertyId == "mixed") == 1,
+            "ořez skóre stropem se hlásí jednou, bez duplicitního varování range_ceiling_clipped");
         Is(Property(aboveCeilingEval["beast"], "mixed").Score == 800 &&
            EcssValidator.Validate(new EcssCatalog("test", new[] { aboveCeilingEntities[0] }), aboveCeilingModel)
                .Any(i => i.Code == "biological_ceiling" && i.Severity == ValidationSeverity.Error),
