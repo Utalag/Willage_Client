@@ -203,7 +203,7 @@
       "value": 80,
       "unit": "index",
       "evidence_status": "estimated",
-      "source": "pracovni odhad ECSS, typicky dospely jedinec; oprava 2026-12-15: hodnoty prahu detekce a indexu rozlisovani pachu byly v 1A prohozene mezi metrikami, vraceno do spravnych metrik; smer (makrosmaticky savec ma prah o rady nizsi nez clovek) podle Walker et al. 2006 Appl Anim Behav Sci 97:241-254 a Wackermannova et al. 2016 Physiol Res 65:369-390, konkretni cisla neoverena",
+      "source": "pracovni odhad ECSS, typicky dospely jedinec; oprava 2026-12-15: hodnoty prahu detekce a indexu rozlisovani pachu byly v 1A prohozene mezi metrikami, vraceno do spravnych metrik; prohozeny byl cely sloupec u vsech 5 entit; konkretni cisla jsou pracovni odhad, pro tento druh nedolozena; orientacne: Walker et al. 2006 Appl Anim Behav Sci 97:241-254 meri u dvou psu prah n-amylacetatu 1,14 a 1,9 ppt, Wackermannova et al. 2016 Physiol Res 65:369-390 v prehledu uvadi, ze rozdil citlivosti psa a cloveka zavisi na latce a metodice; latka metriky ppm neni v modelu urcena",
       "model_version": "ecss-model-1a-2"
     },
     {
@@ -227,7 +227,7 @@
       "value": 0.01,
       "unit": "ppm",
       "evidence_status": "estimated",
-      "source": "pracovni odhad ECSS, typicky dospely jedinec; oprava 2026-12-15: hodnoty prahu detekce a indexu rozlisovani pachu byly v 1A prohozene mezi metrikami, vraceno do spravnych metrik; smer (makrosmaticky savec ma prah o rady nizsi nez clovek) podle Walker et al. 2006 Appl Anim Behav Sci 97:241-254 a Wackermannova et al. 2016 Physiol Res 65:369-390, konkretni cisla neoverena",
+      "source": "pracovni odhad ECSS, typicky dospely jedinec; oprava 2026-12-15: hodnoty prahu detekce a indexu rozlisovani pachu byly v 1A prohozene mezi metrikami, vraceno do spravnych metrik; prohozeny byl cely sloupec u vsech 5 entit; konkretni cisla jsou pracovni odhad, pro tento druh nedolozena; orientacne: Walker et al. 2006 Appl Anim Behav Sci 97:241-254 meri u dvou psu prah n-amylacetatu 1,14 a 1,9 ppt, Wackermannova et al. 2016 Physiol Res 65:369-390 v prehledu uvadi, ze rozdil citlivosti psa a cloveka zavisi na latce a metodice; latka metriky ppm neni v modelu urcena",
       "model_version": "ecss-model-1a-2"
     },
     {

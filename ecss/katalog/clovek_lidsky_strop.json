@@ -202,7 +202,7 @@
       "value": 55,
       "unit": "index",
       "evidence_status": "estimated",
-      "source": "referencni jedinec lidskeho stropu ECSS 1A, odhad; mimo Inteligenci stejny predpoklad jako prumerny clovek; oprava 2026-12-15: hodnota vracena z prohozene metriky prahu a rozlisovani",
+      "source": "referencni jedinec lidskeho stropu ECSS 1A, odhad; mimo Inteligenci stejny predpoklad jako prumerny clovek; oprava 2026-12-15: hodnota vracena z prohozene metriky prahu a rozlisovani; u cloveka odvozeno z konzistence prohozeneho sloupce u vsech 5 entit, ne ze zdroje; cislo je pracovni odhad, neoverene",
       "model_version": "ecss-model-1a-2"
     },
     {
@@ -226,7 +226,7 @@
       "value": 5,
       "unit": "ppm",
       "evidence_status": "estimated",
-      "source": "referencni jedinec lidskeho stropu ECSS 1A, odhad; mimo Inteligenci stejny predpoklad jako prumerny clovek; oprava 2026-12-15: hodnota vracena z prohozene metriky prahu a rozlisovani",
+      "source": "referencni jedinec lidskeho stropu ECSS 1A, odhad; mimo Inteligenci stejny predpoklad jako prumerny clovek; oprava 2026-12-15: hodnota vracena z prohozene metriky prahu a rozlisovani; u cloveka odvozeno z konzistence prohozeneho sloupce u vsech 5 entit, ne ze zdroje; cislo je pracovni odhad, neoverene",
       "model_version": "ecss-model-1a-2"
     },
     {

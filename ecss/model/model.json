@@ -208,7 +208,7 @@
           "raw_value": 6000,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice); odvozena mechanicky jako kotva 800 krat 5/3"
         }
       ]
     },
@@ -248,7 +248,7 @@
           "raw_value": 12000,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice); odvozena mechanicky jako kotva 800 krat 5/3"
         }
       ]
     },
@@ -288,7 +288,7 @@
           "raw_value": 6000,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice); odvozena mechanicky jako kotva 800 krat 5/3"
         }
       ]
     },
@@ -328,7 +328,7 @@
           "raw_value": 5000,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice); odvozena mechanicky jako kotva 800 krat 5/3"
         }
       ]
     },
@@ -368,7 +368,7 @@
           "raw_value": 400,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice); odvozena mechanicky jako kotva 800 krat 5/3"
         }
       ]
     },
@@ -568,7 +568,7 @@
           "raw_value": 80,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice); odvozena mechanicky jako kotva 800 krat 5/3"
         }
       ]
     },
@@ -608,7 +608,7 @@
           "raw_value": 5.0,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice); odvozena mechanicky jako kotva 800 krat 5/3"
         }
       ]
     },
@@ -648,7 +648,7 @@
           "raw_value": 7.0,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice); odvozena mechanicky jako kotva 800 krat 5/3"
         }
       ]
     },
@@ -688,7 +688,7 @@
           "raw_value": 1000,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice); odvozena mechanicky jako kotva 800 krat 5/3"
         }
       ]
     },
@@ -716,19 +716,19 @@
           "raw_value": 162.7907,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8; vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         },
         {
           "raw_value": 186.0465,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1; vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         },
         {
           "raw_value": 232.5581,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice); vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         }
       ]
     },
@@ -756,19 +756,19 @@
           "raw_value": 162.7907,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8; vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         },
         {
           "raw_value": 186.0465,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1; vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         },
         {
           "raw_value": 232.5581,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice); vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         }
       ]
     },
@@ -796,19 +796,19 @@
           "raw_value": 162.7907,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8; vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         },
         {
           "raw_value": 186.0465,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1; vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         },
         {
           "raw_value": 232.5581,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice); vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         }
       ]
     },
@@ -836,19 +836,19 @@
           "raw_value": 162.7907,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8; vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         },
         {
           "raw_value": 186.0465,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1; vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         },
         {
           "raw_value": 232.5581,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice); vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         }
       ]
     },
@@ -876,19 +876,19 @@
           "raw_value": 162.7907,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8; vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         },
         {
           "raw_value": 186.0465,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1; vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         },
         {
           "raw_value": 232.5581,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice); vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         }
       ]
     },
@@ -916,19 +916,19 @@
           "raw_value": 162.7907,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8; vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         },
         {
           "raw_value": 186.0465,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1; vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         },
         {
           "raw_value": 232.5581,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice); vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         }
       ]
     },
@@ -956,19 +956,19 @@
           "raw_value": 162.7907,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8; vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         },
         {
           "raw_value": 186.0465,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1; vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         },
         {
           "raw_value": 232.5581,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice); vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         }
       ]
     },
@@ -996,19 +996,19 @@
           "raw_value": 162.7907,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8; vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         },
         {
           "raw_value": 186.0465,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1; vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         },
         {
           "raw_value": 232.5581,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice); vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         }
       ]
     },
@@ -1036,19 +1036,19 @@
           "raw_value": 162.7907,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8; vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         },
         {
           "raw_value": 186.0465,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1; vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         },
         {
           "raw_value": 232.5581,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice); vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         }
       ]
     },
@@ -1076,19 +1076,19 @@
           "raw_value": 162.7907,
           "score": 700,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 700 podle E1-01 (humanoidni extrem); odvozena mechanicky jako kotva 800 krat 7/8; vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         },
         {
           "raw_value": 186.0465,
           "score": 800,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 800 podle E1-01 (biologicky specialista), data modelu podle P1; vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         },
         {
           "raw_value": 232.5581,
           "score": 1000,
           "evidence_status": "estimated",
-          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice)"
+          "source": "pracovni odhad ECSS 1A, surova hodnota neschvalena, uroven 1000 podle E1-01 (absolutni teoreticka hranice); vsechny kotvy Inteligence lezi na primce surova = skore x 100/430 (surova 100 = skore 430)"
         }
       ]
     },
