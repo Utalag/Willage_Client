@@ -1034,6 +1034,13 @@ brána mezi fázemi, stejně jako u řezů M06.
   pohybu a plavání, jelen nemá skóre letu a sova má nízký pozemní
   pohyb a vysoký let.
 
+- Návrh pro 1C z HeroesOfLegends_V2 (Jan, 2026-12-15): anatomický
+  profil a rozsahy hodnot druhu podle bodů E1-23 až E1-27. Nejdřív
+  se ladí v prototypu v Google Tabulkách na listu Anatomie a rozsahy,
+  až se tam osladí, přejdou do modelu a katalogu jako data a do kódu.
+  Do té doby nejsou součástí modelu 1A ani 1B a jejich hodnoty
+  v tabulce jsou pracovní odhady s proveniencí, ne zdroj pravdy.
+
 Akceptace prvního řezu: testy ECSS zelené, testy Organismu neklesnou pod
 baseline a projdou, kontrola regenerace prochází, přehled škál ukazuje
 všech 21 entit hlavního katalogu s kategoriemi a pokrytím,
@@ -1192,6 +1199,51 @@ rozsahem 1A:
   se rozhodne zvlášť, včetně dopadu na zvířata s dnešní Inteligencí 1.
 - **E1-22 Id entity člověk na lidském stropu.** Podle doporučení je id
   `clovek_lidsky_strop` bez presetu Organismu.
+
+Návrhy z HeroesOfLegends_V2 pro 1C. Jan 2026-12-15 rozhodl, že se
+anatomie a rozsahy zapíšou do plánu jako návrh pro 1C a zatím do
+prototypu v Google Tabulkách, až se tam trochu osladí, tak do kódu.
+Tvar níže je návrh, ne schválená implementace:
+
+- **E1-23 Anatomický profil entity.** Doporučení: entita katalogu
+  nese vedle surových hodnot anatomický profil podle starého návrhu
+  `BodyDimension` a `BodyPart`: velikostní třída odvozená z rozměrů,
+  rozsahy hmotnosti, délky a výšky, maximální věk a seznam částí těla
+  s typem, počtem a funkcí (hlava, ruka, noha, křídlo, ocas,
+  chapadlo, oko, ucho, ústa, dráp, ploutev, roh). Z částí těla
+  přirozeně plyne, čím tvor útočí, co je vitální a co ztratí
+  zraněním, bez speciálních případů pro každý druh. Vrozené zbraně
+  a úchop se odvozují z částí těla, viz koncepční návrh
+  `organismus/navrhy/koncept-zbrane-a-boj.md`. Zamítnutá alternativa:
+  rozměry dál jen jako jednotlivé metriky bez struktury těla, kde
+  boj a zdraví musí části těla domýšlet pro každý druh zvlášť.
+- **E1-24 Rozsahy hodnot druhu vedle typické hodnoty.** Doporučení:
+  katalog nese typickou hodnotu dospělého jedince a vedle ní rozsah
+  druhu (minimum a maximum, případně variabilitu), aby z katalogu
+  šel generovat jedinec, ne jen průměr. Navazuje na genetiku
+  a instanci v Organismu. Rozsah musí obsahovat typickou hodnotu,
+  validace to hlídá. Zamítnutá alternativa: jen bodové hodnoty, kde
+  variabilita druhu vzniká až ručním doladěním presetů.
+- **E1-25 Zranitelnosti jako násobky.** Doporučení: parametry druhu
+  jako násobky podle typu poškození s výchozí hodnotou 1, odchylky
+  evidované stejně jako herní doladění sekce 9. Vstup pro M11 boj
+  a M12 zdraví, v ECSS jen katalogová data a validace rozsahů.
+  Zamítnutá alternativa: zranitelnosti jen v konfiguraci boje, kde
+  pro ně není logický základ v druhu ani srovnání mezi druhy.
+- **E1-26 Bojový duch a domestikovatelnost.** Doporučení: druhové
+  parametry pro práh ochoty bojovat a domestikovatelnost jako
+  katalogová data pro M06 rozhodování a sociální vrstvu. Dnes má
+  Organismus prahy nebezpečí lovce a kořisti bez datového zdroje
+  v druhu. Zamítnutá alternativa: prahy dál jen jako pracovní
+  parametry konfigurace chování bez vazby na druh.
+- **E1-27 Mobilita o plazení a vznášení.** Doporučení: prostředí
+  pohybu rozšířit vedle země, letu a plavání o plazení a vznášení
+  jako další samostatné vlastnosti se stejnou sémantikou
+  neaplikovatelného prostředí podle E1-14, až se v 1C bude řešit
+  plná sada. Teleport ze starého návrhu do ECSS nepatří, není to
+  biologický pohyb. Zamítnutá alternativa: plazení a vznášení
+  schovat do pozemního pohybu a letu, kde had a vznášející se tvor
+  vypadají jako běžci a letci.
 
 Otevřené otázky konceptu zúžené na první řez: které vlastnosti jsou
 povinné pro plnohodnotný profil, přesné dílčí metriky a váhy Síly,

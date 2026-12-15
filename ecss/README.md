@@ -49,7 +49,12 @@ se chybějící schopnost zapisuje jako nízká nebo neznámá hodnota.
   průměrný člověk a člověk na lidském stropu a E1-16 až E1-22 podle
   doporučení plánu. Fáze 1A a 1B jsou implementované na větvi
   `ecss-rez-1` po průběžném auditu po 1A, 1C čeká na Janův pokyn.
-  Kalibrace hodnot a kotev zůstává pracovní a nedoladěná.
+  Kalibrace hodnot a kotev zůstává pracovní a nedoladěná. Anatomie
+  a rozsahy z HeroesOfLegends_V2 jsou návrh pro 1C (E1-23 až E1-27),
+  zatím laděné v prototypu v Google Tabulkách na listu Anatomie
+  a rozsahy, do kódu přejdou až po oslazení v tabulce. Koncepční
+  návrh zbraní pro Organismus je v
+  [../organismus/navrhy/koncept-zbrane-a-boj.md](../organismus/navrhy/koncept-zbrane-a-boj.md).
 - Východiskem je koncept ECSS v1.0, který Jan řešil s GPT. Koncept je
   koncepční specifikace, číselné příklady v něm jsou kalibrační a herní
   návrhy. Nic z konceptu není rozhodnuté v repu, dokud to Jan neschválí,
