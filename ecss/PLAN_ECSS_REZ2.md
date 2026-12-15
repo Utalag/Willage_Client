@@ -1,6 +1,6 @@
 # Plán ECSS řez 2: model parametrů, napojení modulů, logika
 
-Stav: plán s rozhodnutími Jana R2-01 až R2-19 (2026-12-15 11:41, 11:45, 11:55 a 11:58, sekce 0), otevřené body R2-16b a R2-20 až R2-22. Jen plán, žádný kód. Větev `ecss-rez-2`, základ `origin/main` 7ac6316 plus inventář `13b6a73`.
+Stav: plán s rozhodnutími Jana R2-01 až R2-22 (2026-12-15 11:41, 11:45, 11:55, 11:58 a 12:03, sekce 0), žádný otevřený bod k rozhodnutí. Plán 2A čeká na nezávislý audit a Janovo schválení; F1.3 a F1.4 navíc čekají na export vzorců od Jana (F0.1). Jen plán, žádný kód. Větev `ecss-rez-2` (slouží jako 2A), základ `origin/main` 7ac6316 plus inventář `13b6a73`.
 
 Cíl podle Jana: ze seznamu parametrů v inventáři nejdřív složit model, pak napojovat moduly a až potom přidávat logiku.
 
@@ -26,16 +26,20 @@ Všechny body R2-01 až R2-13 jsou ROZHODNUTO. Text plánu je na ně upravený.
 | R2-12 | ROZHODNUTO: F3 až po F2, první kandidát M01 `LifeStage`. |
 | R2-13 | ROZHODNUTO: seznam mimo rozsah potvrzen, s výjimkou anatomie podle R2-04 (sekce 4.2). |
 
-### 0.1 Rozhodnutí Jana 2026-12-15 11:55 a 11:58
+### 0.1 Rozhodnutí Jana 2026-12-15 11:55, 11:58 a 12:03
 
 | ID | Rozhodnutí |
 | --- | --- |
 | R2-14 | ROZHODNUTO, proti NÁVRHu, varianta b): volitelný profil anatomie v `SpeciesAnatomy` Organismu, nové veřejné typy se zápisem v `organismus/ZASADY_API.md`. F2.7 je v rozsahu (řez 2B). Žádný modul M01 až M06 profil zatím nečte. Hashe, goldeny a otisky Organismu se nesmí změnit; kritérium hotovosti: existující goldeny a otisky beze změny, hlídá to test. |
 | R2-15 | ROZHODNUTO podle NÁVRHu a): 12 typů částí podle konceptu ECSS sekce 6 a E1-23 (hlava, ruka, noha, křídlo, ocas, chapadlo, oko, ucho, ústa, dráp, ploutev, roh), funkce pohyb, úchop, útok, smysl, obrana, vitální. |
-| R2-16 | ROZHODNUTO podle NÁVRHu a): vitalita jako příznak vitální části, obrana jako kód (kůže, srst, krunýř, žádná) bez čísel. Otevřený zůstává podbod R2-16b: je profil bez vitální části chyba, nebo varování? |
+| R2-16 | ROZHODNUTO podle NÁVRHu a): vitalita jako příznak vitální části, obrana jako kód (kůže, srst, krunýř, žádná) bez čísel. Podbod R2-16b viz níže (12:03). |
 | R2-17 | ROZHODNUTO 11:58 podle NÁVRHu b) (v 11:55 přeskočeno): volné části se nezadávají v datech, odvozují se jako úchopové části bez funkce pohybu, jeden zdroj pravdy. Viz F1.A6 a F2.7. |
 | R2-18 | ROZHODNUTO, proti NÁVRHu, varianta b): data anatomie rovnou jako pracovní odhad bez čekání na list Anatomie a rozsahy z tabulky. Provenience pravdivě říká "pracovní odhad". F1.A neblokuje F0.1. Je to vědomý odklon od podmínky konceptu ECSS sekce 6 a E1-23 "do kódu až po odladění v tabulce". |
 | R2-19 | ROZHODNUTO podle NÁVRHu b): řez 2A (F1 a F1.A, mění jen ECSS) a řez 2B (F2 včetně F2.6 a F2.7), každý vlastní větev z main, audit a merge se souhlasem Jana. Použití větve `ecss-rez-2` viz R2-20. |
+| R2-16b | ROZHODNUTO 12:03 podle NÁVRHu: profil bez vitální části je varování, ne chyba. |
+| R2-20 | ROZHODNUTO 12:03 podle NÁVRHu: `ecss-rez-2` slouží jako řez 2A (plán celého řezu 2, kód 2A, audit, merge po souhlasu Jana); `ecss-rez-2b` vznikne z main až po merge 2A. |
+| R2-21 | ROZHODNUTO 12:03 podle NÁVRHu: typ části, funkce, úchop a obrana jsou v Organismu řetězcové klíče z dat, žádný výčet taxonomie v kódu; nový typ nemění API. |
+| R2-22 | ROZHODNUTO 12:03 podle NÁVRHu: do konceptu ECSS sekce 6 a k E1-23 se doplní jen poznámka o rozhodnutí R2-18, původní text zůstane. |
 
 ## 1. Vstupy a zdroje pravdy
 
@@ -92,7 +96,7 @@ Společné pro všechny kroky:
 | Krok | Cíl | Hotovo, když | Dopad |
 | --- | --- | --- | --- |
 | F0.1 | Export listů se vzorci z Google tabulky do `ecss/`, dodá Jan (R2-06) | vzorce zapsané v `ecss/` a u každého ověřeno, že nepoužívá min, max ani percentil přes katalog (kritérium Jana, P4) | žádný na kód; blokuje jen F1.3 a F1.4, ne F1.A (R2-18) |
-| F0.2 | Rozhodnutí R2-16b, R2-20 až R2-22 | Jan odpoví; R2-16b blokuje jedno pravidlo F1.A2, R2-21 blokuje F2.7, R2-20 určuje větve, R2-22 rozsah F1.A5 | žádný |
+| F0.2 | Rozhodnutí R2-01 až R2-22 | hotovo, všechna ROZHODNUTO (sekce 0) | žádný |
 
 ### F1 Model (ECSS a katalog), přebírá 1C (R2-01), řez 2A
 
@@ -124,10 +128,10 @@ Rozdělení odpovědnosti:
 | Krok | Cíl | Hotovo, když | API / hashe / testy |
 | --- | --- | --- | --- |
 | F1.A1 | Model: typy částí, funkce, typy úchopu a kódy obrany jako data modelu, ne výčty zadrátované v kódu druhů | model obsahuje 12 typů a 6 funkcí podle R2-15 a kódy obrany podle R2-16; nový typ části jde přidat úpravou dat modelu a novou verzí modelu bez změny kódu adaptéru | model nová verze; Organismus beze změny |
-| F1.A2 | Validace profilu | každé pravidlo má test s chybnými daty: neznámý typ, funkce, úchop nebo kód obrany je chyba; počet není celé nezáporné číslo je chyba; úchop `žádný` s nenulovým počtem úchopových částí je chyba; úchopových částí víc než částí s funkcí úchopu je chyba; lapsy (profil bez části s funkcí pohybu u entity s rychlostí po zemi, rozpor s rozměry) jsou varování podle R2-11; profil bez vitální části podle R2-16b | jen ECSS |
+| F1.A2 | Validace profilu | každé pravidlo má test s chybnými daty: neznámý typ, funkce, úchop nebo kód obrany je chyba; počet není celé nezáporné číslo je chyba; úchop `žádný` s nenulovým počtem úchopových částí je chyba; úchopových částí víc než částí s funkcí úchopu je chyba; lapsy (profil bez části s funkcí pohybu u entity s rychlostí po zemi, rozpor s rozměry) jsou varování podle R2-11; profil bez vitální části je varování (R2-16b) | jen ECSS |
 | F1.A3 | Data 5 entit | každá entita má profil, každá položka má provenienci "pracovní odhad" se zdrojem úvahy; vlk, jelen, zajíc a člověk se liší jen daty, kód žádný druh nezná | katalog nová verze |
 | F1.A4 | Otisk a přehled | změna profilu změní otisk vstupů a zastará odchylky (`deviation_stale`); druhé `--regeneruj` beze změn | ECSS otisk se jednou změní, presety se přegenerují |
-| F1.A5 | Sjednocení dokumentace s R2-18 | koncept ECSS sekce 6 a E1-23 uvádí, že anatomie je v kódu jako pracovní odhad podle rozhodnutí Jana a tabulka se s repem srovná později; rozsah úprav viz R2-22 | jen dokumentace |
+| F1.A5 | Sjednocení dokumentace s R2-18 | koncept ECSS sekce 6 a E1-23 uvádí, že anatomie je v kódu jako pracovní odhad podle rozhodnutí Jana a tabulka se s repem srovná později; jen doplněná poznámka o rozhodnutí, původní text zůstává (R2-22) | jen dokumentace |
 | F1.A6 | Odvození volných částí (R2-17) | jedna funkce v jádru ECSS počítá volné části jako součet počtů částí s funkcí úchop a bez funkce pohyb, adaptér a přehled ji jen přebírají; v datech ani modelu pole volných částí není a validace ho odmítne jako neznámou položku; test na datech katalogu: člověk 2 (ruce), vlk 1 (ústa jako úchop bez pohybu), jelen a zajíc podle dat (pracovní odhad 0); očekávané hodnoty jsou jen v testu, kód žádný druh nezná | jen ECSS; Organismus beze změny |
 
 ### F2 Napojení na M01 až M06, řez 2B
@@ -144,7 +148,7 @@ Rozdělení odpovědnosti:
 
 #### F2.7 Profil anatomie v Organismu (R2-14), řez 2B
 
-- **API.** `SpeciesAnatomy` dostane volitelný profil (výchozí hodnota null) jako nový nepovinný parametr konstruktoru a vlastnost jen pro čtení. Přibudou veřejné typy pro profil a část těla; přesný počet a tvar podle R2-21. Nové identifikátory anglicky, XML dokumentace česky. Povrch vzroste ze 120 na 120 plus počet nových typů; `ZASADY_API.md` sekce 1.5 a 1.10 se doplní ve stejné větvi a ř. 284 se opraví ze 117 na skutečný počet.
+- **API.** `SpeciesAnatomy` dostane volitelný profil (výchozí hodnota null) jako nový nepovinný parametr konstruktoru a vlastnost jen pro čtení. Přibudou veřejné typy pro profil a část těla; typ části, funkce, úchop a obrana jsou řetězcové klíče z dat (R2-21), takže nový typ části nemění API. Klíče se v konstruktoru kontrolují jen syntakticky jako ostatní klíče (`ModuleGraph.IsValidId`), věcně je hlídá validace ECSS. Nové identifikátory anglicky, XML dokumentace česky. Povrch vzroste ze 120 na 120 plus počet nových typů; `ZASADY_API.md` sekce 1.5 a 1.10 se doplní ve stejné větvi a ř. 284 se opraví ze 117 na skutečný počet.
 - **Load a serializace definice.** `OrganismDefinition.Load` přijímá `SpeciesAnatomy` jako objekt; serializace definice druhu v Organismu dnes neexistuje (o: žádný JSON ani `Deserialize` v `cs/Willage.Organism`), takže se žádný formát nemění. `AnatomyModule` nemá `ExportState`/`ImportState` (dluh ze sekce 10 `ZASADY_API.md`) a profil je data druhu, ne stav instance, takže se uložení stavu netýká. Kontrola profilu v konstruktoru stejně jako u ostatních `Species*` (neplatný počet nebo prázdný klíč vyhodí výjimku); hlavní brána zůstává validace ECSS.
 - **Kompatibilita.** Existující volání `new SpeciesAnatomy(...)` a `Load` bez profilu se překládají a chovají beze změny (nepovinný parametr na konci). `ReferenceCreatures` a všechny testy zůstávají bez profilu, `Load` profil nevyžaduje. Profil čte jen nový test, žádný modul.
 - **Volné části (R2-17).** Profil v Organismu nese jen části s funkcemi, volné části v něm nejsou jako uložená hodnota (zdvojený zdroj pravdy) ani jako výpočet (druhá implementace téhož vzorce vedle ECSS). Odvození v Organismu přijde až s prvním modulem, který je čte (mimo řez 2), a pak jen jako výpočet nad částmi profilu.
@@ -157,8 +161,8 @@ Až po F2. Každý modul vlastní řez s vlastním plánem, auditem a souhlasem 
 
 ### Závislosti a kapacita
 
-- **2A:** F1.1 a F1.2 nezávislé, jdou první. F1.A nezávisí na F0.1 (R2-18) a může začít hned po schválení plánu; jedno pravidlo F1.A2 čeká na R2-16b. F1.3 a F1.4 čekají na F0.1 (export vzorců od Jana). F1.A2 lapsy proti rozměrům potřebují rozměry z F1.3; do té doby se validují proti dnešním datům, nebo se ten laps přidá až po F1.3.
-- **2B:** začne až po merge 2A do main. Pořadí F2.1, F2.2, F2.3, F2.4, F2.5; F2.6 po F2.2; F2.7 po F2.6 a R2-21. Cyklus není: ECSS nečte Organismus, 2B jen čte výstup 2A, Organismus nezná ECSS ani po F2.7 (profil jsou vlastní typy Organismu, mapuje je adaptér).
+- **2A:** F1.1 a F1.2 nezávislé, jdou první. F1.A nezávisí na F0.1 (R2-18) a může začít hned po schválení plánu. F1.3 a F1.4 čekají na F0.1 (export vzorců od Jana). F1.A2 lapsy proti rozměrům potřebují rozměry z F1.3; do té doby se validují proti dnešním datům, nebo se ten laps přidá až po F1.3.
+- **2B:** začne až po merge 2A do main. Pořadí F2.1, F2.2, F2.3, F2.4, F2.5; F2.6 po F2.2; F2.7 po F2.6. Cyklus není: ECSS nečte Organismus, 2B jen čte výstup 2A, Organismus nezná ECSS ani po F2.7 (profil jsou vlastní typy Organismu, mapuje je adaptér).
 - **Úzké hrdlo jsou data:** F1.4 desítky surových hodnot pro 5 entit (o: dnes 28 hodnot na entitu); F1.A3 odhadem 4 až 12 typů částí na entitu, tedy 20 až 60 záznamů pro 5 entit, všechny jako pracovní odhad.
 
 Odhad rozsahu (odhad, ne závazek), vztaženo k plánu bez anatomie:
@@ -167,7 +171,7 @@ Odhad rozsahu (odhad, ne závazek), vztaženo k plánu bez anatomie:
 - **2B:** původní F2 střední, F2.6 malý, F2.7 střední (veřejné typy, konstruktor, zápis API, test neměnnosti hashů). 2B asi o 40 až 50 procent větší než původní F2.
 - **Celý řez 2:** asi o 70 až 90 procent větší než plán bez anatomie.
 
-Větve (R2-19, použití R2-20): NÁVRH, že `ecss-rez-2` slouží jako 2A. Na ní je plán celého řezu 2 (2A i 2B), po schválení přibude kód 2A, audit a opravy a po souhlasu Jana merge `--no-ff` do main. 2B dostane vlastní větev z main (název NÁVRH `ecss-rez-2b`) až po merge 2A; plán 2B zůstává v tomto dokumentu a na začátku větve 2B se zreviduje proti mergnutému stavu.
+Větve (R2-19 a R2-20, ROZHODNUTO): `ecss-rez-2` slouží jako 2A. Na ní je plán celého řezu 2 (2A i 2B), po schválení přibude kód 2A, audit a opravy a po souhlasu Jana merge `--no-ff` do main. 2B dostane vlastní větev `ecss-rez-2b` z main až po merge 2A; plán 2B zůstává v tomto dokumentu a na začátku větve 2B se zreviduje proti mergnutému stavu.
 
 ### Dopad na testy (odhad)
 
@@ -178,12 +182,7 @@ Větve (R2-19, použití R2-20): NÁVRH, že `ecss-rez-2` slouží jako 2A. Na n
 
 ### 4.1 Otevřené body pro Jana
 
-| ID | Otázka | Varianty | NÁVRH |
-| --- | --- | --- | --- |
-| R2-16b | Profil bez vitální části | a) chyba validace; b) varování | b), shodně s R2-11; tvor bez vitální části je spíš laps dat než neplatný kontrakt |
-| R2-20 | Použití větví | a) `ecss-rez-2` jako 2A, 2B vlastní větev `ecss-rez-2b` z main po merge 2A; b) `ecss-rez-2` jen pro plán, merge plánu do main, pak nové větve 2A a 2B | a), plán a kód 2A jsou na jedné větvi podle workflow řezů a nic se nemerguje navíc |
-| R2-21 | Tvar typů anatomie v Organismu | a) typ části, funkce, úchop a obrana jako řetězcové klíče z dat (žádný výčet taxonomie v kódu Organismu); b) veřejné výčty pro všechny čtyři; c) výčet jen pro úchop (6 pevných hodnot z inventáře), ostatní klíče | a), drží obecnost a F1.A1 (taxonomie jako data), nový typ nevyžaduje změnu API; nevýhoda: překlep v klíči zachytí jen validace ECSS, ne překladač |
-| R2-22 | Úprava konceptu ECSS a E1-23 kvůli R2-18 | a) doplnit poznámku o rozhodnutí Jana a ponechat původní text; b) přepsat podmínku | a), historie rozhodnutí zůstane čitelná |
+Žádný otevřený bod k rozhodnutí. Zbývá jen závislost na datech: export vzorců od Jana (F0.1) pro F1.3 a F1.4.
 
 ### 4.2 Mimo řez 2 (R2-13, ROZHODNUTO)
 
@@ -200,7 +199,7 @@ Větve (R2-19, použití R2-20): NÁVRH, že `ecss-rez-2` slouží jako 2A. Na n
 - Anatomie výrazně zvětšuje řez (sekce 3, asi o 70 až 90 procent). Rozdělení na 2A a 2B (R2-19) drží audity menší.
 - Data anatomie jako pracovní odhad bez tabulky (R2-18): později se mohou rozejít s listem Anatomie a rozsahy; srovnání tabulky s repem je otevřená práce mimo řez 2.
 - Riziko zadrátování: struktura těla podle vlka. Pojistka: typy a funkce jako data modelu, testy na vlkovi, býložravci a člověku, žádná větev podle id druhu.
-- Předčasné API (R2-14 b): veřejné typy anatomie bez spotřebitele se pravděpodobně změní s M12 nebo M11; volba R2-21 a) tento dopad zmenšuje.
+- Předčasné API (R2-14 b): veřejné typy anatomie bez spotřebitele se pravděpodobně změní s M12 nebo M11; řetězcové klíče (R2-21) tento dopad zmenšují.
 - Neměnnost hashů po F2.7 stojí na tom, že profil nic nečte; každé pozdější čtení profilu modulem je nový řez se souhlasem Jana.
 - Adaptér dnes obsahuje klíče polí, která v Organismu neexistují, kontrakt adaptéru proti Organismu není testem hlídaný (F2.1).
 - Generovaný preset není spotřebovaný žádným testem Organismu, takže dnes chybu mapování nic nezachytí.
