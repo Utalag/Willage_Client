@@ -53,6 +53,16 @@ public static class Program
             "pořadí Inteligence vede lidský strop před průměrným člověkem");
         Is(Score(byId["vlk_obecny"], "smell") > Score(byId["clovek"], "smell"),
             "vlk má vyšší Čich než člověk při přírodní kalibraci");
+        Is(Score(byId["vlk_obecny"], "smell") > Score(byId["jelen_evropsky"], "smell"),
+            "vlk má vyšší Čich než jelen");
+        var macrosmatic = catalog.Entities
+            .Where(e => e.Tags.Contains("makrosmatik", StringComparer.Ordinal))
+            .Select(e => e.Id).ToArray();
+        Is(macrosmatic.Contains("jelen_evropsky") && macrosmatic.Contains("vlk_obecny") &&
+           macrosmatic.All(id => Score(byId[id], "smell") > Score(byId["clovek"], "smell") &&
+                                 MetricScore(byId[id], "smell_detection_threshold_ppm") >
+                                 MetricScore(byId["clovek"], "smell_detection_threshold_ppm")),
+            "každý makrosmatik, dravec i býložravec, má Čich i práh detekce lepší než člověk");
         Is(Score(byId["zajic_polni"], "ground_movement") > Score(byId["clovek"], "ground_movement"),
             "zajíc má vyšší Pohyb po zemi než člověk");
 
@@ -432,6 +442,9 @@ public static class Program
     static double? Score(EntityEvaluation evaluation, string propertyId) => Property(evaluation, propertyId).Score;
 
     static int? Rank(EntityEvaluation evaluation, string propertyId) => Property(evaluation, propertyId).Rank;
+
+    static double? MetricScore(EntityEvaluation evaluation, string metricId) =>
+        evaluation.MetricScores.First(s => s.MetricId == metricId).Score;
 
     static double? Metric(EntityEvaluation evaluation, string metricId) =>
         evaluation.MetricScores.First(s => s.MetricId == metricId).Score;

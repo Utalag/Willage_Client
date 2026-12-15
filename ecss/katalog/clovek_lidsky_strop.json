@@ -199,10 +199,10 @@
     },
     {
       "metric_id": "smell_discrimination_index",
-      "value": 5,
+      "value": 55,
       "unit": "index",
       "evidence_status": "estimated",
-      "source": "referencni jedinec lidskeho stropu ECSS 1A, odhad; mimo Inteligenci stejny predpoklad jako prumerny clovek",
+      "source": "referencni jedinec lidskeho stropu ECSS 1A, odhad; mimo Inteligenci stejny predpoklad jako prumerny clovek; oprava 2026-12-15: hodnota vracena z prohozene metriky prahu a rozlisovani",
       "model_version": "ecss-model-1a-2"
     },
     {
@@ -223,10 +223,10 @@
     },
     {
       "metric_id": "smell_detection_threshold_ppm",
-      "value": 55,
+      "value": 5,
       "unit": "ppm",
       "evidence_status": "estimated",
-      "source": "referencni jedinec lidskeho stropu ECSS 1A, odhad; mimo Inteligenci stejny predpoklad jako prumerny clovek",
+      "source": "referencni jedinec lidskeho stropu ECSS 1A, odhad; mimo Inteligenci stejny predpoklad jako prumerny clovek; oprava 2026-12-15: hodnota vracena z prohozene metriky prahu a rozlisovani",
       "model_version": "ecss-model-1a-2"
     },
     {

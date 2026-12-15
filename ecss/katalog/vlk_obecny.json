@@ -4,7 +4,8 @@
   "entity_type": "real_species",
   "tags": [
     "dravec",
-    "hrozba"
+    "hrozba",
+    "makrosmatik"
   ],
   "movement_environments": [
     "ground"
@@ -199,10 +200,10 @@
     },
     {
       "metric_id": "smell_discrimination_index",
-      "value": 0.01,
+      "value": 80,
       "unit": "index",
       "evidence_status": "estimated",
-      "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
+      "source": "pracovni odhad ECSS, typicky dospely jedinec; oprava 2026-12-15: hodnoty prahu detekce a indexu rozlisovani pachu byly v 1A prohozene mezi metrikami, vraceno do spravnych metrik; smer (makrosmaticky savec ma prah o rady nizsi nez clovek) podle Walker et al. 2006 Appl Anim Behav Sci 97:241-254 a Wackermannova et al. 2016 Physiol Res 65:369-390, konkretni cisla neoverena",
       "model_version": "ecss-model-1a-2"
     },
     {
@@ -223,10 +224,10 @@
     },
     {
       "metric_id": "smell_detection_threshold_ppm",
-      "value": 80,
+      "value": 0.01,
       "unit": "ppm",
       "evidence_status": "estimated",
-      "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
+      "source": "pracovni odhad ECSS, typicky dospely jedinec; oprava 2026-12-15: hodnoty prahu detekce a indexu rozlisovani pachu byly v 1A prohozene mezi metrikami, vraceno do spravnych metrik; smer (makrosmaticky savec ma prah o rady nizsi nez clovek) podle Walker et al. 2006 Appl Anim Behav Sci 97:241-254 a Wackermannova et al. 2016 Physiol Res 65:369-390, konkretni cisla neoverena",
       "model_version": "ecss-model-1a-2"
     },
     {

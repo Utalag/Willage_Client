@@ -198,10 +198,10 @@
     },
     {
       "metric_id": "smell_discrimination_index",
-      "value": 5,
+      "value": 55,
       "unit": "index",
       "evidence_status": "estimated",
-      "source": "kalibracni profil prumerneho cloveka ECSS 1A, odhad",
+      "source": "kalibracni profil prumerneho cloveka ECSS 1A, odhad; oprava 2026-12-15: hodnota vracena z prohozene metriky prahu a rozlisovani, cislo neoverene",
       "model_version": "ecss-model-1a-2"
     },
     {
@@ -222,10 +222,10 @@
     },
     {
       "metric_id": "smell_detection_threshold_ppm",
-      "value": 55,
+      "value": 5,
       "unit": "ppm",
       "evidence_status": "estimated",
-      "source": "kalibracni profil prumerneho cloveka ECSS 1A, odhad",
+      "source": "kalibracni profil prumerneho cloveka ECSS 1A, odhad; oprava 2026-12-15: hodnota vracena z prohozene metriky prahu a rozlisovani, cislo neoverene",
       "model_version": "ecss-model-1a-2"
     },
     {
