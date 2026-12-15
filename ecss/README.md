@@ -70,8 +70,10 @@ nízká nebo neznámá hodnota.
   a rozsahy z HeroesOfLegends_V2 jsou návrh pro 1C (E1-23 až E1-27),
   zatím laděné v prototypu v Google Tabulkách na listu Anatomie
   a rozsahy, do kódu přejdou až po odladění v tabulce. Rozhodnutí
-  o Inteligenci zvířat je v sekci 0.6 plánu a jeho provedení v E1-28,
-  nejdřív v tabulce a potom v kódu. Koncepční
+  o Inteligenci zvířat je v sekci 0.6 plánu. Adaptér podle Q4 a Q6
+  v sekci 0.7 už dává ne-humanoidům náhledový stupeň Inteligence 1
+  a entitě se štítkem `bez_mozku` stupeň 0, manuální výjimky a zbytek
+  provedení podle E1-28 přijdou až po odladění v tabulce. Koncepční
   návrh zbraní pro Organismus je v
   [../organismus/navrhy/koncept-zbrane-a-boj.md](../organismus/navrhy/koncept-zbrane-a-boj.md).
   Studie využití uceleného konceptu ECSS v Organismu je v

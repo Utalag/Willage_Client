@@ -456,7 +456,10 @@ Rozhodnutí Jana, závazná pro další práci:
   manuální výjimkou. Škálování obyčejných zvířat neplatí.
 - Hlavní katalog 21 entit včetně top zástupců a člověka na lidském
   stropu, presety bez změny veřejného povrchu Organismu.
-- Anatomie a rozsahy nejdřív v tabulce, až se odladí, tak do kódu.
+- Anatomie a rozsahy těla nejdřív v tabulce, až se odladí, tak do
+  kódu. Rozsahy individuality kolem indexu jsou na Janův pokyn už
+  v kódu 1A jako pracovní provedení, šířky a tvar rozdělení jsou
+  pracovní hodnoty.
 - Index hodnoty určuje průměrnou hodnotu druhu a kolem indexu se
   definují rozsahy pro míru náhodné individuality jedince.
 - Zbraně vrozené a nástroje se nevylučují a musí jít určit, co smí
@@ -551,8 +554,12 @@ Rozpory a nedodělky, které sjednocení pojmenovává, ale nerozhoduje:
   například člověk na lidském stropu a skutečné hodnoty top zástupců
   v něm chyběly a kalibrace není doladěná. Prototyp je nástroj
   ladění, ne zdroj pravdy.
-- Kód 1A a 1B zatím nepromítá rozhodnutí o Inteligenci zvířat ani
-  anatomii a rozsahy. Pořadí je nejdřív tabulka, potom kód.
+- Kód 1B z rozhodnutí o Inteligenci zvířat promítá jen náhled:
+  ne-humanoid má náhledový stupeň 1 a entita se štítkem `bez_mozku`
+  stupeň 0 (Q4 a Q6). Manuální výjimky, režim Inteligence entity
+  a anatomie s rozsahy těla v kódu nejsou, pořadí je nejdřív
+  tabulka, potom kód. Rozsahy individuality kolem indexu jsou
+  v kódu 1A jako pracovní provedení.
 - Člověk na lidském stropu je referenční jedinec zapsaný jako
   katalogová entita vedle druhů. Ostatní vlastnosti mimo Inteligenci
   má zatím jako předpoklad průměrného člověka a preset pro něj

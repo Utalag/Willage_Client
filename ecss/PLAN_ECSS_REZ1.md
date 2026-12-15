@@ -249,9 +249,12 @@ Všechny body schválil podle návrhu.
   povolená (P1).
 - **Q2 Data Čichu.** Práh detekce pachu a index rozlišování pachů byly
   v katalogu 1A u všech pěti entit prohozené mezi metrikami. Hodnoty
-  jsou vrácené do správných metrik jako pracovní odhad: směr, kdy
-  makrosmatický savec má práh o řády nižší než člověk, je podložený
-  literaturou, konkrétní čísla ověřená nejsou. Vlk, jelen a zajíc
+  jsou vrácené do správných metrik jako pracovní odhad. Konkrétní
+  čísla ověřená nejsou a pro vlka, jelena ani zajíce doložená nejsou.
+  Citace v katalogu jsou orientační: Walker et al. 2006 měří prahy
+  u psa, přehled Wackermannová et al. 2016 uvádí, že rozdíl psa
+  a člověka závisí na látce a metodice. U obou lidí je prohození
+  odvozené z konzistence celého sloupce, ne ze zdroje. Vlk, jelen a zajíc
   nesou štítek `makrosmatik` a test hlídá, že každý makrosmatik má
   Čich i práh detekce lepší než člověk a vlk Čich vyšší než jelen.
 - **Q3 Pád generátoru jedinců.** Rozsah individuality počítá dolní
@@ -272,6 +275,14 @@ Všechny body schválil podle návrhu.
   význam úrovní 400, 700, 800 a 1000, ne konkrétní surová čísla. Kotvy
   700 Síly a Odolnosti jsou odvozené mechanicky jako kotva 800 děleno
   1,44, kotvy 700 dílčích parametrů Inteligence jako kotva 800 krát 7/8.
+  Kotvy 1000 Síly a Odolnosti jsou kotva 800 krát 5/3 a všechny kotvy
+  Inteligence leží na přímce surová hodnota = skóre krát 100/430.
+- **Audit po Q1 až Q7** (2026-12-15). Nezávislý audit potvrdil Q1, Q3,
+  Q4, Q6 a Q7 v kódu a testech. Opraveno: duplicitní varování
+  `range_ceiling_clipped` u vlastnosti už oříznuté stropem, pravdivější
+  provenience dat Čichu a kotev 1000 a Inteligence, zastaralé věty
+  v konceptu a README. Hodnoty Čichu u člověka zůstávají pracovní
+  odhad k potvrzení Janem.
 - **Drobnosti.** Generované presety se zaokrouhlují na 4 desetinná
   místa bez šumu plovoucí čárky. Porovnání požadavků nástroje
   s profilem tvora v konceptu a studii je doporučení ZBR-02, ne
