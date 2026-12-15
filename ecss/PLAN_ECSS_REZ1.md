@@ -1,9 +1,10 @@
 # ECSS řez 1: katalog, převodník a adaptér do Organismu
 
 Stav: návrh prvního řezu k rozhodnutí Jana, 2026-12-15, upravený podle
-Janových rozhodnutí o univerzálním jádru, náhledových stupních, první sadě
-10 zástupců zvěře a průměrného člověka a top zástupcích v hlavním katalogu. Kód se podle tohoto
-plánu nespouští bez Janova pokynu. Východiskem je koncept ECSS v1.0, který
+Janových rozhodnutí o univerzálním jádru, náhledových stupních a složení
+hlavního katalogu (sekce 0.1 a 4.1) a podle rozhodnutí Jana k nezávislému
+posouzení plánu (sekce 0.4). Kód se podle tohoto plánu nespouští bez
+Janova pokynu. Východiskem je koncept ECSS v1.0, který
 Jan řešil s GPT a předal jako `ECSS_Koncept_v1.0_0_d29s.md`. Koncept je
 koncepční specifikace, číselné příklady v něm jsou kalibrační a herní návrhy,
 ne vědecké normy. Nic z konceptu není rozhodnuté v repu, dokud to Jan
@@ -36,14 +37,15 @@ neschválí, s výjimkou bodů v sekci 0.1.
   špatný, ale je orientovaný primárně na humanoidy. Z ECSS může vzniknout
   herní systém pro humanoidy i zvířata (Jan, 2026-12-15). První řez proto
   nesmí univerzální škály přizpůsobit humanoidním stupňům.
-- První sada katalogu a prototypu je 10 zástupců zvěře a průměrný člověk
-  (Jan, 2026-12-15). Sada je vyjmenovaná v sekci 4.1. Hlavní katalog
-  prototypu se rozšiřuje o top zástupce, referenční specialisty pro
-  strop 800, jako katalogové entity ve stejném rozvržení tvor v řádku
-  a `metric_id` ve sloupcích. Vstupují do transformací, kategorií,
-  pořadí a validace stejně jako ostatní entity a jsou označení jako
-  referenční specialisté, hodnoty `estimated`, prázdné prostředí je
-  neaplikovatelné (Jan, 2026-12-15).
+- Hlavní katalog tvoří 10 zástupců zvěře, průměrný člověk, člověk na
+  lidském stropu a 9 top zástupců, referenčních specialistů pro strop
+  800, celkem 21 entit (Jan, 2026-12-15; člověk na lidském stropu viz
+  0.4, P5). Entity jsou vyjmenované v sekci 4.1, ostatní sekce na ni
+  odkazují. Top zástupci jsou katalogové entity ve stejném rozvržení
+  tvor v řádku a `metric_id` ve sloupcích, vstupují do transformací,
+  kategorií, pořadí a validace stejně jako ostatní entity a jsou
+  označení jako referenční specialisté s hodnotami `estimated`. Prostředí
+  pohybu, které se na entitu nevztahuje, je neaplikovatelné.
 - Pohyb se dělí na let, plavání a pohyb po zemi jako tři samostatné
   vlastnosti, ne jedna vlastnost Pohyb (Jan, 2026-12-15). Příklad je
   vydra: plave, ale i chodí po zemi, a v každém prostředí jinak.
@@ -89,8 +91,10 @@ neschválí, s výjimkou bodů v sekci 0.1.
   definice druhu v Organismu.
 - Parametry modulů M07 až M20, které v kódu zatím neexistují. Jsou
   vyjmenované v sekci 7.8 jako odložené.
-- Výběr konkrétních biologických specialistů jako referencí 800 pro čich,
-  sluch, zrak a výbušnost. První řez definuje mechanismus kotev, konkrétní
+- Konečný výběr biologických specialistů jako referencí 800 pro čich,
+  sluch, zrak a výbušnost. Slon (Čich), gepard (Výbušnost), sova (Zrak)
+  a netopýr (Sluch) jsou v prvním řezu jen pracovní kalibrace, viz
+  E1-03. Kotvy jsou data modelu s vlastní proveniencí (P1), konečné
   referenční entity a jejich surové hodnoty doplní samostatný krok.
 - Uživatelské rozhraní katalogu, editor entit a vizualizace škál. První řez
   je datový a výpočetní, výstupem je generovaný přehled v textu.
@@ -103,16 +107,59 @@ neschválí, s výjimkou bodů v sekci 0.1.
 - Další zástupci mimo hlavní katalog z prototypu v Google Tabulkách:
   skřet, elf, kočka, pes a vydra na listu rozšíření a pět evropských
   vrcholových predátorů a pět domácích zvířat na listu dalších
-  zástupců. Nevstupují do hlavních transformací, kategorií, pořadí ani
-  validace hlavního katalogu, jejich skóre počítá samostatná
-  transformace dalších zástupců. Vydra je na rozšíření jako příklad
-  tvora se dvěma prostředími pohybu. Top zástupci, referenční
-  specialisté pro strop 800, odložením nejsou: podle rozhodnutí Jana
-  jsou katalogovými entitami hlavního katalogu 10 plus 1 plus 9
-  a vstupují do hlavních transformací, kategorií, pořadí a validace.
+  zástupců. Nevstupují do kategorií, pořadí ani validace hlavního katalogu. Při
+  fixních kotvách podle sekce 5.2 je skóre entity stejné, ať je
+  v katalogu, nebo ne. Samostatná transformace dalších zástupců
+  v prototypu má smysl jen tehdy, když prototyp počítá z rozložení
+  katalogu, což ověřuje povinný krok v sekci 15 (P4). Vydra je na rozšíření jako příklad
+  tvora se dvěma prostředími pohybu. Top zástupci a člověk na lidském stropu odložením
+  nejsou, patří do hlavního katalogu podle sekce 4.1.
   List top zástupců v prototypu drží mapování parametrů na top
   zástupce a řádky entit napojené vzorci na hlavní katalog, aby
   nevznikly dvě verze hodnot.
+
+### 0.4 Rozhodnutí Jana k posouzení plánu
+
+Jan 2026-12-15 schválil tyto návrhy z nezávislého posouzení plánu.
+Ostatní sekce na ně odkazují značkou P1 až P8.
+
+- **P1 Surové hodnoty top zástupců a kotva 800** (Jan, 2026-12-15).
+  Gepard, sokol a delfín mají v katalogu skutečné surové hodnoty. Kotva
+  800 je data modelu s vlastní proveniencí a nepochází z odhadu entity,
+  takže změna odhadu top zástupce neposune skóre ostatních entit.
+  Dílčí metrika nad kotvou je u biologického profilu povolená,
+  normalizace ji ořízne. Strop 800 platí pro skóre vlastnosti, ne pro
+  dílčí metriku.
+- **P2 Neaplikovatelnost jen u prostředí pohybu** (Jan, 2026-12-15).
+  Neaplikovatelná je jen vlastnost prostředí pohybu a nesnižuje pokrytí.
+  U Inteligence a ostatních vlastností se hodnota nevynechává, zapisuje
+  se jako nízká, nebo jako neznámá, která snižuje pokrytí. Příklad:
+  používání nástrojů u zvířat.
+- **P3 Presety bez změny veřejného povrchu Organismu** (Jan, 2026-12-15).
+  V prvním řezu se presety generují do testovacího projektu jako náhrada
+  `ReferenceCreatures`, nebo jako `internal` typy. Veřejný povrch Organismu
+  se nemění. Veřejné presety se řeší až později s vlastním záznamem
+  v `organismus/ZASADY_API.md`.
+- **P4 Ověření vzorců prototypu** (Jan, 2026-12-15). Před převzetím čísel
+  z prototypu v Google Tabulkách se ověří jeho vzorce. Pokud transformace
+  používají min, max nebo percentil přes katalog, přestaví se na fixní
+  kotvy. Je to povinný krok, viz sekce 15.
+- **P5 Člověk na lidském stropu** (Jan, 2026-12-15). Hlavní katalog
+  dostává entitu člověk, lidský strop, se souhrnnou Inteligencí asi 633,
+  tedy stupněm 18 v náhledu, jako referenční entitu pro učení, hloubku
+  a abstraktní uvažování a plánování. Hlavní katalog má 21 entit.
+- **P6 Pracovní kalibrace specialistů** (Jan, 2026-12-15). Slon pro Čich
+  a gepard pro Výbušnost jsou pracovní kalibrace, ne konečný výběr
+  specialistů, viz E1-03. Kolibřík se přesouvá na obratnost ve vzduchu
+  pod vlastností Let. Top zástupce pozemní Obratnosti je otevřený, viz
+  E1-16. Tabulka 4.1 uvádí i top zástupce Inteligence a pracovní top
+  zástupce Zraku a Sluchu.
+- **P7 SpeciesId průměrného člověka** (Jan, 2026-12-15). Zůstává `clovek`,
+  shodně s testy Organismu.
+- **P8 Zúžení fáze 1A** (Jan, 2026-12-15). Fáze 1A je jádro se 3 až 4
+  vlastnostmi, tedy Síla, Pohyb po zemi, Inteligence a jeden smysl,
+  a 5 entitami. Plná sada vlastností a entit se přesouvá do fáze 1C.
+  Které entity a který smysl budou v 1A, je NÁVRH v sekci 11.1.
 
 ## 1. Ověřený stav repa
 
@@ -134,9 +181,13 @@ Ověřeno čtením kódu a během testů na větvi `ecss-rez-1` z mainu `442f3f6
   `organismus/M20_...`, kód pro ně není.
 - Referenční tvorové jsou v `cs/Willage.Organism.Tests/ReferenceCreatures.cs`:
   jelen evropský, zajíc polní, vlk obecný, člověk a skřet. Soubor sám říká,
-  že jde o pracovní testovací data, ne závazné herní hodnoty. Dnes jsou to
-  ručně psané hodnoty přímo v testech, bez provenience a bez kontroly
-  vzájemných pořadí mezi druhy.
+  že jde o pracovní testovací data, ne závazné herní hodnoty. Dnes jsou to ručně psané hodnoty přímo v testech, bez provenience a bez
+  kontroly vzájemných pořadí mezi druhy. Testy načítají druhy pod
+  `SpeciesId` `jelen_evropsky`, `zajic_polni`, `vlk_obecny`, `clovek` a `skret`.
+- Veřejný povrch `Willage.Organism` je v `organismus/ZASADY_API.md` přesný výčet
+  veřejných typů. Projekt dnes nemá žádná data druhů ani složku presetů,
+  referenční druhy žijí jen v testech a `Willage.Organism.Tests` vidí
+  vnitřní typy přes `InternalsVisibleTo`.
 - Atributy M02 jsou celočíselné stupně. Sada zvířete je Síla, Obratnost,
   Odolnost a Inteligence, sada humanoida přidává Charisma a Vzhled.
   Potvrzený rozsah stupňů je 1 až 32, vytrvalost zvířat má stejnou mez.
@@ -177,7 +228,8 @@ Principy převzaté z konceptu jako návrh:
    smyšlená. Odhad se nesmí tvářit jako měření.
 7. Adaptér výchozí hodnoty jen odvozuje, zdrojový profil ECSS nepřepisuje.
    Herní doladění je odchylka nad výchozí hodnotou, viz sekce 9.
-8. Generovaný preset je jediná cesta hodnot druhů do Willage. Ruční přepis
+8. Generovaný preset je jediná cesta hodnot druhů do Willage, v prvním
+   řezu jen do testů Organismu (P3). Ruční přepis
    generovaného výstupu mimo odchylky je zakázaný a kontrola regenerace ho
    odhalí, viz sekce 10.
 9. Pohyb není jedna schopnost. Pohyb po zemi, let a plavání jsou tři
@@ -252,21 +304,21 @@ První řez obsahuje:
 - validaci proti lapsům a rozsahům, viz sekce 8,
 - generování presetů Organismu a přehledu škál, deterministicky a
   s kontrolou regenerace,
-- 10 zástupců zvěře, průměrného člověka a 9 top zástupců, referenčních
-  specialistů pro strop 800, jako první katalogovou sadu hlavního katalogu,
-  s pracovními a odhadnutými hodnotami označenými podle provenience,
+- hlavní katalog 21 entit podle sekce 4.1 s pracovními a odhadnutými
+  hodnotami označenými podle provenience, v plném rozsahu až ve fázi 1C
+  (P8),
 - scénáře a testy podle sekce 11.
 
 První řez neobsahuje věci ze sekce 0.3. Zejména neobsahuje klasifikaci
 původu, podobnost, hybridy, stav jedince, kontext, editor ani napojení na
 Godot.
 
-### 4.1 První sada katalogu: 10 zástupců zvěře, průměrný člověk a top zástupci
+### 4.1 Hlavní katalog: 10 zástupců zvěře, průměrný člověk, lidský strop a top zástupci
 
-První sada je zvolená tak, aby pokrývala škály vlastností a parametry
-Organismu, ne aby byla úplným katalogem zvěře:
+Hlavní katalog je zvolený tak, aby pokrýval škály vlastností a parametry
+Organismu, ne aby byl úplným katalogem zvěře. Má 21 entit, 10 plus 1 plus 1 plus 9:
 
-| Entita | Proč je v první sadě |
+| Entita | Proč je v hlavním katalogu |
 | --- | --- |
 | jelen evropský | velký býložravec z referenčních tvorů, pohyb, zrak a výživa |
 | zajíc polní | malá kořist, sprint, výbušnost a obratnost |
@@ -276,42 +328,46 @@ Organismu, ne aby byla úplným katalogem zvěře:
 | divoké prase | silný všežravec, čich a odolnost |
 | srnec obecný | menší spárkatá zvěř, sprint a zrak |
 | kůň domácí | velký býložravec, síla, pohyb a vytrvalost |
-| sova pálená | noční specialista na zrak a sluch, létající zástupce |
-| netopýr | sluch jako biologický specialista, malá hmotnost a obratnost |
-| průměrný člověk | kalibrační reference lidské škály, cíle Síla 400 a souhrnná Inteligence 430 jako celkový průměr deseti dílčích parametrů, návrhy E1-01 a E1-02 |
-| slon africký | top zástupce, referenční specialista pro Sílu a Čich na stropu 800 |
-| gepard | top zástupce, referenční specialista pro běh, sprint a Výbušnost, laps rekalibrace sprintu |
-| pštros dvouprstý | top zástupce, referenční specialista pro chůzi a Pohyb po zemi |
-| velbloud jednohrbý | top zástupce, referenční specialista pro vytrvalost a Odolnost |
-| kolibřík | top zástupce, referenční specialista pro změnu směru a Obratnost |
-| rorýs obecný | top zástupce, referenční specialista pro Let |
-| sokol stěhovavý | top zástupce, referenční specialista pro maximální rychlost letu, laps rekalibrace střemhlavého letu |
-| delfín skákavý | top zástupce, referenční specialista pro Plavání, pozemní pohyb neaplikovatelný, laps rekalibrace plavání |
-| vrána obecná | top zástupce řešení problémů a používání nástrojů mezi zvířaty |
+| sova pálená | noční specialista, pracovní top zástupce Zraku (P6), i sluch, top zástupce Inteligence pro vnímání a pozornost, létající zástupce |
+| netopýr | pracovní top zástupce Sluchu (P6), top zástupce Inteligence pro prostorové uvažování, malá hmotnost a obratnost |
+| průměrný člověk | kalibrační reference lidské škály, `SpeciesId` `clovek` (P7), cíle Síla 400 a souhrnná Inteligence 430 jako celkový průměr deseti dílčích parametrů, návrhy E1-01 a E1-02 |
+| člověk, lidský strop | referenční entita trénovaného a geniálního jedince (P5), souhrnná Inteligence asi 633, stupeň 18 v náhledu, top zástupce Inteligence pro učení, hloubku a abstraktní uvažování a plánování |
+| slon africký | top zástupce Síly, pracovní kalibrace Čichu (P6), top zástupce Inteligence pro paměť a vztahy a sociální vazby |
+| gepard | top zástupce běhu a sprintu, pracovní kalibrace Výbušnosti (P6), skutečné surové hodnoty (P1) |
+| pštros dvouprstý | top zástupce chůze a Pohybu po zemi |
+| velbloud jednohrbý | top zástupce vytrvalosti a Odolnosti |
+| kolibřík | top zástupce obratnosti ve vzduchu pod vlastností Let (P6) |
+| rorýs obecný | top zástupce Letu |
+| sokol stěhovavý | top zástupce maximální rychlosti letu, skutečné surové hodnoty (P1) |
+| delfín skákavý | top zástupce Plavání, top zástupce Inteligence pro sociální komunikaci, pozemní pohyb neaplikovatelný, skutečné surové hodnoty (P1) |
+| vrána obecná | top zástupce Inteligence pro řešení problémů a používání nástrojů mezi zvířaty |
 
-Sova a netopýr mají v první sadě pozemní i letové hodnoty zvlášť.
+Sova a netopýr mají v hlavním katalogu pozemní i letové hodnoty zvlášť.
 Jejich dřívější rychlosti v prototypu byly rychlosti letu zapsané
 v pozemních metrikách, což je přesně laps, který rozdělení pohybu
 odstraňuje. Plavecké hodnoty mají zástupci, kteří plavou, ostatním
-zůstává plavání prázdné jako neaplikovatelné. Vydra není v hlavním
+zůstává plavání prázdné jako neaplikovatelné. Které entity hlavního
+katalogu plavou, je otevřené, viz E1-17. Vydra není v hlavním
 katalogu; v prototypu je na listu rozšíření jako příklad tvora,
 který plave i chodí po zemi a v každém prostředí má jiný výkon.
-Top zástupci jsou v hlavním katalogu jako referenční specialisté
-pro strop 800, hodnoty `estimated`, prázdné prostředí neaplikovatelné,
-a vstupují do transformací, kategorií, pořadí a validace stejně jako
-ostatní entity. U geparda, sokola a delfína je skutečné maximum
-sprintu, střemhlavého letu a plavání nad kotvou specialisty 800,
-kalibrační hodnota v katalogu je na kotvě 800 jako odhad prototypu
-a kotvy budou potřebovat rekalibraci, pokud mají top zástupci nést
-skutečná maxima. Je to laps kalibrace k rozhodnutí, ne důvod psát
-hodnotu nad 800.
+Top zástupci jsou referenční specialisté s hodnotami `estimated`, viz sekce
+0.1. Gepard, sokol a delfín mají v katalogu skutečné surové hodnoty
+sprintu, střemhlavého letu a plavání (P1). Kotva 800 je data modelu
+s vlastní proveniencí a nepochází z odhadu entity. Dílčí metrika nad
+kotvou je u biologického profilu povolená a normalizace ji ořízne na
+skóre nejvyšší kotvy metriky. Strop 800 platí pro skóre vlastnosti, ne
+pro dílčí metriku. Top zástupce pozemní Obratnosti je otevřený, viz
+E1-16. Výr a orel, top zástupci vnímání v prototypu, v hlavním katalogu
+nejsou, vnímání a pozornost v něm zastupuje sova.
 
 Jelen, zajíc, vlk a člověk přebírají pracovní hodnoty z
-`ReferenceCreatures`, označené jako odhadnuté. Ostatní zástupci mají
+`ReferenceCreatures`, označené jako odhadnuté. Průměrný člověk má `SpeciesId`
+`clovek` shodné s testy Organismu (P7). Člověk na lidském stropu je referenční
+entita, jeho id a případný preset jsou otevřené, viz E1-22. Ostatní zástupci mají
 v prototypu odhadnuté hodnoty typických dospělých jedinců, také označené
-jako odhadnuté. Žádná hodnota první sady se nevydává za měření, dokud
+jako odhadnuté. Žádná hodnota hlavního katalogu se nevydává za měření, dokud
 k ní není doložený zdroj. Skřet, elf, kočka a pes z dřívějšího prototypu
-jsou rozšíření mimo první sadu, ne součást hlavního srovnání.
+jsou rozšíření mimo hlavní katalog, ne součást hlavního srovnání.
 
 ## 5. Datový model
 
@@ -347,7 +403,9 @@ například pohyb po zemi, let a plavání, a definice vlastnosti pohybu
 se vyhodnocuje jen pro aplikovatelná prostředí. Neaplikovatelná
 vlastnost nemá skóre, kategorii ani pořadí a nesnižuje pokrytí
 profilu. Neznámá hodnota v aplikovatelném prostředí pokrytí snižuje
-jako každá jiná chybějící metrika.
+jako každá jiná chybějící metrika. Neaplikovatelnost platí jen pro
+prostředí pohybu (P2). U ostatních vlastností se hodnota nevynechává,
+zapisuje se jako nízká, nebo jako neznámá, která snižuje pokrytí.
 
 ### 5.2 Definice modelu
 
@@ -361,8 +419,10 @@ vlastnosti, ne skrytá chování kódu.
 
 Kotvy musí být monotónní podle směru metriky a skóre kotev v rozsahu 0 až
 1000. Normalizace je kusově lineární interpolace mezi sousedními kotvami,
-mimo krajní kotvy se výsledek omezí na skóre krajní kotvy, dokud definice
-metriky výslovně nepovolí extrapolaci do anomálního pásma.
+mimo krajní kotvy se výsledek omezí na skóre krajní kotvy, dokud definice metriky výslovně nepovolí extrapolaci do anomálního pásma.
+Kotvy jsou data modelu s vlastní proveniencí, ne hodnoty převzaté
+z odhadu konkrétní entity (P1). Surová hodnota nad nejvyšší kotvou je
+u biologického profilu platná a zůstává v katalogu beze změny.
 
 ### 5.3 Výsledek vyhodnocení
 
@@ -396,8 +456,10 @@ Adaptér a odchylky:
 
 Přesné signatury určí implementační krok 1A a zapíše je do tohoto plánu
 před kódem, aby audit měl co ověřovat. Veřejný povrch Organismu se prvním
-řezem nemění, generované presety používají jen existující veřejné typy
-definic druhů.
+řezem nemění (P3). Generované presety vznikají v testovacím projektu
+jako náhrada `ReferenceCreatures`, nebo jako `internal` typy, a používají jen
+existující veřejné typy definic druhů. Veřejné presety v Organismu
+přijdou až s vlastním záznamem v `organismus/ZASADY_API.md`.
 
 ## 6. Vlastnosti a dílčí metriky prvního řezu
 
@@ -425,7 +487,7 @@ Hodnoty jsou tedy rozdělené do skupin vlastností a každá skupina má
 různé druhy dílčích parametrů v přirozených jednotkách. Dílčí parametr se
 normalizuje vlastními kotvami a souhrnné skóre vlastnosti se z dílčích
 skóre dopočítává agregací s vahami a pokrytím. Prototyp v Google
-Tabulkách používá podmnožinu dílčích metrik, která stačí pro první sadu
+Tabulkách používá podmnožinu dílčích metrik, která stačí pro hlavní katalog
 a parametry Organismu, úplný seznam metrik vlastností doplní implementace
 podle této sekce a inventury v sekci 7.
 
@@ -446,14 +508,20 @@ ne jeden kognitivní index. Metriky prototypu jsou
 `prostorove_uvazovani_index`, `planovani_index` a
 `pouzivani_nastroju_index`. Každá má vlastní kotvy a váhu, v prototypu
 stejnou váhu 0,1 a stejné kotvy jako dřívější kognitivní index, a top
-zástupce pro kalibraci: vnímání sova, výr a orel, paměť slon, učení
-člověk, řešení problémů člověk a mezi zvířaty vrána, sociální
-komunikace delfín, vztahy slon, hloubka a abstraktní uvažování člověk,
-prostorové uvažování netopýr, plánování člověk a používání nástrojů
-člověk a mezi zvířaty vrána. Souhrnná Inteligence se dopočítává
+zástupce pro kalibraci: vnímání sova, výr a orel, paměť slon, učení člověk na lidském stropu, řešení problémů člověk a mezi
+zvířaty vrána, sociální komunikace delfín, vztahy slon, hloubka
+a abstraktní uvažování člověk na lidském stropu, prostorové uvažování
+netopýr, plánování člověk na lidském stropu a používání nástrojů
+člověk a mezi zvířaty vrána (P5, P6). Výr a orel v hlavním katalogu
+nejsou. Vlastní kotvy parametrů jsou zatím jen formální, prototyp
+má pro všechny parametry stejné kotvy. Překryv vnímání a pozornosti
+se Zrakem, Sluchem a Čichem je otevřený, viz E1-19. Souhrnná Inteligence se dopočítává
 váženou agregací dílčích skóre a pokrytí Inteligence se počítá zvlášť.
-Neaplikovatelný parametr, v prototypu používání nástrojů u většiny
-zvířat, je prázdný, ne nula, a snižuje pokrytí, ne skóre. Hodnoty jsou
+Inteligence nemá neaplikovatelné parametry (P2). Používání nástrojů
+u zvířat, která nástroje nepoužívají, se zapisuje jako nízká hodnota,
+a kde údaj chybí, jako neznámá hodnota, která snižuje pokrytí
+Inteligence. Vynechání by souhrn zvířete počítalo z devíti parametrů
+místo deseti a nadhodnotilo by ho proti člověku. Hodnoty jsou
 odhadnuté a označené `estimated`. Původní `kognitivni_index` je
 nahrazený a do souhrnu nevstupuje.
 
@@ -463,7 +531,8 @@ v každém parametru. Dílčí skóre člověka v prototypu se liší podle
 parametru a jejich vážený průměr dává souhrn 430. Lidský strop,
 trénovaný a geniální jedinec, odpovídá stupni 18 v nezávazné
 náhledové škále stupňů a platí pro souhrnnou Inteligenci, ne pro
-každý dílčí parametr zvlášť. Při náhledových kotvách 400 na 11,
+každý dílčí parametr zvlášť. V katalogu ho nese entita člověk na
+lidském stropu (P5). Při náhledových kotvách 400 na 11,
 700 na 20, 800 na 24 a 1000 na 32 odpovídá stupeň 18 souhrnnému
 skóre asi 633 a celkový průměr 430 stupni asi 12. Strop 18 je tedy pod humanoidním extrémem
 700, který má náhledový stupeň 20, a kotvy jsou v souladu, žádný laps
@@ -687,7 +756,9 @@ Chyby:
 - chybějící údaj je zapsaný jako nula bez stavu důkazu,
 - skóre vlastnosti je mimo 0 až 1000, humanoidní profil bez označení
   anomálie překračuje navržený strop 700, běžný biologický profil bez
-  označení anomálie překračuje navržený strop 800,
+  označení anomálie překračuje navržený strop 800; stropy platí pro skóre
+  vlastnosti, dílčí metrika nad kotvou je povolená a normalizace ji
+  ořízne (P1),
 - pořadí rychlostí pohybu je porušené v některém prostředí, tedy
   pozemní rychlosti, cestovní a maximální rychlost letu nebo cestovní
   a maximální rychlost plavání, násobiče pohybu nesplňují meze
@@ -711,7 +782,8 @@ Varování:
 - bezpečná vzdálenost útěku je menší než dosah zraku, nebezpečnost
   neodpovídá štítkům a vlastnostem, potravní hladina neodpovídá stravě,
 - odchylka posouvá entitu mimo její kategorii vlastnosti nebo přes jiný
-  druh na škále, viz sekce 9,
+  druh na škále, viz sekce 9; zacházení s top zástupci v tomto varování
+  je otevřené, viz E1-18,
 - surová hodnota a skóre si odporují v pořadí vůči jiné entitě, což se
   může stát jen chybou kotev nebo odchylkou, ne samotnou normalizací.
 
@@ -739,7 +811,7 @@ přepis výsledku, ale jako odchylka:
 | --- | --- |
 | `entity_id` | Entita katalogu. |
 | `target` | Parametr cílového systému, například `SpeciesMovement.RunSpeedMS`. |
-| `kind` | `multiplier` pro kladné číselné hodnoty, `additive` pro procenta a případně budoucí schválenou herní škálu, `set` jen pro kategorické hodnoty. Odchylka náhledového stupně není závazné herní doladění. |
+| `kind` | `multiplier` pro kladné číselné hodnoty, `additive` pro procenta a případně budoucí schválenou herní škálu, `set` jen pro kategorické hodnoty. Meze pro `additive` jsou otevřené, viz E1-20. Odchylka náhledového stupně není závazné herní doladění. |
 | `value` | Hodnota odchylky, násobek, přičtení nebo kategorická hodnota. |
 | `reason` | Důvod doladění, povinný. |
 | `author`, `date` | Kdo a kdy odchylku zavedl. |
@@ -766,7 +838,10 @@ Pravidla:
 
 Generátor čte katalog, model, adaptér a odchylky a vytváří:
 
-- generovaný kód presetů Organismu v `cs/Willage.Organism/Presets/Generated/`
+- generovaný kód presetů v testovacím projektu Organismu jako náhrada
+  ručně psaných hodnot `ReferenceCreatures`, místo je NÁVRH
+  `cs/Willage.Organism.Tests/Presets/Generated/`, případně jako `internal` typy,
+  bez změny veřejného povrchu Organismu (P3),
   s hlavičkou, že soubor se needituje ručně, a s verzemi katalogu, modelu a
   adaptéru a otiskem vstupů,
 - přehled škál v `ecss/generovano/` se skóre, kategoriemi, pořadím entit,
@@ -780,7 +855,7 @@ v testech generuje do paměti a porovnává s uloženým výstupem. Ruční pře
 generovaného souboru kontrola odhalí jako rozdíl.
 
 Referenční tvorové v testech Organismu se v prvním řezu nemažou. Krok 1C
-porovná výchozí hodnoty první sady s dnešními pracovními hodnotami
+porovná výchozí hodnoty hlavního katalogu s dnešními pracovními hodnotami
 referenčních tvorů a rozdíly zapíše do přehledu. Náhledové stupně se
 porovnávají s hodnotami z pravidel jen orientačně. Přepnutí testů a
 scénářů na generované presety a závazné mapování na herní škálu jsou
@@ -798,8 +873,23 @@ brána mezi fázemi, stejně jako u řezů M06.
 - Projekty `Willage.Ecss` a `Willage.Ecss.Tests`, datový model sekce 5,
   načtení modelu a katalogu z JSON, normalizace, agregace, kategorie a
   validace sekce 8 bez adaptéru.
-- Definice vlastností a metrik sekce 6 jako data v `ecss/model/`, kotvy
-  jako pracovní hodnoty označené v datech.
+- Rozsah 1A je zúžený na jádro (P8): 3 až 4 vlastnosti, tedy Síla,
+  Pohyb po zemi, Inteligence a jeden smysl, a 5 entit. Definice
+  vlastností a metrik jako data v `ecss/model/`, entity v `ecss/katalog/`,
+  kotvy jako pracovní hodnoty s proveniencí označené v datech.
+- NÁVRH entit 1A: čtyři referenční tvorové z `ReferenceCreatures`, kteří jsou
+  i v hlavním katalogu, tedy jelen evropský, zajíc polní, vlk obecný
+  a průměrný člověk (`clovek`), a jako pátý člověk na lidském stropu,
+  aby Inteligence měla kotvu lidského stropu. Pokrývají dva býložravce,
+  dravce a lidskou škálu a mají pracovní hodnoty i testy Organismu.
+  Alternativa za pátou entitu je skřet z `ReferenceCreatures`, ten je ale
+  rozšířením mimo hlavní katalog. Rozhoduje Jan.
+- NÁVRH smyslu 1A: Čich, protože mezi referenčními tvory má největší
+  rozptyl dosahů a ověří přírodní kalibraci. Alternativa je Zrak.
+  Rozhoduje Jan.
+- NÁVRH: let a plavání se v 1A testují jen na testovacích datech
+  mechanismu neaplikovatelného prostředí, jejich metriky a katalogové
+  hodnoty přijdou v 1C.
 - Testy: normalizace na kotvách a mezi nimi, směr metriky, chybějící údaj
   není nula, pokrytí a provizorní skóre, vážená agregace, geometrický
   průměr s nulou podle explicitního pravidla, neplatné kotvy a váhy,
@@ -827,27 +917,26 @@ brána mezi fázemi, stejně jako u řezů M06.
   kategorii a přes jiný druh jako varování, determinismus generování a
   kontrola regenerace, generovaný preset projde `OrganismDefinition.Load`.
 
-### 11.4 Fáze 1C: první sada katalogu a srovnání
+### 11.4 Fáze 1C: plná sada vlastností, hlavní katalog a srovnání
 
-- 10 zástupců zvěře, průměrný člověk a 9 top zástupců podle sekce 4.1
-  jako entity hlavního katalogu. Top zástupci jsou označení jako
-  referenční specialisté pro strop 800, hodnoty `estimated`, prázdné
-  prostředí neaplikovatelné, a vstupují do transformací, kategorií,
-  pořadí a validace stejně jako ostatní entity. Jelen, zajíc, vlk a člověk přebírají pracovní hodnoty
+- Plná sada vlastností sekce 6 a doplnění hlavního katalogu na všech
+  21 entit podle sekce 4.1 (P8). Jelen, zajíc, vlk a člověk přebírají pracovní hodnoty
   z `ReferenceCreatures` a označují se jako odhadnuté. Medvěd, liška,
   divoké prase, srnec, kůň, sova a netopýr mají odhadnuté hodnoty
   typických dospělých jedinců z prototypu, také označené jako odhadnuté.
+  Čísla z prototypu se přebírají až po povinném ověření jeho vzorců
+  podle sekce 15 (P4).
   Atributy se zpětně promítnou jen do nezávazného náhledu stupňů, ne do
   univerzálního skóre jako měření. Rychlosti, rozměry, dosahy smyslů a
   výživa se zapíšou jako surové hodnoty s proveniencí pracovních dat.
-- Skřet, elf, kočka, pes a vydra z prototypu nejsou v první sadě.
+- Skřet, elf, kočka, pes a vydra z prototypu nejsou v hlavním katalogu.
   Zůstávají rozšířením mimo hlavní katalog, transformace, kategorie,
   pořadí a validaci, dokud Jan nerozhodne o jejich zařazení. Vydra je
   příklad dvou prostředí pohybu, sova a netopýr mají pozemní a letové
   hodnoty zvlášť a plavci hlavního katalogu hodnoty plavání.
-  Laps rekalibrace kotev u geparda, sokola a delfína se vypíše
-  v přehledu škál.
-- Přehled škál první sady, kalibrační kontrola průměrného člověka a
+  Přehled škál vypíše surové hodnoty top zástupců, které leží nad
+  kotvou 800 a normalizace je ořízla (P1).
+- Přehled škál hlavního katalogu, kalibrační kontrola průměrného člověka a
   srovnání výchozích hodnot s dnešními hodnotami `ReferenceCreatures`,
   rozdíly vypsané a vysvětlené. Náhled stupňů se porovná s pravidly
   Dračího doupě jen orientačně.
@@ -860,8 +949,7 @@ brána mezi fázemi, stejně jako u řezů M06.
 
 Akceptace prvního řezu: testy ECSS zelené, testy Organismu neklesnou pod
 baseline a projdou, kontrola regenerace prochází, přehled škál ukazuje
-10 zástupců zvěře, průměrného člověka a 9 top zástupců s kategoriemi
-a pokrytím,
+všech 21 entit hlavního katalogu s kategoriemi a pokrytím,
 kalibrační cíle člověka a lapsy validace jsou vypsané a srovnání
 s dnešními hodnotami je zapsané. Počet testů se zapíše z vlastního běhu
 při implementaci, plán číslo předem neslibuje.
@@ -898,16 +986,20 @@ plán je nevydává za schválená.
   parametru, a lidský strop, trénovaný a geniální jedinec, odpovídá
   stupni 18 v náhledové škále pro souhrnnou Inteligenci, ne pro každý
   dílčí parametr zvlášť, tedy souhrnnému skóre asi 633 při náhledových
-  kotvách 400 na 11 a 700 na 20. Doporučení: elf 500 přijmout jako kalibrační
+  kotvách 400 na 11 a 700 na 20. V katalogu lidský strop nese entita
+  člověk na lidském stropu (P5). Doporučení: elf 500 přijmout jako kalibrační
   cíl souhrnné vlastnosti Inteligence smyšlené entity, dílčí parametry
   se dopočítají tak, aby souhrny vyšly. Zamítnutá alternativa: člověk
   400 jako ostatní vlastnosti a 430 číst jako lidský strop.
 - **E1-03 Přírodní kalibrace čichu, sluchu, zraku a výbušnosti.**
-  Doporučení: mechanismus kotev podle biologických specialistů v prvním
-  řezu, konkrétní referenční entity a surové hodnoty doplnit samostatně,
-  do té doby kotvy pracovní a označené. Zamítnutá alternativa: lidská
-  kalibrace i pro smysly, kde člověk vychází kolem 400 a rozdíly zvířat se
-  stlačí do horní části škály.
+  Rozhodnutí Jana (2026-12-15, P6): slon pro Čich a gepard pro
+  Výbušnost jsou pracovní kalibrace, ne konečný výběr specialistů.
+  Stejně pracovní jsou sova pro Zrak a netopýr pro Sluch. Kotvy jsou
+  data modelu s vlastní proveniencí (P1). Doporučení k mechanismu:
+  kotvy smyslů a výbušnosti podle biologických specialistů, konečné
+  referenční entity a jejich surové hodnoty doplnit samostatným krokem.
+  Zamítnutá alternativa: lidská kalibrace i pro smysly, kde člověk
+  vychází kolem 400 a rozdíly zvířat se stlačí do horní části škály.
 - **E1-04 Síla skusu vyloučená.** Doporučení: síla skusu není metrika ani
   vstup adaptéru v prvním řezu, podle konceptu. Zamítnutá alternativa:
   přidat ji jako dílčí metriku Síly, což by zvýhodnilo dravce v souhrnné
@@ -934,14 +1026,13 @@ plán je nevydává za schválená.
   zapsané v odchylce. Zamítnutá alternativa: odchylky bez mezí, kde se
   lapsy vrátí přes doladění.
 - **E1-09 Generované presety jako kód.** Doporučení: generátor vytváří
-  kód presetů do Organismu a přehled škál, kontrola regenerace v testech,
+  kód presetů do testovacího projektu Organismu nebo jako `internal` (P3)
+  a přehled škál, kontrola regenerace v testech,
   běh hry na ECSS nezávisí. Zamítnutá alternativa: načítání katalogu za běhu
   hry, které přidává závislost a verzi dat do simulace.
-- **E1-10 První sada katalogu.** Rozhodnutí Jana: 10 zástupců zvěře,
-  průměrný člověk a 9 top zástupců, referenčních specialistů pro
-  strop 800, podle sekce 4.1 jako hlavní katalog prototypu 10 plus 1
-  plus 9. Top zástupci vstupují do transformací, kategorií, pořadí
-  a validace stejně jako ostatní entity.
+- **E1-10 Hlavní katalog.** Rozhodnutí Jana: hlavní katalog 21 entit
+  podle sekce 4.1, tedy 10 zástupců zvěře, průměrný člověk, člověk na
+  lidském stropu (P5) a 9 top zástupců.
   Pracovní a odhadnuté hodnoty jsou označené podle provenience, skřet,
   elf, kočka, pes a vydra zůstávají rozšířením mimo hlavní srovnání,
   vydra jako příklad dvou prostředí pohybu. Srovnání
@@ -968,7 +1059,9 @@ plán je nevydává za schválená.
   po zemi, let a plavání jako tři samostatné vlastnosti. Návrh tvaru:
   aplikovatelnost prostředí nese entita štítky, neaplikovatelné
   prostředí nemá skóre, kategorii, pořadí ani vliv na pokrytí a není
-  to nula ani neznámá hodnota. Zamítnutá alternativa: jedna vlastnost
+  to nula ani neznámá hodnota. Rozhodnutí Jana (2026-12-15, P2):
+  neaplikovatelnost platí jen pro prostředí pohybu, u ostatních
+  vlastností se hodnota zapisuje jako nízká nebo neznámá. Zamítnutá alternativa: jedna vlastnost
   Pohyb s rychlostí v nejlepším prostředí, kde sova, netopýr a vydra
   vypadají jako pozemní tvorové a lapsy mezi prostředími nejsou vidět.
 
@@ -976,10 +1069,45 @@ plán je nevydává za schválená.
   dělí do deseti dílčích parametrů sekce 6, každý s vlastní metrikou,
   kotvami, vahou a top zástupcem, souhrn se dopočítává agregací
   a pokrytí se počítá zvlášť. Návrh tvaru: stejná váha 0,1 a stejné
-  kotvy pro všechny parametry v prvním řezu, neaplikovatelné používání
-  nástrojů prázdné, ne nula. Zamítnutá alternativa: jeden kognitivní
+  kotvy pro všechny parametry v prvním řezu, používání nástrojů u zvířat jako nízká
+  hodnota, nebo neznámá s odpovídajícím pokrytím, ne neaplikovatelné
+  (P2). Zamítnutá alternativa: jeden kognitivní
   index, kde sociální, prostorová a nástrojová složka nejsou vidět
   a zvíře se srovnává s člověkem jedním číslem.
+
+Otevřené body z posouzení plánu. Jan je nerozhodl, NÁVRH je jen
+doporučení:
+
+- **E1-16 Top zástupce pozemní Obratnosti.** Otevřené. NÁVRH: kočkovitá
+  šelma s doloženou rychlou změnou směru na zemi. Konkrétní druh
+  vybere Jan.
+- **E1-17 Plavání v hlavním katalogu.** Otevřené: sekce 6 uvádí jelena
+  s plaváním, sekce 4.1 jen obecně zástupce, kteří plavou. NÁVRH:
+  vyjmenovat plavce v tabulce 4.1. Savci, kteří plavat umějí, ale data
+  chybí, mají plavání aplikovatelné s neznámou hodnotou, ne
+  neaplikovatelné, aby pokrytí ukázalo mezeru.
+- **E1-18 Varování přes jiný druh na škále a top zástupci.** Otevřené:
+  specialisté v pořadí přidají varování, která nevypovídají o běžných
+  tvorech. NÁVRH: varování počítat jen vůči entitám, které nejsou
+  referenční specialisté, a top zástupce v pořadí přehledu ukazovat
+  zvlášť.
+- **E1-19 Překryv vnímání a pozornosti se smysly.** Otevřené: hrozí
+  dvojí započtení stejné schopnosti v Inteligenci a ve Zraku, Sluchu
+  a Čichu. NÁVRH: vnímání a pozornost definovat jako zpracování
+  podnětů, tedy pozornost a rozlišení, bez dosahu a citlivosti smyslů,
+  a validací hlídat, že nepřebírá jejich metriky.
+- **E1-20 Meze aditivních odchylek procent.** Otevřené: sekce 9 má meze
+  jen pro násobek. NÁVRH: meze pro `additive` v procentních bodech, například
+  do 5 bodů bez varování, 5 až 15 varování, nad 15 schválení Jana.
+  Čísla jsou k rozhodnutí.
+- **E1-21 Stupeň 0 Inteligence a ořez náhledu na 1 až 32.** Otevřené:
+  Organismus zná stupeň 0 jen u Inteligence a `OrganismFacade` má zvláštní
+  pravidlo únavy pro Inteligenci do 2, náhled ořezává na 1 až 32.
+  NÁVRH: náhled ořezávat na 1 až 32 pro všechny atributy, stupeň 0
+  nechat jen jako hodnotu Organismu mimo náhled a při závazném mapování
+  rozhodnout zvlášť, včetně dopadu na zvířata s dnešní Inteligencí 1.
+- **E1-22 Id entity člověk na lidském stropu.** Otevřené. NÁVRH:
+  `clovek_lidsky_strop` jako id entity katalogu bez presetu Organismu.
 
 Otevřené otázky konceptu zúžené na první řez: které vlastnosti jsou
 povinné pro plnohodnotný profil, přesné dílčí metriky a váhy Síly,
@@ -1017,23 +1145,21 @@ s verzí.
 
 1. Jan rozhodne návrhy E1-01 až E1-05 a E1-07 až E1-09, případně jen ty,
    které blokují fázi 1A, tedy E1-01 a E1-05. E1-06 a E1-13 jsou odložené,
-   E1-10 je rozhodnutá hlavním katalogem 10 plus 1 plus 9 top zástupců.
-2. Prototyp v Google Tabulkách drží hlavní katalog 10 zástupců zvěře,
-   průměrného člověka a 9 top zástupců, referenčních specialistů pro
-   strop 800, pohyb rozdělený na pohyb po zemi, let a plavání,
-   Inteligenci rozdělenou do deseti dílčích parametrů se souhrnem
-   průměrného člověka 430 jako celkovým průměrem, ne 430 v každém
-   parametru, a lidským stropem souhrnu stupeň 18, vydru jako příklad
-   dvou prostředí na listu rozšíření, pět evropských vrcholových
-   predátorů a pět domácích zvířat na listu dalších zástupců mimo
-   hlavní katalog, mapování top zástupců pro každý parametr na listu
-   top zástupců napojeném vzorci na hlavní katalog a stupně jen jako
-   nezávazný náhled. Laps rekalibrace kotev u geparda, sokola
-   a delfína trvá. Katalog prototypu má tvora v řádku a
-   parametry, tedy `metric_id`, ve sloupcích, stejně jako rozšíření;
-   transformace hodnoty čtou vzorci podle `entity_id` a `metric_id`,
-   aby nevznikly dvě verze hodnot. Prototyp je nástroj ladění
-   kalibrace, ne zdroj pravdy.
+   E1-10 je rozhodnutá hlavním katalogem
+   21 entit podle sekce 4.1. Otevřené body E1-16 až E1-22 fázi 1A
+   neblokují. NÁVRH: E1-19 a E1-21 rozhodnout před fází 1B.
+2. Povinný krok před převzetím čísel z prototypu v Google Tabulkách
+   (P4): ověřit vzorce transformací. Pokud počítají z rozložení
+   katalogu, tedy min, max nebo percentil přes katalog, přestaví se na
+   fixní kotvy podle sekce 5.2. Do té doby se čísla z prototypu
+   nepřebírají do `ecss/model/` ani `ecss/katalog/`. Podle dosavadního
+   popisu, který v repu ověřit nejde, prototyp drží hlavní katalog
+   s tvorem v řádku a `metric_id` ve sloupcích, pohyb rozdělený podle
+   prostředí, deset dílčích parametrů Inteligence, list rozšíření
+   s vydrou, list dalších zástupců a list top zástupců napojený vzorci
+   na hlavní katalog. Doplní se do něj člověk na lidském stropu (P5)
+   a skutečné surové hodnoty geparda, sokola a delfína (P1). Prototyp
+   je nástroj ladění kalibrace, ne zdroj pravdy.
 3. Po schválení plánu implementace fáze 1A na vlastní větvi, průběžný
    audit jako brána, potom 1B a 1C podle sekce 11.
 4. Konkrétní referenční entity pro přírodní kalibraci smyslů a výbušnosti
