@@ -8,6 +8,8 @@ Celkem 104 skupin parametrů seskupených podle bloků M01 až M20, společných
 
 Stav skupin: návrh 34, návrh/chybí 33, existuje 15, částečně 17, chybí 4, chybí/návrh 1.
 
+Oproti exportu z tabulky je repo upravené podle stavu kódu (commit a3e2b5c): řádky Provenience a verze a Návrh 7 a 12 a body 5 a 10 souhrnu, stav dvou skupin návrh na částečně. Tabulku je potřeba srovnat s repem.
+
 ## Souhrn podle bloků
 
 | Blok | Počet skupin | Stav v kódu | Co nejvíc chybí / rozšířit |
