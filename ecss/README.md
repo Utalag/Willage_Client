@@ -1,0 +1,118 @@
+# ECSS
+
+Rozcestník oblasti ECSS: samostatný projekt ve Willage pro konfiguraci
+organismů. ECSS má vlastní složku v kořeni repa vedle `geo/` a
+`organismus/` (rozhodnutí Jana, 2026-12-15). Kořenový rozcestník je
+[../README.md](../README.md), pravidla úklidu jsou v
+[../docs/UKLID_REPA.md](../docs/UKLID_REPA.md).
+
+## Co ECSS je
+
+Převodník pro konfiguraci organismů: nahrají se hodnoty organismu
+v přirozených jednotkách, převodník je univerzálně oskóruje na škálách
+0 až 1000 a výsledek se transformuje do hodnot pro Willage nebo jiný
+systém. Organismy se tím organicky začlení do kategorií a hodnotových
+rozsahů a lze určit, kdo je na jaké škále v jakých parametrech lepší nebo
+vyspělejší. Cílem je eliminovat nelogické lapsy v hodnotách druhů.
+
+Převodník dává výchozí hodnotu z logického základu. Herní doladění se
+ukládá jako evidovaná odchylka nad výchozí hodnotou s důvodem, ne jako
+přepis výsledku.
+
+ECSS se staví univerzálně bez závazného mapování na stupně. Stupně smí být
+jen nezávazná hrubá kategorizace a orientační náhled pro porovnání
+s hodnotami z pravidel Dračího doupě. Hlavní katalog má 21 entit: 10 zástupců
+zvěře, průměrného člověka (`clovek`), člověka na lidském stropu a 9 top
+zástupců, referenčních specialistů pro strop 800. Top zástupci mají
+skutečné surové hodnoty, kotva 800 je data modelu a strop 800 platí
+pro skóre vlastnosti, ne pro dílčí metriku. Pohyb se dělí na pohyb
+po zemi, let a plavání jako tři samostatné vlastnosti, příkladem je vydra, která plave i chodí
+po zemi a v každém prostředí jinak. Inteligence se dělí do deseti
+dílčích parametrů od vnímání a paměti po sociální komunikaci, vztahy,
+hloubku uvažování a používání nástrojů, souhrn se dopočítává agregací.
+Skóre 430 průměrného člověka je celkový průměr souhrnné Inteligence
+z deseti dílčích parametrů, ne 430 v každém parametru. Lidský strop
+souhrnu, trénovaný a geniální jedinec, odpovídá stupni 18
+v nezávazném náhledu a v katalogu ho nese entita člověk na lidském
+stropu. U zvířat se rozlišují samostatné stupnice dílčích schopností
+Inteligence, souhrn je jen kategorie pro pořadí mezi zvířaty, ne číslo
+srovnatelné s člověkem. Náhledový stupeň Inteligence je u zvířat
+výchozě 1, u živočichů bez mozku 0 a vyšší jen jako manuálně
+nastavená výjimka, například delfín 8, obyčejná zvířata se v rozsahu
+1 až 3 neškálují. Inteligence se jako souhrn rozlišuje u humanoidů
+nebo tam, kde se manuálně nastaví. Neaplikovatelná je jen vlastnost
+prostředí pohybu, u Inteligence se chybějící schopnost zapisuje jako
+nízká nebo neznámá hodnota.
+
+## Stav
+
+- [KONCEPT_ECSS.md](KONCEPT_ECSS.md): ucelený koncept ECSS po
+  koncepčním sjednocení. Čte se samostatně, spojuje katalog,
+  převodník, anatomii, zbraně, Inteligenci a autonomii a vazbu na
+  Organismus. Plán prvního řezu drží implementační podrobnosti
+  a číslované návrhy.
+- [PLAN_ECSS_REZ1.md](PLAN_ECSS_REZ1.md): plán prvního řezu. Katalog
+  entit, normalizace, agregace, adaptér do Organismu, inventura již
+  definovaných parametrů Organismu, odchylky, validace, generování
+  presetů a nezávazný náhled stupňů. Rozhodnutí Jana k posouzení plánu
+  z 2026-12-15 jsou v sekci 0.4 a rozhodnutí k fázi 1A v sekci 0.5:
+  E1-01 a E1-05 schválené, vlastnosti 1A Síla, Pohyb po zemi, Odolnost,
+  Inteligence a Čich, Obratnost až v 1C, entity jelen, zajíc, vlk,
+  průměrný člověk a člověk na lidském stropu a E1-16 až E1-22 podle
+  doporučení plánu. Fáze 1A a 1B jsou implementované na větvi
+  `ecss-rez-1` po průběžném auditu po 1A, 1C čeká na Janův pokyn.
+  Rozsahy kolem indexu podle E1-34 až E1-36 jsou na Janův pokyn
+  zapracované do kódu 1A jako pracovní provedení: index je průměr
+  druhu, rozptyl v bodech skóre dává rozsah individuality a jedinec
+  se generuje deterministicky podle semene. Šířky rozptylů a tvar
+  rozdělení jsou pracovní odhady, kalibrace není doladěná.
+  Kalibrace hodnot a kotev zůstává pracovní a nedoladěná. Anatomie
+  a rozsahy z HeroesOfLegends_V2 jsou návrh pro 1C (E1-23 až E1-27),
+  zatím laděné v prototypu v Google Tabulkách na listu Anatomie
+  a rozsahy, do kódu přejdou až po odladění v tabulce. Rozhodnutí
+  o Inteligenci zvířat je v sekci 0.6 plánu. Adaptér podle Q4 a Q6
+  v sekci 0.7 už dává ne-humanoidům náhledový stupeň Inteligence 1
+  a entitě se štítkem `bez_mozku` stupeň 0, manuální výjimky a zbytek
+  provedení podle E1-28 přijdou až po odladění v tabulce. Koncepční
+  návrh zbraní pro Organismus je v
+  [../organismus/navrhy/koncept-zbrane-a-boj.md](../organismus/navrhy/koncept-zbrane-a-boj.md).
+  Studie využití uceleného konceptu ECSS v Organismu je v
+  [STUDIE_VYUZITI_V_ORGANISMU.md](STUDIE_VYUZITI_V_ORGANISMU.md).
+- Východiskem je koncept ECSS v1.0, který Jan řešil s GPT. Koncept je
+  koncepční specifikace, číselné příklady v něm jsou kalibrační a herní
+  návrhy. Nic z konceptu není rozhodnuté v repu, dokud to Jan neschválí,
+  kromě rozhodnutí Jana zapsaných v sekcích 0.1, 0.4, 0.5 a 0.6 plánu.
+
+## Rozložení
+
+Podle plánu prvního řezu. Fáze 1A vytvořila model, katalog a jádro
+s testy, fáze 1B adaptér, odchylky a generátor, zbytek přijde v 1C:
+
+- `model/`: definice vlastností, dílčích metrik, kotev a agregačních
+  pravidel jako verzovaná data.
+- `katalog/`: entity katalogu, surové hodnoty s proveniencí.
+- `odchylky/`: herní odchylky nad výchozími hodnotami, zatím prázdná sada.
+- `generovano/`: generovaný přehled škál a kategorií.
+  Negeneruje se ručně.
+- Kód v `cs/`: `Willage.Ecss` jako jádro převodníku bez závislosti na
+  Organismu a `Willage.Ecss.Tests` jako testy. `Willage.Ecss.Willage`
+  jako adaptér a generátor presetů míří do testovacího projektu
+  Organismu jako `internal` typy, bez změny veřejného povrchu
+  Organismu. Přepnutí testů Organismu na generované presety je
+  samostatné rozhodnutí Jana po srovnání v 1C.
+
+Generované výstupy, tedy `ecss/generovano/prehled-skal.md` a
+`cs/Willage.Organism.Tests/Presets/Generated/EcssGeneratedPresets.cs`,
+se needitují ručně. Po záměrné změně modelu, katalogu, odchylek nebo
+adaptéru se přegenerují z kořene repa příkazem
+`dotnet run --project cs/Willage.Ecss.Tests -- --regeneruj` (rozhodnutí
+Jana 2026-12-15). Běh bez přepínače je čistě kontrolní a při nesouladu
+selže s tímto příkazem v hlášce. Otisk vstupů v hlavičce výstupů
+zahrnuje kotvy, váhy, agregaci, kategorie, rozptyly, štítky a příznaky
+entit, surové hodnoty, odchylky a verze modelu, katalogu a adaptéru.
+Odchylka nese v `base_fingerprint` otisk základu bez odchylek a se
+starým otiskem se označí jako zastaralá.
+
+GEO a Organismus se drží zvlášť a ECSS je další samostatná oblast.
+Společná data všech projektů zůstávají v [../sdilene](../sdilene), katalog
+ECSS tam nepatří, vlastní ho oblast ECSS a čte se přes adaptéry.

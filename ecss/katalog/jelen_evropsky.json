@@ -1,0 +1,241 @@
+{
+  "id": "jelen_evropsky",
+  "name": "jelen evropský",
+  "entity_type": "real_species",
+  "tags": [
+    "lovna_zver",
+    "makrosmatik"
+  ],
+  "movement_environments": [
+    "ground"
+  ],
+  "is_humanoid": false,
+  "is_reference_specialist": false,
+  "allow_anomaly": false,
+  "observations": [
+    {
+      "metric_id": "upper_body_strength_n",
+      "value": 900,
+      "unit": "N",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
+      "model_version": "ecss-model-1a-2"
+    },
+    {
+      "metric_id": "lower_body_strength_n",
+      "value": 2000,
+      "unit": "N",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
+      "model_version": "ecss-model-1a-2"
+    },
+    {
+      "metric_id": "pulling_force_n",
+      "value": 1800,
+      "unit": "N",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
+      "model_version": "ecss-model-1a-2"
+    },
+    {
+      "metric_id": "pushing_force_n",
+      "value": 700,
+      "unit": "N",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
+      "model_version": "ecss-model-1a-2"
+    },
+    {
+      "metric_id": "carrying_capacity_kg",
+      "value": 80,
+      "unit": "kg",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
+      "model_version": "ecss-model-1a-2"
+    },
+    {
+      "metric_id": "walk_speed_ms",
+      "value": 1.4,
+      "unit": "m/s",
+      "evidence_status": "estimated",
+      "source": "pracovni testovaci data ReferenceCreatures, odhad",
+      "model_version": "ecss-model-1a-2"
+    },
+    {
+      "metric_id": "trot_speed_ms",
+      "value": 3.08,
+      "unit": "m/s",
+      "evidence_status": "estimated",
+      "source": "pracovni testovaci data ReferenceCreatures, odhad",
+      "model_version": "ecss-model-1a-2"
+    },
+    {
+      "metric_id": "run_speed_ms",
+      "value": 6.0,
+      "unit": "m/s",
+      "evidence_status": "estimated",
+      "source": "pracovni testovaci data ReferenceCreatures, odhad",
+      "model_version": "ecss-model-1a-2"
+    },
+    {
+      "metric_id": "sprint_speed_ms",
+      "value": 9.3,
+      "unit": "m/s",
+      "evidence_status": "estimated",
+      "source": "pracovni testovaci data ReferenceCreatures, odhad",
+      "model_version": "ecss-model-1a-2"
+    },
+    {
+      "metric_id": "sustained_load_hours",
+      "value": 10,
+      "unit": "h",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
+      "model_version": "ecss-model-1a-2"
+    },
+    {
+      "metric_id": "recovery_rate_per_hour",
+      "value": 0.4,
+      "unit": "1/h",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
+      "model_version": "ecss-model-1a-2"
+    },
+    {
+      "metric_id": "repeat_performance_ratio",
+      "value": 0.75,
+      "unit": "ratio",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
+      "model_version": "ecss-model-1a-2"
+    },
+    {
+      "metric_id": "fatigue_resistance_index",
+      "value": 110,
+      "unit": "index",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
+      "model_version": "ecss-model-1a-2"
+    },
+    {
+      "metric_id": "perception_attention_index",
+      "value": 45,
+      "unit": "index",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
+      "model_version": "ecss-model-1a-2"
+    },
+    {
+      "metric_id": "memory_index",
+      "value": 30,
+      "unit": "index",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
+      "model_version": "ecss-model-1a-2"
+    },
+    {
+      "metric_id": "learning_index",
+      "value": 20,
+      "unit": "index",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
+      "model_version": "ecss-model-1a-2"
+    },
+    {
+      "metric_id": "problem_solving_index",
+      "value": 15,
+      "unit": "index",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
+      "model_version": "ecss-model-1a-2"
+    },
+    {
+      "metric_id": "social_communication_index",
+      "value": 35,
+      "unit": "index",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
+      "model_version": "ecss-model-1a-2"
+    },
+    {
+      "metric_id": "relationships_bonds_index",
+      "value": 40,
+      "unit": "index",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
+      "model_version": "ecss-model-1a-2"
+    },
+    {
+      "metric_id": "abstract_reasoning_index",
+      "value": 5,
+      "unit": "index",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
+      "model_version": "ecss-model-1a-2"
+    },
+    {
+      "metric_id": "spatial_reasoning_index",
+      "value": 35,
+      "unit": "index",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
+      "model_version": "ecss-model-1a-2"
+    },
+    {
+      "metric_id": "planning_index",
+      "value": 10,
+      "unit": "index",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
+      "model_version": "ecss-model-1a-2"
+    },
+    {
+      "metric_id": "tool_use_index",
+      "value": 2,
+      "unit": "index",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
+      "model_version": "ecss-model-1a-2"
+    },
+    {
+      "metric_id": "smell_discrimination_index",
+      "value": 60,
+      "unit": "index",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad ECSS, typicky dospely jedinec; oprava 2026-12-15: hodnoty prahu detekce a indexu rozlisovani pachu byly v 1A prohozene mezi metrikami, vraceno do spravnych metrik; prohozeny byl cely sloupec u vsech 5 entit; konkretni cisla jsou pracovni odhad, pro tento druh nedolozena; orientacne: Walker et al. 2006 Appl Anim Behav Sci 97:241-254 meri u dvou psu prah n-amylacetatu 1,14 a 1,9 ppt, Wackermannova et al. 2016 Physiol Res 65:369-390 v prehledu uvadi, ze rozdil citlivosti psa a cloveka zavisi na latce a metodice; latka metriky ppm neni v modelu urcena",
+      "model_version": "ecss-model-1a-2"
+    },
+    {
+      "metric_id": "scent_tracking_index",
+      "value": 70,
+      "unit": "index",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
+      "model_version": "ecss-model-1a-2"
+    },
+    {
+      "metric_id": "scent_memory_index",
+      "value": 65,
+      "unit": "index",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad ECSS 1A, typicky dospely jedinec",
+      "model_version": "ecss-model-1a-2"
+    },
+    {
+      "metric_id": "smell_detection_threshold_ppm",
+      "value": 0.05,
+      "unit": "ppm",
+      "evidence_status": "estimated",
+      "source": "pracovni odhad ECSS, typicky dospely jedinec; oprava 2026-12-15: hodnoty prahu detekce a indexu rozlisovani pachu byly v 1A prohozene mezi metrikami, vraceno do spravnych metrik; prohozeny byl cely sloupec u vsech 5 entit; konkretni cisla jsou pracovni odhad, pro tento druh nedolozena; orientacne: Walker et al. 2006 Appl Anim Behav Sci 97:241-254 meri u dvou psu prah n-amylacetatu 1,14 a 1,9 ppt, Wackermannova et al. 2016 Physiol Res 65:369-390 v prehledu uvadi, ze rozdil citlivosti psa a cloveka zavisi na latce a metodice; latka metriky ppm neni v modelu urcena",
+      "model_version": "ecss-model-1a-2"
+    },
+    {
+      "metric_id": "smell_range_m",
+      "value": 40,
+      "unit": "m",
+      "evidence_status": "estimated",
+      "source": "pracovni testovaci data ReferenceCreatures, odhad",
+      "model_version": "ecss-model-1a-2"
+    }
+  ]
+}

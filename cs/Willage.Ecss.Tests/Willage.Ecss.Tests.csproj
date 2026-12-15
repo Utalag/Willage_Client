@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Testy jádra ECSS bez Godotu a bez NuGet balíčků (konzolový běžec); spuštění: dotnet run, konfigurace Release. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Willage.Ecss.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Willage.Ecss\Willage.Ecss.csproj" />
+    <ProjectReference Include="..\Willage.Ecss.Willage\Willage.Ecss.Willage.csproj" />
+    <ProjectReference Include="..\Willage.Organism\Willage.Organism.csproj" />
+  </ItemGroup>
+</Project>

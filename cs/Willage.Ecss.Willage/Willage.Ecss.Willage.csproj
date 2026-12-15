@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Adaptér ECSS do Organismu a generátor presetů. Závisí na jádru ECSS a na Organismu, Organismus ECSS nezná. Rozhodnutí: ecss/PLAN_ECSS_REZ1.md. -->
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Willage.Ecss.Willage</RootNamespace>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Willage.Ecss\Willage.Ecss.csproj" />
+    <ProjectReference Include="..\Willage.Organism\Willage.Organism.csproj" />
+  </ItemGroup>
+</Project>
