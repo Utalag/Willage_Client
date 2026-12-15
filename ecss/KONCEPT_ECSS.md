@@ -459,8 +459,10 @@ Rozhodnutí Jana, závazná pro další práci:
 - Anatomie a rozsahy nejdřív v tabulce, až se odladí, tak do kódu.
 - Index hodnoty určuje průměrnou hodnotu druhu a kolem indexu se
   definují rozsahy pro míru náhodné individuality jedince.
-- Zbraně vrozené a nástroje se nevylučují a použitelnost nástroje se
-  určuje porovnáním požadavků s profilem tvora.
+- Zbraně vrozené a nástroje se nevylučují a musí jít určit, co smí
+  tvor jako nástroj používat. Způsob určení, porovnání požadavků
+  nástroje s profilem tvora, je zatím jen doporučení ZBR-02 v konceptu
+  zbraní, ne rozhodnutí.
 
 ### 11.2 Implementované
 

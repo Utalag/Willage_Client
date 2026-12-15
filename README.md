@@ -55,8 +55,10 @@ hodnot pro Willage nebo jiný systém. Index oblasti je
 - Plán prvního řezu: [ecss/PLAN_ECSS_REZ1.md](ecss/PLAN_ECSS_REZ1.md).
   Fáze 1A je implementovaná: jádro převodníku v `cs/Willage.Ecss`,
   testy v `cs/Willage.Ecss.Tests`, model v `ecss/model/` a katalog
-  pěti entit v `ecss/katalog/`. Adaptér do Organismu a generování
-  presetů přijdou ve fázi 1B po průběžném auditu.
+  pěti entit v `ecss/katalog/`. Fáze 1B je také implementovaná:
+  adaptér do Organismu, evidované odchylky a generátor presetů do
+  testovacího projektu Organismu a přehledu škál v
+  `cs/Willage.Ecss.Willage`.
 
 ### Společná data
 

@@ -32,14 +32,19 @@ Dnešní stav v kódu:
 - Rozsahy kolem indexu podle E1-34 až E1-36 jsou v kódu 1A jako
   pracovní provedení: index je průměr druhu, rozptyl v bodech skóre
   u vlastnosti s přepisem u metriky a entity dává rozsah
-  individuality omezený škálou a stropy 700 a 800, jedinec se
+  individuality omezený škálou a stropy 700 a 800, skóre vlastnosti
+  nad stropem se ořízne na strop s příznakem a chybou je jen mimo
+  biologické referenční specialisty a anomálie, rozsah se počítá
+  z indexu ořezaného na strop, jedinec se
   generuje deterministicky podle semene se společným faktorem
   a validace překryv rozsahů počítá a varuje u stropu, kategorie
   a přílišné šířky. Šířky rozptylů, trojúhelníkový tvar rozdělení
   a práh příliš širokého rozsahu jsou pracovní odhady.
 - Fáze 1B: adaptér v `cs/Willage.Ecss.Willage`, evidované odchylky,
   generátor presetů do testovacího projektu a přehledu škál,
-  nezávazný náhled stupňů. Adaptér a generátor nesou i rozsahy
+  nezávazný náhled stupňů. Náhled Inteligence dává ne-humanoidům
+  stupeň 1 bez výjimky a stupeň 0 jen entitě se štítkem bez mozku.
+  Adaptér a generátor nesou i rozsahy
   vlastností, přehled je ukazuje vedle indexu a otisk vstupů
   rozptyly zahrnuje.
 - Testy ECSS a Organismu procházejí vlastním během. Kalibrace hodnot,
@@ -47,7 +52,8 @@ Dnešní stav v kódu:
   v Google Tabulkách není zdroj pravdy.
 
 Hlavní katalog 21 entit, plná sada vlastností, anatomie a rozsahy
-těla, provedení Inteligence zvířat v kódu a srovnání generovaných
+těla, zbytek provedení Inteligence zvířat v kódu, tedy manuální
+výjimky podle E1-28, a srovnání generovaných
 presetů s dnešními pracovními hodnotami patří do fáze 1C a čekají
 na Janův pokyn.
 
@@ -189,8 +195,9 @@ jsou předměty mimo tělo: nůž, meč, kopí, sekera, luk, prak, hůl,
 štít a zbroj jako obranné nástroje. Dají se vyrobit, najít, ztratit,
 zlomit a předat a ztráta vrací tvora na vrozené zbraně.
 
-Použitelnost nástroje se určuje porovnáním požadavků předmětu
-s profilem tvora, ne seznamem povolených druhů. Nástroj deklaruje
+Doporučení ZBR-02 z konceptu zbraní, zatím ne rozhodnutí: použitelnost
+nástroje se určuje porovnáním požadavků předmětu s profilem tvora,
+ne seznamem povolených druhů. Nástroj deklaruje
 jako data typ úchopu, počet částí těla, minimální velikost a sílu,
 práh používání nástrojů a typ dovednosti. Tvor přináší úchop
 z anatomie, počet volných částí, velikost a Sílu, dílčí parametry
@@ -262,11 +269,14 @@ Umí, ověřeno kódem a testy:
   s pokrytím, kategorie, pořadí a validace lapsů pro pět vlastností
   a pět entit.
 - Index a rozsah individuality ve skóre vlastnosti i parametru,
-  stropy 700 a 800, neaplikovatelné prostředí bez rozsahu,
-  generování jedince podle semene a validace překryvu.
+  stropy 700 a 800 s ořezem skóre vlastnosti a příznakem, chyba
+  validace jen mimo biologické referenční specialisty a anomálie,
+  neaplikovatelné prostředí bez rozsahu, generování jedince podle
+  semene i u metriky nad stropem a validace překryvu.
 - Adaptér výchozích hodnot, odchylky s mezemi a varováními,
   generátor presetů a přehledu s kontrolou regenerace, náhled
-  stupňů označený jako náhled.
+  stupňů označený jako náhled, náhled Inteligence zvířat stupeň 1
+  a stupeň 0 jen se štítkem bez mozku.
 - Závislosti jednosměrné a veřejný povrch Organismu beze změny.
 
 Chybí, v pořadí dopadu:
@@ -279,8 +289,8 @@ Chybí, v pořadí dopadu:
   plavců a srovnání presetů s `ReferenceCreatures` ve fázi 1C.
 - Anatomie a rozsahy těla v kódu, zranitelnosti, bojový duch
   a domestikovatelnost. Zatím návrh laděný v tabulce.
-- Provedení Inteligence zvířat v kódu podle E1-28 a návrhy
-  autonomie E1-29 až E1-33.
+- Manuální výjimky Inteligence zvířat nad stupeň 1 podle E1-28
+  a návrhy autonomie E1-29 až E1-33.
 - Zbraně jako data a mechanika, zdraví a skutečný boj nad anatomií.
 - Napojení na Godot a server, editor katalogu a závazná herní škála.
   Všechno odloženo za první řez.

@@ -195,7 +195,8 @@ Jan 2026-12-15 rozhodl:
   smyslů; E1-20 meze aditivních odchylek v 1B jsou do 5 procentních
   bodů bez varování, 5 až 15 varování a nad 15 schválení Jana;
   E1-21 náhled stupňů v 1B ořezává na 1 až 32 a stupeň 0 zůstává jen
-  hodnotou Organismu mimo náhled; E1-22 id entity člověk na lidském
+  hodnotou Organismu mimo náhled, upřesněno rozhodnutím Q6 v sekci 0.7:
+  stupeň 0 dává náhled jen Inteligenci entity se štítkem `bez_mozku`; E1-22 id entity člověk na lidském
   stropu je `clovek_lidsky_strop` bez presetu Organismu.
 - **Implementace 1A spuštěná.** Jan nařídil rozhodnutí zapsat do plánu
   a implementovat fázi 1A. Průběžný audit po 1A zůstává branou před 1B.
@@ -225,8 +226,56 @@ Jan 2026-12-15 rozhodl, závazně pro ECSS:
   Inteligenci 430 jako celkový průměr deseti dílčích parametrů a
   lidský strop, trénovaný a geniální jedinec, odpovídá stupni 18.
 - Pořadí zavedení je nejdřív prototyp v Google Tabulkách a až po
-  odladění v tabulce kód. Kód 1A a 1B se tímto rozhodnutím zatím
-  nemění, viz E1-28.
+  odladění v tabulce kód. Rozhodnutím Q4 a Q6 v sekci 0.7 už adaptér
+  dává náhledový stupeň Inteligence 1 všem ne-humanoidům bez výjimky
+  a stupeň 0 entitě se štítkem `bez_mozku`. Manuální výjimky a zbytek
+  provedení čekají na odladění v tabulce, viz E1-28.
+
+### 0.7 Rozhodnutí Jana k nálezům auditu kódu 1A a 1B
+
+Jan 2026-12-15 rozhodl k nálezům nezávislého auditu commitu `0555642`.
+Všechny body schválil podle návrhu.
+
+- **Q1 Strop skóre vlastnosti.** Vyhodnocení ořízne skóre vlastnosti
+  nad stropem entity, humanoid 700 a biologický profil 800, na strop
+  a označí ho příznakem s původní hodnotou. Chyba validace zůstává jen
+  u entity bez `allow_anomaly`, která není biologický referenční
+  specialista. Pracovní výklad k potvrzení Janem: biologický
+  specialista je entita s `is_reference_specialist` a bez
+  `is_humanoid` a dostane jen informaci `property_ceiling_clipped`;
+  humanoid nad 700 je chyba i jako referenční jedinec, protože 700 je
+  definice humanoidního extrému; entita s `allow_anomaly` má strop
+  1000 a pod 800 se neořezává. Dílčí metrika nad kotvou zůstává
+  povolená (P1).
+- **Q2 Data Čichu.** Práh detekce pachu a index rozlišování pachů byly
+  v katalogu 1A u všech pěti entit prohozené mezi metrikami. Hodnoty
+  jsou vrácené do správných metrik jako pracovní odhad: směr, kdy
+  makrosmatický savec má práh o řády nižší než člověk, je podložený
+  literaturou, konkrétní čísla ověřená nejsou. Vlk, jelen a zajíc
+  nesou štítek `makrosmatik` a test hlídá, že každý makrosmatik má
+  Čich i práh detekce lepší než člověk a vlk Čich vyšší než jelen.
+- **Q3 Pád generátoru jedinců.** Rozsah individuality počítá dolní
+  i horní mez z indexu ořezaného na strop, takže metrika nad stropem
+  generátor neshodí. Index v rozsahu zůstává původní hodnotou.
+- **Q4 Náhled Inteligence zvířat.** Do vyřešení E1-28 dává adaptér
+  náhledový stupeň Inteligence 1 všem ne-humanoidům bez výjimky.
+- **Q5 Rozsahy individuality.** Trojúhelníkové rozdělení ze dvou
+  rovnoměrných losů, společný faktor váhou 0,6, dílčí odchylka
+  parametru váhou 0,4 a šířky rozptylů 40 až 50 bodů jsou pracovní
+  hodnoty zapracované v kódu 1A, ne doladěná kalibrace. Platí novější
+  směr bodu 1 sekce 15, E1-34 až E1-36 jsou s ním srovnané.
+- **Q6 Stupeň 0 v náhledu.** Náhled dává stupeň 0 jen Inteligenci
+  entity se štítkem `bez_mozku`, jinak se všechny náhledy ořezávají
+  na 1 až 32.
+- **Q7 Provenience kotev.** Kotvy modelu nesou provenienci pracovní
+  odhad, úroveň podle E1-01, surová hodnota neschválená. E1-01 schválil
+  význam úrovní 400, 700, 800 a 1000, ne konkrétní surová čísla. Kotvy
+  700 Síly a Odolnosti jsou odvozené mechanicky jako kotva 800 děleno
+  1,44, kotvy 700 dílčích parametrů Inteligence jako kotva 800 krát 7/8.
+- **Drobnosti.** Generované presety se zaokrouhlují na 4 desetinná
+  místa bez šumu plovoucí čárky. Porovnání požadavků nástroje
+  s profilem tvora v konceptu a studii je doporučení ZBR-02, ne
+  rozhodnutí.
 
 ## 1. Ověřený stav repa
 
@@ -869,9 +918,12 @@ Chyby:
 - chybějící údaj je zapsaný jako nula bez stavu důkazu,
 - skóre vlastnosti je mimo 0 až 1000, humanoidní profil bez označení
   anomálie překračuje navržený strop 700, běžný biologický profil bez
-  označení anomálie překračuje navržený strop 800; stropy platí pro skóre
-  vlastnosti, dílčí metrika nad kotvou je povolená a normalizace ji
-  ořízne (P1),
+  označení anomálie, který není referenční specialista, překračuje
+  navržený strop 800; stropy platí pro skóre vlastnosti, dílčí metrika
+  nad kotvou je povolená a normalizace ji ořízne (P1); vyhodnocení
+  skóre nad stropem ořízne na strop s příznakem a biologický
+  referenční specialista dostane jen informaci
+  `property_ceiling_clipped`, ne chybu (Q1 v sekci 0.7),
 - pořadí rychlostí pohybu je porušené v některém prostředí, tedy
   pozemní rychlosti, cestovní a maximální rychlost letu nebo cestovní
   a maximální rychlost plavání, násobiče pohybu nesplňují meze
@@ -1247,9 +1299,11 @@ rozsahem 1A:
   stupeň 0 zůstává jen hodnotou Organismu mimo náhled. Rozhodnutí Jana
   v sekci 0.6 to pro Inteligenci upřesňuje: náhledový stupeň zvířete
   je výchozě 1, u živočichů bez mozku 0 a vyšší jen manuální
-  výjimkou, obyčejná zvířata se v rozsahu 1 až 3 neškálují. Do kódu se to promítne až po
-  odladění v tabulce podle E1-28. Závazné mapování
-  se rozhodne zvlášť.
+  výjimkou, obyčejná zvířata se v rozsahu 1 až 3 neškálují. Podle Q4
+  a Q6 v sekci 0.7 je v kódu výchozí stupeň 1 pro ne-humanoidy bez
+  výjimky a stupeň 0 jen pro Inteligenci entity se štítkem
+  `bez_mozku`, jinak se náhled ořezává na 1 až 32. Manuální výjimky
+  přijdou podle E1-28. Závazné mapování se rozhodne zvlášť.
 - **E1-22 Id entity člověk na lidském stropu.** Podle doporučení je id
   `clovek_lidsky_strop` bez presetu Organismu.
 
@@ -1315,9 +1369,11 @@ rozhodnout k jeho provedení:
   stupeň 1 až 32, validace výchozího stupně 1, stupně 0 bez mozku a
   manuálních výjimek a testy pro vlka 1, delfína 8, živočicha bez
   mozku 0 a člověka 430 se stupněm asi 12. Dílčí parametry a jejich
-  pořadí mezi zvířaty v jádru zůstávají. K rozhodnutí zbývá: které
-  další druhy dostanou manuální výjimku nad stupeň 1 a odkud katalog
-  pozná živočicha bez mozku, například štítkem entity. Doporučení:
+  pořadí mezi zvířaty v jádru zůstávají. Částečně provedeno podle Q4
+  a Q6 v sekci 0.7: adaptér dává ne-humanoidům stupeň 1 bez výjimky
+  a entitě se štítkem `bez_mozku` stupeň 0. K rozhodnutí zbývá: které
+  další druhy dostanou manuální výjimku nad stupeň 1 a jak se výjimka
+  zapíše do katalogu. Doporučení:
   výjimky nad stupeň 1 jen manuálně s důvodem a živočicha bez mozku
   nést štítkem entity. Zamítnutá alternativa: souhrnné skóre zvířete
   dál mapovat na humanoidní stupně nebo na rozsah 1 až 3, kde vlk,
@@ -1409,10 +1465,11 @@ implementace, a do kódu ani tabulky se zatím nepromítá:
 Rozhodnutí Jana 2026-12-15 o rozsazích kolem indexu a návrhy
 k jeho provedení. Index daných hodnot určuje průměrnou hodnotu
 druhu, ale budeme potřebovat rozsahy kolem indexu pro určitou míru
-náhodné individuality. Anatomie a rozsahy jsou návrh pro 1C,
-nejdřív se ladí v prototypu v Google Tabulkách na listech Rozsahy
-indexu a Rozsahy parametrů, až se odladí, přejdou do kódu. Kód se
-zatím nemění:
+náhodné individuality. Anatomie je návrh pro 1C. Rozsahy kolem indexu
+Jan nařídil zapracovat už do kódu 1A, viz bod 1 sekce 15, s pracovními
+hodnotami podle Q5 v sekci 0.7. Dál se ladí v prototypu v Google
+Tabulkách na listech Rozsahy indexu a Rozsahy parametrů a doladěné
+hodnoty nahradí pracovní:
 
 - **E1-34 Tvar rozsahu kolem indexu.** Doporučení: index dílčího
   parametru i souhrnné vlastnosti je průměrná hodnota druhu a katalog
@@ -1437,9 +1494,11 @@ zatím nemění:
   parametrů v jejich rozsazích. Vygenerované hodnoty patří genetice
   a instanci Organismu, katalog dál nese jen průměr a rozsah druhu
   a základní kapacita druhu se jedincem nepřepisuje, viz E1-33.
-  Tvar rozdělení uvnitř rozsahu, například oříznuté normální
-  rozdělení s rozptylem jako směrodatnou odchylkou, se rozhodne
-  před implementací v 1C. Zamítnutá alternativa: losovat každý
+  Kód 1A používá pracovní tvar rozdělení podle Q5: trojúhelníkový
+  faktor ze dvou rovnoměrných losů, společný faktor váhou 0,6 a dílčí
+  odchylku parametru váhou 0,4, se šířkami rozptylů 40 až 50 bodů.
+  Konečný tvar, například oříznuté normální rozdělení s rozptylem
+  jako směrodatnou odchylkou, se rozhodne před 1C. Zamítnutá alternativa: losovat každý
   parametr nezávisle rovnoměrně mezi minimem a maximem, kde vznikají
   tvorové extrémní ve všem najednou a průměr druhu v populaci
   nesedí na index.
@@ -1493,8 +1552,9 @@ s verzí.
    E1-06 a E1-13 jsou odložené, E1-10 je rozhodnutá hlavním katalogem
    21 entit podle sekce 4.1 a E1-16 až E1-22 se řídí doporučenými
    postupy sekce 0.5. Rozhodnutí o Inteligenci zvířat je v sekci 0.6
-   a jeho provedení v tabulce a potom v kódu v E1-28, kód se zatím
-   nemění. E1-02, E1-04 a E1-07 až E1-12 zůstávají návrhy
+   a jeho provedení v tabulce a potom v kódu v E1-28. Výchozí stupeň 1
+   zvířat a stupeň 0 se štítkem `bez_mozku` jsou v kódu podle Q4 a Q6
+   v sekci 0.7, zbytek E1-28 čeká. E1-02, E1-04 a E1-07 až E1-12 zůstávají návrhy
    pro další fáze, pokud je Jan nerozhodne dřív. Návrhy E1-29 až
    E1-33 z konverzace o UCI, autonomie a oddělení instinktů,
    schopností, znalostí, dovedností, zkušeností a autonomie, čekají
@@ -1505,7 +1565,8 @@ s verzí.
    rozsah ve skóre vlastnosti i parametru omezený škálou a stropy
    700 a 800, generování jedince deterministicky podle semene se
    společným faktorem a validace překryvu. Šířky rozptylů 40 až 50
-   bodů, trojúhelníkový tvar rozdělení a práh příliš širokého rozsahu
+   bodů, trojúhelníkový tvar rozdělení se společným faktorem 0,6 a
+   dílčí odchylkou 0,4 (Q5) a práh příliš širokého rozsahu
    100 bodů jsou pracovní odhady, ne doladěná kalibrace, a ladí se
    dál v prototypu na listech Rozsahy indexu a Rozsahy parametrů.
 2. Povinný krok před převzetím čísel z prototypu v Google Tabulkách
