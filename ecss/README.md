@@ -47,8 +47,9 @@ se chybějící schopnost zapisuje jako nízká nebo neznámá hodnota.
   E1-01 a E1-05 schválené, vlastnosti 1A Síla, Pohyb po zemi, Odolnost,
   Inteligence a Čich, Obratnost až v 1C, entity jelen, zajíc, vlk,
   průměrný člověk a člověk na lidském stropu a E1-16 až E1-22 podle
-  doporučení plánu. Fáze 1A je implementovaná na větvi
-  `ecss-rez-1`, 1B a 1C čekají na průběžný audit a Janův pokyn.
+  doporučení plánu. Fáze 1A a 1B jsou implementované na větvi
+  `ecss-rez-1` po průběžném auditu po 1A, 1C čeká na Janův pokyn.
+  Kalibrace hodnot a kotev zůstává pracovní a nedoladěná.
 - Východiskem je koncept ECSS v1.0, který Jan řešil s GPT. Koncept je
   koncepční specifikace, číselné příklady v něm jsou kalibrační a herní
   návrhy. Nic z konceptu není rozhodnuté v repu, dokud to Jan neschválí,
@@ -57,19 +58,20 @@ se chybějící schopnost zapisuje jako nízká nebo neznámá hodnota.
 ## Rozložení
 
 Podle plánu prvního řezu. Fáze 1A vytvořila model, katalog a jádro
-s testy, ostatní části přijdou v 1B a 1C:
+s testy, fáze 1B adaptér, odchylky a generátor, zbytek přijde v 1C:
 
 - `model/`: definice vlastností, dílčích metrik, kotev a agregačních
   pravidel jako verzovaná data.
 - `katalog/`: entity katalogu, surové hodnoty s proveniencí.
-- `odchylky/`: herní odchylky nad výchozími hodnotami, vznikne v 1B.
-- `generovano/`: generovaný přehled škál a kategorií, vznikne v 1B.
+- `odchylky/`: herní odchylky nad výchozími hodnotami, zatím prázdná sada.
+- `generovano/`: generovaný přehled škál a kategorií.
   Negeneruje se ručně.
 - Kód v `cs/`: `Willage.Ecss` jako jádro převodníku bez závislosti na
   Organismu a `Willage.Ecss.Tests` jako testy. `Willage.Ecss.Willage`
-  jako adaptér a generátor presetů vznikne v 1B a v prvním řezu míří do
-  testovacího projektu Organismu nebo jako `internal` typy, bez změny
-  veřejného povrchu Organismu.
+  jako adaptér a generátor presetů míří do testovacího projektu
+  Organismu jako `internal` typy, bez změny veřejného povrchu
+  Organismu. Přepnutí testů Organismu na generované presety je
+  samostatné rozhodnutí Jana po srovnání v 1C.
 
 GEO a Organismus se drží zvlášť a ECSS je další samostatná oblast.
 Společná data všech projektů zůstávají v [../sdilene](../sdilene), katalog

@@ -34,6 +34,8 @@ public static class EcssValidator
         {
             if (!propertyIds.Contains(metric.PropertyId))
                 issues.Add(Error("metric_property", $"Metrika {metric.Id} patří do neznámé vlastnosti {metric.PropertyId}.", metricId: metric.Id, propertyId: metric.PropertyId));
+            else if (!model.Properties.First(p => p.Id == metric.PropertyId).Metrics.Any(m => m.MetricId == metric.Id))
+                issues.Add(Error("metric_not_in_property", $"Metrika {metric.Id} není započtená ve vlastnosti {metric.PropertyId}.", metricId: metric.Id, propertyId: metric.PropertyId));
         }
 
         foreach (var property in model.Properties)
@@ -43,6 +45,8 @@ public static class EcssValidator
             if (property.Metrics.Any(m => !double.IsFinite(m.Weight) || m.Weight < 0) ||
                 property.Metrics.Sum(m => m.Weight) <= 0)
                 issues.Add(Error("property_weights", $"Vlastnost {property.Id} má neplatné váhy.", propertyId: property.Id));
+            foreach (var group in property.Metrics.GroupBy(m => m.MetricId, StringComparer.Ordinal).Where(g => g.Count() > 1))
+                issues.Add(Error("duplicate_property_metric", $"Metrika {group.Key} je ve vlastnosti {property.Id} započtená vícekrát.", metricId: group.Key, propertyId: property.Id));
             foreach (var weight in property.Metrics)
             {
                 if (!metricsById.TryGetValue(weight.MetricId, out var metric))
@@ -189,7 +193,9 @@ public static class EcssValidator
 
     static void ValidateSpeedOrder(EcssEntity entity, List<ValidationIssue> issues, params string[] metricIds)
     {
-        var values = entity.Observations.ToDictionary(o => o.MetricId, o => o.Value, StringComparer.Ordinal);
+        var values = entity.Observations
+            .GroupBy(o => o.MetricId, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.First().Value, StringComparer.Ordinal);
         double? previous = null;
         string? previousId = null;
         foreach (var metricId in metricIds)

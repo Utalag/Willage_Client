@@ -12,7 +12,10 @@ public static class EcssEvaluator
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(model);
 
-        var metricsById = model.Metrics.ToDictionary(m => m.Id, StringComparer.Ordinal);
+        if (model.Metrics.GroupBy(m => m.Id, StringComparer.Ordinal).Any(g => g.Count() > 1))
+            throw new InvalidOperationException("Model obsahuje duplicitní id metriky, nejdřív projděte validací.");
+        if (catalog.Entities.GroupBy(e => e.Id, StringComparer.Ordinal).Any(g => g.Count() > 1))
+            throw new InvalidOperationException("Katalog obsahuje duplicitní id entity, nejdřív projděte validací.");
         var properties = model.Properties.OrderBy(p => p.Id, StringComparer.Ordinal).ToArray();
         var entities = catalog.Entities.OrderBy(e => e.Id, StringComparer.Ordinal).ToArray();
 

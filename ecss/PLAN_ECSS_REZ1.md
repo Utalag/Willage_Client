@@ -977,11 +977,24 @@ brána mezi fázemi, stejně jako u řezů M06.
   veřejný povrch jádra, jednotky a směry metrik, zacházení s chybějícími
   údaji, žádné tiché změny specifikace Organismu.
 - Fáze 1B začíná až po auditu a Janově pokynu.
+- Audit po 1A proběhl 2026-12-15 na Janův pokyn pokračovat. Ověřeno:
+  jádro bez závislosti na Organismu, veřejný povrch podle sekce 5,
+  testy ECSS a Organismu vlastním během. Nálezy opravené v rámci 1A:
+  validace duplicitní rychlosti házela výjimku místo nálezu, dvojí
+  započtení metriky ve vlastnosti a metrika nezapočtená ve své
+  vlastnosti procházely bez nálezu a vyhodnocení duplicitních id
+  padalo na slovníku místo srozumitelné chyby. Kalibrace hodnot
+  a kotev zůstává pracovní, audit ji neschvaluje jako doladěnou.
 
 ### 11.3 Fáze 1B: adaptér, odchylky a generátor
 
 - Projekt `Willage.Ecss.Willage`, mapování parametrů inventury sekce 7,
   odchylky sekce 9, generátor presetů a přehledu sekce 10.
+- Stav: implementováno 2026-12-15 po auditu po 1A a Janově pokynu
+  pokračovat. Adaptér odvozuje z dat 1A pozemní rychlosti a násobiče,
+  dosah čichu a náhled stupňů, let a plavání nese jako surové hodnoty,
+  pokud jsou v katalogu. Úplné mapování inventury včetně těla, výživy
+  a vnímání přijde s daty 1C, kalibrace zůstává pracovní.
 - Testy: nezávazný náhled stupňů včetně hranic, zaokrouhlení a označení
   náhledu, bez vlivu na univerzální skóre,
   surové hodnoty pozemního pohybu, letu, plavání, vnímání, těla a

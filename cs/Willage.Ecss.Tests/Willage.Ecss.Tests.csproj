@@ -9,5 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Willage.Ecss\Willage.Ecss.csproj" />
+    <ProjectReference Include="..\Willage.Ecss.Willage\Willage.Ecss.Willage.csproj" />
+    <ProjectReference Include="..\Willage.Organism\Willage.Organism.csproj" />
   </ItemGroup>
 </Project>

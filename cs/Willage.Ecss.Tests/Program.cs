@@ -1,4 +1,9 @@
 using Willage.Ecss;
+using Willage.Ecss.Willage;
+using Willage.Organism;
+using Willage.Organism.Attributes;
+using Willage.Organism.Identity;
+using Willage.Organism.Movement;
 
 namespace Willage.Ecss.Tests;
 
@@ -116,6 +121,133 @@ public static class Program
         };
         Is(EcssValidator.Validate(catalogCopy, model).Any(i => i.Code == "speed_order"),
             "validace odmítne porušené pořadí rychlostí");
+
+        Section("Audit 1A");
+        var duplicateSpeed = new EcssCatalog("test", new[]
+        {
+            Entity("dup", new[] { Obs("walk_speed_ms", 1, "m/s"), Obs("walk_speed_ms", 2, "m/s") },
+                environments: new[] { "ground" }),
+        });
+        Is(EcssValidator.Validate(duplicateSpeed, movementModel).Any(i => i.Code == "duplicate_observation"),
+            "validace duplicitní rychlosti vrátí nález, ne výjimku");
+        var doubleCountModel = TestModel() with
+        {
+            Properties = new[]
+            {
+                new PropertyDefinition("mixed", new[]
+                {
+                    new MetricWeight("speed_ms", 0.5),
+                    new MetricWeight("speed_ms", 0.5),
+                }),
+            },
+        };
+        var doubleCountIssues = EcssValidator.Validate(testCatalog, doubleCountModel);
+        Is(doubleCountIssues.Any(i => i.Code == "duplicate_property_metric"),
+            "validace odmítne dvojí započtení metriky ve vlastnosti");
+        Is(doubleCountIssues.Any(i => i.Code == "metric_not_in_property"),
+            "validace odmítne metriku nezapočtenou ve své vlastnosti");
+
+        Section("Adaptér a náhled stupňů 1B");
+        Is(DegreePreview.FromScore(0) == 1 && DegreePreview.FromScore(400) == 11 &&
+           DegreePreview.FromScore(430) == 12 && DegreePreview.FromScore(633) == 18 &&
+           DegreePreview.FromScore(700) == 20 && DegreePreview.FromScore(800) == 24 &&
+           DegreePreview.FromScore(1000) == 32 && DegreePreview.FromScore(-50) == 1 &&
+           DegreePreview.FromScore(5000) == 32,
+            "náhled stupňů drží kotvy, zaokrouhlení a ořez 1 až 32 podle E1-21");
+        var deviations = DeviationJson.Load(Path.Combine(root, "ecss", "odchylky", "willage.json"));
+        var adapted = WillageAdapter.Adapt(catalog, model, deviations);
+        Is(adapted.Presets.Count == 4 &&
+           adapted.Presets.All(p => p.EntityId != "clovek_lidsky_strop"),
+            "adaptér dá presety čtyřem entitám, referenční jedinec preset nedostává");
+        var humanPreset = adapted.Presets.First(p => p.EntityId == "clovek");
+        Is(humanPreset.PreviewDegrees["strength"] == 11 &&
+           humanPreset.PreviewDegrees["intelligence"] == 12 &&
+           humanPreset.PreviewDegrees["base_mobility"] == 11,
+            "náhled člověka Síla 11, Inteligence 12 a BaseMobility jen z pozemního pohybu");
+        Near(humanPreset.EffectiveValues["SpeciesMovement.SprintSpeedMult"], 1.7, 0.001,
+            "násobič sprintu se odvodí ze surových rychlostí");
+        Near(adapted.Presets.First(p => p.EntityId == "vlk_obecny")
+                .EffectiveValues["SpeciesPerception.SmellInputRadiusM"], 120, 0.001,
+            "dosah čichu přechází jako surová hodnota");
+
+        Section("Odchylky 1B");
+        GameDeviation Deviation(string entity, string target, DeviationKind kind, double value,
+            double? baseValue = null, string review = "pracovni") =>
+            new(entity, target, kind, value, null, "testovaci duvod", "test", "2026-12-15",
+                baseValue, Review: review);
+        var withDeviation = WillageAdapter.Adapt(catalog, model, new DeviationSet("test", new[]
+        {
+            Deviation("clovek", "SpeciesMovement.RunSpeedMS", DeviationKind.Multiplier, 1.05, 2.7),
+        }));
+        Near(withDeviation.Presets.First(p => p.EntityId == "clovek")
+                .EffectiveValues["SpeciesMovement.RunSpeedMS"], 2.835, 0.001,
+            "odchylka násobkem se uplatní nad výchozí hodnotou");
+        var additive = WillageAdapter.Adapt(catalog, model, new DeviationSet("test", new[]
+        {
+            Deviation("clovek", "SpeciesPerception.PassiveAwarenessPercent", DeviationKind.Additive, 10, 15),
+        }));
+        Near(additive.Presets.First(p => p.EntityId == "clovek")
+                .EffectiveValues["SpeciesPerception.PassiveAwarenessPercent"], 25, 0.001,
+            "aditivní odchylka procent se uplatní v procentních bodech");
+        Is(additive.Issues.Any(i => i.Code == "deviation_large"),
+            "aditivní odchylka nad 5 bodů varuje podle E1-20");
+        var stale = WillageAdapter.Adapt(catalog, model, new DeviationSet("test", new[]
+        {
+            Deviation("clovek", "SpeciesMovement.RunSpeedMS", DeviationKind.Multiplier, 1.05, 2.0),
+        }));
+        Is(stale.Issues.Any(i => i.Code == "deviation_stale"),
+            "zastaralá odchylka se označí k přezkoumání");
+        var crossSpecies = WillageAdapter.Adapt(catalog, model, new DeviationSet("test", new[]
+        {
+            Deviation("clovek", "SpeciesMovement.RunSpeedMS", DeviationKind.Multiplier, 2.5, 2.7,
+                review: "schvalena_janem"),
+        }));
+        Is(crossSpecies.Issues.Any(i => i.Code == "deviation_cross_species"),
+            "odchylka přes jiný druh na škále varuje podle E1-18");
+        var overLimit = WillageAdapter.Adapt(catalog, model, new DeviationSet("test", new[]
+        {
+            Deviation("clovek", "SpeciesMovement.RunSpeedMS", DeviationKind.Multiplier, 1.4, 2.7),
+        }));
+        Is(overLimit.Issues.Any(i => i.Code == "deviation_limit" && i.Severity == ValidationSeverity.Error),
+            "odchylka nad 25 procent bez schválení Jana je chyba");
+
+        Section("Generátor 1B");
+        string generatedCode = PresetGenerator.GeneratePresetsCode(adapted, catalog, model, deviations);
+        string storedCode = File.ReadAllText(Path.Combine(root,
+            "cs", "Willage.Organism.Tests", "Presets", "Generated", "EcssGeneratedPresets.cs"));
+        Is(generatedCode == storedCode, "kontrola regenerace presetů prochází");
+        string overview = PresetGenerator.GenerateOverview(adapted, catalog, model, deviations);
+        string storedOverview = File.ReadAllText(Path.Combine(root, "ecss", "generovano", "prehled-skal.md"));
+        Is(overview == storedOverview && overview.Contains(DegreePreview.Label, StringComparison.Ordinal),
+            "kontrola regenerace přehledu prochází a náhled je označený");
+        Is(PresetGenerator.GeneratePresetsCode(adapted, catalog, model, deviations) == generatedCode,
+            "generování je deterministické");
+
+        // Generovaný preset projde OrganismDefinition.Load. Atributy mimo
+        // náhled 1A jsou testovací zástupné hodnoty, ne kalibrace.
+        var definition = OrganismDefinition.Load(
+            humanPreset.EntityId,
+            new SpeciesIdentity(humanPreset.Name, new[] { "humanoid" }, DangerLevel.Low, 26645,
+                SpeciesRarity.Common, 3),
+            new SpeciesAttributes(AttributeSet.Humanoid, new Dictionary<AttributeId, int>
+            {
+                [AttributeId.Strength] = humanPreset.PreviewDegrees["strength"],
+                [AttributeId.Dexterity] = 10,
+                [AttributeId.Toughness] = humanPreset.PreviewDegrees["endurance"],
+                [AttributeId.Intelligence] = humanPreset.PreviewDegrees["intelligence"],
+                [AttributeId.Charisma] = 10,
+                [AttributeId.Appearance] = 10,
+            }),
+            new[] { IdentityModule.Descriptor, AttributesModule.DescriptorFor(AttributeSet.Humanoid) },
+            movement: null);
+        Is(definition.SpeciesId == "clovek", "preset projde OrganismDefinition.Load");
+        var movement = new SpeciesMovement("humanoid", humanPreset.PreviewDegrees["base_mobility"],
+            0.6, humanPreset.EffectiveValues["SpeciesMovement.WalkSpeedMS"],
+            humanPreset.EffectiveValues["SpeciesMovement.RunSpeedMS"],
+            humanPreset.EffectiveValues["SpeciesMovement.SprintSpeedMult"],
+            humanPreset.EffectiveValues["SpeciesMovement.TrotSpeedMult"], 0.5,
+            new[] { MovementMode.Walk, MovementMode.Trot, MovementMode.Run, MovementMode.Sprint });
+        Is(movement.BaseMobility == 11, "pohyb z presetu projde konstrukcí SpeciesMovement");
 
         Section("Determinismus");
         string first = EcssJson.SerializeEvaluations(EcssEvaluator.Evaluate(catalog, model));
