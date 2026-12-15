@@ -19,12 +19,17 @@ Převodník dává výchozí hodnotu z logického základu. Herní doladění se
 ukládá jako evidovaná odchylka nad výchozí hodnotou s důvodem, ne jako
 přepis výsledku.
 
+ECSS se staví univerzálně bez závazného mapování na stupně. Stupně smí být
+jen nezávazná hrubá kategorizace a orientační náhled pro porovnání
+s hodnotami z pravidel Dračího doupě. První sada katalogu je 10 zástupců
+zvěře a průměrný člověk.
+
 ## Stav
 
 - [PLAN_ECSS_REZ1.md](PLAN_ECSS_REZ1.md): návrh prvního řezu k rozhodnutí
   Jana. Katalog entit, normalizace, agregace, adaptér do Organismu,
-  inventura již definovaných parametrů Organismu, odchylky, validace a
-  generování presetů. Kód se bez Janova pokynu nespouští.
+  inventura již definovaných parametrů Organismu, odchylky, validace,
+  generování presetů a nezávazný náhled stupňů. Kód se bez Janova pokynu nespouští.
 - Východiskem je koncept ECSS v1.0, který Jan řešil s GPT. Koncept je
   koncepční specifikace, číselné příklady v něm jsou kalibrační a herní
   návrhy. Nic z konceptu není rozhodnuté v repu, dokud to Jan neschválí,

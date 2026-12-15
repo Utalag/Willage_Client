@@ -1,6 +1,8 @@
 # ECSS řez 1: katalog, převodník a adaptér do Organismu
 
-Stav: návrh prvního řezu k rozhodnutí Jana, 2026-12-15. Kód se podle tohoto
+Stav: návrh prvního řezu k rozhodnutí Jana, 2026-12-15, upravený podle
+Janových rozhodnutí o univerzálním jádru, náhledových stupních a první sadě
+10 zástupců zvěře a průměrného člověka. Kód se podle tohoto
 plánu nespouští bez Janova pokynu. Východiskem je koncept ECSS v1.0, který
 Jan řešil s GPT a předal jako `ECSS_Koncept_v1.0_0_d29s.md`. Koncept je
 koncepční specifikace, číselné příklady v něm jsou kalibrační a herní návrhy,
@@ -25,6 +27,17 @@ neschválí, s výjimkou bodů v sekci 0.1.
   (Jan, 2026-12-15).
 - Do návrhu patří i již definované parametry z Organismu (Jan, 2026-12-15).
   Jejich inventura je v sekci 7.
+- ECSS se postaví univerzálně, zatím bez závazného mapování na stupně.
+  Mapování na stupně tam může být jako nezávazná prvotní hrubá kategorizace
+  a orientační náhledové hodnoty pro porovnání s hodnotami z pravidel
+  Dračího doupě. Teprve potom se mapuje na stupně nebo jinou škálu
+  (Jan, 2026-12-15).
+- Současný herní systém jede částečně na systému Dračího doupě, který není
+  špatný, ale je orientovaný primárně na humanoidy. Z ECSS může vzniknout
+  herní systém pro humanoidy i zvířata (Jan, 2026-12-15). První řez proto
+  nesmí univerzální škály přizpůsobit humanoidním stupňům.
+- První sada katalogu a prototypu je 10 zástupců zvěře a průměrný člověk
+  (Jan, 2026-12-15). Sada je vyjmenovaná v sekci 4.1.
 
 ### 0.2 Pracovní hodnoty a návrhy tohoto plánu
 
@@ -59,6 +72,14 @@ neschválí, s výjimkou bodů v sekci 0.1.
   je datový a výpočetní, výstupem je generovaný přehled v textu.
 - Napojení na Godot, server a produkční svět. Generované presety první řez
   jen připraví a ověří proti testům Organismu.
+- Závazné mapování univerzálního skóre na stupně atributů nebo jinou herní
+  škálu a pravidla herního systému odvozená z ECSS. V prvním řezu jsou
+  stupně jen nezávazný náhled v adaptéru a přehledu, viz sekce 7.2 a
+  návrh E1-06.
+- Další zástupci mimo první sadu 10 plus 1, například skřet, elf, kočka a
+  pes z prototypu v Google Tabulkách. V prototypu zůstávají na samostatném
+  listu rozšíření a nevstupují do hlavních transformací, kategorií,
+  pořadí ani validace první sady.
 
 ## 1. Ověřený stav repa
 
@@ -105,6 +126,7 @@ surové hodnoty entity s proveniencí
   -> adaptér do výchozích hodnot cílového systému
   -> evidované herní odchylky nad výchozími hodnotami
   -> generovaný preset cílového systému a přehled škál
+  -> nezávazný náhled stupňů pro porovnání s pravidly, mimo univerzální jádro
 ```
 
 Principy převzaté z konceptu jako návrh:
@@ -125,6 +147,11 @@ Principy převzaté z konceptu jako návrh:
 8. Generovaný preset je jediná cesta hodnot druhů do Willage. Ruční přepis
    generovaného výstupu mimo odchylky je zakázaný a kontrola regenerace ho
    odhalí, viz sekce 10.
+9. Univerzální jádro ECSS nezná stupně atributů ani jinou herní škálu.
+   Stupně 1 až 32 jsou jen nezávazná hrubá kategorizace a orientační
+   náhled v adaptéru nebo přehledu pro porovnání s hodnotami z pravidel
+   Dračího doupě. Změna herní škály nesmí vyžadovat změnu katalogu,
+   kotev ani univerzálního skóre.
 
 Důsledek pro lapsy: pořadí druhů na každé škále určuje surová hodnota a
 kalibrace, ne odhad při psaní presetu. Nový druh se zařadí sám podle svých
@@ -178,19 +205,48 @@ První řez obsahuje:
   označením provizorního skóre při neúplném profilu,
 - kategorie jako pásma skóre vlastnosti a pořadí entit na škále jako
   vedlejší produkt skóre,
-- adaptér do výchozích hodnot Organismu pro parametry z inventury,
+- adaptér do výchozích hodnot Organismu pro parametry z inventury, bez
+  závazného mapování na stupně,
+- nezávazný náhled stupňů 1 až 32 vedle univerzálního skóre pro hrubou
+  kategorizaci a porovnání s pravidly Dračího doupě,
 - evidované herní odchylky nad výchozími hodnotami s validací proti
   kategoriím a pořadím na škálách,
 - validaci proti lapsům a rozsahům, viz sekce 8,
 - generování presetů Organismu a přehledu škál, deterministicky a
   s kontrolou regenerace,
-- pět referenčních tvorů jako první katalogové entity, s pracovními
-  hodnotami označenými jako pracovní,
+- 10 zástupců zvěře a průměrného člověka jako první katalogovou sadu,
+  s pracovními a odhadnutými hodnotami označenými podle provenience,
 - scénáře a testy podle sekce 11.
 
 První řez neobsahuje věci ze sekce 0.3. Zejména neobsahuje klasifikaci
 původu, podobnost, hybridy, stav jedince, kontext, editor ani napojení na
 Godot.
+
+### 4.1 První sada katalogu: 10 zástupců zvěře a průměrný člověk
+
+První sada je zvolená tak, aby pokrývala škály vlastností a parametry
+Organismu, ne aby byla úplným katalogem zvěře:
+
+| Entita | Proč je v první sadě |
+| --- | --- |
+| jelen evropský | velký býložravec z referenčních tvorů, pohyb, zrak a výživa |
+| zajíc polní | malá kořist, sprint, výbušnost a obratnost |
+| vlk obecný | predátor z referenčních tvorů, vytrvalost, čich a lov |
+| medvěd hnědý | horní část škály síly a čichu, velká hmotnost |
+| liška obecná | menší predátor, obratnost, sluch a čich |
+| divoké prase | silný všežravec, čich a odolnost |
+| srnec obecný | menší spárkatá zvěř, sprint a zrak |
+| kůň domácí | velký býložravec, síla, pohyb a vytrvalost |
+| sova pálená | noční specialista na zrak a sluch, létající zástupce |
+| netopýr | sluch jako biologický specialista, malá hmotnost a obratnost |
+| průměrný člověk | kalibrační reference lidské škály, cíle Síla 400 a Inteligence 430 jako návrhy E1-01 a E1-02 |
+
+Jelen, zajíc, vlk a člověk přebírají pracovní hodnoty z
+`ReferenceCreatures`, označené jako odhadnuté. Ostatní zástupci mají
+v prototypu odhadnuté hodnoty typických dospělých jedinců, také označené
+jako odhadnuté. Žádná hodnota první sady se nevydává za měření, dokud
+k ní není doložený zdroj. Skřet, elf, kočka a pes z dřívějšího prototypu
+jsou rozšíření mimo první sadu, ne součást hlavního srovnání.
 
 ## 5. Datový model
 
@@ -284,6 +340,14 @@ tyto vlastnosti:
 | Tělo | výška m, délka m, hmotnost kg, rozsahy výšky a hmotnosti | bez skóre schopnosti, surové hodnoty a odvozená třída velikosti |
 | Výživa a potřeby | denní energie kJ, denní voda ml, kapacita žaludku kJ, doba vyprázdnění žaludku h, rychlost příjmu kJ/h, časy hladu a žízně h, délka spánku h | bez univerzálního skóre, surové hodnoty a poměrové kontroly |
 
+Hodnoty jsou tedy rozdělené do skupin vlastností a každá skupina má
+různé druhy dílčích parametrů v přirozených jednotkách. Dílčí parametr se
+normalizuje vlastními kotvami a souhrnné skóre vlastnosti se z dílčích
+skóre dopočítává agregací s vahami a pokrytím. Prototyp v Google
+Tabulkách používá podmnožinu dílčích metrik, která stačí pro první sadu
+a parametry Organismu, úplný seznam metrik vlastností doplní implementace
+podle této sekce a inventury v sekci 7.
+
 Síla skusu je podle konceptu z katalogových statistik a skórování
 vyloučená. V prvním řezu není metrikou ani vstupem adaptéru, je to návrh
 k rozhodnutí v sekci 13.
@@ -332,20 +396,25 @@ s nízkými vlastnostmi. Vzácnost je nastavení světa a ECSS ji jen nese.
 | `MassKgMin`, `MassKgMax` | kg, volitelné | rozsah surové metriky | A |
 | `SizeClass` | dopočtená třída | vstupy výška a délka | C |
 | `AttributeSet` Animal nebo Humanoid | sada atributů | typ entity a štítky | B |
-| Atribut Síla, stupeň 1 až 32 | vyšší je lepší | skóre vlastnosti Síla | A |
-| Atribut Obratnost, stupeň 1 až 32 | vyšší je lepší | skóre vlastnosti Obratnost | A |
-| Atribut Odolnost, stupeň 1 až 32 | vyšší je lepší | skóre vlastnosti Odolnost | A |
-| Atribut Inteligence, stupeň 1 až 32, 0 jen inteligence | vyšší je lepší | skóre vlastnosti Inteligence | A |
-| Atribut Charisma a Vzhled, jen humanoidi | vyšší je lepší | skóre vlastností Charisma a Vzhled, zatím odhad | A |
-| `Endurance` zvířat, 1 až 32, humanoidi null | vyšší je lepší | skóre vlastnosti Odolnost, samostatné mapování | A |
+| Atribut Síla, stupeň 1 až 32 | vyšší je lepší | skóre vlastnosti Síla | náhled |
+| Atribut Obratnost, stupeň 1 až 32 | vyšší je lepší | skóre vlastnosti Obratnost | náhled |
+| Atribut Odolnost, stupeň 1 až 32 | vyšší je lepší | skóre vlastnosti Odolnost | náhled |
+| Atribut Inteligence, stupeň 1 až 32, 0 jen inteligence | vyšší je lepší | skóre vlastnosti Inteligence | náhled |
+| Atribut Charisma a Vzhled, jen humanoidi | vyšší je lepší | skóre vlastností Charisma a Vzhled, zatím odhad | náhled |
+| `Endurance` zvířat, 1 až 32, humanoidi null | vyšší je lepší | skóre vlastnosti Odolnost, samostatný náhled | náhled |
 
-Mapování skóre na stupeň atributu je kusově lineární tabulka kotev
-adaptéru, verzovaná. Pracovní návrh kotev: skóre 0 na stupeň 1, 400 na 11,
-700 na 20, 800 na 24 a 1000 na 32, zaokrouhlení na nejbližší celé číslo,
-polovina nahoru, ořez na povolený rozsah atributu. Inteligence zvířat smí
-vyjít 0 jen tehdy, když to definice mapování pro danou entitu výslovně
-připustí, jinak platí minimum 1. Kotvy jsou návrh k rozhodnutí, protože
-určují, jak se škály ECSS promítnou do dnešních stupňů.
+Stupně atributů nejsou součástí univerzálního jádra ECSS a v prvním řezu
+nejsou závazným výstupem adaptéru. Adaptér a přehled je smí ukazovat jen
+jako nezávaznou prvotní hrubou kategorizaci a orientační náhledové hodnoty
+pro porovnání s hodnotami z pravidel Dračího doupě, vždy vedle
+univerzálního skóre a s označením, že jde o náhled. Pracovní náhledové
+kotvy prototypu jsou skóre 0 na stupeň 1, 400 na 11, 700 na 20, 800 na 24
+a 1000 na 32, zaokrouhlení na nejbližší celé číslo a ořez na 1 až 32.
+Tyto kotvy nejsou rozhodnutí o herní škále. Závazné mapování na stupně
+nebo jinou škálu přijde až v adaptéru konkrétního herního systému a je
+odložené v návrhu E1-06. Dokud Jan o škále nerozhodne, generovaný preset
+nesmí náhledové stupně vydávat za schválené atributy a přepnutí testů
+Organismu na ně není součástí prvního řezu.
 
 ### 7.3 M03 potřeby, `SpeciesNeeds` a `FatigueRates`
 
@@ -413,7 +482,7 @@ význam a pořadí druhů na škále i v poloměrech je stejné.
 | Parametr | Jednotka a směr | ECSS zdroj | Pokrytí |
 | --- | --- | --- | --- |
 | `MovementGroup` | štítek skupiny | štítky entity | B |
-| `BaseMobility` | celé číslo, vyšší je pohyblivější | skóre vlastnosti Pohyb | A |
+| `BaseMobility` | celé číslo, vyšší je pohyblivější | skóre vlastnosti Pohyb | náhled |
 | `SneakSpeedMS`, `WalkSpeedMS`, `RunSpeedMS` | m/s, vyšší je rychlejší | surové metriky rychlostí | A |
 | `SprintSpeedMult` | násobič běhu, větší než 1 | surová metrika maximální rychlosti a běhu | A |
 | `TrotSpeedMult` | násobič chůze, větší než 1 | surová metrika poklusu a chůze | A |
@@ -523,7 +592,7 @@ přepis výsledku, ale jako odchylka:
 | --- | --- |
 | `entity_id` | Entita katalogu. |
 | `target` | Parametr cílového systému, například `SpeciesMovement.RunSpeedMS`. |
-| `kind` | `multiplier` pro kladné číselné hodnoty, `additive` pro stupně a procenta, `set` jen pro kategorické hodnoty. |
+| `kind` | `multiplier` pro kladné číselné hodnoty, `additive` pro procenta a případně budoucí schválenou herní škálu, `set` jen pro kategorické hodnoty. Odchylka náhledového stupně není závazné herní doladění. |
 | `value` | Hodnota odchylky, násobek, přičtení nebo kategorická hodnota. |
 | `reason` | Důvod doladění, povinný. |
 | `author`, `date` | Kdo a kdy odchylku zavedl. |
@@ -554,7 +623,8 @@ Generátor čte katalog, model, adaptér a odchylky a vytváří:
   s hlavičkou, že soubor se needituje ručně, a s verzemi katalogu, modelu a
   adaptéru a otiskem vstupů,
 - přehled škál v `ecss/generovano/` se skóre, kategoriemi, pořadím entit,
-  pokrytím, varováními a seznamem odchylek.
+  pokrytím, varováními, seznamem odchylek a nezávazným náhledem stupňů
+  pro porovnání s pravidly Dračího doupě.
 
 Generování je deterministické: stabilní pořadí entit a parametrů podle id,
 invariantní formát čísel, pevná pravidla zaokrouhlení a žádný čas generování
@@ -563,10 +633,13 @@ v testech generuje do paměti a porovnává s uloženým výstupem. Ruční pře
 generovaného souboru kontrola odhalí jako rozdíl.
 
 Referenční tvorové v testech Organismu se v prvním řezu nemažou. Krok 1C
-porovná generované presety s dnešními pracovními hodnotami a rozdíly
-zapíše do přehledu. Přepnutí testů a scénářů na generované presety je
-samostatné rozhodnutí Jana po vidění rozdílů, protože může změnit chování
-scénářů a hashe logů. Otisky a goldeny se bez Janova souhlasu nemění.
+porovná výchozí hodnoty první sady s dnešními pracovními hodnotami
+referenčních tvorů a rozdíly zapíše do přehledu. Náhledové stupně se
+porovnávají s hodnotami z pravidel jen orientačně. Přepnutí testů a
+scénářů na generované presety a závazné mapování na herní škálu jsou
+samostatná rozhodnutí Jana po vidění rozdílů, protože mohou změnit
+chování scénářů a hashe logů. Otisky a goldeny se bez Janova souhlasu
+nemění.
 
 ## 11. Fázování, scénáře a testy
 
@@ -596,22 +669,30 @@ brána mezi fázemi, stejně jako u řezů M06.
 
 - Projekt `Willage.Ecss.Willage`, mapování parametrů inventury sekce 7,
   odchylky sekce 9, generátor presetů a přehledu sekce 10.
-- Testy: mapování skóre na stupně atributů včetně hranic a zaokrouhlení,
+- Testy: nezávazný náhled stupňů včetně hranic, zaokrouhlení a označení
+  náhledu, bez vlivu na univerzální skóre,
   surové hodnoty pohybu, vnímání, těla a výživy do definic druhů,
   odchylka násobkem a přičtením, zastaralá odchylka, odchylka přes
   kategorii a přes jiný druh jako varování, determinismus generování a
   kontrola regenerace, generovaný preset projde `OrganismDefinition.Load`.
 
-### 11.4 Fáze 1C: referenční entity a srovnání
+### 11.4 Fáze 1C: první sada katalogu a srovnání
 
-- Pět referenčních tvorů jako entity katalogu. Hodnoty se přebírají
-  z dnešních pracovních testovacích dat a označují se jako odhadnuté,
-  skřet jako smyšlený. Atributy se zpětně promítnou do provizorních skóre
-  vlastností s nízkým pokrytím, ne jako měření. Rychlosti, rozměry, dosahy
-  smyslů a výživa se zapíšou jako surové hodnoty s proveniencí pracovních
-  dat.
-- Přehled škál pěti tvorů a srovnání generovaných presetů s dnešními
-  hodnotami `ReferenceCreatures`, rozdíly vypsané a vysvětlené.
+- 10 zástupců zvěře a průměrný člověk podle sekce 4.1 jako entity
+  katalogu. Jelen, zajíc, vlk a člověk přebírají pracovní hodnoty
+  z `ReferenceCreatures` a označují se jako odhadnuté. Medvěd, liška,
+  divoké prase, srnec, kůň, sova a netopýr mají odhadnuté hodnoty
+  typických dospělých jedinců z prototypu, také označené jako odhadnuté.
+  Atributy se zpětně promítnou jen do nezávazného náhledu stupňů, ne do
+  univerzálního skóre jako měření. Rychlosti, rozměry, dosahy smyslů a
+  výživa se zapíšou jako surové hodnoty s proveniencí pracovních dat.
+- Skřet, elf, kočka a pes z prototypu nejsou v první sadě. Zůstávají
+  rozšířením mimo hlavní katalog, transformace, kategorie, pořadí a
+  validaci, dokud Jan nerozhodne o jejich zařazení.
+- Přehled škál první sady, kalibrační kontrola průměrného člověka a
+  srovnání výchozích hodnot s dnešními hodnotami `ReferenceCreatures`,
+  rozdíly vypsané a vysvětlené. Náhled stupňů se porovná s pravidly
+  Dračího doupě jen orientačně.
 - Scénáře: nový druh se zařadí na škály bez ručního posouvání ostatních,
   laps v pořadí rychlostí validace odmítne, odchylka přes jiný druh na
   škále se označí, změna kotvy modelu přepočítá skóre i presety a
@@ -619,9 +700,10 @@ brána mezi fázemi, stejně jako u řezů M06.
 
 Akceptace prvního řezu: testy ECSS zelené, testy Organismu neklesnou pod
 baseline a projdou, kontrola regenerace prochází, přehled škál ukazuje
-pět referenčních tvorů s kategoriemi a pokrytím, srovnání s dnešními
-hodnotami je zapsané. Počet testů se zapíše z vlastního běhu při
-implementaci, plán číslo předem neslibuje.
+10 zástupců zvěře a průměrného člověka s kategoriemi a pokrytím,
+kalibrační cíle člověka a lapsy validace jsou vypsané a srovnání
+s dnešními hodnotami je zapsané. Počet testů se zapíše z vlastního běhu
+při implementaci, plán číslo předem neslibuje.
 
 ## 12. Verzování
 
@@ -630,8 +712,10 @@ implementaci, plán číslo předem neslibuje.
 - Verze katalogu: entity a surové hodnoty. Přidání entity je menší změna,
   změna surové hodnoty existující entity se zapisuje s důvodem
   v provenienci.
-- Verze adaptéru: mapování do cílového systému včetně kotev mapování
-  skóre na stupně a pravidel zaokrouhlení.
+- Verze adaptéru: mapování do cílového systému. Náhledové kotvy stupňů
+  mají vlastní označení náhledu a jejich změna nemění verzi modelu ani
+  univerzální skóre. Závazná herní škála dostane vlastní verzi adaptéru
+  až po rozhodnutí Jana.
 - Generovaný výstup nese všechny tři verze a otisk vstupů. Skóre bez verze
   modelu a pokrytí se nepublikuje jako plnohodnotné.
 - Porovnání dvou entit platí jen při stejné verzi modelu. Přehled škál
@@ -666,11 +750,15 @@ plán je nevydává za schválená.
   vlastnosti, minimální pokrytí plnohodnotného skóre 0,6, pod ním
   provizorní skóre s pokrytím. Zamítnutá alternativa: chybějící složky
   počítat jako nulu, což koncept výslovně zakazuje.
-- **E1-06 Mapování skóre na stupně atributů.** Doporučení: kotvy adaptéru
-  0 na 1, 400 na 11, 700 na 20, 800 na 24 a 1000 na 32, zaokrouhlení
-  polovina nahoru. Zamítnutá alternativa: lineární dělení skóre čtyřiceti,
-  kde anomální pásmo stupně téměř nezvedá a lidská úroveň vychází níž než
-  dnešní pracovní hodnoty.
+- **E1-06 Mapování skóre na stupně atributů: odložené a nezávazné.**
+  Rozhodnutí Jana: ECSS se postaví univerzálně bez závazného mapování na
+  stupně. Stupně 1 až 32 smí být v adaptéru a přehledu jen jako nezávazná
+  prvotní hrubá kategorizace a orientační náhled pro porovnání
+  s hodnotami z pravidel Dračího doupě, s pracovními náhledovými kotvami
+  0 na 1, 400 na 11, 700 na 20, 800 na 24 a 1000 na 32. Závazné mapování
+  na stupně nebo jinou škálu se rozhodne až pro konkrétní herní systém.
+  Zamítnutá alternativa pro první řez: závazné stupně jako součást
+  univerzálního jádra, které by ECSS přizpůsobilo humanoidní škále.
 - **E1-07 Pásma kategorií.** Doporučení: pásma sekce 8 jako pracovní
   definice modelu, měnitelná verzí modelu. Zamítnutá alternativa: kategorie
   odvozovat z pořadí v katalogu, kde přidání druhu mění kategorie ostatních.
@@ -682,12 +770,13 @@ plán je nevydává za schválená.
   kód presetů do Organismu a přehled škál, kontrola regenerace v testech,
   běh hry na ECSS nezávisí. Zamítnutá alternativa: načítání katalogu za běhu
   hry, které přidává závislost a verzi dat do simulace.
-- **E1-10 Referenční tvorové jako první entity.** Doporučení: pět tvorů
-  z `ReferenceCreatures` jako první katalogové entity s pracovními
-  hodnotami označenými jako odhadnuté a skřet jako smyšlený, srovnání
-  generovaných presetů s dnešními hodnotami před přepnutím testů.
-  Zamítnutá alternativa: začít prázdným katalogem a reálnými měřeními,
-  což první řez zdrží o sběr dat.
+- **E1-10 První sada katalogu.** Rozhodnutí Jana: 10 zástupců zvěře a
+  průměrný člověk podle sekce 4.1 jako první sada katalogu a prototypu.
+  Pracovní a odhadnuté hodnoty jsou označené podle provenience, skřet,
+  elf, kočka a pes zůstávají rozšířením mimo hlavní srovnání. Srovnání
+  výchozích hodnot s dnešními hodnotami `ReferenceCreatures` před
+  přepnutím testů. Zamítnutá alternativa: začít prázdným katalogem a
+  reálnými měřeními, což první řez zdrží o sběr dat.
 - **E1-11 Průchozí parametry B.** Doporučení: parametry označené B
   v inventuře ECSS v prvním řezu nese a validuje, ale neodvozuje
   z vlastností. Zamítnutá alternativa: vymyslet odvozovací vzorce pro
@@ -697,6 +786,12 @@ plán je nevydává za schválená.
   s logickým základem v druhu, například bezpečnou vzdálenost útěku.
   Zamítnutá alternativa: generovat celé konfigurace chování z katalogu,
   což míchá druh organismu s laděním chování.
+
+- **E1-13 Herní systém z ECSS.** Odložené: zda a jak z univerzálních škál
+  vznikne herní systém pro humanoidy i zvířata, který nahradí nebo doplní
+  současný systém částečně převzatý z Dračího doupě. První řez připraví
+  univerzální skóre, kategorie, pořadí a náhled stupňů, pravidla herního
+  systému nerozhoduje.
 
 Otevřené otázky konceptu zúžené na první řez: které vlastnosti jsou
 povinné pro plnohodnotný profil, přesné dílčí metriky a váhy Síly, Pohybu,
@@ -718,18 +813,23 @@ s verzí.
   data v `sdilene/`. ECSS musí být zdroj, ze kterého se presety generují,
   ne další místo ručního opisování hodnot. Proto kontrola regenerace a
   zákaz ručních přepisů mimo odchylky.
-- Zpětné promítnutí atributů do skóre v kroku 1C je provizorní a má nízké
-  pokrytí. Nesmí se tvářit jako naměřený profil, jinak první katalog
-  zdědí dnešní pracovní odhady jako zdánlivě ověřené škály.
+- Zpětné promítnutí atributů do náhledu stupňů v kroku 1C je provizorní.
+  Nesmí se tvářit jako naměřený profil ani jako závazná herní škála, jinak
+  první katalog zdědí dnešní pracovní odhady a humanoidní orientaci
+  pravidel jako zdánlivě ověřené univerzální škály.
 - Změna presetů může změnit chování scénářů Organismu a hashe logů.
   Přepnutí testů na generované presety je proto samostatné rozhodnutí po
   srovnání, ne součást prvního řezu.
 
 ## 15. Další kroky
 
-1. Jan rozhodne návrhy E1-01 až E1-12, případně jen ty, které blokují
-   fázi 1A, tedy E1-01, E1-05 a E1-10.
-2. Po schválení plánu implementace fáze 1A na vlastní větvi, průběžný
+1. Jan rozhodne návrhy E1-01 až E1-05 a E1-07 až E1-09, případně jen ty,
+   které blokují fázi 1A, tedy E1-01 a E1-05. E1-06 a E1-13 jsou odložené,
+   E1-10 je rozhodnutá první sadou 10 plus 1.
+2. Prototyp v Google Tabulkách se upraví na hlavní sadu 10 zástupců zvěře
+   a průměrného člověka, stupně jen jako nezávazný náhled. Prototyp je
+   nástroj ladění kalibrace, ne zdroj pravdy.
+3. Po schválení plánu implementace fáze 1A na vlastní větvi, průběžný
    audit jako brána, potom 1B a 1C podle sekce 11.
-3. Konkrétní referenční entity pro přírodní kalibraci smyslů a výbušnosti
-   jako samostatný bod po prvním řezu.
+4. Konkrétní referenční entity pro přírodní kalibraci smyslů a výbušnosti
+   a závazná herní škála jako samostatné body po prvním řezu.
