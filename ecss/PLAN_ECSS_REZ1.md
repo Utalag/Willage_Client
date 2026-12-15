@@ -10,7 +10,11 @@ dalšího Janova pokynu a průběžného auditu nespouštějí. Východiskem je 
 Jan řešil s GPT a předal jako `ECSS_Koncept_v1.0_0_d29s.md`. Koncept je
 koncepční specifikace, číselné příklady v něm jsou kalibrační a herní návrhy,
 ne vědecké normy. Nic z konceptu není rozhodnuté v repu, dokud to Jan
-neschválí, s výjimkou bodů v sekci 0.1.
+neschválí, s výjimkou bodů v sekci 0.1. Ucelený koncepční rámec po
+sjednocení je v [KONCEPT_ECSS.md](KONCEPT_ECSS.md), tenhle plán drží
+implementační podrobnosti, inventuru a číslované návrhy. Kde se
+koncept ECSS v1.0 s plánem rozchází, například jedna vlastnost Pohyb
+a strop 800 pro dílčí parametr, platí novější rozhodnutí v plánu.
 
 ## 0. Rozhodnutí, pracovní hodnoty a odklady
 

@@ -12,6 +12,10 @@ konfigurace: sestava modulů, potřeby, činnosti, parametry a presety.
 Koncept proto popisuje mechanismy obecného modelu, ne vlastnosti
 jednotlivých druhů. (Jan, 12. 12. 2026)
 
+Ucelený koncepční rámec ECSS, Inteligence a autonomie je v
+`ecss/KONCEPT_ECSS.md` sekce 7, tenhle dokument drží podrobnosti
+učení a předávání znalostí.
+
 ## 1. Co humanoidi přidají
 
 Tři druhy složitosti, každý chce jiný algoritmus:

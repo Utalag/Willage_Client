@@ -46,6 +46,11 @@ nízká nebo neznámá hodnota.
 
 ## Stav
 
+- [KONCEPT_ECSS.md](KONCEPT_ECSS.md): ucelený koncept ECSS po
+  koncepčním sjednocení. Čte se samostatně, spojuje katalog,
+  převodník, anatomii, zbraně, Inteligenci a autonomii a vazbu na
+  Organismus. Plán prvního řezu drží implementační podrobnosti
+  a číslované návrhy.
 - [PLAN_ECSS_REZ1.md](PLAN_ECSS_REZ1.md): plán prvního řezu. Katalog
   entit, normalizace, agregace, adaptér do Organismu, inventura již
   definovaných parametrů Organismu, odchylky, validace, generování

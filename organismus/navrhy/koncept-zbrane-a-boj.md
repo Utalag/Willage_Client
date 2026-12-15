@@ -10,6 +10,9 @@ a nástroje. Vrozené jsou drápy a zuby, nástroj je nůž a podobně.
 Navzájem se to nevylučuje. Musíme definovat a mít možnost určit, co
 smí zbraň jako nástroj používat.
 
+Ucelený koncepční rámec je v `ecss/KONCEPT_ECSS.md` sekce 8, tenhle
+dokument drží podrobnosti a návrhy ZBR-01 až ZBR-06.
+
 Navazuje na:
 
 - M11 boj (`organismus/M11_boj/M11_boj.md`): dnes počítá s nastavenou
@@ -156,7 +159,7 @@ s kopyty ne, a nemusí to nikdo ručně vyjmenovávat.
   řídí stejným dělením a použitelností jako zbraně. Zamítnutá
   alternativa: obrana jen jako číslo kvality zbroje v M11.
 - **ZBR-06 Pořadí vůči řezu 6 a ECSS 1C.** Doporučení: anatomie
-  a rozsahy se nejdřív osladí v tabulce a v ECSS 1C, zbraně
+  a rozsahy se nejdřív odladí v tabulce a v ECSS 1C, zbraně
   a skutečný boj se navrhnou až nad nimi jako sladění plánu řezu 6
   s tehdejším kódem, ne jako další zástupná vrstva. Zamítnutá
   alternativa: zbraně implementovat hned do zástupného boje.
