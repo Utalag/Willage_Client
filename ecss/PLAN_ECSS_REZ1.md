@@ -1406,6 +1406,55 @@ implementace, a do kódu ani tabulky se zatím nepromítá:
   tvorovi snižovat katalogové skóre, kde se druh, jedinec
   a okamžitý stav slijí do jednoho čísla.
 
+Rozhodnutí Jana 2026-12-15 o rozsazích kolem indexu a návrhy
+k jeho provedení. Index daných hodnot určuje průměrnou hodnotu
+druhu, ale budeme potřebovat rozsahy kolem indexu pro určitou míru
+náhodné individuality. Anatomie a rozsahy jsou návrh pro 1C,
+nejdřív se ladí v prototypu v Google Tabulkách na listech Rozsahy
+indexu a Rozsahy parametrů, až se odladí, přejdou do kódu. Kód se
+zatím nemění:
+
+- **E1-34 Tvar rozsahu kolem indexu.** Doporučení: index dílčího
+  parametru i souhrnné vlastnosti je průměrná hodnota druhu a katalog
+  vedle něj nese rozptyl v bodech skóre, ze kterého se odvozuje dolní
+  a horní mez rozsahu individuality, omezená rozsahem škály 0 až 1000
+  a stropem vlastnosti 700 u humanoidů a 800 u běžných biologických
+  profilů. Rozsah průměrnou hodnotu obsahuje a šířka rozsahu je data
+  katalogu s proveniencí a stavem důkazu, v prototypu odhadnutá.
+  Rozsah se definuje pro vlastnosti a dílčí parametry používají
+  rozptyl své vlastnosti, dokud se pro parametr nerozhodne vlastní.
+  Navazuje na E1-24 rozsahy hodnot druhu, které tím dostávají tvar
+  průměr a rozptyl místo jen minima a maxima tělesných rozměrů.
+  Zamítnutá alternativa: rozsah jako procento z indexu, kde nízký
+  index má uměle úzký rozsah a vysoký uměle široký, ačkoli škála
+  je společná.
+- **E1-35 Generování jedince z rozsahu.** Doporučení: jedinec se
+  z rozsahu kolem indexu generuje deterministicky podle semene, aby
+  simulace zůstala opakovatelná, stejné semeno dalo téhož jedince
+  a hashe logů se neměnily náhodou mimo semeno. Individualita není
+  nezávislá pro každý parametr: jedinec má společný faktor, například
+  celkovou zdatnost a velikost, a k němu menší dílčí odchylky
+  parametrů v jejich rozsazích. Vygenerované hodnoty patří genetice
+  a instanci Organismu, katalog dál nese jen průměr a rozsah druhu
+  a základní kapacita druhu se jedincem nepřepisuje, viz E1-33.
+  Tvar rozdělení uvnitř rozsahu, například oříznuté normální
+  rozdělení s rozptylem jako směrodatnou odchylkou, se rozhodne
+  před implementací v 1C. Zamítnutá alternativa: losovat každý
+  parametr nezávisle rovnoměrně mezi minimem a maximem, kde vznikají
+  tvorové extrémní ve všem najednou a průměr druhu v populaci
+  nesedí na index.
+- **E1-36 Validace překryvu rozsahů.** Doporučení: překryv rozsahů
+  dvou druhů na škále sám není laps ani chyba, pořadí druhů určuje
+  průměr, tedy index, a jedinec slabšího druhu může být v parametru
+  lepší než jedinec silnějšího druhu. Validace překryvy počítá
+  a varuje až u rozsahu, který přesahuje strop vlastnosti, opouští
+  kategorii druhu o celé pásmo, nebo je tak široký, že průměr
+  přestává druh popisovat. V prototypu se překryv počítá vzorci
+  pro každou vlastnost a entitu, aby bylo vidět, kde se druhy
+  v individualitě potkávají. Zamítnutá alternativa: překryv rozsahů
+  zakázat, kde by se druhy musely na škále uměle rozestupovat
+  a individualita by zmizela právě u blízkých druhů.
+
 Otevřené otázky konceptu zúžené na první řez: které vlastnosti jsou
 povinné pro plnohodnotný profil, přesné dílčí metriky a váhy Síly,
 pozemního pohybu, letu, plavání, Odolnosti a Obratnosti, kteří biologičtí zástupci budou referencí 800 a
@@ -1450,6 +1499,9 @@ s verzí.
    E1-33 z konverzace o UCI, autonomie a oddělení instinktů,
    schopností, znalostí, dovedností, zkušeností a autonomie, čekají
    na rozhodnutí a do kódu ani tabulky se zatím nepromítají.
+   Rozhodnutí o rozsazích kolem indexu je v návrzích E1-34 až E1-36,
+   v prototypu se ladí na listech Rozsahy indexu a Rozsahy
+   parametrů a do kódu přejde až po odladění v tabulce v 1C.
 2. Povinný krok před převzetím čísel z prototypu v Google Tabulkách
    (P4): ověřit vzorce transformací. Pokud počítají z rozložení
    katalogu, tedy min, max nebo percentil přes katalog, přestaví se na

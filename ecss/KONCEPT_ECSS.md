@@ -93,10 +93,14 @@ proveniencí, ne odhad převzatý z entity, takže změna odhadu top
 zástupce neposune skóre ostatních.
 
 Rozsahy hodnot druhu patří vedle typické hodnoty dospělého jedince,
-aby z katalogu šel generovat jedinec, ne jen průměr. Rozsah musí
-typickou hodnotu obsahovat a validace to hlídá. Anatomie a rozsahy
-se nejdřív ladí v prototypu v Google Tabulkách, až se tam odladí,
-přejdou do modelu, katalogu a kódu.
+aby z katalogu šel generovat jedinec, ne jen průměr. Index dané
+hodnoty, tedy skóre dílčího parametru i souhrnné skóre vlastnosti,
+určuje průměrnou hodnotu druhu. Kolem indexu katalog nese rozsah
+pro míru náhodné individuality jedince, aby dva jedinci téhož druhu
+nebyli totožní, ale pořád patřili k druhu a jeho kategorii. Rozsah
+musí průměrnou hodnotu obsahovat a validace to hlídá. Anatomie
+a rozsahy se nejdřív ladí v prototypu v Google Tabulkách, až se tam
+odladí, přejdou do modelu, katalogu a kódu.
 
 ## 4. Vlastnosti a dílčí parametry
 
@@ -180,6 +184,37 @@ volbou definice vlastnosti, kde slabá složka celek omezuje.
 Provizorní skóre z neúplného profilu se počítá jen ze známých
 složek a vždy nese pokrytí. Minimální pokrytí plnohodnotného skóre
 je 0,6.
+
+### 5.1 Index jako průměr a rozsah individuality
+
+Index parametru i vlastnosti je průměrná hodnota druhu, ne hodnota
+každého jedince. Kolem indexu se definuje rozsah individuality:
+rozptyl v bodech skóre a z něj odvozená dolní a horní mez, omezená
+rozsahem škály a stropem vlastnosti, u humanoidů 700 a u běžných
+biologických profilů 800. Rozptyl v bodech skóre se používá místo
+procent z indexu, protože škála 0 až 1000 je společná a procento
+z nízkého indexu by rozsah uměle zužovalo a z vysokého rozšiřovalo.
+Rozsah se definuje pro vlastnosti a stejný princip platí pro dílčí
+parametry, jejichž indexy se při generování jedince pohybují
+v rozsahu své vlastnosti.
+
+Jedinec se z rozsahu generuje deterministicky podle semene, aby
+simulace zůstala opakovatelná a stejné semeno dalo téhož jedince.
+Individualita není nezávislá pro každý parametr zvlášť: jedinec má
+společný faktor, například celkovou zdatnost a velikost, a k němu
+menší dílčí odchylky parametrů, jinak by vznikali tvorové silní
+ve všem nebo slabí ve všem jen náhodou losu po parametrech.
+Vygenerovaný jedinec je instance v Organismu a jeho hodnoty patří
+genetice a instanci, ne katalogu druhu. Katalog nese průměr
+a rozsah, jedinec nese konkrétní hodnoty.
+
+Překryv rozsahů dvou druhů na škále sám není laps. Jedinec slabšího
+druhu může být v parametru lepší než jedinec silnějšího druhu
+a pořadí druhů určuje průměr, tedy index. Validace překryv počítá
+a označuje až rozsah, který přesahuje strop vlastnosti, opouští
+kategorii druhu o celé pásmo, nebo je tak široký, že průměr přestává
+druh popisovat. Šířka rozsahu je proto data katalogu s proveniencí
+jako ostatní hodnoty, ne skrytá konstanta generátoru.
 
 Kategorie vlastnosti je pásmo skóre definované v modelu a pořadí
 entit na škále je vedlejší produkt skóre. Přidání druhu nesmí měnit
@@ -422,6 +457,8 @@ Rozhodnutí Jana, závazná pro další práci:
 - Hlavní katalog 21 entit včetně top zástupců a člověka na lidském
   stropu, presety bez změny veřejného povrchu Organismu.
 - Anatomie a rozsahy nejdřív v tabulce, až se odladí, tak do kódu.
+- Index hodnoty určuje průměrnou hodnotu druhu a kolem indexu se
+  definují rozsahy pro míru náhodné individuality jedince.
 - Zbraně vrozené a nástroje se nevylučují a použitelnost nástroje se
   určuje porovnáním požadavků s profilem tvora.
 
@@ -444,7 +481,8 @@ Návrhy k rozhodnutí jsou číslované v plánu prvního řezu jako E1
 a v konceptu zbraní jako ZBR. Patří sem mimo jiné elf 500, vyloučení
 síly skusu jako formální rozhodnutí, pásma kategorií, meze odchylek,
 průchozí parametry, top zástupce pozemní Obratnosti, vyjmenování
-plavců, anatomie a rozsahy pro 1C, provedení Inteligence zvířat
+plavců, anatomie a rozsahy pro 1C, tvar rozsahu kolem indexu
+a generování jedince z rozsahu, provedení Inteligence zvířat
 v kódu po odladění v tabulce a návrhy na autonomii a oddělení
 systémů.
 
