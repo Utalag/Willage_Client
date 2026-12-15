@@ -287,6 +287,11 @@ Všechny body schválil podle návrhu.
   místa bez šumu plovoucí čárky. Porovnání požadavků nástroje
   s profilem tvora v konceptu a studii je doporučení ZBR-02, ne
   rozhodnutí.
+- **Otisk vstupů a regenerace** (Jan, 2026-12-15 09:17). Otisk vstupů
+  generovaných výstupů zahrnuje vše, co výstup ovlivňuje, kanonicky
+  serializované, odchylka nese otisk základu bez odchylek a se starým
+  otiskem je zastaralá, a výstupy se přegenerují jen oficiálním
+  příkazem `dotnet run --project cs/Willage.Ecss.Tests -- --regeneruj`.
 
 ## 1. Ověřený stav repa
 

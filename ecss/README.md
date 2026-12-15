@@ -101,6 +101,18 @@ s testy, fáze 1B adaptér, odchylky a generátor, zbytek přijde v 1C:
   Organismu. Přepnutí testů Organismu na generované presety je
   samostatné rozhodnutí Jana po srovnání v 1C.
 
+Generované výstupy, tedy `ecss/generovano/prehled-skal.md` a
+`cs/Willage.Organism.Tests/Presets/Generated/EcssGeneratedPresets.cs`,
+se needitují ručně. Po záměrné změně modelu, katalogu, odchylek nebo
+adaptéru se přegenerují z kořene repa příkazem
+`dotnet run --project cs/Willage.Ecss.Tests -- --regeneruj` (rozhodnutí
+Jana 2026-12-15). Běh bez přepínače je čistě kontrolní a při nesouladu
+selže s tímto příkazem v hlášce. Otisk vstupů v hlavičce výstupů
+zahrnuje kotvy, váhy, agregaci, kategorie, rozptyly, štítky a příznaky
+entit, surové hodnoty, odchylky a verze modelu, katalogu a adaptéru.
+Odchylka nese v `base_fingerprint` otisk základu bez odchylek a se
+starým otiskem se označí jako zastaralá.
+
 GEO a Organismus se drží zvlášť a ECSS je další samostatná oblast.
 Společná data všech projektů zůstávají v [../sdilene](../sdilene), katalog
 ECSS tam nepatří, vlastní ho oblast ECSS a čte se přes adaptéry.
