@@ -60,8 +60,10 @@ neznámá hodnota.
   seznamu částí na vnořené objekty s entitami podle rozhodnutí
   Jana 2026-12-16. Implementováno po blocích N1.0 až N1.8 na větvi
   `ecss-n1-anatomie`, merge zpět i na main jen na Janovo slovo.
-- [KONCEPT_ECSS.md](KONCEPT_ECSS.md): ucelený koncept ECSS po
-  koncepčním sjednocení. Čte se samostatně, spojuje katalog,
+- [KONCEPT_ECSS_UCELENY.md](KONCEPT_ECSS_UCELENY.md): ucelený koncept
+  ECSS a jediný zdroj pravdy koncepce [UK-08].
+- [KONCEPT_ECSS.md](KONCEPT_ECSS.md): starší koncept po koncepčním
+  sjednocení, dnes historie. Čte se samostatně, spojuje katalog,
   převodník, anatomii, zbraně, Inteligenci a autonomii a vazbu na
   Organismus. Plán prvního řezu drží implementační podrobnosti
   a číslované návrhy.

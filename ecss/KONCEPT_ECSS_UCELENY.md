@@ -10,11 +10,11 @@ Sestaveno 2026-12-17 podle požadavku Jana (09:06) z dokumentace organismus/ (mo
 | --- | --- | --- | --- | --- | --- | --- |
 | TD-01 | společné, tabulky | Formát a umístění tabulek jako zdroje pro kód | koncept sekce 8.1 bod 5 | OT-08, OT-38, F1 | vysoká | rozhodnuto UK-48, UK-49 a UK-70: markdown tabulky = specifikace pro generování kódu; koncept smí používat CSV i JSON, hotový kód primárně čte malou lokální databázi jako zdroj pravdy |
 | TD-02 | M02 atributy | Převod skóre ECSS na herní stupeň 1 až 32 (pravidlo mapování); škála je rozhodnutá | koncept sekce 5.2; organismus/M02_telo_atributy/M02_telo_atributy.md ř. 64 | UK-13, sekce 5.2, F1 | vysoká | otevřeno |
-| TD-03 | M02 Inteligence | Převodní křivka IQ na herní stupeň; pravidlo, když IQ chybí nebo je zadané obojí | koncept sekce 3.2 a 3.2.1; kotvy [R, Jan 2026-12-17 13:08] | sekce 3.2.1, OT-30, OT-31, OT-33, K-16, F1 | vysoká | kotvy [UK-29], IQ nad strop [UK-30] a chybějící IQ [UK-31] rozhodnuty; zbývá volba varianty křivky, DOPORUČENÝ NÁVRH (b) s člověkem 12 |
+| TD-03 | M02 Inteligence | Převodní křivka IQ na herní stupeň; pravidlo, když IQ chybí nebo je zadané obojí | koncept sekce 3.2 a 3.2.1; kotvy [R, Jan 2026-12-17 13:08] | sekce 3.2.1, OT-30, OT-31, OT-33, K-16, F1 | vysoká | rozhodnuto: kotvy [UK-29], IQ nad strop [UK-30], chybějící IQ [UK-31] a převodní křivka, varianta (b) s člověkem 12 [UK-32] |
 | TD-04 | M02 Inteligence zvířat | Mapování písmen A až Z na skóre Inteligence zvířat a tvar zápisu | koncept sekce 3.2, 3.2.1, sekce 11 | OT-13, OT-32, K-17, F1 | vysoká | základ skóre ECSS [R 13:11] a úsek 0 až 1000 [R 13:25, UK-24] rozhodnuty; písmeno jen porovnání [UK-23]; INT-N1 přijat [UK-25], rozdělení indexů [UK-26], výpočet písmene [UK-27]; kotvy IQ rozhodnuty [UK-29 až UK-31], OT-32 uzavřena; OT-13 uzavřen [UK-63] |
 | TD-05 | M01 identita | Uzavřený katalog štítků, Danger a Rarity jako herní nastavení; HasTag na neznámý štítek vrací false | organismus/M01_identita/M01_identita.md ř. 23 a ř. 71 (OPEN.51, OPEN.53); TODODodo.md ř. 49 | OT-11, F3 | vysoká | rozhodnuto UK-52 až UK-54 |
-| TD-06 | M02 genetika, vznik jedince | Genetická korekce je prázdný slot (SizeDeviation, AttributeGenes); vzorec dědičnosti odložený | organismus/M02_telo_atributy/M02_telo_atributy.md ř. 107 (OPEN.K16); organismus/M02_telo_atributy/ZADANI_KOD_M02.md ř. 32; TODODodo.md ř. 13 | OT-04, UK-09, K-9, F3 | vysoká | otevřeno |
-| TD-07 | jedinec a spawn | Tvar herních rozsahů a konstant v balíčku a seznam parametrů s individualitou | koncept sekce 5.2 a sekce 6 | OT-03, F3 | vysoká | otevřeno |
+| TD-06 | M02 genetika, vznik jedince | Genetická korekce je prázdný slot (SizeDeviation, AttributeGenes); vzorec dědičnosti odložený | organismus/M02_telo_atributy/M02_telo_atributy.md ř. 107 (OPEN.K16); organismus/M02_telo_atributy/ZADANI_KOD_M02.md ř. 32; TODODodo.md ř. 13 | OT-04, UK-09, K-9, F3 | vysoká | model dědičnosti rozhodnut [UK-64]; otevřené zůstává naplnění slotu v kódu (K-9) |
+| TD-07 | jedinec a spawn | Tvar herních rozsahů a konstant v balíčku a seznam parametrů s individualitou | koncept sekce 5.2 a sekce 6 | OT-03, F3 | vysoká | tvar rozsahů rozhodnut [UK-50, UK-51]; otevřený zůstává seznam parametrů s individualitou |
 | TD-08 | M02 rozměry | Typická hmotnost a rozsah délky nemají pole v Organismu | koncept sekce 7.1 (řádek M02 typická hmotnost a rozsah délky); cs/Willage.Ecss.Willage/AdapterTargets.cs ř. 103 až 105 | sekce 7.1, F3 | střední | otevřeno |
 | TD-09 | M02 anatomie | Parametry entit, orgány, segmenty a vnitřní orgány trupu, šířka těla a podíly hmotnosti objektů; růst a dimorfismus | koncept sekce 3.2 ř. 99 a 100, sekce 8.4 ř. 427; organismus/M02_telo_atributy/ZADANI_KOD_M02.md ř. 32; OPEN.10 | A2, DM-D7, sekce 3.3, F7 | střední | otevřeno |
 | TD-10 | M02 anatomie | Umístění chobotu | koncept sekce 3.3 a sekce 11 | OT-05, UK-66 | nízká | rozhodnuto [R, Jan 2026-12-27 23:20, UK-66]: entita hlavy |
@@ -31,7 +31,7 @@ Sestaveno 2026-12-17 podle požadavku Jana (09:06) z dokumentace organismus/ (mo
 | TD-21 | intelekt | Autonomie: odvozená hodnota, nebo parametr | koncept sekce 3.2 a sekce 12 (R-13) | OBL-5, F8 | nízká | princip rozhodnut [R, Jan 2026-12-28 00:12, UK-71]: odvozená hodnota; pravidlo odvození zůstává NÁVRH |
 | TD-22 | speciální schopnosti | Pořadí skládání modifikátorů a pravidlo konfliktu | koncept sekce 3.4 | OT-12 | střední | otevřeno |
 | TD-23 | M11 boj | Číselný model zbraně a obrany, situační bonusy, hranice útěku z boje, základ iniciativy, vzorec zjednodušeného boje | organismus/M11_boj/M11_boj.md ř. 65, 96, 101 a 109 (OPEN.31, OPEN.32); TODODodo.md ř. 68 | A5, ZBR, F7 | střední | otevřeno |
-| TD-24 | M12 zdraví a úroveň | Vstup velikosti do životů, bonus odolnosti, co určuje číslo 1 až 6, stupnice závažnosti zranění, doba léčby, postihy bolesti; zvířata bez úrovně podle hmotnosti (kandidát K-1) | organismus/M12_vitalita_zdravi/M12_vitalita_zdravi.md ř. 62, 68, 72 až 75 (OPEN.33, OPEN.34) | OT-06, K-1, F7 | vysoká | vstup velikosti rozhodnut [UK-55]; zbytek (závažnost zranění, léčba, bolest, typická úroveň zvířat rozhodnuta UK-57) otevřený |
+| TD-24 | M12 zdraví a úroveň | Vstup velikosti do životů, bonus odolnosti, co určuje číslo 1 až 6, stupnice závažnosti zranění, doba léčby, postihy bolesti; zvířata bez úrovně podle hmotnosti (kandidát K-1) | organismus/M12_vitalita_zdravi/M12_vitalita_zdravi.md ř. 62, 68, 72 až 75 (OPEN.33, OPEN.34) | OT-06, K-1, F7 | vysoká | vstup velikosti rozhodnut [UK-55]; typická úroveň zvířat rozhodnuta [UK-57]; otevřené zůstávají závažnost zranění, léčba a bolest |
 | TD-25 | M13 rozmnožování | Parametry březosti, inkubace a dospělosti bez hodnot; partner a sezóna; rodičovská péče | organismus/M13_rozmnozovani/M13_rozmnozovani.md ř. 5, 54 až 62 (OPEN.36, OPEN.37) | OT-04, sekce 7.2, F8 | nízká | otevřeno |
 | TD-26 | M14 kořist | Životnost a kažení mrtvoly, profil kořisti podle druhů; mrtvolu dnes drží svět | organismus/M14_korist/M14_korist.md ř. 52, 55 a 96 (OPEN.38, OPEN.39) | sekce 7.2, F7 | nízká | otevřeno |
 | TD-27 | M15 dovednosti | Katalog dovedností a škála úrovní, zkušenost na úroveň, vliv vlohy, cena učení | organismus/M15_lidske_schopnosti/M15_lidske_schopnosti.md ř. 59 až 69 (OPEN.40) | sekce 7.2, F8 | nízká | otevřeno |
@@ -47,7 +47,7 @@ Sestaveno 2026-12-17 podle požadavku Jana (09:06) z dokumentace organismus/ (mo
 | TD-37 | M05 pohyb, manévrovatelnost ve vzduchu | Škála, vstupní veličiny a vzorec manévrovatelnosti, kotvy, hodnota při dočasném efektu, pole pro let v Organismu | organismus/KONCEPT_ORGANISMU.md ř. 788 (OPEN.60); organismus/M05_pohyb/M05_pohyb.md ř. 108; koncept sekce 3.8 | UK-16, OT-16, OT-10, K-11 | střední | otevřeno |
 | TD-38 | M02 atributy, Odolnost | Výpočet a stanovení hodnot Odolnosti: složky, vzorec, kotvy, význam stupně 0, koeficient skupiny; vytrvalost Endurance druhu proti Odolnosti | organismus/M02_telo_atributy/M02_telo_atributy.md ř. 16, 54, 63 a 67; koncept sekce 3.9 | OT-17, OT-18, OT-19 | střední | škála [UK-36] a cesta výpočtu [UK-37] rozhodnuty; čeká na kotvy od Jana [UK-38] |
 | TD-39 | M12 životy, velikost | Kostky životů podle velikostní třídy, hranice D, E a F, zapojení Odolnosti, úroveň zvířat | organismus/M12_vitalita_zdravi/M12_vitalita_zdravi.md ř. 61, 72 a 73; organismus/M02_telo_atributy/M02_telo_atributy.md ř. 48 až 52 a 60; koncept sekce 3.10 | OT-06, OT-20, OT-21, OT-22, K-12, K-13 | střední | Odolnost [UK-39], meze [UK-40], třída A [UK-41], ocas [UK-42] rozhodnuty; OT-06 uzavřen [UK-55]; typická úroveň zvířat rozhodnuta [UK-56, UK-57] |
-| TD-40 | M05 pohyb, pohyblivost | Pohyblivost po zemi, v letu a při plavání: základ, váhy bonusů, převod na rychlost, dolní mez, vztah k BaseMobility | organismus/M05_pohyb/M05_pohyb.md ř. 18, 54 a 63; koncept sekce 3.11 | OT-23 až OT-29, K-15 | střední | rozhodnuto UK-43 až UK-47; zbývá převod P na stupně (UK-47), rozsahy losování (OT-27 s OT-03) a přepočet hodnot M05 na reálné rychlosti |
+| TD-40 | M05 pohyb, pohyblivost | Pohyblivost po zemi, v letu a při plavání: základ, váhy bonusů, převod na rychlost, dolní mez, vztah k BaseMobility | organismus/M05_pohyb/M05_pohyb.md ř. 18, 54 a 63; koncept sekce 3.11 | OT-23 až OT-29, K-15 | střední | rozhodnuto UK-43 až UK-47; rozsahy losování rozhodnuty [UK-61, UK-50, UK-51]; zbývá převod P na stupně (UK-47) a přepočet hodnot M05 na reálné rychlosti |
 
 Celkem 40 položek. Seznam není úplný výčet všech OPEN bodů Organismu: procesní a pojmenovací body (například OPEN.03, OPEN.04) a body scénářů v TODODodo.md ř. 250 až 258 sem nepatří, protože nedefinují model.
 
@@ -147,17 +147,17 @@ Hloubku oblasti určuje konzument [N]. Úroveň hloubky bez konzumenta zůstáv�
 | --- | --- | --- | --- |
 | anatomie | 7 skupin objektů, 24 typů entit, varianty [R, MIG-D4] | M02, M04, M05, M11, M12, M14, M17 | parametry entit, orgány, segmenty trupu (A2), podíly hmotnosti a šířka (DM-D7) |
 | fyzické metriky | rozměry, rychlosti, výživa, spánek, životnost | M02, M03, M05 | let a plavání (DM-D9, OBL-4), růst a dimorfismus |
-| Inteligence | 10 dílčích parametrů [R, J15]; herně myslící humanoidi 1 až 18, 19 až 32 smyšlené bytosti [R, UK-14]; zvířata herně vždy 1, pokud není definováno jinak, s klasifikačním postfixem A až Z [R, UK-14] | M06 až M10, M15 | mapování písmen na skóre (OT-13), tvor bez mozku 0 [R, Jan 2026-12-17 7:46], autonomie (OBL-5) |
+| Inteligence | 10 dílčích parametrů [R, J15]; herně myslící humanoidi 1 až 18, 19 až 32 smyšlené bytosti [R, UK-14]; zvířata herně vždy 1, pokud není definováno jinak, s klasifikačním postfixem A až Z [R, UK-14] | M06 až M10, M15 | mapování písmen na skóre uzavřeno [UK-63], tvor bez mozku 0 [R, Jan 2026-12-17 7:46], autonomie (OBL-5) |
 
-Herní Inteligence a její zápis [R, UK-14]: Doplněno UK-25 (Jan 13:32): postfix A až Z mají všechny tvory, nejen zvířata, například člověk 12K (písmeno ze 7 indexů podle UK-26); písmena se rozkládají na škálu skóre 0 až 1000 (UK-24), viz 3.2.1.
+Herní Inteligence a její zápis [R, UK-14]: Doplněno UK-25 (Jan 13:32): postfix A až Z mají všechny tvory, nejen zvířata, například člověk 12K (písmeno ze 7 indexů podle UK-26; 12 je stupeň průměrného člověka s IQ 100 podle UK-32, katalogový profil průměrného člověka má průměr indexů myšlení 105,7 a po UK-31 a UK-32 vychází 13K, viz tabulka v 3.2.1); písmena se rozkládají na škálu skóre 0 až 1000 (UK-24), viz 3.2.1.
 
-Význam herní Inteligence [R, Jan 2026-12-17 7:41]: hodnota 1 až 32 vyjadřuje míru abstraktního myšlení lidského typu, podobně jako reprezentace IQ. Proto mají zvířata herně 1 a jejich kognitivní rozdíly nese klasifikační postfix A až Z, ne herní stupeň. Katalog může u druhu nést volitelnou hodnotu IQ jako reálný parametr [R, Jan 2026-12-17 7:44]. Herní stupeň 1 až 32 z ní určuje až převodní (transformační) vrstva, tedy adaptér, ne jádro ECSS [R]. NÁVRH: když IQ chybí, adaptér odvodí stupeň ze skóre 10 dílčích parametrů Inteligence. Když je zadané obojí, má přednost IQ a rozdíl se ohlásí. Převodní křivka IQ na stupeň se definuje ve F1 [N].
+Význam herní Inteligence [R, Jan 2026-12-17 7:41]: hodnota 1 až 32 vyjadřuje míru abstraktního myšlení lidského typu, podobně jako reprezentace IQ. Proto mají zvířata herně 1 a jejich kognitivní rozdíly nese klasifikační postfix A až Z, ne herní stupeň. Katalog může u druhu nést volitelnou hodnotu IQ jako reálný parametr [R, Jan 2026-12-17 7:44]. Herní stupeň 1 až 32 z ní určuje až převodní (transformační) vrstva, tedy adaptér, ne jádro ECSS [R]. Když IQ chybí, je IQ ekvivalent průměr indexů myšlení, průměr 100 = IQ 100 [R, Jan 2026-12-17 17:53, UK-31]. Když je zadané obojí, má přednost IQ a rozdíl se ohlásí. Převodní křivka IQ na stupeň je rozhodnutá jako varianta (b) s člověkem 12 [R, Jan 2026-12-17 17:54, UK-32].
 
 | Skupina | Herní zápis | Výklad |
 | --- | --- | --- |
 | myslící humanoidní bytosti | stupeň 1 až 18, lidský strop 18 jako dosud [R, E1-15] | bez postfixu |
 | smyšlené bytosti (draci, elfové a podobně) | stupeň 19 až 32 | |
-| zvířata | vždy 1, pokud není definováno jinak, plus postfix A až Z podle indexu, například vlk 1F | [N] výklad: písmena vznikají rozdělením stejné škály skóre Inteligence na 26 tříd; mapování je OT-13 |
+| zvířata | vždy 1, pokud není definováno jinak, plus postfix A až Z podle indexu, například vlk 1F | [N] výklad: písmena vznikají rozdělením stejné škály skóre Inteligence na 26 tříd; mapování uzavřeno [UK-63] |
 | tvor bez mozku (buněčný, nemyslící princip, např. masožravá rostlina, sliz) | 0 [R, Jan 2026-12-17 7:46] | vazba na E1-28: náhled dával 0 entitě se štítkem bez_mozku; herní škála Inteligence je tedy 0 až 32 |
 
 Škála 1 až 32 platí pro atributy obecně, nejen pro Inteligenci [výklad manažera, Jan to může opravit].
@@ -221,7 +221,7 @@ Převodní křivka: rozhodnuta varianta (b) s člověkem 12 [R, Jan 2026-12-17 1
 | 145 | 17 | 17 | 17 | 17 | 18 |
 | 160 | 19 | 19 | 20 | 18 | 20 |
 
-V tabulce jsou zaokrouhlené stupně. IQ 160 vychází ve variantách (a) a (b) s člověkem 12 na 19, tedy nad lidský strop 18. To odpovídá UK-14 jen tehdy, když se 19 až 32 bere jako pásmo nad lidským stropem; jinak se výsledek ořízne na 18. Rozhodnuto [R, Jan 2026-12-17 17:53, UK-30]: neořezává se, křivka pokračuje do 19 až 32; člověk s IQ 160 má stupeň 19 (doplňuje UK-14, pásmo 19 až 32 tak mají i výjimeční lidé, nejen smyšlené bytosti). Volba varianty křivky (a), (b), (c) zůstává DOPORUČENÝ NÁVRH (b), viz TD-03.
+V tabulce jsou zaokrouhlené stupně. IQ 160 vychází ve variantách (a) a (b) s člověkem 12 na 19, tedy nad lidský strop 18. To odpovídá UK-14 jen tehdy, když se 19 až 32 bere jako pásmo nad lidským stropem; jinak se výsledek ořízne na 18. Rozhodnuto [R, Jan 2026-12-17 17:53, UK-30]: neořezává se, křivka pokračuje do 19 až 32; člověk s IQ 160 má stupeň 19 (doplňuje UK-14, pásmo 19 až 32 tak mají i výjimeční lidé, nejen smyšlené bytosti). Volba varianty křivky je rozhodnutá: varianta (b) s průměrným člověkem na stupni 12 [R, Jan 2026-12-17 17:54, UK-32].
 
 Doporučení (přijato jako UK-32): varianta (b) s průměrným člověkem na stupni 12, případně (a), která dává skoro totéž. Důvody: člověk 12 je v souladu s ostatními atributy a s Organismem, obě Janovy kotvy jsou splněné přesně, sklon nad a pod průměrem se liší jen málo (8,33 proti 8,0 IQ na stupeň). Varianta (c) splní kotvy jen přibližně.
 
@@ -232,14 +232,14 @@ Stupně 0, 1 a 2:
 - Míchání škál: herní stupeň zvířat 1 leží pod lidským stupněm 2, takže pořadí 0, 1, 2 dává smysl (bez mozku, zvíře, nejnižší člověk). Rozdíly mezi zvířaty ale herní stupeň nenese, nese je písmeno. Pokud by se písmeno přepočítalo na lidskou škálu, mohlo by vyjít srovnatelně se stupněm 2 nebo výš, a pak by zápis 1 s písmenem a lidský stupeň nebyly přímo porovnatelné. Uzavřeno [R, UK-23, UK-25]: písmeno je jen porovnání bez herního vlivu a nepřevádí se na herní stupeň; postfix mají všechny tvory (OT-32).
 - Organismus má pravidlo, že výsledný bonus Inteligence neklesne pod bonus stupně 2 a tvorům s Inteligencí 2 a méně únava Inteligenci nesnižuje (RULE.M02.EffectiveBonus, organismus/M02_telo_atributy/M02_telo_atributy.md ř. 66). Stupeň 2 je tam tedy už dnes hranice.
 
-Pravidlo, když IQ chybí nebo je zadané obojí (TD-03) [NÁVRH, navazuje na NÁVRH v 3.2]:
+Pravidlo, když IQ chybí nebo je zadané obojí (TD-03) [R, Jan 2026-12-17 17:53, UK-31]:
 - Je zadané IQ: stupeň se spočte křivkou z IQ.
 - IQ chybí a je zadaný stupeň: platí zadaný stupeň.
-- IQ chybí a stupeň není zadaný: adaptér odvodí stupeň ze skóre 10 dílčích parametrů Inteligence. Průměrný člověk má skóre 430 (ecss/model/model.json, vlastnost intelligence), to odpovídá IQ 100 a stupni 12. Rozhodnuto [R, Jan 2026-12-17 17:53, UK-31]: IQ ekvivalent = průměr indexů abstraktní uvažování, řešení problémů a plánování (průměr 100 = IQ 100), z něj stupeň křivkou. U zvířat bez zadaného IQ platí stupeň 1 (UK-26).
+- IQ chybí a stupeň není zadaný: IQ ekvivalent = průměr indexů abstraktní uvažování, řešení problémů a plánování (průměr 100 = IQ 100), z něj stupeň křivkou [R, Jan 2026-12-17 17:53, UK-31]. Dřívější znění odvozovalo stupeň ze skóre 10 dílčích parametrů a je tím nahrazené. U zvířat bez zadaného IQ platí stupeň 1 (UK-26).
 - Je zadané IQ i stupeň: přednost má IQ, rozdíl se ohlásí jako odchylka.
 - Zvíře: herní stupeň 1 a písmeno z klasifikace, IQ se u zvířat nepoužije, pokud není definováno jinak (UK-14).
 
-Zvířata s postfixem A až Z (TD-04, OT-13) [NÁVRH], varianty:
+Zvířata s postfixem A až Z (TD-04, OT-13). Níže jsou původní varianty. OT-13 je uzavřený [R, Jan 2026-12-27 22:05, UK-63]: varianta (A), úsek 0 až 1000, šířka 38,46 [UK-24].
 - (A) Pořadové třídy: skóre Inteligence z 10 dílčích parametrů se rozdělí na 26 stejně širokých tříd na úseku od 0 do skóre průměrného člověka 430. Šířka třídy je 430 / 26 = 16,54 bodu skóre. A je nejnižší, Z nejvyšší. Písmeno je klasifikace, nepřevádí se na herní stupeň.
 
 Základ klasifikace [R, Jan 2026-12-17 13:11]: "V ECSS se znaky inteligence mapovaly na stupně 1 až 1000, toto skóre může být základem pro klasifikaci A až Z." Písmena A až Z se tedy odvozují ze skóre Inteligence ECSS (škála 0 až 1000, průměrný člověk 430). Úsek škály [R, Jan 2026-12-17 13:15, UK-22]: 26 tříd se rozloží na úsek 0 až 430 (po průměrného člověka), šířka třídy 430/26 = 16,54 bodu, tedy A = 0 až 16,5, B = 16,5 až 33,1 a tak dále, Z končí na 430. Platí tedy písmena z tabulky výše (vlk J, havran K, šimpanz P). Skóre nad 430 (zvíře nad průměrným člověkem) se ořízne na Z [NÁVRH]. Úsek 0 až 430 je nahrazen rozšířením podle UK-23 (Jan 13:24), viz níže.
@@ -286,7 +286,7 @@ Příklad varianty (A). Skóre = průměr 10 dílčích indexů krát 4,3 (surov
 | havran | 40 [odhad] | 172 | E (dříve K) | |
 | delfín | 48 [odhad] | 206 | F (dříve M) | |
 | šimpanz | 60 [odhad] | 258 | G (dříve P) | |
-| člověk průměrný | 100 | 430 | L ze všech 10 indexů; podle UK-26 se písmeno počítá ze 7 indexů, člověk K, zápis 12K | katalog clovek.json |
+| člověk průměrný | 100 | 430 | L ze všech 10 indexů; podle UK-26 se písmeno počítá ze 7 indexů, člověk K. Zápis 12K je starší ukázka stupně při IQ 100. Katalogový profil má průměr indexů myšlení 105,7, a ten je podle UK-31 IQ ekvivalent, takže po UK-32 vychází 13K | katalog clovek.json |
 
 Písmeno = písmeno s pořadím floor(skóre / 38,46), A = 0, úsek 0 až 1000 [R, Jan 2026-12-17 13:25, UK-24]. V závorce jsou písmena ze zrušeného úseku 0 až 430 (šířka 16,54). Skóre v tabulce je ze všech 10 indexů; podle INT-N1 [R, UK-25] se písmeno bude počítat jen z indexů mimo myšlení (rozdělení OT-34), takže delfín může vyjít výš; tabulka se přepočítá po rozhodnutí OT-34. Příklad vlk 1F v 3.2 je jen ukázka zápisu, ne výsledek mapování.
 
@@ -303,7 +303,7 @@ Co o Inteligenci říká Organismus:
 
 Kandidáti na změnu Organismu: K-16 (převod IQ na stupeň v adaptéru, pravidlo chybějícího IQ), K-17 (postfix A až Z u zvířecí Inteligence a jeho mapování). Jsou v sekci 9.
 
-Otevřené otázky OT-30 až OT-33 jsou v sekci 11, upravené TD-03, TD-04 a OT-13 v ToDo a sekci 11.
+Otázky OT-30 až OT-33 jsou v sekci 11. TD-03 je rozhodnutý [UK-32], OT-13 je uzavřený [UK-63].
 
 ### 3.3 Anatomie
 
@@ -1124,7 +1124,7 @@ Otevřené otázky OT-23 až OT-25 jsou v sekci 11, položka TD-40 v ToDo.
 
 #### DOPORUČENÝ NÁVRH: rychlost z druhu, individualita přes pohyblivost [N]
 
-Stav [Jan 2026-12-17 12:57]: "Zapiš to jako doporučený návrh, ale ještě nerozhodnutý. Jinak se mi to líbí." Aktualizace [R, Jan 2026-12-17 18:48, UK-47]: zvolena varianta A, pohyblivost jako rychlost, viz bod 6 níže; tabulka rychlostí a k z tohoto návrhu se používají dál. Jde o doporučenou variantu, není rozhodnutá; otázky OT-26 až OT-29 zůstávají otevřené.
+Stav [Jan 2026-12-17 12:57]: "Zapiš to jako doporučený návrh, ale ještě nerozhodnutý. Jinak se mi to líbí." Aktualizace [R, Jan 2026-12-17 18:48, UK-47]: zvolena varianta A, pohyblivost jako rychlost, viz bod 6 níže; tabulka rychlostí a k z tohoto návrhu se používají dál. Otázky OT-26 až OT-29 jsou rozhodnuté: OT-26 [UK-45], OT-27 [UK-61], OT-28 [UK-44], OT-29 [UK-46].
 
 Podnět [Jan 2026-12-17 12:22]: "Ok, ukaž, jak by to bylo podle tebe a jak se tam bude reflektovat individualita při sestavení jedince."
 
@@ -1153,7 +1153,7 @@ Hodnoty v m/s. Člověk, vlk a zajíc jsou převzaté z Organismu (M05 ř. 48 a�
 | hlemýžď | 0,01 [odhad] | | | | | | asi 1 cm/s [odhad] |
 
 Poznámky k tabulce:
-- Herní rychlosti Organismu jsou u běhu snížené na 0,6 reálného řádu. Reálný běh zajíce by byl asi 14 m/s, vlka asi 10,8 m/s. Srovnání mezi druhy z Organismu a druhy s reálnými údaji proto není přesné, dokud se nerozhodne jednotný převod (OT-29).
+- Herní rychlosti Organismu jsou u běhu snížené na 0,6 reálného řádu. Reálný běh zajíce by byl asi 14 m/s, vlka asi 10,8 m/s. Jednotný převod je rozhodnutý [R, Jan 2026-12-17 18:41, UK-46]: rychlosti druhů jsou reálné, Organismus M05 (běh krát 0,6) se přepočítá na reálné rychlosti. Dokud ten přepočet v kódu není, srovnání mezi druhy z Organismu a druhy s reálnými údaji není přesné.
 - Hlemýžď má rychlost z tabulky kladnou. Násobič k ji jen mění, takže výsledek nemůže být záporný, na rozdíl od hodnoty -5 v příkladu výše.
 
 2. Vzorec jedince podle M05 [NÁVRH]
@@ -1161,8 +1161,8 @@ Poznámky k tabulce:
 - Země: P = základ + 2 × bonus Síly + 1 × bonus Obratnosti. Základ je BaseMobility druhu (M05), nebo Janův paušál 10.
 - Let (Janovy váhy z 12:08): P_let = základ + 2 × bonus Obratnosti + 1 × bonus Síly.
 - Plavání (Janovy váhy z 12:09): P_plav = základ + 1 × bonus Síly + 1 × bonus Obratnosti.
-- P se ořízne na 1 až 32, b je bonus k P podle tabulky M02. b_ref je bonus k P průměrného jedince druhu z typických stupňů druhu, spočtený stejnými váhami a stejným základem jako P daného prostředí. k = clamp(1 + (b - b_ref) / 9, 0,5, 1,5).
-- Efektivní rychlost = rychlost druhu pro daný způsob a prostředí krát k. Pro let a plavání [NÁVRH] stejné k jako na zemi, nebo k s Janovými váhami a vlastním b_ref (OT-26). V příkladu níže mají havran a vydra k s Janovými váhami.
+- P se ořízne na 1 až 32. Tento ořez patří k původnímu návrhu. Rozhodnutá varianta A ho nahrazuje: P nemá horní mez 1 až 32, kachna v letu má 55 [R, Jan 2026-12-17 18:48, UK-47]. b je bonus k P podle tabulky M02. b_ref je bonus k P průměrného jedince druhu z typických stupňů druhu, spočtený stejnými váhami a stejným základem jako P daného prostředí. k = clamp(1 + (b - b_ref) / 9, 0,5, 1,5).
+- Efektivní rychlost = rychlost druhu pro daný způsob a prostředí krát k. Pro let a plavání platí k s Janovými váhami a vlastním b_ref [R, Jan 2026-12-17 18:41, UK-45]. V příkladu níže mají havran a vydra k s Janovými váhami.
 - Alternativa: jedno společné k ze zemních vah pro všechna prostředí.
 
 Závislost na základu: tvrzení, že na základu při relativním srovnání nezáleží, platí jen přibližně. Kdyby byl bonus lineární funkcí P, posun základu by posunul P i P_ref stejně a rozdíl b - b_ref by se nezměnil. Tabulka M02 je ale schodovitá: pásmo 10 až 12 je široké tři stupně, ostatní dvě. Posun základu proto může změnit k o jeden stupeň bonusu, tedy o 1/9, asi 11 %. Příklad: vlk typicky Síla 11, Obratnost 18, jedinec Síla 8, Obratnost 19. Se základem 15 je k 1,000, se základem 10 je k 0,889. V okolí typických stupňů plus minus 4 se k mezi základy 10, 13 a 15 liší zhruba u 40 % kombinací (vlk země 33 z 81). Volba základu je tedy ladicí parametr i při relativním srovnání (OT-28). Průměrný jedinec má k = 1 při každém základu.
@@ -1244,7 +1244,7 @@ P druhů z reálných rychlostí [NÁVRH, rychlosti z tabulky T-RYCHLOST-DRUH v�
 
 Příklad jedince: silný vlk s k 1,11 má P 24,1 × 1,11 = 26,8, tedy 12,0 m/s.
 
-7. Otevřené otázky OT-26 až OT-29 jsou v sekci 11 (rozhodnuté UK-43 až UK-47, OT-27 odložena k OT-03).
+7. Otázky OT-26 až OT-29 jsou v sekci 11 a jsou rozhodnuté: OT-26 [UK-45], OT-27 [UK-61], OT-28 [UK-44], OT-29 [UK-46].
 
 KOST-N1, kostkový rozsah atributů [NÁVRH, Jan 2026-12-27 21:39 až 21:52, neuzavřeno]: šířku rozsahu atributu může určit kostka z uzavřeného seznamu 1k2, 1k4, 1k6, 1k8, 1k10, 2k6, 2k8, 2k10 a 3k6 (3k6 doplněno [Jan 2026-12-27 21:52]). Vzor je Dračí doupě, kde herní rasy měly min a max parametrů Síla, Obratnost a Odolnost dané hodem 1k6, 2k6 nebo 3k6; omezení na k6 a k10 tam plynulo z fyzické hry a zde neplatí. Hod se posune tak, aby jeho průměr padl na typický stupeň, min a max jsou krajní výsledky hodu. Jedna kostka dává rovnoměrné rozdělení, dvě a tři zvonovité. Rozsah je souměrný kolem typické hodnoty. Platí pro všechny atributy, každý atribut druhu nebo rasy může mít vlastní kostku [Jan 2026-12-27 21:51]. Záměr: téměř každá rasa má být hratelná; rozdílné rozsahy atributů tomu podle Jana nevadí. Jan připouští, že tento systém může být později opuštěn [Jan 2026-12-27 21:52]. Kostka je volitelná [R, Jan 2026-12-27 21:53]: když ji atribut nemá, platí zadané min, typická a max podle UK-50. Celý KOST-N1 zůstává NÁVRH.
 
@@ -1303,7 +1303,7 @@ Poznámky Jana z 2026-12-28 02:04, které k autonomii patří a nejsou tímto od
 - Inteligence má 10 dílčích parametrů, člověk 430, lidský strop stupeň 18 [R, E1-15, P5]. Zvíře má náhledový stupeň 1, tvor bez mozku 0, vyšší jen manuální výjimkou [R, E1-28 podle 0.6]. Navazuje UK-14: zvíře má herně vždy 1, pokud není definováno jinak, a klasifikace dostává postfix A až Z. Manuální výjimka z E1-28 je tedy „definováno jinak“. Tvor fungující na buněčném, nemyslícím principu (masožravá rostlina, sliz) má 0 [R, Jan 2026-12-17 7:46]; herní škála Inteligence je tedy 0 až 32.
 - Prototyp v Google Tabulkách je nástroj ladění, ne zdroj pravdy. Jeho vzorce se ověří před převzetím čísel [R, P4].
 - Herní škála atributů je 1 až 32, nahoru zůstává rezerva [R, UK-13]. Škála 1 až 32 platí pro atributy obecně, nejen pro Inteligenci [výklad manažera, Jan to může opravit]. DM-D10 (sjednocení na 1 až 32) je tím přijaté.
-- Herní Inteligence: myslící humanoidi 1 až 18 (lidský strop 18), 19 až 32 smyšlené bytosti; zvířata herně vždy 1, pokud není definováno jinak, s postfixem A až Z pro klasifikaci [R, UK-14]. Mapování písmen je OT-13.
+- Herní Inteligence: myslící humanoidi 1 až 18 (lidský strop 18), 19 až 32 smyšlené bytosti; zvířata herně vždy 1, pokud není definováno jinak, s postfixem A až Z pro klasifikaci [R, UK-14]. Mapování písmen je uzavřené [UK-63].
 
 ### 4.2 Slabá místa a NÁVRHy
 
@@ -1332,9 +1332,9 @@ Poznámky Jana z 2026-12-28 02:04, které k autonomii patří a nejsou tímto od
 ### 5.2 Chybí
 
 - **Převod skóre na herní stupně:** škála je 1 až 32 s rezervou nahoru [R, UK-13, OT-01 rozhodnutý], DM-D10 přijato. Samotné mapování skóre na stupeň se definuje ve F1 [N] a není zatím zapsané.
-- **Převod Inteligence:** humanoidi a smyšlené bytosti na stupeň 1 až 32 podle pásem UK-14; zvířata na 1 s postfixem A až Z, mapování písmen na skóre je OT-13. Tvor bez mozku 0 [R, Jan 2026-12-17 7:46].
+- **Převod Inteligence:** humanoidi a smyšlené bytosti na stupeň 1 až 32 podle pásem UK-14; zvířata na 1 s postfixem A až Z, mapování písmen na skóre je uzavřené [UK-63]. Tvor bez mozku 0 [R, Jan 2026-12-17 7:46].
 - **Pravidla převodu skóre na neatributové herní hodnoty:** například všímavost nebo dosahy po podmínkách. Vznikají v matici (sekce 7) s prvním konzumentem.
-- **Herní rozsahy a konstanty pro spawn:** tvar je otevřený (OT-03).
+- **Herní rozsahy a konstanty pro spawn:** tvar je rozhodnutý [R, Jan 2026-12-17 19:05, UK-50]: min, typická hodnota a max, se způsobem výběru a korelační skupinou. Losování [UK-51].
 
 ### 5.3 Kdo a kdy určuje herní tvar
 
@@ -1362,7 +1362,7 @@ V Organismu je genetika dnes prázdný slot. OrganismGenetics existuje jako tvar
 
 Otevřené:
 
-- OT-03: tvar herních rozsahů a konstant v balíčku.
+- OT-03: tvar herních rozsahů a konstant v balíčku. Rozhodnuto [R, Jan 2026-12-17 19:05, UK-50].
 - OT-04: model dědičnosti, tedy jak se z genů rodičů skládá krok 2 (souvisí s OPEN.49 v M13 a M20). Rozhodnuto [R, Jan 2026-12-27 23:00, UK-64].
 - Seznam parametrů s individualitou [O, DATOVY_MODEL 4.3].
 
@@ -1389,7 +1389,7 @@ Matice je hlavní nástroj cíle C4. Každý herní parametr má jeden řádek. 
 | M02 anatomické řádky | M04, M05, M11, M12, M17 | katalog anatomy | MIG-D1 řádky | [R] tvar, žádný modul je nečte | volitelná dnes |
 | M02 AttributeSet | M02 | konfigurace podle štítků | žádný | [R] | povinná |
 | M02 AttributeBaseline | M03, M05, M11, M12, M17 | katalog skóre | stupeň 1 až 32 [R, UK-13]; mapování skóre na stupeň se definuje ve F1 | [N] | povinná |
-| M02 Inteligence atributu | M06 až M10, M15 | katalog skóre Inteligence | humanoid 1 až 18, smyšlená bytost 19 až 32, zvíře 1 s postfixem A až Z [R, UK-14]; písmena OT-13; bez mozku 0 [R, Jan 2026-12-17 7:46] | [R] pravidlo, [O] mapování | povinná |
+| M02 Inteligence atributu | M06 až M10, M15 | katalog skóre Inteligence | humanoid 1 až 18, smyšlená bytost 19 až 32, zvíře 1 s postfixem A až Z [R, UK-14]; písmena uzavřena [UK-63]; bez mozku 0 [R, Jan 2026-12-17 7:46] | [R] pravidlo i mapování písmen | povinná |
 | M02 Endurance druhu | M03 | konfigurace Organismu (laň 13, vlk 18) | žádný | [R] pravidlo, [P] hodnoty | volitelná |
 | M02 SizeClass | M02, M04 | dopočet z rozměrů | derived | [R, OPEN.55] | dopočet |
 | M02 genetika jedince | M02 | jedinec ze seedu (sekce 6) | výběr z rozsahu | [R] model, [O] provedení | volitelná |
@@ -1473,7 +1473,7 @@ Před každým kódem vzniknou tabulky. Ty reprezentují možnosti, návaznosti 
 | Zdroj | Co drží | Role po zavedení tabulek [N] |
 | --- | --- | --- |
 | ecss/model/model.json | vlastnosti, metriky, kotvy, pásma, slovník anatomie | generovaný nebo testovaný proti T-ENUM a T-ANAT |
-| ecss/katalog/*.json | druhy, surové hodnoty, anatomie | data druhů; struktura validovaná proti tabulkám vrstev, hodnoty zůstávají v JSON, dokud T-DRUH nerozhodne jinak |
+| ecss/katalog/*.json | druhy, surové hodnoty, anatomie | podklad konceptu a dnešní katalog. Struktura se validuje proti tabulkám vrstev. Podle UK-70 se data přesunou do lokální databáze, kterou hotový kód primárně čte jako zdroj pravdy; JSON pak zůstane jen koncepční data, nanejvýš záloha |
 | ecss/odchylky/willage.json | evidované odchylky | zůstává; tvar podle T-ODCH |
 | ecss/inventar-parametru.csv a INVENTAR_PARAMETRU.md | 104 skupin parametrů a jejich stav | výchozí podklad pro T-MAT; po převodu historie |
 | ecss/export-tabulky/*.csv | export prototypu (15 listů) | snímek pro srovnání kalibrace, ne zdroj |
@@ -1620,7 +1620,7 @@ ECSS záměrně nereplikuje Organismus [R, UK-10]. Lepší řešení se vedou ja
 | K-14 | M02: PAR.M02.sizeclass_A0 horní mez 0,25 m a SizeClassRules.FromGameDimensions s mezí 0,25 m | A0 do 0,5 m, A nad 0,5 do 1,5 m [R, Jan 2026-12-17 11:56] | malí tvorové jako zajíc a kočka dostanou kostku 1k4 | stažený [R, Jan 2026-12-17 12:01], hranice zůstává 0,25 m, bez změny Organismu |
 | K-15 | M05: P = BaseMobility druhu + 2 × bonus Síly + bonus Obratnosti, z toho násobič rychlosti k (RULE.M05.MobilityK) | paušální základ 10 místo BaseMobility, navíc pohyblivost v letu a při plavání [R, Jan 2026-12-17 12:08 a 12:09] | jeden základ pro všechny druhy, rozdíly z bonusů; rozšíření [NÁVRH, 3.11]: nové sloupce SwimSpeedMS a FlySpeedMS v tabulce druhu T-RYCHLOST-DRUH, k pro let a plavání s vlastním b_ref; aktualizace [R, Jan 2026-12-17 18:41 a 18:48, UK-44 až UK-47]: BaseMobility pro zemi a vlastní základ pro let a plavání, BaseMobility se mění na rychlost P v jednotkách 0,45 m/s, jedinec P druhu × k, rychlosti reálné místo běhu krát 0,6 | kandidát |
 | K-16 | M02: Inteligence jako stupeň, IQ Organismus nemá | volitelné IQ v katalogu [R, Jan 2026-12-17 7:44], převod IQ na stupeň v adaptéru podle křivky z 3.2.1 | herní stupeň z reálného IQ, jednotné pravidlo při chybějícím IQ | kandidát |
-| K-17 | M02: zvířata mají Inteligenci 1 (laň, zajíc, vlk, M02 ř. 54), postfix není | postfix A až Z podle skóre Inteligence [R, UK-14], mapování OT-13 | klasifikace kognice zvířat bez změny herního stupně | kandidát |
+| K-17 | M02: zvířata mají Inteligenci 1 (laň, zajíc, vlk, M02 ř. 54), postfix není | postfix A až Z podle skóre Inteligence [R, UK-14], mapování uzavřeno [UK-63] | klasifikace kognice zvířat bez změny herního stupně | kandidát |
 
 Postup propsání po Janově rozhodnutí:
 
@@ -1830,9 +1830,9 @@ Každá fáze má stejný postup [R, UK-11 a workflow řezů]:
 | Fáze | Obsah | Tabulky před kódem | Konzument | Podmínky |
 | --- | --- | --- | --- | --- |
 | F0 | přijetí konceptu, registr, přesun flee_safe_distance_m, formální uzavření bodů | T-ROZH, T-ORG | dokumentace | OT-02, OT-08, OT-09 |
-| F1 | tabulky jádra a generátory nebo testy proti model.json; definice převodu skóre na stupně 1 až 32 (UK-13), mapování písmen (OT-13) | T-ENUM, T-ANAT-*, T-VLAST, T-PASMO, T-LAPS, kostra T-MAT a T-ZAVIS | validátor, model.json | OT-08, OT-13 |
+| F1 | tabulky jádra a generátory nebo testy proti model.json; definice převodu skóre na stupně 1 až 32 (UK-13), mapování písmen uzavřeno [UK-63] | T-ENUM, T-ANAT-*, T-VLAST, T-PASMO, T-LAPS, kostra T-MAT a T-ZAVIS | validátor, model.json | OT-08 |
 | F2 | kalibrace v prototypu, ověření vzorců, rozšíření katalogu | T-VLAST, T-PASMO | přehled škál | P4, R2-02 |
-| F3 | M01 a M02: identita, atributy, jedinec a genetika | T-ROZSAH, T-MAT M01 a M02 | M02, OrganismGenetics | OT-03, OT-04, OT-13, I1 až I8, K-9 |
+| F3 | M01 a M02: identita, atributy, jedinec a genetika | T-ROZSAH, T-MAT M01 a M02 | M02, OrganismGenetics | OT-03, OT-04, I1 až I8, K-9 |
 | F4 | M04: orgány a smysly, sektory očí, koeficienty světla | T-ANAT-PARAM, T-MAT M04 | M04 | H1 až H4, OBL-2, K-4 |
 | F5 | M03: doplnění potřeb a výživy | T-MAT M03, T-LAPS výživy | M03 | OPEN.57, OPEN.58 |
 | F6 | M05: let a plavání, vazba na pohybové objekty | T-VLAST letu a plavání, T-MAT M05 | M05 | OT-10, A4, K-5 |
@@ -1847,7 +1847,7 @@ Před merge celého balíku ECSS do main proběhne jeden integrovaný audit cel�
 
 ## 14. Příklady ve tvaru katalogu
 
-Výňatky odpovídají dnešnímu katalogu (ecss-katalog-2b-1). Pole evidence_status a source má v katalogu každý objekt i entita, ve výňatku jsou vynechaná. Vlk je dravec, jelen býložravec. Oba jsou jen vzory.
+Výňatky odpovídají dnešnímu katalogu (ecss-katalog-2b-1). Pole evidence_status a source má v katalogu každý objekt i entita, ve výňatku jsou vynechaná. Vlk je dravec, jelen býložravec. Oba jsou jen vzory. Nejsou to cílový tvar po pozdějších rozhodnutích: štítek hrozba se podle UK-54 neuvádí ručně a odvozuje se z účinné Nebezpečnosti, a hrubá skupina se podle UK-33 ukládá jako právě jeden štítek skupina_. V dnešním katalogu je hrozba u vlka zapsaná ručně a štítek skupina_ chybí u vlka, jelena i člověka.
 
 Vlk:
 
@@ -1909,7 +1909,7 @@ Nepovinná pole, která tvar nese a export zatím odmítá: u objektu side, pair
 | Dokument | Role po přijetí konceptu | Co přechází sem |
 | --- | --- | --- |
 | KONCEPT_ECSS_UCELENY.md (tento) | jediný zdroj pravdy koncepce [R, UK-08] | |
-| ecss/tabulky/ (po OT-08) | zdroj dat modelu a vazeb | |
+| ecss/tabulky/ (po OT-08) | koncepční podklad tabulek modelu a vazeb, ne zdroj pravdy hotového kódu; ten je podle UK-70 lokální databáze | |
 | KONCEPT_ECSS.md | historie | zásady, škály, Inteligence, zbraně, adaptér |
 | DATOVY_MODEL_ECSS.md | příloha s podrobnými definicemi oblastí, dokud se nepřevedou do tabulek; potom historie | kostra, oblasti, anatomie, seznamy chybějícího |
 | PLAN_ECSS_REZ1.md, PLAN_ECSS_REZ2.md, PLAN_MIGRACE_N1_ANATOMIE.md | historie a záznam postupu | rozhodnutí do registru |
