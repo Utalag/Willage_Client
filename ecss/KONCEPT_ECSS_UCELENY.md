@@ -1332,6 +1332,21 @@ Poznámky Jana z 2026-12-28 02:04, které k autonomii patří a nejsou tímto od
 ### 5.2 Chybí
 
 - **Převod skóre na herní stupně:** škála je 1 až 32 s rezervou nahoru [R, UK-13, OT-01 rozhodnutý], DM-D10 přijato. Samotné mapování skóre na stupeň se definuje ve F1 [N] a není zatím zapsané.
+
+Použitelný převod stupně Síly [NÁVRH, zapsáno na pokyn Jana 2026-12-28 06:36: „tohle už je použitelné zapiš to“]. Není to uzavřené rozhodnutí a TD-02 zůstává otevřené, protože převod ostatních atributů zapsaný není.
+
+Herní stupeň atributu se počítá z veličiny daného atributu. Skóre 0 až 1000 zůstává pro srovnání [Jan 2026-12-28 03:11]. Stupeň Síly se počítá z celkové síly podle SIL-N1 a konstanty svalů bere druh z typu své hrubé skupiny podle SIL-N3 [Jan 2026-12-28 03:16].
+
+Postup:
+1. Celková síla v N = hmotnost v kg krát podíl svalů krát síla na kg svalu krát násobek síly na kg svalu. Základ síly na kg svalu je konstanta typu. U člověka je to 3 143 N/kg.
+2. Sílu vydělit koeficientem velikostní třídy: A0 0,5, A 0,75, B 1, C 2, D 3, E 4 [zkouška Jana 2026-12-28 04:32]. Koeficient F v této zkoušce nebyl.
+3. Z výsledku v kN spočítat stupeň křivkou. Při 5 kN a méně je stupeň 1. Do 75,9 kN platí stupeň = 1 + 11 krát ln(x / 5) / ln(75,9 / 5). Nad 75,9 kN platí stupeň = 12 + 12 krát ln(x / 75,9) / ln(2 500 / 75,9). Kotva stupně 24 je 2 500 kN [zkouška Jana 2026-12-28 05:24].
+4. Ke stupni přičíst opravu síly rasy z tabulky oprav pravidel: hobit -5, kudůk -3, trpaslík +1, elf -1, člověk 0, barbar +1, kroll +3. Oprava posouvá hotový stupeň, nenásobí sílu.
+5. Zaokrouhlit klasicky, poloviny nahoru, a oříznout na 1 až 32.
+
+Rozsahy v tomto zápisu: podíl svalů od 20 % do 60 %. Dolních 20 % je spodní mez, ne pevná hodnota, protože vycvičené maximum potřebuje vyšší podíl. Násobek síly na kg svalu je 0,5 až 1,5. Horní mez patří k tréninku, ne k běžné postavě. Tento násobek jedince není totéž co opravný koeficient druhu k v rozsahu 0,5 až 1,5 ze sekce 3.6.
+
+Nízká síla trpaslíka vychází z menší hmotnosti, z nižšího podílu svalů, nebo z obojího [Jan 2026-12-28 06:28, „nejspíš“]. Při 20 % svalů a násobku 1 vyjde trpaslík o 55 kg na stupeň 11 a trpaslík o 100 kg na stupeň 13. Při 20 % svalů a násobku 0,5 vyjde 55 kg na stupeň 8 a 100 kg na stupeň 11, tedy celý běžný rozsah váhy 55 až 100 kg je uvnitř tabulky 7 až 12. Vycvičený trpaslík o 100 kg, 60 % svalů a násobku 1,5 vyjde na 19. Stejný trpaslík o 150 kg a 57 % svalů vyjde na 20, nad maximum 19. Vycvičený kroll o 300 kg, 57 % svalů a násobku 1,5 vyjde na 21.
 - **Převod Inteligence:** humanoidi a smyšlené bytosti na stupeň 1 až 32 podle pásem UK-14; zvířata na 1 s postfixem A až Z, mapování písmen na skóre je uzavřené [UK-63]. Tvor bez mozku 0 [R, Jan 2026-12-17 7:46].
 - **Pravidla převodu skóre na neatributové herní hodnoty:** například všímavost nebo dosahy po podmínkách. Vznikají v matici (sekce 7) s prvním konzumentem.
 - **Herní rozsahy a konstanty pro spawn:** tvar je rozhodnutý [R, Jan 2026-12-17 19:05, UK-50]: min, typická hodnota a max, se způsobem výběru a korelační skupinou. Losování [UK-51].
