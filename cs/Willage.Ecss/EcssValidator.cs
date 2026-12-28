@@ -397,20 +397,18 @@ public static class EcssValidator
         }
     }
 
-    // Slovník anatomie je data modelu (F1.A1): klíče bez diakritiky
-    // podle R2-23 a bez duplicit, jinak profil nejde věcně ověřit.
+    // Slovník anatomie je data modelu po migraci N1: skupiny
+    // objektů, povolené entity, uzavřené seznamy variant objektů
+    // i entit podle D4, funkce, typy úchopu a kódy obrany. Klíče
+    // bez diakritiky podle R2-23 a bez duplicit, povolená entita
+    // musí existovat ve slovníku entit, jinak profil nejde ověřit.
     static void ValidateAnatomyDefinition(EcssModel model, List<ValidationIssue> issues)
     {
         if (model.Anatomy is not { } definition) return;
-        foreach (var (name, keys) in new[]
-                 {
-                     ("typy částí", definition.PartTypes),
-                     ("funkce", definition.Functions),
-                     ("typy úchopu", definition.GripTypes),
-                     ("kódy obrany", definition.DefenseCodes),
-                 })
+
+        void CheckKeys(string name, IReadOnlyList<string> keys, bool requireNonEmpty = true)
         {
-            if (keys.Count == 0)
+            if (requireNonEmpty && keys.Count == 0)
                 issues.Add(Error("anatomy_definition_empty", $"Slovník anatomie nemá žádné {name}."));
             foreach (var key in keys)
                 if (!EcssAnatomy.IsValidKey(key))
@@ -419,13 +417,35 @@ public static class EcssValidator
                 issues.Add(Error("anatomy_definition_duplicate",
                     $"Klíč anatomie {group.Key} ({name}) je ve slovníku vícekrát."));
         }
+
+        CheckKeys("skupiny objektů", definition.ObjectGroups.Select(g => g.Key).ToArray());
+        CheckKeys("typy entit", definition.EntityTypes.Select(e => e.Key).ToArray());
+        CheckKeys("funkce", definition.Functions);
+        CheckKeys("typy úchopu", definition.GripTypes);
+        CheckKeys("kódy obrany", definition.DefenseCodes);
+
+        var entityKeys = definition.EntityTypes.Select(e => e.Key).ToHashSet(StringComparer.Ordinal);
+        foreach (var group in definition.ObjectGroups)
+        {
+            CheckKeys($"povolené entity skupiny {group.Key}", group.AllowedEntities, requireNonEmpty: false);
+            CheckKeys($"varianty skupiny {group.Key}", group.Variants);
+            foreach (var allowed in group.AllowedEntities)
+                if (!entityKeys.Contains(allowed))
+                    issues.Add(Error("anatomy_allowed_entity",
+                        $"Skupina {group.Key} povoluje entitu {allowed}, která není ve slovníku entit."));
+        }
+        foreach (var entityType in definition.EntityTypes)
+            CheckKeys($"varianty entity {entityType.Key}", entityType.Variants, requireNonEmpty: false);
     }
 
-    // Validace profilu anatomie podle F1.A2: neznámé kódy, počty
-    // a konzistence úchopu jsou chyby, lapsy a chybějící vitální část
-    // varování podle R2-11 a R2-16b. Pravidlo nejvýš podle R2-27:
-    // deklarovaný počet částí schopných úchopu větší než součet částí
-    // s funkcí úchopu je chyba, menší nebo rovný je platný bez varování.
+    // Validace profilu anatomie po migraci N1: neznámé skupiny,
+    // varianty, entity a kódy, nekladné počty, duplicita skupiny
+    // a varianty a konzistence úchopu jsou chyby. Profil bez trupu
+    // je chyba podle D7, výjimkou je jen organismus bez trupu
+    // označený příznakem NoTrunk. Lapsy a chybějící vitální objekt
+    // jsou varování podle R2-11 a R2-16b. Pravidlo nejvýš podle
+    // R2-27: deklarovaný počet větší než součet nositelů úchopu
+    // přes objekty i entity je chyba, menší nebo rovný je platný.
     static void ValidateAnatomy(EcssEntity entity, EcssModel model, List<ValidationIssue> issues)
     {
         if (entity.Anatomy is not { } profile)
@@ -456,136 +476,237 @@ public static class EcssValidator
             issues.Add(Error("anatomy_grip_none",
                 $"Entita {entity.Id} má typ úchopu zadny, ale nenulový počet částí schopných úchopu.", entity.Id));
 
-        foreach (var part in profile.Parts)
+        var groupsByKey = definition.ObjectGroups
+            .GroupBy(g => g.Key, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        var entityTypesByKey = definition.EntityTypes
+            .GroupBy(e => e.Key, StringComparer.Ordinal)
+            .ToDictionary(e => e.Key, e => e.First(), StringComparer.Ordinal);
+
+        void CheckFunctions(string owner, IReadOnlyList<string> functions)
         {
-            if (!definition.PartTypes.Contains(part.Type, StringComparer.Ordinal))
-                issues.Add(Error("anatomy_part_type",
-                    $"Entita {entity.Id} má neznámý typ části {part.Type}.", entity.Id));
-            if (part.Count < 0)
-                issues.Add(Error("anatomy_part_count",
-                    $"Počet části {part.Type} entity {entity.Id} není celé nezáporné číslo.", entity.Id));
-            foreach (var function in part.Functions)
+            foreach (var function in functions)
                 if (!definition.Functions.Contains(function, StringComparer.Ordinal))
                     issues.Add(Error("anatomy_function",
-                        $"Část {part.Type} entity {entity.Id} má neznámou funkci {function}.", entity.Id));
-            foreach (var group in part.Functions.GroupBy(f => f, StringComparer.Ordinal).Where(g => g.Count() > 1))
+                        $"{owner} entity {entity.Id} má neznámou funkci {function}.", entity.Id));
+            foreach (var group in functions.GroupBy(f => f, StringComparer.Ordinal).Where(g => g.Count() > 1))
                 issues.Add(Error("anatomy_function_duplicate",
-                    $"Část {part.Type} entity {entity.Id} má funkci {group.Key} vícekrát.", entity.Id));
-            if (!definition.DefenseCodes.Contains(part.DefenseCode, StringComparer.Ordinal))
+                    $"{owner} entity {entity.Id} má funkci {group.Key} vícekrát.", entity.Id));
+        }
+
+        foreach (var duplicate in profile.Objects
+                     .GroupBy(o => (o.Group, o.Variant))
+                     .Where(g => g.Count() > 1))
+            issues.Add(Error("anatomy_object_duplicate",
+                $"Entita {entity.Id} má objekt {duplicate.Key.Group} ve variantě {duplicate.Key.Variant} vícekrát, záznamy téže skupiny se liší variantou.",
+                entity.Id));
+
+        foreach (var obj in profile.Objects)
+        {
+            string owner = $"Objekt {obj.Group}/{obj.Variant}";
+            if (!groupsByKey.TryGetValue(obj.Group, out var groupDefinition))
+                issues.Add(Error("anatomy_object_group",
+                    $"Entita {entity.Id} má neznámou skupinu objektu {obj.Group}.", entity.Id));
+            else if (!groupDefinition.Variants.Contains(obj.Variant, StringComparer.Ordinal))
+                issues.Add(Error("anatomy_object_variant",
+                    $"Entita {entity.Id} má neznámou variantu {obj.Variant} skupiny {obj.Group} podle D4.", entity.Id));
+            if (obj.Count <= 0)
+                issues.Add(Error("anatomy_object_count",
+                    $"Počet objektu {obj.Group}/{obj.Variant} entity {entity.Id} není kladné celé číslo, neaplikovatelný objekt se vynechá.",
+                    entity.Id));
+            CheckFunctions(owner, obj.Functions);
+            if (!definition.DefenseCodes.Contains(obj.DefenseCode, StringComparer.Ordinal))
                 issues.Add(Error("anatomy_defense_code",
-                    $"Část {part.Type} entity {entity.Id} má neznámý kód obrany {part.DefenseCode}.", entity.Id));
-            if (string.IsNullOrWhiteSpace(part.Source))
+                    $"{owner} entity {entity.Id} má neznámý kód obrany {obj.DefenseCode}.", entity.Id));
+            if (string.IsNullOrWhiteSpace(obj.Source))
                 issues.Add(Error("anatomy_provenance",
-                    $"Část {part.Type} entity {entity.Id} nemá provenienci.", entity.Id));
+                    $"{owner} entity {entity.Id} nemá provenienci.", entity.Id));
+            if (obj.Side is not null && !EcssAnatomy.IsValidKey(obj.Side))
+                issues.Add(Error("anatomy_key",
+                    $"{owner} entity {entity.Id} má postavení {obj.Side} mimo tvar klíče podle R2-23.", entity.Id));
+            if (obj.OrientationDeg is { } orientation && !double.IsFinite(orientation))
+                issues.Add(Error("anatomy_orientation",
+                    $"{owner} entity {entity.Id} má natočení, které není konečné číslo.", entity.Id));
+
+            foreach (var duplicateEntity in obj.Entities
+                         .GroupBy(e => (e.Type, e.Variant))
+                         .Where(g => g.Count() > 1))
+                issues.Add(Error("anatomy_entity_duplicate",
+                    $"{owner} entity {entity.Id} má entitu {duplicateEntity.Key.Type} ve variantě {duplicateEntity.Key.Variant ?? "bez varianty"} vícekrát.",
+                    entity.Id));
+
+            foreach (var anatomyEntity in obj.Entities)
+            {
+                string entityOwner = $"Entita {anatomyEntity.Type} v objektu {obj.Group}/{obj.Variant}";
+                if (!entityTypesByKey.TryGetValue(anatomyEntity.Type, out var entityDefinition))
+                    issues.Add(Error("anatomy_entity_type",
+                        $"Entita {entity.Id} má neznámý typ entity anatomie {anatomyEntity.Type}.", entity.Id));
+                else
+                {
+                    if (groupDefinition is not null &&
+                        !groupDefinition.AllowedEntities.Contains(anatomyEntity.Type, StringComparer.Ordinal))
+                        issues.Add(Error("anatomy_entity_not_allowed",
+                            $"Entita {anatomyEntity.Type} není povolená ve skupině {obj.Group} entity {entity.Id}.", entity.Id));
+                    if (anatomyEntity.Variant is not null &&
+                        !entityDefinition.Variants.Contains(anatomyEntity.Variant, StringComparer.Ordinal))
+                        issues.Add(Error("anatomy_entity_variant",
+                            $"Entita {entity.Id} má neznámou variantu {anatomyEntity.Variant} entity {anatomyEntity.Type} podle D4.", entity.Id));
+                }
+                if (anatomyEntity.CountPerObject <= 0)
+                    issues.Add(Error("anatomy_entity_count",
+                        $"Počet entity {anatomyEntity.Type} na objekt {obj.Group}/{obj.Variant} entity {entity.Id} není kladné celé číslo.",
+                        entity.Id));
+                CheckFunctions(entityOwner, anatomyEntity.Functions);
+                if (!definition.DefenseCodes.Contains(anatomyEntity.DefenseCode, StringComparer.Ordinal))
+                    issues.Add(Error("anatomy_defense_code",
+                        $"{entityOwner} entity {entity.Id} má neznámý kód obrany {anatomyEntity.DefenseCode}.", entity.Id));
+                if (string.IsNullOrWhiteSpace(anatomyEntity.Source))
+                    issues.Add(Error("anatomy_provenance",
+                        $"{entityOwner} entity {entity.Id} nemá provenienci.", entity.Id));
+                foreach (var ability in anatomyEntity.Abilities ?? Array.Empty<string>())
+                    if (!EcssAnatomy.IsValidKey(ability))
+                        issues.Add(Error("anatomy_key",
+                            $"{entityOwner} entity {entity.Id} má schopnost {ability} mimo tvar klíče podle R2-23.", entity.Id));
+                foreach (var parameter in anatomyEntity.Parameters ??
+                         new Dictionary<string, double>())
+                {
+                    if (!EcssAnatomy.IsValidKey(parameter.Key))
+                        issues.Add(Error("anatomy_key",
+                            $"{entityOwner} entity {entity.Id} má parametr {parameter.Key} mimo tvar klíče podle R2-23.", entity.Id));
+                    if (!double.IsFinite(parameter.Value))
+                        issues.Add(Error("anatomy_parameter",
+                            $"{entityOwner} entity {entity.Id} má parametr {parameter.Key}, který není konečné číslo.", entity.Id));
+                }
+            }
         }
 
         int gripParts = EcssAnatomy.GripPartCount(profile);
         if (profile.GripCapablePartCount > gripParts)
             issues.Add(Error("anatomy_grip_count_exceeds",
                 $"Entita {entity.Id} deklaruje {profile.GripCapablePartCount} částí schopných úchopu, " +
-                $"ale částí s funkcí uchop je jen {gripParts} (R2-27).", entity.Id));
+                $"ale nositelů s funkcí uchop je jen {gripParts} (R2-27).", entity.Id));
 
-        if (!profile.Parts.Any(p => p.IsVital && p.Count > 0))
+        if (profile.NoTrunk && EcssAnatomy.ObjectCount(profile, EcssAnatomy.TrunkGroup) > 0)
+            issues.Add(Error("anatomy_no_trunk_contradiction",
+                $"Anatomický profil entity {entity.Id} je označený jako organismus bez trupu, ale trup má (D7).", entity.Id));
+        if (!profile.NoTrunk && EcssAnatomy.ObjectCount(profile, EcssAnatomy.TrunkGroup) == 0)
+            issues.Add(Error("anatomy_no_trunk",
+                $"Anatomický profil entity {entity.Id} nemá trup a není označený jako organismus bez trupu (D7).", entity.Id));
+
+        if (EcssAnatomy.VitalObjectCount(profile) == 0)
             issues.Add(new ValidationIssue(ValidationSeverity.Warning, "anatomy_no_vital",
-                $"Anatomický profil entity {entity.Id} nemá vitální část (R2-16b).", entity.Id));
+                $"Anatomický profil entity {entity.Id} nemá vitální objekt (R2-16b).", entity.Id));
 
         bool hasGroundSpeed = entity.Observations.Any(o =>
             o.MetricId is "walk_speed_ms" or "trot_speed_ms" or "run_speed_ms" or "sprint_speed_ms" &&
             o.Value > 0);
-        bool hasMovementPart = profile.Parts.Any(p => p.Count > 0 &&
-            p.Functions.Contains(EcssAnatomy.MovementFunction, StringComparer.Ordinal));
-        if (hasGroundSpeed && !hasMovementPart)
+        bool hasMovementCarrier = profile.Objects.Any(o =>
+            o.Functions.Contains(EcssAnatomy.MovementFunction, StringComparer.Ordinal) ||
+            o.Entities.Any(e => e.Functions.Contains(EcssAnatomy.MovementFunction, StringComparer.Ordinal)));
+        if (hasGroundSpeed && !hasMovementCarrier)
             issues.Add(new ValidationIssue(ValidationSeverity.Warning, "anatomy_no_movement",
-                $"Entita {entity.Id} má rychlost po zemi, ale žádnou část s funkcí pohyb.", entity.Id));
+                $"Entita {entity.Id} má rychlost po zemi, ale žádného nositele s funkcí pohyb.", entity.Id));
 
         ValidateAnatomyLapses(entity, profile, definition, issues);
     }
 
-    // Lapsy anatomie proti rozměrům a částem podle F1.A2, pracovní
-    // provedení zapsané v plánu řezu 2: Jan rozhodl laps dodělat v 2A,
-    // konkrétní pravidla a prahy jsou návrh, ne jeho rozhodnutí.
-    // Vše je varování podle R2-11. Chybí-li oba rozměry nebo metrika,
-    // laps se nezakládá, neznámá hodnota není nula, chybí-li jeden
-    // rozměr, použije se druhý. Více hlav se nehlásí, fantazijní tvor
-    // může být vědomý, ostatní fantazijní tvary varování povrchuje
-    // k prohlédnutí. Prahy rozměrů se u anomálie nehlásí.
+    // Lapsy anatomie proti rozměrům a objektům po migraci N1,
+    // pracovní provedení z plánu řezu 2 přesunuté ze starých typů
+    // na entity a objekty: párovost entit oci a usi na hlavu
+    // a objektů koncetina, kridlo a ploutev podle varianty, dosah
+    // zraku bez oci, sluch bez usi, křídla proti hmotnosti přes
+    // skupinu kridlo, pohyb bez nositele. Starý laps hlava proti
+    // ústům zaniká tvarem dat, entita je uvnitř objektu a kontrola
+    // povolené entity ho nahrazuje. Vše je varování podle R2-11,
+    // prahy jsou pracovní návrh, ne rozhodnutí Jana.
     static void ValidateAnatomyLapses(
         EcssEntity entity, AnatomyProfile profile, AnatomyDefinition definition, List<ValidationIssue> issues)
     {
-        // Záporné počty a neznámé kódy už hlásí chyby výše, laps nad
-        // neplatným profilem by byl šum. Pravidlo zná jen dnešních 12
-        // typů částí, nový typ přidaný úpravou dat modelu laps
-        // nepokrývá, dokud se pravidlo nerozšíří, viz plán řezu 2.
-        if (profile.Parts.Any(p => p.Count < 0) || profile.GripCapablePartCount < 0) return;
+        // Chyby tvaru už hlásí validace výše, laps nad neplatným
+        // profilem by byl šum.
+        if (profile.GripCapablePartCount < 0 ||
+            profile.Objects.Any(o => o.Count <= 0 || o.Entities.Any(e => e.CountPerObject <= 0)))
+            return;
+        var groupKeys = definition.ObjectGroups.Select(g => g.Key).ToHashSet(StringComparer.Ordinal);
+        var entityKeys = definition.EntityTypes.Select(e => e.Key).ToHashSet(StringComparer.Ordinal);
+        bool CarrierInvalid(IReadOnlyList<string> functions, string defenseCode) =>
+            !definition.DefenseCodes.Contains(defenseCode, StringComparer.Ordinal) ||
+            functions.Any(f => !definition.Functions.Contains(f, StringComparer.Ordinal)) ||
+            functions.Distinct(StringComparer.Ordinal).Count() != functions.Count;
         if (!definition.GripTypes.Contains(profile.GripType, StringComparer.Ordinal) ||
-            profile.Parts.Any(part => !definition.PartTypes.Contains(part.Type, StringComparer.Ordinal) ||
-                !definition.DefenseCodes.Contains(part.DefenseCode, StringComparer.Ordinal) ||
-                part.Functions.Any(f => !definition.Functions.Contains(f, StringComparer.Ordinal)) ||
-                part.Functions.Distinct(StringComparer.Ordinal).Count() != part.Functions.Count))
+            profile.Objects.Any(o => !groupKeys.Contains(o.Group) ||
+                CarrierInvalid(o.Functions, o.DefenseCode) ||
+                o.Entities.Any(e => !entityKeys.Contains(e.Type) ||
+                    CarrierInvalid(e.Functions, e.DefenseCode))))
             return;
 
         void Warn(string code, string message, string? metricId = null) =>
             issues.Add(new ValidationIssue(ValidationSeverity.Warning, code, message, entity.Id, metricId));
-        long CountOf(string type) => profile.Parts
-            .Where(p => string.Equals(p.Type, type, StringComparison.Ordinal)).Sum(p => (long)p.Count);
+        long EntityTotal(string type) => profile.Objects
+            .SelectMany(o => o.Entities.Where(e => e.Type == type)
+                .Select(e => (long)o.Count * e.CountPerObject)).Sum();
+        long ObjectTotal(string group) => profile.Objects
+            .Where(o => o.Group == group).Sum(o => (long)o.Count);
         double? Raw(string id) => entity.RawValues?
             .FirstOrDefault(o => o.MetricId == id)?.Value;
         double? Observed(string id) => entity.Observations
             .FirstOrDefault(o => o.MetricId == id)?.Value;
         static string Num(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
 
-        // Úchop proti částem: typ úchopu jiný než zadny, deklarovaný
-        // počet nula a zároveň žádná část s funkcí uchop. Deklarovaný
-        // počet menší než části s funkcí uchop, včetně nuly a typu
-        // zadny, je podle R2-27 platný bez varování.
         bool noGrip = string.Equals(profile.GripType, EcssAnatomy.NoGripType, StringComparison.Ordinal);
         if (!noGrip && profile.GripCapablePartCount == 0 && EcssAnatomy.GripPartCount(profile) == 0)
             Warn("lapse_anatomy_grip_without_parts",
-                $"Entita {entity.Id} má typ úchopu {profile.GripType}, ale žádnou část s funkcí uchop, laps anatomie.");
+                $"Entita {entity.Id} má typ úchopu {profile.GripType}, ale žádného nositele s funkcí uchop, laps anatomie.");
 
-        // Párové části: lichý součet přes všechny záznamy typu je laps,
-        // rozdělení do více záznamů samo laps není.
-        foreach (var type in new[] { "oko", "ucho", "ruka", "noha", "kridlo", "ploutev" })
+        // Párové entity na hlavu a párové objekty podle varianty:
+        // lichý celkový počet je laps, rozdělení do více záznamů
+        // samo laps není.
+        foreach (var type in new[] { "oci", "usi" })
         {
-            long count = CountOf(type);
+            long count = EntityTotal(type);
             if (count % 2 != 0)
                 Warn("lapse_anatomy_paired_parts_odd",
-                    $"Entita {entity.Id} má lichý počet párové části {type}: {count}, laps anatomie.");
+                    $"Entita {entity.Id} má lichý počet párové entity {type}: {count}, laps anatomie.");
+        }
+        foreach (var (group, variant) in profile.Objects
+                     .Where(o => o.Group is "koncetina" or "kridlo" or "ploutev")
+                     .Select(o => (o.Group, o.Variant)).Distinct())
+        {
+            long count = profile.Objects
+                .Where(o => o.Group == group && o.Variant == variant)
+                .Sum(o => (long)o.Count);
+            if (count % 2 != 0)
+                Warn("lapse_anatomy_paired_parts_odd",
+                    $"Entita {entity.Id} má lichý počet párového objektu {group}/{variant}: {count}, laps anatomie.");
         }
 
-        // Hlava a části, které na ni patří.
-        long heads = CountOf("hlava");
-        if (heads == 0 && (CountOf("oko") > 0 || CountOf("ucho") > 0 || CountOf("usta") > 0))
-            Warn("lapse_anatomy_head_parts_without_head",
-                $"Entita {entity.Id} má oko, ucho nebo ústa, ale žádnou hlavu, laps anatomie.");
-        if (heads > 0 && CountOf("usta") > heads)
+        // Ústa na hlavu: více úst než hlav je laps, hydra má ústa
+        // dopočtem na každou hlavu.
+        long heads = ObjectTotal("hlava");
+        if (heads > 0 && EntityTotal("usta") > heads)
             Warn("lapse_anatomy_mouths_above_heads",
-                $"Entita {entity.Id} má {CountOf("usta")} úst na {heads} hlav, laps anatomie.");
+                $"Entita {entity.Id} má {EntityTotal("usta")} úst na {heads} hlav, laps anatomie.");
 
-        // Smyslové orgány proti dosahům: kladný dosah zraku nebo sluchu
-        // bez příslušného orgánu. Čich orgán v slovníku nemá, nehlásí se.
-        if (Observed("vision_range_m") > 0 && CountOf("oko") == 0)
+        if (Observed("vision_range_m") > 0 && EntityTotal("oci") == 0)
             Warn("lapse_anatomy_sense_without_organ",
-                $"Entita {entity.Id} má dosah zraku, ale žádné oko, laps anatomie.", "vision_range_m");
-        if (Observed("visual_field_deg") > 0 && CountOf("oko") == 0)
+                $"Entita {entity.Id} má dosah zraku, ale žádné oči, laps anatomie.", "vision_range_m");
+        if (Observed("visual_field_deg") > 0 && EntityTotal("oci") == 0)
             Warn("lapse_anatomy_sense_without_organ",
-                $"Entita {entity.Id} má zorné pole, ale žádné oko, laps anatomie.", "visual_field_deg");
-        if (Observed("hearing_range_m") > 0 && CountOf("ucho") == 0)
+                $"Entita {entity.Id} má zorné pole, ale žádné oči, laps anatomie.", "visual_field_deg");
+        if (Observed("hearing_range_m") > 0 && EntityTotal("usi") == 0)
             Warn("lapse_anatomy_sense_without_organ",
-                $"Entita {entity.Id} má dosah sluchu, ale žádné ucho, laps anatomie.", "hearing_range_m");
+                $"Entita {entity.Id} má dosah sluchu, ale žádné uši, laps anatomie.", "hearing_range_m");
 
-        // Pohybové části proti rychlosti a rozměrům: jediná část
-        // s funkcí pohyb u entity s rychlostí po zemi a sprint nad
-        // pracovní práh délek těla za sekundu. Rovnost prahu projde.
-        long movementParts = profile.Parts
-            .Where(p => p.Functions.Contains(EcssAnatomy.MovementFunction, StringComparer.Ordinal))
-            .Sum(p => (long)p.Count);
+        long movementCarriers = profile.Objects.Sum(o =>
+            (o.Functions.Contains(EcssAnatomy.MovementFunction, StringComparer.Ordinal) ? o.Count : 0) +
+            o.Entities.Where(e => e.Functions.Contains(EcssAnatomy.MovementFunction, StringComparer.Ordinal))
+                .Sum(e => (long)o.Count * e.CountPerObject));
         bool hasGroundSpeed = entity.Observations.Any(o =>
             o.MetricId is "walk_speed_ms" or "trot_speed_ms" or "run_speed_ms" or "sprint_speed_ms" &&
             o.Value > 0);
-        if (hasGroundSpeed && movementParts == 1)
+        if (hasGroundSpeed && movementCarriers == 1)
             Warn("lapse_anatomy_single_movement_part",
-                $"Entita {entity.Id} má rychlost po zemi, ale jen jednu část s funkcí pohyb, laps anatomie.");
+                $"Entita {entity.Id} má rychlost po zemi, ale jen jednoho nositele s funkcí pohyb, laps anatomie.");
         double? bodySize = new[] { Raw("height_m"), Raw("length_m") }
             .Where(v => v is > 0).Select(v => v!.Value).DefaultIfEmpty(0).Max();
         if (!entity.AllowAnomaly && Observed("sprint_speed_ms") is { } sprint &&
@@ -596,8 +717,7 @@ public static class EcssValidator
                 $"nad pracovní práh {Num(MaxSprintBodyLengthsPerSecond)}, laps anatomie proti rozměrům.",
                 "sprint_speed_ms");
 
-        // Křídla proti hmotnosti: rovnost prahu projde.
-        if (!entity.AllowAnomaly && CountOf("kridlo") > 0 &&
+        if (!entity.AllowAnomaly && ObjectTotal("kridlo") > 0 &&
             Raw("mass_kg") is { } mass && mass > WingedMassWarningKg)
             Warn("lapse_anatomy_wings_vs_mass",
                 $"Entita {entity.Id} má křídla a hmotnost {Num(mass)} kg nad pracovní práh " +

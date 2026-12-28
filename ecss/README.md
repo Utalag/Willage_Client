@@ -49,6 +49,17 @@ neznámá hodnota.
 
 ## Stav
 
+- [DATOVY_MODEL_ECSS.md](DATOVY_MODEL_ECSS.md): datový model ECSS
+  s oddělenou katalogovou a herní vrstvou, kostra podle modulů M01 až M20,
+  první část identita a fyzické tělo s objektovou anatomií, zbytek osnova
+  k postupnému definování. Do hry se exportuje jen herní datový balíček.
+  Diagramy jsou v [diagramy/datovy-model-zavislosti.mmd](diagramy/datovy-model-zavislosti.mmd)
+  a [diagramy/anatomie-objektova.mmd](diagramy/anatomie-objektova.mmd).
+- [PLAN_MIGRACE_N1_ANATOMIE.md](PLAN_MIGRACE_N1_ANATOMIE.md): plán
+  samostatného kroku N1, migrace katalogové anatomie z plochého
+  seznamu částí na vnořené objekty s entitami podle rozhodnutí
+  Jana 2026-12-16. Implementováno po blocích N1.0 až N1.8 na větvi
+  `ecss-n1-anatomie`, merge zpět i na main jen na Janovo slovo.
 - [KONCEPT_ECSS.md](KONCEPT_ECSS.md): ucelený koncept ECSS po
   koncepčním sjednocení. Čte se samostatně, spojuje katalog,
   převodník, anatomii, zbraně, Inteligenci a autonomii a vazbu na
@@ -85,7 +96,9 @@ neznámá hodnota.
   2026-12-15 z prototypu v Google Tabulkách jako verzovaná kopie, je
   v [INVENTAR_PARAMETRU.md](INVENTAR_PARAMETRU.md) a strojově
   v [inventar-parametru.csv](inventar-parametru.csv). Tabulka zůstává
-  pracovní.
+  pracovní. Diagram anatomie s dopočtenými parametry, generovaný
+  z katalogu, je v [diagramy/anatomie.mmd](diagramy/anatomie.mmd)
+  s náhledem a tabulkou v [diagramy/README.md](diagramy/README.md).
 - Východiskem je koncept ECSS v1.0, který Jan řešil s GPT. Koncept je
   koncepční specifikace, číselné příklady v něm jsou kalibrační a herní
   návrhy. Nic z konceptu není rozhodnuté v repu, dokud to Jan neschválí,

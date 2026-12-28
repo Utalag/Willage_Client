@@ -23,6 +23,11 @@ Platí:
 
 - [Organismus.md](Organismus.md): rozcestník modelu, tři skupiny dat a seznam
   modulů M01 až M20.
+- [../ecss/DATOVY_MODEL_ECSS.md](../ecss/DATOVY_MODEL_ECSS.md): datový model
+  ECSS od základních hodnot po dopočítané, oddělená katalogová a herní data,
+  kostra podle modulů M01 až M20, první část identita a fyzické tělo
+  s objektovou anatomií, zbytek osnova k postupnému definování. Dokument
+  vlastní ECSS, moduly jsou konzumenti exportovaného herního balíčku.
 - [KONCEPT_ORGANISMU.md](KONCEPT_ORGANISMU.md): průřezový koncept, přechody
   workflow a záznamy odchylek DEV.
 - [ROZHODNUTI.md](ROZHODNUTI.md): Janova rozhodnutí.

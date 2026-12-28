@@ -1,0 +1,63 @@
+%% Generovano nastrojem generuj_anatomii.py, rucne neupravovat.
+%% Zdroj pravdy: ecss/katalog/*.json a ecss/model/model.json.
+%% Hodnoty profilu jsou pracovni odhad (estimated, R2-18).
+flowchart TD
+    subgraph Model["Obecny model anatomie po migraci N1"]
+        Profile["AnatomyProfile<br/>grip_type, grip_capable_part_count<br/>vnorene objekty tela"]
+        Object["AnatomyObject<br/>group, variant, count, functions<br/>is_vital, defense_code"]
+        Entity["AnatomyEntity<br/>type, count_per_object, functions<br/>defense_code, variant"]
+        Free[("Dopoctene: volne casti<br/>minimum z deklarovaneho poctu<br/>a nositelu uchopu bez pohybu, R2-27")]
+        Laps{"Lapsy anatomie<br/>proti rozmerum"}
+        Profile --> Object
+        Object --> Entity
+        Object --> Free
+        Entity --> Free
+        Object --> Laps
+    end
+    subgraph Clovek["průměrný člověk"]
+        ClovekRoot(["průměrný člověk<br/>uchop plny, deklarovano 2<br/>hmotnost 81 kg, vyska 1,75 m, delka 0,5 m"])
+        Clovek_trup_standardni["trup/standardni x1<br/>obrana, vitalni<br/>obrana kuze"]
+        ClovekRoot --> Clovek_trup_standardni
+        Clovek_hlava_standardni["hlava/standardni x1<br/>smysl, vitalni<br/>obrana kuze"]
+        ClovekRoot --> Clovek_hlava_standardni
+        Clovek_hlava_standardni_oci["oci x2 na objekt, celkem 2<br/>smysl<br/>obrana kuze"]
+        Clovek_hlava_standardni --> Clovek_hlava_standardni_oci
+        Clovek_hlava_standardni_usi["usi x2 na objekt, celkem 2<br/>smysl<br/>obrana kuze"]
+        Clovek_hlava_standardni --> Clovek_hlava_standardni_usi
+        Clovek_hlava_standardni_usta["usta x1 na objekt, celkem 1<br/>utok, smysl<br/>obrana kuze"]
+        Clovek_hlava_standardni --> Clovek_hlava_standardni_usta
+        Clovek_koncetina_ruka["koncetina/ruka x2<br/>uchop, utok<br/>obrana kuze"]
+        ClovekRoot --> Clovek_koncetina_ruka
+        Clovek_koncetina_noha["koncetina/noha x2<br/>pohyb, utok<br/>obrana kuze"]
+        ClovekRoot --> Clovek_koncetina_noha
+        ClovekSum[("Dopoctene parametry<br/>objekty 6 v 4 zaznamech, entity celkem 5<br/>pohyb 2, uchop 2, utok 5, smysl 6, obrana 1<br/>vitalni objekty 2, smyslove organy 5<br/>volne casti 2 (minimum podle R2-27)<br/>sprint 2,6 delek tela/s, lapsy: zadne")]
+        ClovekRoot --> ClovekSum
+    end
+    subgraph Vlk["vlk obecný"]
+        VlkRoot(["vlk obecný<br/>uchop castecny, deklarovano 1<br/>hmotnost 30 kg, vyska 0,8 m, delka 1,1 m"])
+        Vlk_trup_standardni["trup/standardni x1<br/>obrana, vitalni<br/>obrana srst"]
+        VlkRoot --> Vlk_trup_standardni
+        Vlk_hlava_standardni["hlava/standardni x1<br/>smysl, vitalni<br/>obrana srst"]
+        VlkRoot --> Vlk_hlava_standardni
+        Vlk_hlava_standardni_oci["oci x2 na objekt, celkem 2<br/>smysl<br/>obrana srst"]
+        Vlk_hlava_standardni --> Vlk_hlava_standardni_oci
+        Vlk_hlava_standardni_usi["usi x2 na objekt, celkem 2<br/>smysl<br/>obrana srst"]
+        Vlk_hlava_standardni --> Vlk_hlava_standardni_usi
+        Vlk_hlava_standardni_usta["usta x1 na objekt, celkem 1<br/>uchop, utok<br/>obrana srst"]
+        Vlk_hlava_standardni --> Vlk_hlava_standardni_usta
+        Vlk_koncetina_noha["koncetina/noha x4<br/>pohyb, utok<br/>obrana srst"]
+        VlkRoot --> Vlk_koncetina_noha
+        Vlk_ocas_dlouhy["ocas/dlouhy x1<br/>bez funkce<br/>obrana srst"]
+        VlkRoot --> Vlk_ocas_dlouhy
+        VlkSum[("Dopoctene parametry<br/>objekty 7 v 4 zaznamech, entity celkem 5<br/>pohyb 4, uchop 1, utok 5, smysl 5, obrana 1<br/>vitalni objekty 2, smyslove organy 5<br/>volne casti 1 (minimum podle R2-27)<br/>sprint 9,5 delek tela/s, lapsy: zadne")]
+        VlkRoot --> VlkSum
+    end
+    subgraph Dopocty["Dopoctene parametry vsech entit"]
+        Sum_clovek[("průměrný člověk<br/>objekty 6 v 4 zaznamech, entity celkem 5<br/>pohyb 2, uchop 2, utok 5, smysl 6, obrana 1<br/>vitalni objekty 2, smyslove organy 5<br/>volne casti 2 (minimum podle R2-27)<br/>sprint 2,6 delek tela/s, lapsy: zadne")]
+        Sum_clovek_lidsky_strop[("člověk, lidský strop<br/>objekty 6 v 4 zaznamech, entity celkem 5<br/>pohyb 2, uchop 2, utok 5, smysl 6, obrana 1<br/>vitalni objekty 2, smyslove organy 5<br/>volne casti 2 (minimum podle R2-27)<br/>sprint 2,6 delek tela/s, lapsy: zadne")]
+        Sum_vlk_obecny[("vlk obecný<br/>objekty 7 v 4 zaznamech, entity celkem 5<br/>pohyb 4, uchop 1, utok 5, smysl 5, obrana 1<br/>vitalni objekty 2, smyslove organy 5<br/>volne casti 1 (minimum podle R2-27)<br/>sprint 9,5 delek tela/s, lapsy: zadne")]
+        Sum_jelen_evropsky[("jelen evropský<br/>objekty 7 v 4 zaznamech, entity celkem 7<br/>pohyb 4, uchop 0, utok 6, smysl 6, obrana 3<br/>vitalni objekty 2, smyslove organy 5<br/>volne casti 0 (minimum podle R2-27)<br/>sprint 6,6 delek tela/s, lapsy: zadne")]
+        Sum_zajic_polni[("zajíc polní<br/>objekty 7 v 4 zaznamech, entity celkem 5<br/>pohyb 4, uchop 0, utok 4, smysl 6, obrana 1<br/>vitalni objekty 2, smyslove organy 5<br/>volne casti 0 (minimum podle R2-27)<br/>sprint 24 delek tela/s, lapsy: zadne")]
+    end
+    Profile -.-> ClovekRoot
+    Profile -.-> VlkRoot

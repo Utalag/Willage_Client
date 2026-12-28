@@ -4,8 +4,8 @@ Generováno z ECSS, needitovat ručně. Hodnoty a kotvy jsou pracovní
 odhady kalibrace, ne doladěná kalibrace. Stupně jsou jen nezávazný
 náhled pro porovnání s pravidly Dračího doupě.
 
-Model ecss-model-2a-2, katalog ecss-katalog-2a-2, odchylky ecss-odchylky-willage-1, adaptér ecss-adapter-willage-2b-3.
-Otisk vstupů 42d2f8b398b693d275666d076e645bb22b0bee0c517157112bf7ac23a9b63209.
+Model ecss-model-2b-1, katalog ecss-katalog-2b-1, odchylky ecss-odchylky-willage-1, adaptér ecss-adapter-willage-2b-4.
+Otisk vstupů 88f718841635786764cad1bcabf024349f5d7691f8504d024394e20a173b2262.
 
 | Entita | agility skóre / kategorie / pořadí / pokrytí | appearance skóre / kategorie / pořadí / pokrytí | charisma skóre / kategorie / pořadí / pokrytí | endurance skóre / kategorie / pořadí / pokrytí | explosiveness skóre / kategorie / pořadí / pokrytí | ground_movement skóre / kategorie / pořadí / pokrytí | hearing skóre / kategorie / pořadí / pokrytí | intelligence skóre / kategorie / pořadí / pokrytí | smell skóre / kategorie / pořadí / pokrytí | strength skóre / kategorie / pořadí / pokrytí | vision skóre / kategorie / pořadí / pokrytí | náhled stupňů |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -16,16 +16,16 @@ Otisk vstupů 42d2f8b398b693d275666d076e645bb22b0bee0c517157112bf7ac23a9b63209.
 
 ## Anatomie
 
-Profil částí těla jako pracovní odhad podle R2-18. Volné části
+Vnořený profil objektů a entit těla jako pracovní odhad podle R2-18. Volné části
 se odvozují v jádru ECSS podle R2-17 a R2-27, v datech nejsou.
 
-| Entita | Úchop | Částí schopných úchopu | Volné části | Části těla |
+| Entita | Úchop | Částí schopných úchopu | Volné části | Objekty a entity těla |
 | --- | --- | --- | --- | --- |
-| clovek | plny | 2 | 2 | hlava x1 (smysl) vitální obrana kuze, noha x2 (pohyb+utok) obrana kuze, oko x2 (smysl) obrana kuze, ruka x2 (uchop+utok) obrana kuze, ucho x2 (smysl) obrana kuze, usta x1 (utok+smysl) obrana kuze |
-| clovek_lidsky_strop | plny | 2 | 2 | hlava x1 (smysl) vitální obrana kuze, noha x2 (pohyb+utok) obrana kuze, oko x2 (smysl) obrana kuze, ruka x2 (uchop+utok) obrana kuze, ucho x2 (smysl) obrana kuze, usta x1 (utok+smysl) obrana kuze |
-| jelen_evropsky | zadny | 0 | 0 | hlava x1 (smysl) vitální obrana srst, noha x4 (pohyb+utok) obrana srst, ocas x1 obrana srst, oko x2 (smysl) obrana srst, roh x2 (utok+obrana) obrana zadna, ucho x2 (smysl) obrana srst, usta x1 (smysl) obrana srst |
-| vlk_obecny | castecny | 1 | 1 | hlava x1 (smysl) vitální obrana srst, noha x4 (pohyb+utok) obrana srst, ocas x1 obrana srst, oko x2 (smysl) obrana srst, ucho x2 (smysl) obrana srst, usta x1 (uchop+utok) obrana srst |
-| zajic_polni | zadny | 0 | 0 | hlava x1 (smysl) vitální obrana srst, noha x4 (pohyb+utok) obrana srst, ocas x1 obrana srst, oko x2 (smysl) obrana srst, ucho x2 (smysl) obrana srst, usta x1 (smysl) obrana srst |
+| clovek | plny | 2 | 2 | trup/standardni x1 (obrana) vitální obrana kuze; hlava/standardni x1 (smysl) vitální obrana kuze; oci x2/objekt (smysl) obrana kuze; usi x2/objekt (smysl) obrana kuze; usta x1/objekt (utok+smysl) obrana kuze; koncetina/ruka x2 (uchop+utok) obrana kuze; koncetina/noha x2 (pohyb+utok) obrana kuze |
+| clovek_lidsky_strop | plny | 2 | 2 | trup/standardni x1 (obrana) vitální obrana kuze; hlava/standardni x1 (smysl) vitální obrana kuze; oci x2/objekt (smysl) obrana kuze; usi x2/objekt (smysl) obrana kuze; usta x1/objekt (utok+smysl) obrana kuze; koncetina/ruka x2 (uchop+utok) obrana kuze; koncetina/noha x2 (pohyb+utok) obrana kuze |
+| jelen_evropsky | zadny | 0 | 0 | trup/standardni x1 (obrana) vitální obrana srst; hlava/standardni x1 (smysl) vitální obrana srst; oci x2/objekt (smysl) obrana srst; usi x2/objekt (smysl) obrana srst; usta x1/objekt (smysl) obrana srst; parohy x2/objekt (utok+obrana) obrana zadna; koncetina/noha x4 (pohyb+utok) obrana srst; ocas/dlouhy x1 obrana srst |
+| vlk_obecny | castecny | 1 | 1 | trup/standardni x1 (obrana) vitální obrana srst; hlava/standardni x1 (smysl) vitální obrana srst; oci x2/objekt (smysl) obrana srst; usi x2/objekt (smysl) obrana srst; usta x1/objekt (uchop+utok) obrana srst; koncetina/noha x4 (pohyb+utok) obrana srst; ocas/dlouhy x1 obrana srst |
+| zajic_polni | zadny | 0 | 0 | trup/standardni x1 (obrana) vitální obrana srst; hlava/standardni x1 (smysl) vitální obrana srst; oci x2/objekt (smysl) obrana srst; usi x2/objekt (smysl) obrana srst; usta x1/objekt (smysl) obrana srst; koncetina/noha x4 (pohyb+utok) obrana srst; ocas/kratky x1 obrana srst |
 
 ## Neskorované surové hodnoty
 

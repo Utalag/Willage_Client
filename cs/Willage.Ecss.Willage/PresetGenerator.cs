@@ -60,12 +60,14 @@ public static class PresetGenerator
         builder.AppendLine("        double? EnduranceRangeMin, double? EnduranceRangeMax,");
         builder.AppendLine("        double? IntelligenceRangeMin, double? IntelligenceRangeMax,");
         builder.AppendLine("        double? GroundMovementRangeMin, double? GroundMovementRangeMax,");
-        builder.AppendLine("        string? GripType, int? GripCapablePartCount,");
-        builder.AppendLine("        AnatomyPart[] AnatomyParts);");
+        builder.AppendLine("        string? GripType, int? GripCapablePartCount, bool AnatomyNoTrunk,");
+        builder.AppendLine("        AnatomyRow[] AnatomyRows);");
         builder.AppendLine();
-        builder.AppendLine("    /// <summary>Jedna část těla strukturálního profilu presetu (F2.6), provenience zůstává v katalogu ECSS.</summary>");
-        builder.AppendLine("    internal sealed record AnatomyPart(");
-        builder.AppendLine("        string Type, int Count, string[] Functions, bool IsVital, string DefenseCode);");
+        builder.AppendLine("    /// <summary>Jeden řádek plochého exportu anatomie presetu s vazbou na nadřazený objekt (D1), provenience zůstává v katalogu ECSS.</summary>");
+        builder.AppendLine("    internal sealed record AnatomyRow(");
+        builder.AppendLine("        string Group, string Variant, string? Entity, string? EntityVariant,");
+        builder.AppendLine("        int ParentRowIndex, int Count, int CountPerObject,");
+        builder.AppendLine("        string[] Functions, bool IsVital, string DefenseCode);");
         builder.AppendLine();
         builder.AppendLine("    /// <summary>Všechny generované presety v pořadí podle id.</summary>");
         builder.AppendLine("    internal static readonly Preset[] All =");
@@ -93,7 +95,8 @@ public static class PresetGenerator
                 .Append(Num(RangeMax(preset, "ground_movement"))).Append(", ")
                 .Append(preset.Anatomy is null ? "null" : Quote(preset.Anatomy.GripType)).Append(", ")
                 .Append(preset.Anatomy is null ? "null" : preset.Anatomy.GripCapablePartCount.ToString(CultureInfo.InvariantCulture)).Append(", ")
-                .Append(AnatomyPartsCode(preset))
+                .Append(preset.Anatomy is { NoTrunk: true } ? "true" : "false").Append(", ")
+                .Append(AnatomyRowsCode(preset))
                 .AppendLine("),");
         }
         builder.AppendLine("    };");
@@ -143,10 +146,10 @@ public static class PresetGenerator
         builder.AppendLine();
         builder.AppendLine("## Anatomie");
         builder.AppendLine();
-        builder.AppendLine("Profil částí těla jako pracovní odhad podle R2-18. Volné části");
+        builder.AppendLine("Vnořený profil objektů a entit těla jako pracovní odhad podle R2-18. Volné části");
         builder.AppendLine("se odvozují v jádru ECSS podle R2-17 a R2-27, v datech nejsou.");
         builder.AppendLine();
-        builder.AppendLine("| Entita | Úchop | Částí schopných úchopu | Volné části | Části těla |");
+        builder.AppendLine("| Entita | Úchop | Částí schopných úchopu | Volné části | Objekty a entity těla |");
         builder.AppendLine("| --- | --- | --- | --- | --- |");
         foreach (var entity in catalog.Entities.OrderBy(e => e.Id, StringComparer.Ordinal))
         {
@@ -155,11 +158,15 @@ public static class PresetGenerator
                 builder.AppendLine($"| {entity.Id} | bez profilu | | | |");
                 continue;
             }
-            string parts = string.Join(", ", profile.Parts.OrderBy(part => part.Type, StringComparer.Ordinal).ThenBy(part => part.Count).Select(part =>
-                $"{part.Type} x{part.Count}" +
-                (part.Functions.Count == 0 ? "" : $" ({string.Join("+", part.Functions)})") +
-                (part.IsVital ? " vitální" : "") +
-                $" obrana {part.DefenseCode}"));
+            string parts = string.Join("; ", AnatomyExport.Rows(profile).Select(row =>
+                row.Entity is null
+                    ? $"{row.Group}/{row.Variant} x{row.Count}" +
+                      (row.Functions.Count == 0 ? "" : $" ({string.Join("+", row.Functions)})") +
+                      (row.IsVital ? " vitální" : "") +
+                      $" obrana {row.DefenseCode}"
+                    : $"{row.Entity}{(row.EntityVariant is null ? "" : "/" + row.EntityVariant)} x{row.CountPerObject}/objekt" +
+                      (row.Functions.Count == 0 ? "" : $" ({string.Join("+", row.Functions)})") +
+                      $" obrana {row.DefenseCode}"));
             builder.AppendLine(
                 $"| {entity.Id} | {profile.GripType} | {profile.GripCapablePartCount} | " +
                 $"{EcssAnatomy.FreePartCount(profile)} | {parts} |");
@@ -262,20 +269,19 @@ public static class PresetGenerator
         AdapterResult result, EcssCatalog catalog, EcssModel model, DeviationSet deviations) =>
         new(Fingerprint(catalog, model, deviations), result.Presets.Count, result.Issues);
 
-    static string AnatomyPartsCode(WillagePreset preset)
+    static string AnatomyRowsCode(WillagePreset preset)
     {
-        if (preset.Anatomy is null) return "Array.Empty<AnatomyPart>()";
-        var parts = preset.Anatomy.Parts
-            .OrderBy(part => part.Type, StringComparer.Ordinal)
-            .ThenBy(part => part.Count)
-            .ThenBy(part => string.Join(",", part.Functions.OrderBy(f => f, StringComparer.Ordinal)), StringComparer.Ordinal)
-            .ThenBy(part => part.IsVital)
-            .ThenBy(part => part.DefenseCode, StringComparer.Ordinal)
-            .Select(part =>
-                $"new AnatomyPart({Quote(part.Type)}, {part.Count}, " +
-                $"new string[] {{ {string.Join(", ", part.Functions.OrderBy(f => f, StringComparer.Ordinal).Select(Quote))} }}, " +
-                $"{(part.IsVital ? "true" : "false")}, {Quote(part.DefenseCode)})");
-        return "new AnatomyPart[] { " + string.Join(", ", parts) + " }";
+        if (preset.Anatomy is null) return "Array.Empty<AnatomyRow>()";
+        // Pořadí řádků je pořadí objektů a entit v katalogu, index
+        // rodiče na něj odkazuje, proto se řádky neřadí abecedně.
+        var rows = AnatomyExport.Rows(preset.Anatomy).Select(row =>
+            $"new AnatomyRow({Quote(row.Group)}, {Quote(row.Variant)}, " +
+            $"{(row.Entity is null ? "null" : Quote(row.Entity))}, " +
+            $"{(row.EntityVariant is null ? "null" : Quote(row.EntityVariant))}, " +
+            $"{row.ParentRowIndex}, {row.Count}, {row.CountPerObject}, " +
+            $"new string[] {{ {string.Join(", ", row.Functions.Select(Quote))} }}, " +
+            $"{(row.IsVital ? "true" : "false")}, {Quote(row.DefenseCode)})");
+        return "new AnatomyRow[] { " + string.Join(", ", rows) + " }";
     }
 
     static string OneLine(string? text) => (text ?? "")
@@ -322,4 +328,50 @@ public static class PresetGenerator
     static string Quote(string value) =>
         "\"" + value.Replace("\\", "\\\\").Replace("\"", "\\\"")
             .Replace("\n", "\\n").Replace("\r", "\\r").Replace("\t", "\\t") + "\"";
+}
+
+/// <summary>
+/// Plochý herní export vnořeného profilu anatomie po migraci N1
+/// podle rozhodnutí D1: řádek objektu a za ním řádky jeho entit
+/// s indexem nadřazeného řádku a počtem entity na jeden objekt.
+/// Pořadí řádků je pořadí objektů a entit v katalogu, funkce
+/// v pořadí zadání, provenience v herním balíčku není. Struktura
+/// jde z řádků zpětně složit, ztráta objektu odebere jeho entity.
+/// Volitelná pole postavení objektu a schopností a parametrů entity
+/// řádek zatím nenese, proto export při jejich zadání hlasitě
+/// odmítne místo tichého zahození (audit N1.8); rozšíření řádku
+/// přijde s prvním modulem, který tato pole čte.
+/// </summary>
+internal static class AnatomyExport
+{
+    internal sealed record Row(
+        string Group, string Variant, string? Entity, string? EntityVariant,
+        int ParentRowIndex, int Count, int CountPerObject,
+        IReadOnlyList<string> Functions, bool IsVital, string DefenseCode);
+
+    internal static IReadOnlyList<Row> Rows(AnatomyProfile profile)
+    {
+        var rows = new List<Row>();
+        foreach (var obj in profile.Objects)
+        {
+            if (obj.Side is not null || obj.PairIndex is not null ||
+                obj.Order is not null || obj.OrientationDeg is not null)
+                throw new InvalidOperationException(
+                    $"Herní export anatomie zatím nenese postavení objektu {obj.Group}/{obj.Variant} " +
+                    "(side, pair_index, order, orientation_deg); zadané postavení se nesmí tiše ztratit.");
+            foreach (var entity in obj.Entities)
+                if (entity.Abilities is { Count: > 0 } || entity.Parameters is { Count: > 0 })
+                    throw new InvalidOperationException(
+                        $"Herní export anatomie zatím nenese schopnosti ani parametry entity " +
+                        $"{entity.Type} v objektu {obj.Group}/{obj.Variant}; zadané hodnoty se nesmí tiše ztratit.");
+            int parentIndex = rows.Count;
+            rows.Add(new Row(obj.Group, obj.Variant, null, null, -1,
+                obj.Count, 0, obj.Functions, obj.IsVital, obj.DefenseCode));
+            foreach (var entity in obj.Entities)
+                rows.Add(new Row(obj.Group, obj.Variant, entity.Type, entity.Variant,
+                    parentIndex, 0, entity.CountPerObject,
+                    entity.Functions, false, entity.DefenseCode));
+        }
+        return rows;
+    }
 }

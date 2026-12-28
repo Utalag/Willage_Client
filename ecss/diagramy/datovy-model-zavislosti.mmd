@@ -1,0 +1,41 @@
+%% Graf zavislosti vrstev datoveho modelu ECSS a Organismu.
+%% Zdroj: organismus/DATOVY_MODEL.md, rucni zdroj, negeneruje se.
+%% Katalogova a herni data jsou oddelena, do hry se exportuje jen herni datovy balicek.
+flowchart TD
+    subgraph KatalogovaVrstva["Katalogova vrstva ECSS: realna data a indexace"]
+        Model["Katalogova: model ECSS<br/>vlastnosti, metriky, kotvy, vahy, slovniky"]
+        Katalog["Katalogova: katalog ECSS<br/>realne a odhadnute hodnoty druhu, anatomie"]
+        Index["Katalogova: index a rozsah<br/>prumer druhu a rozptyl individuality"]
+        Model --> Katalog
+        Katalog --> Index
+    end
+    subgraph Prevod["Prevod a export ECSS: jedina hranice vrstev"]
+        Adapter["Pomocna: prevodnik a exporter<br/>mapovani katalogovych parametru<br/>na nove herni parametry"]
+        Odchylky["Pomocna: evidovane odchylky<br/>herni doladeni nad vychozi hodnotou"]
+        Balicek["Herni datovy balicek druhu<br/>jen herni parametry<br/>generovany preset"]
+        Adapter --> Balicek
+        Odchylky --> Balicek
+    end
+    subgraph HerniVrstva["Herni vrstva: Organismus a hra"]
+        Definice["Herni: definice druhu<br/>konfigurace modulu M01 az M20"]
+        Genetika["Herni a pomocna: genetika a semeno jedince"]
+        Jedinec["Herni: hodnoty jedince<br/>z rozsahu a dedicnosti"]
+        Instance["Herni: instance a runtime stav<br/>potreby, vnimani, cinnost, zdravi"]
+        Dopocet["Herni: dopocitane hodnoty<br/>volne casti, bonusy, nosnost"]
+        Popisna["Herni popisna data<br/>nazev, vzhled, popis pro prezentaci"]
+        Hra["Herni logika<br/>rozhodovani, boj, interakce, UI"]
+        Definice --> Jedinec
+        Genetika --> Jedinec
+        Jedinec --> Instance
+        Instance --> Dopocet
+        Definice --> Dopocet
+        Definice --> Popisna
+        Popisna --> Hra
+        Dopocet --> Hra
+        Instance --> Hra
+    end
+    Pomocna["Pomocna mimo herni balicek<br/>provenience, otisky, validace, debug"]
+    Index --> Adapter
+    Balicek --> Definice
+    Pomocna -.-> Katalog
+    Pomocna -.-> Adapter

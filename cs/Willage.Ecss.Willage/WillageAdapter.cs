@@ -5,7 +5,7 @@ namespace Willage.Ecss.Willage;
 public static class AdapterVersion
 {
     /// <summary>Aktuální verze mapování. Náhled stupňů má vlastní označení.</summary>
-    public const string Current = "ecss-adapter-willage-2b-3";
+    public const string Current = "ecss-adapter-willage-2b-4";
 }
 
 /// <summary>

@@ -1,5 +1,5 @@
 {
-  "version": "ecss-model-2a-2",
+  "version": "ecss-model-2b-1",
   "minimum_coverage": 0.6,
   "properties": [
     {
@@ -1908,19 +1908,223 @@
     }
   ],
   "anatomy": {
-    "part_types": [
-      "hlava",
-      "ruka",
-      "noha",
-      "kridlo",
-      "ocas",
-      "chapadlo",
-      "oko",
-      "ucho",
-      "usta",
-      "drap",
-      "ploutev",
-      "roh"
+    "object_groups": [
+      {
+        "key": "hlava",
+        "allowed_entities": [
+          "oci",
+          "usi",
+          "nos",
+          "usta",
+          "zuby",
+          "zobak",
+          "rohy",
+          "parohy",
+          "vibrisy"
+        ],
+        "variants": [
+          "standardni"
+        ]
+      },
+      {
+        "key": "trup",
+        "allowed_entities": [
+          "povrch_tela"
+        ],
+        "variants": [
+          "standardni"
+        ]
+      },
+      {
+        "key": "koncetina",
+        "allowed_entities": [
+          "prsty",
+          "kopyta",
+          "drapy",
+          "paraty",
+          "dlan",
+          "chodidlo",
+          "tlapa"
+        ],
+        "variants": [
+          "ruka",
+          "noha",
+          "predni_noha",
+          "zadni_noha",
+          "tlapa",
+          "kopytova_noha"
+        ]
+      },
+      {
+        "key": "ocas",
+        "allowed_entities": [
+          "zihadlo",
+          "kyj"
+        ],
+        "variants": [
+          "kratky",
+          "dlouhy",
+          "chapavy"
+        ]
+      },
+      {
+        "key": "kridlo",
+        "allowed_entities": [
+          "letky",
+          "blana"
+        ],
+        "variants": [
+          "pernate",
+          "blanite_netopyri",
+          "hmyzi"
+        ]
+      },
+      {
+        "key": "ploutev",
+        "allowed_entities": [
+          "paprsky",
+          "trny"
+        ],
+        "variants": [
+          "prsni",
+          "brisni",
+          "hrbetni",
+          "ritni",
+          "ocasni"
+        ]
+      },
+      {
+        "key": "chapadlo",
+        "allowed_entities": [
+          "prisavky"
+        ],
+        "variants": [
+          "uchopove",
+          "zahave",
+          "krmne",
+          "pohybove"
+        ]
+      }
+    ],
+    "entity_types": [
+      {
+        "key": "oci",
+        "variants": [
+          "predni",
+          "bocni",
+          "temenni",
+          "slozene",
+          "jednoduche"
+        ]
+      },
+      {
+        "key": "usi",
+        "variants": [
+          "boltec",
+          "bez_boltce",
+          "echolokacni",
+          "pohyblive"
+        ]
+      },
+      {
+        "key": "nos",
+        "variants": [
+          "cumak",
+          "nozdry",
+          "rypak"
+        ]
+      },
+      {
+        "key": "usta",
+        "variants": []
+      },
+      {
+        "key": "zuby",
+        "variants": []
+      },
+      {
+        "key": "zobak",
+        "variants": []
+      },
+      {
+        "key": "rohy",
+        "variants": [
+          "prime",
+          "zakroucene",
+          "bocni"
+        ]
+      },
+      {
+        "key": "parohy",
+        "variants": []
+      },
+      {
+        "key": "vibrisy",
+        "variants": [
+          "cumakove",
+          "ocni"
+        ]
+      },
+      {
+        "key": "povrch_tela",
+        "variants": []
+      },
+      {
+        "key": "prsty",
+        "variants": []
+      },
+      {
+        "key": "kopyta",
+        "variants": []
+      },
+      {
+        "key": "drapy",
+        "variants": []
+      },
+      {
+        "key": "paraty",
+        "variants": []
+      },
+      {
+        "key": "dlan",
+        "variants": []
+      },
+      {
+        "key": "chodidlo",
+        "variants": []
+      },
+      {
+        "key": "tlapa",
+        "variants": []
+      },
+      {
+        "key": "zihadlo",
+        "variants": []
+      },
+      {
+        "key": "kyj",
+        "variants": []
+      },
+      {
+        "key": "letky",
+        "variants": []
+      },
+      {
+        "key": "blana",
+        "variants": []
+      },
+      {
+        "key": "paprsky",
+        "variants": []
+      },
+      {
+        "key": "trny",
+        "variants": []
+      },
+      {
+        "key": "prisavky",
+        "variants": []
+      }
     ],
     "functions": [
       "pohyb",

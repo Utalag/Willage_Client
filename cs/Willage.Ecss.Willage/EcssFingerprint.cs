@@ -17,7 +17,7 @@ namespace Willage.Ecss.Willage;
 /// </summary>
 public static class EcssFingerprint
 {
-    const string Format = "ecss-otisk-4";
+    const string Format = "ecss-otisk-5";
 
     /// <summary>
     /// Otisk základu bez odchylek: model, katalog a verze adaptéru.
@@ -88,8 +88,16 @@ public static class EcssFingerprint
             lines.Add($"model/raw_metric/{S(m.Id)}/definition={S(m.GroupId)}|{S(m.Unit)}|{N(m.MinRawValue)}|{N(m.MaxRawValue)}");
         if (model.Anatomy is { } anatomy)
         {
-            foreach (var key in anatomy.PartTypes)
-                lines.Add("model/anatomy/part_type=" + S(key));
+            // Kanonický zápis vnořeného slovníku po migraci N1 (N1.5):
+            // skupiny s povolenými entitami a variantami, entity
+            // s uzavřenými variantami, funkce, úchopy a obrany.
+            foreach (var group in anatomy.ObjectGroups)
+                lines.Add($"model/anatomy/object_group/{S(group.Key)}=" +
+                          $"entities:{string.Join(",", group.AllowedEntities.OrderBy(k => k, StringComparer.Ordinal).Select(S))}|" +
+                          $"variants:{string.Join(",", group.Variants.OrderBy(k => k, StringComparer.Ordinal).Select(S))}");
+            foreach (var entity in anatomy.EntityTypes)
+                lines.Add($"model/anatomy/entity_type/{S(entity.Key)}=" +
+                          $"variants:{string.Join(",", entity.Variants.OrderBy(k => k, StringComparer.Ordinal).Select(S))}");
             foreach (var key in anatomy.Functions)
                 lines.Add("model/anatomy/function=" + S(key));
             foreach (var key in anatomy.GripTypes)
@@ -116,11 +124,29 @@ public static class EcssFingerprint
             // výstup neovlivňuje a v otisku není jako u ostatních hodnot.
             if (e.Anatomy is { } profile)
             {
-                lines.Add($"{key}/anatomy/grip={S(profile.GripType)}|{profile.GripCapablePartCount}");
-                foreach (var part in profile.Parts)
-                    lines.Add($"{key}/anatomy/part={S(part.Type)}|{part.Count}|" +
-                              $"{string.Join(",", part.Functions.OrderBy(f => f, StringComparer.Ordinal).Select(S))}|" +
-                              $"{B(part.IsVital)}|{S(part.DefenseCode)}");
+                // Kanonický zápis vnořeného profilu po migraci N1
+                // (N1.5): objekty s variantou, počtem, postavením
+                // a entitami včetně varianty, schopností a parametrů.
+                // Řádky se v Hash řadí, pořadí v JSON otisk nemění;
+                // provenience v otisku není jako u ostatních hodnot.
+                lines.Add($"{key}/anatomy/grip={S(profile.GripType)}|{profile.GripCapablePartCount}|no_trunk:{B(profile.NoTrunk)}");
+                foreach (var obj in profile.Objects)
+                {
+                    string objectKey = $"{S(obj.Group)}|{S(obj.Variant)}";
+                    lines.Add($"{key}/anatomy/object={objectKey}|{obj.Count}|" +
+                              $"{string.Join(",", obj.Functions.OrderBy(f => f, StringComparer.Ordinal).Select(S))}|" +
+                              $"{B(obj.IsVital)}|{S(obj.DefenseCode)}|side:{S(obj.Side)}|" +
+                              $"pair:{obj.PairIndex?.ToString(CultureInfo.InvariantCulture) ?? "null"}|" +
+                              $"order:{obj.Order?.ToString(CultureInfo.InvariantCulture) ?? "null"}|" +
+                              $"orientation:{N(obj.OrientationDeg)}");
+                    foreach (var entity in obj.Entities)
+                        lines.Add($"{key}/anatomy/entity={objectKey}|{S(entity.Type)}|{S(entity.Variant)}|" +
+                                  $"{entity.CountPerObject}|" +
+                                  $"{string.Join(",", entity.Functions.OrderBy(f => f, StringComparer.Ordinal).Select(S))}|" +
+                                  $"{S(entity.DefenseCode)}|" +
+                                  $"abilities:{string.Join(",", (entity.Abilities ?? Array.Empty<string>()).OrderBy(a => a, StringComparer.Ordinal).Select(S))}|" +
+                                  $"parameters:{string.Join(",", (entity.Parameters ?? new Dictionary<string, double>()).OrderBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => S(kv.Key) + "=" + N(kv.Value)))}");
+                }
             }
         }
         return lines;

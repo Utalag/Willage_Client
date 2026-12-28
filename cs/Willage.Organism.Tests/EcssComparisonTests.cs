@@ -136,7 +136,7 @@ public static class EcssComparisonTests
             "IntelligenceRangeMin", "IntelligenceRangeMax",
             "GroundMovementRangeMin", "GroundMovementRangeMax",
             // Anatomický profil F2.6 ruční protějšek nemá.
-            "GripType", "GripCapablePartCount", "AnatomyParts",
+            "GripType", "GripCapablePartCount", "AnatomyNoTrunk", "AnatomyRows",
         };
         var presetFields = typeof(EcssGeneratedPresets.Preset).GetProperties()
             .Select(pr => pr.Name).ToHashSet(StringComparer.Ordinal);

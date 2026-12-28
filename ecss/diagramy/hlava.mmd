@@ -1,0 +1,23 @@
+%% Cvicne zpracovani oblasti hlava do hloubky.
+%% Zdroj: ecss/DATOVY_MODEL_ECSS.md sekce 2.9, rucni zdroj, negeneruje se.
+flowchart TD
+    Hlava["Objekt hlava<br/>1 az n instanci"]
+    Oci["Oci: seznam druhu oci<br/>pocet, smer, uhel, dosah, podminky"]
+    Usi["Usi: slyset nebo echolokace<br/>dosah, smerovost"]
+    Nos["Nos: cich<br/>dosah, vitr"]
+    Usta["Usta, zuby, zobak<br/>prijem, uchop, utok"]
+    Rohy["Rohy, parohy, chobot<br/>utok, obrana, uchop"]
+    Pole["Dopocet: celkove zorne pole<br/>sjednoceni intervalu oci"]
+    Binok["Dopocet: binokularni pole<br/>prunik intervalu"]
+    Vnimani["Herni balicek vnimani<br/>VisionRangeM, VisionAngleDeg<br/>HearingInputRadiusM, SmellInputRadiusM"]
+    Hlava --> Oci
+    Hlava --> Usi
+    Hlava --> Nos
+    Hlava --> Usta
+    Hlava --> Rohy
+    Oci --> Pole
+    Oci --> Binok
+    Pole --> Vnimani
+    Binok --> Vnimani
+    Usi --> Vnimani
+    Nos --> Vnimani

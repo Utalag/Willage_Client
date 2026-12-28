@@ -18,29 +18,49 @@ public static class AnatomyTests
 
     static void AnatomyProfile()
     {
-        T.Section("M02 profil anatomie F2.7");
+        T.Section("M02 profil anatomie F2.7 a řádky D1");
+        // Hydra: pět hlav, oči 2 na hlavu dopočtem, vazba entity
+        // na nadřazený řádek objektu drží strukturu v plochém tvaru.
         var profile = new SpeciesAnatomyProfile("castecny", 1, new[]
         {
-            new SpeciesAnatomyPart("hlava", 1, new[] { "smysl" }, true, "srst"),
-            new SpeciesAnatomyPart("usta", 1, new[] { "uchop", "utok" }, false, "srst"),
+            new SpeciesAnatomyRow("trup", "standardni", null, null, -1, 1, 0, new[] { "obrana" }, true, "srst"),
+            new SpeciesAnatomyRow("hlava", "standardni", null, null, -1, 5, 0, new[] { "smysl" }, true, "srst"),
+            new SpeciesAnatomyRow("hlava", "standardni", "oci", "predni", 1, 0, 2, new[] { "smysl" }, false, "srst"),
+            new SpeciesAnatomyRow("hlava", "standardni", "usta", null, 1, 0, 1, new[] { "uchop", "utok" }, false, "srst"),
         });
         var withProfile = new SpeciesAnatomy(0.8, 1.1, profile: profile);
         var withoutProfile = new SpeciesAnatomy(0.8, 1.1);
         T.Is(withProfile.Profile == profile && withoutProfile.Profile is null &&
-             withProfile.SizeClass == withoutProfile.SizeClass,
-            "F2.7 profil je volitelný a rozměry ani třída velikosti se nemění");
-        T.Is(Throws(() => new SpeciesAnatomyPart("křídlo", 2, new[] { "pohyb" }, false, "kuze")),
-            "F2.7 klíč části s diakritikou se odmítne");
-        T.Is(Throws(() => new SpeciesAnatomyPart("noha", -1, new[] { "pohyb" }, false, "srst")),
-            "F2.7 záporný počet částí se odmítne");
-        T.Is(Throws(() => new SpeciesAnatomyProfile("zadny", -1, Array.Empty<SpeciesAnatomyPart>())),
+             withProfile.SizeClass == withoutProfile.SizeClass &&
+             profile.Rows[2].ParentRowIndex == 1 && profile.Rows[2].CountPerObject == 2 &&
+             profile.Rows[1].Count * profile.Rows[2].CountPerObject == 10,
+            "D1 profil je volitelný, řádky nesou vazbu na objekt a počet na objekt, rozměry se nemění");
+        T.Is(Throws(() => new SpeciesAnatomyRow("křídlo", "pernate", null, null, -1, 2, 0, new[] { "pohyb" }, false, "kuze")),
+            "D1 klíč skupiny s diakritikou se odmítne");
+        T.Is(Throws(() => new SpeciesAnatomyRow("koncetina", "noha", null, null, -1, 0, 0, new[] { "pohyb" }, false, "srst")) &&
+             Throws(() => new SpeciesAnatomyRow("hlava", "standardni", "oci", null, 0, 2, 2, new[] { "smysl" }, false, "srst")) &&
+             Throws(() => new SpeciesAnatomyRow("hlava", "standardni", "oci", null, 0, 0, 0, new[] { "smysl" }, false, "srst")) &&
+             Throws(() => new SpeciesAnatomyRow("hlava", "standardni", "oci", null, 0, 0, 2, new[] { "smysl" }, true, "srst")),
+            "D1 neplatné počty objektu a entity a vitální entita se odmítnou");
+        T.Is(Throws(() => new SpeciesAnatomyProfile("zadny", -1, Array.Empty<SpeciesAnatomyRow>())),
             "F2.7 záporný počet částí schopných úchopu se odmítne");
-        T.Is(Throws(() => new SpeciesAnatomyPart("noha", 4, new[] { "pohyb", "pohyb" }, false, "srst")),
-            "F2.7 opakovaná funkce části se odmítne");
-        T.Is(Throws(() => new SpeciesAnatomyProfile("plný", 2, Array.Empty<SpeciesAnatomyPart>())) &&
-             Throws(() => new SpeciesAnatomyPart("noha", 4, new[] { "Pohyb" }, false, "srst")) &&
-             Throws(() => new SpeciesAnatomyPart("noha", 4, new[] { "pohyb" }, false, "")),
-            "F2.7 neplatné klíče úchopu, funkce a obrany se odmítnou");
+        T.Is(Throws(() => new SpeciesAnatomyRow("koncetina", "noha", null, null, -1, 4, 0, new[] { "pohyb", "pohyb" }, false, "srst")),
+            "D1 opakovaná funkce řádku se odmítne");
+        T.Is(Throws(() => new SpeciesAnatomyProfile("plný", 2, Array.Empty<SpeciesAnatomyRow>())) &&
+             Throws(() => new SpeciesAnatomyRow("koncetina", "noha", null, null, -1, 4, 0, new[] { "Pohyb" }, false, "srst")) &&
+             Throws(() => new SpeciesAnatomyRow("koncetina", "noha", null, null, -1, 4, 0, new[] { "pohyb" }, false, "")),
+            "D1 neplatné klíče úchopu, funkce a obrany se odmítnou");
+        T.Is(Throws(() => new SpeciesAnatomyProfile("zadny", 0, new[]
+             {
+                 new SpeciesAnatomyRow("hlava", "standardni", "oci", null, 1, 0, 2, new[] { "smysl" }, false, "srst"),
+                 new SpeciesAnatomyRow("hlava", "standardni", null, null, -1, 1, 0, new[] { "smysl" }, true, "srst"),
+             })) &&
+             Throws(() => new SpeciesAnatomyProfile("zadny", 0, new[]
+             {
+                 new SpeciesAnatomyRow("trup", "standardni", null, null, -1, 1, 0, new[] { "obrana" }, true, "srst"),
+                 new SpeciesAnatomyRow("hlava", "standardni", "oci", null, 0, 0, 2, new[] { "smysl" }, false, "srst"),
+             })),
+            "D1 index rodiče mimo dřívější řádek objektu téže skupiny a varianty se odmítne");
     }
 
     static bool Throws(Action action)

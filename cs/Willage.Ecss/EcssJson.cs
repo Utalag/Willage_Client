@@ -19,6 +19,9 @@ public static class EcssJson
         RejectUnknownModelFields(text, path);
         var dto = JsonSerializer.Deserialize<ModelDto>(text, Options)
             ?? throw new InvalidDataException($"Model {path} je prázdný.");
+        if (string.Equals(dto.Version, "ecss-model-2a-2", StringComparison.Ordinal))
+            throw new InvalidDataException(
+                $"Model {path} má starou verzi ecss-model-2a-2 před migrací N1, stará verze se odmítá podle D3.");
         return new EcssModel(
             dto.Version,
             dto.MinimumCoverage,
@@ -42,7 +45,12 @@ public static class EcssJson
             dto.Categories.Select(c => new ScoreCategory(c.Id, c.MinScore, c.MaxScore)).ToArray(),
             dto.Anatomy is null
                 ? null
-                : new AnatomyDefinition(dto.Anatomy.PartTypes, dto.Anatomy.Functions,
+                : new AnatomyDefinition(
+                    dto.Anatomy.ObjectGroups.Select(g => new AnatomyObjectGroupDefinition(
+                        g.Key, g.AllowedEntities, g.Variants)).ToArray(),
+                    dto.Anatomy.EntityTypes.Select(e => new AnatomyEntityDefinition(
+                        e.Key, e.Variants)).ToArray(),
+                    dto.Anatomy.Functions,
                     dto.Anatomy.GripTypes, dto.Anatomy.DefenseCodes),
             dto.RawMetrics?.Select(m => new RawMetricDefinition(
                 m.Id, m.GroupId, m.Unit, m.MinRawValue, m.MaxRawValue)).ToArray());
@@ -63,6 +71,9 @@ public static class EcssJson
         var catalogDto = JsonSerializer.Deserialize<CatalogDto>(versionText, Options)
             ?? throw new InvalidDataException($"Katalog {versionPath} je prázdný.");
         string version = catalogDto.Version;
+        if (string.Equals(version, "ecss-katalog-2a-2", StringComparison.Ordinal))
+            throw new InvalidDataException(
+                $"Katalog {versionPath} má starou verzi ecss-katalog-2a-2 před migrací N1, stará verze se odmítá podle D3.");
 
         var entities = Directory.EnumerateFiles(directory, "*.json")
             .Where(path => !string.Equals(Path.GetFileName(path), "katalog.json", StringComparison.Ordinal))
@@ -95,11 +106,18 @@ public static class EcssJson
                         : new AnatomyProfile(
                             dto.Anatomy.GripType,
                             dto.Anatomy.GripCapablePartCount,
-                            dto.Anatomy.Parts.Select(part => new AnatomyPart(
-                                part.Type, part.Count, part.Functions, part.IsVital,
-                                part.DefenseCode, part.EvidenceStatus, part.Source)).ToArray(),
+                            dto.Anatomy.Objects.Select(obj => new AnatomyObject(
+                                obj.Group, obj.Variant, obj.Count, obj.Functions, obj.IsVital,
+                                obj.DefenseCode,
+                                obj.Entities.Select(entity => new AnatomyEntity(
+                                    entity.Type, entity.CountPerObject, entity.Functions,
+                                    entity.DefenseCode, entity.EvidenceStatus, entity.Source,
+                                    entity.Variant, entity.Abilities, entity.Parameters)).ToArray(),
+                                obj.EvidenceStatus, obj.Source,
+                                obj.Side, obj.PairIndex, obj.Order, obj.OrientationDeg)).ToArray(),
                             dto.Anatomy.EvidenceStatus,
-                            dto.Anatomy.Source),
+                            dto.Anatomy.Source,
+                            dto.Anatomy.NoTrunk),
                     dto.RawValues?.Select(o => new RawObservation(
                         o.MetricId, o.Value, o.Unit, o.EvidenceStatus, o.Source,
                         o.Method, o.Population, o.Sex, o.Age, o.Condition,
@@ -147,7 +165,12 @@ public static class EcssJson
     static readonly string[] CategoryFields = { "id", "min_score", "max_score" };
 
     static readonly string[] AnatomyDefinitionFields =
-        { "part_types", "functions", "grip_types", "defense_codes" };
+        { "object_groups", "entity_types", "functions", "grip_types", "defense_codes" };
+
+    static readonly string[] AnatomyObjectGroupFields =
+        { "key", "allowed_entities", "variants" };
+
+    static readonly string[] AnatomyEntityTypeFields = { "key", "variants" };
 
     static readonly string[] RawMetricFields =
         { "id", "group_id", "unit", "min_raw_value", "max_raw_value" };
@@ -172,11 +195,35 @@ public static class EcssJson
 
     static readonly string[] PropertySpreadFields = { "property_id", "spread" };
 
+    // Starý plochý tvar s polem parts je po migraci N1 neznámá
+    // položka a načtení ho odmítne podle D6, bez duálního parseru.
     static readonly string[] AnatomyProfileFields =
-        { "grip_type", "grip_capable_part_count", "parts", "evidence_status", "source" };
+        { "grip_type", "grip_capable_part_count", "objects", "evidence_status", "source", "no_trunk" };
 
-    static readonly string[] AnatomyPartFields =
-        { "type", "count", "functions", "is_vital", "defense_code", "evidence_status", "source" };
+    static readonly string[] AnatomyProfileRequired =
+        { "grip_type", "grip_capable_part_count", "objects", "evidence_status", "source" };
+
+    static readonly string[] AnatomyObjectFields =
+    {
+        "group", "variant", "count", "functions", "is_vital", "defense_code",
+        "entities", "evidence_status", "source",
+        "side", "pair_index", "order", "orientation_deg",
+    };
+
+    static readonly string[] AnatomyObjectRequired =
+    {
+        "group", "variant", "count", "functions", "is_vital", "defense_code",
+        "entities", "evidence_status", "source",
+    };
+
+    static readonly string[] AnatomyEntityFields =
+    {
+        "type", "count_per_object", "functions", "defense_code",
+        "evidence_status", "source", "variant", "abilities", "parameters",
+    };
+
+    static readonly string[] AnatomyEntityRequired =
+        { "type", "count_per_object", "functions", "defense_code", "evidence_status", "source" };
 
     // Povinné položky: chybějící se nesmí tiše dosadit výchozí hodnotou
     // DTO, například evidence_status jako Measured nebo is_humanoid
@@ -270,7 +317,13 @@ public static class EcssJson
             RejectUnknownFields(category, path, CategoryFields, CategoryFields);
         if (root.TryGetProperty("anatomy", out var anatomy) &&
             anatomy.ValueKind == JsonValueKind.Object)
+        {
             RejectUnknownFields(anatomy, path, AnatomyDefinitionFields, AnatomyDefinitionFields);
+            foreach (var group in ArrayItems(anatomy, "object_groups"))
+                RejectUnknownFields(group, path, AnatomyObjectGroupFields, AnatomyObjectGroupFields);
+            foreach (var entityType in ArrayItems(anatomy, "entity_types"))
+                RejectUnknownFields(entityType, path, AnatomyEntityTypeFields, AnatomyEntityTypeFields);
+        }
         foreach (var rawMetric in ArrayItems(root, "raw_metrics"))
             RejectUnknownFields(rawMetric, path, RawMetricFields, RawMetricFields);
     }
@@ -294,12 +347,17 @@ public static class EcssJson
         if (!root.TryGetProperty("anatomy", out var anatomy) ||
             anatomy.ValueKind != JsonValueKind.Object)
             return;
-        RejectUnknownFields(anatomy, path, AnatomyProfileFields, AnatomyProfileFields);
+        RejectUnknownFields(anatomy, path, AnatomyProfileFields, AnatomyProfileRequired);
         RejectInvalidEnum(anatomy, path, "evidence_status", EvidenceStatusValues);
-        foreach (var part in ArrayItems(anatomy, "parts"))
+        foreach (var obj in ArrayItems(anatomy, "objects"))
         {
-            RejectUnknownFields(part, path, AnatomyPartFields, AnatomyPartFields);
-            RejectInvalidEnum(part, path, "evidence_status", EvidenceStatusValues);
+            RejectUnknownFields(obj, path, AnatomyObjectFields, AnatomyObjectRequired);
+            RejectInvalidEnum(obj, path, "evidence_status", EvidenceStatusValues);
+            foreach (var entity in ArrayItems(obj, "entities"))
+            {
+                RejectUnknownFields(entity, path, AnatomyEntityFields, AnatomyEntityRequired);
+                RejectInvalidEnum(entity, path, "evidence_status", EvidenceStatusValues);
+            }
         }
     }
 
@@ -364,10 +422,20 @@ public static class EcssJson
         double MaxRawValue);
 
     sealed record AnatomyDefinitionDto(
-        List<string> PartTypes,
+        List<AnatomyObjectGroupDto> ObjectGroups,
+        List<AnatomyEntityTypeDto> EntityTypes,
         List<string> Functions,
         List<string> GripTypes,
         List<string> DefenseCodes);
+
+    sealed record AnatomyObjectGroupDto(
+        string Key,
+        List<string> AllowedEntities,
+        List<string> Variants);
+
+    sealed record AnatomyEntityTypeDto(
+        string Key,
+        List<string> Variants);
 
     sealed record PropertyDto(
         string Id,
@@ -417,18 +485,36 @@ public static class EcssJson
     sealed record AnatomyProfileDto(
         string GripType,
         int GripCapablePartCount,
-        List<AnatomyPartDto> Parts,
+        List<AnatomyObjectDto> Objects,
         EvidenceStatus EvidenceStatus,
-        string Source);
+        string Source,
+        bool NoTrunk = false);
 
-    sealed record AnatomyPartDto(
-        string Type,
+    sealed record AnatomyObjectDto(
+        string Group,
+        string Variant,
         int Count,
         List<string> Functions,
         bool IsVital,
         string DefenseCode,
+        List<AnatomyEntityDto> Entities,
         EvidenceStatus EvidenceStatus,
-        string Source);
+        string Source,
+        string? Side = null,
+        int? PairIndex = null,
+        int? Order = null,
+        double? OrientationDeg = null);
+
+    sealed record AnatomyEntityDto(
+        string Type,
+        int CountPerObject,
+        List<string> Functions,
+        string DefenseCode,
+        EvidenceStatus EvidenceStatus,
+        string Source,
+        string? Variant = null,
+        List<string>? Abilities = null,
+        Dictionary<string, double>? Parameters = null);
 
     sealed record ObservationDto(
         string MetricId,

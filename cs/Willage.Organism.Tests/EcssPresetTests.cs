@@ -61,8 +61,11 @@ public static class EcssPresetTests
                     preset.MassKgMin, preset.MassKgMax, preset.HeightMMin, preset.HeightMMax,
                     profile: preset.GripType is null ? null : new SpeciesAnatomyProfile(
                         preset.GripType, preset.GripCapablePartCount!.Value,
-                        preset.AnatomyParts.Select(part => new SpeciesAnatomyPart(
-                            part.Type, part.Count, part.Functions, part.IsVital, part.DefenseCode)))),
+                        preset.AnatomyRows.Select(row => new SpeciesAnatomyRow(
+                            row.Group, row.Variant, row.Entity, row.EntityVariant,
+                            row.ParentRowIndex, row.Count, row.CountPerObject,
+                            row.Functions, row.IsVital, row.DefenseCode)),
+                        preset.AnatomyNoTrunk)),
                 needs: m.Needs,
                 nutrition: new SpeciesNutrition(m.Nutrition.DietType,
                     Required(preset.DailyEnergyNeedKJ, preset, nameof(preset.DailyEnergyNeedKJ)), Required(preset.DailyWaterNeedMl, preset, nameof(preset.DailyWaterNeedMl)),
@@ -91,12 +94,14 @@ public static class EcssPresetTests
                  definition.Anatomy!.Profile is not null &&
                  definition.Anatomy.Profile.GripType == preset.GripType &&
                  definition.Anatomy.Profile.GripCapablePartCount == preset.GripCapablePartCount &&
-                 definition.Anatomy.Profile.Parts.Select(part =>
-                     $"{part.Type}x{part.Count}[{string.Join(",", part.Functions)}]" +
-                     $"{(part.IsVital ? "!" : "")}:{part.DefenseCode}")
-                     .SequenceEqual(preset.AnatomyParts.Select(part =>
-                         $"{part.Type}x{part.Count}[{string.Join(",", part.Functions)}]" +
-                         $"{(part.IsVital ? "!" : "")}:{part.DefenseCode}")) &&
+                 definition.Anatomy.Profile.Rows.Select(row =>
+                     $"{row.Group}/{row.Variant}/{row.Entity}/{row.EntityVariant}@{row.ParentRowIndex}" +
+                     $"x{row.Count}/{row.CountPerObject}[{string.Join(",", row.Functions)}]" +
+                     $"{(row.IsVital ? "!" : "")}:{row.DefenseCode}")
+                     .SequenceEqual(preset.AnatomyRows.Select(row =>
+                         $"{row.Group}/{row.Variant}/{row.Entity}/{row.EntityVariant}@{row.ParentRowIndex}" +
+                         $"x{row.Count}/{row.CountPerObject}[{string.Join(",", row.Functions)}]" +
+                         $"{(row.IsVital ? "!" : "")}:{row.DefenseCode}")) &&
                  definition.Anatomy.HeightM == preset.HeightM &&
                  definition.Anatomy.LengthM == preset.LengthM &&
                  definition.Anatomy.HeightMMin == preset.HeightMMin &&
@@ -125,19 +130,21 @@ public static class EcssPresetTests
         // profilů všech čtyř druhů, vlk a býložravec se liší jen daty.
         string ProfileText(EcssGeneratedPresets.Preset preset) =>
             $"{preset.GripType}/{preset.GripCapablePartCount} " + string.Join(";",
-                preset.AnatomyParts.Select(part =>
-                    $"{part.Type}x{part.Count}[{string.Join(",", part.Functions)}]" +
-                    $"{(part.IsVital ? "!" : "")}:{part.DefenseCode}"));
+                preset.AnatomyRows.Select(row => row.Entity is null
+                    ? $"{row.Group}/{row.Variant}x{row.Count}[{string.Join(",", row.Functions)}]" +
+                      $"{(row.IsVital ? "!" : "")}:{row.DefenseCode}"
+                    : $"{row.Entity}x{row.CountPerObject}@{row.ParentRowIndex}" +
+                      $"[{string.Join(",", row.Functions)}]:{row.DefenseCode}"));
         var expectedProfiles = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["clovek"] = "plny/2 hlavax1[smysl]!:kuze;nohax2[pohyb,utok]:kuze;okox2[smysl]:kuze;rukax2[uchop,utok]:kuze;uchox2[smysl]:kuze;ustax1[smysl,utok]:kuze",
-            ["jelen_evropsky"] = "zadny/0 hlavax1[smysl]!:srst;nohax4[pohyb,utok]:srst;ocasx1[]:srst;okox2[smysl]:srst;rohx2[obrana,utok]:zadna;uchox2[smysl]:srst;ustax1[smysl]:srst",
-            ["vlk_obecny"] = "castecny/1 hlavax1[smysl]!:srst;nohax4[pohyb,utok]:srst;ocasx1[]:srst;okox2[smysl]:srst;uchox2[smysl]:srst;ustax1[uchop,utok]:srst",
-            ["zajic_polni"] = "zadny/0 hlavax1[smysl]!:srst;nohax4[pohyb,utok]:srst;ocasx1[]:srst;okox2[smysl]:srst;uchox2[smysl]:srst;ustax1[smysl]:srst",
+            ["clovek"] = "plny/2 trup/standardnix1[obrana]!:kuze;hlava/standardnix1[smysl]!:kuze;ocix2@1[smysl]:kuze;usix2@1[smysl]:kuze;ustax1@1[utok,smysl]:kuze;koncetina/rukax2[uchop,utok]:kuze;koncetina/nohax2[pohyb,utok]:kuze",
+            ["jelen_evropsky"] = "zadny/0 trup/standardnix1[obrana]!:srst;hlava/standardnix1[smysl]!:srst;ocix2@1[smysl]:srst;usix2@1[smysl]:srst;ustax1@1[smysl]:srst;parohyx2@1[utok,obrana]:zadna;koncetina/nohax4[pohyb,utok]:srst;ocas/dlouhyx1[]:srst",
+            ["vlk_obecny"] = "castecny/1 trup/standardnix1[obrana]!:srst;hlava/standardnix1[smysl]!:srst;ocix2@1[smysl]:srst;usix2@1[smysl]:srst;ustax1@1[uchop,utok]:srst;koncetina/nohax4[pohyb,utok]:srst;ocas/dlouhyx1[]:srst",
+            ["zajic_polni"] = "zadny/0 trup/standardnix1[obrana]!:srst;hlava/standardnix1[smysl]!:srst;ocix2@1[smysl]:srst;usix2@1[smysl]:srst;ustax1@1[smysl]:srst;koncetina/nohax4[pohyb,utok]:srst;ocas/kratkyx1[]:srst",
         };
         T.Is(EcssGeneratedPresets.All.All(p =>
                ProfileText(p) == expectedProfiles[p.SpeciesId]),
-            "F2.6 strukturální profily čtyř druhů se přenesly přesně a liší se jen daty");
+            "F2.6 a D1 strukturální profily čtyř druhů se přenesly přesně včetně trupu, parohů a vazeb řádků");
     }
 
     static double Required(double? value, EcssGeneratedPresets.Preset preset, string field) =>

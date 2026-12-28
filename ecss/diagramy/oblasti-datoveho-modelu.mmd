@@ -1,0 +1,29 @@
+flowchart TD
+    Katalog["Katalog ECSS<br/>realna, odhadnuta a vyznacne<br/>fiktivni data, presety a odchylky"]
+    Anatomie["Anatomie<br/>hlava, trup, koncetina, ocas<br/>kridlo, ploutev, chapadlo"]
+    Fyzicke["Fyzicke metriky<br/>rychlosti, vykony, pomery<br/>rozmery a hmotnost"]
+    Intelekt["Intelekt a inteligence<br/>dilci kapacity a autonomie"]
+    Socialni["Socialni chovani<br/>vazby, skupina, komunikace"]
+    Osobnost["Osobnost<br/>rysy, emoce, nalada<br/>preference a temperament"]
+    Potreby["Potreby prevzate<br/>koncept potreb, M03 a M06<br/>strom, prostredky, cinnosti, ceny"]
+    Specialni["Specialni schopnosti<br/>modifikatory hodnot<br/>nasobeni, pricteni, prepsani"]
+    Indexace["Indexace a dopocety<br/>skore, index, rozsah<br/>efektivni hodnoty podle podminek"]
+    Prevod["Prevodnik a evidovane odchylky<br/>jedina hranice vrstev"]
+    Balicek["Herni datovy balicek<br/>jen herni parametry<br/>fixni, dilci, nebo struktura"]
+    Hra["Organismus a herni logika<br/>M01 az M20"]
+    Katalog --> Anatomie
+    Katalog --> Fyzicke
+    Katalog --> Intelekt
+    Katalog --> Socialni
+    Katalog --> Osobnost
+    Anatomie --> Indexace
+    Fyzicke --> Indexace
+    Intelekt --> Indexace
+    Socialni --> Indexace
+    Osobnost --> Indexace
+    Potreby --> Indexace
+    Specialni --> Indexace
+    Indexace --> Prevod
+    Prevod --> Balicek
+    Balicek --> Hra
+    Potreby --> Hra

@@ -249,6 +249,12 @@ původní text zůstává a tabulka se s repem srovná později. Rozsahy
 hmotnosti, výšky a délky v katalogu řezu 2A jsou, zranitelnosti,
 bojový duch a domestikovatelnost v kódu zatím nejsou.
 
+Poznámka k migraci N1 (2026-12-16): anatomie v katalogu přešla
+z plochého seznamu částí na vnořené objekty těla s entitami uvnitř
+podle plánu migrace N1 na větvi `ecss-n1-anatomie`, včetně herního
+exportu podle D1 a regenerace presetů a otisků v poslední fázi
+téže migrace, původní text výše zůstává.
+
 ## 7. Inteligence, autonomie a učení
 
 Inteligence je skupina deseti dílčích parametrů: vnímání

@@ -26,7 +26,7 @@ API proto popisuje mechanismy a kontrakty, ne vlastnosti druhů.
 
 Veřejné API jádra `Willage.Organism` je **přesně množina veřejných typů**
 vyjmenovaná níže. Stav odpovídá větvi `m06-rez-3a` (main `01441ae` po merge
-řezu 2B plus řez 3A, řez 5 fáze 5K a 5A): 122 veřejných typů (oprava počtu 2026-12-14, výčet z kódu dává 120; NutritionConversion je od auditu 5A vnitřní; řez 2B F2.7 přidává SpeciesAnatomyProfile a SpeciesAnatomyPart podle R2-14, celkem 122). Zařazení do skupin je
+řezu 2B plus řez 3A, řez 5 fáze 5K a 5A): 122 veřejných typů (oprava počtu 2026-12-14, výčet z kódu dává 120; NutritionConversion je od auditu 5A vnitřní; řez 2B F2.7 přidává SpeciesAnatomyProfile a SpeciesAnatomyPart podle R2-14, celkem 122; migrace N1 rozhodnutí D1 2026-12-16 nahrazuje SpeciesAnatomyPart typem SpeciesAnatomyRow, počet zůstává 122). Zařazení do skupin je
 podle účelu; seznam se generuje z kódu příkazem v sekci 1.10 a při každé
 změně povrchu se aktualizuje.
 
@@ -64,11 +64,17 @@ opravě 2A `internal`.
 
 Identita, anatomie, atributy: `SpeciesIdentity`, `SpeciesAnatomy`
 (od řezu 2B F2.7 volitelný parametr konstruktoru `profile` a vlastnost
-`Profile`), `SpeciesAnatomyProfile`, `SpeciesAnatomyPart`,
+`Profile`), `SpeciesAnatomyProfile`, `SpeciesAnatomyRow`,
 `SpeciesAttributes`, `AttributeSet`, `AttributeBaseline`. Profil
-anatomie nese typ úchopu, deklarovaný počet částí schopných úchopu
-a části těla jako řetězcové klíče z dat, volné části v něm nejsou
-uložená hodnota ani výpočet a žádný modul ho zatím nečte.
+anatomie nese typ úchopu, deklarovaný počet částí schopných úchopu,
+příznak organismu bez trupu a ploché řádky anatomie jako řetězcové
+klíče z dat: řádek objektu se skupinou, variantou a počtem instancí
+a řádek entity s indexem nadřazeného řádku a počtem entity na jeden
+objekt, takže struktura vnořené anatomie katalogu jde z řádků
+zpětně složit (migrace N1, rozhodnutí D1 Jana 2026-12-16, náhrada
+typu SpeciesAnatomyPart typem SpeciesAnatomyRow, povrch zůstává
+122 typů). Volné části v profilu nejsou uložená hodnota ani výpočet
+a žádný modul ho zatím nečte.
 Potřeby a výživa: `SpeciesNeeds`, `NeedProfileEntry`, `ReferenceNeedRates`,
 `FatigueRates` (od větve `m03-sprint-fatigue` i vlastnost `Sprint` a volitelný parametr konstruktoru `sprint`), `SpeciesNutrition`.
 Vnímání: `SpeciesPerception`, `PerceptionActivityMultipliers`,

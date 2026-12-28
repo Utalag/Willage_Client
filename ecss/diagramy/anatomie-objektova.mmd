@@ -1,0 +1,28 @@
+%% Objektova anatomie: pevne skupiny jako enum v datech modelu.
+%% Zdroj: organismus/DATOVY_MODEL.md, rucni zdroj, negeneruje se.
+flowchart TD
+    Telo["Telo organismu"]
+    Hlavy["Skupina hlava<br/>1 az n instanci"]
+    Trup["Skupina trup"]
+    Koncetiny["Skupina koncetina<br/>n instanci"]
+    Ocas["Skupina ocas"]
+    Kridla["Skupina kridlo"]
+    Ploutve["Skupina ploutev"]
+    Chapadla["Skupina chapadlo"]
+    HlavaCast["Casti hlavy<br/>usta, zuby, parohy, rohy<br/>oci, usi, nos"]
+    KoncCast["Casti koncetiny<br/>drapy, kopyta, prsty"]
+    TrupCast["Casti trupu<br/>kuze, srst, krunyr, obrana"]
+    Dopocet["Dopocety nad telem<br/>volne casti, smysly, utok<br/>vitalita, pohybove organy"]
+    Telo --> Hlavy
+    Telo --> Trup
+    Telo --> Koncetiny
+    Telo --> Ocas
+    Telo --> Kridla
+    Telo --> Ploutve
+    Telo --> Chapadla
+    Hlavy --> HlavaCast
+    Koncetiny --> KoncCast
+    Trup --> TrupCast
+    HlavaCast --> Dopocet
+    KoncCast --> Dopocet
+    TrupCast --> Dopocet

@@ -23,6 +23,9 @@ patří do zdroje a do dat generátoru.
   takže v logu jednoho honu je řádově desítka přechodů místo tisíců.
   Jejich provedení kryje jednotkový test čistého vyhodnocení, ne log.
   Navazující graf přehledu chování přijde s řezy 5 až 6.
+- Diagramy datového modelu ECSS (`datovy-model-zavislosti.mmd`
+  a `anatomie-objektova.mmd`) leží v `../../ecss/diagramy/` u dokumentu
+  `../../ecss/DATOVY_MODEL_ECSS.md`.
 - `generuj_diagramy.py` — offline generátor grafů v Pythonu.
   Použití: `python3 generuj_diagramy.py`
 - `kontrola_shody.py` — automatická kontrola shody grafů s X8, tabulkou

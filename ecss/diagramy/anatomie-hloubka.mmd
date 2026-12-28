@@ -1,0 +1,37 @@
+%% Rozpracovana anatomie celeho tela do hloubky.
+%% Zdroj: ecss/DATOVY_MODEL_ECSS.md sekce 2.10, rucni zdroj, negeneruje se.
+flowchart TD
+    Katalog["Katalog ECSS<br/>presety objektu, entit a schopnosti<br/>provenience a validace"]
+    Telo["Telo organismu<br/>sestava presetu a odchylek"]
+    Hlava["hlava 1 az n<br/>oci, usi, nos, usta, zuby<br/>zobak, rohy, parohy"]
+    Trup["trup<br/>povrch, obrana, vnitrni organy<br/>vitalita a nosnost"]
+    Koncetina["koncetina n<br/>prsty, kopyta, paraty, drapy<br/>pohyb, uchop, utok"]
+    Ocas["ocas<br/>rovnovaha, uchop, zihadlo<br/>pomocny pohyb"]
+    Kridlo["kridlo, pary<br/>let a plachteni"]
+    Ploutev["ploutev<br/>plavani a rizeni"]
+    Chapadlo["chapadlo n<br/>uchop, utok, pohyb, hmat"]
+    Sdilene["Sdilene moduly definovane jednou<br/>organ, schopnost, uchop<br/>zbran, obrana, vazba na potrebu"]
+    Zbran["Modul zbrane<br/>vrozene tesaky, drapy, rohy<br/>i vytvorene nastroje"]
+    Dopocet["Dopocety nad funkcnimi objekty<br/>volne uchopy, sektory zraku<br/>dosahy smyslu, pohyb, utok, obrana"]
+    Vitalita["Vitalita a ztrata objektu<br/>kaskada casti a funkci"]
+    Balicek["Herni datovy balicek<br/>fixni hodnota, dilci hodnoty<br/>nebo struktura podle potreby hry"]
+    Katalog --> Telo
+    Telo --> Hlava
+    Telo --> Trup
+    Telo --> Koncetina
+    Telo --> Ocas
+    Telo --> Kridlo
+    Telo --> Ploutev
+    Telo --> Chapadlo
+    Hlava --> Sdilene
+    Trup --> Sdilene
+    Koncetina --> Sdilene
+    Ocas --> Sdilene
+    Kridlo --> Sdilene
+    Ploutev --> Sdilene
+    Chapadlo --> Sdilene
+    Sdilene --> Zbran
+    Sdilene --> Dopocet
+    Telo --> Vitalita
+    Dopocet --> Balicek
+    Vitalita --> Balicek
